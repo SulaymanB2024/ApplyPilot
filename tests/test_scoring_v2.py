@@ -29,10 +29,13 @@ def test_scores_verified_group_states_categories_and_missing_readbacks() -> None
             control("why", "Why us?", control_type="textarea"), control("gate", "Challenge"),
         ],
         "audits": [
-            {"field": {"field_id_sha256": "en"}, "final_readback": {"found": True, "value": True}},
-            {"field": {"field_id_sha256": "fr"}, "final_readback": {"found": True, "value": False}},
+            {"field": {"field_id_sha256": "en"}, "final_verified": True,
+             "final_readback": {"found": True, "value": True}},
+            {"field": {"field_id_sha256": "fr"}, "final_verified": True,
+             "final_readback": {"found": True, "value": False}},
             # Spanish deliberately has no final readback: an assumed unchecked state must not score.
             {"field": {"field_id_sha256": "email"},
+             "final_verified": True,
              "final_readback": {"found": True, "value": "morgan@example.test"}},
         ],
     }]}
@@ -64,6 +67,7 @@ def _one_control_score(expectation: dict, value: str, *, options: list[str] | No
     data = {"postings": [{
         "benchmark_id": "tiny-1", "ats": "greenhouse", "controls": [field],
         "audits": [{"field": {"field_id_sha256": "field"},
+                    "final_verified": True,
                     "final_readback": {"found": True, "selected_label": value}}],
     }]}
     return score_results(data, {("tiny-1", "question"): expectation})["controls"][0]["category"]
@@ -99,8 +103,10 @@ def test_language_group_scores_selected_and_unselected_members() -> None:
                      control("other", "Other", "Languages", "checkbox")],
         "audits": [
             {"field": {"field_id_sha256": "english"},
+             "final_verified": True,
              "final_readback": {"found": True, "checked": True}},
             {"field": {"field_id_sha256": "other"},
+             "final_verified": True,
              "final_readback": {"found": True, "checked": False}},
         ],
     }]}
