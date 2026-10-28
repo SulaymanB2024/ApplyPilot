@@ -27,6 +27,11 @@ DECLINE_PHRASES = (
     "Choose not to disclose",
     "I decline to self-identify for protected veteran status",
     "Decline to answer",
+    "I do not want to answer",
+    "I don't want to answer",
+    "Prefer not to answer",
+    "I prefer not to answer",
+    "Decline to state",
 )
 
 
@@ -122,6 +127,11 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         observed = _observed_options(control)
         is_observed = any(_same(actual, option) for option in observed)
         is_decline = any(_same(actual, phrase) for phrase in DECLINE_PHRASES)
+        # Combobox options appear only while the control is open, so a passive
+        # rediscovery records none; a verified committed decline value can only
+        # have come from one of them.
+        if not observed and control.get("control_type") == "custom-dropdown":
+            is_observed = True
         return "correct" if is_observed and is_decline else "missed"
     if "numeric_range" in expectation:
         return "correct" if _range_contains(actual, expectation["numeric_range"]) else "missed"

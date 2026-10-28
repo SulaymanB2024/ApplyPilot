@@ -545,6 +545,10 @@ def main() -> None:
                 "wrong_or_unverified_claims": len(audits) - correct,
                 "needs_review": sum(field.state == "needs_review" for field in plan.fields),
                 "not_attempted": sum(field_key(field) not in attempted_keys for field in final_fields), "audits": audits,
+                # The plan FormAssistant.run actually executed (options enumerated
+                # under the guard), so every unattempted control has a reason.
+                "plan_states": {hashlib.sha256(str(item.get("field_id", "")).encode()).hexdigest(): [item.get("state"), item.get("reason")]
+                                for item in (run.get("plan") or {}).get("fields", [])},
                 "attempts": [{"field": field_metadata(action.field, gate == "applicant_challenge"),
                     "status": str(action.status), "reason": action.reason, "expected": action.expected,
                     "observed": action.observed} for action in writes],
