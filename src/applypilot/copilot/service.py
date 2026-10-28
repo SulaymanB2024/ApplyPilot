@@ -265,6 +265,11 @@ class FormAssistant:
             recipe = next(iter(matches.values())) if len(matches) == 1 else None
         results: list[FieldProposal] = []
         group_answers = answer_groups(fields, profile)
+        held_group_ids = {
+            field.group_id for field in fields if field.group_id and _LEGAL.search(
+                " ".join((field.section_heading, field.label, field.nearby_text))
+            )
+        }
         holds: list[ConsentHold] = []
         profile_data = profile.model_dump(mode="json")
         variants = list(documents)
@@ -301,7 +306,9 @@ class FormAssistant:
             reviewed_text = question + (" " + field.nearby_text if grouped else "")
             screening_answer = answer_screening_question(control, profile_data, classifier=self.classifier)
             # Attestations and consents never take a screening answer.
-            if _LEGAL.search(reviewed_text):
+            legal_match = bool(_LEGAL.search(reviewed_text))
+            group_consent_hold = field.group_id in held_group_ids
+            if legal_match or group_consent_hold:
                 hold = classify_consent(
                     field.field_id, reviewed_text, required=field.required,
                     options=choices, control_type=field.control_type,
@@ -310,6 +317,9 @@ class FormAssistant:
                     state = "held_for_approval"
                     reason = "consent choice requires exact-job approval"
                     holds.append(hold)
+                elif group_consent_hold:
+                    state = "held_for_approval"
+                    reason = "group contains a consent choice requiring exact-job approval"
                 else:
                     reason = "applicant must review this question explicitly"
             elif screening_answer.state == "filled":
@@ -376,7 +386,7 @@ class FormAssistant:
             # A supported multi-select decision is all-or-nothing and takes
             # precedence over per-control classification and saved answers.
             group_answer = group_answers.get(field.field_id)
-            if group_answer is not None:
+            if group_answer is not None and state != "held_for_approval" and not legal_match:
                 if group_answer.ready:
                     value, state, reason = group_answer.values[field.field_id], "ready", group_answer.reason
                 elif state != "ready":

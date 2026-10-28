@@ -84,3 +84,20 @@ def test_portalled_options_are_enumerated_once_and_read_from_single_value():
         assert engine.verify(second[0], "United States +1").status == "filled"
         assert page.locator("#submits").text_content() == "0"
         browser.close()
+
+
+def test_custom_dropdown_rejects_a_list_instead_of_stringifying_it():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.goto(FIXTURE.as_uri())
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field = _field(engine, "authorization")
+
+        action = engine._write(field, ["Yes"])
+
+        assert action.status == "needs_review"
+        assert action.reason == "single_select_requires_scalar"
+        assert page.locator("[data-single-value]").first.inner_text() == ""
+        assert page.locator("#submits").text_content() == "0"
+        browser.close()

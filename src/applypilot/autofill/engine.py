@@ -89,8 +89,11 @@ _DISCOVER_SCRIPT = r"""
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
         /\b(location|city|school)\b/i.test(label + ' ' + groupLabel);
+      const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
+        (el.getAttribute('aria-multiselectable') === 'true' || el.closest('[aria-multiselectable="true"]') ||
+         el.closest('[class*="control"], [class*="Control"], [data-combobox]')?.querySelector('[class*="multiValue"], [data-multi-value]'));
       const type = yesno ? 'button-choice' : (locationBinding || providerTypeahead) ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
-        ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
+        ? (multiCombobox ? 'multi-select' : 'custom-dropdown') : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,
         tag: el.tagName.toLowerCase(), control_type: type, label,
@@ -409,10 +412,24 @@ class AutofillEngine:
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed, ok = result.get("value"), result.get("found") and self._equal(field, value, result.get("value"))
             elif field.control_type == "custom-dropdown":
+                if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "single_select_requires_scalar", expected=value)
                 self._scroll_to_field(frame, field.selector)
                 observed = select_option(frame, field, str(value))
                 self._await_native_render(frame)
                 ok = self._equal(field, value, observed)
+            elif field.control_type == "multi-select":
+                if not isinstance(value, Sequence) or isinstance(value, (str, bytes)):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "multi_select_requires_values", expected=value)
+                self._scroll_to_field(frame, field.selector)
+                for option in value:
+                    select_option(frame, field, str(option))
+                    self._await_native_render(frame)
+                observed = self._locator(frame, field.selector).evaluate(
+                    """el => Array.from((el.closest('[class*=control], [class*=Control], [data-combobox], [aria-multiselectable=true]') || el.parentElement)
+                      .querySelectorAll('[class*=multiValue], [data-multi-value]')).map(node => (node.innerText || node.textContent || '').trim())"""
+                )
+                ok = len(observed) == len(value) and all(str(option) in observed for option in value)
             else:
                 self._scroll_to_field(frame, field.selector)
                 if field.control_type in {"checkbox", "radio"} and not isinstance(value, bool):

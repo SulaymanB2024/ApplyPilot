@@ -24,6 +24,8 @@ _EEO = re.compile(r"\b(gender|race|ethnic|hispanic|veteran|disabil)\w*\b", re.I)
 _CONSENT = re.compile(r"\b(consent|agree|certif|attest|privacy|terms)\w*\b", re.I)
 _LANGUAGE = re.compile(r"\blanguages?\b", re.I)
 _COUNTRY = re.compile(r"\bcountr(?:y|ies)\b", re.I)
+_CITIZENSHIP = re.compile(r"\b(citizen\w*|nationality|passport\w*)\b", re.I)
+_PERMANENT_RESIDENCE = re.compile(r"\bpermanent[ -]?residen(?:ce|cy|t)\b", re.I)
 _REFERRAL = re.compile(r"\b(how did you hear|referral source|referred by|source)\b", re.I)
 _MULTI_CONTROL_TYPES = {"custom-dropdown", "combobox", "multi-select"}
 
@@ -33,20 +35,24 @@ def _words(value: str) -> tuple[str, ...]:
 
 
 def _matches(wanted: str, option: str, *, kind: str) -> bool:
-    wanted_words, option_words = set(_words(wanted)), set(_words(option))
-    if not wanted_words:
+    wanted_text = " ".join(_words(wanted))
+    option_text = " ".join(_words(option))
+    if not wanted_text:
         return False
-    if kind == "country":
+    if kind in {"country", "citizenship", "permanent_residence"}:
         aliases = {
             "us": {"us", "usa", "united states", "united states of america"},
             "gb": {"gb", "uk", "united kingdom", "great britain"},
         }
-        canonical = " ".join(_words(wanted))
-        accepted = next((values for values in aliases.values() if canonical in values), {canonical})
-        return " ".join(_words(option)) in accepted
-    # Option suffixes such as "(ENG)" are permitted, but every profile word
-    # must occur as a whole word. This deliberately rejects substring matches.
-    return wanted_words <= option_words
+        accepted = next((values for values in aliases.values() if wanted_text in values), {wanted_text})
+        return option_text in accepted
+    if option_text == wanted_text:
+        return True
+    # Language codes are the sole accepted qualified spelling.  Labels such as
+    # "English - native proficiency" assert a fact the profile does not hold.
+    return kind == "language" and bool(re.fullmatch(
+        re.escape(wanted.strip()) + r"\s*\([A-Za-z]{2,4}\)", option.strip(), re.I,
+    ))
 
 
 def _question(field: FieldState) -> str:
@@ -56,6 +62,10 @@ def _question(field: FieldState) -> str:
 def _kind(question: str) -> str | None:
     if _EEO.search(question) or _CONSENT.search(question):
         return None
+    if _PERMANENT_RESIDENCE.search(question):
+        return "permanent_residence"
+    if _CITIZENSHIP.search(question):
+        return "citizenship"
     if _LANGUAGE.search(question):
         return "language"
     if _COUNTRY.search(question):
@@ -70,6 +80,10 @@ def _wanted(profile: ProfileV2, kind: str) -> list[str]:
         return list(profile.screening.languages)
     if kind == "country":
         return list(dict.fromkeys(profile.work_authorization.countries + profile.relocation.destinations))
+    if kind == "citizenship":
+        return list(profile.screening.citizenships)
+    if kind == "permanent_residence":
+        return list(profile.screening.permanent_residencies)
     source = profile.screening.referral_source
     return [source] if source else []
 
@@ -129,9 +143,10 @@ def answer_groups(fields: Iterable[FieldState], profile: ProfileV2) -> dict[str,
         if kind is None:
             continue
         selected, reason = _resolve(list(field.options), _wanted(profile, kind), kind)
-        answers[field.field_id] = GroupAnswer(
-            selected is not None,
-            {field.field_id: selected} if selected is not None else {},
-            reason,
-        )
+        if selected is not None and field.control_type != "multi-select":
+            if len(selected) != 1:
+                selected, reason = None, "single-select control requires exactly one requested value"
+            else:
+                selected = selected[0]
+        answers[field.field_id] = GroupAnswer(selected is not None, {field.field_id: selected} if selected is not None else {}, reason)
     return answers

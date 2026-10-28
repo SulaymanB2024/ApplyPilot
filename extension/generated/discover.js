@@ -106,8 +106,11 @@ globalThis.ApplyPilotDiscover = () => {
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
         /\b(location|city|school)\b/i.test(label + ' ' + groupLabel);
+      const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
+        (el.getAttribute('aria-multiselectable') === 'true' || el.closest('[aria-multiselectable="true"]') ||
+         el.closest('[class*="control"], [class*="Control"], [data-combobox]')?.querySelector('[class*="multiValue"], [data-multi-value]'));
       const type = yesno ? 'button-choice' : (locationBinding || providerTypeahead) ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
-        ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
+        ? (multiCombobox ? 'multi-select' : 'custom-dropdown') : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,
         tag: el.tagName.toLowerCase(), control_type: type, label,
