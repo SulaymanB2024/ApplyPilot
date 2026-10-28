@@ -309,3 +309,44 @@ original checkout's current files or clean them. Keep that original work intact.
 No task preview/server was started; the retained ignored raw capture supports
 the committed provenance hashes. One independent helper was reused and is
 complete; no helper or watcher remains active.
+
+
+### Hosted proof continuation (2026-10-28)
+
+User explicitly clarified the acceptance target: **90% accuracy among filled
+fields; coverage reported separately**. The stricter all-controls target is no
+longer the acceptance definition. Exact-job approval remains mandatory for any
+real submission, account creation or employer message.
+
+PR #12 merged normally as `8beae870f63637c85cff74dead26ef0d2e98c5eb` at
+2026-10-28 05:05:51 UTC, recording PR #11's delivery and the still-active hosted
+proof boundary. A bounded Cloud export (`task_e_6ae182a3f1e48333aaa11c8ed1cf2a8f`)
+produced 204 independently allowed synthetic actions from the retained corpus;
+source/exporter and complete input hashes are retained in validation reports.
+
+The first guarded hosted Lever pilot verified 9/10 attempted controls; the
+location widget cleared bare typed text because it requires a provider choice.
+All attempted values were restored to their original blank/unchecked state.
+A public location lookup XHR was observed blocked by inspector; a later static
+font response means this must not be described as absolute browser-wide network
+isolation. No Submit, account, consent, upload or challenge action occurred.
+The direct public location endpoint returned Forbidden and was not worked around.
+
+Root added widget-specific discovery, review when no observed choice exists,
+exact visible option selection and a checked provider-binding transition.
+Independent reviewer found and root repaired a stale-token/no-op-click false
+success; final review of `7ea7d6a -> 9f763c4` found no further issues. No local
+browser tests/model/builds were run. Current source is `9f763c4`, runtime-tree
+SHA-256 `8accc1a2a0688d161a39fa2cbdb7b3195a9696826def6cef45a1bf55682b10e0`.
+Cloud task `task_e_6ae186b7cd7883339961f6a13c41c1a3` validates the preceding
+`7ea7d6a` repair; the follow-up token-transition regression still needs its
+focused Cloud check before acceptance.
+
+An attempted second hosted pilot used stale test-helper closures despite newer
+outer script bindings. Its metrics are not acceptance for current code. Before
+continuing, rebuild the literal driver with scripts/config passed explicitly,
+check actual fresh widget classification and source script hashes, then perform
+the 30-posting guarded proof, save raw evidence locally, independently grade
+actual writes/plans and publish the final report/queue through the normal PR
+path. The existing offline 507-test evidence and 185/185 replay remain historical
+and cannot substitute for this current hosted proof.
