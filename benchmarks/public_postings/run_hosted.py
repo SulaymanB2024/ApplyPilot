@@ -179,7 +179,7 @@ def wait_for_surface(page: Any, settings: AutofillSettings, timeout_ms: int) -> 
     return fields, visible_gate(page, fields)
 
 
-def guard_snapshot(page: Any, detached_after_guard: list[str]) -> dict[str, Any]:
+def guard_snapshot(page: Any, detached_after_guard: list[str], navigated_after_guard: list[str] | None = None) -> dict[str, Any]:
     frames = []
     for frame in page.frames:
         try:
@@ -187,10 +187,12 @@ def guard_snapshot(page: Any, detached_after_guard: list[str]) -> dict[str, Any]
         except Exception:
             counters = None
         frames.append({"origin_path": origin_path(frame.url), "counters": counters})
-    complete = bool(frames) and not detached_after_guard and all(frame["counters"] is not None for frame in frames)
+    complete = (bool(frames) and not detached_after_guard and not navigated_after_guard
+                and all(frame["counters"] is not None for frame in frames))
     counts = {key: sum(int((frame["counters"] or {}).get(key, 0)) for frame in frames)
               for key in ("submitCalls", "requestSubmitCalls", "submitEvents")}
     return {"complete": complete, "frames": frames, "detached_after_guard": list(detached_after_guard),
+            "navigated_after_guard": list(navigated_after_guard or []),
             "scope": "through final audit; context then closed offline",
             "counts": counts, "attempts": sum(counts.values()) if complete else None}
 
@@ -209,6 +211,16 @@ def record_detached_frame(frame: Any, guarded: bool, detached_after_guard: list[
         detached_after_guard.append(origin_path(frame.url) or "detached:opaque")
     except Exception:
         detached_after_guard.append("detached:url_unavailable")
+
+
+def record_navigated_frame(frame: Any, guarded: bool, navigated_after_guard: list[str]) -> None:
+    """A document replacement can reset counters without detaching its frame."""
+    if not guarded:
+        return
+    try:
+        navigated_after_guard.append(origin_path(frame.url) or "navigated:opaque")
+    except Exception:
+        navigated_after_guard.append("navigated:url_unavailable")
 
 
 def independent_readback_allowed(field: FieldState, expected: Any, readback: dict[str, Any]) -> bool:
@@ -247,6 +259,10 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
             detail = frame.evaluate(_READ_SCRIPT, [field.selector])
             row["final_readback"] = {key: detail.get(key) for key in ("found", "value", "selected_label", "selection_confirmed") if key in detail}
             row["final_verified"] = observed.status == FieldStatus.FILLED and observed.observed == detail.get("value")
+            if field.control_type == "location-autocomplete":
+                binding = engine._location_bindings.get((field.frame_index, field.stable_key or field.selector))
+                row["final_verified"] = (row["final_verified"] and detail.get("selection_confirmed") is True
+                                         and binding == (str(claim.expected), detail.get("selection_token")))
             row["correct"] = row["final_verified"] and independent_readback_allowed(field, claim.expected, detail)
             row["reason"] = observed.reason if row["correct"] else "final_readback_not_independently_verified"
         except Exception as exc:
@@ -304,7 +320,9 @@ def main() -> None:
             page.on("popup", lambda popup: popup.close())
             phase = {"guarded": False}
             detached: list[str] = []
+            navigated: list[str] = []
             page.on("framedetached", lambda frame: record_detached_frame(frame, phase["guarded"], detached))
+            page.on("framenavigated", lambda frame: record_navigated_frame(frame, phase["guarded"], navigated))
             network: dict[int, dict[str, Any]] = {}
             request_handles: list[Any] = []
             def requested(request: Any) -> None:
@@ -353,7 +371,7 @@ def main() -> None:
             except Exception:
                 pass  # evaluation failure is never proof of an offline network
             canaries = [entry for entry in network.values() if entry["_url"] == canary_url]
-            initial_guard = guard_snapshot(page, detached)
+            initial_guard = guard_snapshot(page, detached, navigated)
             guard_verified = bool(canary_failed and canaries and all(entry["failed"] and not entry["response"] for entry in canaries)
                                   and initial_guard["complete"] and initial_guard["attempts"] == 0)
             engines: list[Any] = []
@@ -375,11 +393,12 @@ def main() -> None:
                 except Exception as exc:
                     run = {"actions": [], "blocked": "pipeline_exception:" + type(exc).__name__}
             writes = [action for engine in engines for action in engine.writes]
+            attempted_keys = {field_key(action.field) for action in writes}
             claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
             audits = [audit for engine, items in claims for audit in audit_claims(engine, items)]
             final_fields = engines[-1].discover() if engines else fields
             plan = assistant.plan(final_fields, profile, job_context)
-            final_guard = guard_snapshot(page, detached)
+            final_guard = guard_snapshot(page, detached, navigated)
             if audits and job["ats"] not in {shot["ats"] for shot in screenshots}:
                 image = page.screenshot(full_page=True)
                 screenshots.append({"ats": job["ats"], "benchmark_id": job["benchmark_id"],
@@ -401,7 +420,7 @@ def main() -> None:
                 "claimed_filled": len(audits), "correct_final_verified": correct,
                 "wrong_or_unverified_claims": len(audits) - correct,
                 "needs_review": sum(field.state == "needs_review" for field in plan.fields),
-                "not_attempted": max(0, len(final_fields) - len(writes)), "audits": audits,
+                "not_attempted": sum(field_key(field) not in attempted_keys for field in final_fields), "audits": audits,
                 "attempts": [{"field": field_metadata(action.field, gate == "applicant_challenge"),
                     "status": str(action.status), "reason": action.reason, "expected": action.expected,
                     "observed": action.observed} for action in writes],

@@ -75,6 +75,33 @@ def test_guard_aggregates_child_frame_and_marks_detach_incomplete(browser) -> No
     assert stored["complete"] is True and stored["attempts"] == 5
 
 
+@pytest.mark.parametrize("replacement", ["", "different-city"])
+def test_audit_rechecks_location_binding_in_final_readback(browser, replacement: str) -> None:
+    page = browser.new_page()
+    page.set_content('''<label for="location">Current location</label><div>
+      <input data-qa="location-input" id="location"><input type="hidden" name="selectedLocation">
+      <div class="dropdown-results"><div id="choice">San Francisco, California, United States</div></div></div>
+      <script>document.querySelector('#choice').onclick=()=>{
+        document.querySelector('#location').value=document.querySelector('#choice').textContent;
+        document.querySelector('[name=selectedLocation]').value='synthetic-city';
+      };</script>''')
+    class BindingDriftEngine(run_hosted.AutofillEngine):
+        def verify(self, field, expected):
+            result = super().verify(field, expected)
+            page.locator('[name=selectedLocation]').evaluate('(element, value) => element.value = value', replacement)
+            return result
+    engine = BindingDriftEngine(page, run_hosted.AutofillSettings(dry_run=False))
+    field = engine.discover()[0]
+    claim = engine._write(field, "San Francisco, California, United States")
+    assert claim.status == run_hosted.FieldStatus.FILLED
+
+    audit = run_hosted.audit_claims(engine, [claim])[0]
+
+    assert audit["final_readback"]["value"] == claim.expected
+    assert audit["final_verified"] is False and audit["correct"] is False
+    page.close()
+
+
 def test_offline_canary_requires_observed_failed_request(browser) -> None:
     context = browser.new_context(service_workers="block")
     context.route_web_socket("**/*", lambda socket: socket.close())
@@ -97,6 +124,34 @@ def test_offline_canary_requires_observed_failed_request(browser) -> None:
     sanitized = {"origin_path": run_hosted.origin_path(url)}
     context.close()
     assert sanitized == {"origin_path": "http://127.0.0.1:9/__applypilot_offline_canary__"}
+
+
+def test_guard_marks_same_frame_document_replacement_incomplete(browser) -> None:
+    context = browser.new_context()
+    context.add_init_script(run_hosted.GUARD_SCRIPT)
+    page = context.new_page()
+    page.set_content('<iframe srcdoc="<form id=original></form>"></iframe>')
+    child = page.frames[1]
+    child.locator("#original").wait_for()
+    run_hosted.ensure_guard_frames(page)
+    detached: list[str] = []
+    navigated: list[str] = []
+    page.on("framedetached", lambda frame: run_hosted.record_detached_frame(frame, True, detached))
+    page.on("framenavigated", lambda frame: run_hosted.record_navigated_frame(frame, True, navigated))
+    child.eval_on_selector("#original", "form => form.submit()")
+    assert run_hosted.guard_snapshot(page, detached, navigated)["attempts"] == 1
+
+    page.locator("iframe").evaluate("element => element.srcdoc = '<form id=replacement></form>'")
+    child.locator("#replacement").wait_for()
+    run_hosted.ensure_guard_frames(page)
+    snapshot = run_hosted.guard_snapshot(page, detached, navigated)
+
+    assert page.frames[1] is child and detached == []
+    assert navigated and snapshot["navigated_after_guard"] == navigated
+    assert snapshot["complete"] is False and snapshot["attempts"] is None
+    navigated.append("later:change")
+    assert "later:change" not in snapshot["navigated_after_guard"]
+    context.close()
 
 
 def test_unknown_local_certificate_is_rejected_by_strict_chromium(browser, tmp_path: Path) -> None:

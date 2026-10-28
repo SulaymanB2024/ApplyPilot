@@ -32,11 +32,11 @@ manually reviewed whitelist of allowed values from that profile. Anything not
 supported remains for review. The benchmark never substitutes withheld fields
 for correctly filled fields.
 
-There are two evidence layers:
+The original report has two evidence layers:
 
 1. **Hosted read + local planning.** Plan the metadata captured from real pages;
    measure proposed-field precision, known-fact recall, observed-control coverage and
-   needs-review rate. No values were entered into any hosted ATS.
+   needs-review rate. This layer does not enter values into a hosted ATS.
 2. **Offline control replay.** Project supported semantic controls into isolated
    Chromium, abort every network request, write proposed values with the real
    engine, and verify readback. Projections are not vendor HTML, scripts,
@@ -56,8 +56,46 @@ The synthetic applicant explicitly supplies US residence and US work rights.
 Earlier incorrect expectations and scores remain available at their recorded
 source commit; later results retain their own expectation/input hashes.
 
-The final [acceptance report](../../docs/validation/APPLYPILOT_ACCEPTANCE.md)
+The historical [offline acceptance report](../../docs/validation/APPLYPILOT_ACCEPTANCE.md)
 records 507 passing tests with zero skips, 204/204 correct proposals and 185/185
 semantically correct offline writes with final readback. Observed-control ready
 coverage is 27.42%; seven postings remain gated. This is a development sample,
-with no live ATS field writes or application submissions.
+with no hosted ATS field writes in that offline benchmark and no application
+submissions.
+
+## Guarded hosted experiment
+
+`run_hosted.py` adds a third evidence layer: current public pages loaded in fresh
+anonymous Cloud Chromium contexts, followed by actual synthetic writes using
+production `FormAssistant.run`. Before any write, every HTTP route is aborted,
+the context goes offline, WebSockets are closed, and a real `requestfailed`
+canary must prove the guard. Native clocks stay unchanged. All initially claimed
+filled fields remain in the denominator through a fresh current-DOM audit using
+the same engine. Unavailable or changed controls remain failed/unverified.
+
+Run only in the authorized personal Cloud environment after installing browser
+dependencies and establishing strict TLS trust as described in the
+[harness receipt](../../docs/validation/APPLYPILOT_HOSTED_HARNESS.md). The current
+VM's provider root must already be OS-trusted before mirroring that same public
+root into disposable Chromium NSS; its fingerprint can vary between VMs. Unknown
+certificate authorities must still fail. No TLS bypass is permitted.
+
+```sh
+python -m playwright install --with-deps chromium
+python benchmarks/public_postings/run_hosted.py \
+  --output-dir /tmp/applypilot-hosted-proof \
+  --expected-runtime-hash RUNTIME_SHA256_FROM_CURRENT_REPORT
+```
+
+The user-defined target is at least 90% independent correctness among claimed
+filled fields, with a nonzero denominator on each of Greenhouse, Lever and
+Ashby. Verified coverage, review rate, gates and guarded timings are separate.
+Only already observed safe public entry controls can expose a form. Accounts,
+consent, uploads, challenges and final submission stay blocked. Draft tracker
+rows and queue entries cannot authorize submission. These frontend measurements
+do not establish completed applications or backend submission reliability.
+
+The first Cloud batch is preserved as
+[rejected diagnostic evidence](../../docs/validation/APPLYPILOT_HOSTED_PRELIMINARY.md).
+Its measurements are excluded from acceptance. The current combined source and
+corrected thirty-posting batch are pending final Cloud review.

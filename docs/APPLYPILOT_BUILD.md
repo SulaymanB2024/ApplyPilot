@@ -14,6 +14,7 @@ Source objective: `CodexWork/claude-managed/goals/APPLYPILOT.md`, read in full.
 - Final attempt `task_e_6ae1a76e86ac83338fd3376aae2b90cd` did not launch hosted checks: browser dependencies were missing at full-suite start; after setup one new freeze test failed because Chromium still rendered. The worker also treated a previous VM's ephemeral CA fingerprint as a fixed trust authorization. Blocked receipts are preserved as `APPLYPILOT_{FINAL,HOSTED}_BLOCKED_20261028.md`.
 - Root replaced the unsupported freeze assumption with a deterministic stalled-callback test that still requires a host timeout and failed verification. Mirroring the current VM's already OS-trusted provider root into disposable NSS is within the existing scope; repeat positive provenance/OS-trust checks and record its actual fingerprint, without a fixed cross-VM pin or TLS bypass.
 - Next: install Cloud browser prerequisites first; validate current source, then execute the corrected strict-TLS, unmodified-clock, fresh-readback 30-posting run. Review metrics/queue and normally merge PR #13. No real application/profile/account/consent/upload/message is authorized.
+- Recovery task `task_e_6ae1ab78dea483338e5eba7008183c40` is dispatched at `fc56b9f`; the ignored receipt is `.applypilot-dev/final-recovery-receipt.txt`. Its actual source checks remain useful. A subsequent independent review found same-frame navigation counter resets and a final location-binding read race; root has corrected the harness and added targeted regressions. Acceptance must use the corrected harness after reviewing this task's actual result; no concurrent public batch.
 
 ## Acceptance and retained decisions
 
@@ -528,3 +529,24 @@ GitHub Actions on PR #13 still could not start due to account payments/spending;
 required checks/protections and billing are unchanged. A new Cloud run must
 install prerequisites before the full suite, then produce genuine current-source
 hosted outputs. Production runtime hash is unchanged at `10f032f4...`.
+
+
+### Independent corrected-harness review
+
+The single read-only reviewer identified three material reporting boundaries.
+Root accepted and repaired them: guarded-phase frame navigation/document
+replacement now marks counters incomplete (not only detach); the final location
+DOM read must retain the exact engine-established opaque binding as well as
+visible text; and not-attempted counts use final control identity set difference
+rather than subtracting all writes, including disappeared controls. New browser
+regressions cover same-frame srcdoc replacement and cleared/changed location
+bindings between the production verification and independent read. These are
+synthetic test pages only; public clocks and fixtures remain unchanged.
+
+Runtime stays `10f032f4...`; the corrected runner hashes to
+`65b514901a6cfe644d64bd1b664f1fe94da9cab61fc137bbdf9a231d2d195522`.
+Local verification is AST parsing and diff checks only. The already-running
+fc56b9f Cloud task cannot be amended through the CLI; retain its actual full
+source checks and measurement, then execute focused harness regressions and a
+current-method public batch. Do not duplicate the running batch. One independent
+reviewer has finished; zero helpers remain active.
