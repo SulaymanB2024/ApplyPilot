@@ -330,10 +330,23 @@ class FormAssistant:
             screening_answer = answer_screening_question(
                 control, profile_data, classifier=self.classifier, job_location=job.location,
             )
+            # Provider suggestions do not exist during planning.  A complete,
+            # reviewed profile location authorizes typing only; the engine must
+            # still observe and commit exactly one city/region suggestion.
+            plain_location = (
+                field.control_type in {"location-autocomplete", "custom-dropdown"}
+                and field.label.strip().casefold().rstrip(" *:") == "location"
+            )
+            if field.control_type == "location-autocomplete" or plain_location:
+                slot, confidence = "contact.location", 0.99
             # Attestations and consents never take a screening answer.
             legal_match = bool(_LEGAL.search(reviewed_text))
             group_consent_hold = field.group_id in held_group_ids
-            if legal_match or group_consent_hold:
+            if field.control_type == "location-autocomplete" or plain_location:
+                value = _profile_value(profile, "contact.location")
+                if value:
+                    state, reason = "ready", "explicit reviewed profile location"
+            elif legal_match or group_consent_hold:
                 hold = classify_consent(
                     field.field_id, reviewed_text, required=field.required,
                     options=choices, control_type=field.control_type,

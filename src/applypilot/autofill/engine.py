@@ -87,8 +87,13 @@ _DISCOVER_SCRIPT = r"""
       const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
       const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
+      const providerQuestion = label + ' ' + groupLabel;
+      // A Greenhouse yes/no question can happen to contain the words
+      // "remote location" while using the same combobox-shaped markup.  It
+      // is a choice question, not a provider-backed place lookup.
+      const remoteWorkQuestion = /\b(?:do you plan|would you|will you|are you)\b[^?]*\bwork remotely\b/i.test(providerQuestion);
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
-        /\b(location|city|school)\b/i.test(label + ' ' + groupLabel);
+        !remoteWorkQuestion && /\b(location|city|school)\b/i.test(providerQuestion);
       const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
         (el.getAttribute('aria-multiselectable') === 'true' || el.closest('[aria-multiselectable="true"]') ||
          el.closest('[class*="control"], [class*="Control"], [data-combobox]')?.querySelector('[class*="multiValue"], [data-multi-value]'));
@@ -380,15 +385,16 @@ class AutofillEngine:
                 try:
                     candidates.first.wait_for(state="visible", timeout=self.settings.render_timeout_ms)
                 except Exception:
-                    control.fill("")
+                    self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW,
                                        "location_requires_one_observed_provider_option", expected=value)
                 wanted = self._matching_typeahead_indexes(candidates.all_text_contents(), expected, is_school)
                 if len(wanted) != 1:
-                    control.fill("")
+                    self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
                 choice = candidates.nth(wanted[0])
                 if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
+                    self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_choice_could_navigate_or_submit", expected=value)
                 location_key = (field.frame_index, field.stable_key or field.selector)
                 before = frame.evaluate(_READ_SCRIPT, [field.selector])
@@ -398,11 +404,13 @@ class AutofillEngine:
                 observed = result.get("value")
                 selection = (str(value), result.get("selection_token", ""))
                 committed = result.get("selection_token") != before.get("selection_token") or self._location_bindings.get(location_key) == selection
-                ok = result.get("found") and result.get("selection_confirmed") and self._equal(field, value, observed) and committed
+                matches_location = bool(self._matching_typeahead_indexes([str(observed or "")], expected, is_school))
+                ok = result.get("found") and result.get("selection_confirmed") and matches_location and committed
                 if ok:
                     self._location_bindings[location_key] = selection
                 else:
                     self._location_bindings.pop(location_key, None)
+                    self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_selection_not_committed", expected=value, observed=observed)
             elif field.control_type == "button-choice":
                 self._scroll_to_field(frame, field.selector)
@@ -455,6 +463,14 @@ class AutofillEngine:
             reason = "verified_readback" if ok else "readback_mismatch"
             return FieldAction(field, status, reason, value, observed)
         except Exception as exc:
+            if field.control_type == "location-autocomplete":
+                # Fail closed even when a provider widget detaches or throws
+                # between typing and selection.  Best effort is appropriate
+                # only for cleanup; the reported outcome remains a failure.
+                try:
+                    self._clear_location(self._locator(self._frame(field), field.selector))
+                except Exception:
+                    pass
             return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", value)
 
     def verify(self, field: FieldState, expected: Any, *, await_render: bool = True) -> FieldAction:
@@ -483,7 +499,9 @@ class AutofillEngine:
                     ok = self._equal(field, expected, observed)
                 if field.control_type == "location-autocomplete":
                     binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))
-                    ok = ok and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
+                    is_school = "school" in (field.label + " " + field.section_heading).casefold()
+                    matches = bool(self._matching_typeahead_indexes([str(observed or "")], str(expected), is_school))
+                    ok = matches and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
             return FieldAction(field, FieldStatus.FILLED if ok else FieldStatus.FAILED,
                                "verified_current_readback" if ok else "readback_changed_after_other_writes", expected, observed)
         except Exception as exc:
@@ -530,9 +548,24 @@ class AutofillEngine:
         target = normalize(expected)
         if is_school:
             return [index for index, option in enumerate(options) if normalize(option) == target]
-        components = [normalize(part) for part in expected.split(",") if normalize(part)]
+        # Providers disagree on whether the country is displayed, but city and
+        # region identify the requested profile location.  Never accept only a
+        # city when a region was supplied.
+        components = [normalize(part) for part in expected.split(",") if normalize(part)][:2]
         return [index for index, option in enumerate(options)
                 if all(re.search(r"(?:^| )" + re.escape(part) + r"(?: |$)", normalize(option)) for part in components)]
+
+    @staticmethod
+    def _clear_location(control: Any) -> None:
+        """Remove both typed text and any opaque provider selection token."""
+        control.fill("")
+        control.evaluate("""el => {
+          const binding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]');
+          if (binding) binding.value = '';
+          delete el.dataset.selectedValue;
+          el.dispatchEvent(new Event('change', {bubbles: true, composed: true}));
+          el.dispatchEvent(new Event('blur', {bubbles: true, composed: true}));
+        }""")
 
     @staticmethod
     def _equal(field: FieldState, expected: Any, observed: Any) -> bool:

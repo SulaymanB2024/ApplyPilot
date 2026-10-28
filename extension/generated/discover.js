@@ -128,8 +128,13 @@ globalThis.ApplyPilotDiscover = () => {
       const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
       const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
+      const providerQuestion = label + ' ' + groupLabel;
+      // A Greenhouse yes/no question can happen to contain the words
+      // "remote location" while using the same combobox-shaped markup.  It
+      // is a choice question, not a provider-backed place lookup.
+      const remoteWorkQuestion = /\b(?:do you plan|would you|will you|are you)\b[^?]*\bwork remotely\b/i.test(providerQuestion);
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
-        /\b(location|city|school)\b/i.test(label + ' ' + groupLabel);
+        !remoteWorkQuestion && /\b(location|city|school)\b/i.test(providerQuestion);
       const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
         (el.getAttribute('aria-multiselectable') === 'true' || el.closest('[aria-multiselectable="true"]') ||
          el.closest('[class*="control"], [class*="Control"], [data-combobox]')?.querySelector('[class*="multiValue"], [data-multi-value]'));
