@@ -220,10 +220,10 @@ Successfully installed SecretStorage-3.5.0 annotated-doc-0.0.5 annotated-types-0
 Actual stdout/stderr and footer:
 
 ```text
-Usage: applypilot inbox [OPTIONS] COMMAND [ARGS]...                            
-                                                                                
- Import validated internship releases or save reviewed jobs.                    
-                                                                                
+Usage: applypilot inbox [OPTIONS] COMMAND [ARGS]...
+
+ Import validated internship releases or save reviewed jobs.
+
 ╭─ Options ────────────────────────────────────────────────────────────────────╮
 │ --help          Show this message and exit.                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -249,10 +249,10 @@ Usage: applypilot inbox [OPTIONS] COMMAND [ARGS]...
 Actual stdout/stderr and footer:
 
 ```text
-Usage: applypilot copilot [OPTIONS] COMMAND [ARGS]...                          
-                                                                                
- Discover, prepare, assist forms, and review one exact job before submission.   
-                                                                                
+Usage: applypilot copilot [OPTIONS] COMMAND [ARGS]...
+
+ Discover, prepare, assist forms, and review one exact job before submission.
+
 ╭─ Options ────────────────────────────────────────────────────────────────────╮
 │ --help          Show this message and exit.                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -292,10 +292,10 @@ Usage: applypilot copilot [OPTIONS] COMMAND [ARGS]...
 Actual stdout/stderr and footer:
 
 ```text
-Usage: applypilot tracker [OPTIONS] COMMAND [ARGS]...                          
-                                                                                
- View and export the application tracker.                                       
-                                                                                
+Usage: applypilot tracker [OPTIONS] COMMAND [ARGS]...
+
+ View and export the application tracker.
+
 ╭─ Options ────────────────────────────────────────────────────────────────────╮
 │ --help          Show this message and exit.                                  │
 ╰──────────────────────────────────────────────────────────────────────────────╯
@@ -312,3 +312,5 @@ Usage: applypilot tracker [OPTIONS] COMMAND [ARGS]...
 ## Final assessment
 
 **PASS.** Commit `a01ec67e94b32730fdcf7b3e7ad7cd92ca6d5548` matched the authorized identity. Setup succeeded, all 231 focused tests and all 587 full-suite tests passed with no skips, Ruff 0.15.12 and configured strict mypy checks passed, the distributions built, all 12 required wheel module paths were present, the wheel installed cleanly into a fresh virtual environment, and all three requested isolated CLI help probes exited successfully. No live ATS measurement or application activity was performed.
+
+Receipt presentation: trailing terminal padding was trimmed for Markdown. The original retrieved Cloud patch is retained locally with SHA256 `009f73e939e9ff52d300c782ae5777f877e6257d13685dc34ec8b9aac6e20045`; command content, results and footers are unchanged.
