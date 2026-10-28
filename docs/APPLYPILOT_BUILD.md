@@ -350,3 +350,63 @@ the 30-posting guarded proof, save raw evidence locally, independently grade
 actual writes/plans and publish the final report/queue through the normal PR
 path. The existing offline 507-test evidence and 185/185 replay remain historical
 and cannot substitute for this current hosted proof.
+
+
+### Cloud continuation authorized; unique local proof saved
+
+The user explicitly selected **anonymous Cloud Chromium** for the remaining
+30-public-posting guarded proof after the Mac reached load 223 on 8 CPUs.
+Personal Codex Cloud remains the account/environment; no personal Chrome
+profile, cookies, real profile, resume or private answers may be copied there.
+The run is `task_e_6ae18c01136c8333a48c5e2be3d1e965`. It must use current
+production FormAssistant.run, a fresh anonymous context per posting, blocked
+service workers and networking disabled/aborted after public form loading,
+independent facts/readbacks, and thirty unapproved synthetic tracker drafts.
+No application, account, consent, upload, employer message or challenge action.
+
+Current-source personal-Chrome pilot **public-07** has **9/9** verified attempted
+fields; the location remains unfilled for review. All nine values were restored
+and read back at their original blank/unchecked state before closing the guarded
+tab. The complete unique local checkpoint is ignored
+`.applypilot-dev/guarded-hosted-chrome-checkpoint.json`, **725259 bytes**, SHA-256
+`9a456252808dc97ff16de4b6dc29eecc72075c2bd0b6c53f273aa5b41d45df50`.
+Root verified all three shipped JS script strings byte-for-byte against current
+source and all expected values against the independently graded Cloud export.
+The explicit-config V2 driver avoids the earlier stale helper-closure problem;
+those earlier attempts remain historical/excluded. This one posting is not the
+required thirty-posting proof. One-use local transfer servers have closed.
+
+The first repair Cloud task is READY: **509 full tests / 42 focused tests passed,
+zero skips**, lint, configured mypy and build, at `7ea7d6a` plus its three-selector
+repair (runtime `bbc824e36e2d882314e396c30813089930fe58d82c5dbd0c8530406ed34f9150`).
+Its actual minimal fix scopes the hidden location binding/results to direct
+siblings, preventing an ordinary input from inheriting another descendant's
+widget. That old-base candidate is not applied wholesale: root's newer
+`9f763c4` token-transition fix must be preserved. A separate bounded Cloud
+composition validation has been dispatched for exactly those three selector
+edits on the current source, with no duplicate public browser run.
+
+Mac Data space is below the owning storage policy's **4 GiB emergency** threshold
+(last checked 2.6 GiB). Only unique-state preservation is being written locally;
+material patch/report imports and further local browser/build/test batches are
+deferred. Existing remote Cloud execution and read-only candidate review proceed.
+No foreign cleanup, process stop, account change or new watcher is authorized.
+The goal stays active until current repair validation, actual thirty-posting
+hosted metrics, final queue/report review and the normal fork PR delivery finish.
+
+
+### Current source composition verified
+
+Cloud composition task `task_e_6ae18d6e3a788333860806b9fecf40e4` is READY.
+Root read its actual three-file patch: exactly three `:scope >` selector edits,
+the exporter runtime-hash literal, and the new validation receipt. With Data
+space recovered above the 4 GiB emergency boundary (checked 4.97 GiB), root
+applied that bounded source patch and independently matched runtime-tree
+`7e97c8d8192854af70e4ac25b6c0e79f6e1e154c496693468ea850412b1d64e0`.
+The token-transition repair remains intact. Current composed source passed
+**509 full tests / 42 focused tests, zero skips**, lint, configured typing,
+build and byte-identical recipe/model resources in personal Cloud. Details are
+in `docs/validation/APPLYPILOT_LOCATION_FINAL.md`. No local test/build ran.
+The full hosted 30-posting Cloud task remains pending. Its starting runtime
+is the preceding `8accc1a2...` source; review actual results and rerun current
+source as needed before accepting or merging the final hosted report.

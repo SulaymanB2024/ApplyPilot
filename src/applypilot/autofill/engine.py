@@ -75,8 +75,8 @@ _DISCOVER_SCRIPT = r"""
       const logicalMultiple = el.type === 'checkbox' && peers.length > 1 && (group?.querySelector('.application-label.multiple-select') || group?.matches('.ashby-application-form-input-checkbox-group'));
       const yesno = el.matches('.ashby-application-form-input-yesno');
       const locationChoices = el.matches('input[data-qa="location-input"]') &&
-        el.parentElement?.querySelector('input[type="hidden"][name="selectedLocation"]') &&
-        el.parentElement?.querySelector('.dropdown-results');
+        el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"]') &&
+        el.parentElement?.querySelector(':scope > .dropdown-results');
       const ashbyOwner = el.closest('[data-field-path]');
       const ashbyLabel = ashbyOwner?.querySelector('label.ashby-application-form-question-title') ||
         (yesno ? group?.querySelector('label.ashby-application-form-question-title') : null);
@@ -162,7 +162,7 @@ _READ_SCRIPT = r"""
   const el = current;
   if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
   const locationBinding = el.matches('input[data-qa="location-input"]') &&
-    el.parentElement?.querySelector('input[type="hidden"][name="selectedLocation"]');
+    el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"]');
   if (locationBinding) return {found: true, value: el.value, selection_confirmed: Boolean(locationBinding.value.trim()), selection_token: locationBinding.value};
   if (el.matches('.ashby-application-form-input-yesno')) {
     const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));

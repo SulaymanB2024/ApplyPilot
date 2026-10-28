@@ -24,7 +24,7 @@ from expectations import allowed
 
 ROOT = Path(__file__).resolve().parent
 REPOSITORY = ROOT.parents[1]
-EXPECTED_RUNTIME_TREE_SHA256 = "8accc1a2a0688d161a39fa2cbdb7b3195a9696826def6cef45a1bf55682b10e0"
+EXPECTED_RUNTIME_TREE_SHA256 = "7e97c8d8192854af70e4ac25b6c0e79f6e1e154c496693468ea850412b1d64e0"
 
 
 def sha256(path: Path) -> str:
