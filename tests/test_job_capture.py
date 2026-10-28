@@ -78,6 +78,19 @@ def test_import_and_capture_join_one_snapshot_with_shared_posting_id(tmp_path):
     store.close()
 
 
+def test_equivalent_default_port_capture_preserves_the_legacy_group_and_one_job(tmp_path):
+    loaded = load_release(release_file(tmp_path))
+    store = AggregationStore(tmp_path / "aggregation.sqlite3")
+    inbox = TrustedInbox(store)
+    original = inbox.save(loaded.jobs, source=SourceKind.INTERNSHIPDEADLINES, import_key=loaded.release_id, content_sha256=loaded.sha256, sequence=1)
+    capture = capture_job(url="https://jobs.lever.co:443/example/role-1", title="Product Intern", company="Example Labs", text="Short.", reviewed=True)
+    saved = inbox.save([capture], source=SourceKind.REVIEWED_CAPTURE, import_key=capture.source_job_id, content_sha256=capture.source_job_id)
+    assert saved["candidate_count"] == 1
+    assert saved["jobs"][0]["canonical_key"] == original["jobs"][0]["canonical_key"]
+    assert saved["jobs"][0]["posting_id"] == original["jobs"][0]["posting_id"]
+    store.close()
+
+
 def test_corrected_deadline_withdrawal_reopening_and_bad_import_keep_history(tmp_path):
     store = AggregationStore(tmp_path / "aggregation.sqlite3")
     inbox = TrustedInbox(store)
@@ -190,7 +203,7 @@ def test_actual_cli_import_snapshot_copilot_resume_and_history(tmp_path, monkeyp
     resume.write_text("Example Candidate. Product analysis with Python and SQL.")
     monkeypatch.setattr(config, "RESUME_PATH", resume)
     monkeypatch.setattr(config, "load_profile", lambda: {"personal": {"full_name": "Example Candidate", "email": "example@example.test"},
-        "experience": {"education_level": "Bachelor May 2027", "target_role": "product intern", "max_required_experience_years": 2},
+        "experience": {"education_level": "Bachelor May 2027", "target_role": "product analytics intern", "max_required_experience_years": 2},
         "eligibility": {"is_at_least_18": True}, "skills_boundary": {"technical": ["Python", "SQL"]}})
     monkeypatch.setattr(config, "load_search_config", lambda: {})
     actual_advance = autonomy_runner.advance_artifact_run
@@ -202,7 +215,7 @@ def test_actual_cli_import_snapshot_copilot_resume_and_history(tmp_path, monkeyp
                 requisition_id=candidate.requisition_id, evidence=("isolated synthetic first-party verifier",))
     monkeypatch.setattr(autonomy_runner, "advance_artifact_run", lambda **kwargs: actual_advance(**kwargs, verifier=Verifier()))
     runner = CliRunner()
-    path = release_file(tmp_path, [row(description="Paid product internship using Python and SQL for analytics.")])
+    path = release_file(tmp_path, [row(title="Product Analytics Intern", description="Paid product analytics internship using Python and SQL.")])
     imported = runner.invoke(app, ["inbox", "import", "--release", str(path)])
     assert imported.exit_code == 0, imported.output
     started = runner.invoke(app, ["copilot", "run", "--inbox"])
@@ -211,8 +224,9 @@ def test_actual_cli_import_snapshot_copilot_resume_and_history(tmp_path, monkeyp
     resumed = runner.invoke(app, ["copilot", "run", "--run-id", run_id])
     assert resumed.exit_code == 0, resumed.output
     with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as workflow:
-        rows = workflow.connection.execute("SELECT candidate_id,posting_metadata_json FROM workflow_candidates WHERE run_id=?", (run_id,)).fetchall()
+        rows = workflow.connection.execute("SELECT candidate_id,posting_metadata_json,state,eligibility_reasons_json FROM workflow_candidates WHERE run_id=?", (run_id,)).fetchall()
         assert len(rows) == 1 and json.loads(rows[0]["posting_metadata_json"])["release_id"] == "release-1"
+        assert rows[0]["state"] not in {"excluded", "blocked"}, dict(rows[0])
         assert workflow.connection.execute("SELECT COUNT(*) FROM workflow_approvals").fetchone()[0] == 0
         candidate = rows[0]["candidate_id"]
     history = runner.invoke(app, ["copilot", "history", "--run-id", run_id, "--candidate", candidate])

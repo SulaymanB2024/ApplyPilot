@@ -98,7 +98,11 @@ def test_csv_export_and_cli_views(tmp_path, monkeypatch) -> None:
     assert rows[0]["application_id"] == application_id
     assert rows[0]["employer"] == "Example Robotics"
 
-    monkeypatch.setattr("applypilot.tracker.cli.ApplicationTracker", lambda: tracker)
+    from applypilot import config, cli
+    monkeypatch.setattr(config, "APP_DIR", tmp_path)
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "tracker.sqlite3")
+    monkeypatch.setattr(cli, "_bootstrap_config_only", lambda: None)
+    monkeypatch.setattr("applypilot.tracker.cli.ApplicationTracker", lambda *args, **kwargs: ApplicationTracker(tmp_path / "tracker.sqlite3"))
     runner = CliRunner()
     summary = runner.invoke(app, ["tracker", "view"])
     assert summary.exit_code == 0

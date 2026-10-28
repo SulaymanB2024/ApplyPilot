@@ -1158,7 +1158,10 @@ class WorkflowStore:
         from applypilot.aggregation.timing import Deadline, instant
 
         metadata = json.loads(row["posting_metadata_json"])
-        deadline = Deadline.from_dict(metadata.get("deadline") or {})
+        raw_deadline = metadata.get("deadline")
+        # Historical integrations stored free text here. Preserve that metadata
+        # without promoting it to a confirmed cutoff or breaking history reads.
+        deadline = Deadline.from_dict(raw_deadline if isinstance(raw_deadline, dict) else {})
         next_action = str(metadata.get("next_action") or "prepare_application")
         if metadata.get("availability") in {"closed", "withdrawn"}:
             next_action = "retain_closed_history"

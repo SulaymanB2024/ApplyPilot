@@ -132,6 +132,21 @@ def test_mixed_deadline_precision_sorts_by_day_without_inventing_an_instant():
     assert soon.value == "2027-01-02" and "date only" in soon.label()
 
 
+def test_native_utc_deadline_can_carry_the_employers_display_timezone(tmp_path):
+    payload = json.loads((Path(__file__).parent / "fixtures/aggregation/idl-archive.synthetic.json").read_text())
+    payload["chunks"][0]["items"][0]["listing"]["deadline"] = {
+        "kind": "INSTANT", "at": "2026-11-30T18:00:00Z", "timeZone": "America/Chicago"}
+    manifest = payload["manifest"]
+    manifest["chunkHashes"] = [content_hash(chunk) for chunk in payload["chunks"]]
+    manifest["contentSha256"] = content_hash(manifest["chunkHashes"])
+    manifest["id"] = content_hash({key: value for key, value in manifest.items() if key != "id"})
+    path = tmp_path / "utc-native.json"
+    path.write_text(json.dumps(payload))
+    loaded = load_release(path, now=datetime(2026, 10, 28, 13, tzinfo=UTC))
+    assert loaded.jobs[0].metadata["deadline_value"] == "2026-11-30T18:00:00Z"
+    assert loaded.jobs[0].metadata["deadline_timezone"] == "America/Chicago"
+
+
 def test_deadlines_do_not_invent_instants_or_expire_estimates():
     estimated = Deadline(DeadlineKind.DATE, "2020-01-01", DeadlineCertainty.ESTIMATED)
     assert not estimated.expired() and "Estimated" in estimated.label()
@@ -143,14 +158,16 @@ def test_deadlines_do_not_invent_instants_or_expire_estimates():
     assert date_only.expired(datetime(2026, 11, 2, 13, tzinfo=UTC))
 
 
-def test_dst_offset_is_required_and_checked():
+def test_dst_offsets_and_named_display_zones_preserve_the_exact_instant():
     with pytest.raises(ValueError, match="offset"):
         Deadline(DeadlineKind.INSTANT, "2026-11-01T01:30:00", DeadlineCertainty.CONFIRMED, "America/Chicago")
     early = Deadline(DeadlineKind.INSTANT, "2026-11-01T01:30:00-05:00", DeadlineCertainty.CONFIRMED, "America/Chicago")
     late = Deadline(DeadlineKind.INSTANT, "2026-11-01T01:30:00-06:00", DeadlineCertainty.CONFIRMED, "America/Chicago")
     assert early.sort_key() < late.sort_key()
-    with pytest.raises(ValueError, match="disagrees"):
-        Deadline(DeadlineKind.INSTANT, "2026-07-01T12:00:00-06:00", DeadlineCertainty.CONFIRMED, "America/Chicago")
+    utc = Deadline(DeadlineKind.INSTANT, "2026-11-01T06:30:00Z", DeadlineCertainty.CONFIRMED, "America/Chicago")
+    assert utc.sort_key() == early.sort_key()
+    assert utc.expired(datetime(2026, 11, 1, 7, tzinfo=UTC))
+    assert not late.expired(datetime(2026, 11, 1, 7, tzinfo=UTC))
 
 
 def test_expired_release_is_not_an_employer_closure(tmp_path):

@@ -41,15 +41,16 @@ class Deadline:
     def __post_init__(self) -> None:
         if not isinstance(self.kind, DeadlineKind) or not isinstance(self.certainty, DeadlineCertainty):
             raise ValueError("deadline kind and certainty must be typed")
-        zone = ZoneInfo(self.time_zone) if self.time_zone else None
+        if self.time_zone:
+            ZoneInfo(self.time_zone)
         if self.kind is DeadlineKind.DATE:
             if len(self.value) != 10:
                 raise ValueError("a date-only deadline requires YYYY-MM-DD")
             date.fromisoformat(self.value)
         elif self.kind is DeadlineKind.INSTANT:
-            at = instant(self.value)
-            if zone and at.utcoffset() != at.astimezone(zone).utcoffset():
-                raise ValueError("deadline offset disagrees with its named timezone")
+            # The instant may be serialized in UTC while the named zone records
+            # the employer's display/calendar zone. They need not share offsets.
+            instant(self.value)
         elif self.value:
             raise ValueError("rolling and unknown deadlines cannot contain an invented date")
 

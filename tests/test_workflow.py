@@ -1561,6 +1561,7 @@ def test_posting_metadata_survives_late_updates_without_metadata(tmp_path: Path)
     store.sync_batch_result(run_dir=run_dir, result={"run_id": RUN_ID, "discoveries": [{"candidate_id": CANDIDATE_ID, "metadata": metadata}]})
     store.sync_batch_result(run_dir=run_dir, result={"run_id": RUN_ID, "discoveries": [{"candidate_id": CANDIDATE_ID, "description": "Late description"}]})
     assert store.candidate_status(RUN_ID, CANDIDATE_ID)["metadata"] == metadata
+    assert store.candidate_status(RUN_ID, CANDIDATE_ID)["deadline"]["certainty"] == "unknown"
     assert store.candidate_history(RUN_ID, CANDIDATE_ID)["metadata"] == metadata
     assert store.shortlist(RUN_ID)[0]["metadata"] == metadata
     store.close()

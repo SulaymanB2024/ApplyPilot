@@ -74,6 +74,22 @@ class TrustedInbox:
                 (run_id,source_id,source_kind,status,started_at) VALUES(?,?,?,'running',?)""",
                 (INBOX_RUN, source_id, source.value, at))
             for observation in observations:
+                # Keep the legacy URL grouping keys while joining equivalent
+                # shared identities (for example an explicit default HTTPS port).
+                identity = observation.metadata.get("posting_id")
+                if identity:
+                    for prior in self.store.connection.execute(
+                        "SELECT canonical_key,payload_json FROM job_observations WHERE run_id=? ORDER BY observation_id", (INBOX_RUN,),
+                    ).fetchall():
+                        old = json.loads(prior["payload_json"])
+                        if old["metadata"].get("posting_id") != identity:
+                            continue
+                        root = self.store._resolved_key(INBOX_RUN, prior["canonical_key"])
+                        current = self.store._resolved_key(INBOX_RUN, observation.canonical_key)
+                        if current != root:
+                            self.store.connection.execute("INSERT INTO canonical_key_aliases VALUES(?,?,?,'shared_posting_identity',?)",
+                                                          (INBOX_RUN, current, root, at))
+                        break
                 if source is SourceKind.INTERNSHIPDEADLINES:
                     public_id = str(observation.metadata["producer_posting_id"])
                     aliases = {public_id, *json.loads(str(observation.metadata.get("producer_aliases") or "[]"))}
