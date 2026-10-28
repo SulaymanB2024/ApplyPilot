@@ -10,7 +10,7 @@ Source objective: `CodexWork/claude-managed/goals/APPLYPILOT.md`, read in full.
 - Valid local hosted evidence: one Lever job, **9/9** attempts verified/cleared, synthetic data only. Original thirty-posting offline replay is separate.
 - Preliminary Cloud 73/73 is **rejected**, retained under `hosted-preliminary/`; no acceptance claim derives from it.
 - Product correction task `task_e_6ae1958adab48333863355b0319893d7` passed **513 tests** at runtime `44de9e06...`; root imported/reviewed it and added a bounded-host/final-render/literal-phone follow-up. Current runtime `10f032f40d5ace06be527f33435d301bd19103552560d5e27ee98a3e81ab01ba` still needs Cloud validation.
-- Harness/TLS/guard task `task_e_6ae19dbd72f48333b06341fa93dca04b` owns only the new benchmark/guard tests and a verified existing-CA setup helper; no full public batch in that task.
+- Harness task `task_e_6ae19dbd72f48333b06341fa93dca04b` passed its five browser/TLS/audit checks. Root imported it and added safe-entry/TLS-test refinements; combined validation is pending in the final run.
 - Next: review/import harness patch; validate the combined source and perform one final strict-TLS, unmodified-clock, fresh-readback 30-posting Cloud run; review actual metrics/queue, then normally merge the follow-up PR. No real application/profile/account/consent/upload/message is authorized.
 
 ## Acceptance and retained decisions
@@ -485,3 +485,18 @@ final task must first run current tests/lint/build and strict TLS preflight,
 then run all thirty actual public URLs with unchanged native clocks and genuine
 same-engine final audits. Candidate/runtime hashes and rejected measurements
 remain distinct. No real submissions or user profile use are authorized.
+
+
+### Final combined run dispatched
+
+The current source and corrected harness are pushed at `1360903`. Runtime-tree
+hash remains `10f032f40d5ace06be527f33435d301bd19103552560d5e27ee98a3e81ab01ba`.
+Final task: `task_e_6ae1a76e86ac83338fd3376aae2b90cd`; its receipt is in
+ignored `.applypilot-dev/final-hosted-receipt.txt`.
+It must validate the combined source once, preserve strict TLS/negative-cert
+checks and actual native clocks, then measure all thirty public jobs with
+fresh same-engine audits and stable claimed-filled denominators. No offline,
+preliminary or local-one-posting metric may substitute for those results.
+Root will review the actual patch/report/queue, fix only a material remaining
+defect, and use the normal ready fork PR merge path without billing/protection
+changes. The goal is still active; no actual application has been submitted.
