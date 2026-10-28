@@ -89,7 +89,7 @@ def resolve_screening_fact(
         name = "eligible_for_security_clearance" if re.search(r"\beligib", lower) else "holds_security_clearance"
         return _boolean(f"screening.{name}", _fact(profile, name), options)
 
-    office = re.search(r"\b(\d+|one|two|three|four|five|six|seven)\s+days?\s+per\s+week\b", lower)
+    office = re.search(r"\b(\d+|one|two|three|four|five|six|seven)\s+(?:days?|times)\s+(?:per|a)\s+week\b", lower)
     if office and re.search(r"\b(?:office|hq|headquarters)\b", lower):
         words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
         asked = words.get(office.group(1), int(office.group(1)) if office.group(1).isdigit() else 0)
@@ -104,7 +104,7 @@ def resolve_screening_fact(
             return _boolean("screening.timezone", zone.startswith("Europe/"), options)
         return ScreeningFactResolution(True, "screening.timezone", reason="timezone region is unsupported")
 
-    if re.search(r"\byears? of (?:relevant )?experience\b", lower):
+    if re.search(r"\byears? of\b.{0,40}?\bexperience\b", lower):
         years = _fact(profile, "years_relevant_experience")
         if not isinstance(years, (int, float)):
             return ScreeningFactResolution(True, "screening.years_relevant_experience", reason="experience years are missing")
@@ -114,6 +114,9 @@ def resolve_screening_fact(
             if "+" in option and numbers and years >= numbers[0]:
                 matches.append(option)
             elif len(numbers) >= 2 and numbers[0] <= years <= numbers[1]:
+                matches.append(option)
+            elif len(numbers) == 1 and re.fullmatch(r"\s*\d+\s*", option) and int(years) == numbers[0]:
+                # Single-number options count completed years.
                 matches.append(option)
         if len(matches) != 1:
             return ScreeningFactResolution(True, "screening.years_relevant_experience", reason="years do not fit exactly one offered bucket")
@@ -152,6 +155,14 @@ def resolve_screening_fact(
             if isinstance(now, bool) and isinstance(future, bool):
                 requires = now or future
         return _boolean("sponsorship.requires_future", requires, options)
+
+    if re.search(r"\bhow did you (?:hear|find out|learn) about\b", lower):
+        source = _fact(profile, "referral_source")
+        if not isinstance(source, str) or not source.strip():
+            return ScreeningFactResolution(True, "screening.referral_source", reason="referral source is missing")
+        rendered = _offered(source, options)
+        return ScreeningFactResolution(True, "screening.referral_source", rendered,
+                                       "explicit reviewed screening fact" if rendered else "referral source is not uniquely offered")
 
     if re.search(r"\bbound by any agreements?\b|\brestrictive agreement\b", lower):
         return _boolean("screening.bound_by_restrictive_agreement", _fact(profile, "bound_by_restrictive_agreement"), options)

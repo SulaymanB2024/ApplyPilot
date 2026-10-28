@@ -53,6 +53,21 @@ def _country(text: str) -> str | None:
     return None
 
 
+# Alternatives that do not split a screening question into two facts: "EU or
+# equivalent timezone", "as an employee or a contractor", "currently or have
+# you ever worked for", "now or in the future", "our San Francisco or New York
+# office". Anything else joined by and/or still needs review.
+_BENIGN_ALTERNATIVES = re.compile(
+    r"\bor equivalent\b|\b(?:an )?employee or (?:an? )?(?:contractor|consultant|intern)\b|"
+    r"\b(?:currently|now) or (?:have you ever|will you (?:\w+ )?in the future|in the future)\b|"
+    r"\b(?:in|at) our [a-z .]{2,40} or [a-z .]{2,40} offices?\b"
+)
+
+
+def _without_benign_alternatives(label: str) -> str:
+    return _BENIGN_ALTERNATIVES.sub(" ", label)
+
+
 def answer_screening_question(
     control: FieldControl,
     profile: Mapping[str, Any],
@@ -77,7 +92,7 @@ def answer_screening_question(
 
     if re.search(r"\b(not|without|unless|except|neither|unable|ineligible)\b|n't\b", label):
         return review("negated or conditional screening wording requires review")
-    if re.search(r"\b(and|or)\b", label) and slot != "screening.sponsorship":
+    if re.search(r"\b(and|or)\b", _without_benign_alternatives(label)) and slot != "screening.sponsorship":
         return review("compound screening wording requires review")
 
     fact = resolve_screening_fact(control.label, control.options, profile)

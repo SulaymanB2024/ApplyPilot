@@ -16,6 +16,7 @@ from applypilot.answers.drafts import build_narrative_draft, is_optional_additio
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.autofill.job_context import page_job_location
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
@@ -456,6 +457,11 @@ class FormAssistant:
         """Re-plan newly revealed controls and each explicitly enabled next page."""
         from applypilot.autofill import FieldAction, FieldStatus
         options = settings or AutofillSettings()
+        if not job.location:
+            # Job-country questions need the posting's own location.
+            located = page_job_location(page)
+            if located:
+                job = replace(job, location=located)
         document_variants = tuple(documents)
         engine = AutofillEngine(page, options)
         actions = []
