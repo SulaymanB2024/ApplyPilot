@@ -104,7 +104,10 @@ def build_narrative_draft(
     The LLM is optional and receives only enumerated profile facts. Its output is
     still a draft and therefore cannot authorize a form write.
     """
+    from applypilot.answers.standing import apply_copy_rules, violates_copy_rules
+
     limit = word_limit_for(question, maxlength)
+    profile = apply_copy_rules(profile)
     template, sources = _template(profile, employer, title, limit)
     client = llm_client
     if client is None and use_configured_llm:
@@ -126,7 +129,9 @@ def build_narrative_draft(
             {"role": "system", "content": "Draft a review-only job application answer using only supplied profile facts."},
             {"role": "user", "content": json.dumps(prompt, ensure_ascii=False)},
         ], temperature=0.0, max_tokens=1024).strip()
-        if generated:
+        if generated and not violates_copy_rules(generated, profile.standing):
             value = _trim_words(generated, limit)
             sources = tuple(source for source, _ in facts)
+    if violates_copy_rules(value, profile.standing):
+        value = ""  # never offer copy that mentions an excluded term
     return NarrativeDraft(question, field_id, job_context_key, value, sources, limit)

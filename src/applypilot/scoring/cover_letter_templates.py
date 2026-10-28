@@ -71,7 +71,12 @@ def render_template(
         "ai_body": ai_body.strip() if ai_body and ai_body.strip() else AI_BODY_PLACEHOLDER,
         "skill_highlight": highlight or "[Skill highlight]",
     }
-    return DraftCoverLetter(template.name, template.template.format_map(values))
+    text = template.template.format_map(values)
+    from applypilot.answers.standing import violates_copy_rules
+
+    if violates_copy_rules(text, profile.standing):
+        raise ValueError("cover letter mentions a term excluded by the applicant's copy rules")
+    return DraftCoverLetter(template.name, text)
 
 
 def render_draft_pdf(draft: DraftCoverLetter, output_path: Path) -> Path:

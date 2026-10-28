@@ -202,10 +202,23 @@ class EssayTemplate(ProfileModel):
     template: str
 
 
+class CopyRules(ProfileModel):
+    """Rules for every piece of application copy (essays, notes, letters).
+
+    Text containing a forbidden term (case-insensitive) is never used, and
+    experiences at those organizations are left out of drafts. Organizations in
+    ``lead_with`` come first in drafts.
+    """
+
+    forbidden_terms: list[str] = Field(default_factory=list)
+    lead_with: list[str] = Field(default_factory=list)
+
+
 class StandingAnswers(ProfileModel):
     """Answers the applicant gives once so unattended runs can fill them."""
 
     consents: StandingConsents = Field(default_factory=StandingConsents)
+    copy_rules: CopyRules = Field(default_factory=CopyRules)
     essay_templates: list[EssayTemplate] = Field(default_factory=list)
     additional_information: str | None = None
 

@@ -260,6 +260,14 @@ def _field_category(slot: str, text: str, control_type: str) -> str:
     return "screening"
 
 
+_STANDING_ATTESTATION = "standing consent answer (attestation)"
+
+
+def _hold_certification(proposal: FieldProposal) -> FieldProposal:
+    return replace(proposal, state="held_for_approval", value=None,
+                   reason="certification waits until every answer is verified")
+
+
 class FormAssistant:
     """Connect field understanding, profile facts, saved answers, and tracking.
 
@@ -293,6 +301,7 @@ class FormAssistant:
             )
         }
         holds: list[ConsentHold] = []
+        standing_attestations: dict[str, ConsentHold] = {}
         profile_data = profile.model_dump(mode="json")
         variants = list(documents)
         selection = select_documents(
@@ -357,7 +366,10 @@ class FormAssistant:
                     hold.kind, getattr(profile.standing.consents, hold.kind, None), hold.options, field.control_type,
                 )
                 if standing_choice is not None:
-                    value, state, reason = standing_choice, "ready", "standing consent answer"
+                    value, state = standing_choice, "ready"
+                    reason = _STANDING_ATTESTATION if hold.kind == "attestation" else "standing consent answer"
+                    if hold.kind == "attestation":
+                        standing_attestations[field.field_id] = hold
                 elif hold is not None:
                     state = "held_for_approval"
                     reason = "consent choice requires exact-job approval"
@@ -473,6 +485,15 @@ class FormAssistant:
                 context_text=field.nearby_text, option_label=field.label,
                 option_value=field.option_value,
             ))
+        if standing_attestations and any(
+            proposal.required and proposal.state not in {"ready", "skipped"} and proposal.field_id not in standing_attestations
+            for proposal in results
+        ):
+            # A truthfulness certification is only honest once every other
+            # required answer on the application is verified.
+            results = [_hold_certification(proposal) if proposal.field_id in standing_attestations else proposal
+                       for proposal in results]
+            holds.extend(standing_attestations.values())
         return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings, holds=tuple(holds))
 
     def run(
@@ -682,7 +703,12 @@ class FormAssistant:
                                reason="best-effort AI choice under exact-job approval",
                                suggested_value=suggestion)
             return replace(field, suggested_value=suggestion)
-        return replace(plan, fields=tuple(attach(field) for field in plan.fields))
+        attached = tuple(attach(field) for field in plan.fields)
+        if any(field.reason == "best-effort AI choice under exact-job approval" and field.state == "ready" for field in attached):
+            # A guessed answer means the certification can no longer be honest.
+            attached = tuple(_hold_certification(field) if field.reason == _STANDING_ATTESTATION else field
+                             for field in attached)
+        return replace(plan, fields=attached)
 
     @staticmethod
     def track(plan: FormPlan, tracker: ApplicationTracker) -> str:

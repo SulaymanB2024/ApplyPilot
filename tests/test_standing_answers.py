@@ -83,3 +83,32 @@ def test_a_model_guess_never_answers_a_screening_question() -> None:
     profile = {"start_date": {"earliest": "2027-06-01"}}
     control = FieldControl(label="Any additional information you'd like to share?", control_type="textarea")
     assert answer_screening_question(control, profile).value is None
+
+
+def test_copy_rules_keep_excluded_terms_out_of_every_answer() -> None:
+    from applypilot.answers.drafts import build_narrative_draft
+    from applypilot.answers.standing import apply_copy_rules
+
+    standing = {**STANDING, "copy_rules": {"forbidden_terms": ["Acme Secret"], "lead_with": ["Lead Co"]},
+                "additional_information": "Built tools at Acme Secret."}
+    profile = ProfileV2.model_validate({
+        "standing": standing,
+        "experience": [{"organization": "Acme Secret", "title": "Engineer"},
+                       {"organization": "Other Co", "title": "Analyst"},
+                       {"organization": "Lead Co", "title": "SEO Lead"}],
+    })
+    assert [item.organization for item in apply_copy_rules(profile).experience] == ["Lead Co", "Other Co"]
+    assert standing_essay("Additional information", profile.standing, employer="E", title="R", required=False) is None
+    draft = build_narrative_draft(question="Why do you want to join E?", field_id="f", job_context_key="k",
+                                  profile=profile, employer="E", title="R", use_configured_llm=False)
+    assert "acme secret" not in draft.value.casefold()
+
+
+def test_certification_waits_while_any_required_answer_is_unresolved() -> None:
+    certify = _field("certify", "I certify that the information provided is true and correct", "checkbox",
+                     options=("I certify that the information provided is true and correct",))
+    unanswered = _field("why", "Describe a conflict you resolved.", "textarea")
+    held = FormAssistant().plan([certify, unanswered], _profile(STANDING), JOB)
+    assert {f.field_id: f.state for f in held.fields} == {"certify": "held_for_approval", "why": "needs_review"}
+    ready = FormAssistant().plan([certify], _profile(STANDING), JOB)
+    assert (ready.fields[0].state, ready.fields[0].value) == ("ready", True)

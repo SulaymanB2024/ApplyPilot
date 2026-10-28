@@ -17,6 +17,29 @@ _DECLINES = re.compile(r"\b(no|decline|cannot|do not|don't|opt[ -]?out|not conse
 _AFFIRMS = re.compile(r"\b(yes|agree|accept|acknowledge|confirm|consent|certify|i do|understand)\b", re.I)
 
 
+def violates_copy_rules(text: str, standing: Any) -> bool:
+    """True when application copy mentions a term the applicant excluded."""
+    lowered = text.casefold()
+    return any(term.strip() and term.strip().casefold() in lowered for term in standing.copy_rules.forbidden_terms)
+
+
+def apply_copy_rules(profile: Any) -> Any:
+    """Return the profile drafts may draw on: excluded organizations removed,
+    lead-with organizations first."""
+    rules = profile.standing.copy_rules
+    if not rules.forbidden_terms and not rules.lead_with:
+        return profile
+
+    def mentions(experience: Any, terms: list[str]) -> bool:
+        text = " ".join([experience.organization, experience.title or "",
+                         *(bullet.source for bullet in experience.bullets)]).casefold()
+        return any(term.strip() and term.strip().casefold() in text for term in terms)
+
+    kept = [item for item in profile.experience if not mentions(item, rules.forbidden_terms)]
+    kept.sort(key=lambda item: 0 if mentions(item, rules.lead_with) else 1)
+    return profile.model_copy(update={"experience": kept})
+
+
 def standing_consent_choice(kind: str, decision: bool | None, options: Sequence[str], control_type: str) -> Any:
     """Return the value that expresses ``decision`` for one consent control.
 
@@ -45,9 +68,10 @@ def standing_essay(question: str, standing: Any, *, employer: str, title: str, r
         return None  # a conditional follow-up depends on an earlier answer
     if is_optional_additional_information(question, required=required):
         text = (standing.additional_information or "").strip()
-        return text or None
+        return text if text and not violates_copy_rules(text, standing) else None
     matches = [template for template in standing.essay_templates
                if any(re.search(pattern, normalized, re.I) for pattern in template.match)]
     if len(matches) != 1:
         return None
-    return matches[0].template.replace("{company}", employer).replace("{role}", title).strip() or None
+    text = matches[0].template.replace("{company}", employer).replace("{role}", title).strip()
+    return text if text and not violates_copy_rules(text, standing) else None
