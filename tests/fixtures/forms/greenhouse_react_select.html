@@ -1,0 +1,60 @@
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html><body>
+<form id="application">
+  <label for="authorization">Are you authorized to work in the United States?</label>
+  <div class="select-control" data-combobox><span data-single-value></span>
+    <input id="authorization" role="combobox" aria-expanded="false" aria-controls="authorization-listbox">
+  </div>
+  <label for="residence">Country where you currently reside</label>
+  <div class="select-control" data-combobox><span data-single-value></span>
+    <input id="residence" role="combobox" aria-expanded="false" aria-controls="residence-listbox">
+  </div>
+  <fieldset><legend>Phone</legend><label for="country">Country</label>
+    <div class="select-control" data-combobox><span data-single-value></span>
+      <input id="country" role="combobox" aria-expanded="false" aria-controls="country-listbox">
+    </div>
+  </fieldset>
+  <label for="school">School</label>
+  <div class="select-control" data-combobox><span data-single-value></span>
+    <input id="school" role="combobox" aria-expanded="false" aria-controls="school-listbox">
+  </div>
+  <button type="submit">Submit application</button>
+</form>
+<output id="submits">0</output>
+<script>
+// Clean-room fixture: only the relevant ARIA behavior is reproduced.
+const choices = {
+  authorization: ['Yes', 'No'],
+  residence: ['Canada', 'United States', 'United Kingdom'],
+  country: ['Canada +1', 'United States +1', 'United Kingdom +44']
+};
+let submits = 0;
+application.addEventListener('submit', event => { event.preventDefault(); submits++; document.querySelector('#submits').value = submits; });
+function close(input) {
+  document.getElementById(input.getAttribute('aria-controls'))?.remove();
+  input.setAttribute('aria-expanded', 'false');
+}
+function open(input) {
+  if (input.getAttribute('aria-expanded') === 'true') return;
+  input.setAttribute('aria-expanded', 'true');
+  const list = document.createElement('div');
+  list.id = input.getAttribute('aria-controls'); list.setAttribute('role', 'listbox');
+  if (!choices[input.id]) {
+    const loading = document.createElement('div'); loading.setAttribute('role', 'status'); loading.textContent = 'Loading…'; list.append(loading);
+  } else choices[input.id].forEach(label => {
+    const option = document.createElement('div'); option.setAttribute('role', 'option'); option.textContent = label;
+    option.addEventListener('click', () => { input.parentElement.querySelector('[data-single-value]').textContent = label; close(input); });
+    list.append(option);
+  });
+  input.parentElement.append(list);
+}
+document.querySelectorAll('[role=combobox]').forEach(input => {
+  input.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown') { event.preventDefault(); open(input); }
+    if (event.key === 'Escape') { event.preventDefault(); close(input); }
+  });
+  input.addEventListener('click', () => open(input));
+});
+</script>
+</body></html>

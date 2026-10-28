@@ -339,7 +339,9 @@ def test_unloaded_dropdown_stays_in_review_without_stopping_confirmed_fields():
                                      settings=AutofillSettings(dry_run=False))
         assert result['plan']['fields'][0]['state'] == 'needs_review'
         assert page.locator('#city').input_value() == ''
-        assert page.evaluate('window.dropdownClicks || 0') == 0
+        # Active option enumeration opens the control once; it still does not
+        # type or commit an unobserved value.
+        assert page.evaluate('window.dropdownClicks || 0') == 1
         assert page.locator('#name').input_value() == 'Morgan Example'
         assert result['submission_authorized'] is False
         browser.close()

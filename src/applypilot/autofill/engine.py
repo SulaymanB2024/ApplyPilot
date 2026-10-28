@@ -9,12 +9,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
 import re
 from typing import Any
 
+from .labels import LABEL_RESOLVER_JS
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
+from .combobox import enumerate_options as enumerate_combobox_options, select_option
 
 _DISCOVER_SCRIPT = r"""
 () => {
@@ -44,15 +47,8 @@ _DISCOVER_SCRIPT = r"""
     const local = path.join(' > ');
     return prefix ? prefix + ' >>> ' + local : local;
   };
-  const labelFor = (el, root) => {
-    const labelled = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
-      .map(id => text(root.getElementById ? root.getElementById(id) : document.getElementById(id))).join(' ');
-    const explicit = el.id && root.querySelector ? root.querySelector('label[for="' + cssEscape(el.id) + '"]') : null;
-    const upload = el.type === 'file' && el.id && root.getElementById ? root.getElementById('upload-label-' + el.id) : null;
-    const ashby = el.closest('[data-field-path]')?.querySelector('label.ashby-application-form-question-title');
-    return text(upload) || labelled || text(explicit) || text(el.closest && el.closest('label')) || text(ashby) ||
-      el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('name') || el.id || '';
-  };
+  const resolveLabel = __LABEL_RESOLVER__;
+  const labelFor = (el, root) => resolveLabel(el, root).label;
   while (roots.length) {
     const entry = roots.shift();
     const root = entry.root;
@@ -65,7 +61,8 @@ _DISCOVER_SCRIPT = r"""
       if (el.disabled || el.readOnly || (['password', 'hidden', 'submit', 'reset', 'button', 'image'].includes(el.type) && el.getAttribute('role') !== 'combobox') || el.getAttribute('aria-hidden') === 'true') return;
       if (el.type !== 'file' && (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden')) return;
       const selector = selectorFor(el, entry.prefix);
-      const label = labelFor(el, root);
+      const resolvedLabel = resolveLabel(el, root);
+      const label = resolvedLabel.label;
       const group = el.closest('fieldset, [role="group"], .application-question, .ashby-application-form-field-entry');
       const groupLabel = text(group && group.querySelector('legend, .application-label, .ashby-application-form-question-title'));
       const peers = group && ['radio', 'checkbox'].includes(el.type)
@@ -103,13 +100,14 @@ _DISCOVER_SCRIPT = r"""
         name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
         option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
         section_heading: groupLabel,
-        nearby_text: help || text(ashbyOwner)
+        nearby_text: help || text(ashbyOwner),
+        field_role: resolvedLabel.role
       });
     });
   }
   return results;
 }
-"""
+""".replace("__LABEL_RESOLVER__", LABEL_RESOLVER_JS)
 
 _WRITE_SCRIPT = r"""
 ([selector, kind, value]) => {
@@ -208,6 +206,7 @@ class AutofillEngine:
         self.actions: list[FieldAction] = []
         self.discovery_errors: list[str] = []
         self._location_bindings: dict[tuple[int, str], tuple[str, str]] = {}
+        self._combobox_options: dict[tuple[int, str], tuple[str, ...]] = {}
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -223,6 +222,23 @@ class AutofillEngine:
                 continue
             fields.extend(FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields)
         return fields
+
+    def enumerate_options(self, fields: Sequence[FieldState]) -> list[FieldState]:
+        """Actively expose options for custom dropdowns after passive discovery."""
+        enriched = []
+        for field in fields:
+            if field.control_type != "custom-dropdown" or field.options:
+                enriched.append(field)
+                continue
+            key = (field.frame_index, field.stable_key or field.field_id)
+            if key not in self._combobox_options:
+                try:
+                    self._combobox_options[key] = enumerate_combobox_options(self._frame(field), field)
+                except Exception:
+                    self._combobox_options[key] = ()
+            options = self._combobox_options[key]
+            enriched.append(replace(field, options=options))
+        return enriched
 
     @staticmethod
     def _frame_chain_visible(frame: Any) -> bool:
@@ -353,14 +369,9 @@ class AutofillEngine:
                 observed, ok = result.get("value"), result.get("found") and self._equal(field, value, result.get("value"))
             elif field.control_type == "custom-dropdown":
                 self._scroll_to_field(frame, field.selector)
-                control = self._locator(frame, field.selector)
-                if not control.evaluate("el => el.tagName !== 'BUTTON' || !el.form || el.getAttribute('type') === 'button'"):
-                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "dropdown_button_could_submit")
-                control.click()
-                frame.get_by_role("option", name=str(value), exact=True).click()
+                observed = select_option(frame, field, str(value))
                 self._await_native_render(frame)
-                result = frame.evaluate(_READ_SCRIPT, [field.selector])
-                observed, ok = result.get("value"), result.get("found") and str(value) in str(result.get("value", ""))
+                ok = self._equal(field, value, observed)
             else:
                 self._scroll_to_field(frame, field.selector)
                 if field.control_type in {"checkbox", "radio"} and not isinstance(value, bool):
@@ -399,6 +410,11 @@ class AutofillEngine:
             else:
                 observed = result.get("value")
                 ok = result.get("found") and (self._equal(field, expected, observed) or self._equal(field, expected, result.get("selected_label")))
+                if field.control_type == "custom-dropdown":
+                    observed = self._locator(frame, field.selector).evaluate(
+                        "el => (el.value || el.closest('[class*=control], [class*=Control], [data-combobox]')?.querySelector('[class*=singleValue], [data-single-value]')?.textContent || '').trim()"
+                    )
+                    ok = self._equal(field, expected, observed)
                 if field.control_type == "location-autocomplete":
                     binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                     ok = ok and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))

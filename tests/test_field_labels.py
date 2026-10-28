@@ -1,0 +1,64 @@
+"""Fixture-backed tests for human-readable form field labels.
+
+Copyright (C) 2026 ApplyPilot contributors
+SPDX-License-Identifier: AGPL-3.0-only
+"""
+
+from pathlib import Path
+
+import pytest
+
+from applypilot.autofill.engine import AutofillEngine
+from applypilot.autofill.labels import resolve_label
+
+
+FIXTURES = Path(__file__).parent / "fixtures" / "forms"
+
+
+def test_python_resolver_obeys_precedence_and_rejects_identifiers() -> None:
+    resolved = resolve_label(
+        ["cards[6251501e-20c7-4f7d-9581-947bd912ae79][field0]"],
+        ["  Human   question  "],
+    )
+    assert resolved.label == "Human question"
+    assert resolve_label(["sha256:deadbeef"]).label == ""
+    assert resolve_label([], resume_parse=True).role == "resume_parse"
+
+
+@pytest.fixture()
+def browser_page():
+    pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.abort())
+        yield page
+        browser.close()
+
+
+def test_lever_card_controls_get_nearby_human_labels(browser_page) -> None:
+    browser_page.set_content((FIXTURES / "lever_cards.html").read_text())
+
+    fields = AutofillEngine(browser_page).discover()
+    labels = [field.label for field in fields]
+
+    assert labels == [
+        "How many years of Python experience do you have?",
+        "Please tell us how you heard about this opportunity",
+        "Why are you interested in this role?",
+        "Yes",
+        "No",
+    ]
+    assert all(label and "cards[" not in label.casefold() for label in labels)
+
+
+def test_ashby_resume_parse_input_has_label_and_non_upload_role(browser_page) -> None:
+    browser_page.set_content((FIXTURES / "ashby_unlabeled_file.html").read_text())
+
+    fields = AutofillEngine(browser_page).discover()
+
+    assert len(fields) == 1
+    assert fields[0].label == "Autofill from résumé"
+    assert fields[0].field_role == "resume_parse"

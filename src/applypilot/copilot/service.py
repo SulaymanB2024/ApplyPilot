@@ -138,6 +138,8 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
         return None
     if slot.startswith("contact."):
         key = slot.split(".", 1)[1]
+        if key == "phone_country_code":
+            key = "country"
         if key in {"city_region", "location"}:
             keys = ("city", "region") if key == "city_region" else ("city", "region", "country")
             if all(not _review_pending(profile, "contact." + item) and getattr(profile.contact, item) for item in keys):
@@ -258,7 +260,11 @@ class FormAssistant:
                 if saved is not None:
                     value, state, reason = saved.value, "ready", "exact-context user-approved answer"
             if state == "ready" and field.options and field.control_type not in {"radio", "checkbox"}:
-                matches = [option for option in field.options if option.strip().casefold() == str(value).strip().casefold()]
+                if slot == "contact.phone_country_code":
+                    prefix = str(value).strip().casefold()
+                    matches = [option for option in field.options if option.strip().casefold().startswith(prefix + " ")]
+                else:
+                    matches = [option for option in field.options if option.strip().casefold() == str(value).strip().casefold()]
                 if len(matches) == 1:
                     value = matches[0]
                 else:
@@ -277,7 +283,7 @@ class FormAssistant:
             if field.control_type == "location-autocomplete" and not field.options:
                 value, state, reason = None, "needs_review", "location requires one observed provider option; typed text alone is not a selection"
             if field.control_type == "custom-dropdown" and not field.options:
-                value, state, reason = None, "needs_review", "dropdown requires an observed offered option before automatic selection"
+                value, state, reason = None, "needs_review", "async_options"
             results.append(FieldProposal(
                 field.field_id, question, field.selector, field.frame_url, slot, state, reason,
                 field.required, value if state == "ready" else None, confidence, choices,
@@ -322,6 +328,7 @@ class FormAssistant:
                 if not fields:
                     blocked = "no_application_fields_observed"
                     break
+                fields = engine.enumerate_options(fields)
                 if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):
                     blocked = "applicant_challenge_requires_user_action"
                     break

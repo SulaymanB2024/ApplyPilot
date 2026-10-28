@@ -1,0 +1,94 @@
+"""Safe enumeration and selection for ARIA single-value comboboxes.
+
+Copyright (C) 2026 ApplyPilot contributors
+SPDX-License-Identifier: AGPL-3.0-only
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .models import FieldState
+
+_MAX_OPTIONS = 300
+
+
+def _control(frame: Any, field: FieldState) -> Any:
+    # Playwright pierces open shadow roots for ordinary CSS locators.  The
+    # discovery selector uses explicit boundaries, which can safely be reduced
+    # here because each segment was unique in its own root when discovered.
+    parts = [part.strip() for part in field.selector.split(">>>")]
+    locator = frame.locator("css:light=" + parts[0])
+    for part in parts[1:]:
+        locator = locator.locator(part)
+    return locator
+
+
+def _open(frame: Any, field: FieldState) -> tuple[Any, Any]:
+    control = _control(frame, field)
+    safe = control.evaluate(
+        "el => el.tagName !== 'BUTTON' && el.type !== 'submit' && "
+        "(!el.closest('button') || el.closest('button').type !== 'submit')"
+    )
+    if not safe:
+        raise ValueError("combobox interaction could submit")
+    control.focus()
+    control.press("ArrowDown")
+    listbox_id = control.get_attribute("aria-controls")
+    listbox = frame.locator("[role='listbox']" + (f"#{listbox_id}" if listbox_id else ""))
+    if listbox.count() == 0 or not listbox.first.is_visible():
+        control.click()
+    return control, listbox
+
+
+def enumerate_options(frame: Any, field: FieldState) -> tuple[str, ...]:
+    """Open *field*, collect at most 300 exact option labels, then close it."""
+    control, listbox = _open(frame, field)
+    labels: list[str] = []
+    try:
+        if listbox.count() == 0:
+            return ()
+        previous_height = -1
+        for _ in range(_MAX_OPTIONS):
+            options = listbox.first.get_by_role("option")
+            for index in range(options.count()):
+                label = " ".join(options.nth(index).inner_text().split())
+                if label and label not in labels:
+                    labels.append(label)
+                    if len(labels) == _MAX_OPTIONS:
+                        return tuple(labels)
+            height = listbox.first.evaluate("el => el.scrollHeight")
+            position = listbox.first.evaluate("el => { el.scrollTop += el.clientHeight; return el.scrollTop; }")
+            if height == previous_height and position >= height - listbox.first.evaluate("el => el.clientHeight"):
+                break
+            previous_height = height
+        return tuple(labels)
+    finally:
+        control.press("Escape")
+
+
+def select_option(frame: Any, field: FieldState, label: str) -> str:
+    """Select one exact observed option and return its committed display text."""
+    control, listbox = _open(frame, field)
+    if listbox.count() != 1:
+        control.press("Escape")
+        raise ValueError("combobox listbox is unavailable or ambiguous")
+    option = listbox.get_by_role("option", name=label, exact=True)
+    if option.count() != 1:
+        control.press("Escape")
+        raise ValueError("combobox option is unavailable or ambiguous")
+    if not option.evaluate(
+        "el => !el.closest('a[href]') && (!el.closest('button') || el.closest('button').type !== 'submit')"
+    ):
+        control.press("Escape")
+        raise ValueError("combobox option could navigate or submit")
+    option.click()
+    return control.evaluate(
+        """el => {
+          const value = (el.value || '').trim();
+          if (value) return value;
+          const owner = el.closest('[class*="control"], [class*="Control"], [data-combobox]') || el.parentElement;
+          const single = owner && owner.querySelector('[class*="singleValue"], [data-single-value]');
+          return single ? (single.innerText || single.textContent || '').trim() : '';
+        }"""
+    )
