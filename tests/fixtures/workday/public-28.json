@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "kind": "public_dom_metadata",
+  "ats": "workday",
+  "benchmark_id": "public-28",
+  "employer": "NVIDIA",
+  "title": "NVIDIA 2027 Internships: Systems Software Engineering",
+  "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-2027-Internships--Systems-Software-Engineering_JR2023492/apply/applyManually",
+  "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/NVIDIA-2027-Internships--Systems-Software-Engineering_JR2023492",
+  "retrieved_utc": "2026-10-28T03:09:15.707Z",
+  "stage": "Create Account/Sign In; later application fields unavailable",
+  "gate": "account_required",
+  "markers": {
+    "buttons": [
+      "Sign In",
+      "Sign in with Google",
+      "Sign in with LinkedIn",
+      "Sign in with email"
+    ],
+    "headings": [
+      "CAREERS AT NVIDIA",
+      "NVIDIA 2027 Internships: Systems Software Engineering",
+      "Sign In"
+    ]
+  },
+  "fields": [],
+  "source": {
+    "path": "benchmarks/public_postings/captures.json",
+    "sha256": "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041",
+    "record_sha256": "3446d4db0b417f700d6c4ac4092590b7c545a168b22f2dab9d7c0c2db4321066",
+    "method": "hosted DOM read only; no values entered"
+  },
+  "later_pages": {
+    "observed": false,
+    "boundary": "Account gate",
+    "test_fixture": "multipage.synthetic.html"
+  },
+  "http_recheck": {
+    "state": "public_shell_only",
+    "checked_utc": "2026-10-28T16:54:25.510284+00:00",
+    "status": 200,
+    "response_sha256": "64f8f7cad10f591250226acf2105eff0ef87099322e33790dec27281e5c46b70",
+    "bytes": 20919,
+    "job_title": "NVIDIA 2027 Internships: Systems Software Engineering",
+    "note": "No rendered DOM or hidden application fields claimed; session configuration discarded"
+  }
+}

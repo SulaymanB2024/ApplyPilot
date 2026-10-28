@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "kind": "public_dom_metadata",
+  "ats": "workday",
+  "benchmark_id": "public-30",
+  "employer": "NVIDIA",
+  "title": "NVIDIA 2027 Internships: Digital Circuit Design",
+  "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-2027-Internships--Digital-Circuit-Design_JR2023504/apply/applyManually",
+  "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/NVIDIA-2027-Internships--Digital-Circuit-Design_JR2023504",
+  "retrieved_utc": "2026-10-28T03:10:20.117Z",
+  "stage": "Create Account/Sign In; later application fields unavailable",
+  "gate": "account_required",
+  "markers": {
+    "buttons": [
+      "Sign In",
+      "Sign in with Google",
+      "Sign in with LinkedIn",
+      "Sign in with email"
+    ],
+    "headings": [
+      "CAREERS AT NVIDIA",
+      "NVIDIA 2027 Internships: Digital Circuit Design",
+      "Sign In"
+    ]
+  },
+  "fields": [],
+  "source": {
+    "path": "benchmarks/public_postings/captures.json",
+    "sha256": "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041",
+    "record_sha256": "ee8a0f5b97bf6cc6cbedf1ea1020fcaea20aa8235bc3d220f883f28914c88dae",
+    "method": "hosted DOM read only; no values entered"
+  },
+  "later_pages": {
+    "observed": false,
+    "boundary": "Account gate",
+    "test_fixture": "multipage.synthetic.html"
+  },
+  "http_recheck": {
+    "state": "public_shell_only",
+    "checked_utc": "2026-10-28T16:54:26.554831+00:00",
+    "status": 200,
+    "response_sha256": "f29ecf0bbbffcca7dcd1ab6dfc8472b5c08877460dd655724db775b242e83159",
+    "bytes": 14599,
+    "job_title": "NVIDIA 2027 Internships: Digital Circuit Design",
+    "note": "No rendered DOM or hidden application fields claimed; session configuration discarded"
+  }
+}

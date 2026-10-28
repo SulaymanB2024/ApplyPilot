@@ -17,15 +17,31 @@
       "kind": "text",
       "selectors": [
         {
-          "css": "input[name='firstName']",
-          "note": "ATS-specific stable attribute"
+          "css": "input#first-name-input",
+          "note": "Observed stable attribute or scoped fallback"
         },
         {
-          "css": "input[autocomplete='given-name']",
-          "note": "semantic fallback"
+          "css": "input[name=\"firstName\"]",
+          "note": "Observed stable attribute or scoped fallback"
         }
       ],
       "profile_path": "contact.first_name",
+      "sensitive": false
+    },
+    {
+      "name": "last_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input#last-name-input",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[name=\"lastName\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.last_name",
       "sensitive": false
     },
     {
@@ -33,15 +49,111 @@
       "kind": "email",
       "selectors": [
         {
-          "css": "input[name='email']",
-          "note": "ATS-specific stable attribute"
+          "css": "input#email-input",
+          "note": "Observed stable attribute or scoped fallback"
         },
         {
-          "css": "input[type='email']",
-          "note": "semantic fallback"
+          "css": "input[name=\"email\"]",
+          "note": "Observed stable attribute or scoped fallback"
         }
       ],
       "profile_path": "contact.email",
+      "sensitive": false
+    },
+    {
+      "name": "confirm_email",
+      "kind": "email",
+      "selectors": [
+        {
+          "css": "input#confirm-email-input",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[name=\"confirmEmail\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.email",
+      "sensitive": false
+    },
+    {
+      "name": "phone",
+      "kind": "tel",
+      "selectors": [
+        {
+          "css": "oc-phone-field input[type=\"tel\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[type=\"tel\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.phone",
+      "sensitive": false
+    },
+    {
+      "name": "linkedin",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input#linkedin-input",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[name=\"linkedin\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "links.linkedin",
+      "sensitive": false
+    },
+    {
+      "name": "website",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input#website-input",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[name=\"website\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "links.website",
+      "sensitive": false
+    },
+    {
+      "name": "facebook",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input#facebook-input",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[name=\"facebook\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "links.facebook",
+      "sensitive": false
+    },
+    {
+      "name": "x",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input#twitter-input",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[name=\"twitter\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "links.x",
       "sensitive": false
     },
     {
@@ -49,12 +161,12 @@
       "kind": "dropdown",
       "selectors": [
         {
-          "css": "button[aria-haspopup='listbox']",
-          "note": "ATS-specific stable attribute"
+          "css": "oc-location-field [role=\"combobox\"]",
+          "note": "Observed stable attribute or scoped fallback"
         },
         {
-          "css": "[role='combobox']",
-          "note": "semantic fallback"
+          "css": "[role=\"combobox\"][aria-label=\"City\"]",
+          "note": "Observed stable attribute or scoped fallback"
         }
       ],
       "profile_path": null,
@@ -65,12 +177,12 @@
       "kind": "file",
       "selectors": [
         {
-          "css": "input[name='resume']",
-          "note": "ATS-specific stable attribute"
+          "css": "oc-resume-upload input[type=\"file\"]",
+          "note": "Observed stable attribute or scoped fallback"
         },
         {
-          "css": "input[type='file']",
-          "note": "semantic fallback"
+          "css": "input[name=\"resume\"]",
+          "note": "Observed stable attribute or scoped fallback"
         }
       ],
       "profile_path": "documents.resume",
@@ -84,7 +196,35 @@
     },
     {
       "operation": "fill",
+      "control": "last_name"
+    },
+    {
+      "operation": "fill",
       "control": "email"
+    },
+    {
+      "operation": "fill",
+      "control": "confirm_email"
+    },
+    {
+      "operation": "fill",
+      "control": "phone"
+    },
+    {
+      "operation": "fill",
+      "control": "linkedin"
+    },
+    {
+      "operation": "fill",
+      "control": "website"
+    },
+    {
+      "operation": "fill",
+      "control": "facebook"
+    },
+    {
+      "operation": "fill",
+      "control": "x"
     },
     {
       "operation": "dropdown_search",
@@ -132,6 +272,7 @@
     ]
   },
   "provenance": [
-    "https://developers.smartrecruiters.com/docs/posting-api"
+    "https://developers.smartrecruiters.com/docs/posting-api",
+    "https://github.com/SulaymanB2024/ApplyPilot/blob/2b0e2655bdb884cc93fecb1e6a95eee6fee07168/benchmarks/public_postings/captures.json"
   ]
 }

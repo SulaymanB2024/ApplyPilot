@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "kind": "public_dom_metadata",
+  "ats": "workday",
+  "benchmark_id": "public-25",
+  "employer": "NVIDIA",
+  "title": "NVIDIA 2027 Internships: Deep Learning",
+  "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-2027-Internships--Deep-Learning_JR2023497-1/apply/applyManually",
+  "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/NVIDIA-2027-Internships--Deep-Learning_JR2023497-1",
+  "retrieved_utc": "2026-10-28T03:08:54.954Z",
+  "stage": "Create Account/Sign In; later application fields unavailable",
+  "gate": "account_required",
+  "markers": {
+    "buttons": [
+      "Sign In",
+      "Sign in with Google",
+      "Sign in with LinkedIn",
+      "Sign in with email"
+    ],
+    "headings": [
+      "CAREERS AT NVIDIA",
+      "NVIDIA 2027 Internships: Deep Learning",
+      "Sign In"
+    ]
+  },
+  "fields": [],
+  "source": {
+    "path": "benchmarks/public_postings/captures.json",
+    "sha256": "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041",
+    "record_sha256": "fa27a115ea98905a25558c90e9ce56ac4f897bb59fbd7d8c0626ea0ded56092f",
+    "method": "hosted DOM read only; no values entered"
+  },
+  "later_pages": {
+    "observed": false,
+    "boundary": "Account gate",
+    "test_fixture": "multipage.synthetic.html"
+  },
+  "http_recheck": {
+    "state": "public_shell_only",
+    "checked_utc": "2026-10-28T16:54:23.545743+00:00",
+    "status": 200,
+    "response_sha256": "bffa167636312094e1d43fdc481303f8f862538d5f0f874312301d30726998ac",
+    "bytes": 16104,
+    "job_title": "NVIDIA 2027 Internships: Deep Learning",
+    "note": "No rendered DOM or hidden application fields claimed; session configuration discarded"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "kind": "public_dom_metadata",
+  "ats": "workday",
+  "benchmark_id": "public-27",
+  "employer": "NVIDIA",
+  "title": "NVIDIA Spring 2027 Internships: Developer and Performance Technology",
+  "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-Spring-2027-Internships--Developer-and-Performance-Technology_JR2023499/apply/applyManually",
+  "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/NVIDIA-Spring-2027-Internships--Developer-and-Performance-Technology_JR2023499",
+  "retrieved_utc": "2026-10-28T03:09:08.863Z",
+  "stage": "Create Account/Sign In; later application fields unavailable",
+  "gate": "account_required",
+  "markers": {
+    "buttons": [
+      "Sign In",
+      "Sign in with Google",
+      "Sign in with LinkedIn",
+      "Sign in with email"
+    ],
+    "headings": [
+      "CAREERS AT NVIDIA",
+      "NVIDIA Spring 2027 Internships: Developer and Performance Technology",
+      "Sign In"
+    ]
+  },
+  "fields": [],
+  "source": {
+    "path": "benchmarks/public_postings/captures.json",
+    "sha256": "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041",
+    "record_sha256": "d6ba71bcf392dc361b5dbc18c223d70dd193b4e6c532999995692ef3e3b9af78",
+    "method": "hosted DOM read only; no values entered"
+  },
+  "later_pages": {
+    "observed": false,
+    "boundary": "Account gate",
+    "test_fixture": "multipage.synthetic.html"
+  },
+  "http_recheck": {
+    "state": "public_shell_only",
+    "checked_utc": "2026-10-28T16:54:24.662297+00:00",
+    "status": 200,
+    "response_sha256": "5505847218807651f6eadb2daa897c31cc07004e91fab89355568ea85f0625c1",
+    "bytes": 19896,
+    "job_title": "NVIDIA Spring 2027 Internships: Developer and Performance Technology",
+    "note": "No rendered DOM or hidden application fields claimed; session configuration discarded"
+  }
+}
