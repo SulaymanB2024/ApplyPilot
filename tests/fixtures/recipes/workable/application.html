@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Copyright (C) 2026 ApplyPilot contributors -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html><head><meta charset="utf-8"></head><body class="wk-application"><main data-wk-step="application"><form>
+<fieldset><legend>Contact and links</legend>
+<label>First name<input id="wk-first-name" name="first-name" type="text"></label>
+<label>Last name<input id="wk-last-name" name="last-name" type="text"></label>
+<label>Email address<input id="wk-email" name="email" type="email"></label>
+<label>Phone number<input id="wk-phone" name="phone" type="tel"></label>
+<label>LinkedIn profile<input id="wk-linkedin" name="linkedin" type="url"></label>
+<label>Website<input id="wk-website" name="website" type="url"></label>
+</fieldset>
+<fieldset><legend>Documents</legend>
+<label>Résumé<input id="wk-resume" name="resume" type="file" accept="application/pdf"></label>
+<label>Cover letter<input id="wk-cover-letter" name="cover-letter" type="file" accept="application/pdf"></label>
+</fieldset>
+<fieldset><legend>Education</legend>
+<label>School<input id="wk-school" name="school" type="text"></label>
+<label>Degree<input id="wk-degree" name="degree" type="text"></label>
+</fieldset>
+<fieldset><legend>Experience</legend>
+<label>Employer<input id="wk-employer" name="employer" type="text"></label>
+<label>Job title<input id="wk-job-title" name="job-title" type="text"></label>
+</fieldset>
+<fieldset><legend>Eligibility</legend>
+<label><input id="wk-authorized" name="work-authorized" type="checkbox"> Authorized to work</label>
+<label><input id="wk-sponsorship" name="sponsorship" type="checkbox"> Require sponsorship</label>
+</fieldset>
+<fieldset><legend>Voluntary EEO</legend>
+<label>Gender<select id="wk-gender" name="gender" aria-label="Gender"><option value="">Select</option><option>Decline to answer</option></select></label>
+<label>Race or ethnicity<select id="wk-race" name="race" aria-label="Race or ethnicity"><option value="">Select</option><option>Decline to answer</option></select></label>
+<label>Veteran status<select id="wk-veteran" name="veteran" aria-label="Veteran status"><option value="">Select</option><option>Decline to answer</option></select></label>
+<label>Disability status<select id="wk-disability" name="disability" aria-label="Disability status"><option value="">Select</option><option>Decline to answer</option></select></label>
+</fieldset>
+<label>Why are you interested?<textarea id="wk-custom-question" name="custom-question"></textarea></label>
+<button type="button" data-wk-continue>Continue</button>
+<button type="submit">Submit application</button>
+</form></main></body></html>

@@ -1,0 +1,25 @@
+{
+  "recipe": "recruitee",
+  "url": "https://acme.recruitee.com/o/software-engineer",
+  "primary_selectors": {
+    "first_name": "#rc-first-name",
+    "last_name": "#rc-last-name",
+    "email": "#rc-email",
+    "phone": "#rc-phone",
+    "linkedin": "#rc-linkedin",
+    "website": "#rc-website",
+    "resume": "#rc-resume",
+    "cover_letter": "#rc-cover-letter",
+    "school": "#rc-school",
+    "degree": "#rc-degree",
+    "employer": "#rc-employer",
+    "job_title": "#rc-job-title",
+    "work_authorized": "#rc-authorized",
+    "sponsorship": "#rc-sponsorship",
+    "gender": "#rc-gender",
+    "race_ethnicity": "#rc-race",
+    "veteran_status": "#rc-veteran",
+    "disability_status": "#rc-disability",
+    "custom_question": "#rc-custom-question"
+  }
+}

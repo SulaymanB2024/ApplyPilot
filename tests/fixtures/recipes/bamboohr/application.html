@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Copyright (C) 2026 ApplyPilot contributors -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html><head><meta charset="utf-8"></head><body class="bhr-application"><main data-bhr-step="application"><form>
+<fieldset><legend>Contact and links</legend>
+<label>First name<input id="bhr-first-name" name="first-name" type="text"></label>
+<label>Last name<input id="bhr-last-name" name="last-name" type="text"></label>
+<label>Email address<input id="bhr-email" name="email" type="email"></label>
+<label>Phone number<input id="bhr-phone" name="phone" type="tel"></label>
+<label>LinkedIn profile<input id="bhr-linkedin" name="linkedin" type="url"></label>
+<label>Website<input id="bhr-website" name="website" type="url"></label>
+</fieldset>
+<fieldset><legend>Documents</legend>
+<label>Résumé<input id="bhr-resume" name="resume" type="file" accept="application/pdf"></label>
+<label>Cover letter<input id="bhr-cover-letter" name="cover-letter" type="file" accept="application/pdf"></label>
+</fieldset>
+<fieldset><legend>Education</legend>
+<label>School<input id="bhr-school" name="school" type="text"></label>
+<label>Degree<input id="bhr-degree" name="degree" type="text"></label>
+</fieldset>
+<fieldset><legend>Experience</legend>
+<label>Employer<input id="bhr-employer" name="employer" type="text"></label>
+<label>Job title<input id="bhr-job-title" name="job-title" type="text"></label>
+</fieldset>
+<fieldset><legend>Eligibility</legend>
+<label><input id="bhr-authorized" name="work-authorized" type="checkbox"> Authorized to work</label>
+<label><input id="bhr-sponsorship" name="sponsorship" type="checkbox"> Require sponsorship</label>
+</fieldset>
+<fieldset><legend>Voluntary EEO</legend>
+<label>Gender<select id="bhr-gender" name="gender" aria-label="Gender"><option value="">Select</option><option>Decline to answer</option></select></label>
+<label>Race or ethnicity<select id="bhr-race" name="race" aria-label="Race or ethnicity"><option value="">Select</option><option>Decline to answer</option></select></label>
+<label>Veteran status<select id="bhr-veteran" name="veteran" aria-label="Veteran status"><option value="">Select</option><option>Decline to answer</option></select></label>
+<label>Disability status<select id="bhr-disability" name="disability" aria-label="Disability status"><option value="">Select</option><option>Decline to answer</option></select></label>
+</fieldset>
+<label>Why are you interested?<textarea id="bhr-custom-question" name="custom-question"></textarea></label>
+<button type="button" data-bhr-continue>Continue</button>
+<button type="submit">Submit application</button>
+</form></main></body></html>
