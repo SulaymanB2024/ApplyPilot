@@ -234,6 +234,7 @@ class AutonomousBatch:
                         "title": evidence.title,
                         "description": evidence.description,
                         "record_type": "verified_job_evidence",
+                        "metadata": dict(candidate.metadata),
                         "opportunity_kind": evidence.opportunity_kind.value,
                         "application_surface": evidence.application_surface.value,
                         "requisition_id": evidence.requisition_id,
@@ -268,7 +269,7 @@ class AutonomousBatch:
                         start_window=evidence.start_window or candidate.start_window,
                         opportunity_kind=evidence.opportunity_kind,
                         application_surface=evidence.application_surface,
-                        requisition_id=evidence.requisition_id,
+                        requisition_id=evidence.requisition_id or candidate.requisition_id,
                     )
                     verified_eligibility = eligibility_gate(verified_candidate, self.profile)
                     result.eligibility.append(
@@ -294,6 +295,7 @@ class AutonomousBatch:
                                 "compensation": verified_candidate.compensation,
                                 "source": verified_candidate.source,
                                 "record_type": "verified_posted_job",
+                                "metadata": dict(verified_candidate.metadata),
                                 "opportunity_kind": verified_candidate.opportunity_kind.value,
                                 "application_surface": verified_candidate.application_surface.value,
                                 "requisition_id": verified_candidate.requisition_id,
@@ -633,6 +635,7 @@ class AutonomousBatch:
                 "posted_date": candidate.posted_date.isoformat() if candidate.posted_date else None,
                 "source": candidate.source,
                 "record_type": "discovery_lead",
+                "metadata": dict(candidate.metadata),
                 "opportunity_kind": candidate.opportunity_kind.value,
                 "application_surface": candidate.application_surface.value,
                 "requisition_id": candidate.requisition_id,

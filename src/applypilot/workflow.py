@@ -15,10 +15,14 @@ import secrets
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Iterable
+from typing import TYPE_CHECKING, Any, Iterable
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from applypilot.apply.browser_actions import BrowserInterventionPolicy
+from applypilot.identity import attempt_id, canonical_posting_url, posting_id
+
+if TYPE_CHECKING:
+    from applypilot.tracker.store import ApplicationTracker
 
 
 WORKFLOW_SCHEMA_VERSION = "applypilot-workflow-v1"
@@ -262,6 +266,48 @@ class WorkflowStore:
                 created_at TEXT NOT NULL,
                 FOREIGN KEY (run_id) REFERENCES workflow_runs(run_id)
             );
+            CREATE TABLE IF NOT EXISTS workflow_posting_id_aliases (
+                alias_id TEXT PRIMARY KEY,
+                posting_id TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS workflow_posting_urls (
+                posting_id TEXT NOT NULL,
+                canonical_url TEXT NOT NULL,
+                PRIMARY KEY(posting_id, canonical_url)
+            );
+            CREATE TABLE IF NOT EXISTS workflow_requisition_corrections (
+                posting_id TEXT NOT NULL,
+                legacy_requisition_id TEXT NOT NULL,
+                requisition_id TEXT NOT NULL,
+                corrected_at TEXT NOT NULL,
+                PRIMARY KEY(posting_id, legacy_requisition_id)
+            );
+            CREATE TABLE IF NOT EXISTS workflow_attempts (
+                attempt_id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                candidate_id TEXT NOT NULL,
+                approval_id TEXT NOT NULL,
+                posting_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                bindings_json TEXT NOT NULL,
+                receipt_digest TEXT NOT NULL DEFAULT '',
+                confirmation_kind TEXT NOT NULL DEFAULT '',
+                evidence_path TEXT NOT NULL DEFAULT '',
+                started_at TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(run_id, candidate_id, approval_id)
+            );
+            CREATE TABLE IF NOT EXISTS workflow_tracker_outbox (
+                sequence INTEGER PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                candidate_id TEXT NOT NULL,
+                event_kind TEXT NOT NULL,
+                previous_digest TEXT NOT NULL,
+                event_digest TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
             """
         )
         candidate_columns = {
@@ -281,6 +327,8 @@ class WorkflowStore:
             "requisition_id": "TEXT NOT NULL DEFAULT ''",
             "form_review_generation": "INTEGER NOT NULL DEFAULT 0",
             "form_action_policy_json": "TEXT NOT NULL DEFAULT '{}'",
+            "posting_id": "TEXT NOT NULL DEFAULT ''",
+            "posting_metadata_json": "TEXT NOT NULL DEFAULT '{}'",
         }
         for column, declaration in candidate_column_defaults.items():
             if column not in candidate_columns:
@@ -319,8 +367,368 @@ class WorkflowStore:
             "INSERT OR IGNORE INTO workflow_meta(key, value) VALUES('schema_version', ?)",
             (WORKFLOW_SCHEMA_VERSION,),
         )
+        self.connection.execute(
+            "INSERT OR IGNORE INTO workflow_meta VALUES ('tracker_source_id', ?)",
+            ("workflow-" + secrets.token_hex(16),),
+        )
+        self._migrate_tracker_history()
         self.connection.commit()
         self.path.chmod(0o600)
+
+    def _bind_posting_identity(self, row: sqlite3.Row, previous: sqlite3.Row | None = None) -> str:
+        if not all(str(row[key]).strip() for key in ("company", "title", "canonical_url")):
+            return ""
+        if previous is not None and previous["posting_id"]:
+            for key in ("company", "title", "requisition_id"):
+                before, after = str(previous[key]), str(row[key])
+                if before and after and " ".join(before.casefold().split()) != " ".join(after.casefold().split()):
+                    raise WorkflowError("candidate identity changed; use a new candidate or reconcile explicitly")
+        identity = posting_id(
+            employer=row["company"], role=row["title"], canonical_url=row["canonical_url"],
+            requisition_id=row["requisition_id"],
+        )
+        metadata = json.loads(row["posting_metadata_json"])
+        anchor = metadata.get("posting_identity_anchor")
+        anchor_id = ""
+        if anchor:
+            if not isinstance(anchor, dict) or set(anchor) != {"employer", "role", "canonical_url", "requisition_id"}:
+                raise WorkflowError("invalid preserved posting identity")
+            for source_key, row_key in (("employer", "company"), ("role", "title"), ("requisition_id", "requisition_id")):
+                if str(anchor[source_key]).strip().casefold() != str(row[row_key]).strip().casefold():
+                    raise WorkflowError("preserved posting identity conflicts with current job")
+            canonicalize_url(str(anchor["canonical_url"]))
+            anchor_id = posting_id(**anchor)
+            if anchor_id != metadata.get("posting_id"):
+                raise WorkflowError("preserved posting identity digest mismatch")
+            known_anchor = self.connection.execute(
+                "SELECT posting_id FROM workflow_posting_id_aliases WHERE alias_id=?", (anchor_id,),
+            ).fetchone()
+            anchor_id = str(known_anchor[0]) if known_anchor is not None else anchor_id
+        known = self.connection.execute(
+            "SELECT posting_id FROM workflow_posting_id_aliases WHERE alias_id=?", (identity,),
+        ).fetchone()
+        stable = str(previous["posting_id"]) if previous is not None and previous["posting_id"] else ""
+        if anchor_id:
+            if stable and stable != anchor_id:
+                raise WorkflowError("preserved posting alias conflict")
+            stable = anchor_id
+        if known is not None:
+            if stable and stable != known[0]:
+                raise WorkflowError("posting alias conflict; explicit reconciliation required")
+            stable = str(known[0])
+        stable = stable or identity
+        canonical = canonical_posting_url(row["canonical_url"])
+        collision = self.connection.execute(
+            "SELECT 1 FROM workflow_posting_urls WHERE canonical_url=? AND posting_id!=?", (canonical, stable),
+        ).fetchone()
+        if collision is not None:
+            raise WorkflowError("posting URL has conflicting identities; explicit reconciliation required")
+        self.connection.execute(
+            "INSERT OR IGNORE INTO workflow_posting_id_aliases VALUES (?, ?)", (identity, stable),
+        )
+        self.connection.execute(
+            "INSERT OR IGNORE INTO workflow_posting_id_aliases VALUES (?, ?)", (stable, stable),
+        )
+        self.connection.execute(
+            "INSERT OR IGNORE INTO workflow_posting_urls VALUES (?, ?)",
+            (stable, canonical),
+        )
+        if anchor:
+            for alias in {str(anchor["canonical_url"]), *metadata.get("posting_url_aliases", [])}:
+                alias = canonical_posting_url(canonicalize_url(alias))
+                collision = self.connection.execute(
+                    "SELECT posting_id FROM workflow_posting_urls WHERE canonical_url=? AND posting_id!=?", (alias, stable),
+                ).fetchone()
+                if collision is not None:
+                    raise WorkflowError("preserved posting URL alias conflict")
+                self.connection.execute("INSERT OR IGNORE INTO workflow_posting_urls VALUES (?, ?)", (stable, alias))
+        self.connection.execute(
+            "UPDATE workflow_candidates SET posting_id=? WHERE run_id=? AND candidate_id=?",
+            (stable, row["run_id"], row["candidate_id"]),
+        )
+        return stable
+
+    def _ensure_attempt(
+        self, row: sqlite3.Row, approval_id: str, bindings: dict[str, Any], *, when: str | None = None,
+    ) -> str:
+        identity = attempt_id(run_id=row["run_id"], candidate_id=row["candidate_id"], approval_id=approval_id)
+        snapshot = {key: str(bindings.get(key) or "") for key in (
+            "canonical_url", "material_digest", "form_review_digest", "form_fact_digest", "copilot_plan_digest",
+        )}
+        snapshot.update(employer=str(row["company"]), role=str(row["title"]), requisition_id=str(row["requisition_id"]))
+        now = when or _now()
+        self.connection.execute(
+            """INSERT OR IGNORE INTO workflow_attempts(
+                attempt_id, run_id, candidate_id, approval_id, posting_id, status, bindings_json, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, 'approved', ?, ?, ?)""",
+            (identity, row["run_id"], row["candidate_id"], approval_id, row["posting_id"], _json(snapshot), now, now),
+        )
+        return identity
+
+    def _migrate_tracker_history(self) -> None:
+        """Backfill from canonical rows, never from manual tracker statuses."""
+        migrated = self.connection.execute(
+            "SELECT value FROM workflow_meta WHERE key='tracker_history_version'",
+        ).fetchone()
+        if migrated is not None:
+            if migrated[0] != "1":
+                raise WorkflowError("unsupported tracker history schema")
+            return
+        for row in self.connection.execute("SELECT * FROM workflow_candidates").fetchall():
+            self._bind_posting_identity(row)
+        for approval in self.connection.execute("SELECT * FROM workflow_approvals").fetchall():
+            bindings = json.loads(approval["bindings_json"])
+            for candidate_id in json.loads(approval["candidate_ids_json"]):
+                row = self._candidate(approval["run_id"], candidate_id)
+                self._ensure_attempt(row, approval["approval_id"], bindings.get(candidate_id) or {}, when=approval["issued_at"])
+        for outcome in self.connection.execute("SELECT * FROM workflow_submission_registry").fetchall():
+            row = self._candidate(outcome["run_id"], outcome["candidate_id"])
+            approval = self._approval(outcome["approval_id"])
+            identity = self._ensure_attempt(
+                row, outcome["approval_id"], json.loads(approval["bindings_json"]).get(row["candidate_id"]) or {},
+            )
+            receipt = "legacy-sha256:" + _sha256_text(_json(dict(outcome))) if outcome["outcome"] != "reserved" else ""
+            self.connection.execute(
+                """UPDATE workflow_attempts SET status=?, receipt_digest=?, confirmation_kind=?, evidence_path=?,
+                   updated_at=? WHERE attempt_id=?""",
+                (outcome["outcome"], receipt, outcome["confirmation_kind"], outcome["evidence_path"],
+                 outcome["attempted_at"], identity),
+            )
+        for row in self.connection.execute("SELECT * FROM workflow_candidates").fetchall():
+            self._enqueue_tracker(row["run_id"], row["candidate_id"], "history_migrated")
+        self.connection.execute("INSERT INTO workflow_meta VALUES ('tracker_history_version', '1')")
+
+    def _history_payload(self, run_id: str, candidate_id: str) -> dict[str, Any]:
+        row = self._candidate(run_id, candidate_id)
+        predicate = "posting_id=?" if row["posting_id"] else "run_id=? AND candidate_id=?"
+        parameters = (row["posting_id"],) if row["posting_id"] else (run_id, candidate_id)
+        attempts = [dict(item) for item in self.connection.execute(
+            """SELECT attempt_id, run_id, candidate_id, approval_id, posting_id, status, bindings_json,
+               receipt_digest, confirmation_kind, evidence_path, started_at, updated_at
+               FROM workflow_attempts WHERE """ + predicate + " ORDER BY created_at, attempt_id",
+            parameters,
+        )]
+        for item in attempts:
+            item["bindings"] = json.loads(item.pop("bindings_json"))
+        statuses = {item["status"] for item in attempts}
+        stage = (
+            "ats_confirmed" if "submitted_confirmed" in statuses else
+            "unconfirmed" if "submitted_unconfirmed" in statuses else
+            "attempted" if any(item["started_at"] for item in attempts) or "attempted" in statuses else
+            "filled" if row["state"] in {"dry_run_ready", "authorized", "submitting"} else
+            "preparing" if row["material_digest"] else "saved"
+        )
+        return {
+            "schema_version": "workflow-tracker-v1", "run_id": run_id, "candidate_id": candidate_id,
+            "posting_id": row["posting_id"], "employer": row["company"], "role": row["title"],
+            "requisition_id": row["requisition_id"], "canonical_url": row["canonical_url"],
+            "metadata": json.loads(row["posting_metadata_json"]),
+            "state": row["state"], "stage": stage,
+            "material_digest": row["material_digest"], "form_review_digest": row["form_review_digest"],
+            "url_aliases": [item[0] for item in self.connection.execute(
+                "SELECT canonical_url FROM workflow_posting_urls WHERE posting_id=? ORDER BY canonical_url", (row["posting_id"],),
+            )],
+            "posting_aliases": [item[0] for item in self.connection.execute(
+                "SELECT alias_id FROM workflow_posting_id_aliases WHERE posting_id=? ORDER BY alias_id", (row["posting_id"],),
+            )],
+            "requisition_corrections": [dict(item) for item in self.connection.execute(
+                "SELECT legacy_requisition_id, requisition_id FROM workflow_requisition_corrections "
+                "WHERE posting_id=? ORDER BY legacy_requisition_id", (row["posting_id"],),
+            )],
+            "attempts": attempts,
+        }
+
+    def _enqueue_tracker(self, run_id: str, candidate_id: str, event_kind: str) -> None:
+        from applypilot.tracker.projection import event_digest
+
+        payload = self._history_payload(run_id, candidate_id)
+        if not payload["posting_id"]:
+            return  # Incomplete discovery leads remain explicitly deferred.
+        encoded = _json(payload)
+        previous_candidate = self.connection.execute(
+            "SELECT payload_json FROM workflow_tracker_outbox WHERE run_id=? AND candidate_id=? ORDER BY sequence DESC LIMIT 1",
+            (run_id, candidate_id),
+        ).fetchone()
+        if previous_candidate is not None and previous_candidate[0] == encoded:
+            return
+        head = self.connection.execute(
+            "SELECT sequence, event_digest FROM workflow_tracker_outbox ORDER BY sequence DESC LIMIT 1",
+        ).fetchone()
+        sequence, previous = (int(head[0]) + 1, str(head[1])) if head else (1, "")
+        source_id = self.connection.execute(
+            "SELECT value FROM workflow_meta WHERE key='tracker_source_id'",
+        ).fetchone()[0]
+        digest = event_digest(source_id, sequence, previous, encoded)
+        self.connection.execute(
+            "INSERT INTO workflow_tracker_outbox VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (sequence, run_id, candidate_id, event_kind, previous, digest, encoded, _now()),
+        )
+
+    def project_tracker(self, tracker: ApplicationTracker) -> dict[str, Any]:
+        """Replay after canonical commit; a tracker failure cannot erase a receipt."""
+        from applypilot.tracker.projection import project_workflow
+
+        return project_workflow(self, tracker)
+
+    def candidate_history(self, run_id: str, candidate_id: str) -> dict[str, Any]:
+        """Return IDs, stages and receipt references without answer/event transcripts."""
+        payload = self._history_payload(run_id, candidate_id)
+        predicate = "c.posting_id=?" if payload["posting_id"] else "c.run_id=? AND c.candidate_id=?"
+        parameters = (payload["posting_id"],) if payload["posting_id"] else (run_id, candidate_id)
+        return {**payload, "history": [
+            {"sequence": event["sequence"], "event_kind": event["event_kind"],
+             "run_id": event["run_id"], "candidate_id": event["candidate_id"],
+             "stage": json.loads(event["payload_json"])["stage"], "occurred_at": event["created_at"]}
+            for event in self.connection.execute(
+                "SELECT e.* FROM workflow_tracker_outbox e JOIN workflow_candidates c "
+                "ON c.run_id=e.run_id AND c.candidate_id=e.candidate_id WHERE " + predicate + " ORDER BY e.sequence",
+                parameters,
+            )
+        ]}
+
+    def add_posting_alias(self, *, run_id: str, candidate_id: str, alias_url: str) -> str:
+        """Record an explicitly corrected URL without changing any approval binding."""
+        row = self._candidate(run_id, candidate_id)
+        alias = canonicalize_url(alias_url)  # Preserve the workflow's public URL boundary.
+        if not row["posting_id"]:
+            raise WorkflowError("posting alias requires a complete posting identity")
+        identity = posting_id(
+            employer=row["company"], role=row["title"], requisition_id=row["requisition_id"], canonical_url=alias,
+        )
+        with self.connection:
+            collision = self.connection.execute(
+                "SELECT 1 FROM workflow_posting_urls WHERE canonical_url=? AND posting_id!=?",
+                (canonical_posting_url(alias), row["posting_id"]),
+            ).fetchone()
+            if collision is not None:
+                raise WorkflowError("posting alias URL belongs to another posting")
+            previous = self.connection.execute(
+                "SELECT posting_id FROM workflow_posting_id_aliases WHERE alias_id=?", (identity,),
+            ).fetchone()
+            if previous is not None and previous[0] != row["posting_id"]:
+                raise WorkflowError("posting alias already belongs to another posting")
+            self.connection.execute(
+                "INSERT OR IGNORE INTO workflow_posting_id_aliases VALUES (?, ?)", (identity, row["posting_id"]),
+            )
+            self.connection.execute(
+                "INSERT OR IGNORE INTO workflow_posting_urls VALUES (?, ?)",
+                (row["posting_id"], canonical_posting_url(alias)),
+            )
+            self._enqueue_tracker(run_id, candidate_id, "posting_alias_added")
+        return str(row["posting_id"])
+
+    def _submission_for_posting(self, row: sqlite3.Row) -> sqlite3.Row | None:
+        return self.connection.execute(
+            "SELECT * FROM workflow_attempts WHERE posting_id=? AND status NOT IN ('approved', 'invalidated') "
+            "ORDER BY created_at LIMIT 1",
+            (row["posting_id"],),
+        ).fetchone()
+
+    def correct_legacy_requisition(
+        self, *, run_id: str, candidate_id: str, legacy_requisition_id: str, requisition_id: str,
+    ) -> dict[str, Any]:
+        """Explicitly repair a producer's legacy ID, retaining every historical ID.
+
+        No hash-shape heuristic authorizes a correction. Reserved, acknowledged
+        and finalized attempts must be reconciled separately, preserving their
+        exact job and approval. Pending, unreserved approvals are invalidated.
+        """
+        row = self._candidate(run_id, candidate_id)
+        if row["requisition_id"] != legacy_requisition_id or not requisition_id.strip() or requisition_id == legacy_requisition_id:
+            raise WorkflowError("legacy requisition correction requires the exact old ID and a different nonempty ID")
+        stable = str(row["posting_id"])
+        if not stable or self._submission_for_posting(row) is not None:
+            raise WorkflowError("attempt-bound identity requires reconciliation before correction")
+        identity = posting_id(
+            employer=row["company"], role=row["title"], canonical_url=row["canonical_url"], requisition_id=requisition_id,
+        )
+        known = self.connection.execute(
+            "SELECT posting_id FROM workflow_posting_id_aliases WHERE alias_id=?", (identity,),
+        ).fetchone()
+        if known is not None and known[0] != stable:
+            raise WorkflowError("corrected requisition belongs to another posting")
+        with self.connection:
+            approvals: set[str] = set()
+            affected: set[tuple[str, str]] = set()
+            for attempt in self.connection.execute(
+                "SELECT approval_id FROM workflow_attempts WHERE posting_id=? AND status='approved'", (stable,),
+            ):
+                approvals.add(str(attempt[0]))
+            for approval_id in approvals:
+                active_attempt = self.connection.execute(
+                    "SELECT 1 FROM workflow_attempts WHERE approval_id=? AND status IN ('reserved', 'attempted')", (approval_id,),
+                ).fetchone()
+                if active_attempt is not None:
+                    raise WorkflowError("batch approval has an attempt-bound identity; reconcile before correction")
+                affected.update((str(item[0]), str(item[1])) for item in self.connection.execute(
+                    "SELECT run_id, candidate_id FROM workflow_attempts WHERE approval_id=? AND status='approved'",
+                    (approval_id,),
+                ))
+                self.connection.execute(
+                    "UPDATE workflow_approvals SET status='invalidated' WHERE approval_id=? AND status='active'", (approval_id,),
+                )
+                self.connection.execute(
+                    "UPDATE workflow_attempts SET status='invalidated', updated_at=? "
+                    "WHERE approval_id=? AND status='approved'", (_now(), approval_id),
+                )
+            self.connection.execute(
+                "INSERT INTO workflow_requisition_corrections VALUES (?, ?, ?, ?)",
+                (stable, legacy_requisition_id, requisition_id.strip(), _now()),
+            )
+            self.connection.execute(
+                "INSERT OR IGNORE INTO workflow_posting_id_aliases VALUES (?, ?)", (identity, stable),
+            )
+            candidates = self.connection.execute(
+                "SELECT * FROM workflow_candidates WHERE posting_id=?", (stable,),
+            ).fetchall()
+            for candidate in candidates:
+                target = (
+                    "materials_ready"
+                    if candidate["material_digest"] and candidate["state"] in {"materials_ready", "dry_run_ready", "authorized"}
+                    else candidate["state"]
+                )
+                self.connection.execute(
+                    """UPDATE workflow_candidates SET requisition_id=?, state=?, form_review_json='{}',
+                       form_review_digest='', form_review_generation=form_review_generation+1,
+                       form_action_policy_json='{}', last_error='requisition_identity_corrected', updated_at=?
+                       WHERE run_id=? AND candidate_id=?""",
+                    (requisition_id.strip(), target, _now(), candidate["run_id"], candidate["candidate_id"]),
+                )
+                self._event(candidate["run_id"], candidate["candidate_id"], "requisition_identity_corrected",
+                            candidate["state"], target, {"posting_id": stable})
+                affected.discard((candidate["run_id"], candidate["candidate_id"]))
+            for affected_run, affected_candidate in sorted(affected):
+                self._enqueue_tracker(affected_run, affected_candidate, "approval_invalidated")
+        return self.candidate_history(run_id, candidate_id)
+
+    def mark_submission_attempted(self, *, approval_id: str, candidate_id: str) -> dict[str, Any]:
+        """Acknowledge begin-attempt immediately before the approved final action.
+
+        A handoff request alone remains reserved. Once acknowledged, a restart
+        must reconcile the outcome rather than dispatching that action again.
+        This marker is not an ATS receipt or proof of successful submission.
+        """
+        approval = self._approval(approval_id)
+        if approval["status"] != "active" or datetime.now(timezone.utc) > datetime.fromisoformat(approval["expires_at"]):
+            raise WorkflowError("approval is not active for a new attempt")
+        row = self._candidate(approval["run_id"], candidate_id)
+        self._require_actionable_posting(row)
+        identity = attempt_id(run_id=row["run_id"], candidate_id=candidate_id, approval_id=approval_id)
+        with self.connection:
+            updated = self.connection.execute(
+                """UPDATE workflow_submission_registry SET outcome='attempting'
+                   WHERE run_id=? AND candidate_id=? AND approval_id=? AND outcome='reserved'""",
+                (row["run_id"], candidate_id, approval_id),
+            )
+            if updated.rowcount != 1:
+                raise WorkflowError("attempt already acknowledged or reservation missing; reconcile before retry")
+            self.connection.execute(
+                "UPDATE workflow_attempts SET status='attempted', started_at=?, updated_at=? WHERE attempt_id=?",
+                (_now(), _now(), identity),
+            )
+            self._transition(row["run_id"], candidate_id, "submitting", "attempt_started", {"attempt_id": identity})
+            self._enqueue_tracker(row["run_id"], candidate_id, "attempt_started")
+        return self.candidate_status(row["run_id"], candidate_id)
 
     def register_run(self, run_dir: Path) -> str:
         run_dir = run_dir.resolve()
@@ -673,6 +1081,30 @@ class WorkflowStore:
                 )
         return self.status(run_id)
 
+    def queue(self, run_id: str, *, history: bool = False) -> list[dict[str, Any]]:
+        """Expose saved/reviewing jobs as well as the material-ready shortlist.
+
+        Displaying a job grants no fill or final-action permission. The narrower
+        shortlist and canonical action gates still control those operations.
+        """
+        self.source_run_dir(run_id)
+        from applypilot.aggregation.timing import Deadline
+        jobs = []
+        for row in self.connection.execute(
+            "SELECT * FROM workflow_candidates WHERE run_id=? ORDER BY candidate_id", (run_id,),
+        ):
+            status = self.candidate_status(run_id, row["candidate_id"])
+            if not history and (row["state"] in TERMINAL_STATES or status["next_action"] in {"retain_closed_history", "retain_expired_history"}):
+                continue
+            jobs.append({
+                **status, "company": row["company"], "title": row["title"], "location": row["location"],
+                "requisition_id": row["requisition_id"], "fit_score": row["fit_score"],
+                "material_paths": json.loads(row["material_paths_json"]),
+                "form_review": json.loads(row["form_review_json"]),
+            })
+        jobs.sort(key=lambda job: (Deadline.from_dict(job["deadline"]).sort_key(), -(job["fit_score"] or 0), job["candidate_id"]))
+        return jobs
+
     def shortlist(self, run_id: str, *, limit: int = 10) -> list[dict[str, Any]]:
         rows = self.connection.execute(
             """
@@ -680,17 +1112,16 @@ class WorkflowStore:
                    fit_score, inclusion_reasons_json, exclusion_reasons_json,
                    quality_gaps_json, score_components_json, compensation,
                    record_type, opportunity_kind, application_surface, requisition_id,
-                   material_paths_json, form_review_json, outcome
+                   material_paths_json, form_review_json, outcome, posting_id, posting_metadata_json
             FROM workflow_candidates
             WHERE run_id = ? AND fit_score IS NOT NULL
               AND state IN ('verified', 'materials_ready', 'dry_run_ready', 'authorized')
               AND opportunity_kind = 'posted_employment'
             ORDER BY fit_score DESC, candidate_id
-            LIMIT ?
             """,
-            (run_id, limit),
+            (run_id,),
         ).fetchall()
-        return [
+        jobs = [
             {
                 "candidate_id": row["candidate_id"],
                 "company": row["company"],
@@ -708,12 +1139,50 @@ class WorkflowStore:
                 "opportunity_kind": row["opportunity_kind"],
                 "application_surface": row["application_surface"],
                 "requisition_id": row["requisition_id"],
+                "posting_id": row["posting_id"],
+                "metadata": json.loads(row["posting_metadata_json"]),
                 "material_paths": json.loads(row["material_paths_json"]),
                 "form_review": json.loads(row["form_review_json"]),
                 "outcome": row["outcome"],
+                **self._posting_timing(row),
             }
             for row in rows
         ]
+        from applypilot.aggregation.timing import Deadline
+        jobs = [job for job in jobs if job["actionable"]]
+        jobs.sort(key=lambda job: (Deadline.from_dict(job["deadline"]).sort_key(), -job["fit_score"], job["candidate_id"]))
+        return jobs[:limit]
+
+    def _posting_timing(self, row: sqlite3.Row) -> dict[str, Any]:
+        from dataclasses import asdict
+        from applypilot.aggregation.timing import Deadline, instant
+
+        metadata = json.loads(row["posting_metadata_json"])
+        raw_deadline = metadata.get("deadline")
+        # Historical integrations stored free text here. Preserve that metadata
+        # without promoting it to a confirmed cutoff or breaking history reads.
+        deadline = Deadline.from_dict(raw_deadline if isinstance(raw_deadline, dict) else {})
+        next_action = str(metadata.get("next_action") or "prepare_application")
+        if metadata.get("availability") in {"closed", "withdrawn"}:
+            next_action = "retain_closed_history"
+        elif deadline.expired():
+            next_action = "retain_expired_history"
+        elif metadata.get("release_expires_at") and instant(metadata["release_expires_at"]) <= datetime.now(timezone.utc):
+            next_action = "refresh_release"
+        elif metadata.get("publication_permission_expires_at") and instant(metadata["publication_permission_expires_at"]) <= datetime.now(timezone.utc):
+            next_action = "refresh_release"
+        elif metadata.get("source_fresh_until") and instant(metadata["source_fresh_until"]) <= datetime.now(timezone.utc):
+            next_action = "refresh_release"
+        actionable = next_action not in {
+            "retain_closed_history", "retain_expired_history", "refresh_release", "review_application_destination",
+        }
+        return {"deadline": asdict(deadline), "deadline_label": deadline.label(),
+                "next_action": next_action, "actionable": actionable}
+
+    def _require_actionable_posting(self, row: sqlite3.Row) -> None:
+        timing = self._posting_timing(row)
+        if not timing["actionable"]:
+            raise WorkflowError("posting requires review before a new action: " + timing["next_action"])
 
     def create_campaign(
         self,
@@ -896,6 +1365,7 @@ class WorkflowStore:
         for candidate_id in tuple(dict.fromkeys(candidate_ids))[:5]:
             _safe_file_identifier(candidate_id, "candidate id")
             row = self._candidate(run_id, candidate_id)
+            self._require_actionable_posting(row)
             if row["state"] not in {"materials_ready", "dry_run_ready"}:
                 raise WorkflowError(f"candidate {candidate_id} does not have reviewed materials")
             material_paths = self._validated_material_paths(row)
@@ -1064,6 +1534,10 @@ class WorkflowStore:
         for candidate_id in ids:
             _safe_file_identifier(candidate_id, "candidate id")
             row = self._candidate(run_id, candidate_id)
+            self._require_actionable_posting(row)
+            prior_attempt = self._submission_for_posting(row)
+            if prior_attempt is not None:
+                raise WorkflowError(f"candidate {candidate_id} already has submission state {prior_attempt['status']}")
             duplicate = self.connection.execute(
                 "SELECT outcome FROM workflow_submission_registry WHERE canonical_url = ?",
                 (row["canonical_url"],),
@@ -1147,6 +1621,9 @@ class WorkflowStore:
                         """,
                         (campaign_id, run_id, candidate_id, season, approval_id, _now()),
                     )
+            for candidate_id in ids:
+                self._ensure_attempt(self._candidate(run_id, candidate_id), approval_id, bindings[candidate_id])
+                self._enqueue_tracker(run_id, candidate_id, "approval_created")
             self._event(run_id, "", "batch_authorized", "", "", approval)
         return approval
 
@@ -1193,10 +1670,19 @@ class WorkflowStore:
             row = self._candidate(run_id, candidate_id)
             if row["state"] in TERMINAL_STATES:
                 continue
+            self._require_actionable_posting(row)
             existing = self.connection.execute(
                 "SELECT outcome, approval_id FROM workflow_submission_registry WHERE canonical_url = ?",
                 (row["canonical_url"],),
             ).fetchone()
+            prior_attempt = self._submission_for_posting(row)
+            if prior_attempt is not None and prior_attempt["status"] == "attempted":
+                raise WorkflowError("submission attempt already acknowledged; reconcile before retry")
+            if prior_attempt is not None and (
+                prior_attempt["run_id"] != run_id or prior_attempt["candidate_id"] != candidate_id
+                or prior_attempt["approval_id"] != approval_id
+            ):
+                continue
             resuming_reservation = bool(
                 existing is not None
                 and existing["outcome"] == "reserved"
@@ -1269,7 +1755,13 @@ class WorkflowStore:
                         """,
                         (row["canonical_url"], run_id, candidate_id, approval_id, _now()),
                     )
+                    identity = attempt_id(run_id=run_id, candidate_id=candidate_id, approval_id=approval_id)
+                    self.connection.execute(
+                        "UPDATE workflow_attempts SET status='reserved', updated_at=? WHERE attempt_id=?",
+                        (_now(), identity),
+                    )
                     self._transition(run_id, candidate_id, "authorized", "submit_reserved", request)
+                    self._enqueue_tracker(run_id, candidate_id, "submit_reserved")
             _write_private_json(request_path, request)
             return request_path
         return None
@@ -1285,6 +1777,11 @@ class WorkflowStore:
             plan = checked_plan(path, official_url=row["canonical_url"], fact_digest=fact_digest)
         except (ValueError, KeyError, TypeError) as exc:
             raise WorkflowError("form plan requires renewed review: " + str(exc)) from exc
+        corrected = self.connection.execute(
+            "SELECT 1 FROM workflow_requisition_corrections WHERE posting_id=?", (row["posting_id"],),
+        ).fetchone()
+        if corrected is not None and plan.get("job", {}).get("requisition_id", "") != row["requisition_id"]:
+            raise WorkflowError("form plan predates the explicit requisition correction; regenerate it")
         return str(plan["sha256"])
 
     def save_copilot_plan(self, run_id: str, candidate_id: str, payload: dict[str, Any]) -> Path:
@@ -1307,6 +1804,7 @@ class WorkflowStore:
 
     def candidate_status(self, run_id: str, candidate_id: str) -> dict[str, Any]:
         row = self._candidate(run_id, candidate_id)
+        history = self._history_payload(run_id, candidate_id)
         return {
             "run_id": run_id,
             "candidate_id": candidate_id,
@@ -1315,6 +1813,11 @@ class WorkflowStore:
             "outcome": row["outcome"],
             "evidence_path": row["evidence_path"],
             "last_error": row["last_error"],
+            "posting_id": row["posting_id"],
+            "stage": history["stage"],
+            "attempts": history["attempts"],
+            "metadata": json.loads(row["posting_metadata_json"]),
+            **self._posting_timing(row),
         }
 
     def reviewed_materials(self, run_id: str, candidate_id: str) -> dict[str, Any]:
@@ -1501,6 +2004,13 @@ class WorkflowStore:
             approval_id = str(request.get("approval_id") or "")
             _safe_file_identifier(approval_id, "approval id")
             approval = self._approval(approval_id)
+            if approval["status"] == "invalidated":
+                finalized = self.connection.execute(
+                    "SELECT 1 FROM workflow_submission_registry WHERE run_id=? AND candidate_id=? AND approval_id=? "
+                    "AND outcome NOT IN ('reserved', 'attempting')", (run_id, candidate_id, approval_id),
+                ).fetchone()
+                if finalized is None:
+                    raise WorkflowError("browser request approval was invalidated")
             if approval["run_id"] != run_id:
                 raise WorkflowError("browser request approval run mismatch")
             bindings = json.loads(approval["bindings_json"])
@@ -1643,27 +2153,48 @@ class WorkflowStore:
                 raise WorkflowError("confirmed submission lacks authoritative confirmation kind")
             if not str(response.get("confirmation_text") or "").strip():
                 raise WorkflowError("confirmed submission lacks confirmation text")
-            if approval["campaign_id"]:
-                campaign = self.campaign_status(approval["campaign_id"])
-                season = str(approval["season"])
-                if campaign["confirmed"][season] >= campaign["targets"][season]:
-                    raise WorkflowError("campaign season target already reached")
         if status == "submitted_unconfirmed" and not evidence_paths:
             raise WorkflowError("ambiguous submission requires evidence for reconciliation")
 
         existing = self.connection.execute(
             """
-            SELECT outcome FROM workflow_submission_registry
+            SELECT * FROM workflow_submission_registry
             WHERE canonical_url = ? AND approval_id = ?
             """,
             (row["canonical_url"], approval_id),
         ).fetchone()
         if existing is None:
             raise WorkflowError("submission request reservation is missing")
-        if existing["outcome"] != "reserved":
+        identity = attempt_id(run_id=run_id, candidate_id=candidate_id, approval_id=approval_id)
+        attempt = self.connection.execute("SELECT * FROM workflow_attempts WHERE attempt_id=?", (identity,)).fetchone()
+        if attempt is None:
+            raise WorkflowError("canonical attempt binding is missing")
+        receipt_digest = _sha256_text(_json({
+            "status": status, "final_submission_performed": performed,
+            "confirmation_kind": str(response.get("confirmation_kind") or ""),
+            "confirmation_text": str(response.get("confirmation_text") or ""),
+            "evidence_sha256": sorted((response.get("evidence_sha256") or {}).values()),
+            "material_digest": request["material_digest"], "form_fact_digest": request["form_fact_digest"],
+            "copilot_plan_digest": request.get("copilot_plan_digest", ""),
+        }))
+        if existing["outcome"] not in {"reserved", "attempting"}:
             if existing["outcome"] == status:
+                if str(attempt["receipt_digest"]).startswith("legacy-sha256:"):
+                    if (
+                        existing["confirmation_kind"] != str(response.get("confirmation_kind") or "")
+                        or existing["confirmation_text"] != str(response.get("confirmation_text") or "")[:500]
+                        or existing["evidence_path"] != (str(evidence_paths[0]) if evidence_paths else "")
+                    ):
+                        raise WorkflowError("duplicate legacy outcome conflicts with retained receipt")
+                elif attempt["receipt_digest"] != receipt_digest:
+                    raise WorkflowError("duplicate outcome conflicts with immutable receipt")
                 return
             raise WorkflowError("submission outcome was already finalized differently")
+        if status == "submitted_confirmed" and approval["campaign_id"]:
+            campaign = self.campaign_status(approval["campaign_id"])
+            season = str(approval["season"])
+            if campaign["confirmed"][season] >= campaign["targets"][season]:
+                raise WorkflowError("campaign season target already reached")
 
         evidence_path = str(evidence_paths[0]) if evidence_paths else ""
         self.connection.execute(
@@ -1689,7 +2220,13 @@ class WorkflowStore:
             evidence_path=evidence_path,
             last_error=str(response.get("detail") or "")[:500],
         )
+        self.connection.execute(
+            """UPDATE workflow_attempts SET status=?, receipt_digest=?, confirmation_kind=?, evidence_path=?,
+               updated_at=? WHERE attempt_id=?""",
+            (status, receipt_digest, str(response.get("confirmation_kind") or ""), evidence_path, _now(), identity),
+        )
         self._transition(run_id, candidate_id, status, "submission_outcome", response)
+        self._enqueue_tracker(run_id, candidate_id, "submission_outcome")
         if performed is True:
             consumed = approval["consumed_count"] + 1
             approval_status = (
@@ -1720,6 +2257,7 @@ class WorkflowStore:
             last_error=str(review.get("detail") or "")[:500],
         )
         self._transition(run_id, candidate_id, target_state, "form_review", review)
+        self._enqueue_tracker(run_id, candidate_id, "form_review")
 
     def _upsert_candidate(self, run_id: str, item: dict[str, Any], *, state: str) -> None:
         candidate_id = str(item.get("candidate_id") or "")
@@ -1727,14 +2265,23 @@ class WorkflowStore:
             raise WorkflowError("candidate result is missing candidate_id")
         _safe_file_identifier(candidate_id, "candidate id")
         url = str(item.get("official_url") or "")
+        previous = self.connection.execute(
+            "SELECT * FROM workflow_candidates WHERE run_id=? AND candidate_id=?", (run_id, candidate_id),
+        ).fetchone()
+        if "metadata" in item and not isinstance(item["metadata"], dict):
+            raise WorkflowError("posting metadata must be a mapping")
+        metadata = _json(item["metadata"]) if "metadata" in item else (previous["posting_metadata_json"] if previous else "{}")
+        if previous is not None and url and canonicalize_url(url) != previous["canonical_url"]:
+            if self._submission_for_posting(previous) is not None:
+                raise WorkflowError("attempt-bound URL cannot change; record a posting alias explicitly")
         now = _now()
         self.connection.execute(
             """
             INSERT INTO workflow_candidates(
                 run_id, candidate_id, canonical_url, company, title, location,
                 description, compensation, source, record_type, opportunity_kind,
-                application_surface, requisition_id, state, created_at, updated_at
-            ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                application_surface, requisition_id, state, created_at, updated_at, posting_metadata_json
+            ) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(run_id, candidate_id) DO UPDATE SET
                 canonical_url = CASE WHEN excluded.canonical_url != '' THEN excluded.canonical_url ELSE canonical_url END,
                 company = CASE WHEN excluded.company != '' THEN excluded.company ELSE company END,
@@ -1747,6 +2294,7 @@ class WorkflowStore:
                 opportunity_kind = CASE WHEN excluded.opportunity_kind != '' THEN excluded.opportunity_kind ELSE opportunity_kind END,
                 application_surface = CASE WHEN excluded.application_surface != '' THEN excluded.application_surface ELSE application_surface END,
                 requisition_id = CASE WHEN excluded.requisition_id != '' THEN excluded.requisition_id ELSE requisition_id END,
+                posting_metadata_json = excluded.posting_metadata_json,
                 updated_at = excluded.updated_at
             """,
             (
@@ -1766,8 +2314,12 @@ class WorkflowStore:
                 state,
                 now,
                 now,
+                metadata,
             ),
         )
+        row = self._candidate(run_id, candidate_id)
+        self._bind_posting_identity(row, previous)
+        self._enqueue_tracker(run_id, candidate_id, "posting_saved")
 
     def _record_counts(self, run_id: str) -> dict[str, int]:
         rows = self.connection.execute(
@@ -1844,6 +2396,8 @@ class WorkflowStore:
             """,
             (run_id, candidate_id, event_type, from_state, to_state, _json(detail), _now()),
         )
+        if candidate_id:
+            self._enqueue_tracker(run_id, candidate_id, event_type)
 
     def _update_candidate_fields(self, run_id: str, candidate_id: str, **fields: Any) -> None:
         allowed = {

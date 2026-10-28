@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
-from typing import AsyncIterator, Protocol
+from typing import Protocol
 
+from applypilot.aggregation.timing import Deadline
 from applypilot.employment import ApplicationSurface, OpportunityKind
 
 
@@ -20,6 +22,8 @@ class SourceKind(StrEnum):
     RUNWAY_BROWSER = "runway_browser"
     HANDSHAKE_MANUAL = "handshake_manual"
     RUNWAY_MANUAL = "runway_manual"
+    INTERNSHIPDEADLINES = "internshipdeadlines"
+    REVIEWED_CAPTURE = "reviewed_capture"
 
 
 class SourceCapability(StrEnum):
@@ -121,6 +125,13 @@ class CanonicalJob:
     application_surface: ApplicationSurface
     routing_reasons: tuple[str, ...]
     observations: tuple[JobObservation, ...]
+    posting_id: str = ""
+    requisition_id: str = ""
+    deadline: Deadline = field(default_factory=Deadline)
+    availability: str = "unknown"
+    track: str = ""
+    season: str = ""
+    next_action: str = "review_job"
 
     @property
     def source_count(self) -> int:
