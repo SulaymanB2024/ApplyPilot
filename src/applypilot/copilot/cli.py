@@ -90,7 +90,7 @@ def fields(
         from dataclasses import replace
         plan = replace(plan, application_binding=binding)
         if suggest_answers:
-            plan = assistant.suggest(plan, AnswerService(assistant.answer_bank))
+            plan = assistant.suggest(plan, AnswerService(assistant.answer_bank), profile)
         payload = plan.to_dict()
         path = store.save_copilot_plan(run_id, candidate, payload)
         assistant.track(plan, ApplicationTracker(config.DB_PATH))

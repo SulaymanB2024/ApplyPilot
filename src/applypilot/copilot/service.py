@@ -12,6 +12,7 @@ from typing import Any, Iterable, Mapping
 from urllib.parse import urlsplit
 
 from applypilot.answers import AnswerBank, AnswerService, Question, QuestionKind
+from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
 from applypilot.copilot.groups import answer_groups
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.decide import decide
@@ -473,18 +474,34 @@ class FormAssistant:
         return output
 
     @staticmethod
-    def suggest(plan: FormPlan, service: AnswerService) -> FormPlan:
-        """Explicitly requested suggestions stay in review and are never fill values."""
+    def suggest(plan: FormPlan, service: AnswerService, profile: ProfileV2 | None = None) -> FormPlan:
+        """Attach review-only proposals; narrative drafts can never make a field ready."""
+        narrative = {
+            field.field_id: build_narrative_draft(
+                question=field.label, field_id=field.field_id,
+                job_context_key=field.answer_context_key, profile=profile,
+                employer=plan.job.employer, title=plan.job.title,
+                description=plan.job.description,
+            ).to_dict()
+            for field in plan.fields
+            if profile is not None
+            and field.state == "needs_review"
+            and field.reason == "narrative or third-party context requires an explicit answer"
+            and not is_optional_additional_information(field.label, required=field.required)
+        }
         questions = [Question(
             field.field_id, field.label,
             QuestionKind.SINGLE_CHOICE if field.options else QuestionKind.TEXT,
             field.options,
             requires_applicant_fact=field.slot != "unknown",
             context_key=field.answer_context_key,
-        ) for field in plan.fields if field.state == "needs_review" and not _LEGAL.search(field.label)]
+        ) for field in plan.fields if field.state == "needs_review"
+            and field.field_id not in narrative and not _LEGAL.search(field.label)
+            and not is_optional_additional_information(field.label, required=field.required)]
         answers = service.answer(questions, job_description=plan.job.description,
                                  form_context=json.dumps({"url": plan.job.url, "employer": plan.job.employer, "role": plan.job.title}))
-        proposed = {answer.question_id: answer.value for answer in answers}
+        proposed: dict[str, Any] = {answer.question_id: answer.value for answer in answers}
+        proposed.update(narrative)
         return replace(plan, fields=tuple(replace(field, suggested_value=proposed.get(field.field_id)) for field in plan.fields))
 
     @staticmethod
