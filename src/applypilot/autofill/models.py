@@ -42,6 +42,7 @@ class FieldState:
     group_required: bool = False
     nearby_text: str = ""
     stable_key: str = ""
+    field_role: str = ""
 
     @classmethod
     def from_dict(cls, value: dict[str, Any], *, frame_url: str, frame_index: int = 0) -> "FieldState":
@@ -64,6 +65,7 @@ class FieldState:
             group_required=bool(value.get("group_required", False)),
             nearby_text=str(value.get("nearby_text", "")),
             stable_key=str(value.get("stable_key", "")),
+            field_role=str(value.get("field_role", "")),
         )
 
 

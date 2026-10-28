@@ -1,0 +1,68 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.autofill.combobox import enumerate_options, select_option
+from applypilot.copilot.service import FormAssistant, JobContext
+from applypilot.profile_v2 import ProfileV2
+
+
+FIXTURE = Path(__file__).parent / "fixtures/forms/greenhouse_react_select.html"
+
+
+def _field(engine, control_id):
+    return next(field for field in engine.discover() if field.control_id == control_id)
+
+
+def test_enumerates_selects_and_never_submits():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.goto(FIXTURE.as_uri())
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field = _field(engine, "authorization")
+
+        assert enumerate_options(page.main_frame, field) == ("Yes", "No")
+        assert page.locator("[role=listbox]").count() == 0
+        assert page.locator("[data-single-value]").first.inner_text() == ""
+        assert select_option(page.main_frame, field, "Yes") == "Yes"
+        assert engine.verify(field, "Yes").status == "filled"
+        assert page.locator("#submits").text_content() == "0"
+        browser.close()
+
+
+def test_engine_enrichment_and_async_review():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.goto(FIXTURE.as_uri())
+        engine = AutofillEngine(page)
+        fields = engine.enumerate_options(engine.discover())
+        by_id = {field.control_id: field for field in fields}
+
+        assert by_id["residence"].options == ("Canada", "United States", "United Kingdom")
+        assert by_id["country"].options == ("Canada +1", "United States +1", "United Kingdom +44")
+        assert by_id["school"].options == ()
+        plan = FormAssistant().plan(
+            [by_id["school"]], ProfileV2(),
+            JobContext("https://job-boards.greenhouse.io/example/jobs/1", "Example", "Engineer"),
+        )
+        assert plan.fields[0].state == "needs_review"
+        assert plan.fields[0].reason == "async_options"
+        assert page.locator("#submits").text_content() == "0"
+        browser.close()
+
+
+def test_phone_country_requires_one_prefix_match():
+    assistant = FormAssistant()
+    field = FieldState(
+        "country", "https://job-boards.greenhouse.io/example/jobs/1", "#country", "input",
+        "custom-dropdown", "Country", options=("Canada +1", "United States +1"), control_id="country",
+        section_heading="Phone",
+    )
+    profile = ProfileV2.model_validate({"contact": {"country": "United States"}})
+    plan = assistant.plan([field], profile, JobContext(field.frame_url, "Example", "Engineer"))
+    assert plan.fields[0].value == "United States +1"

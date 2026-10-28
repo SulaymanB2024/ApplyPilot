@@ -1,0 +1,21 @@
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html lang="en"><body>
+  <form>
+    <section class="application-question">
+      <label id="upload-label-gh-resume" for="gh-resume">Résumé</label>
+      <input id="gh-resume" name="resume" type="file" accept=".pdf,.doc,.docx">
+    </section>
+    <section class="application-question">
+      <label id="upload-label-gh-cover" for="gh-cover">Cover letter</label>
+      <input id="gh-cover" name="cover_letter" type="file" accept="application/pdf">
+    </section>
+    <div class="ashby-application-form-field-entry" data-field-path="resume">
+      <label class="ashby-application-form-question-title" for="ashby-resume">Resume</label>
+      <input id="ashby-resume" name="_systemfield_resume" type="file" accept=".pdf,.doc,.docx">
+    </div>
+    <div class="ashby-application-form-field-entry" data-field-path="resumeAutofill">
+      <input id="ashby-parse" type="file" accept=".pdf,.doc,.docx" aria-label="Autofill from résumé">
+    </div>
+  </form>
+</body></html>

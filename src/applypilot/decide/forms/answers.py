@@ -10,6 +10,7 @@ from enum import StrEnum
 from typing import Any, Mapping
 
 from .classifier import FieldClassifier, FieldControl, rules_baseline
+from .screening_facts import resolve_screening_fact
 
 
 class AnswerState(StrEnum):
@@ -67,7 +68,8 @@ def answer_screening_question(
     prediction = rules_baseline(control)
     if prediction.slot == "unknown" and classifier is not None:
         prediction = classifier.classify(control)
-    slot = prediction.slot
+    fact = resolve_screening_fact(control.label, control.options, profile)
+    slot = fact.slot if fact.matched else prediction.slot
     label = " ".join(control.label.lower().split())
 
     def review(reason: str) -> AnswerDecision:
@@ -77,6 +79,14 @@ def answer_screening_question(
         return review("negated or conditional screening wording requires review")
     if re.search(r"\b(and|or)\b", label) and slot != "screening.sponsorship":
         return review("compound screening wording requires review")
+
+    if fact.matched:
+        pending = set(profile.get("review_required") or [])
+        if any(fact.slot == path or fact.slot.startswith(path + ".") or path.startswith(fact.slot + ".") for path in pending):
+            return AnswerDecision(AnswerState.NEEDS_REVIEW, fact.slot, None, 1.0, "profile fact has not been reviewed")
+        state = AnswerState.FILLED if fact.value is not None else AnswerState.NEEDS_REVIEW
+        return AnswerDecision(state, fact.slot, fact.value, 1.0, fact.reason)
+
 
     value: Any = None
     source_paths: tuple[str, ...] = ()

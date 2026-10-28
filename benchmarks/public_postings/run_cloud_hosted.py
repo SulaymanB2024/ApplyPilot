@@ -25,7 +25,7 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "47f9ecd86fa287bbed5d1cee0ab9ad45bdc105c7aa829eb90794d81195138625"
+FROZEN_RUNNER = "a64799011e1977207d60a7f6057c5d5e259d5a5f7a8268c2670884d70626a948"
 
 
 def require(condition: bool, message: str) -> None:
@@ -136,7 +136,16 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--transfer-dir", type=Path, required=True)
     parser.add_argument("--expected-runtime-hash", required=True)
+    # Passed through unchanged to the frozen runner; all default to the v1 measurement.
+    parser.add_argument("--applicant", type=Path)
+    parser.add_argument("--expectations", choices=("v1", "v2"))
+    parser.add_argument("--synthetic-documents", action="store_true")
+    parser.add_argument("--typeahead-allowlist", action="store_true")
     args = parser.parse_args()
+    runner_options = [*(["--applicant", str(args.applicant)] if args.applicant else []),
+                      *(["--expectations", args.expectations] if args.expectations else []),
+                      *(["--synthetic-documents"] if args.synthetic_documents else []),
+                      *(["--typeahead-allowlist"] if args.typeahead_allowlist else [])]
     require(sys.platform == "linux", "do not run this Cloud trust mirror on the Mac")
     require(run_hosted.sha256(HERE / "run_hosted.py") == FROZEN_RUNNER, "frozen runner bytes changed")
     require(run_hosted.runtime_tree_sha256() == args.expected_runtime_hash, "production source hash changed")
@@ -144,7 +153,8 @@ def main() -> None:
     args.output_dir.mkdir(parents=True)
     receipt = {"schema_version": "applypilot.cloud-tls-gate.v1", "preflight_passed": False, "hosted_invocations": 0,
                "wrapper_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-               "runtime_tree_sha256": args.expected_runtime_hash, "runner_sha256": FROZEN_RUNNER}
+               "runtime_tree_sha256": args.expected_runtime_hash, "runner_sha256": FROZEN_RUNNER,
+               "runner_options": runner_options}
     imported = None
     try:
         captures = json.loads((HERE / "captures.json").read_text())
@@ -165,7 +175,7 @@ def main() -> None:
         receipt["preflight_passed"] = True
         receipt["hosted_invocations"] = 1
         result = subprocess.run([sys.executable, str(HERE / "run_hosted.py"), "--output-dir", str(args.output_dir),
-                                 "--expected-runtime-hash", args.expected_runtime_hash], check=False)
+                                 "--expected-runtime-hash", args.expected_runtime_hash, *runner_options], check=False)
         receipt["hosted_exit"] = result.returncode
         subprocess.run([sys.executable, str(HERE / "package_hosted.py"), "--input-dir", str(args.output_dir),
                         "--output-dir", str(args.transfer_dir)], check=True)

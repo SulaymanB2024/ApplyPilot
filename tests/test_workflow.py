@@ -1350,8 +1350,9 @@ def test_cli_explicit_check_resolves_a_standalone_required_checkbox(tmp_path, mo
     result = CliRunner().invoke(cli.app,['copilot','answer','--run-id',RUN_ID,'--candidate',CANDIDATE_ID,'--field-id','certify','--check'])
     assert result.exit_code == 0, result.output
     updated = FormAssistant(answer_bank=AnswerBank(tmp_path/'answers.json')).plan([field],ProfileV2(),job,source_fact_digest=FORM_FACT_DIGEST)
-    assert updated.fields[0].value is True
-    assert updated.to_dict()['required_unresolved'] == []
+    assert updated.fields[0].state == 'held_for_approval'
+    assert updated.fields[0].value is None
+    assert updated.to_dict()['required_unresolved'] == ['certify']
     store.close()
 
 
@@ -1681,3 +1682,59 @@ def test_actual_copilot_begin_attempt_halts_on_restored_source_conflict(tmp_path
     assert "reconcile" in str(result.exception)
     with WorkflowStore(tmp_path / "workflow.sqlite3") as reopened:
         assert reopened.candidate_status(RUN_ID, CANDIDATE_ID)["attempts"][0]["status"] == "reserved"
+
+
+def test_canonical_consent_choices_survive_handoff_and_reject_unapproved_grants(tmp_path: Path):
+    from applypilot.autofill import FieldState
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    store, run_dir = prepared_store(tmp_path)
+    row = store.shortlist(RUN_ID)[0]
+    field = FieldState("certify", row["official_url"], "#certify", "input", "checkbox", "I certify this statement is true", True)
+    plan = FormAssistant().plan([field], ProfileV2(), JobContext(row["official_url"], row["company"], row["title"]), source_fact_digest=FORM_FACT_DIGEST)
+    store.save_copilot_plan(RUN_ID, CANDIDATE_ID, plan.to_dict())
+    dry_run_candidate(store, run_dir, tmp_path)
+    with pytest.raises(WorkflowError, match="every held field"):
+        store.create_approval(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_DIGEST, max_submissions=1)
+    assert store.connection.execute("SELECT COUNT(*) FROM workflow_approvals").fetchone()[0] == 0
+    approval = store.create_approval(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_DIGEST,
+        max_submissions=1, consent_choices={CANDIDATE_ID: {"certify": True}})
+    assert approval["bindings"][CANDIDATE_ID]["consent_holds"] == {"certify": True}
+    path = store.create_submission_request(approval_id=approval["approval_id"], form_fact_digest=FORM_FACT_DIGEST)
+    packet = json.loads(path.read_text())
+    assert plan.approved_hold_values(packet["consent_approval"]) == {"certify": True}
+    packet["consent_approval"]["bindings"][CANDIDATE_ID]["consent_holds"]["certify"] = False
+    # Validate the request directly; no browser/final action is performed.
+    with pytest.raises(WorkflowError, match="consent approval binding"):
+        store._validate_browser_request(request_path=path, request=packet, row=store._candidate(RUN_ID, CANDIDATE_ID))
+    store.close()
+
+
+def test_cli_exact_consent_choice_is_required_before_canonical_approval(tmp_path: Path, monkeypatch):
+    from typer.testing import CliRunner
+    from applypilot import config, cli
+    from applypilot.autofill import FieldState
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    store, run_dir = prepared_store(tmp_path)
+    row = store.shortlist(RUN_ID)[0]
+    field = FieldState("certify", row["official_url"], "#certify", "input", "checkbox", "I certify this information is true", True)
+    plan = FormAssistant().plan([field], ProfileV2(), JobContext(row["official_url"], row["company"], row["title"]), source_fact_digest=FORM_FACT_DIGEST)
+    store.save_copilot_plan(RUN_ID, CANDIDATE_ID, plan.to_dict())
+    dry_run_candidate(store, run_dir, tmp_path)
+    monkeypatch.setattr(config, "APP_DIR", tmp_path)
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "synthetic-tracker.sqlite3")
+    monkeypatch.setattr(cli, "_bootstrap_config_only", lambda: None)
+    monkeypatch.setattr(cli, "_confirmed_form_fact_snapshot", lambda *_: (FORM_FACT_DIGEST, FORM_PROFILE))
+    args = ["copilot", "approve", "--run-id", RUN_ID, "--candidate", CANDIDATE_ID, "--plan-digest", plan.to_dict()["sha256"]]
+    runner = CliRunner()
+    missing = runner.invoke(cli.app, args)
+    assert missing.exit_code != 0 and "every held field id" in missing.output
+    assert store.connection.execute("SELECT COUNT(*) FROM workflow_approvals").fetchone()[0] == 0
+    result = runner.invoke(cli.app, [*args, "--consent-choice", "certify=true"])
+    assert result.exit_code == 0, result.output
+    approval = json.loads(result.stdout)
+    assert approval["bindings"][CANDIDATE_ID]["consent_holds"] == {"certify": True}
+    assert approval["tracker_projection"]["pending"] is False
+    assert not list(run_dir.rglob("submit.*.request.json"))
+    store.close()

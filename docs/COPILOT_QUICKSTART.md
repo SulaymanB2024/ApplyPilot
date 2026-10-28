@@ -186,3 +186,35 @@ For a known legacy producer that used a grouping hash as its requisition, use
 --legacy-id EXACT_OLD_ID --requisition EXACT_ACTUAL_ID`. This explicit correction
 preserves identity/history and invalidates old unattempted review bindings.
 Attempt-bound identities require separate reconciliation.
+
+## Review held consent choices
+
+`copilot review --run-id RUN_ID` writes a private, read-only HTML queue under
+application data; `--json` prints the same review information. Planned values,
+verified fills, drafts, required unknowns and consent holds are distinct. Typed
+deadlines keep their original precision and certainty. A prior unconfirmed
+attempt asks for reconciliation rather than another approval command.
+
+A required consent stays unresolved until the applicant explicitly chooses it
+for that job and reviewed plan. For example, with fictional field IDs:
+
+```sh
+applypilot copilot approve --run-id RUN_ID --candidate CANDIDATE_ID \
+  --plan-digest REVIEWED_SHA256 \
+  --consent-choice 'certify=true' --consent-choice 'marketing="No"'
+```
+
+Use one boolean for each held checkbox/radio field, or an exact offered string
+for another held choice. Every held field must have an explicit choice; a
+required checkbox cannot be resolved with false. The canonical approval stores
+these choices with the plan and fact snapshot, and carries them into the exact
+handoff. Changing the job, facts, plan or choices requires renewed review.
+Unsupported legal text and unknown answers stay in review. Browser-tool
+requirements for confirming legal actions at action time still apply.
+
+Language knowledge, fluency, native language, work authorization, relocation
+preferences and anticipated work countries are separate facts. Enter only the
+ones the applicant has confirmed in the typed profile; missing facts are not
+filled from adjacent fields. Generic experience years do not establish years
+with a particular skill, and an authorization country is not the job country.
+This development work never approves or submits a real application.

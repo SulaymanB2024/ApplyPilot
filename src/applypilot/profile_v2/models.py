@@ -153,6 +153,30 @@ class EEOPreferences(ProfileModel):
     disability_status: EEOPreference = Field(default_factory=EEOPreference)
 
 
+class ScreeningFacts(ProfileModel):
+    """Applicant-confirmed answers to recurring screening questions.
+
+    Empty lists and ``None`` mean the applicant has not answered; callers must
+    send those questions for review rather than infer an answer.
+    """
+
+    languages: list[str] = Field(default_factory=list)
+    fluent_languages: list[str] = Field(default_factory=list)
+    native_languages: list[str] = Field(default_factory=list)
+    anticipated_work_countries: list[str] = Field(default_factory=list)
+    referral_source: str | None = None
+    citizenships: list[str] = Field(default_factory=list)
+    permanent_residencies: list[str] = Field(default_factory=list)
+    holds_security_clearance: bool | None = None
+    eligible_for_security_clearance: bool | None = None
+    max_in_office_days_per_week: int | None = Field(default=None, ge=0, le=7, strict=True)
+    timezone: str | None = None
+    years_relevant_experience: float | None = Field(default=None, ge=0, strict=True)
+    previous_employers: list[str] = Field(default_factory=list)
+    bound_by_restrictive_agreement: bool | None = None
+    preferred_programming_language: str | None = None
+
+
 class SalaryRules(ProfileModel):
     """Applicant-owned compensation constraints, not an authorization to negotiate."""
 
@@ -178,5 +202,6 @@ class ProfileV2(ProfileModel):
     relocation: Relocation = Field(default_factory=Relocation)
     start_date: StartDate = Field(default_factory=StartDate)
     eeo: EEOPreferences = Field(default_factory=EEOPreferences)
+    screening: ScreeningFacts = Field(default_factory=ScreeningFacts)
     salary: SalaryRules = Field(default_factory=SalaryRules)
     review_required: list[str] = Field(default_factory=list)

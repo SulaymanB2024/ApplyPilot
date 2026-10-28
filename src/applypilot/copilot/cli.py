@@ -99,7 +99,7 @@ def fields(
         from dataclasses import replace
         plan = replace(plan, application_binding=binding)
         if suggest_answers:
-            plan = assistant.suggest(plan, AnswerService(assistant.answer_bank))
+            plan = assistant.suggest(plan, AnswerService(assistant.answer_bank), profile)
         payload = plan.to_dict()
         path = store.save_copilot_plan(run_id, candidate, payload)
         tracker = ApplicationTracker(tracker_path())
@@ -185,6 +185,25 @@ def begin_attempt(
         Console().print_json(data={**result, "tracker_projection": refresh_tracker(store)})
 
 
+@copilot_app.command("review")
+def review(run_id: str = typer.Option(..., "--run-id"), output: Optional[Path] = typer.Option(None, "--output"), json_mode: bool = typer.Option(False, "--json")) -> None:
+    """Write a read-only deadline-ordered review page, or print its JSON data."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.copilot.review_queue import load_review_queue, write_html
+    from applypilot.workflow import WorkflowStore
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        projection = refresh_tracker(store)
+        tracker = ApplicationTracker(tracker_path())
+        try:
+            data = load_review_queue(run_id, store, tracker)
+        finally:
+            tracker.connection.close()
+        data["tracker_projection"] = projection
+    destination = output or config.APP_DIR / "reviews" / f"{run_id}.html"
+    typer.echo(json.dumps(data, indent=2, ensure_ascii=False) if json_mode else str(write_html(data, destination)))
+
+
 @copilot_app.command("dry-run")
 def dry_run(
     run_id: str = typer.Option(..., "--run-id"),
@@ -213,7 +232,7 @@ def dry_run(
         fact_digest, _ = _confirmed_form_fact_snapshot(store, run_id)
         row = store.candidate_status(run_id, candidate)
         path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
-        checked_plan(path, official_url=row["official_url"], fact_digest=fact_digest)
+        checked_plan(path, official_url=row["official_url"], fact_digest=fact_digest, allow_held=True)
         requests = store.create_dry_run_requests(
             run_id=run_id, candidate_ids=[candidate], form_fact_digest=fact_digest,
             action_policy=BrowserInterventionPolicy.create(),
@@ -276,6 +295,7 @@ def approve(
     run_id: str = typer.Option(..., "--run-id"),
     candidate: str = typer.Option(..., "--candidate"),
     plan_digest: str = typer.Option(..., "--plan-digest", help="Exact SHA-256 shown in the reviewed queue."),
+    consent_choice: Optional[list[str]] = typer.Option(None, "--consent-choice", help="Exact held FIELD_ID=JSON_VALUE; repeat for every held control."),
     applicant_confirmation: Optional[list[str]] = typer.Option(None, "--applicant-confirmation"),
 ) -> None:
     """Approve this exact job after reviewing its fields, documents, and dry-run."""
@@ -287,15 +307,29 @@ def approve(
     from rich.console import Console
     with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
         require_tracker_consistency(store)
-        require_tracker_consistency(store)
         fact_digest, _ = _confirmed_form_fact_snapshot(store, run_id)
         row = store.candidate_status(run_id, candidate)
         path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
-        plan = checked_plan(path, official_url=row["official_url"], fact_digest=fact_digest)
+        plan = checked_plan(path, official_url=row["official_url"], fact_digest=fact_digest, allow_held=True)
         if plan["sha256"] != plan_digest:
             raise typer.BadParameter("reviewed plan digest does not match the current plan")
+        choices: dict[str, object] = {}
+        for item in consent_choice or []:
+            identifier, separator, raw = item.partition("=")
+            if not separator or not identifier or identifier in choices:
+                raise typer.BadParameter("consent choices require distinct FIELD_ID=JSON_VALUE entries")
+            try:
+                choices[identifier] = json.loads(raw)
+            except json.JSONDecodeError:
+                choices[identifier] = raw
+        from applypilot.copilot.consents import consent_choice_values
+        try:
+            consent_choice_values(plan, choices)
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
         approval = store.create_approval(
             run_id=run_id, candidate_ids=[candidate], form_fact_digest=fact_digest, max_submissions=1,
+            consent_choices={candidate: choices},
             action_policy=BrowserInterventionPolicy.create(applicant_confirmations=applicant_confirmation or ()),
         )
         Console().print_json(data={**approval, "tracker_projection": refresh_tracker(store)})
