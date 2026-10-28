@@ -154,7 +154,7 @@ _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("screening.work_authorization", ("authoriz", "legally work")),
     ("screening.salary_expectations", ("salary", "compensation", "desired pay")),
     ("screening.relocation", ("relocat", "willing to move")),
-    ("screening.start_date", ("start date", "available to start", "when can you begin")),
+    ("screening.start_date", ("start date", "available to start", "when can you begin", "when can you start")),
     ("education.graduation_date", ("graduat", "degree end date")),
     ("contact.first_name", ("first name", "given name", "first_name")),
     ("contact.last_name", ("last name", "surname", "family name", "last_name")),
@@ -186,11 +186,19 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
     if control.label.strip().casefold().rstrip(" *:") in {"name", "your name"}:
         return SlotPrediction("contact.full_name", 0.95)
     # Choice labels are candidate answers, not evidence about the question.
-    text = " ".join((control.label, control.placeholder, control.name.replace("_", " "), control.control_id.replace("_", " "))).lower()
+    text = " ".join((control.label, control.placeholder, control.name.replace("_", " "), control.control_id.replace("_", " "), control.nearby_text)).lower()
     if re.search(r"github.*\b(user\s*name|handle)\b", text):
         return SlotPrediction("links.github_username", 0.95)
-    if control.label.strip().casefold().rstrip(" *:") == "country" and control.control_id == "country" and control.control_type == "custom-dropdown":
+    if (control.control_id == "country" and control.control_type == "custom-dropdown") or re.search(r"\bcountry code\b", control.label, re.I):
         return SlotPrediction("contact.phone_country_code", 0.95)
+    if re.search(r"\bcity and state\b", control.label, re.I):
+        return SlotPrediction("contact.city_region", 0.95)
+    if re.search(r"\bcurrent location\b", control.label, re.I):
+        return SlotPrediction("contact.location", 0.95)
+    if re.search(r"\bnotice\s+period\b", control.label, re.I):
+        return SlotPrediction("availability.notice_period", 0.95)
+    if control.label.strip().casefold().rstrip(" *:") in {"x", "x (fka twitter)", "twitter", "facebook"}:
+        return SlotPrediction("links.facebook" if "facebook" in control.label.casefold() else "links.x", 0.95)
     for slot, terms in _RULES:
         if any(term in text for term in terms):
             return SlotPrediction(slot, 0.8)

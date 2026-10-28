@@ -100,8 +100,10 @@ def confirmed_profile(value: dict[str, Any], ledger: dict[str, Any]) -> dict[str
 
 def answer_context(job_url: str, field: FieldState) -> str:
     """Bind approvals to one field or an explicitly discovered choice group."""
-    identity = field.group_id or field.field_id
-    return digest([canonicalize_url(job_url), field.frame_url, identity, field.section_heading])
+    identity = field.group_id or field.stable_key or field.field_id
+    frame = urlsplit(field.frame_url)
+    frame_surface = f"{frame.scheme}://{frame.netloc}{frame.path}"
+    return digest([canonicalize_url(job_url), frame_surface, field.frame_index, identity, field.section_heading])
 
 
 def _review_pending(profile: ProfileV2, path: str) -> bool:
@@ -113,6 +115,11 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
         return None
     if slot.startswith("contact."):
         key = slot.split(".", 1)[1]
+        if key in {"city_region", "location"}:
+            keys = ("city", "region") if key == "city_region" else ("city", "region", "country")
+            if all(not _review_pending(profile, "contact." + item) and getattr(profile.contact, item) for item in keys):
+                return ", ".join(getattr(profile.contact, item) for item in keys)
+            return None
         key = "address_line" if key == "address" else key
         return getattr(profile.contact, key, None)
     if slot.startswith("links."):
@@ -135,6 +142,9 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
         current = [item for item in profile.experience if item.current is True]
         if len(current) == 1:
             return getattr(current[0], "organization" if slot.endswith("company") else "title")
+    if slot == "availability.notice_period" and not _review_pending(profile, "start_date.notice_period_days"):
+        days = profile.start_date.notice_period_days
+        return f"{days} days" if days is not None else None
     return None
 
 
@@ -187,6 +197,7 @@ class FormAssistant:
                 label=question, name=field.name, control_id=field.control_id,
                 placeholder=field.placeholder, control_type=field.control_type,
                 options=choices, section_heading=field.section_heading,
+                nearby_text=field.nearby_text,
             )
             rule = rules_baseline(control)
             model = self.classifier.classify(control)
@@ -201,7 +212,7 @@ class FormAssistant:
                 answer = answer_screening_question(control, profile_data, classifier=self.classifier)
                 value, reason = answer.value, answer.reason
                 state = "ready" if answer.state == "filled" else "needs_review"
-            elif re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share)\b|\b(referral|referred|referrer|previously applied)\b", question, re.I):
+            elif (field.control_type == "textarea" and slot != "contact.address") or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b|\b(referral|referred|referrer|previously applied|if different)\b", question, re.I):
                 reason = "narrative or third-party context requires an explicit answer"
             elif slot.startswith("documents.") or field.control_type == "file":
                 reason = "document upload requires a reviewed job-bound document and explicit permission"
@@ -247,10 +258,16 @@ class FormAssistant:
         return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings)
 
     def run(self, page: Any, profile: ProfileV2, job: JobContext, *, settings: AutofillSettings | None = None) -> dict[str, Any]:
-        if page.locator("input[type='password']").count():
+        sign_in = page.get_by_role("heading", name=re.compile(r"^(?:sign in|create (?:an? )?account)$", re.I))
+        if page.locator("input[type='password']").count() or any(item.is_visible() for item in sign_in.all()):
             return {"blocked": "account_gate_requires_specific_job_review", "actions": [], "submission_authorized": False}
         engine = AutofillEngine(page, settings or AutofillSettings())
-        plan = self.plan(engine.discover(), profile, job)
+        fields = engine.discover()
+        if not fields:
+            return {"blocked": "no_application_fields_observed", "actions": [], "submission_authorized": False}
+        if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):
+            return {"blocked": "applicant_challenge_requires_user_action", "actions": [], "submission_authorized": False}
+        plan = self.plan(fields, profile, job)
         values = {field.field_id: field.value for field in plan.fields if field.state == "ready"}
         actions = engine.run(values)
         return {"plan": plan.to_dict(), "actions": [asdict(action) for action in actions], "discovery_errors": engine.discovery_errors}

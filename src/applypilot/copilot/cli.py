@@ -62,7 +62,7 @@ def fields(
             raise typer.BadParameter("candidate is not in this run's reviewed shortlist")
         row = matches[0]
         data = json.loads(snapshot.read_text(encoding="utf-8"))
-        if data.get("gate") in {"login", "captcha", "account_creation"}:
+        if data.get("gate"):
             raise typer.BadParameter("observed account/challenge gate requires review; no form fill is authorized")
         if canonicalize_url(str(data.get("url", ""))) != canonicalize_url(row["official_url"]):
             raise typer.BadParameter("browser snapshot belongs to a different job URL")
@@ -111,6 +111,30 @@ def queue(run_id: str = typer.Option(..., "--run-id")) -> None:
             row["copilot_plan_path"] = str(path) if path.exists() else None
             row["copilot_plan"] = json.loads(path.read_text()) if path.exists() else None
         Console().print_json(data={"run_id": run_id, "jobs": rows, "approval_is_per_job": True})
+
+
+@copilot_app.command("dry-run")
+def dry_run(
+    run_id: str = typer.Option(..., "--run-id"),
+    candidate: str = typer.Option(..., "--candidate"),
+) -> None:
+    """Request a visible review without account creation, OTP, or submission."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.apply.browser_actions import BrowserInterventionPolicy
+    from applypilot.cli import _confirmed_form_fact_snapshot
+    from applypilot.workflow import WorkflowStore
+    from rich.console import Console
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        fact_digest, _ = _confirmed_form_fact_snapshot(store, run_id)
+        row = store.candidate_status(run_id, candidate)
+        path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
+        checked_plan(path, official_url=row["official_url"], fact_digest=fact_digest)
+        requests = store.create_dry_run_requests(
+            run_id=run_id, candidate_ids=[candidate], form_fact_digest=fact_digest,
+            action_policy=BrowserInterventionPolicy.create(),
+        )
+        Console().print_json(data={"requests": [str(item) for item in requests], "submission_authorized": False})
 
 
 @copilot_app.command("answer")

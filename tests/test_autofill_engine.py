@@ -147,3 +147,62 @@ def test_required_radio_without_a_recognized_group_keeps_approval_blocked():
         plan = FormAssistant().plan(fields, ProfileV2(), JobContext('https://jobs.example.test/radio','Example','Engineer'))
         assert len(plan.to_dict()['required_unresolved']) == 2
         browser.close()
+
+
+def test_sso_only_account_gate_and_empty_page_are_not_successful_dry_runs():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('<h2>Sign In</h2><button>Sign in with Google</button><button>Sign in with email</button>')
+        assistant = FormAssistant()
+        job = JobContext('https://jobs.example.test/account','Example','Engineer')
+        assert assistant.run(page, ProfileV2(), job)['blocked'] == 'account_gate_requires_specific_job_review'
+        page.set_content('<h1>Loading</h1>')
+        assert assistant.run(page, ProfileV2(), job)['blocked'] == 'no_application_fields_observed'
+        browser.close()
+
+
+def test_lever_required_multiple_select_is_one_obligation_not_every_language():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<div class="application-question"><div class="application-label multiple-select">Language skills ✱</div>
+        <div class="application-field required-field"><label><input name="languages" type="checkbox" required>English</label>
+        <label><input name="languages" type="checkbox" required>French</label></div></div>''')
+        fields = AutofillEngine(page).discover()
+        assert len(fields) == 2
+        assert all(not field.required and field.group_required for field in fields)
+        assert fields[0].group_id == fields[1].group_id
+        browser.close()
+
+
+def test_ashby_stable_question_keys_preserve_separate_consent_groups():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot.service import answer_context
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        def markup(prefix):
+            return f'''<div data-field-path="language"><fieldset class="ashby-application-form-input-radio-group">
+            <label class="ashby-application-form-question-title _required_example">Interview language</label>
+            <label for="{prefix}_language-labeled-radio-0">Python</label><input type="radio" id="{prefix}_language-labeled-radio-0" name="{prefix}_language">
+            <label for="{prefix}_language-labeled-radio-1">C++</label><input type="radio" id="{prefix}_language-labeled-radio-1" name="{prefix}_language"></fieldset></div>
+            <div class="ashby-application-form-field-entry" data-field-path="phone"><label class="ashby-application-form-question-title _required_example">Phone</label>
+            <label><input type="radio" name="smsConsent">SMS yes</label><label><input type="radio" name="smsConsent">SMS no</label>
+            <label><input type="radio" name="whatsAppConsent">WhatsApp yes</label><label><input type="radio" name="whatsAppConsent">WhatsApp no</label></div>'''
+        page.set_content(markup('first'))
+        first = AutofillEngine(page).discover()
+        assert first[0].group_required and not first[0].required
+        context = answer_context('https://jobs.example.test/stable', first[0])
+        sms, whatsapp = first[2], first[4]
+        assert sms.group_id != whatsapp.group_id
+        assert not sms.group_required and not whatsapp.group_required
+        page.set_content(markup('second'))
+        second = AutofillEngine(page).discover()
+        assert first[0].selector != second[0].selector
+        assert context == answer_context('https://jobs.example.test/stable', second[0])
+        browser.close()

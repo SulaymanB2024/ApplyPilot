@@ -138,3 +138,38 @@ persist sanitized metadata, run the reproducible offline filling/readback replay
 and separate hosted plan grading, repair measured failures; finish documentation
 and the normal fork PR path. GitHub Actions currently cannot start due account
 billing/spending enforcement; no billing change or protection bypass is allowed.
+
+### Thirty public postings captured; coverage proof pending
+
+The corrected public-only raw capture is saved in this task's ignored
+`.applypilot-dev/public-hosted-snapshots.json`, exported through TextEdit after
+the Mac was unlocked. `benchmarks/public_postings/captures.json` retains its
+hash, 30 exact posting/application URLs and 744 observed controls with deduped
+choice lists. Six jobs per ATS: Greenhouse, Lever, Ashby, SmartRecruiters and
+Workday. Six Workday jobs are account-gated; six SmartRecruiters captures are
+first-page-only; Ramp has an unsolved applicant challenge. Same-page capture
+errors were repaired by recapturing volatile Ashby IDs, not counted as proof.
+No live values, uploads, account creation, employer messages or submissions.
+
+Root added provider-observed required/group behavior, stable Ashby question keys,
+separate consent-group identities, no-field/SSO gate handling, and a strict
+`copilot dry-run` entry point (account creation and email OTP off). Captured
+metadata, a fully synthetic profile, an independent allowable-value whitelist
+and the network-aborted offline replay harness are now source-owned under
+`benchmarks/public_postings/`. These are not live-fill proof; all-control
+coverage and proposal/write precision remain separate. Target 90% all live
+controls is not established. README and `docs/COPILOT_QUICKSTART.md` now document
+the actual resumable queue and scope of proof.
+
+Cloud `task_e_6ae165549dcc8333bf39b5deed0484e5` passed **489 tests, zero skips**,
+lint, configured typing and CLI at `1f66606` after fixing `permanently` vs
+`permanent` authorization wording. Its reviewed minimal fix/report are imported
+in the working tree. Newer hosted-discovery changes and the benchmark need a
+fresh cloud validation/proof run. Model-v2 task
+`task_e_6ae165672a0083338fe9872af6355d22` remains separately pending; do not
+install a fitted artifact based on the rejected initial model results.
+
+Next: commit and push this source snapshot; run the thirty-posting plan/replay
+and full changed-contract validation in personal Cloud; inspect actual wrong
+proposals and misses, fix material errors, then create/attach the fork PR.
+Do not merge around GitHub's current billing-blocked required checks.

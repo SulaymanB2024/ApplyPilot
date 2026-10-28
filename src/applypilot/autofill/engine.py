@@ -25,6 +25,12 @@ _DISCOVER_SCRIPT = r"""
   const text = (node) => node ? (node.innerText || node.textContent || '').trim() : '';
   const selectorFor = (el, prefix) => {
     if (el.id) return (prefix ? prefix + ' >>> ' : '') + '#' + cssEscape(el.id);
+    const root = el.getRootNode();
+    if (el.name) {
+      let named = '[name=' + JSON.stringify(el.name) + ']';
+      if (root.querySelectorAll(named).length !== 1 && el.hasAttribute('value')) named += '[value=' + JSON.stringify(el.getAttribute('value')) + ']';
+      if (root.querySelectorAll(named).length === 1) return (prefix ? prefix + ' >>> ' : '') + named;
+    }
     const path = [];
     for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
       let part = node.tagName.toLowerCase();
@@ -43,9 +49,8 @@ _DISCOVER_SCRIPT = r"""
       .map(id => text(root.getElementById ? root.getElementById(id) : document.getElementById(id))).join(' ');
     const explicit = el.id && root.querySelector ? root.querySelector('label[for="' + cssEscape(el.id) + '"]') : null;
     const upload = el.type === 'file' && el.id && root.getElementById ? root.getElementById('upload-label-' + el.id) : null;
-    const ashby = el.matches('.ashby-application-form-input-yesno')
-      ? el.closest('.ashby-application-form-field-entry')?.querySelector('label.ashby-application-form-question-title') : null;
-    return text(upload) || labelled || text(explicit) || text(ashby) || text(el.closest && el.closest('label')) ||
+    const ashby = el.closest('[data-field-path]')?.querySelector('label.ashby-application-form-question-title');
+    return text(upload) || labelled || text(explicit) || text(el.closest && el.closest('label')) || text(ashby) ||
       el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('name') || el.id || '';
   };
   while (roots.length) {
@@ -57,30 +62,43 @@ _DISCOVER_SCRIPT = r"""
       if (el.shadowRoot) roots.push({root: el.shadowRoot, prefix: selectorFor(el, entry.prefix)});
     });
     root.querySelectorAll('input, textarea, select, [role="combobox"], [contenteditable="true"], .ashby-application-form-input-yesno').forEach((el, index) => {
-      if (el.disabled || el.readOnly || ['password', 'hidden', 'submit', 'reset', 'button', 'image'].includes(el.type) || el.getAttribute('aria-hidden') === 'true') return;
+      if (el.disabled || el.readOnly || (['password', 'hidden', 'submit', 'reset', 'button', 'image'].includes(el.type) && el.getAttribute('role') !== 'combobox') || el.getAttribute('aria-hidden') === 'true') return;
       if (el.type !== 'file' && (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden')) return;
       const selector = selectorFor(el, entry.prefix);
       const label = labelFor(el, root);
-      const group = el.closest('fieldset, [role="group"], .application-question');
-      const groupLabel = text(group && group.querySelector('legend, .application-label'));
+      const group = el.closest('fieldset, [role="group"], .application-question, .ashby-application-form-field-entry');
+      const groupLabel = text(group && group.querySelector('legend, .application-label, .ashby-application-form-question-title'));
       const peers = group && ['radio', 'checkbox'].includes(el.type)
-        ? Array.from(group.querySelectorAll('input')).filter(peer => peer.type === el.type && peer.name === el.name) : ['radio','checkbox'].includes(el.type) ? [el] : [];
+        ? Array.from(group.querySelectorAll('input')).filter(peer => peer.type === el.type && (peer.name === el.name || (el.type === 'checkbox' && group.matches('.ashby-application-form-input-checkbox-group')))) : ['radio','checkbox'].includes(el.type) ? [el] : [];
+      // Lever marks every input required while its multiple-select question
+      // requires a selection from the group, rather than every offered language.
+      const logicalMultiple = el.type === 'checkbox' && peers.length > 1 && (group?.querySelector('.application-label.multiple-select') || group?.matches('.ashby-application-form-input-checkbox-group'));
       const yesno = el.matches('.ashby-application-form-input-yesno');
-      const ashbyLabel = el.closest('.ashby-application-form-field-entry')?.querySelector('label.ashby-application-form-question-title');
+      const ashbyOwner = el.closest('[data-field-path]');
+      const ashbyLabel = ashbyOwner?.querySelector('label.ashby-application-form-question-title');
+      const help = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).map(id => text(root.getElementById ? root.getElementById(id) : null)).join(' ');
+      const ashbyPath = ashbyOwner?.getAttribute('data-field-path');
+      const namedKey = ashbyPath && el.name?.endsWith('_' + ashbyPath) ? ashbyPath : el.name || '';
+      const primary = yesno || logicalMultiple || !el.name || namedKey === ashbyPath || el.id === ashbyPath;
+      const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
+      const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
+      const stableKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
       const type = yesno ? 'button-choice' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
         ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,
         tag: el.tagName.toLowerCase(), control_type: type, label,
-        required: Boolean(!(el.type === 'radio' && peers.length > 1 && group) && (el.required || el.getAttribute('aria-required') === 'true' || /\*\s*$/.test(label) ||
-          (ashbyLabel && /_required_/.test(ashbyLabel.className)))),
-        group_id: peers.length > 1 && group ? selectorFor(group, entry.prefix) + '|' + el.name + '|' + el.type : '',
+        required: Boolean(!logicalMultiple && !(el.type === 'radio' && peers.length > 1 && group) && (el.required || el.getAttribute('aria-required') === 'true' || /[*✱]/.test(label) ||
+          ashbyRequired)),
+        stable_key: stableKey,
+        group_id: peers.length > 1 && group ? groupKey + '|' + el.type : '',
         group_required: Boolean(peers.length > 1 && (el.closest('.required-field') ||
-          /[*✱]\s*$/.test(groupLabel) || (el.type === 'radio' && peers.some(peer => peer.required)))),
+          /[*✱]\s*$/.test(groupLabel) || ashbyRequired || (el.type === 'radio' && peers.some(peer => peer.required)))),
         options: yesno ? Array.from(el.querySelectorAll('button[data-option]')).map(text) : el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : peers.map(peer => labelFor(peer, root)),
         name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
         option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
-        section_heading: groupLabel
+        section_heading: groupLabel,
+        nearby_text: help || text(ashbyOwner)
       });
     });
   }
@@ -241,6 +259,8 @@ class AutofillEngine:
                 observed, ok = result.get("value"), result.get("found") and self._equal(value, result.get("value"))
             elif field.control_type == "custom-dropdown":
                 control = frame.locator(field.selector)
+                if not control.evaluate("el => el.tagName !== 'BUTTON' || !el.form || el.getAttribute('type') === 'button'"):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "dropdown_button_could_submit")
                 control.click()
                 frame.get_by_role("option", name=str(value), exact=True).click()
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])

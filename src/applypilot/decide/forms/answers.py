@@ -81,9 +81,9 @@ def answer_screening_question(
     value: Any = None
     source_paths: tuple[str, ...] = ()
     if slot == "screening.work_authorization":
-        if re.search(r"\b(permanent|unrestricted|indefinite)\b", label):
+        if re.search(r"\b(permanent(?:ly)?|unrestricted|indefinite)\b", label):
             return review("permanent or unrestricted authorization requires a separately scoped fact")
-        if re.search(r"country.*(?:job|role|position|based)|country where|country in which|full[- ]time", label):
+        if re.search(r"country.*(?:job|role|position|based|appl)|country (?:where|in which|for which)|that country|previous (?:response|answer)|full[- ]time", label):
             return review("job-relative country or full-time authorization requires a separately scoped fact")
         if not re.search(r"(?:authorized|authorised|right|eligible|legally).{0,45}(?:work|employment)", label):
             return review("unsupported authorization wording")
@@ -97,6 +97,8 @@ def answer_screening_question(
         if not isinstance(value, bool):
             return review("explicit authorization boolean is missing")
     elif slot == "screening.sponsorship":
+        if re.search(r"country.*(?:job|role|position|based|appl|reside)|country (?:where|in which|for which)|that country|previous (?:response|answer)|locations?\(s\)", label):
+            return review("job-relative sponsorship country requires a separately scoped fact")
         if not re.search(r"\b(?:require|need)\b.{0,45}(?:sponsor|visa)|(?:sponsor|visa).{0,45}\b(?:require|need)\b", label):
             return review("unsupported sponsorship wording")
         now = _get(profile, "sponsorship.requires_now")

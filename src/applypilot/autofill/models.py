@@ -40,6 +40,8 @@ class FieldState:
     option_value: str = ""
     group_id: str = ""
     group_required: bool = False
+    nearby_text: str = ""
+    stable_key: str = ""
 
     @classmethod
     def from_dict(cls, value: dict[str, Any], *, frame_url: str, frame_index: int = 0) -> "FieldState":
@@ -60,6 +62,8 @@ class FieldState:
             option_value=str(value.get("option_value", "")),
             group_id=f"{frame_index}:{value['group_id']}" if value.get("group_id") else "",
             group_required=bool(value.get("group_required", False)),
+            nearby_text=str(value.get("nearby_text", "")),
+            stable_key=str(value.get("stable_key", "")),
         )
 
 

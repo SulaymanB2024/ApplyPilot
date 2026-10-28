@@ -173,6 +173,7 @@ def test_hosted_greenhouse_preferred_name_and_permanent_authorization_are_distin
     assert rules_baseline(FieldControl(label='Preferred First Name*', control_id='preferred_name')).slot == 'contact.preferred_name'
     profile = {'work_authorization': {'authorized': True, 'countries': ['US']}}
     assert answer_screening_question(FieldControl(label='Are you permanently authorized to work in the U.S.?'), profile).state == 'needs_review'
+    assert answer_screening_question(FieldControl(label='Do you have permanent authorization to work in the U.S.?'), profile).state == 'needs_review'
     assert Question('eeo', 'Are you Hispanic/Latino?').needs_explicit_fact
 
 
