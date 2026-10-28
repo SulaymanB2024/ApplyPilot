@@ -16,6 +16,7 @@ from applypilot.answers.drafts import build_narrative_draft, is_optional_additio
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
 from applypilot.decide.forms.eeo import choose_eeo_option
@@ -255,7 +256,9 @@ class FormAssistant:
         *, source_fact_digest: str = "", documents: Iterable[DocumentVariant] = (),
     ) -> FormPlan:
         recipe = match_recipe(job.url)
-        fields = list(fields)
+        # Authentication responses are applicant-only and must not enter plans,
+        # answer-bank lookups, tracker records, or logs.
+        fields = [field for field in fields if not is_secret_field(field)]
         if recipe is None:
             embedded = [match_recipe(field.frame_url) for field in fields]
             matches = {item.name: item for item in embedded if item is not None}
@@ -409,27 +412,15 @@ class FormAssistant:
         final_audits = []
         page_plans = []
         blocked = None
+        gate = None
         for page_number in range(options.max_pages):
             attempted = set()
             review_after_attempt: dict[str, str] = {}
             claims = []
             plan = None
             for _ in range(500):
-                account_gate = False
-                for frame in page.frames:
-                    try:
-                        if not engine._frame_chain_visible(frame):
-                            continue
-                        passwords = frame.locator("input[type='password']").all()
-                        headings = frame.get_by_role("heading", name=re.compile(r"^(?:sign in|create (?:an? )?account)$", re.I)).all()
-                        if any(item.is_visible() for item in passwords + headings):
-                            account_gate = True
-                            break
-                    except Exception:
-                        # A detached frame is handled by fresh discovery/audits.
-                        continue
-                if account_gate:
-                    blocked = "account_gate_requires_specific_job_review"
+                gate = detect_account_gate(page)
+                if gate is not None:
                     break
                 fields = engine.discover()
                 if not fields:
@@ -490,7 +481,7 @@ class FormAssistant:
                     if audit.status != FieldStatus.FILLED:
                         actions.append(audit)
                         blocked = blocked or "write_verification_requires_review"
-            if blocked:
+            if blocked or gate:
                 break
             if not options.fill_all_pages or not options.auto_continue or options.dry_run:
                 break
@@ -516,6 +507,9 @@ class FormAssistant:
             output["plan"] = replace(page_plans[-1], fields=tuple(combined.values())).to_dict()
         if blocked:
             output["blocked"] = blocked
+        if gate:
+            output.update(gate)
+            output["blocked"] = "account_gate_requires_specific_job_review"
         return output
 
     @staticmethod
