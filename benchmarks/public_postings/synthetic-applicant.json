@@ -1,0 +1,19 @@
+{
+  "schema_version": "2.0",
+  "contact": {"full_name":"Morgan Example","first_name":"Morgan","last_name":"Example","preferred_name":"Mo","email":"morgan@example.test","phone":"+14155550139","address_line":"1 Example Street","city":"San Francisco","region":"California","country":"United States","postal_code":"94107"},
+  "links": [
+    {"label":"github","url":"https://github.com/example-candidate"},
+    {"label":"linkedin","url":"https://www.linkedin.com/in/example-candidate/"},
+    {"label":"website","url":"https://example.test/"},
+    {"label":"x","url":"https://x.com/examplecandidate"},
+    {"label":"facebook","url":"https://www.facebook.com/examplecandidate/"}
+  ],
+  "education":[{"institution":"University of Oxford","degree":"Bachelor of Science","field_of_study":"Computer Science","end_date":"2027-05-15"}],
+  "experience":[{"organization":"Example Labs","title":"Engineer","current":true,"start_date":"2024-01-01"}],
+  "skills":[{"name":"Python"},{"name":"SQL"}],
+  "work_authorization":{"authorized":true,"countries":["US"]},
+  "sponsorship":{"requires_now":false,"requires_future":false},
+  "relocation":{"willing":true},
+  "start_date":{"earliest":"2027-06-01","notice_period_days":14},
+  "salary":{"disclosure":"applicant_provided","expectation":"$90,000 annually"}
+}

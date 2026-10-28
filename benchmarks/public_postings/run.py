@@ -86,7 +86,7 @@ def main():
     args.output_dir.mkdir(parents=True,exist_ok=True)
     capture_bytes=(ROOT/'captures.json').read_bytes()
     data=json.loads(capture_bytes)
-    profile=ProfileV2.model_validate_json((ROOT/'profile.synthetic.json').read_text())
+    profile=ProfileV2.model_validate_json((ROOT/'synthetic-applicant.json').read_text())
     assistant=FormAssistant()
     results=[]
     queue=[]
