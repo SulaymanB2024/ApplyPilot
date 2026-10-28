@@ -229,6 +229,10 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
 
 _LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
+_JOB_SPECIFIC_SUBMISSION = re.compile(
+    r"\b(submission|exercise|assignment|take[ -]?home|work sample|writing sample|case stud(?:y|ies))\b",
+    re.I,
+)
 
 
 def _field_category(slot: str, text: str, control_type: str) -> str:
@@ -319,6 +323,9 @@ class FormAssistant:
             reason = "no confirmed profile mapping"
             state = "needs_review"
             reviewed_text = question + (" " + field.nearby_text if grouped else "")
+            job_specific_submission = bool(
+                field.control_type in {"text", "url"} and _JOB_SPECIFIC_SUBMISSION.search(reviewed_text)
+            )
             screening_answer = answer_screening_question(
                 control, profile_data, classifier=self.classifier, job_location=job.location,
             )
@@ -374,7 +381,7 @@ class FormAssistant:
                     state, reason = "ready", "explicit reviewed profile value"
             # Only a human-approved, exact-context answer can resolve these
             # questions. Similarity and generated proposals never can.
-            hard_blocked = bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
+            hard_blocked = job_specific_submission or bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
             if state not in {"ready", "held_for_approval"} and not hard_blocked:
                 saved = self.answer_bank.lookup(
                     field.field_id, question, context_key=answer_binding, choices=choices,
@@ -420,6 +427,10 @@ class FormAssistant:
                     value, state, reason = group_answer.values[field.field_id], "ready", group_answer.reason
                 elif state != "ready":
                     value, state, reason = None, "needs_review", group_answer.reason
+            # Deliverables are job-specific narrative work, not profile links.
+            # Keep them in review even if broad link classification matched.
+            if job_specific_submission:
+                value, state, reason = None, "needs_review", "job-specific submission requires an explicit answer"
             category = _field_category(slot, reviewed_text, field.control_type)
             question_key = field.stable_key or field.field_id
             exact_keys = {field.field_id, question_key, answer_binding}

@@ -43,6 +43,17 @@ def resolve_label(*candidate_groups: Iterable[str], resume_parse: bool = False) 
 LABEL_RESOLVER_JS = r"""(el, root) => {
   const clean = (value) => String(value || '').replace(/\s+/g, ' ').trim();
   const text = (node) => clean(node && (node.innerText || node.textContent));
+  // A wrapping label's innerText includes the select's option text.  Walk its
+  // text nodes instead so the control cannot accidentally become its label.
+  const textWithoutControl = (node, control) => {
+    if (!node) return '';
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    const parts = [];
+    for (let item = walker.nextNode(); item; item = walker.nextNode()) {
+      if (!control.contains(item.parentNode)) parts.push(item.nodeValue);
+    }
+    return clean(parts.join(' '));
+  };
   const identifier = /cards\s*\[|sha256\s*:|\b[0-9a-f]{8}-[0-9a-f-]{27,}\b/i;
   const usable = (value) => {
     value = clean(value);
@@ -63,14 +74,15 @@ LABEL_RESOLVER_JS = r"""(el, root) => {
       'legend, .application-label, .ashby-application-form-question-title, [data-qa*="question"], [class*="question-title"], [class*="questionTitle"], h1, h2, h3, h4, p'
     ));
     for (const candidate of candidates) {
-      if (candidate === el || candidate.contains(el)) continue;
+      if (candidate === el) continue;
       if (candidate.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) {
-        const value = usable(text(candidate));
+        const value = usable(textWithoutControl(candidate, el));
         if (value) preceding = value;
       }
     }
   }
-  const label = [text(explicit), labelled, el.getAttribute('aria-label'), text(wrapping), preceding]
+  const label = [textWithoutControl(explicit, el), labelled, el.getAttribute('aria-label'),
+    textWithoutControl(wrapping, el), preceding]
     .map(usable).find(Boolean) || '';
   const context = clean([
     el.getAttribute('data-testid'), el.getAttribute('data-qa'), el.getAttribute('name'),

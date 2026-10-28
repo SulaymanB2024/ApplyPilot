@@ -228,6 +228,20 @@ def test_hosted_semantic_link_prompts_use_explicit_profile_links():
     assert [field.value for field in plan.fields] == ['https://github.com/example-candidate', 'https://example.test/']
 
 
+def test_job_specific_submission_never_uses_a_profile_link():
+    profile = ProfileV2.model_validate({'links': [
+        {'label': 'website', 'url': 'https://example.test/'},
+    ]})
+    labels = ['Exercise Submission (Shared URL)', 'Writing sample', 'Portfolio website']
+    fields = [FieldState(str(index), 'https://jobs.example.test/apply', f'#f{index}', 'input', 'url', label)
+              for index, label in enumerate(labels)]
+
+    plan = FormAssistant().plan(fields, profile, JobContext('https://jobs.example.test/apply', 'Example', 'Engineer'))
+
+    assert [field.state for field in plan.fields] == ['needs_review', 'needs_review', 'ready']
+    assert [field.value for field in plan.fields] == [None, None, 'https://example.test/']
+
+
 def test_human_answer_can_resolve_exact_job_review_without_becoming_a_global_fact():
     bank = AnswerBank()
     job = JobContext('https://jobs.lever.co/example/a/apply', 'Example', 'Intern')

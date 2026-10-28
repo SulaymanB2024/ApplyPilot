@@ -54,6 +54,23 @@ def test_lever_card_controls_get_nearby_human_labels(browser_page) -> None:
     assert all(label and "cards[" not in label.casefold() for label in labels)
 
 
+def test_lever_wrapped_select_label_excludes_its_options(browser_page) -> None:
+    browser_page.set_content("""
+        <label>Disability status
+          <select name="disability">
+            <option value="">Select ...</option>
+            <option value="yes">Yes, I have a disability, or have had one in the past</option>
+            <option value="no">No, I do not have a disability</option>
+          </select>
+        </label>
+    """)
+
+    fields = AutofillEngine(browser_page).discover()
+
+    assert len(fields) == 1
+    assert fields[0].label == "Disability status"
+
+
 def test_ashby_resume_parse_input_has_label_and_non_upload_role(browser_page) -> None:
     browser_page.set_content((FIXTURES / "ashby_unlabeled_file.html").read_text())
 
