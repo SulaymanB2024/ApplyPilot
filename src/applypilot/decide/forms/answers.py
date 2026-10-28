@@ -111,14 +111,14 @@ def answer_screening_question(
             source_paths += ("contact.country", "personal.country")
             if country is None:
                 return review("current residence country is not explicitly confirmed")
-        countries = _get(profile, "work_authorization.countries") or []
-        if not isinstance(countries, list) or not countries:
-            return review("authorized country list is missing")
         if application_scope:
             country = _country(job_location) if job_location else None
             source_paths += ("job.location",)
             if country is None:
                 return review("job country is not explicitly known")
+        countries = _get(profile, "work_authorization.countries") or []
+        if country is not None and (not isinstance(countries, list) or not countries):
+            return review("authorized country list is missing")
         known = {str(c).upper() if len(str(c)) == 2 else _country(str(c)) for c in countries}
         if country and country not in known:
             if application_scope:
