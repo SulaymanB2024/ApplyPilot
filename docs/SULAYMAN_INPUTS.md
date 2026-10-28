@@ -1,62 +1,85 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Standing answers Sulayman gives once
 
-ApplyPilot is meant to run with nobody present. Everything below goes in the
-`standing`, `eeo` and `screening` sections of your local `profile.json`. It
-stays on your Mac and out of git. Anything you leave empty stays with you
-(held or in review), never guessed. Counts are from the 30-posting measure
-(590 fields).
+ApplyPilot runs with nobody present and submits within the limits in
+`goals/APPLYPILOT.md`: matching jobs only, a daily cap, and only when every
+required field is filled and verified. Everything below goes in the
+`standing`, `eeo` and `screening` sections of your local `profile.json`
+(`~/Library/Application Support/ApplyPilot/profile.json`). It stays on your
+Mac and out of git. Anything left empty waits in your queue and is never
+guessed.
 
-## 1. Consent decisions: one yes/no per kind (19 fields)
+## 1. Consent decisions: answered October 28
 
 ```json
 "standing": {"consents": {
-  "attestation": true,
+  "recording_consent": true,
+  "marketing_opt_in": false,
   "privacy_acknowledgement": true,
   "arbitration": true,
-  "recording_consent": false,
-  "marketing_opt_in": false
+  "attestation": true
 }}
 ```
 
-| Kind | Example questions on the 30 postings |
+| Kind | Your answer | Postings in the benchmark |
+| --- | --- | --- |
+| Interview recording / AI note-takers | Yes | Palantir ×6 |
+| Future-opportunity contact, SMS, marketing | No | Palantir ×2, Quora |
+| Privacy-policy acknowledgement | Accept | Cloudflare, Datadog, Airbnb (Japan) |
+| Arbitration acknowledgement | Accept | OpenAI |
+| "Information is true and correct" / "I agree" | Accept, but see below | Datadog, OpenAI, Perplexity |
+
+The truthfulness certification is accepted automatically only when every
+other answer on that application comes from your verified profile, standing
+answers or approved templates. If any field would be a guess or an unapproved
+draft, the application waits for you.
+
+## 2. Additional information (optional boxes, ×9 on the benchmark)
+
+Current answer: `https://sulayman-bowles.tech`
+
+Proposed line, awaiting your OK:
+
+> Portfolio: https://sulayman-bowles.tech. At Chegg I helped the
+> Internships.com SEO team double sitewide clicks, and at VOID Agency I
+> delivered more than $50K in site and SEO work for clients.
+
+## 3. Essay templates: still to write (yours, in your words)
+
+| Template | Covers |
 | --- | --- |
-| attestation | "I certify the information is true" (Datadog, OpenAI), "I agree" (Perplexity) |
-| privacy_acknowledgement | Cloudflare and Datadog candidate privacy policy, Airbnb Japan privacy notice |
-| arbitration | OpenAI's arbitration agreement |
-| recording_consent | Palantir's AI note-taker consent (×6) |
-| marketing_opt_in | Palantir future-opportunity contact (×2), Quora SMS |
+| Why this company | "Why do you want to join / work at X" and "interest working there" |
+| A project you're proud of | Proudest accomplishment, favourite project or internal tool |
+| Strengths / what you could teach | |
+| Your story | |
+| What you'd work on / what excites you | |
+| How you use AI | |
+| Cover letter | |
 
-Your true/false choice is used for every posting. A consent kind you leave
-out is held until you approve that job.
-
-## 2. Essay templates: write each once (46 fields)
-
-Each template has `match` patterns and text, with `{company}` and `{role}`
-filled in per job. A question uses a template only when exactly one template
-matches.
-
-| Template | Questions it covers on the 30 postings |
-| --- | --- |
-| Why this company | Figma, Airbnb, Palantir ×5, SmartRecruiters "interest working there" ×6 |
-| A project you're proud of | Palantir ×6, Cohere "favourite internal application" |
-| Strengths / what you could teach | Linear, Palantir fellowship |
-| Your story | Palantir fellowship |
-| What you'd work on / what excites you | Linear, Perplexity, Palantir fellowship |
-| A product problem you solved | Linear |
-| How you use AI | Perplexity |
-| Cover letter | Linear |
-| Additional information (optional, ×9) | One reusable line, such as your portfolio link |
-
+Each template has `match` patterns and text with `{company}` and `{role}`. A
+question uses a template only when exactly one matches.
 `benchmarks/public_postings/synthetic-applicant-v2.json` shows the format
-with fictional text. Replace it with your own words.
+with fictional text. Brand-new employer-specific questions (Linear's product
+questions, Cohere's and similar) wait in your queue and are never
+auto-submitted.
 
-## 3. EEO and screening facts (already in the profile format)
+## Rule for all application copy
+
+Essays, the additional-information line and cover letters never mention
+Sapien, Outrove or asksapien.ai. They lead with:
+
+- **Chegg:** helped Internships.com's SEO team double sitewide clicks.
+- **VOID Agency:** more than $50K in site and SEO work for clients.
+
+ApplyPilot enforces the exclusion. Any standing text or template containing
+a forbidden term is not used.
+
+## 4. EEO and screening facts
 
 - **EEO:** for each of gender, race_ethnicity, veteran_status and
   disability_status, either `{"preference": "decline_to_answer"}` or
   `{"preference": "applicant_provided", "answer": "<exact option text>"}`.
-- **Screening:**
+- **Screening facts:**
   - languages;
   - referral source;
   - citizenships;
@@ -66,13 +89,22 @@ with fictional text. Replace it with your own words.
   - previous employers (contracts included);
   - restrictive agreements;
   - preferred programming language.
-- Work authorization countries and sponsorship.
+- **Work authorization:** countries, plus sponsorship.
 
-## Never filled
+## Skipped, never filled
 
-- **Ramp's applicant challenge (18 fields):** a bot check. It is skipped and
-  logged, which caps the 590 at 96.9%.
-- **CAPTCHA-blocked postings:** skipped and logged.
-- **Workday and SmartRecruiters (12 postings, outside the 590):** ApplyPilot
-  creates the account itself for jobs you approve. CAPTCHA-blocked steps are
-  skipped. These are reported separately.
+- **CAPTCHAs:** any CAPTCHA-blocked posting or step is skipped and logged.
+- **Ramp's applicant challenge:** a bot check, so it is skipped. This caps the
+  30-posting measure at 96.9%.
+
+## Accounts
+
+ApplyPilot creates Workday, SmartRecruiters and similar accounts for any job
+that matches your criteria:
+
+- your real details;
+- a generated password kept in your macOS Keychain;
+- the verification email read from your inbox;
+- one saved session per site.
+
+Benchmark and cloud runs use fictional identities only.
