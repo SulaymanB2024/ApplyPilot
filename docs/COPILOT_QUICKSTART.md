@@ -5,6 +5,9 @@ profile, scoped reviewed answers, a tracker and local decision models to the
 existing evidence-bound workflow. Source and fixture validation are distinct
 from a live application. The public sample and measured limits are in
 [the posting benchmark](../benchmarks/public_postings/README.md).
+The [accepted build report](validation/APPLYPILOT_FINAL_ACCEPTANCE.md) records
+124/124 verified synthetic fills across the evaluated public postings, with
+19.31% coverage and all account/challenge boundaries held for review.
 
 ## Install the fork
 
@@ -12,9 +15,8 @@ Use Python 3.11 or newer. Install this checkout, rather than the upstream PyPI
 release, to get these modules:
 
 ```sh
-git clone git@github.com:SulaymanB2024/ApplyPilot.git
-cd ApplyPilot
-git checkout codex/applypilot-20261027
+git clone --branch claude/base-20261027 git@github.com:SulaymanB2024/ApplyPilot.git ApplyPilot-copilot
+cd ApplyPilot-copilot
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
@@ -31,6 +33,10 @@ review; it does not establish facts by itself. The benchmark's synthetic V2
 profile is a runnable schema example, not a profile to use for real applications.
 The supported deterministic path does not require an LLM key. Optional answer
 suggestions use the configured provider and remain unapproved proposals.
+The fresh clone directory keeps an existing ApplyPilot checkout and its local
+drafts separate. A Playwright integration also needs its supported Chromium
+runtime (`python -m playwright install chromium`); the canonical browser
+handoff uses the applicant's chosen visible session.
 
 ## Start and resume one run
 

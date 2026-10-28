@@ -274,6 +274,10 @@ class FormAssistant:
                     value = field.label in selected or field.option_value in selected
                 else:
                     value, state, reason = None, "needs_review", "checkbox requires an explicit boolean or group selection"
+            if field.control_type == "location-autocomplete" and not field.options:
+                value, state, reason = None, "needs_review", "location requires one observed provider option; typed text alone is not a selection"
+            if field.control_type == "custom-dropdown" and not field.options:
+                value, state, reason = None, "needs_review", "dropdown requires an observed offered option before automatic selection"
             results.append(FieldProposal(
                 field.field_id, question, field.selector, field.frame_url, slot, state, reason,
                 field.required, value if state == "ready" else None, confidence, choices,
@@ -289,14 +293,29 @@ class FormAssistant:
         options = settings or AutofillSettings()
         engine = AutofillEngine(page, options)
         actions = []
+        filled_claims = []
+        final_audits = []
         page_plans = []
         blocked = None
         for page_number in range(options.max_pages):
             attempted = set()
-            verified = {}
+            claims = []
+            plan = None
             for _ in range(500):
-                sign_in = page.get_by_role("heading", name=re.compile(r"^(?:sign in|create (?:an? )?account)$", re.I))
-                if page.locator("input[type='password']").count() or any(item.is_visible() for item in sign_in.all()):
+                account_gate = False
+                for frame in page.frames:
+                    try:
+                        if not engine._frame_chain_visible(frame):
+                            continue
+                        passwords = frame.locator("input[type='password']").all()
+                        headings = frame.get_by_role("heading", name=re.compile(r"^(?:sign in|create (?:an? )?account)$", re.I)).all()
+                        if any(item.is_visible() for item in passwords + headings):
+                            account_gate = True
+                            break
+                    except Exception:
+                        # A detached frame is handled by fresh discovery/audits.
+                        continue
+                if account_gate:
                     blocked = "account_gate_requires_specific_job_review"
                     break
                 fields = engine.discover()
@@ -321,32 +340,32 @@ class FormAssistant:
                     if action.status != FieldStatus.FILLED:
                         blocked = "write_verification_requires_review"
                         break
-                    verified[(field.frame_index, field.stable_key or field.field_id)] = (field, value)
+                    claims.append((field, value))
+                    filled_claims.append(asdict(action))
             else:
                 blocked = "dynamic_field_limit_requires_review"
-            if blocked:
-                break
-            if not options.dry_run:
+            if plan is not None:
+                page_plans.append(plan)
+            if not options.dry_run and claims:
                 def semantics(field):
                     return (field.control_type, field.label, field.section_heading, field.options,
                             field.required, field.group_required, " ".join(field.nearby_text.split()))
-                for current in fields:
-                    previous = verified.get((current.frame_index, current.stable_key or current.field_id))
-                    if previous is None:
-                        continue
-                    old, expected = previous
-                    if semantics(old) != semantics(current):
-                        actions.append(FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected))
-                        blocked = "write_verification_requires_review"
-                        break
-                    readback = engine.verify(current, expected)
-                    if readback.status != FieldStatus.FILLED:
-                        actions.append(readback)
-                        blocked = "write_verification_requires_review"
-                        break
-                if blocked:
-                    break
-            page_plans.append(plan)
+                current_fields = engine.discover()
+                current_by_key = {(item.frame_index, item.stable_key or item.field_id): item for item in current_fields}
+                for old, expected in claims:
+                    current = current_by_key.get((old.frame_index, old.stable_key or old.field_id))
+                    if current is None:
+                        audit = FieldAction(old, FieldStatus.FAILED, "control_unavailable_after_other_writes", expected)
+                    elif semantics(old) != semantics(current):
+                        audit = FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected)
+                    else:
+                        audit = engine.verify(current, expected)
+                    final_audits.append(asdict(audit))
+                    if audit.status != FieldStatus.FILLED:
+                        actions.append(audit)
+                        blocked = blocked or "write_verification_requires_review"
+            if blocked:
+                break
             if not options.fill_all_pages or not options.auto_continue or options.dry_run:
                 break
             if plan.to_dict()["required_unresolved"]:
@@ -363,7 +382,8 @@ class FormAssistant:
             except Exception:
                 blocked = "navigation_did_not_change_the_observed_page"
                 break
-        output = {"actions": [asdict(action) for action in actions], "submission_authorized": False,
+        output = {"actions": [asdict(action) for action in actions], "filled_claims": filled_claims,
+                  "final_audits": final_audits, "submission_authorized": False,
                   "discovery_errors": engine.discovery_errors, "page_plans": [p.to_dict() for p in page_plans]}
         if page_plans:
             combined = {f.field_id: f for p in page_plans for f in p.fields}

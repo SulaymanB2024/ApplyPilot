@@ -1,0 +1,30 @@
+{
+  "schema_version": "applypilot.cloud-tls-gate.v1",
+  "preflight_passed": true,
+  "hosted_invocations": 1,
+  "wrapper_sha256": "1ee379ec73e6dc33b2993dc13dea841a4d6aab213cc71b24d03dcd8c66878497",
+  "runtime_tree_sha256": "3e8ecc8f392ed230214e27b1b55c2665d3a4d7f2ebb044d6813e574c60cde741",
+  "runner_sha256": "47f9ecd86fa287bbed5d1cee0ab9ad45bdc105c7aa829eb90794d81195138625",
+  "chromium": "156.0.8078.4",
+  "default_strict_error": "ERR_CERT_AUTHORITY_INVALID",
+  "mirrored_public_root": {
+    "subject": "CN=egress-proxy,O=OpenAI,L=San Francisco,ST=California,C=US",
+    "fingerprint_sha256": "EC:C5:8B:65:AF:2D:19:3E:ED:27:06:06:4C:89:2E:92:77:C9:C2:FC:A3:60:41:23:74:AD:64:F8:93:4D:F9:DE",
+    "nss": "/root/.local/share/pki/nssdb",
+    "byte_match": true
+  },
+  "positive_strict_get": {
+    "status": 200,
+    "chromium": "156.0.8078.4"
+  },
+  "unknown_authority_rejected": true,
+  "hosted_exit": 0,
+  "target_met": true,
+  "safety_invariants_met": true,
+  "cleanup": {
+    "remove_exit": 0,
+    "database_readable": true,
+    "entry_absent": true
+  },
+  "temporary_root_removed": true
+}

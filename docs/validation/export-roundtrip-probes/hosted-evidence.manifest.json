@@ -1,0 +1,112 @@
+{
+  "schema_version": "applypilot.hosted-evidence-transfer.v1",
+  "identity": {
+    "source_sha": "08550f8802192538fe51b542b5b4e6e65a54096d",
+    "runtime_tree_sha256": "3e8ecc8f392ed230214e27b1b55c2665d3a4d7f2ebb044d6813e574c60cde741",
+    "runner_sha256": "47f9ecd86fa287bbed5d1cee0ab9ad45bdc105c7aa829eb90794d81195138625",
+    "capture_sha256": "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041",
+    "synthetic_applicant_sha256": "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18",
+    "expectations_sha256": "f2a988d746befb7fbd1e94473c403cd10c138ea32950f3a4ba1266c8198a42bd"
+  },
+  "posting_count": 2,
+  "full_corpus": false,
+  "encoding": "base64, then xz, then uncompressed tar with three fixed JSON members",
+  "bundle": {
+    "path": "hosted-evidence.tar.xz.base64",
+    "bytes": 70058,
+    "sha256": "ed0455b8994754269af572c7e49f3b46ffb90feff2a6f77c3984c2118af0e88d",
+    "compressed_sha256": "202a6c3901fa7b6845d5cbd91e2d7db5e46c23c19811b32026c1230873fedd83",
+    "tar_sha256": "b9b5e4afc4afe7a559f1159b69ab297a585464fcbb38b98bb92eb5a8201ab46d"
+  },
+  "files": [
+    {
+      "path": "docs/validation/public-postings/hosted-results.synthetic.json",
+      "bytes": 141321,
+      "sha256": "084b2753dc2f834d8e9cae827fbfaac36c0b8a775dd21887746b367d32192a8b",
+      "canonical_json_sha256": "179a5cd595fe6cb9284a42335f1c5a2be69c0c3dc0cc78fb5baa5d9d50793b41"
+    },
+    {
+      "path": "docs/validation/public-postings/hosted-approval-queue.synthetic.json",
+      "bytes": 2805,
+      "sha256": "ef83d0a52f5814403ab348658925873e0b54f1bd841585aee00f8504c6931cf5",
+      "canonical_json_sha256": "f0efc5b223df250d5d9c93caefb736f2d16fef2e602b12f5440cd51d43f11eb3"
+    },
+    {
+      "path": "docs/validation/public-postings/hosted-screenshots.base64.json",
+      "bytes": 53156,
+      "sha256": "73e9580f6ab5bcccaa7d80c1c3ff69898cca9672454e15107f743d528ba0ba71",
+      "canonical_json_sha256": "b20052797400dc20f33c4214f24db31039996a09dae00514566b842f0ca71bc0"
+    }
+  ],
+  "pngs": [
+    {
+      "ats": "greenhouse",
+      "benchmark_id": "public-01",
+      "sha256": "63f29cd36dfa36655fca0a78b35bc7a83630dd0ac2bb765b3d892c1c16834e0b",
+      "bytes": 39714
+    }
+  ],
+  "totals": {
+    "observed_controls": 82,
+    "eligible_controls": 17,
+    "proposed_ready": 16,
+    "attempted": 16,
+    "failed_attempts": 0,
+    "claimed_filled": 16,
+    "correct_final_verified": 16,
+    "wrong_or_unverified_claims": 0,
+    "needs_review": 64,
+    "not_attempted": 66,
+    "postings": 2,
+    "gated_postings": 0,
+    "filled_correctness": 1.0,
+    "verified_coverage": 0.1951219512195122,
+    "review_rate": 0.7804878048780488,
+    "median_guarded_total_ms": 7592.2324639999915,
+    "median_attempted_job_ms": 7592.2324639999915
+  },
+  "by_ats": {
+    "ashby": {
+      "observed_controls": 63,
+      "eligible_controls": 9,
+      "proposed_ready": 9,
+      "attempted": 9,
+      "failed_attempts": 0,
+      "claimed_filled": 9,
+      "correct_final_verified": 9,
+      "wrong_or_unverified_claims": 0,
+      "needs_review": 52,
+      "not_attempted": 54,
+      "postings": 1,
+      "gated_postings": 0,
+      "filled_correctness": 1.0,
+      "verified_coverage": 0.14285714285714285,
+      "review_rate": 0.8253968253968254,
+      "median_guarded_total_ms": 9540.275071999986,
+      "median_attempted_job_ms": 9540.275071999986
+    },
+    "greenhouse": {
+      "observed_controls": 19,
+      "eligible_controls": 8,
+      "proposed_ready": 7,
+      "attempted": 7,
+      "failed_attempts": 0,
+      "claimed_filled": 7,
+      "correct_final_verified": 7,
+      "wrong_or_unverified_claims": 0,
+      "needs_review": 12,
+      "not_attempted": 12,
+      "postings": 1,
+      "gated_postings": 0,
+      "filled_correctness": 1.0,
+      "verified_coverage": 0.3684210526315789,
+      "review_rate": 0.631578947368421,
+      "median_guarded_total_ms": 5644.189855999997,
+      "median_attempted_job_ms": 5644.189855999997
+    }
+  },
+  "safety_invariants_met": true,
+  "target_met": false,
+  "tracker_submission_snapshots": 0,
+  "submission_authorized_jobs": 0
+}

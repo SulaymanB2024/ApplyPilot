@@ -1,0 +1,23 @@
+{
+  "root_acceptance": false,
+  "cloud_task": "task_e_6ae1ab78dea483338e5eba7008183c40",
+  "reason": "All-window counter evidence incomplete after auxiliary frame lifecycle changes; no result is accepted by waiving post-write gaps. Observed counter zeros are not proof of missing windows.",
+  "artifacts": {
+    "hosted-results.synthetic.json": {
+      "sha256": "7d5132df9faf751d4585e8fce2a150dc571005bd3731eda748c11a4b1f974833",
+      "bytes": 1737404
+    },
+    "hosted-approval-queue.synthetic.json": {
+      "sha256": "8276f1585918ba64f0f5630b6f5dab723f87c71331de9ea65ce4f675660b7e03",
+      "bytes": 46523
+    },
+    "hosted-screenshots.base64.json": {
+      "sha256": "9e7aa62b0deed9dd5c05e2ddda5370eb05bb81bc05da12fa2d704bf79dc9d9e6",
+      "bytes": 2062058
+    },
+    "run_hosted.original.py": {
+      "sha256": "b487f64456613822dd648fe67f3c73fd24fae501f45194feb7175b29f7f2bad0",
+      "bytes": 26931
+    }
+  }
+}

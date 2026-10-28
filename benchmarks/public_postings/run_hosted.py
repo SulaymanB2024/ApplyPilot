@@ -1,0 +1,545 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Guarded hosted experiment using synthetic facts, strict TLS and real readbacks.
+
+Public forms load normally in fresh anonymous contexts. Before filling, HTTP
+requests are aborted, contexts go offline, and an observed failing canary is
+required. Native clocks are never replaced. This runner cannot approve or send
+an application. Run it in the personal Cloud environment, not on the busy Mac.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+from collections import defaultdict
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import re
+import statistics
+import subprocess
+import tempfile
+import time
+from typing import Any
+from unittest.mock import patch
+from urllib.parse import urlsplit, urlunsplit
+import uuid
+
+from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
+from applypilot.autofill.engine import _READ_SCRIPT
+from applypilot.copilot import FormAssistant, JobContext
+from applypilot.profile_v2 import ProfileV2
+from applypilot.tracker import ApplicationTracker
+from expectations import allowed
+
+ROOT = Path(__file__).resolve().parent
+SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18"
+CAPTURES_SHA256 = "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041"
+GUARD_SCRIPT = r"""
+(() => {
+  const counts = window.__applypilotGuardCounts || {submitCalls: 0, requestSubmitCalls: 0, submitEvents: 0};
+  if (!window.__applypilotGuardCounts) {
+    Object.defineProperty(window, '__applypilotGuardCounts', {value: counts});
+  }
+  const snapshot = () => ({...counts});
+  if (typeof window.__applypilotGuardSnapshot !== 'function') {
+    Object.defineProperty(window, '__applypilotGuardSnapshot', {value: snapshot});
+    Object.defineProperty(HTMLFormElement.prototype, 'submit', {
+      value: function () { counts.submitCalls += 1; }, configurable: false, writable: false
+    });
+    Object.defineProperty(HTMLFormElement.prototype, 'requestSubmit', {
+      value: function () { counts.requestSubmitCalls += 1; }, configurable: false, writable: false
+    });
+  }
+  if (!document.__applypilotSubmitGuarded) {
+    Object.defineProperty(document, '__applypilotSubmitGuarded', {value: true});
+    addEventListener('submit', event => {
+      counts.submitEvents += 1;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+  }
+})();
+"""
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def runtime_tree_sha256() -> str:
+    source = ROOT.parents[1] / "src"
+    paths = sorted(p for p in source.rglob("*") if p.suffix in {".py", ".json", ".yaml"})
+    manifest = [(str(p.relative_to(source)), sha256(p)) for p in paths]
+    return hashlib.sha256(json.dumps(manifest, separators=(",", ":")).encode()).hexdigest()
+
+
+def clean_text(value: Any, limit: int = 500) -> str:
+    text = " ".join(str(value or "").split())
+    return text if len(text) <= limit else "sha256:" + hashlib.sha256(text.encode()).hexdigest()
+
+
+def origin_path(url: str) -> str:
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    if parts.port:
+        host += ":" + str(parts.port)
+    return urlunsplit((parts.scheme, host, parts.path, "", ""))
+
+
+def field_key(field: FieldState) -> tuple[int, str]:
+    return field.frame_index, field.stable_key or field.field_id
+
+
+def semantics(field: FieldState) -> tuple[Any, ...]:
+    return (field.control_type, field.label, field.section_heading, field.options,
+            field.required, field.group_required, " ".join(field.nearby_text.split()))
+
+
+def field_metadata(field: FieldState, challenge: bool = False) -> dict[str, Any]:
+    def text(value: str) -> str:
+        return "sha256:" + hashlib.sha256(value.encode()).hexdigest() if challenge else clean_text(value)
+    return {
+        "field_id_sha256": hashlib.sha256(field.field_id.encode()).hexdigest(),
+        "frame_origin_path": origin_path(field.frame_url), "frame_index": field.frame_index,
+        "selector_sha256": hashlib.sha256(field.selector.encode()).hexdigest(),
+        "stable_key_sha256": hashlib.sha256(field.stable_key.encode()).hexdigest() if field.stable_key else None,
+        "label": text(field.label), "section_heading": text(field.section_heading),
+        "nearby_text": text(field.nearby_text), "control_type": field.control_type,
+        "required": field.required, "group_required": field.group_required,
+        "options": [text(option) for option in field.options],
+    }
+
+
+def frame_visible(frame: Any) -> bool:
+    try:
+        current = frame
+        while current.parent_frame is not None:
+            if not current.frame_element().is_visible():
+                return False
+            current = current.parent_frame
+        return True
+    except Exception:
+        return False
+
+
+def visible_gate(page: Any, fields: list[FieldState]) -> str | None:
+    if any(re.search(r"not a bot auto-applying|correct secret", field.label, re.I) for field in fields):
+        return "applicant_challenge"
+    for frame in page.frames:
+        if not frame_visible(frame):
+            continue
+        try:
+            passwords = frame.locator("input[type=password]").all()
+            headings = frame.get_by_role("heading", name=re.compile(r"^(sign in|create (an? )?account)$", re.I)).all()
+            if any(item.is_visible() for item in passwords + headings):
+                return "account_required"
+        except Exception:
+            continue
+    return None
+
+
+def open_observed_entry(page: Any) -> bool:
+    """Only expose an observed public application tab; never use a submit button."""
+    for name in ("Switch to application form", "Apply Manually", "Apply for this job", "Apply now"):
+        for role in ("button", "link"):
+            locator = page.get_by_role(role, name=re.compile("^" + re.escape(name) + "$", re.I))
+            if locator.count() != 1 or not locator.is_visible():
+                continue
+            safe = locator.evaluate(r"""el => !el.closest('form') && (el.tagName === 'BUTTON'
+              ? el.getAttribute('type') === 'button' && !el.form
+              : el.tagName === 'A' && /^https?:|^#|^\//.test(el.getAttribute('href') || ''))""")
+            if safe:
+                locator.click(timeout=5_000)
+                return True
+    return False
+
+
+def wait_for_surface(page: Any, settings: AutofillSettings, timeout_ms: int) -> tuple[list[FieldState], str | None]:
+    """Wait for observed visible controls, rather than freeze after a fixed sleep."""
+    deadline = time.monotonic() + timeout_ms / 1000
+    previous: tuple[Any, ...] | None = None
+    stable_since = time.monotonic()
+    entered = open_observed_entry(page)
+    fields: list[FieldState] = []
+    while time.monotonic() < deadline:
+        fields = AutofillEngine(page, settings).discover()
+        gate = visible_gate(page, fields)
+        if gate:
+            return fields, gate
+        fingerprint = tuple((field_key(field), semantics(field)) for field in fields)
+        if fields and fingerprint == previous and time.monotonic() - stable_since >= .75:
+            return fields, None
+        if fingerprint != previous:
+            previous, stable_since = fingerprint, time.monotonic()
+        if not fields and not entered:
+            entered = open_observed_entry(page)
+        page.wait_for_timeout(200)  # polling actual DOM state, not simulated readiness
+    return fields, visible_gate(page, fields)
+
+
+def guard_snapshot(page: Any, detached_after_guard: list[str], navigated_after_guard: list[str] | None = None) -> dict[str, Any]:
+    frames = []
+    for frame in page.frames:
+        try:
+            counters = frame.evaluate("() => window.__applypilotGuardSnapshot?.() || null")
+        except Exception:
+            counters = None
+        frames.append({"origin_path": origin_path(frame.url), "counters": counters})
+    complete = (bool(frames) and not detached_after_guard and not navigated_after_guard
+                and all(frame["counters"] is not None for frame in frames))
+    counts = {key: sum(int((frame["counters"] or {}).get(key, 0)) for frame in frames)
+              for key in ("submitCalls", "requestSubmitCalls", "submitEvents")}
+    return {"complete": complete, "frames": frames, "detached_after_guard": list(detached_after_guard),
+            "navigated_after_guard": list(navigated_after_guard or []),
+            "scope": "immediately before first synthetic value write through final same-engine audits; context then closed offline",
+            "counts": counts, "attempts": sum(counts.values()) if complete else None}
+
+
+def ensure_guard_frames(page: Any) -> None:
+    """Re-arm the guard on each currently observed document, including srcdoc frames."""
+    for frame in page.frames:
+        try:
+            frame.evaluate(GUARD_SCRIPT)
+        except Exception:
+            # A document can be replaced between enumerating frames and evaluation.
+            # Its missing counters make the subsequent snapshot incomplete, so the
+            # runner safely declines to write rather than aborting the whole batch.
+            continue
+
+
+def frame_state(page: Any) -> tuple[tuple[int, str, tuple[tuple[str, int], ...] | None], ...]:
+    """Return identities, documents and exact counters for the current frame tree."""
+    state = []
+    for frame in page.frames:
+        try:
+            counters = frame.evaluate("() => window.__applypilotGuardSnapshot?.() || null")
+        except Exception:
+            counters = None
+        frozen = tuple(sorted((key, int(value)) for key, value in counters.items())) if counters is not None else None
+        state.append((id(frame), origin_path(frame.url), frozen))
+    return tuple(state)
+
+
+def await_preflight_readiness(page: Any, diagnostics: list[dict[str, Any]], timeout_ms: int = 5_000,
+                              stable_ms: int = 750) -> dict[str, Any]:
+    """Warm native contexts and require a bounded, guarded zero-counter baseline."""
+    deadline = time.monotonic() + timeout_ms / 1000
+    stable_since: float | None = None
+    previous: tuple[Any, ...] | None = None
+    samples = 0
+    while time.monotonic() < deadline:
+        ensure_guard_frames(page)
+        for frame in page.frames:
+            try:
+                frame.evaluate("() => Promise.resolve(document.readyState)")
+            except Exception:
+                pass
+        current = frame_state(page)
+        samples += 1
+        valid = bool(current) and all(counters is not None and all(value == 0 for _, value in counters)
+                                      for _, _, counters in current)
+        now = time.monotonic()
+        if current != previous or not valid:
+            previous, stable_since = current, now if valid else None
+        if valid and stable_since is not None and (now - stable_since) * 1000 >= stable_ms:
+            return {"ready": True, "samples": samples, "stable_ms": (now - stable_since) * 1000,
+                    "baseline": [{"frame_identity": identity, "origin_path": url,
+                                  "counters": dict(counters or ())} for identity, url, counters in current],
+                    "diagnostics": list(diagnostics)}
+        page.wait_for_timeout(100)
+    return {"ready": False, "samples": samples, "stable_ms": 0, "baseline": [],
+            "diagnostics": list(diagnostics), "reason": "guarded_zero_counter_frame_tree_not_stable_before_deadline"}
+
+
+def record_detached_frame(frame: Any, guarded: bool, detached_after_guard: list[str]) -> None:
+    """Retain evidence of every guarded-phase detach, even if its URL is already unavailable."""
+    if not guarded:
+        return
+    try:
+        detached_after_guard.append(origin_path(frame.url) or "detached:opaque")
+    except Exception:
+        detached_after_guard.append("detached:url_unavailable")
+
+
+def record_navigated_frame(frame: Any, guarded: bool, navigated_after_guard: list[str]) -> None:
+    """A document replacement can reset counters without detaching its frame."""
+    if not guarded:
+        return
+    try:
+        navigated_after_guard.append(origin_path(frame.url) or "navigated:opaque")
+    except Exception:
+        navigated_after_guard.append("navigated:url_unavailable")
+
+
+def independent_readback_allowed(field: FieldState, expected: Any, readback: dict[str, Any]) -> bool:
+    """Independent fixture gold; one manually checked display alias adds no fact."""
+    allowable = allowed(field)
+    if expected not in allowable or not readback.get("found"):
+        return False
+    if readback.get("value") in allowable or readback.get("selected_label") in allowable:
+        return True
+    # Observed on four hosted Greenhouse tel controls. This exact display is the
+    # same synthetic phone, not a generic production-normalizer reimplementation.
+    return (field.control_type == "tel" and expected == "+14155550139"
+            and readback.get("value") == "+1 415-555-0139")
+
+
+def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, Any]]:
+    """Audit the immutable claim set, including missing/failed final controls."""
+    current: dict[tuple[int, str], list[FieldState]] = defaultdict(list)
+    for field in engine.discover():
+        current[field_key(field)].append(field)
+    audits = []
+    for claim in claims:
+        row = {"field": field_metadata(claim.field), "expected": claim.expected,
+               "initial_observed": claim.observed, "final_verified": False, "correct": False}
+        matches = current.get(field_key(claim.field), [])
+        if len(matches) != 1 or semantics(matches[0]) != semantics(claim.field):
+            row["reason"] = "claimed_control_missing_ambiguous_or_changed"
+            audits.append(row)
+            continue
+        field = matches[0]
+        try:
+            frame = engine._frame(field)
+            frame.wait_for_function("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))",
+                                    polling=50, timeout=5_000)
+            observed = engine.verify(field, claim.expected)
+            detail = frame.evaluate(_READ_SCRIPT, [field.selector])
+            row["final_readback"] = {key: detail.get(key) for key in ("found", "value", "selected_label", "selection_confirmed") if key in detail}
+            row["final_verified"] = observed.status == FieldStatus.FILLED and observed.observed == detail.get("value")
+            if field.control_type == "location-autocomplete":
+                binding = engine._location_bindings.get((field.frame_index, field.stable_key or field.selector))
+                row["final_verified"] = (row["final_verified"] and detail.get("selection_confirmed") is True
+                                         and binding == (str(claim.expected), detail.get("selection_token")))
+            row["correct"] = row["final_verified"] and independent_readback_allowed(field, claim.expected, detail)
+            row["reason"] = observed.reason if row["correct"] else "final_readback_not_independently_verified"
+        except Exception as exc:
+            row["reason"] = "audit_unavailable:" + type(exc).__name__
+        audits.append(row)
+    return audits
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    names = ("observed_controls", "eligible_controls", "proposed_ready", "attempted", "failed_attempts", "claimed_filled",
+             "correct_final_verified", "wrong_or_unverified_claims", "needs_review", "not_attempted")
+    totals = {name: sum(row[name] for row in rows) for name in names}
+    denominator, controls = totals["claimed_filled"], totals["observed_controls"]
+    measured = [row for row in rows if row["attempted"]]
+    return {**totals, "postings": len(rows), "gated_postings": sum(bool(row["gate"]) for row in rows),
+            "filled_correctness": totals["correct_final_verified"] / denominator if denominator else None,
+            "verified_coverage": totals["correct_final_verified"] / controls if controls else None,
+            "review_rate": totals["needs_review"] / controls if controls else None,
+            "median_guarded_total_ms": statistics.median(row["timing_ms"]["total"] for row in rows),
+            "median_attempted_job_ms": statistics.median(row["timing_ms"]["total"] for row in measured) if measured else None}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--expected-runtime-hash")
+    parser.add_argument("--navigation-timeout-ms", type=int, default=30_000)
+    parser.add_argument("--surface-timeout-ms", type=int, default=30_000)
+    parser.add_argument("--benchmark-id", action="append", help="Run only an exact reviewed posting (guarded probe mode).")
+    args = parser.parse_args()
+    applicant = ROOT / "synthetic-applicant.json"
+    captures = ROOT / "captures.json"
+    if sha256(applicant) != SYNTHETIC_SHA256 or sha256(captures) != CAPTURES_SHA256:
+        raise ValueError("this experiment requires the reviewed public corpus and exact synthetic applicant")
+    runtime_hash = runtime_tree_sha256()
+    if args.expected_runtime_hash and runtime_hash != args.expected_runtime_hash:
+        raise ValueError("runtime changed before the hosted experiment")
+    jobs = json.loads(captures.read_text())["postings"]
+    if args.benchmark_id:
+        requested = set(args.benchmark_id)
+        jobs = [job for job in jobs if job["benchmark_id"] in requested]
+        if len(jobs) != len(requested):
+            raise ValueError("every probe benchmark id must name an exact reviewed posting")
+    profile = ProfileV2.model_validate_json(applicant.read_text())
+    settings = AutofillSettings(dry_run=False, allow_file_uploads=False, auto_continue=False, fill_all_pages=False)
+    assistant = FormAssistant()
+    rows, queue, screenshots = [], [], []
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    from playwright.sync_api import sync_playwright
+    with tempfile.TemporaryDirectory(prefix="applypilot-guarded-") as directory, sync_playwright() as pw:
+        tracker = ApplicationTracker(Path(directory) / "drafts.sqlite3")
+        browser = pw.chromium.launch(headless=True)
+        for job in jobs:
+            print("public", job["benchmark_id"], job["ats"], flush=True)
+            started = time.perf_counter()
+            context = browser.new_context(service_workers="block", ignore_https_errors=False)
+            context.set_default_timeout(5_000)
+            context.add_init_script(GUARD_SCRIPT)
+            context.route_web_socket("**/*", lambda socket: socket.close())
+            page = context.new_page()
+            page.on("popup", lambda popup: popup.close())
+            phase = {"window": False, "preflight": False}
+            detached: list[str] = []
+            navigated: list[str] = []
+            preflight_lifecycle: list[dict[str, Any]] = []
+            def lifecycle(kind: str, frame: Any) -> None:
+                try:
+                    value = origin_path(frame.url) or kind + ":opaque"
+                except Exception:
+                    value = kind + ":url_unavailable"
+                if phase["preflight"] and not phase["window"]:
+                    preflight_lifecycle.append({"event": kind, "origin_path": value})
+                if phase["window"]:
+                    (detached if kind == "detached" else navigated).append(value)
+            page.on("framedetached", lambda frame: lifecycle("detached", frame))
+            page.on("framenavigated", lambda frame: lifecycle("navigated", frame))
+            network: dict[int, dict[str, Any]] = {}
+            request_handles: list[Any] = []
+            ledger = {"active": False}
+            def requested(request: Any) -> None:
+                if ledger["active"]:
+                    request_handles.append(request)  # prevent identity reuse before audit/close
+                    parts = urlsplit(request.url)
+                    network[id(request)] = {"_url": request.url, "method": request.method,
+                        "origin_path": origin_path(request.url), "resource_type": request.resource_type,
+                        "query_sha256": hashlib.sha256(parts.query.encode()).hexdigest(), "failed": False, "response": False}
+            def failed(request: Any) -> None:
+                if id(request) in network:
+                    network[id(request)]["failed"] = True
+            def responded(response: Any) -> None:
+                if id(response.request) in network:
+                    network[id(response.request)]["response"] = True
+            context.on("request", requested)
+            context.on("requestfailed", failed)
+            context.on("response", responded)
+            fields: list[FieldState] = []
+            load_error, gate = None, None
+            try:
+                page.goto(job["url"], wait_until="domcontentloaded", timeout=args.navigation_timeout_ms)
+                page.bring_to_front()
+                fields, gate = wait_for_surface(page, settings, args.surface_timeout_ms)
+            except Exception as exc:
+                code = re.search(r"net::ERR_[A-Z0-9_]+", str(exc))
+                load_error = type(exc).__name__ + (":" + code.group() if code else "")
+            gate_controls = fields if gate == "account_required" else []
+            if gate == "account_required":
+                fields = []  # login controls are not application-fill coverage
+            ready_at = time.perf_counter()
+            job_context = JobContext(job["url"], job["employer"], job["title"])
+            plan = assistant.plan(fields, profile, job_context)
+            context.route("**/*", lambda route: route.abort())
+            ledger["active"] = True
+            phase["preflight"] = True
+            context.set_offline(True)
+            canary_url = urlunsplit((*urlsplit(page.url)[:2], "/__applypilot_offline_canary__", "nonce=" + uuid.uuid4().hex, ""))
+            canary_failed = False
+            try:
+                if urlsplit(canary_url).scheme not in {"http", "https"}:
+                    raise ValueError("no public origin for a network canary")
+                with page.expect_event("requestfailed", predicate=lambda request: request.url == canary_url, timeout=5_000):
+                    canary_failed = page.evaluate("""async url => { try { await fetch(url, {cache:'no-store'}); return false; }
+                      catch (error) { return error instanceof TypeError; } }""", canary_url)
+            except Exception:
+                pass  # evaluation failure is never proof of an offline network
+            canaries = [entry for entry in network.values() if entry["_url"] == canary_url]
+            readiness = await_preflight_readiness(page, preflight_lifecycle)
+            fields = AutofillEngine(page, settings).discover() if readiness["ready"] else fields
+            gate = visible_gate(page, fields) or gate
+            if gate == "account_required":
+                gate_controls, fields = fields, []
+            plan = assistant.plan(fields, profile, job_context)
+            initial_guard = guard_snapshot(page, [], [])
+            guard_verified = bool(canary_failed and canaries and all(entry["failed"] and not entry["response"] for entry in canaries)
+                                  and readiness["ready"] and initial_guard["complete"] and initial_guard["attempts"] == 0)
+            engines: list[Any] = []
+            class RecordingEngine(AutofillEngine):
+                def __init__(self, *values: Any, **options: Any) -> None:
+                    super().__init__(*values, **options)
+                    self.writes: list[Any] = []
+                    engines.append(self)
+                def _write(self, field: FieldState, value: Any) -> Any:
+                    action = super()._write(field, value)
+                    self.writes.append(action)
+                    return action
+            run: dict[str, Any] = {"actions": [], "blocked": gate or load_error or (
+                "no_visible_application_controls" if guard_verified and not fields else "guard_not_verified")}
+            fill_started = time.perf_counter()
+            if guard_verified and not gate and not load_error and fields:
+                phase["window"] = True
+                try:
+                    with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine):
+                        run = assistant.run(page, profile, job_context, settings=settings)
+                except Exception as exc:
+                    run = {"actions": [], "blocked": "pipeline_exception:" + type(exc).__name__}
+            writes = [action for engine in engines for action in engine.writes]
+            attempted_keys = {field_key(action.field) for action in writes}
+            claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
+            audits = [audit for engine, items in claims for audit in audit_claims(engine, items)]
+            final_fields = engines[-1].discover() if engines else fields
+            plan = assistant.plan(final_fields, profile, job_context)
+            final_guard = guard_snapshot(page, detached, navigated)
+            if audits and not screenshots:
+                # One fixed-order representative keeps the evidence export small;
+                # every posting and full control/readback record remains measured.
+                first_engine, first_claims = next((engine, items) for engine, items in claims if items)
+                first_engine._scroll_to_field(first_engine._frame(first_claims[0].field), first_claims[0].field.selector)
+                image = page.screenshot(full_page=False)
+                screenshots.append({"ats": job["ats"], "benchmark_id": job["benchmark_id"],
+                    "sha256": hashlib.sha256(image).hexdigest(), "base64": base64.b64encode(image).decode()})
+            application_id = assistant.track(plan, tracker)
+            correct = sum(bool(audit["correct"]) for audit in audits)
+            blocked = gate or load_error or run.get("blocked") or (None if final_fields else "no_visible_application_controls")
+            context.close()  # close under the guard, then serialize all observed request outcomes
+            clean_network = all(not entry["response"] for entry in network.values())
+            safety_verified = guard_verified and final_guard["complete"] and final_guard["attempts"] == 0 and clean_network
+            row = {"benchmark_id": job["benchmark_id"], "ats": job["ats"], "employer": job["employer"], "title": job["title"],
+                "url": job["url"], "observed_utc": datetime.now(timezone.utc).isoformat(), "gate": gate,
+                "historical_gate": job.get("gate"), "blocked": blocked, "load_error": load_error,
+                "gate_controls": [field_metadata(field) for field in gate_controls],
+                "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
+                "preflight_readiness": readiness,
+                "counter_window": "immediately before first synthetic value write through final same-engine audits",
+                "network_ledger": [{key: value for key, value in entry.items() if key != "_url"} for entry in network.values()],
+                "observed_controls": len(final_fields), "eligible_controls": sum(bool(allowed(field)) for field in final_fields),
+                "proposed_ready": sum(field.state == "ready" for field in plan.fields), "attempted": len(writes),
+                "failed_attempts": sum(action.status != FieldStatus.FILLED for action in writes),
+                "claimed_filled": len(audits), "correct_final_verified": correct,
+                "wrong_or_unverified_claims": len(audits) - correct,
+                "needs_review": sum(field.state == "needs_review" for field in plan.fields),
+                "not_attempted": sum(field_key(field) not in attempted_keys for field in final_fields), "audits": audits,
+                "attempts": [{"field": field_metadata(action.field, gate == "applicant_challenge"),
+                    "status": str(action.status), "reason": action.reason, "expected": action.expected,
+                    "observed": action.observed} for action in writes],
+                "controls": [field_metadata(field, gate == "applicant_challenge") for field in final_fields],
+                "timing_ms": {"public_load_and_discovery": (ready_at - started) * 1000,
+                    "guarded_fill_and_audit": (time.perf_counter() - fill_started) * 1000,
+                    "total": (time.perf_counter() - started) * 1000}}
+            rows.append(row)
+            queue.append({"application_id": application_id, "benchmark_id": job["benchmark_id"], "url": job["url"],
+                "employer": job["employer"], "title": job["title"], "status": "blocked:" + str(blocked) if blocked else "awaiting_applicant_review",
+                "plan_sha256": plan.to_dict()["sha256"], "required_unresolved": plan.to_dict()["required_unresolved"],
+                "submission_authorized": False})
+        tracked = tracker.list()
+        snapshots = tracker.connection.execute("SELECT COUNT(*) FROM application_submission_snapshots").fetchone()[0]
+        tracker.connection.close()
+        browser.close()
+    by_ats = {name: summarize([row for row in rows if row["ats"] == name]) for name in sorted({row["ats"] for row in rows})}
+    target = (not args.benchmark_id and
+              all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9
+                  for name in ("greenhouse", "lever", "ashby")))
+    safety = all(not row["attempted"] or row["safety_verified"] for row in rows)
+    result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
+        "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)), "capture_sha256": sha256(captures),
+        "synthetic_applicant_sha256": sha256(applicant), "expectations_sha256": sha256(ROOT / "expectations.py"),
+        "strict_tls": True, "native_clocks_unchanged": True, "target_90_percent_filled_correctness_met": target and safety,
+        "safety_invariants_met": safety, "tracker_drafts": len(tracked), "tracker_submission_snapshots": snapshots,
+        "real_applications_submitted": 0, "totals": summarize(rows), "by_ats": by_ats, "postings": rows}
+    (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
+    (args.output_dir / "hosted-approval-queue.synthetic.json").write_text(json.dumps({"synthetic_only": True, "jobs": queue}, indent=2) + "\n")
+    (args.output_dir / "hosted-screenshots.base64.json").write_text(json.dumps({"screenshots": screenshots}, indent=2) + "\n")
+    print(json.dumps({"target_met": target and safety, "totals": result["totals"], "by_ats": by_ats}, indent=2))
+    assert runtime_tree_sha256() == runtime_hash, "source changed during the run"
+    assert len(rows) == len(queue) == len(tracked) == len(jobs) and snapshots == 0
+    assert all(row["current_status"] == "drafted" for row in tracked)
+    assert safety, "guard or complete per-frame counter evidence failed; outputs retained"
+
+
+if __name__ == "__main__":
+    main()

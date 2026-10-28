@@ -44,24 +44,30 @@ facts or submissions. Model research and failures are recorded under
 
 ## Verification and current limits
 
-The latest full code report is
-[507 passing tests, zero skips](docs/validation/APPLYPILOT_ACCEPTANCE.md)
-at its named source snapshot. Later changes require the report associated with
-their own commit. Focused browser tests cover controlled rerenders, dependent
-fields, duplicate IDs in Shadow DOM, multiple iframes, native choices, safe
-recipe actions and approval invalidation.
+The [accepted build report](docs/validation/APPLYPILOT_FINAL_ACCEPTANCE.md)
+records 528 passing tests with zero skips and the exact tested runtime hashes.
+The guarded public run evaluated 30 real postings: **124/124 filled fields were
+independently verified**, with **19.31% coverage** and **78.82% requiring review**.
+Greenhouse, Lever and Ashby each met the agreed 90% accuracy target among filled
+fields. Seven postings were gated and seven exposed no supported controls.
+All 30 synthetic queue entries remain unapproved. Native TLS, frame counters,
+blocked transport and final readbacks are retained in the
+[hosted evidence](docs/validation/APPLYPILOT_HOSTED_PUBLIC.md).
 
-[Thirty real public postings](docs/validation/APPLYPILOT_ACCEPTANCE.md) were
-inspected in personal Chrome, six per ATS. The final dry-run produced 204/204
-correct proposals for known facts and 185/185 correct offline writes with final
-readback. Ready coverage was 27.42% of 744 observed controls; 71.51% remained for
-review. Seven postings were gated. Hosted inspection, local proposals and
-isolated control replay are separate evidence.
+Cloud checks passed; GitHub Actions could not start because of the account's
+billing/spending limit. The test receipt does not claim a passing Actions matrix.
 
-Six Workday jobs require accounts, SmartRecruiters later pages were not traversed,
-and Ramp has an applicant challenge. No live ATS values, uploads, accounts or
-applications were sent during this build. The report does not establish 90%
-live-fill coverage or Simplify parity.
+The historical [offline acceptance](docs/validation/APPLYPILOT_ACCEPTANCE.md)
+used 30 real public captures and verified 185/185 isolated control writes.
+Its 27.42% ready coverage describes 744 captured controls, not live fills.
+A separate personal-Chrome Lever pilot verified and cleared nine synthetic
+fields; location remained in review. The preliminary Cloud batch is
+[rejected diagnostic evidence](docs/validation/APPLYPILOT_HOSTED_PRELIMINARY.md)
+because its TLS, timing and final-audit method was unsuitable for acceptance.
+
+Account/challenge boundaries remain blocked. Synthetic field experiments do not establish
+completed applications, backend submission reliability or Simplify parity.
+No real application has been submitted during this build.
 
 Real profiles and resumes stay local and outside Git. Optional remote answer
 providers receive only explicitly requested context. Consult the quick-start
