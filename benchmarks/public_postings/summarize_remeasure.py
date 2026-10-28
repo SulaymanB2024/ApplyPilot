@@ -1,0 +1,139 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Write a compact, exportable summary of one guarded re-measure.
+
+Raw results stay out of Git (they are megabytes). This writes summary.json
+(under 100 KB) and a markdown report straight from the runner's own output,
+so no number is transcribed by hand, and prints one TITLE line.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+from coverage_breakdown import breakdown
+from scoring_v2 import score_results
+
+ATS_ORDER = ("greenhouse", "lever", "ashby", "smartrecruiters", "workday")
+
+
+def pct(value: float | None) -> str:
+    return "n/a" if value is None else f"{100 * value:.1f}%"
+
+
+def file_facts(path: Path) -> dict[str, Any]:
+    return {"path": path.name, "bytes": path.stat().st_size,
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} if path.is_file() else {"path": path.name, "missing": True}
+
+
+def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Per posting: block reason, timing, and one compact row per control.
+
+    Row: [control_type, question (70 chars), v2 category, attempt status, attempt reason].
+    Labels are public; values are never exported.
+    """
+    categories = {(row["benchmark_id"], row["field_id_sha256"]): row["category"] for row in score_results(data)["controls"]}
+    postings = []
+    for posting in data["postings"]:
+        attempts = {a["field"]["field_id_sha256"]: a for a in posting.get("attempts", [])}
+        rows = []
+        for control in posting.get("controls", []):
+            fid = control["field_id_sha256"]
+            attempt = attempts.get(fid, {})
+            question = control.get("section_heading") if control["control_type"] in {"radio", "checkbox"} and control.get("section_heading") else control.get("label")
+            if control["control_type"] in {"radio", "checkbox"}:
+                question = f"{question} :: {control.get('label', '')}"
+            rows.append([control["control_type"], " ".join(str(question or "").split())[:70],
+                         categories.get((posting["benchmark_id"], fid), "?"), attempt.get("status", ""), attempt.get("reason", "")])
+        postings.append({"id": posting["benchmark_id"], "ats": posting["ats"], "blocked": posting.get("blocked"),
+                         "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
+                         "controls": rows})
+    return postings
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--number", type=int, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True, help="runner output directory")
+    parser.add_argument("--transfer-dir", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--exit-code", type=int, required=True)
+    args = parser.parse_args()
+    n, results_path = args.number, args.output_dir / "hosted-results.synthetic.json"
+    args.transfer_dir.mkdir(parents=True, exist_ok=True)
+    if not results_path.is_file():
+        receipt = args.transfer_dir / "cloud-tls-preflight.json"
+        reason = json.loads(receipt.read_text()).get("failure", "no results") if receipt.is_file() else "no results"
+        summary = {"number": n, "launcher_exit": args.exit_code, "measured": False, "failure": reason}
+        (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+        args.report.write_text(f"# ApplyPilot re-measure {n}: not measured\n\nLauncher exit {args.exit_code}. Failure: `{reason}`.\n")
+        print(f"TITLE: R{n} failed: {reason[:120]}")
+        return
+    data = json.loads(results_path.read_text())
+    totals, v2 = data["totals"], data.get("measurement_v2", {})
+    v2_summary, v2_questions = v2.get("summary", {}), v2.get("question_summary", {})
+    question_cov = ((v2_questions.get("correct", 0) + v2_questions.get("correct_unselected", 0)) / v2_questions["observed"]
+                    if v2_questions.get("observed") else None)
+    causes = breakdown(data)
+    missed = [row for row in causes["controls"] if not row["correct"]]
+    top: dict[str, int] = {}
+    for row in missed:
+        top[row["cause"]] = top.get(row["cause"], 0) + 1
+    summary = {
+        "number": n, "launcher_exit": args.exit_code, "measured": True,
+        "identity": {key: data.get(key) for key in ("source_sha", "runtime_tree_sha256", "runner_sha256", "capture_sha256",
+                                                    "synthetic_applicant_sha256", "expectations_version", "expectations_sha256")},
+        "safety": {key: data.get(key) for key in ("safety_invariants_met", "real_applications_submitted",
+                                                  "tracker_submission_snapshots", "tracker_drafts", "strict_tls")},
+        "target_90_percent_filled_correctness_met": data.get("target_90_percent_filled_correctness_met"),
+        "v1_totals": totals, "v1_by_ats": data.get("by_ats", {}),
+        "v2": {key: v2.get(key) for key in ("summary", "by_ats", "question_summary", "claimed_filled_correctness")},
+        "v2_question_coverage": question_cov,
+        "top_v1_miss_causes": dict(sorted(top.items(), key=lambda item: -item[1])[:10]),
+        "raw_files": [file_facts(args.output_dir / name) for name in
+                      ("hosted-results.synthetic.json", "hosted-approval-queue.synthetic.json", "hosted-screenshots.base64.json")],
+    }
+    (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
+    (args.transfer_dir / "controls.json").write_text(json.dumps(control_diagnostics(data), separators=(",", ":")) + "\n")
+    title = (f"R{n} v1 {totals['correct_final_verified']}/{totals['observed_controls']} {pct(totals['verified_coverage'])} | "
+             f"v2 {pct(v2_summary.get('coverage'))} per-control, {pct(question_cov)} per-question | "
+             f"review {pct(totals['review_rate'])} | exit {args.exit_code}")
+    lines = [
+        f"# ApplyPilot re-measure {n}",
+        "",
+        f"**{title}**",
+        "",
+        f"Guarded dry run on the same 30 public postings with the fictional applicant. Source `{data.get('source_sha')}`, "
+        f"runtime `{data.get('runtime_tree_sha256')}`, runner `{data.get('runner_sha256')}`, expectations "
+        f"{data.get('expectations_version')} `{data.get('expectations_sha256')}`. Baseline: 124/642 (19.31%) at `2b0e265`.",
+        "",
+        "## By ATS",
+        "",
+        "| ATS | Observed | v1 correct | v1 coverage | v2 correct + unselected | v2 held | v2 drafted | v2 gated | v2 missed | Claimed fills correct (v2) | Review rate | Median ms |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    v2_by_ats, claims = v2.get("by_ats", {}), v2.get("claimed_filled_correctness", {})
+    for ats in ATS_ORDER:
+        row = data.get("by_ats", {}).get(ats)
+        if not row:
+            continue
+        s2 = v2_by_ats.get(ats, {})
+        c = claims.get(ats, {})
+        lines.append(f"| {ats} | {row['observed_controls']} | {row['correct_final_verified']} | {pct(row['verified_coverage'])} | "
+                     f"{s2.get('correct', 0) + s2.get('correct_unselected', 0)} | {s2.get('held_for_approval', 0)} | "
+                     f"{s2.get('drafted', 0)} | {s2.get('gated', 0)} | {s2.get('missed', 0)} | "
+                     f"{c.get('correct', 0)}/{c.get('claimed', 0)} | {pct(row['review_rate'])} | {row['median_guarded_total_ms']:,.0f} |")
+    lines += ["", "## Safety", ""]
+    lines += [f"- {key}: `{value}`" for key, value in summary["safety"].items()]
+    lines += ["", "## Largest remaining miss causes (v1 controls, label heuristics)", ""]
+    lines += [f"- {cause}: {count}" for cause, count in summary["top_v1_miss_causes"].items()]
+    lines += ["", "Raw files are not committed; their sizes and SHA-256 values are in `summary.json`.", ""]
+    args.report.write_text("\n".join(lines))
+    print("TITLE: " + title)
+
+
+if __name__ == "__main__":
+    main()

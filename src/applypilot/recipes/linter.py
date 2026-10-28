@@ -28,7 +28,9 @@ def lint_recipe(data: Any) -> list[str]:
     if not isinstance(data, dict):
         return ["recipe must be an object"]
     required = {"schema_version", "name", "site_match", "controls", "actions", "success", "provenance"}
-    _unknown_and_missing(data, required, errors, "recipe")
+    _unknown_and_missing(data, required | {"spdx_license"}, errors, "recipe", required=required)
+    if data.get("spdx_license") not in (None, "AGPL-3.0-only"):
+        errors.append("spdx_license must be AGPL-3.0-only")
     if data.get("schema_version") != 1:
         errors.append("schema_version must equal 1")
     name = data.get("name")

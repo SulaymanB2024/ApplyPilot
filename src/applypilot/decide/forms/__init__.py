@@ -4,6 +4,7 @@
 
 from .answers import AnswerDecision, AnswerState, answer_screening_question
 from .classifier import FieldClassifier, FieldControl, SlotPrediction, rules_baseline
+from .screening_facts import ScreeningFactResolution, resolve_screening_fact
 
 __all__ = [
     "AnswerDecision",
@@ -11,6 +12,8 @@ __all__ = [
     "FieldClassifier",
     "FieldControl",
     "SlotPrediction",
+    "ScreeningFactResolution",
     "answer_screening_question",
     "rules_baseline",
+    "resolve_screening_fact",
 ]

@@ -1,0 +1,11 @@
+<!-- Copyright (C) 2026 ApplyPilot contributors
+SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html><html lang="en"><body><form>
+<label for="location">Current location</label><div>
+<input id="location" data-qa="location-input" aria-autocomplete="list" aria-controls="suggestions">
+<input type="hidden" name="selectedLocation" data-typeahead-selection>
+<div class="dropdown-results" id="suggestions" role="listbox"></div></div></form>
+<script>
+const input=document.querySelector('#location'), token=document.querySelector('[name=selectedLocation]'), results=document.querySelector('.dropdown-results');
+input.addEventListener('input',async()=>{token.value='';results.replaceChildren();const response=await fetch('https://jobs.lever.co/searchLocations?text='+encodeURIComponent(input.value));for(const location of await response.json()){const option=document.createElement('div');option.setAttribute('role','option');option.textContent=location.name;option.addEventListener('mousedown',event=>event.preventDefault());option.addEventListener('click',()=>{input.value=location.name;token.value=location.id;input.dataset.selectedValue=location.id;results.replaceChildren();});results.append(option);}});
+</script></body></html>

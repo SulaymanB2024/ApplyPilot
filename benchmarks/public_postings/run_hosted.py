@@ -28,10 +28,13 @@ import uuid
 
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
 from applypilot.autofill.engine import _READ_SCRIPT
+from applypilot.autofill.entry import open_embedded_entry
 from applypilot.copilot import FormAssistant, JobContext
 from applypilot.profile_v2 import ProfileV2
 from applypilot.tracker import ApplicationTracker
 from expectations import allowed
+from guard_policy import TypeaheadGuardPolicy
+from synthetic_documents import synthetic_documents
 
 ROOT = Path(__file__).resolve().parent
 SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18"
@@ -142,6 +145,8 @@ def visible_gate(page: Any, fields: list[FieldState]) -> str | None:
 
 def open_observed_entry(page: Any) -> bool:
     """Only expose an observed public application tab; never use a submit button."""
+    if open_embedded_entry(page) is not None:
+        return True
     for name in ("Switch to application form", "Apply Manually", "Apply for this job", "Apply now"):
         for role in ("button", "link"):
             locator = page.get_by_role(role, name=re.compile("^" + re.escape(name) + "$", re.I))
@@ -342,11 +347,21 @@ def main() -> None:
     parser.add_argument("--navigation-timeout-ms", type=int, default=30_000)
     parser.add_argument("--surface-timeout-ms", type=int, default=30_000)
     parser.add_argument("--benchmark-id", action="append", help="Run only an exact reviewed posting (guarded probe mode).")
+    parser.add_argument("--synthetic-documents", action="store_true",
+                        help="Upload deterministic fictional PDFs only inside the verified network guard.")
+    parser.add_argument("--applicant", type=Path, default=ROOT / "synthetic-applicant.json",
+                        help="ProfileV2 JSON to use (defaults to the reproducible v1 applicant).")
+    parser.add_argument("--expectations", choices=("v1", "v2"), default="v1",
+                        help="Independent measurement version; v1 remains the default.")
+    parser.add_argument("--typeahead-allowlist", action="store_true",
+                        help="Permit only the audited GET-only ATS typeahead endpoints while guarded.")
     args = parser.parse_args()
-    applicant = ROOT / "synthetic-applicant.json"
+    applicant = args.applicant
     captures = ROOT / "captures.json"
-    if sha256(applicant) != SYNTHETIC_SHA256 or sha256(captures) != CAPTURES_SHA256:
-        raise ValueError("this experiment requires the reviewed public corpus and exact synthetic applicant")
+    if sha256(captures) != CAPTURES_SHA256:
+        raise ValueError("this experiment requires the reviewed public corpus")
+    if applicant == ROOT / "synthetic-applicant.json" and sha256(applicant) != SYNTHETIC_SHA256:
+        raise ValueError("the default v1 synthetic applicant changed")
     runtime_hash = runtime_tree_sha256()
     if args.expected_runtime_hash and runtime_hash != args.expected_runtime_hash:
         raise ValueError("runtime changed before the hosted experiment")
@@ -364,6 +379,7 @@ def main() -> None:
     from playwright.sync_api import sync_playwright
     with tempfile.TemporaryDirectory(prefix="applypilot-guarded-") as directory, sync_playwright() as pw:
         tracker = ApplicationTracker(Path(directory) / "drafts.sqlite3")
+        documents = synthetic_documents(Path(directory) / "documents") if args.synthetic_documents else ()
         browser = pw.chromium.launch(headless=True)
         for job in jobs:
             print("public", job["benchmark_id"], job["ats"], flush=True)
@@ -390,6 +406,7 @@ def main() -> None:
             page.on("framedetached", lambda frame: lifecycle("detached", frame))
             page.on("framenavigated", lambda frame: lifecycle("navigated", frame))
             network: dict[int, dict[str, Any]] = {}
+            typeahead_policy = TypeaheadGuardPolicy(enabled=args.typeahead_allowlist)
             request_handles: list[Any] = []
             ledger = {"active": False}
             def requested(request: Any) -> None:
@@ -422,11 +439,13 @@ def main() -> None:
                 fields = []  # login controls are not application-fill coverage
             ready_at = time.perf_counter()
             job_context = JobContext(job["url"], job["employer"], job["title"])
-            plan = assistant.plan(fields, profile, job_context)
-            context.route("**/*", lambda route: route.abort())
+            plan = assistant.plan(fields, profile, job_context, documents=documents)
+            context.route("**/*", typeahead_policy.handle)
             ledger["active"] = True
             phase["preflight"] = True
-            context.set_offline(True)
+            # Offline mode would also suppress the explicitly allowed GETs. The
+            # fail-closed route remains the transport boundary in opt-in mode.
+            context.set_offline(not args.typeahead_allowlist)
             canary_url = urlunsplit((*urlsplit(page.url)[:2], "/__applypilot_offline_canary__", "nonce=" + uuid.uuid4().hex, ""))
             canary_failed = False
             try:
@@ -443,7 +462,7 @@ def main() -> None:
             gate = visible_gate(page, fields) or gate
             if gate == "account_required":
                 gate_controls, fields = fields, []
-            plan = assistant.plan(fields, profile, job_context)
+            plan = assistant.plan(fields, profile, job_context, documents=documents)
             initial_guard = guard_snapshot(page, [], [])
             guard_verified = bool(canary_failed and canaries and all(entry["failed"] and not entry["response"] for entry in canaries)
                                   and readiness["ready"] and initial_guard["complete"] and initial_guard["attempts"] == 0)
@@ -454,6 +473,12 @@ def main() -> None:
                     self.writes: list[Any] = []
                     engines.append(self)
                 def _write(self, field: FieldState, value: Any) -> Any:
+                    if field.control_type == "file" and self.settings.allow_file_uploads:
+                        active_guard = guard_snapshot(page, detached, navigated)
+                        # An explicit raise, not an assert: this gate must survive python -O.
+                        if not (phase["window"] and ledger["active"] and active_guard["complete"]
+                                and active_guard["attempts"] == 0):
+                            raise RuntimeError("file upload requires the active network guard")
                     action = super()._write(field, value)
                     self.writes.append(action)
                     return action
@@ -464,7 +489,13 @@ def main() -> None:
                 phase["window"] = True
                 try:
                     with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine):
-                        run = assistant.run(page, profile, job_context, settings=settings)
+                        guarded_settings = AutofillSettings(
+                            dry_run=False, allow_file_uploads=args.synthetic_documents,
+                            auto_continue=False, fill_all_pages=False,
+                        )
+                        run = assistant.run(
+                            page, profile, job_context, settings=guarded_settings, documents=documents,
+                        )
                 except Exception as exc:
                     run = {"actions": [], "blocked": "pipeline_exception:" + type(exc).__name__}
             writes = [action for engine in engines for action in engine.writes]
@@ -472,7 +503,7 @@ def main() -> None:
             claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
             audits = [audit for engine, items in claims for audit in audit_claims(engine, items)]
             final_fields = engines[-1].discover() if engines else fields
-            plan = assistant.plan(final_fields, profile, job_context)
+            plan = assistant.plan(final_fields, profile, job_context, documents=documents)
             final_guard = guard_snapshot(page, detached, navigated)
             if audits and not screenshots:
                 # One fixed-order representative keeps the evidence export small;
@@ -486,7 +517,11 @@ def main() -> None:
             correct = sum(bool(audit["correct"]) for audit in audits)
             blocked = gate or load_error or run.get("blocked") or (None if final_fields else "no_visible_application_controls")
             context.close()  # close under the guard, then serialize all observed request outcomes
-            clean_network = all(not entry["response"] for entry in network.values())
+            allowed_ledger = {(entry["method"], entry["origin_path"], entry["query_sha256"])
+                              for entry in typeahead_policy.ledger}
+            clean_network = all(not entry["response"] or
+                                (entry["method"], entry["origin_path"], entry["query_sha256"]) in allowed_ledger
+                                for entry in network.values())
             safety_verified = guard_verified and final_guard["complete"] and final_guard["attempts"] == 0 and clean_network
             row = {"benchmark_id": job["benchmark_id"], "ats": job["ats"], "employer": job["employer"], "title": job["title"],
                 "url": job["url"], "observed_utc": datetime.now(timezone.utc).isoformat(), "gate": gate,
@@ -524,17 +559,46 @@ def main() -> None:
               all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9
                   for name in ("greenhouse", "lever", "ashby")))
     safety = all(not row["attempted"] or row["safety_verified"] for row in rows)
+    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else "expectations_v2.py")
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
         "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)), "capture_sha256": sha256(captures),
-        "synthetic_applicant_sha256": sha256(applicant), "expectations_sha256": sha256(ROOT / "expectations.py"),
+        "synthetic_applicant_sha256": sha256(applicant), "expectations_version": args.expectations,
+        "expectations_sha256": sha256(expectation_path),
         "strict_tls": True, "native_clocks_unchanged": True, "target_90_percent_filled_correctness_met": target and safety,
         "safety_invariants_met": safety, "tracker_drafts": len(tracked), "tracker_submission_snapshots": snapshots,
         "real_applications_submitted": 0, "totals": summarize(rows), "by_ats": by_ats, "postings": rows}
     (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
     (args.output_dir / "hosted-approval-queue.synthetic.json").write_text(json.dumps({"synthetic_only": True, "jobs": queue}, indent=2) + "\n")
     (args.output_dir / "hosted-screenshots.base64.json").write_text(json.dumps({"screenshots": screenshots}, indent=2) + "\n")
-    print(json.dumps({"target_met": target and safety, "totals": result["totals"], "by_ats": by_ats}, indent=2))
+    output_summary: dict[str, Any] = {"target_met": target and safety, "totals": result["totals"], "by_ats": by_ats}
+    if args.expectations == "v2":
+        try:
+            from scoring_v2 import score_results
+        except ImportError:
+            from benchmarks.public_postings.scoring_v2 import score_results
+        measurement_v2 = score_results(result)
+        result["measurement_v2"] = {key: measurement_v2[key]
+                                    for key in ("summary", "by_ats", "question_summary")}
+        # Under v2 the correctness gate judges every claimed fill against the
+        # v2 table; v1's whitelist does not know the new answer families.
+        claimed = {(row["benchmark_id"], audit["field"]["field_id_sha256"]) for row in rows for audit in row["audits"]}
+        claims_by_ats: dict[str, dict[str, int]] = {}
+        for control in measurement_v2["controls"]:
+            if (control["benchmark_id"], control["field_id_sha256"]) in claimed:
+                counts = claims_by_ats.setdefault(control["ats"], {"claimed": 0, "correct": 0})
+                counts["claimed"] += 1
+                counts["correct"] += control["category"] in {"correct", "correct_unselected"}
+        target = (not args.benchmark_id and
+                  all(claims_by_ats.get(name, {}).get("claimed", 0) > 0 and
+                      claims_by_ats[name]["correct"] / claims_by_ats[name]["claimed"] >= .9
+                      for name in ("greenhouse", "lever", "ashby")))
+        result["measurement_v2"]["claimed_filled_correctness"] = claims_by_ats
+        result["target_90_percent_filled_correctness_met"] = target and safety
+        output_summary["target_met"] = target and safety
+        output_summary["measurement_v2"] = result["measurement_v2"]
+        (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(output_summary, indent=2))
     assert runtime_tree_sha256() == runtime_hash, "source changed during the run"
     assert len(rows) == len(queue) == len(tracked) == len(jobs) and snapshots == 0
     assert all(row["current_status"] == "drafted" for row in tracked)

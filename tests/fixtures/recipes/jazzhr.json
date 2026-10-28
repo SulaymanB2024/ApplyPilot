@@ -1,0 +1,25 @@
+{
+  "recipe": "jazzhr",
+  "url": "https://acme.applytojob.com/apply/abc123/engineer",
+  "primary_selectors": {
+    "first_name": "#jz-first-name",
+    "last_name": "#jz-last-name",
+    "email": "#jz-email",
+    "phone": "#jz-phone",
+    "linkedin": "#jz-linkedin",
+    "website": "#jz-website",
+    "resume": "#jz-resume",
+    "cover_letter": "#jz-cover-letter",
+    "school": "#jz-school",
+    "degree": "#jz-degree",
+    "employer": "#jz-employer",
+    "job_title": "#jz-job-title",
+    "work_authorized": "#jz-authorized",
+    "sponsorship": "#jz-sponsorship",
+    "gender": "#jz-gender",
+    "race_ethnicity": "#jz-race",
+    "veteran_status": "#jz-veteran",
+    "disability_status": "#jz-disability",
+    "custom_question": "#jz-custom-question"
+  }
+}

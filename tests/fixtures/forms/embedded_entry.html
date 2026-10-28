@@ -1,0 +1,23 @@
+<!--
+Copyright (C) 2026 ApplyPilot contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Example careers posting</title></head>
+  <body>
+    <main>
+      <h1>Example Engineer</h1>
+      <button id="apply" type="button">Apply for this job</button>
+      <div id="application"></div>
+    </main>
+    <script>
+      document.querySelector('#apply').addEventListener('click', () => {
+        const frame = document.createElement('iframe');
+        frame.title = 'Greenhouse application form';
+        frame.src = 'https://job-boards.greenhouse.io/local-fixture';
+        document.querySelector('#application').append(frame);
+      });
+    </script>
+  </body>
+</html>

@@ -271,9 +271,9 @@ def test_individual_required_checkboxes_do_not_share_obligations_or_approvals():
     bank.approve(Answer(first.field_id, first.label, (fields[0].label,), AnswerSource.SAVED, AnswerStatus.APPROVED,
                         context_key=first.answer_context_key, choices=first.options))
     updated = FormAssistant(answer_bank=bank).plan(fields, ProfileV2(), job)
-    assert updated.fields[0].state == 'ready' and updated.fields[0].value is True
-    assert updated.fields[1].state == 'needs_review'
-    assert updated.to_dict()['required_unresolved'] == ['1']
+    assert updated.fields[0].state == 'held_for_approval' and updated.fields[0].value is None
+    assert updated.fields[1].state == 'held_for_approval'
+    assert updated.to_dict()['required_unresolved'] == []
 
 
 def test_duplicate_text_prompts_keep_section_and_field_identity():
@@ -316,11 +316,11 @@ def test_complete_consent_statement_is_visible_and_bound_to_saved_approval():
     assert 'about this application only' in first.fields[0].context_text
     bank.approve(Answer('yes',first.fields[0].label,'Yes',AnswerSource.SAVED,AnswerStatus.APPROVED,
                         context_key=first.fields[0].answer_context_key,choices=('Yes','No')))
-    assert FormAssistant(answer_bank=bank).plan(fields,ProfileV2(),job).fields[0].value is True
+    assert FormAssistant(answer_bank=bank).plan(fields,ProfileV2(),job).fields[0].state == 'held_for_approval'
     changed = [replace(f,nearby_text='Phone. I consent to promotional messages for all future jobs.') for f in fields]
     updated = FormAssistant(answer_bank=bank).plan(changed,ProfileV2(),job)
-    assert all(f.state=='needs_review' for f in updated.fields)
-    assert updated.to_dict()['required_unresolved']
+    assert all(f.state=='held_for_approval' for f in updated.fields)
+    assert updated.to_dict()['required_unresolved'] == []
 
 
 def test_reviewed_apply_navigation_preserves_posting_identity_and_rejects_drift(tmp_path):

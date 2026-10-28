@@ -1,1 +1,25 @@
-{"recipe":"workable","url":"https://apply.workable.com/example/j/ABC123/","primary_selectors":{"first_name":"input[name='firstname']","email":"input[name='email']","location":"button[aria-haspopup='listbox']","resume":"input[type='file'][name='resume']"}}
+{
+  "recipe": "workable",
+  "url": "https://apply.workable.com/example/j/ABC123/",
+  "primary_selectors": {
+    "first_name": "#wk-first-name",
+    "last_name": "#wk-last-name",
+    "email": "#wk-email",
+    "phone": "#wk-phone",
+    "linkedin": "#wk-linkedin",
+    "website": "#wk-website",
+    "resume": "#wk-resume",
+    "cover_letter": "#wk-cover-letter",
+    "school": "#wk-school",
+    "degree": "#wk-degree",
+    "employer": "#wk-employer",
+    "job_title": "#wk-job-title",
+    "work_authorized": "#wk-authorized",
+    "sponsorship": "#wk-sponsorship",
+    "gender": "#wk-gender",
+    "race_ethnicity": "#wk-race",
+    "veteran_status": "#wk-veteran",
+    "disability_status": "#wk-disability",
+    "custom_question": "#wk-custom-question"
+  }
+}

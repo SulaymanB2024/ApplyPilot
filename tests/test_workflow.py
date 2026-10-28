@@ -1350,7 +1350,8 @@ def test_cli_explicit_check_resolves_a_standalone_required_checkbox(tmp_path, mo
     result = CliRunner().invoke(cli.app,['copilot','answer','--run-id',RUN_ID,'--candidate',CANDIDATE_ID,'--field-id','certify','--check'])
     assert result.exit_code == 0, result.output
     updated = FormAssistant(answer_bank=AnswerBank(tmp_path/'answers.json')).plan([field],ProfileV2(),job,source_fact_digest=FORM_FACT_DIGEST)
-    assert updated.fields[0].value is True
+    assert updated.fields[0].state == 'held_for_approval'
+    assert updated.fields[0].value is None
     assert updated.to_dict()['required_unresolved'] == []
     store.close()
 

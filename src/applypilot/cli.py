@@ -75,6 +75,15 @@ log = logging.getLogger(__name__)
 VALID_STAGES = ("discover", "enrich", "score", "tailor", "cover", "pdf")
 
 
+@app.command("serve")
+def serve_companion(port: int = typer.Option(47821, min=1, max=65535, help="Loopback companion port.")) -> None:
+    """Serve the authenticated browser companion on 127.0.0.1."""
+    from applypilot import config
+    from applypilot.companion import serve
+
+    serve(app_dir=Path(os.environ.get("APPLYPILOT_DIR") or config.APP_DIR), port=port)
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

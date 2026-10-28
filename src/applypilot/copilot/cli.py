@@ -23,6 +23,39 @@ def _bootstrap() -> None:
     _bootstrap_config_only()
 
 
+@copilot_app.command("settings")
+def settings_command(
+    action: str = typer.Argument(..., help="show or set"),
+    key: Optional[str] = typer.Argument(None),
+    value: Optional[str] = typer.Argument(None),
+) -> None:
+    """Show or update applicant-owned Copilot settings (never submission)."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.copilot.settings import CopilotSettings
+    current = CopilotSettings.load(config.APP_DIR)
+    if action == "show":
+        if key is not None or value is not None:
+            raise typer.BadParameter("show does not accept a key or value")
+    elif action == "set":
+        if key is None or value is None:
+            raise typer.BadParameter("set requires KEY VALUE")
+        if key not in CopilotSettings.model_fields:
+            raise typer.BadParameter(f"unknown settings key: {key}")
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            parsed = value
+        try:
+            current = CopilotSettings.model_validate({**current.model_dump(mode="json"), key: parsed})
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
+        current.save(config.APP_DIR)
+    else:
+        raise typer.BadParameter("action must be show or set")
+    typer.echo(current.model_dump_json(indent=2))
+
+
 @copilot_app.command("run")
 def run(
     query: Optional[str] = typer.Option(None, "--query"),
@@ -91,7 +124,11 @@ def fields(
         descriptions = [FieldState(**item) for item in data["fields"]]
         if not descriptions:
             raise typer.BadParameter("no form controls were observed; do not treat this as a successful dry-run")
-        assistant = FormAssistant(answer_bank=AnswerBank(config.APP_DIR / "answers.json"))
+        from applypilot.copilot.settings import CopilotSettings
+        assistant = FormAssistant(
+            answer_bank=AnswerBank(config.APP_DIR / "answers.json"),
+            settings=CopilotSettings.load(config.APP_DIR),
+        )
         plan = assistant.plan(descriptions, profile, JobContext(
             row["official_url"], row["company"], row["title"], str(row.get("requisition_id") or ""),
             str(data.get("job_description") or ""),
@@ -99,7 +136,7 @@ def fields(
         from dataclasses import replace
         plan = replace(plan, application_binding=binding)
         if suggest_answers:
-            plan = assistant.suggest(plan, AnswerService(assistant.answer_bank))
+            plan = assistant.suggest(plan, AnswerService(assistant.answer_bank), profile)
         payload = plan.to_dict()
         path = store.save_copilot_plan(run_id, candidate, payload)
         tracker = ApplicationTracker(tracker_path())
@@ -183,6 +220,18 @@ def begin_attempt(
         require_tracker_consistency(store)
         result = store.mark_submission_attempted(approval_id=approval_id, candidate_id=candidate)
         Console().print_json(data={**result, "tracker_projection": refresh_tracker(store)})
+
+
+@copilot_app.command("review")
+def review(run_id: str = typer.Option(..., "--run-id"), output: Path = typer.Option(Path("applypilot-review.html"), "--output"), json_mode: bool = typer.Option(False, "--json")) -> None:
+    """Write a read-only deadline-ordered review page, or print its JSON data."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.copilot.review_queue import load_review_queue, write_html
+    from applypilot.workflow import WorkflowStore
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        data = load_review_queue(run_id, store, ApplicationTracker(config.DB_PATH))
+    typer.echo(json.dumps(data, indent=2, ensure_ascii=False) if json_mode else str(write_html(data, output)))
 
 
 @copilot_app.command("dry-run")

@@ -9,12 +9,15 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
 import re
 from typing import Any
 
+from .labels import LABEL_RESOLVER_JS
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
+from .combobox import enumerate_options as enumerate_combobox_options, select_option
 
 _DISCOVER_SCRIPT = r"""
 () => {
@@ -44,15 +47,8 @@ _DISCOVER_SCRIPT = r"""
     const local = path.join(' > ');
     return prefix ? prefix + ' >>> ' + local : local;
   };
-  const labelFor = (el, root) => {
-    const labelled = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
-      .map(id => text(root.getElementById ? root.getElementById(id) : document.getElementById(id))).join(' ');
-    const explicit = el.id && root.querySelector ? root.querySelector('label[for="' + cssEscape(el.id) + '"]') : null;
-    const upload = el.type === 'file' && el.id && root.getElementById ? root.getElementById('upload-label-' + el.id) : null;
-    const ashby = el.closest('[data-field-path]')?.querySelector('label.ashby-application-form-question-title');
-    return text(upload) || labelled || text(explicit) || text(el.closest && el.closest('label')) || text(ashby) ||
-      el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('name') || el.id || '';
-  };
+  const resolveLabel = __LABEL_RESOLVER__;
+  const labelFor = (el, root) => resolveLabel(el, root).label;
   while (roots.length) {
     const entry = roots.shift();
     const root = entry.root;
@@ -65,7 +61,8 @@ _DISCOVER_SCRIPT = r"""
       if (el.disabled || el.readOnly || (['password', 'hidden', 'submit', 'reset', 'button', 'image'].includes(el.type) && el.getAttribute('role') !== 'combobox') || el.getAttribute('aria-hidden') === 'true') return;
       if (el.type !== 'file' && (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden')) return;
       const selector = selectorFor(el, entry.prefix);
-      const label = labelFor(el, root);
+      const resolvedLabel = resolveLabel(el, root);
+      const label = resolvedLabel.label;
       const group = el.closest('fieldset, [role="group"], .application-question, .ashby-application-form-field-entry');
       const groupLabel = text(group && group.querySelector('legend, .application-label, .ashby-application-form-question-title'));
       const peers = group && ['radio', 'checkbox'].includes(el.type)
@@ -88,7 +85,9 @@ _DISCOVER_SCRIPT = r"""
       const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
       const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
-      const type = yesno ? 'button-choice' : locationBinding ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
+      const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
+        /\b(location|city|school)\b/i.test(label + ' ' + groupLabel);
+      const type = yesno ? 'button-choice' : (locationBinding || providerTypeahead) ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
         ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,
@@ -103,13 +102,14 @@ _DISCOVER_SCRIPT = r"""
         name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
         option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
         section_heading: groupLabel,
-        nearby_text: help || text(ashbyOwner)
+        nearby_text: (help || text(ashbyOwner)) + (el.type === 'file' && el.getAttribute('accept') ? ' [accept: ' + el.getAttribute('accept') + ']' : ''),
+        field_role: resolvedLabel.role
       });
     });
   }
   return results;
 }
-"""
+""".replace("__LABEL_RESOLVER__", LABEL_RESOLVER_JS)
 
 _WRITE_SCRIPT = r"""
 ([selector, kind, value]) => {
@@ -181,9 +181,11 @@ _READ_SCRIPT = r"""
   }
   const el = current;
   if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
-  const locationBinding = el.matches('input[data-qa="location-input"]') &&
-    el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"]');
-  if (locationBinding) return {found: true, value: el.value, selection_confirmed: Boolean(locationBinding.value.trim()), selection_token: locationBinding.value};
+  const locationBinding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]');
+  if (locationBinding || el.getAttribute('aria-autocomplete') === 'list') {
+    const token = locationBinding?.value || el.dataset.selectedValue || '';
+    return {found: true, value: el.value, selection_confirmed: Boolean(token.trim()), selection_token: token};
+  }
   if (el.matches('.ashby-application-form-input-yesno')) {
     const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
     return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
@@ -208,6 +210,7 @@ class AutofillEngine:
         self.actions: list[FieldAction] = []
         self.discovery_errors: list[str] = []
         self._location_bindings: dict[tuple[int, str], tuple[str, str]] = {}
+        self._combobox_options: dict[tuple[int, str], tuple[str, ...]] = {}
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -223,6 +226,23 @@ class AutofillEngine:
                 continue
             fields.extend(FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields)
         return fields
+
+    def enumerate_options(self, fields: Sequence[FieldState]) -> list[FieldState]:
+        """Actively expose options for custom dropdowns after passive discovery."""
+        enriched = []
+        for field in fields:
+            if field.control_type != "custom-dropdown" or field.options:
+                enriched.append(field)
+                continue
+            key = (field.frame_index, field.stable_key or field.field_id)
+            if key not in self._combobox_options:
+                try:
+                    self._combobox_options[key] = enumerate_combobox_options(self._frame(field), field)
+                except Exception:
+                    self._combobox_options[key] = ()
+            options = self._combobox_options[key]
+            enriched.append(replace(field, options=options))
+        return enriched
 
     @staticmethod
     def _frame_chain_visible(frame: Any) -> bool:
@@ -311,20 +331,35 @@ class AutofillEngine:
         try:
             frame = self._frame(field)
             if field.control_type == "file":
+                if self._is_resume_parse_input(field):
+                    return FieldAction(field, FieldStatus.SKIPPED, "resume_parse_input", expected=value)
                 if not self.settings.allow_file_uploads:
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "file_upload_requires_explicit_job_permission")
                 path = Path(str(value)).expanduser()
                 if not path.is_file():
                     return FieldAction(field, FieldStatus.FAILED, "file_not_found", expected=str(path))
                 self._locator(frame, field.selector).set_input_files(str(path))
-                observed = self._locator(frame, field.selector).evaluate("el => el.files ? el.files.length : 0")
-                ok = observed == 1
+                observed = frame.evaluate(_READ_SCRIPT, [field.selector]).get("files", [])
+                ok = observed == [path.name]
             elif field.control_type == "location-autocomplete":
                 self._scroll_to_field(frame, field.selector)
                 control = self._locator(frame, field.selector)
-                choice = control.locator("..").locator(".dropdown-results").get_by_text(str(value), exact=True)
-                if choice.count() != 1 or not choice.is_visible():
+                expected = str(value).strip()
+                is_school = "school" in (field.label + " " + field.section_heading).casefold()
+                search_text = expected if is_school else expected.split(",", 1)[0].strip()
+                control.fill(search_text)
+                candidates = frame.locator('[role="option"], .dropdown-results > *')
+                try:
+                    candidates.first.wait_for(state="visible", timeout=self.settings.render_timeout_ms)
+                except Exception:
+                    control.fill("")
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW,
+                                       "location_requires_one_observed_provider_option", expected=value)
+                wanted = self._matching_typeahead_indexes(candidates.all_text_contents(), expected, is_school)
+                if len(wanted) != 1:
+                    control.fill("")
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
+                choice = candidates.nth(wanted[0])
                 if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_choice_could_navigate_or_submit", expected=value)
                 location_key = (field.frame_index, field.stable_key or field.selector)
@@ -353,14 +388,9 @@ class AutofillEngine:
                 observed, ok = result.get("value"), result.get("found") and self._equal(field, value, result.get("value"))
             elif field.control_type == "custom-dropdown":
                 self._scroll_to_field(frame, field.selector)
-                control = self._locator(frame, field.selector)
-                if not control.evaluate("el => el.tagName !== 'BUTTON' || !el.form || el.getAttribute('type') === 'button'"):
-                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "dropdown_button_could_submit")
-                control.click()
-                frame.get_by_role("option", name=str(value), exact=True).click()
+                observed = select_option(frame, field, str(value))
                 self._await_native_render(frame)
-                result = frame.evaluate(_READ_SCRIPT, [field.selector])
-                observed, ok = result.get("value"), result.get("found") and str(value) in str(result.get("value", ""))
+                ok = self._equal(field, value, observed)
             else:
                 self._scroll_to_field(frame, field.selector)
                 if field.control_type in {"checkbox", "radio"} and not isinstance(value, bool):
@@ -399,6 +429,11 @@ class AutofillEngine:
             else:
                 observed = result.get("value")
                 ok = result.get("found") and (self._equal(field, expected, observed) or self._equal(field, expected, result.get("selected_label")))
+                if field.control_type == "custom-dropdown":
+                    observed = self._locator(frame, field.selector).evaluate(
+                        "el => (el.value || el.closest('[class*=control], [class*=Control], [data-combobox]')?.querySelector('[class*=singleValue], [data-single-value]')?.textContent || '').trim()"
+                    )
+                    ok = self._equal(field, expected, observed)
                 if field.control_type == "location-autocomplete":
                     binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                     ok = ok and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
@@ -422,9 +457,30 @@ class AutofillEngine:
         return False
 
     @staticmethod
+    def _is_resume_parse_input(field: FieldState) -> bool:
+        """Recognize résumé-to-form import controls, which are never document uploads."""
+        identity = " ".join((field.label, field.name, field.control_id, field.placeholder, field.nearby_text)).casefold()
+        explicit = re.search(r"\b(?:autofill|auto[ -]?fill|import|parse|populate)\b.*\b(?:resume|résumé|cv)\b|\b(?:resume|résumé|cv)\b.*\b(?:autofill|auto[ -]?fill|import|parse|populate)\b", identity)
+        fallback_label = " ".join((field.label, field.name, field.control_id, field.placeholder)).strip()
+        resume_accept = "[accept:" in field.nearby_text.casefold() and bool(re.search(r"\.(?:pdf|docx?|rtf|txt)\b|application/pdf", identity))
+        return bool(explicit or (not fallback_label and resume_accept))
+
+    @staticmethod
     def _requires_review(field: FieldState) -> bool:
         label = (field.section_heading + " " + field.label).casefold()
         return any(term in label for term in _REVIEW_TERMS)
+
+    @staticmethod
+    def _matching_typeahead_indexes(options: list[str], expected: str, is_school: bool) -> list[int]:
+        """Return one exact school or one location containing every profile component."""
+        def normalize(text: str) -> str:
+            return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+        target = normalize(expected)
+        if is_school:
+            return [index for index, option in enumerate(options) if normalize(option) == target]
+        components = [normalize(part) for part in expected.split(",") if normalize(part)]
+        return [index for index, option in enumerate(options)
+                if all(re.search(r"(?:^| )" + re.escape(part) + r"(?: |$)", normalize(option)) for part in components)]
 
     @staticmethod
     def _equal(field: FieldState, expected: Any, observed: Any) -> bool:

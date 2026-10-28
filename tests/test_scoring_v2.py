@@ -1,0 +1,117 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+from benchmarks.public_postings.scoring_v2 import score_results
+
+
+def control(identifier: str, label: str, section: str = "", control_type: str = "text") -> dict:
+    return {"field_id_sha256": identifier, "label": label, "section_heading": section,
+            "control_type": control_type}
+
+
+def test_scores_verified_group_states_categories_and_missing_readbacks() -> None:
+    expectations = {
+        ("tiny-1", "language"): {"category": "expected", "answer": ["English"],
+                                  "members": {"english": "selected", "french": "unselected",
+                                              "spanish": "unselected"}},
+        ("tiny-1", "email"): {"category": "expected", "answer": "morgan@example.test"},
+        ("tiny-1", "privacy consent"): {"category": "held_for_approval"},
+        ("tiny-1", "why us?"): {"category": "drafted"},
+        ("tiny-1", "challenge"): {"category": "gated"},
+    }
+    data = {"postings": [{
+        "benchmark_id": "tiny-1", "ats": "lever", "needs_review": 3,
+        "timing_ms": {"total": 1200},
+        "controls": [
+            control("en", "English", "Language", "checkbox"),
+            control("fr", "French", "Language", "checkbox"),
+            control("es", "Spanish", "Language", "checkbox"),
+            control("email", "Email"), control("consent", "Privacy Consent", control_type="checkbox"),
+            control("why", "Why us?", control_type="textarea"), control("gate", "Challenge"),
+        ],
+        "audits": [
+            {"field": {"field_id_sha256": "en"}, "final_readback": {"found": True, "value": True}},
+            {"field": {"field_id_sha256": "fr"}, "final_readback": {"found": True, "value": False}},
+            # Spanish deliberately has no final readback: an assumed unchecked state must not score.
+            {"field": {"field_id_sha256": "email"},
+             "final_readback": {"found": True, "value": "morgan@example.test"}},
+        ],
+    }]}
+
+    scored = score_results(data, expectations)
+
+    assert scored["summary"] == {
+        "correct": 2, "correct_unselected": 1, "held_for_approval": 1, "drafted": 1,
+        "gated": 1, "missed": 1, "observed": 7, "coverage": 3 / 7,
+        "needs_review": 3, "needs_review_rate": 3 / 7, "median_time_per_application_ms": 1200.0,
+    }
+    assert scored["question_summary"] == {
+        "correct": 1, "correct_unselected": 0, "held_for_approval": 1, "drafted": 1,
+        "gated": 1, "missed": 1, "observed": 5,
+    }
+
+
+def test_empty_results_have_null_rates() -> None:
+    summary = score_results({"postings": []}, {})["summary"]
+    assert summary["observed"] == 0
+    assert summary["coverage"] is None
+    assert summary["needs_review_rate"] is None
+    assert summary["median_time_per_application_ms"] is None
+
+
+def _one_control_score(expectation: dict, value: str, *, options: list[str] | None = None) -> str:
+    field = control("field", "Question", control_type="custom-dropdown")
+    field["options"] = options or []
+    data = {"postings": [{
+        "benchmark_id": "tiny-1", "ats": "greenhouse", "controls": [field],
+        "audits": [{"field": {"field_id_sha256": "field"},
+                    "final_readback": {"found": True, "selected_label": value}}],
+    }]}
+    return score_results(data, {("tiny-1", "question"): expectation})["controls"][0]["category"]
+
+
+def test_decline_category_requires_observed_decline_option() -> None:
+    expectation = {"category": "expected", "decline": True}
+
+    assert _one_control_score(
+        expectation, "I prefer not to say", options=["Female", "I prefer not to say"]
+    ) == "correct"
+    assert _one_control_score(
+        expectation, "Female", options=["Female", "I prefer not to say"]
+    ) == "missed"
+    assert _one_control_score(expectation, "Decline to answer", options=[]) == "missed"
+
+
+def test_numeric_bucket_expectation_matches_range_label() -> None:
+    expectation = {"category": "expected", "numeric_range": 2.8}
+
+    assert _one_control_score(expectation, "2-4", options=["0-1", "2-4", "5-7"]) == "correct"
+    assert _one_control_score(expectation, "5-7", options=["0-1", "2-4", "5-7"]) == "missed"
+
+
+def test_language_group_scores_selected_and_unselected_members() -> None:
+    expectations = {("tiny-1", "languages"): {
+        "category": "expected", "answer": ["English (ENG)"],
+        "members": {"english (eng)": "selected", "other": "unselected"},
+    }}
+    data = {"postings": [{
+        "benchmark_id": "tiny-1", "ats": "lever",
+        "controls": [control("english", "English (ENG)", "Languages", "checkbox"),
+                     control("other", "Other", "Languages", "checkbox")],
+        "audits": [
+            {"field": {"field_id_sha256": "english"},
+             "final_readback": {"found": True, "checked": True}},
+            {"field": {"field_id_sha256": "other"},
+             "final_readback": {"found": True, "checked": False}},
+        ],
+    }]}
+
+    assert [row["category"] for row in score_results(data, expectations)["controls"]] == [
+        "correct", "correct_unselected"
+    ]
+
+
+def test_file_name_expectation_matches_readback() -> None:
+    expectation = {"category": "expected", "answer": "morgan-example-resume.pdf"}
+
+    assert _one_control_score(expectation, "morgan-example-resume.pdf") == "correct"
+    assert _one_control_score(expectation, "different-resume.pdf") == "missed"
