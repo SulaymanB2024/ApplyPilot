@@ -1,61 +1,78 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# What only Sulayman can provide
+# Standing answers Sulayman gives once
 
-Coverage is measured on the 590 observed controls of the 30 public postings
-(re-measure 7). Three groups of fields cannot be filled automatically under
-the rules; the counts below are what remains after everything automatic
-works. ApplyPilot never invents these answers.
+ApplyPilot is meant to run with nobody present. Everything below goes in the
+`standing`, `eeo` and `screening` sections of your local `profile.json`. It
+stays on your Mac and out of git. Anything you leave empty stays with you
+(held or in review), never guessed. Counts are from the 30-posting measure
+(590 fields).
 
-## 1. Consents and attestations: 19 fields (13 questions)
+## 1. Consent decisions: one yes/no per kind (19 fields)
 
-| Question type | Postings | What ApplyPilot does |
-| --- | --- | --- |
-| AI note-taker / interview recording consent | Palantir ×5 | No proposal; you choose |
-| "Contact me about future opportunities" | Palantir | Proposes decline |
-| SMS / text-message consent | Quora | Proposes decline |
-| Privacy-policy acknowledgement | Cloudflare, Datadog | Proposes acknowledge |
-| "Information is true and correct" certification | Datadog | Proposes certify |
-| Arbitration agreement acknowledgement | OpenAI | Proposes acknowledge |
-| "I agree" | Perplexity | Proposes agree |
+```json
+"standing": {"consents": {
+  "attestation": true,
+  "privacy_acknowledgement": true,
+  "arbitration": true,
+  "recording_consent": false,
+  "marketing_opt_in": false
+}}
+```
 
-They fill only after you approve that specific job in the queue. Two
-standing choices would cover most of them: a yes or no for interview
-recording, and a yes or no for future-contact and marketing messages
-(default no).
+| Kind | Example questions on the 30 postings |
+| --- | --- |
+| attestation | "I certify the information is true" (Datadog, OpenAI), "I agree" (Perplexity) |
+| privacy_acknowledgement | Cloudflare and Datadog candidate privacy policy, Airbnb Japan privacy notice |
+| arbitration | OpenAI's arbitration agreement |
+| recording_consent | Palantir's AI note-taker consent (×6) |
+| marketing_opt_in | Palantir future-opportunity contact (×2), Quora SMS |
 
-## 2. Essay answers: 35 fields (22 questions)
+Your true/false choice is used for every posting. A consent kind you leave
+out is held until you approve that job.
 
-- **Employer-specific (8 questions):** "Why do you want to join Figma?",
-  Linear's three product questions and its cover-letter box, Perplexity's
-  two, and Cohere's "favourite internal application you've built".
-  ApplyPilot drafts these from your profile; you edit and approve per job.
-- **Optional "Additional information" and unlabelled Lever cards (14
-  questions):** give one standing answer you are happy to reuse (for example
-  your portfolio link and a one-line note). Leaving them blank stays
-  counted as not filled.
+## 2. Essay templates: write each once (46 fields)
 
-## 3. Ramp's applicant challenge: 18 fields
+Each template has `match` patterns and text, with `{company}` and `{role}`
+filled in per job. A question uses a template only when exactly one template
+matches.
 
-Ramp asks applicants to solve a challenge before the form. ApplyPilot never
-solves challenges or CAPTCHAs. Fill it yourself in the browser; the
-extension handles the rest of the form. This sets the ceiling at
-572/590 = 96.9%.
+| Template | Questions it covers on the 30 postings |
+| --- | --- |
+| Why this company | Figma, Airbnb, Palantir ×5, SmartRecruiters "interest working there" ×6 |
+| A project you're proud of | Palantir ×6, Cohere "favourite internal application" |
+| Strengths / what you could teach | Linear, Palantir fellowship |
+| Your story | Palantir fellowship |
+| What you'd work on / what excites you | Linear, Perplexity, Palantir fellowship |
+| A product problem you solved | Linear |
+| How you use AI | Perplexity |
+| Cover letter | Linear |
+| Additional information (optional, ×9) | One reusable line, such as your portfolio link |
 
-## Outside the 590
+`benchmarks/public_postings/synthetic-applicant-v2.json` shows the format
+with fictional text. Replace it with your own words.
 
-Workday (6 postings) requires an account, and SmartRecruiters (6) shows a
-CAPTCHA in headless browsers, so none of their fields are in the 590. In
-your own Chrome, with the extension, you sign in or clear the check
-yourself and ApplyPilot fills the form.
+## 3. EEO and screening facts (already in the profile format)
 
-## Your real profile
+- **EEO:** for each of gender, race_ethnicity, veteran_status and
+  disability_status, either `{"preference": "decline_to_answer"}` or
+  `{"preference": "applicant_provided", "answer": "<exact option text>"}`.
+- **Screening:**
+  - languages;
+  - referral source;
+  - citizenships;
+  - max in-office days;
+  - timezone;
+  - years of experience;
+  - previous employers (contracts included);
+  - restrictive agreements;
+  - preferred programming language.
+- Work authorization countries and sponsorship.
 
-For real applications, `profile.json` needs your own facts. See
-`docs/BROWSER_QUICKSTART.md`:
+## Never filled
 
-- EEO preferences;
-- work authorization and sponsorship;
-- the `screening` section;
-- your résumé PDF.
-
-Anything you leave out stays in review.
+- **Ramp's applicant challenge (18 fields):** a bot check. It is skipped and
+  logged, which caps the 590 at 96.9%.
+- **CAPTCHA-blocked postings:** skipped and logged.
+- **Workday and SmartRecruiters (12 postings, outside the 590):** ApplyPilot
+  creates the account itself for jobs you approve. CAPTCHA-blocked steps are
+  skipped. These are reported separately.
