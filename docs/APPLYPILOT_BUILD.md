@@ -410,3 +410,31 @@ in `docs/validation/APPLYPILOT_LOCATION_FINAL.md`. No local test/build ran.
 The full hosted 30-posting Cloud task remains pending. Its starting runtime
 is the preceding `8accc1a2...` source; review actual results and rerun current
 source as needed before accepting or merging the final hosted report.
+
+
+### Preliminary Cloud measurements rejected; corrected proof method prepared
+
+Root and the one independent reviewer inspected the actual first hosted runner.
+Its reported 73/73 is **not acceptance**: TLS errors were ignored, native rAF was
+replaced with a 100 ms callback fallback, cached observations were called final
+readbacks, and only top-frame submission counters were checked. The unaltered
+original code/JSON outputs are retained under
+`docs/validation/public-postings/hosted-preliminary/` with a rejection manifest;
+`APPLYPILOT_HOSTED_PRELIMINARY.md` preserves the report behind a root audit banner.
+No real applicant data was used and no Submit control was intentionally invoked.
+
+Measured product issues and review findings now have a bounded Cloud repair:
+`task_e_6ae1958adab48333863355b0319893d7`. It owns tel-only harmless formatting,
+reachable/visible iframe ancestry and scrolling, fail-closed bounded genuine-frame
+waits, and same-engine final audits retaining every initial filled claim even
+when a later write blocks. It must preserve the reviewed location bindings.
+Allowed product/test files are explicitly bounded; no public run is duplicated.
+
+Root prepared a separate corrected `benchmarks/public_postings/run_hosted.py`:
+strict TLS, no clock substitution, observed request-failure canary, WebSocket
+closure, real DOM readiness, per-frame counters with detached-frame uncertainty,
+immutable claim denominators, and independent current readbacks through the same
+engine. The synthetic phone display alias is explicitly documented; facts and
+old expectations are unchanged. This runner has only been syntax-parsed locally;
+Cloud guard tests/TLS setup review and current-source hosted rerun are still
+required. No new local test/browser batch or dependency install occurred.

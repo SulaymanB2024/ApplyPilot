@@ -1,0 +1,31 @@
+{
+  "source_task": "task_e_6ae18c01136c8333a48c5e2be3d1e965",
+  "root_acceptance": false,
+  "disposition": "diagnostic only; TLS bypass, native rAF replacement, cached final readbacks and incomplete child-frame counters invalidate acceptance",
+  "files": {
+    "docs/validation/public-postings/hosted-preliminary/run_hosted.original.py": {
+      "bytes": 18604,
+      "sha256": "38112152a1c309df4c9373837eac2b8ab4488aa9cb82fae237a416ccb8510582"
+    },
+    "docs/validation/APPLYPILOT_HOSTED_PRELIMINARY.md": {
+      "bytes": 7132,
+      "sha256": "a7ff23f2614011af7707e5abc68dc4dffd208ef5d611c87a7ff9be92915c25a9"
+    },
+    "docs/validation/public-postings/hosted-preliminary/hosted-approval-queue.synthetic.json": {
+      "bytes": 40007,
+      "sha256": "7759437dfa221f5a192cb66503c6689905295e6e7b1b075d6eb5a54b69c01c52"
+    },
+    "docs/validation/public-postings/hosted-preliminary/hosted-captures.json": {
+      "bytes": 1451514,
+      "sha256": "ea8b3ff78a756caac299ffb8e5306929f6074e67cfb1977e800b596c2c9c814c"
+    },
+    "docs/validation/public-postings/hosted-preliminary/hosted-results.synthetic.json": {
+      "bytes": 1456049,
+      "sha256": "394f0922b7291b7afd4a91279555cc423a065ee2bcc4e8a3a094a2ebdc6f9f6f"
+    },
+    "docs/validation/public-postings/hosted-preliminary/hosted-screenshots.base64.json": {
+      "bytes": 1504506,
+      "sha256": "9853837ebf58591d2ecf308dccb935e1eddb886e72f687fe486d44c0b11bee67"
+    }
+  }
+}
