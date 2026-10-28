@@ -74,6 +74,9 @@ _DISCOVER_SCRIPT = r"""
       // requires a selection from the group, rather than every offered language.
       const logicalMultiple = el.type === 'checkbox' && peers.length > 1 && (group?.querySelector('.application-label.multiple-select') || group?.matches('.ashby-application-form-input-checkbox-group'));
       const yesno = el.matches('.ashby-application-form-input-yesno');
+      const locationChoices = el.matches('input[data-qa="location-input"]') &&
+        el.parentElement?.querySelector('input[type="hidden"][name="selectedLocation"]') &&
+        el.parentElement?.querySelector('.dropdown-results');
       const ashbyOwner = el.closest('[data-field-path]');
       const ashbyLabel = ashbyOwner?.querySelector('label.ashby-application-form-question-title') ||
         (yesno ? group?.querySelector('label.ashby-application-form-question-title') : null);
@@ -84,7 +87,7 @@ _DISCOVER_SCRIPT = r"""
       const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
       const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
-      const type = yesno ? 'button-choice' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
+      const type = yesno ? 'button-choice' : locationChoices ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
         ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,
@@ -95,7 +98,7 @@ _DISCOVER_SCRIPT = r"""
         group_id: peers.length > 1 && group ? groupKey + '|' + el.type : '',
         group_required: Boolean(peers.length > 1 && (el.closest('.required-field') ||
           /[*✱]\s*$/.test(groupLabel) || ashbyRequired || (el.type === 'radio' && peers.some(peer => peer.required)))),
-        options: yesno ? Array.from(el.querySelectorAll('button[data-option]')).map(text) : el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : peers.map(peer => labelFor(peer, root)),
+        options: locationChoices ? Array.from(new Set(Array.from(locationChoices.children).filter(o => o.getClientRects().length).map(text).filter(Boolean))) : yesno ? Array.from(el.querySelectorAll('button[data-option]')).map(text) : el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : peers.map(peer => labelFor(peer, root)),
         name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
         option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
         section_heading: groupLabel,
@@ -158,6 +161,9 @@ _READ_SCRIPT = r"""
   }
   const el = current;
   if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
+  const locationBinding = el.matches('input[data-qa="location-input"]') &&
+    el.parentElement?.querySelector('input[type="hidden"][name="selectedLocation"]');
+  if (locationBinding) return {found: true, value: el.value, selection_confirmed: Boolean(locationBinding.value.trim()), selection_token: locationBinding.value};
   if (el.matches('.ashby-application-form-input-yesno')) {
     const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
     return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
@@ -181,6 +187,7 @@ class AutofillEngine:
         self.settings = settings or AutofillSettings()
         self.actions: list[FieldAction] = []
         self.discovery_errors: list[str] = []
+        self._location_bindings: dict[tuple[int, str], tuple[str, str]] = {}
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -254,6 +261,20 @@ class AutofillEngine:
                 frame.locator(field.selector).set_input_files(str(path))
                 observed = frame.locator(field.selector).evaluate("el => el.files ? el.files.length : 0")
                 ok = observed == 1
+            elif field.control_type == "location-autocomplete":
+                control = frame.locator(field.selector)
+                choice = control.locator("..").locator(".dropdown-results").get_by_text(str(value), exact=True)
+                if choice.count() != 1 or not choice.is_visible():
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
+                if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_choice_could_navigate_or_submit", expected=value)
+                choice.click()
+                frame.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                result = frame.evaluate(_READ_SCRIPT, [field.selector])
+                observed = result.get("value")
+                ok = result.get("found") and result.get("selection_confirmed") and self._equal(value, observed)
+                if ok:
+                    self._location_bindings[(field.frame_index, field.stable_key or field.selector)] = (str(value), result["selection_token"])
             elif field.control_type == "button-choice":
                 control = frame.locator(field.selector)
                 button = control.get_by_role("button", name=str(value), exact=True)
@@ -304,6 +325,9 @@ class AutofillEngine:
             else:
                 observed = result.get("value")
                 ok = result.get("found") and (self._equal(expected, observed) or self._equal(expected, result.get("selected_label")))
+                if field.control_type == "location-autocomplete":
+                    binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))
+                    ok = ok and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
             return FieldAction(field, FieldStatus.FILLED if ok else FieldStatus.FAILED,
                                "verified_current_readback" if ok else "readback_changed_after_other_writes", expected, observed)
         except Exception as exc:

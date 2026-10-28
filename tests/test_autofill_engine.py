@@ -180,6 +180,64 @@ def test_lever_required_multiple_select_is_one_obligation_not_every_language():
         browser.close()
 
 
+def test_lever_location_requires_a_real_choice_and_keeps_other_facts_fillable():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<form><label for="location-input">Current location</label>
+        <div><input data-qa="location-input" id="location-input" name="location" required>
+        <input type="hidden" name="selectedLocation"><div class="dropdown-results"></div></div>
+        <label for="name">Full name</label><input id="name"><button type="submit">Submit</button></form>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        location = engine.discover()[0]
+        assert location.control_type == "location-autocomplete" and not location.options
+        requested = "San Francisco, California, United States"
+        action = engine._write(location, requested)
+        assert action.status == FieldStatus.NEEDS_REVIEW
+        assert page.locator('#location-input').input_value() == ''
+        profile = ProfileV2(contact={"full_name": "Morgan Example", "city": "San Francisco", "region": "California", "country": "United States"})
+        result = FormAssistant().run(page, profile, JobContext('https://jobs.example.test/location', 'Example', 'Engineer'), settings=AutofillSettings(dry_run=False))
+        assert page.locator('#name').input_value() == 'Morgan Example'
+        assert result['plan']['fields'][0]['state'] == 'needs_review'
+        assert not result['submission_authorized']
+        browser.close()
+
+
+def test_location_choice_binding_is_rechecked_and_ordinary_text_is_unchanged():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<label for="location-input">Current location</label>
+        <div><input data-qa="location-input" id="location-input" name="location">
+        <input type="hidden" name="selectedLocation"><div class="dropdown-results">
+        <div id="city-choice">San Francisco, California, United States</div></div></div>
+        <label for="ordinary">City</label><input data-qa="location-input" id="ordinary">
+        <script>document.querySelector('#city-choice').onclick=()=>{
+          document.querySelector('#location-input').value=document.querySelector('#city-choice').textContent;
+          document.querySelector('[name=selectedLocation]').value='public-city-1';
+        };</script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        location, ordinary = engine.discover()
+        assert ordinary.control_type == 'text'
+        value = 'San Francisco, California, United States'
+        assert location.options == (value,)
+        profile = ProfileV2(contact={"city": "San Francisco", "region": "California", "country": "United States"})
+        assert FormAssistant().plan([location], profile, JobContext('https://jobs.example.test/location', 'Example', 'Engineer')).fields[0].state == 'ready'
+        assert engine._write(location, value).status == FieldStatus.FILLED
+        assert engine.verify(location, value).status == FieldStatus.FILLED
+        page.locator('[name=selectedLocation]').evaluate("el => el.value='different-city'")
+        assert engine.verify(location, value).status == FieldStatus.FAILED
+        browser.close()
+
+
 def test_ashby_stable_question_keys_preserve_separate_consent_groups():
     from playwright.sync_api import sync_playwright
     from applypilot.copilot.service import answer_context
