@@ -31,7 +31,7 @@ REPORT=docs/validation/APPLYPILOT_REMEASURE_$N.md
 set +e
 python benchmarks/public_postings/run_cloud_hosted.py --output-dir "$OUT" --transfer-dir "$TRANSFER" \
   --expected-runtime-hash "$EXPECTED" --applicant benchmarks/public_postings/synthetic-applicant-v2.json \
-  --expectations v2 --synthetic-documents --typeahead-allowlist
+  --expectations v2 --synthetic-documents --typeahead-allowlist --after-approval
 CODE=$?
 set -e
 # Keep the Git export small: the lossless bundle stays in the VM, recorded by hash.

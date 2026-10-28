@@ -97,7 +97,7 @@ def main() -> None:
                                                   "tracker_submission_snapshots", "tracker_drafts", "strict_tls")},
         "target_90_percent_filled_correctness_met": data.get("target_90_percent_filled_correctness_met"),
         "v1_totals": totals, "v1_by_ats": data.get("by_ats", {}),
-        "v2": {key: v2.get(key) for key in ("summary", "by_ats", "question_summary", "claimed_filled_correctness")},
+        "v2": {key: v2.get(key) for key in ("summary", "by_ats", "question_summary", "claimed_filled_correctness", "after_approval")},
         "v2_question_coverage": question_cov,
         "top_v1_miss_causes": dict(sorted(top.items(), key=lambda item: -item[1])[:10]),
         "raw_files": [file_facts(args.output_dir / name) for name in
@@ -105,8 +105,9 @@ def main() -> None:
     }
     (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
     (args.transfer_dir / "controls.json").write_text(json.dumps(control_diagnostics(data), separators=(",", ":")) + "\n")
-    title = (f"R{n} v1 {totals['correct_final_verified']}/{totals['observed_controls']} {pct(totals['verified_coverage'])} | "
-             f"v2 {pct(v2_summary.get('coverage'))} per-control, {pct(question_cov)} per-question | "
+    after = v2.get("after_approval") or {}
+    title = (f"R{n} automatic {pct(v2_summary.get('coverage'))} | after approval {pct(after.get('coverage'))} | "
+             f"per-question {pct(question_cov)} | v1 {totals['correct_final_verified']}/{totals['observed_controls']} | "
              f"review {pct(totals['review_rate'])} | exit {args.exit_code}")
     lines = [
         "<!-- SPDX-License-Identifier: AGPL-3.0-only -->",
@@ -118,7 +119,20 @@ def main() -> None:
         f"runtime `{data.get('runtime_tree_sha256')}`, runner `{data.get('runner_sha256')}`, expectations "
         f"{data.get('expectations_version')} `{data.get('expectations_sha256')}`. Baseline: 124/642 (19.31%) at `2b0e265`.",
         "",
-        "## By ATS",
+        "Automatic counts fields ApplyPilot fills on its own. After approval adds the consent proposals "
+        "and essay drafts the fictional applicant approves for this exact job; each counts only when its final "
+        "readback equals the approved value. Same denominator for both.",
+        "",
+        "| ATS | Observed | Automatic | After approval |",
+        "| --- | ---: | ---: | ---: |",
+        *[f"| {ats} | {s2.get('observed', 0)} | {s2.get('correct', 0) + s2.get('correct_unselected', 0)} "
+          f"({pct((s2.get('correct', 0) + s2.get('correct_unselected', 0)) / s2['observed'] if s2.get('observed') else None)}) | "
+          f"{(after.get('by_ats') or {}).get(ats, {}).get('covered', 0)} ({pct((after.get('by_ats') or {}).get(ats, {}).get('coverage'))}) |"
+          for ats, s2 in (v2.get("by_ats") or {}).items()],
+        f"| **Total** | {v2_summary.get('observed', 0)} | {v2_summary.get('correct', 0) + v2_summary.get('correct_unselected', 0)} "
+        f"({pct(v2_summary.get('coverage'))}) | {after.get('covered', 0)} ({pct(after.get('coverage'))}) |",
+        "",
+        "## By ATS (detail)",
         "",
         "| ATS | Observed | v1 correct | v1 coverage | v2 correct + unselected | v2 held | v2 drafted | v2 gated | v2 missed | Claimed fills correct (v2) | Review rate | Median ms |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",

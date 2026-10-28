@@ -92,6 +92,32 @@ def _member_states(posting: Mapping[str, Any]) -> dict[str, bool]:
             if isinstance(item.get("checked"), bool)}
 
 
+def _approved_matches(posting: Mapping[str, Any]) -> set[str]:
+    """Controls whose final readback holds exactly the value approved for them.
+
+    Approvals are the fictional applicant's exact-job approval of ApplyPilot's
+    consent proposals and essay drafts (run_hosted --after-approval). A draft
+    that was never approved and written, or a readback that differs from the
+    approved value, does not count.
+    """
+    approved = {_identity(item.get("field", {})): item.get("approved") for item in posting.get("approvals", [])}
+    matched: set[str] = set()
+    for audit in posting.get("approval_audits", []):
+        identity = _identity(audit.get("field", {}))
+        readback = audit.get("final_readback")
+        if identity not in approved or audit.get("final_verified") is not True or not isinstance(readback, Mapping):
+            continue
+        want = approved[identity]
+        if isinstance(want, bool):
+            ok = readback.get("value") is want
+        else:
+            got = readback.get("selected_label") or readback.get("value")
+            ok = isinstance(got, str) and got.strip() == str(want).strip()
+        if ok:
+            matched.add(identity)
+    return matched
+
+
 def _readbacks(posting: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
     rows: dict[str, Mapping[str, Any]] = {}
     for audit in posting.get("audits", []):
@@ -171,7 +197,12 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
 
 def score_results(data: Mapping[str, Any],
                   expectations: Mapping[tuple[str, str], Mapping[str, Any]] = EXPECTATIONS) -> dict[str, Any]:
-    """Return per-control, per-question, category, ATS and overall v2 scores."""
+    """Return per-control, per-question, category, ATS and overall v2 scores.
+
+    ``after_approval`` reports the same 590-style denominator once the
+    fictional applicant's exact-job approvals are applied: a held or drafted
+    control counts only when it reads back exactly the approved value.
+    """
     controls_out: list[dict[str, Any]] = []
     question_groups: dict[tuple[str, str], list[str]] = defaultdict(list)
     by_ats: dict[str, Counter[str]] = defaultdict(Counter)
@@ -181,6 +212,7 @@ def score_results(data: Mapping[str, Any],
         benchmark_id, ats = str(posting["benchmark_id"]), str(posting["ats"])
         readbacks = _readbacks(posting)
         member_states = _member_states(posting)
+        approved_matches = _approved_matches(posting)
         needs_review += int(posting.get("needs_review", 0))
         total_ms = posting.get("timing_ms", {}).get("total")
         if isinstance(total_ms, (int, float)):
@@ -195,12 +227,16 @@ def score_results(data: Mapping[str, Any],
             category = ("gated" if posting.get("gate") == "applicant_challenge" else
                         _score_control(benchmark_id, control, readbacks.get(joined), expectations,
                                        member_states.get(joined)))
+            after = category
+            if category in {"held_for_approval", "drafted"} and joined in approved_matches:
+                after = "correct_after_approval"
             posting_rows.append({"benchmark_id": benchmark_id, "ats": ats, "question": question,
-                                 "field_id_sha256": identifier, "category": category})
+                                 "field_id_sha256": identifier, "category": category, "after_approval": after})
         answered = {row["question"] for row in posting_rows if row["category"] == "correct"}
         for row in posting_rows:
             if row["category"] == "pending_unselected":
                 row["category"] = "correct_unselected" if row["question"] in answered else "missed"
+                row["after_approval"] = row["category"]
             controls_out.append(row)
             question_groups[(benchmark_id, row["question"])].append(row["category"])
             by_ats[ats][row["category"]] += 1
@@ -224,7 +260,21 @@ def score_results(data: Mapping[str, Any],
                     "needs_review": needs_review,
                     "needs_review_rate": needs_review / observed if observed else None,
                     "median_time_per_application_ms": statistics.median(timings) if timings else None})
-    return {"schema_version": "applypilot.measurement-v2.1", "summary": summary,
+    covered_after = {"correct", "correct_unselected", "correct_after_approval"}
+    after_by_ats: dict[str, dict[str, Any]] = {}
+    for row in controls_out:
+        entry = after_by_ats.setdefault(row["ats"], {"covered": 0, "correct_after_approval": 0, "observed": 0})
+        entry["observed"] += 1
+        entry["covered"] += row["after_approval"] in covered_after
+        entry["correct_after_approval"] += row["after_approval"] == "correct_after_approval"
+    for entry in after_by_ats.values():
+        entry["coverage"] = entry["covered"] / entry["observed"] if entry["observed"] else None
+    after_covered = sum(entry["covered"] for entry in after_by_ats.values())
+    after_approval = {"correct_after_approval": sum(e["correct_after_approval"] for e in after_by_ats.values()),
+                      "covered": after_covered, "observed": observed,
+                      "coverage": after_covered / observed if observed else None,
+                      "by_ats": dict(sorted(after_by_ats.items()))}
+    return {"schema_version": "applypilot.measurement-v2.2", "summary": summary, "after_approval": after_approval,
             "by_ats": {ats: {name: counts[name] for name in CATEGORIES} | {"observed": sum(counts.values())}
                        for ats, counts in sorted(by_ats.items())},
             "question_summary": {name: question_totals[name] for name in CATEGORIES} | {"observed": len(questions_out)},

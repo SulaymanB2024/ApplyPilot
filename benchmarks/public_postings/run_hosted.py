@@ -26,6 +26,7 @@ from unittest.mock import patch
 from urllib.parse import urlsplit, urlunsplit
 import uuid
 
+from applypilot.answers import Answer, AnswerBank, AnswerService, AnswerSource, AnswerStatus
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
 from applypilot.autofill.engine import _READ_SCRIPT
 from applypilot.autofill.entry import open_embedded_entry
@@ -98,6 +99,23 @@ def origin_path(url: str) -> str:
 
 def field_key(field: FieldState) -> tuple[int, str]:
     return field.frame_index, field.stable_key or field.field_id
+
+
+def fictional_consent_choice(hold: Any) -> Any:
+    """The fictional applicant's per-job consent decision.
+
+    It accepts ApplyPilot's proposal (affirm required attestations, decline
+    marketing opt-ins) and declines where no proposal is made (interview
+    recording). None means the hold cannot be decided and the job stays
+    unapproved.
+    """
+    if hold.proposed_choice is not None:
+        return hold.proposed_choice
+    if not hold.options:
+        return False
+    declines = [option for option in hold.options
+                if re.search(r"\b(?:no|not|decline|don't|do not)\b", option, re.IGNORECASE)]
+    return declines[0] if len(declines) == 1 else None
 
 
 def semantics(field: FieldState) -> tuple[Any, ...]:
@@ -387,6 +405,9 @@ def main() -> None:
                         help="ProfileV2 JSON to use (defaults to the reproducible v1 applicant).")
     parser.add_argument("--expectations", choices=("v1", "v2"), default="v1",
                         help="Independent measurement version; v1 remains the default.")
+    parser.add_argument("--after-approval", action="store_true",
+                        help="After the automatic pass, simulate the fictional applicant's exact-job approval "
+                             "of consent proposals and essay drafts, write only those fields and audit them.")
     parser.add_argument("--typeahead-allowlist", action="store_true",
                         help="Permit only the audited GET-only ATS typeahead endpoints while guarded.")
     args = parser.parse_args()
@@ -554,6 +575,57 @@ def main() -> None:
                 if detail.get("found") and isinstance(detail.get("value"), bool):
                     member_readbacks.append({"field": field_metadata(field, gate == "applicant_challenge"),
                                              "checked": detail["value"]})
+            # Optional second pass: the fictional applicant approves this exact
+            # job (consent proposals and essay drafts). Only those fields are
+            # written, under the same guard, and audited like every other claim.
+            approval_audits: list[dict[str, Any]] = []
+            approvals: list[dict[str, Any]] = []
+            approval_error = None
+            if args.after_approval and engines:
+                try:
+                    base_engine = engines[-1]
+                    base_fields = base_engine.enumerate_options(base_engine.discover())
+                    by_id = {field.field_id: field for field in base_fields}
+                    base_plan = assistant.plan(base_fields, profile, job_context, documents=documents)
+                    drafted = FormAssistant.suggest(base_plan, AnswerService(AnswerBank()), profile)
+                    bank = AnswerBank(Path(directory) / f"approved-answers-{job['benchmark_id']}.json")
+                    write_only: set[tuple[int, str]] = set()
+                    for proposal in drafted.fields:
+                        draft = proposal.suggested_value
+                        field = by_id.get(proposal.field_id)
+                        if field is None or not isinstance(draft, dict) or draft.get("state") != "drafted" or not draft.get("value"):
+                            continue
+                        bank.approve(Answer(proposal.field_id, proposal.label, str(draft["value"]), AnswerSource.SAVED,
+                                            AnswerStatus.APPROVED, context_key=proposal.answer_context_key,
+                                            choices=tuple(proposal.options)))
+                        write_only.add((field.frame_index, field.stable_key or field.field_id))
+                        approvals.append({"field": field_metadata(field), "kind": "draft", "approved": str(draft["value"])})
+
+                    def policy(plan: Any) -> dict[str, Any] | None:
+                        choices = {hold.field_id: fictional_consent_choice(hold) for hold in plan.holds}
+                        if not choices or any(choice is None for choice in choices.values()):
+                            return None
+                        return {"plan_digest": plan.to_dict()["sha256"], "consent_holds": choices}
+
+                    record = policy(base_plan)
+                    if record is not None:
+                        for field_id, value in base_plan.approved_hold_values(record).items():
+                            field = by_id.get(field_id)
+                            if field is not None:
+                                write_only.add((field.frame_index, field.stable_key or field.field_id))
+                                approvals.append({"field": field_metadata(field), "kind": "consent", "approved": value})
+                    if write_only:
+                        first_new = len(engines)
+                        with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine):
+                            FormAssistant(answer_bank=bank).run(
+                                page, profile, job_context, settings=guarded_settings, documents=documents,
+                                approval=policy, write_only=write_only,
+                            )
+                        approval_claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED])
+                                           for engine in engines[first_new:]]
+                        approval_audits = [audit for engine, items in approval_claims for audit in audit_claims(engine, items)]
+                except Exception as exc:
+                    approval_error = "approval_pass:" + type(exc).__name__
             plan = assistant.plan(final_fields, profile, job_context, documents=documents)
             final_guard = guard_snapshot(page, detached, navigated)
             if audits and not screenshots:
@@ -590,6 +662,7 @@ def main() -> None:
                 "needs_review": sum(field.state == "needs_review" for field in plan.fields),
                 "not_attempted": sum(field_key(field) not in attempted_keys for field in final_fields), "audits": audits,
                 "member_readbacks": member_readbacks,
+                "approvals": approvals, "approval_audits": approval_audits, "approval_error": approval_error,
                 # The plan FormAssistant.run actually executed (options enumerated
                 # under the guard), so every unattempted control has a reason.
                 "plan_states": {hashlib.sha256(str(item.get("field_id", "")).encode()).hexdigest(): [item.get("state"), item.get("reason")]
@@ -635,7 +708,7 @@ def main() -> None:
             from benchmarks.public_postings.scoring_v2 import score_results
         measurement_v2 = score_results(result)
         result["measurement_v2"] = {key: measurement_v2[key]
-                                    for key in ("summary", "by_ats", "question_summary")}
+                                    for key in ("summary", "by_ats", "question_summary", "after_approval")}
         # Under v2 the correctness gate judges every claimed fill against the
         # v2 table; v1's whitelist does not know the new answer families.
         # The denominator is the immutable claim set: a claimed control that is

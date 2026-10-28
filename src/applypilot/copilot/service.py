@@ -8,7 +8,7 @@ import json
 import re
 from dataclasses import asdict, dataclass, replace, field as dataclass_field
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Callable, Collection, Iterable, Mapping
 from urllib.parse import urlsplit
 
 from applypilot.answers import AnswerBank, AnswerService
@@ -464,10 +464,17 @@ class FormAssistant:
     def run(
         self, page: Any, profile: ProfileV2, job: JobContext, *,
         settings: AutofillSettings | None = None,
-        approval: Mapping[str, Any] | None = None,
+        approval: Mapping[str, Any] | Callable[[FormPlan], Mapping[str, Any] | None] | None = None,
         documents: Iterable[DocumentVariant] = (),
+        write_only: Collection[tuple[int, str]] | None = None,
     ) -> dict[str, Any]:
-        """Re-plan newly revealed controls and each explicitly enabled next page."""
+        """Re-plan newly revealed controls and each explicitly enabled next page.
+
+        ``approval`` is an exact-plan approval record, or a function that returns
+        the record for the plan being executed (its digest binding still
+        applies). ``write_only`` limits writes to these (frame, stable key)
+        identities, so an approval pass touches only the approved fields.
+        """
         from applypilot.autofill import FieldAction, FieldStatus
         options = settings or AutofillSettings()
         if not job.location:
@@ -503,7 +510,12 @@ class FormAssistant:
                 plan = self.plan(fields, profile, job, documents=document_variants)
                 ready = {f.field_id: f.value for f in plan.fields if f.state == "ready"}
                 if approval is not None and not options.dry_run:
-                    ready.update(plan.approved_hold_values(approval))
+                    record = approval(plan) if callable(approval) else approval
+                    if record is not None:
+                        ready.update(plan.approved_hold_values(record))
+                if write_only is not None:
+                    identity = {f.field_id: (f.frame_index, f.stable_key or f.field_id) for f in fields}
+                    ready = {key: value for key, value in ready.items() if identity.get(key) in write_only}
                 field = next((f for f in fields if f.field_id in ready and (f.frame_index, f.stable_key or f.field_id) not in attempted), None)
                 if field is None:
                     break

@@ -168,3 +168,36 @@ def test_claims_join_by_selector_identity_when_the_label_changes() -> None:
     }]}
     expectations = {("tiny-1", "resume/cv"): {"category": "expected", "answer": "morgan-example-resume.pdf"}}
     assert score_results(data, expectations)["controls"][0]["category"] == "correct"
+
+
+def _held_and_drafted(consent_readback, draft_readback, *, approve: bool = True) -> dict:
+    consent = {"field_id_sha256": "c", "stable_key_sha256": "consent", "frame_index": 0,
+               "label": "I certify the information is true", "section_heading": "", "control_type": "checkbox"}
+    essay = {"field_id_sha256": "e", "stable_key_sha256": "essay", "frame_index": 0,
+             "label": "Why do you want to join?", "section_heading": "", "control_type": "textarea"}
+    posting = {"benchmark_id": "tiny-1", "ats": "greenhouse", "controls": [consent, essay], "audits": []}
+    if approve:
+        posting["approvals"] = [{"field": consent, "kind": "consent", "approved": True},
+                                {"field": essay, "kind": "draft", "approved": "I build careful tools."}]
+        posting["approval_audits"] = [
+            {"field": consent, "final_verified": True, "final_readback": {"found": True, "value": consent_readback}},
+            {"field": essay, "final_verified": True, "final_readback": {"found": True, "value": draft_readback}},
+        ]
+    return {"postings": [posting]}
+
+
+AFTER_EXPECTATIONS = {("tiny-1", "i certify the information is true"): {"category": "held_for_approval"},
+                      ("tiny-1", "why do you want to join?"): {"category": "drafted"}}
+
+
+def test_after_approval_counts_only_exact_approved_readbacks() -> None:
+    exact = score_results(_held_and_drafted(True, "I build careful tools."), AFTER_EXPECTATIONS)
+    assert [row["category"] for row in exact["controls"]] == ["held_for_approval", "drafted"]
+    assert exact["summary"]["coverage"] == 0
+    assert exact["after_approval"]["covered"] == 2 and exact["after_approval"]["coverage"] == 1
+
+    edited = score_results(_held_and_drafted(True, "Something else."), AFTER_EXPECTATIONS)
+    assert edited["after_approval"]["covered"] == 1
+
+    unapproved = score_results(_held_and_drafted(True, "I build careful tools.", approve=False), AFTER_EXPECTATIONS)
+    assert unapproved["after_approval"]["covered"] == 0
