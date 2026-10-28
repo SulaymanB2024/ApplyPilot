@@ -7,6 +7,15 @@ async function activeMessage(message) {
   if (!tab?.id) throw new Error("No active tab");
   return chrome.tabs.sendMessage(tab.id, message);
 }
+async function injectAndMessage(message) {
+  const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
+  if (!tab?.id) throw new Error("No active tab");
+  await chrome.scripting.executeScript({
+    target: {tabId: tab.id, allFrames: true},
+    files: ["generated/discover.js", "generated/write.js", "generated/read.js", "content/fill.js"],
+  });
+  return chrome.tabs.sendMessage(tab.id, message);
+}
 function render(result) {
   const list = $("fields"); list.textContent = "";
   $("account").hidden = !(result.states || []).some(item => item.field_id === "account");
@@ -31,10 +40,10 @@ async function settings() { return {continuousFill: $("continuous").checked, aut
 async function persistSettings() { await chrome.storage.local.set(await settings()); }
 $("connect").onclick = async () => {
   await chrome.storage.local.set({companionToken: $("token").value});
-  try { const response = await fetch("http://127.0.0.1:47821/v1/health", {headers: {"X-ApplyPilot-Token": $("token").value}}); $("connection").textContent = response.ok ? "Connected" : "Token rejected"; }
+  try { const response = await chrome.runtime.sendMessage({type: "APPLYPILOT_HEALTH"}); $("connection").textContent = response?.ok ? "Connected" : "Token rejected"; }
   catch { $("connection").textContent = "Companion unavailable"; }
 };
-$("scan").onclick = async () => render(await activeMessage({type: "APPLYPILOT_SCAN"}));
-$("fill").onclick = async () => render(await activeMessage({type: "APPLYPILOT_FILL"}));
+$("scan").onclick = async () => render(await injectAndMessage({type: "APPLYPILOT_SCAN"}));
+$("fill").onclick = async () => render(await injectAndMessage({type: "APPLYPILOT_FILL"}));
 for (const id of ["continuous", "continue", "drafts"]) $(id).onchange = async () => { await persistSettings(); if (id === "drafts") render(await activeMessage({type: "APPLYPILOT_STATE"})); };
 (async () => { const saved = await chrome.storage.local.get(["companionToken", "continuousFill", "autoContinue", "hideDrafts"]); $("token").value = saved.companionToken || ""; $("continuous").checked = Boolean(saved.continuousFill); $("continue").checked = Boolean(saved.autoContinue); $("drafts").checked = Boolean(saved.hideDrafts); })();

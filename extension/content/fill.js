@@ -3,7 +3,8 @@
 
 (() => {
   "use strict";
-  const API = "http://127.0.0.1:47821";
+  if (globalThis.__applyPilotFillInjected) return;
+  globalThis.__applyPilotFillInjected = true;
   const SUBMIT_WORDS = /^(submit|apply|send|finish)(\s|$)/i;
   const CONTINUE_WORDS = /^(continue|next)$/i;
   let latest = {fields: [], states: [], planSha256: "", url: location.href};
@@ -20,13 +21,9 @@
     return el.type === "submit" || SUBMIT_WORDS.test(label(el)) ||
       (Boolean(form) && el.tagName === "BUTTON" && !el.hasAttribute("type"));
   };
-  const token = async () => (await chrome.storage.local.get("companionToken")).companionToken || "";
-  const request = async (path, options = {}) => {
-    const headers = new Headers(options.headers || {});
-    headers.set("X-ApplyPilot-Token", await token());
-    if (options.body && !(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
-    const response = await fetch(API + path, {...options, headers});
-    if (!response.ok) throw new Error(`companion_${response.status}`);
+  const request = async (type, payload = {}) => {
+    const response = await chrome.runtime.sendMessage({type, ...payload});
+    if (response?.error) throw new Error(response.error);
     return response;
   };
   const state = (field, status, reason = "", observed = null) => ({field_id: field.field_id, question: field.label,
@@ -60,8 +57,10 @@
     const realm = fieldRealms.get(field.field_id) || globalThis;
     const input = realm.document.querySelector(field.selector);
     if (!(input instanceof HTMLInputElement) || input.type !== "file") return state(field, "failed", "file_input_missing");
-    const response = await request(`/v1/documents/${encodeURIComponent(binding.document_id)}`);
-    const file = new File([await response.blob()], binding.name, {type: response.headers.get("Content-Type") || "application/octet-stream"});
+    const document = await request("APPLYPILOT_DOCUMENT", {documentId: binding.document_id, name: binding.name});
+    const binary = atob(document.base64);
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+    const file = new realm.File([bytes], document.name, {type: document.mimeType});
     const transfer = new realm.DataTransfer(); transfer.items.add(file); input.files = transfer.files;
     input.dispatchEvent(new realm.Event("change", {bubbles: true, composed: true}));
     const observed = Array.from(input.files || []).map(item => item.name);
@@ -72,8 +71,7 @@
     if (isAccountPage()) return scan();
     if (!latest.fields.length) await scan();
     const payload = {url: location.href, title: document.title, employer: "", description: "", fields: latest.fields};
-    const response = await request("/v1/plan", {method: "POST", body: JSON.stringify(payload)});
-    const planned = await response.json();
+    const planned = await request("APPLYPILOT_PLAN", {payload});
     const plan = planned.plan || {};
     const planActions = new Map((plan.actions || []).map(action => [action.field_id, action]));
     const outcomes = [];
@@ -96,8 +94,8 @@
       outcomes.push(state(field, verified ? "filled" : "failed", verified ? "" : (write.reason || "readback_mismatch"), observed));
     }
     latest = {...latest, states: outcomes, planSha256: plan.sha256 || planned.plan_sha256 || ""};
-    await request("/v1/results", {method: "POST", body: JSON.stringify({plan_sha256: latest.planSha256,
-      url: location.href, actions: outcomes.map(({field_id, status, reason, observed}) => ({field_id, status, reason, observed}))})});
+    await request("APPLYPILOT_RESULTS", {payload: {plan_sha256: latest.planSha256,
+      url: location.href, actions: outcomes.map(({field_id, status, reason, observed}) => ({field_id, status, reason, observed}))}});
     const localSettings = await chrome.storage.local.get(["continuousFill", "autoContinue"]);
     const settings = planned.settings || {};
     if ((localSettings.continuousFill ?? settings.continuous_fill) && (localSettings.autoContinue ?? settings.auto_continue)) {
@@ -110,8 +108,8 @@
   async function saveAnswer(fieldId, value) {
     const field = latest.fields.find(item => item.field_id === fieldId);
     if (!field) throw new Error("field_not_found");
-    return (await request("/v1/answers", {method: "POST", body: JSON.stringify({field_id: fieldId,
-      question: field.label, value, context_key: field.stable_key || "", url: location.href})})).json();
+    return request("APPLYPILOT_ANSWERS", {payload: {field_id: fieldId,
+      question: field.label, value, context_key: field.stable_key || "", url: location.href}});
   }
   const handle = async message => {
     if (message.type === "APPLYPILOT_SCAN") return scan();
