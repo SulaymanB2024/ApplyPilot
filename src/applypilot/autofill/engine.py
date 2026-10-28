@@ -74,9 +74,10 @@ _DISCOVER_SCRIPT = r"""
       // requires a selection from the group, rather than every offered language.
       const logicalMultiple = el.type === 'checkbox' && peers.length > 1 && (group?.querySelector('.application-label.multiple-select') || group?.matches('.ashby-application-form-input-checkbox-group'));
       const yesno = el.matches('.ashby-application-form-input-yesno');
-      const locationChoices = el.matches('input[data-qa="location-input"]') &&
-        el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"]') &&
-        el.parentElement?.querySelector(':scope > .dropdown-results');
+      const locationBinding = el.matches('input[data-qa="location-input"]') &&
+        el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"]');
+      const locationChoices = locationBinding && el.parentElement?.querySelector(
+        ':scope > .dropdown-results, :scope > .dropdown-container .dropdown-results');
       const ashbyOwner = el.closest('[data-field-path]');
       const ashbyLabel = ashbyOwner?.querySelector('label.ashby-application-form-question-title') ||
         (yesno ? group?.querySelector('label.ashby-application-form-question-title') : null);
@@ -87,7 +88,7 @@ _DISCOVER_SCRIPT = r"""
       const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
       const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
-      const type = yesno ? 'button-choice' : locationChoices ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
+      const type = yesno ? 'button-choice' : locationBinding ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
         ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,

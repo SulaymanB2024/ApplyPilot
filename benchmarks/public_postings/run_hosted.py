@@ -200,7 +200,13 @@ def guard_snapshot(page: Any, detached_after_guard: list[str], navigated_after_g
 def ensure_guard_frames(page: Any) -> None:
     """Re-arm the guard on each currently observed document, including srcdoc frames."""
     for frame in page.frames:
-        frame.evaluate(GUARD_SCRIPT)
+        try:
+            frame.evaluate(GUARD_SCRIPT)
+        except Exception:
+            # A document can be replaced between enumerating frames and evaluation.
+            # Its missing counters make the subsequent snapshot incomplete, so the
+            # runner safely declines to write rather than aborting the whole batch.
+            continue
 
 
 def record_detached_frame(frame: Any, guarded: bool, detached_after_guard: list[str]) -> None:

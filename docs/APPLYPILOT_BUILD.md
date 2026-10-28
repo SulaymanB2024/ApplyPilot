@@ -5,16 +5,14 @@ Source objective: `CodexWork/claude-managed/goals/APPLYPILOT.md`, read in full.
 
 ## Current checkpoint (2026-10-28)
 
-- Work resumed under the user's anonymous Cloud Chromium authorization. User metric: **90% accuracy among filled fields, coverage separate**.
-- Nine modules/queue are merged in fork PRs #11/#12; later repairs are on `codex/applypilot-20261027`.
-- Valid local hosted evidence: one Lever job, **9/9** attempts verified/cleared, synthetic data only. Original thirty-posting offline replay is separate.
-- Preliminary Cloud 73/73 is **rejected**, retained under `hosted-preliminary/`; no acceptance claim derives from it.
-- Product correction task `task_e_6ae1958adab48333863355b0319893d7` passed **513 tests** at runtime `44de9e06...`; root imported/reviewed it and added a bounded-host/final-render/literal-phone follow-up. Current runtime `10f032f40d5ace06be527f33435d301bd19103552560d5e27ee98a3e81ab01ba` still needs passing combined Cloud validation.
-- Harness task `task_e_6ae19dbd72f48333b06341fa93dca04b` passed its five browser/TLS/audit checks. Root imported it and added safe-entry/TLS-test refinements; combined validation is pending in the final run.
-- Final attempt `task_e_6ae1a76e86ac83338fd3376aae2b90cd` did not launch hosted checks: browser dependencies were missing at full-suite start; after setup one new freeze test failed because Chromium still rendered. The worker also treated a previous VM's ephemeral CA fingerprint as a fixed trust authorization. Blocked receipts are preserved as `APPLYPILOT_{FINAL,HOSTED}_BLOCKED_20261028.md`.
-- Root replaced the unsupported freeze assumption with a deterministic stalled-callback test that still requires a host timeout and failed verification. Mirroring the current VM's already OS-trusted provider root into disposable NSS is within the existing scope; repeat positive provenance/OS-trust checks and record its actual fingerprint, without a fixed cross-VM pin or TLS bypass.
-- Next: install Cloud browser prerequisites first; validate current source, then execute the corrected strict-TLS, unmodified-clock, fresh-readback 30-posting run. Review metrics/queue and normally merge PR #13. No real application/profile/account/consent/upload/message is authorized.
-- Recovery task `task_e_6ae1ab78dea483338e5eba7008183c40` is dispatched at `fc56b9f`; the ignored receipt is `.applypilot-dev/final-recovery-receipt.txt`. Its actual source checks remain useful. A subsequent independent review found same-frame navigation counter resets and a final location-binding read race; root has corrected the harness and added targeted regressions. Acceptance must use the corrected harness after reviewing this task's actual result; no concurrent public batch.
+- Work continues under the user's anonymous Cloud Chromium authorization. Metric: **90% accuracy among filled fields, coverage separate**; no real application submission is authorized.
+- Nine modules/queue are merged in fork PRs #11/#12. Follow-up PR #13 remains draft; original checkout's dirty work is preserved. Zero active local helpers.
+- Cloud task `task_e_6ae1ab78dea483338e5eba7008183c40` is READY. Its actual patch was reviewed/imported: **523 full tests, nine focused harness tests, zero skips**, lint/typing/build/resource bytes pass at production runtime `10f032f4...`.
+- Its 30-row hosted result has **65/65 correct claimed-filled controls**, 73 attempts, 642 controls, 10.12% verified coverage and 76.64% review. **Not accepted**: ten jobs have incomplete window-counter histories after auxiliary iframe navigation/detach. Complete raw evidence/runner/hashes are retained under `hosted-counter-incomplete/`; historical reports have matching names. Counter zeros mean observed zeros only.
+- Root identified the remaining actual write failures: six Lever widgets were misclassified because the dropdown results are wrapped/delayed; two Greenhouse city dropdowns had no observed choices. Candidate repairs recognize the direct input/hidden location binding even before options appear, and keep unknown dropdown choices in review while other facts continue.
+- Current candidate runtime **`3e8ecc8f392ed230214e27b1b55c2665d3a4d7f2ebb044d6813e574c60cde741`** is AST-checked only. Exporter hash updated. Cloud must validate it.
+- Next: bounded Cloud diagnosis of whether offline setup causes the transient frame changes BEFORE any values are written. Establish a genuine stable guard baseline after offline/canary preparation, retaining preflight lifecycle diagnostics, and still fail every post-baseline navigation/detach. Prove the method on focused synthetic tests and one GH/Ashby probe before another 30-job batch. If gaps recur after writes, retain/report them and change approach; never waive them, shim clocks or repeat unchanged full batches.
+- Source-owned continuation is this record; board block is <=5 lines. Use the existing personal Cloud task follow-up, current UI route `/remote/task_e_6ae1ab78dea483338e5eba7008183c40`; do not duplicate tasks/batches or message another top-level chat.
 
 ## Acceptance and retained decisions
 
@@ -545,8 +543,59 @@ synthetic test pages only; public clocks and fixtures remain unchanged.
 
 Runtime stays `10f032f4...`; the corrected runner hashes to
 `65b514901a6cfe644d64bd1b664f1fe94da9cab61fc137bbdf9a231d2d195522`.
-Local verification is AST parsing and diff checks only. The already-running
-fc56b9f Cloud task cannot be amended through the CLI; retain its actual full
-source checks and measurement, then execute focused harness regressions and a
-current-method public batch. Do not duplicate the running batch. One independent
+Local verification is AST parsing and diff checks only. The CLI cannot amend a running task. Root found the current Cloud UI route
+`/remote/task_e_6ae1ab78dea483338e5eba7008183c40` through visible Codex navigation
+in personal Chrome (the legacy CLI URL redirects to Home). The task had already
+invoked the first public batch. Root delivered the pushed harness files/hashes
+through its Steer control; the follow-up is visibly received in the same task.
+It must retain earlier outputs, adopt only the reviewed harness update, run nine
+focused checks and make one corrected public batch. No duplicate task was
+created; wait for the actual combined patch/results. One independent
 reviewer has finished; zero helpers remain active.
+
+
+### Recovery full-suite receipt inspected
+
+Root opened the actual Cloud command output in the personal Chrome task UI:
+`pytest -q` returned **520 passed in 89.36s**, exit 0, no skips (wall91.865s).
+The separate deterministic stalled-callback regression returned **1 passed in
+2.85s**, exit0. These receipts cover the unchanged production runtime `10f032f4...`.
+The first guarded public batch did produce rows, but its diagnostic output shows
+temporary `about:blank` iframe detach gaps on multiple Greenhouse/Ashby jobs;
+those rows cannot support a complete zero-counter claim. All recorded post-guard
+responses on the displayed affected rows were zero. This does not establish
+accepted hosted metrics. The same task's follow-up is executing after adopting
+the review corrections; await actual patch/report, retain its earlier outputs
+and keep the fork PR draft until acceptance review.
+
+
+### Corrected thirty-row output reviewed; measured product defects repaired
+
+Root exported the actual seven-file Cloud diff (3,903,108 bytes) and inspected
+all executable changes. The worker's only additional changes catch a pre-guard
+frame-evaluation race (missing counters still prevent writes) and wait for
+attachment rather than visibility of empty synthetic forms. Actual full result
+is 523 passed/zero skips; current source was `25d4603` plus those two small
+harness corrections, runtime `10f032f4...`. Root independently matched runner
+`b487f644...`, all raw action/audit counts, 30 drafts/queue rows, zero authorizations
+and submission snapshots, and all three PNG hashes. The report's unqualified
+zero-attempt wording is narrowed by a root banner: missing windows are unknown.
+
+The raw 65/65 claimed-filled result is retained as NOT ACCEPTED in
+`docs/validation/public-postings/hosted-counter-incomplete/` with its exact
+runner, hashes and a rejection manifest. Reports are
+`APPLYPILOT_FINAL_COUNTER_INCOMPLETE.md` and
+`APPLYPILOT_HOSTED_COUNTER_INCOMPLETE.md`. Ten jobs lost counter history after
+auxiliary frame navigation/detach. No third unchanged full batch is justified.
+
+The failed attempts show six Lever Current location controls classified as text
+and two Greenhouse city dropdowns without loaded choices. Root read only the
+public Lever DOM in personal Chrome, without values: the location input and
+selectedLocation hidden input are direct siblings; a dropdown-container wrapper
+is present, and results can be delayed. Root now recognizes the binding even
+before any results exist, while still requiring an exact observed provider
+choice/token transition before a write. The planner holds unloaded custom
+dropdowns for review and proceeds to other confirmed fields. Three new test
+cases cover wrapped/delayed location options and a missing-choice dropdown that
+must not stop a later confirmed name. Candidate runtime `3e8ecc8f...` needs Cloud
+execution. No local browser test/build/model batch was run.

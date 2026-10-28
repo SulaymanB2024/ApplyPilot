@@ -292,7 +292,12 @@ def test_lever_required_multiple_select_is_one_obligation_not_every_language():
         browser.close()
 
 
-def test_lever_location_requires_a_real_choice_and_keeps_other_facts_fillable():
+@pytest.mark.parametrize("choices_markup", [
+    '<div class="dropdown-results"></div>',
+    '<div class="dropdown-container"><div class="dropdown-results"></div></div>',
+    '<div class="dropdown-container"></div>',
+])
+def test_lever_location_requires_a_real_choice_and_keeps_other_facts_fillable(choices_markup):
     from playwright.sync_api import sync_playwright
     from applypilot.copilot import FormAssistant, JobContext
     from applypilot.profile_v2 import ProfileV2
@@ -302,7 +307,7 @@ def test_lever_location_requires_a_real_choice_and_keeps_other_facts_fillable():
         page = browser.new_page()
         page.set_content('''<form><label for="location-input">Current location</label>
         <div><input data-qa="location-input" id="location-input" name="location" required>
-        <input type="hidden" name="selectedLocation"><div class="dropdown-results"></div></div>
+        <input type="hidden" name="selectedLocation">'''+choices_markup+'''</div>
         <label for="name">Full name</label><input id="name"><button type="submit">Submit</button></form>''')
         engine = AutofillEngine(page, AutofillSettings(dry_run=False))
         location = engine.discover()[0]
@@ -316,6 +321,27 @@ def test_lever_location_requires_a_real_choice_and_keeps_other_facts_fillable():
         assert page.locator('#name').input_value() == 'Morgan Example'
         assert result['plan']['fields'][0]['state'] == 'needs_review'
         assert not result['submission_authorized']
+        browser.close()
+
+
+def test_unloaded_dropdown_stays_in_review_without_stopping_confirmed_fields():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<label for="city">City</label><input id="city" role="combobox"
+          onclick="window.dropdownClicks=(window.dropdownClicks||0)+1">
+          <label for="name">Full name</label><input id="name">''')
+        profile = ProfileV2(contact={"full_name": "Morgan Example", "city": "San Francisco"})
+        result = FormAssistant().run(page, profile, JobContext('https://jobs.example.test/dropdown', 'Example', 'Engineer'),
+                                     settings=AutofillSettings(dry_run=False))
+        assert result['plan']['fields'][0]['state'] == 'needs_review'
+        assert page.locator('#city').input_value() == ''
+        assert page.evaluate('window.dropdownClicks || 0') == 0
+        assert page.locator('#name').input_value() == 'Morgan Example'
+        assert result['submission_authorized'] is False
         browser.close()
 
 

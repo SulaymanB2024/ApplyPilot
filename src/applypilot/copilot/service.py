@@ -276,6 +276,8 @@ class FormAssistant:
                     value, state, reason = None, "needs_review", "checkbox requires an explicit boolean or group selection"
             if field.control_type == "location-autocomplete" and not field.options:
                 value, state, reason = None, "needs_review", "location requires one observed provider option; typed text alone is not a selection"
+            if field.control_type == "custom-dropdown" and not field.options:
+                value, state, reason = None, "needs_review", "dropdown requires an observed offered option before automatic selection"
             results.append(FieldProposal(
                 field.field_id, question, field.selector, field.frame_url, slot, state, reason,
                 field.required, value if state == "ready" else None, confidence, choices,

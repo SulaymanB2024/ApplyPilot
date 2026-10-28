@@ -132,7 +132,7 @@ def test_guard_marks_same_frame_document_replacement_incomplete(browser) -> None
     page = context.new_page()
     page.set_content('<iframe srcdoc="<form id=original></form>"></iframe>')
     child = page.frames[1]
-    child.locator("#original").wait_for()
+    child.locator("#original").wait_for(state="attached")
     run_hosted.ensure_guard_frames(page)
     detached: list[str] = []
     navigated: list[str] = []
@@ -142,7 +142,7 @@ def test_guard_marks_same_frame_document_replacement_incomplete(browser) -> None
     assert run_hosted.guard_snapshot(page, detached, navigated)["attempts"] == 1
 
     page.locator("iframe").evaluate("element => element.srcdoc = '<form id=replacement></form>'")
-    child.locator("#replacement").wait_for()
+    child.locator("#replacement").wait_for(state="attached")
     run_hosted.ensure_guard_frames(page)
     snapshot = run_hosted.guard_snapshot(page, detached, navigated)
 
