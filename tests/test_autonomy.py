@@ -195,7 +195,7 @@ def fresh(candidate, **overrides):
         "first_party": True,
         "resolved": True,
         "open_state": True,
-        "posted_date": date(2026, 7, 1),
+        "posted_date": datetime.now(timezone.utc).date(),
         "status_code": 200,
         "title": candidate.title,
         "description": candidate.description,
@@ -1841,7 +1841,13 @@ class FakeFormReview:
         return {"status": "dry_run_verified", "fields_filled": 4}
 
 
-def test_autonomous_batch_uses_hard_gates_and_one_form_dry_run(tmp_path):
+def test_autonomous_batch_uses_hard_gates_and_one_form_dry_run(monkeypatch, tmp_path):
+    resume_path = tmp_path / "synthetic_resume.txt"
+    resume_path.write_text(
+        "Example Candidate\nBuilt Python and SQL product analytics tools.\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(config, "RESUME_PATH", resume_path)
     accepted = role()
     senior = role(
         company="SeniorCo",
@@ -1858,7 +1864,7 @@ def test_autonomous_batch_uses_hard_gates_and_one_form_dry_run(tmp_path):
     verifier = FakeVerifier(
         {
             accepted.candidate_id: fresh(accepted),
-            stale.candidate_id: fresh(stale, updated_date=date(2025, 1, 1)),
+            stale.candidate_id: fresh(stale, updated_date=date.today() - timedelta(days=400)),
         }
     )
     materials = FakeMaterials(pack)

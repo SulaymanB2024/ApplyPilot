@@ -1,0 +1,1 @@
+{"recipe":"greenhouse","url":"https://boards.greenhouse.io/example/jobs/123","primary_selectors":{"first_name":"input#first_name","email":"input#email","location":"select#job_application_location","resume":"input#resume"}}

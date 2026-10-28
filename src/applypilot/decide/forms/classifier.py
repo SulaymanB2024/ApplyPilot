@@ -1,0 +1,176 @@
+"""A tiny, dependency-free field classifier with an auditable rules baseline.
+
+The model is multinomial logistic regression over binary word/character features.
+It is trained only from the small synthetic builder below; no external corpus,
+applicant data, or network service is used.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass
+from hashlib import sha256
+from typing import Iterable
+
+UNKNOWN_SLOT = "unknown"
+
+
+@dataclass(frozen=True)
+class FieldControl:
+    """Text and HTML metadata visible around one form control."""
+
+    label: str = ""
+    placeholder: str = ""
+    name: str = ""
+    control_id: str = ""
+    control_type: str = "text"
+    options: tuple[str, ...] = ()
+    nearby_text: str = ""
+    section_heading: str = ""
+
+    def text(self) -> str:
+        """Return a normalized model input containing every supported signal."""
+        return " ".join(
+            (
+                self.label,
+                self.placeholder,
+                self.name.replace("_", " "),
+                self.control_id.replace("_", " "),
+                self.control_type,
+                " ".join(self.options),
+                self.nearby_text,
+                self.section_heading,
+            )
+        ).lower()
+
+
+@dataclass(frozen=True)
+class SlotPrediction:
+    """Predicted profile slot and calibrated-enough confidence for abstention."""
+
+    slot: str
+    confidence: float
+
+
+# Minimal clean-room builder examples. They are generic synthetic field descriptions,
+# not copied from another autofill product or a person's application.
+_TRAINING: dict[str, tuple[str, ...]] = {
+    "contact.first_name": ("first name given name", "legal first name", "first_name"),
+    "contact.last_name": ("last name family name surname", "legal last name", "last_name"),
+    "contact.email": ("email address", "your email", "email input email"),
+    "contact.phone": ("phone number", "mobile telephone", "phone input tel"),
+    "contact.address": ("street address home address", "address line 1", "mailing address"),
+    "contact.city": ("city town", "current city", "address city"),
+    "contact.country": ("country of residence", "country select", "current country"),
+    "links.linkedin": ("linkedin profile url", "linkedin", "linkedin website"),
+    "links.website": ("personal website portfolio url", "portfolio link", "website url"),
+    "documents.resume": ("resume cv upload file", "attach resume", "curriculum vitae"),
+    "education.school": ("school university institution", "college name", "education school"),
+    "education.degree": ("degree type qualification", "education degree", "highest degree"),
+    "education.graduation_date": ("graduation date", "expected graduation month year", "degree end date"),
+    "employment.company": ("company employer name", "previous employer", "employment company"),
+    "employment.title": ("job title position", "current title", "employment role"),
+    "screening.work_authorization": ("authorized to work work authorization", "legally authorized employment"),
+    "screening.sponsorship": ("require visa sponsorship now or future", "immigration sponsorship", "sponsor work visa"),
+    "screening.relocation": ("willing to relocate relocation", "open to moving", "relocate for this role"),
+    "screening.start_date": ("available start date", "when can you begin", "earliest start date"),
+    "screening.salary_expectations": (
+        "salary expectation compensation desired",
+        "expected pay",
+        "desired salary range",
+    ),
+}
+
+
+def _tokens(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    features = {f"w:{word}" for word in words}
+    compact = "".join(words)
+    features.update(f"c:{compact[i : i + 3]}" for i in range(max(0, len(compact) - 2)))
+    return features
+
+
+def _bucket(feature: str, dimensions: int) -> int:
+    return int.from_bytes(sha256(feature.encode()).digest()[:4], "big") % dimensions
+
+
+class FieldClassifier:
+    """Tiny hashed-feature logistic regression trained deterministically in memory."""
+
+    def __init__(self, *, threshold: float = 0.45, dimensions: int = 512) -> None:
+        self.threshold = threshold
+        self.dimensions = dimensions
+        self.slots = tuple(_TRAINING)
+        self._known_words = {
+            word for texts in _TRAINING.values() for text in texts for word in re.findall(r"[a-z0-9]+", text)
+        } - {"input", "select", "text", "file"}
+        self.weights = [[0.0] * dimensions for _ in self.slots]
+        examples = [(text, slot) for slot, texts in _TRAINING.items() for text in texts]
+        self._fit(examples)
+
+    def _vector(self, text: str) -> set[int]:
+        return {_bucket(feature, self.dimensions) for feature in _tokens(text)}
+
+    def _fit(self, examples: Iterable[tuple[str, str]]) -> None:
+        rows = [(self._vector(text), self.slots.index(slot)) for text, slot in examples]
+        for epoch in range(100):
+            rate = 0.35 / (1 + epoch / 35)
+            for features, target in rows:
+                scores = [sum(row[index] for index in features) for row in self.weights]
+                peak = max(scores)
+                exp = [math.exp(score - peak) for score in scores]
+                total = sum(exp)
+                for class_index, row in enumerate(self.weights):
+                    error = (1.0 if class_index == target else 0.0) - exp[class_index] / total
+                    for index in features:
+                        row[index] += rate * error
+
+    def classify(self, control: FieldControl) -> SlotPrediction:
+        """Classify a control, returning ``unknown`` below the confidence threshold."""
+        text = control.text()
+        lexical_words = set(re.findall(r"[a-z0-9]+", text)) - {"input", "select", "text", "file"}
+        features = self._vector(text)
+        if not features or not lexical_words.intersection(self._known_words):
+            return SlotPrediction(UNKNOWN_SLOT, 0.0)
+        scores = [sum(row[index] for index in features) for row in self.weights]
+        peak = max(scores)
+        exp = [math.exp(score - peak) for score in scores]
+        probabilities = [value / sum(exp) for value in exp]
+        best = max(range(len(probabilities)), key=probabilities.__getitem__)
+        confidence = probabilities[best]
+        slot = self.slots[best] if confidence >= self.threshold else UNKNOWN_SLOT
+        return SlotPrediction(slot, round(confidence, 6))
+
+
+_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("screening.sponsorship", ("sponsor", "sponsorship")),
+    ("screening.work_authorization", ("authoriz", "legally work")),
+    ("screening.salary_expectations", ("salary", "compensation", "desired pay")),
+    ("screening.relocation", ("relocat", "willing to move")),
+    ("screening.start_date", ("start date", "available to start", "when can you begin")),
+    ("education.graduation_date", ("graduat", "degree end date")),
+    ("contact.first_name", ("first name", "given name", "first_name")),
+    ("contact.last_name", ("last name", "surname", "family name", "last_name")),
+    ("contact.email", ("email",)),
+    ("contact.phone", ("phone", "telephone", "mobile")),
+    ("links.linkedin", ("linkedin",)),
+    ("links.website", ("portfolio", "personal website")),
+    ("documents.resume", ("resume", "curriculum vitae", " cv ")),
+    ("education.school", ("school", "university", "college")),
+    ("education.degree", ("degree",)),
+    ("employment.company", ("employer", "company")),
+    ("employment.title", ("job title", "position title")),
+    ("contact.country", ("country",)),
+    ("contact.city", ("city", "town")),
+    ("contact.address", ("street address", "address line")),
+)
+
+
+def rules_baseline(control: FieldControl) -> SlotPrediction:
+    """Return the first transparent keyword match, otherwise abstain."""
+    text = f" {control.text()} "
+    for slot, terms in _RULES:
+        if any(term in text for term in terms):
+            return SlotPrediction(slot, 0.8)
+    return SlotPrediction(UNKNOWN_SLOT, 0.0)

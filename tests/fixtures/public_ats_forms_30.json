@@ -1,0 +1,422 @@
+[
+  {
+    "board": "stripe",
+    "job_id": 8172510,
+    "job_title": "Abuse Investigator",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/stripe/jobs/8172510?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "airbnb",
+    "job_id": 7789554,
+    "job_title": "Associate Legal Counsel, Japan",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/airbnb/jobs/7789554?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Last Name",
+      "name": "last_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.last_name"
+  },
+  {
+    "board": "figma",
+    "job_id": 5426468004,
+    "job_title": "Account Executive, Enterprise",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/figma/jobs/5426468004?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Email",
+      "name": "email",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.email"
+  },
+  {
+    "board": "datadog",
+    "job_id": 8257324,
+    "job_title": "Accounts Payable Analyst",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/datadog/jobs/8257324?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Phone",
+      "name": "phone",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.phone"
+  },
+  {
+    "board": "cloudflare",
+    "job_id": 7695702,
+    "job_title": "Account Executive, FedCiv",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs/7695702?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "scaleai",
+    "job_id": 4739727005,
+    "job_title": "Account Based Marketing Lead",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/scaleai/jobs/4739727005?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "discord",
+    "job_id": 8806482002,
+    "job_title": "Commercial Policy Lead",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/discord/jobs/8806482002?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Last Name",
+      "name": "last_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.last_name"
+  },
+  {
+    "board": "affirm",
+    "job_id": 7850544003,
+    "job_title": "Administrative Assistant IV",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/affirm/jobs/7850544003?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Email",
+      "name": "email",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.email"
+  },
+  {
+    "board": "dropbox",
+    "job_id": 8159652,
+    "job_title": "Account Executive",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/dropbox/jobs/8159652?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Phone",
+      "name": "phone",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.phone"
+  },
+  {
+    "board": "lyft",
+    "job_id": 8885206002,
+    "job_title": "Accountant",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/lyft/jobs/8885206002?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "robinhood",
+    "job_id": 8319304,
+    "job_title": "Account Servicing Associate",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/robinhood/jobs/8319304?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "coinbase",
+    "job_id": 8175363,
+    "job_title": "Acceleration Programs Intern",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/coinbase/jobs/8175363?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Last Name",
+      "name": "last_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.last_name"
+  },
+  {
+    "board": "reddit",
+    "job_id": 8153017,
+    "job_title": "Account Executive, Mid-Market (DACH)",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/reddit/jobs/8153017?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Email",
+      "name": "email",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.email"
+  },
+  {
+    "board": "asana",
+    "job_id": 8165477,
+    "job_title": "Administrative Business Partner",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/asana/jobs/8165477?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Phone",
+      "name": "phone",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.phone"
+  },
+  {
+    "board": "twilio",
+    "job_id": 8249615,
+    "job_title": "Account Executive 4",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/twilio/jobs/8249615?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "gitlab",
+    "job_id": 8638232002,
+    "job_title": "AI Transformation Owner, CRO",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/gitlab/jobs/8638232002?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "mongodb",
+    "job_id": 8209134,
+    "job_title": "2027 - Software Engineering Intern, AMER",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/mongodb/jobs/8209134?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Last Name",
+      "name": "last_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.last_name"
+  },
+  {
+    "board": "elastic",
+    "job_id": 8148720,
+    "job_title": "ABM Manager, Global Public Sector",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/elastic/jobs/8148720?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Email",
+      "name": "email",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.email"
+  },
+  {
+    "board": "duolingo",
+    "job_id": 8851677002,
+    "job_title": "Ad Sales Lead, Programmatic",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/duolingo/jobs/8851677002?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Phone",
+      "name": "phone",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.phone"
+  },
+  {
+    "board": "coursera",
+    "job_id": 6222902004,
+    "job_title": "Account Development Representative",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/coursera/jobs/6222902004?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "samsara",
+    "job_id": 8207928,
+    "job_title": "Account Development Representative - Canada",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/samsara/jobs/8207928?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "instacart",
+    "job_id": 8250324,
+    "job_title": "Account Manager",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/instacart/jobs/8250324?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Last Name",
+      "name": "last_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.last_name"
+  },
+  {
+    "board": "pinterest",
+    "job_id": 8280238,
+    "job_title": "Administrative Business Partner I - Communications and Growth Marketing",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/pinterest/jobs/8280238?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Email",
+      "name": "email",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.email"
+  },
+  {
+    "board": "okta",
+    "job_id": 8079108,
+    "job_title": "Account Executive Auth0",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/okta/jobs/8079108?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Phone",
+      "name": "phone",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.phone"
+  },
+  {
+    "board": "anthropic",
+    "job_id": 5456619008,
+    "job_title": "3P Revenue Accounting & Reporting",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/anthropic/jobs/5456619008?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "gusto",
+    "job_id": 7899871,
+    "job_title": "AI Operations Program Manager, Benefits",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/gusto/jobs/7899871?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  },
+  {
+    "board": "brex",
+    "job_id": 8912605002,
+    "job_title": "Accountant Partnerships Manager",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/brex/jobs/8912605002?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Last Name",
+      "name": "last_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.last_name"
+  },
+  {
+    "board": "vercel",
+    "job_id": 6136160004,
+    "job_title": "Account Executive, Commercial",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/vercel/jobs/6136160004?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Email",
+      "name": "email",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.email"
+  },
+  {
+    "board": "canonical",
+    "job_id": 5569916,
+    "job_title": "Accountant",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/canonical/jobs/5569916?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "Phone",
+      "name": "phone",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.phone"
+  },
+  {
+    "board": "stripe",
+    "job_id": 8172487,
+    "job_title": "Abuse Investigator",
+    "source_url": "https://boards-api.greenhouse.io/v1/boards/stripe/jobs/8172487?questions=true",
+    "retrieved_utc": "2026-10-28",
+    "control": {
+      "label": "First Name",
+      "name": "first_name",
+      "control_type": "input_text",
+      "options": []
+    },
+    "expected_slot": "contact.first_name"
+  }
+]
