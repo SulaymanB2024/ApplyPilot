@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from coverage_breakdown import breakdown
+from scoring_v2 import score_results
 
 ATS_ORDER = ("greenhouse", "lever", "ashby", "smartrecruiters", "workday")
 
@@ -26,6 +27,31 @@ def pct(value: float | None) -> str:
 def file_facts(path: Path) -> dict[str, Any]:
     return {"path": path.name, "bytes": path.stat().st_size,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} if path.is_file() else {"path": path.name, "missing": True}
+
+
+def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Per posting: block reason, timing, and one compact row per control.
+
+    Row: [control_type, question (70 chars), v2 category, attempt status, attempt reason].
+    Labels are public; values are never exported.
+    """
+    categories = {(row["benchmark_id"], row["field_id_sha256"]): row["category"] for row in score_results(data)["controls"]}
+    postings = []
+    for posting in data["postings"]:
+        attempts = {a["field"]["field_id_sha256"]: a for a in posting.get("attempts", [])}
+        rows = []
+        for control in posting.get("controls", []):
+            fid = control["field_id_sha256"]
+            attempt = attempts.get(fid, {})
+            question = control.get("section_heading") if control["control_type"] in {"radio", "checkbox"} and control.get("section_heading") else control.get("label")
+            if control["control_type"] in {"radio", "checkbox"}:
+                question = f"{question} :: {control.get('label', '')}"
+            rows.append([control["control_type"], " ".join(str(question or "").split())[:70],
+                         categories.get((posting["benchmark_id"], fid), "?"), attempt.get("status", ""), attempt.get("reason", "")])
+        postings.append({"id": posting["benchmark_id"], "ats": posting["ats"], "blocked": posting.get("blocked"),
+                         "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
+                         "controls": rows})
+    return postings
 
 
 def main() -> None:
@@ -71,6 +97,7 @@ def main() -> None:
                       ("hosted-results.synthetic.json", "hosted-approval-queue.synthetic.json", "hosted-screenshots.base64.json")],
     }
     (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
+    (args.transfer_dir / "controls.json").write_text(json.dumps(control_diagnostics(data), separators=(",", ":")) + "\n")
     title = (f"R{n} v1 {totals['correct_final_verified']}/{totals['observed_controls']} {pct(totals['verified_coverage'])} | "
              f"v2 {pct(v2_summary.get('coverage'))} per-control, {pct(question_cov)} per-question | "
              f"review {pct(totals['review_rate'])} | exit {args.exit_code}")
