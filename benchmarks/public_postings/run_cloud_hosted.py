@@ -1,0 +1,200 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Run the frozen hosted benchmark only after executable strict-TLS gates.
+
+For the authorized disposable personal Cloud VM only. Never use a personal
+browser profile or run this trust mirroring on the Mac. No TLS bypass is used.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
+import os
+from pathlib import Path
+import shutil
+import ssl
+import subprocess
+import sys
+import tempfile
+import threading
+
+from playwright.sync_api import Error, sync_playwright
+
+import run_hosted
+
+HERE = Path(__file__).resolve().parent
+FROZEN_RUNNER = "47f9ecd86fa287bbed5d1cee0ab9ad45bdc105c7aa829eb90794d81195138625"
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise RuntimeError(message)
+
+
+def command(args: list[str], data: bytes | None = None) -> bytes:
+    return subprocess.run(args, input=data, check=True, capture_output=True).stdout
+
+
+def strict_get(playwright, url: str) -> dict:
+    browser = playwright.chromium.launch(headless=True)
+    try:
+        context = browser.new_context(service_workers="block", ignore_https_errors=False)
+        context.route_web_socket("**/*", lambda socket: socket.close())
+        response = context.new_page().goto(url, wait_until="domcontentloaded", timeout=30_000)
+        require(response is not None and response.status == 200, "strict public GET must return 200")
+        return {"status": response.status, "chromium": browser.version}
+    finally:
+        browser.close()
+
+
+def mirror_current_os_trusted_root(receipt: dict) -> tuple[Path, str]:
+    require(sys.platform == "linux", "only the disposable Cloud Linux VM is supported")
+    public = Path(os.environ["CODEX_PROXY_CERT"]).read_bytes()
+    require(public.count(b"BEGIN CERTIFICATE") == 1 and b"PRIVATE KEY" not in public, "expected one public certificate")
+    with tempfile.TemporaryDirectory(prefix="applypilot-public-root-") as temporary:
+        cert = Path(temporary) / "public-root.pem"
+        cert.write_bytes(public)
+        return mirror_snapshot(cert, receipt)
+
+
+def remove_owned_root(nss: Path, nickname: str) -> dict:
+    removal = subprocess.run(["certutil", "-D", "-d", "sql:" + str(nss), "-n", nickname], capture_output=True, check=False)
+    readable = subprocess.run(["certutil", "-L", "-d", "sql:" + str(nss)], capture_output=True, check=False)
+    present = subprocess.run(["certutil", "-L", "-d", "sql:" + str(nss), "-n", nickname], capture_output=True, check=False)
+    require(readable.returncode == 0 and present.returncode != 0, "owned temporary root removal could not be verified")
+    return {"remove_exit": removal.returncode, "database_readable": True, "entry_absent": True}
+
+
+def mirror_snapshot(cert: Path, receipt: dict) -> tuple[Path, str]:
+    subject = command(["openssl", "x509", "-in", str(cert), "-noout", "-subject", "-nameopt", "RFC2253"]).decode().strip().split("=", 1)[1]
+    issuer = command(["openssl", "x509", "-in", str(cert), "-noout", "-issuer", "-nameopt", "RFC2253"]).decode().strip().split("=", 1)[1]
+    require(subject == issuer and {"O=OpenAI", "CN=egress-proxy"} <= set(subject.split(",")), "expected self-issued OpenAI egress-proxy root")
+    constraints = command(["openssl", "x509", "-in", str(cert), "-noout", "-ext", "basicConstraints"]).decode()
+    require("CA:TRUE" in constraints, "certificate must be a CA")
+    command(["openssl", "verify", "-check_ss_sig", "-CAfile", "/etc/ssl/certs/ca-certificates.crt", str(cert)])
+    fingerprint = command(["openssl", "x509", "-in", str(cert), "-noout", "-fingerprint", "-sha256"]).decode().strip().split("=", 1)[1]
+    major = int(receipt["chromium"].split(".")[0])
+    nss = Path.home() / (".local/share/pki/nssdb" if major >= 146 else ".pki/nssdb")
+    require((nss / "cert9.db").is_file(), "the active Chromium NSS database must already exist")
+    nickname = f"ApplyPilotCloud-{os.getpid()}"
+    receipt["mirrored_public_root"] = {"subject": subject, "fingerprint_sha256": fingerprint, "nss": str(nss)}
+    try:
+        command(["certutil", "-A", "-d", "sql:" + str(nss), "-n", nickname, "-t", "C,,", "-i", str(cert)])
+        exported = command(["certutil", "-L", "-d", "sql:" + str(nss), "-n", nickname, "-a"])
+        require(command(["openssl", "x509", "-outform", "DER"], exported) == command(["openssl", "x509", "-in", str(cert), "-outform", "DER"]), "imported public root differs from the validated snapshot")
+    except Exception:
+        receipt["failed_import_cleanup"] = remove_owned_root(nss, nickname)
+        raise
+    receipt["mirrored_public_root"]["byte_match"] = True
+    return nss, nickname
+
+
+def reject_unknown_authority(playwright) -> None:
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"synthetic TLS negative control")
+
+        def log_message(self, *_args):
+            pass
+
+    with tempfile.TemporaryDirectory(prefix="applypilot-tls-negative-") as temporary:
+        root = Path(temporary)
+        command(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(root / "key.pem"),
+                 "-out", str(root / "cert.pem"), "-days", "1", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost"])
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        tls.load_cert_chain(root / "cert.pem", root / "key.pem")
+        server.socket = tls.wrap_socket(server.socket, server_side=True)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        browser = None
+        try:
+            browser = playwright.chromium.launch(headless=True)
+            page = browser.new_page(ignore_https_errors=False)
+            try:
+                page.goto(f"https://localhost:{server.server_port}/", wait_until="domcontentloaded", timeout=10_000)
+            except Error as exc:
+                require("ERR_CERT_AUTHORITY_INVALID" in str(exc), "negative control failed for an unrelated reason")
+            else:
+                raise AssertionError("unknown authority was accepted")
+        finally:
+            try:
+                if browser is not None:
+                    browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--transfer-dir", type=Path, required=True)
+    parser.add_argument("--expected-runtime-hash", required=True)
+    args = parser.parse_args()
+    require(sys.platform == "linux", "do not run this Cloud trust mirror on the Mac")
+    require(run_hosted.sha256(HERE / "run_hosted.py") == FROZEN_RUNNER, "frozen runner bytes changed")
+    require(run_hosted.runtime_tree_sha256() == args.expected_runtime_hash, "production source hash changed")
+    require(not args.output_dir.exists(), "use a fresh owned output directory; never overwrite a prior run")
+    args.output_dir.mkdir(parents=True)
+    receipt = {"schema_version": "applypilot.cloud-tls-gate.v1", "preflight_passed": False, "hosted_invocations": 0,
+               "wrapper_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+               "runtime_tree_sha256": args.expected_runtime_hash, "runner_sha256": FROZEN_RUNNER}
+    imported = None
+    try:
+        captures = json.loads((HERE / "captures.json").read_text())
+        figma = next(row["url"] for row in captures["postings"] if row["benchmark_id"] == "public-01")
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            receipt["chromium"] = browser.version
+            browser.close()
+            try:
+                receipt["default_strict_get"] = strict_get(playwright, figma)
+            except Error as exc:
+                require("ERR_CERT_AUTHORITY_INVALID" in str(exc), "public GET failed for an unrelated reason")
+                receipt["default_strict_error"] = "ERR_CERT_AUTHORITY_INVALID"
+                imported = mirror_current_os_trusted_root(receipt)
+            receipt["positive_strict_get"] = strict_get(playwright, figma)
+            reject_unknown_authority(playwright)
+            receipt["unknown_authority_rejected"] = True
+        receipt["preflight_passed"] = True
+        receipt["hosted_invocations"] = 1
+        result = subprocess.run([sys.executable, str(HERE / "run_hosted.py"), "--output-dir", str(args.output_dir),
+                                 "--expected-runtime-hash", args.expected_runtime_hash], check=False)
+        receipt["hosted_exit"] = result.returncode
+        subprocess.run([sys.executable, str(HERE / "package_hosted.py"), "--input-dir", str(args.output_dir),
+                        "--output-dir", str(args.transfer_dir)], check=True)
+        data = json.loads((args.output_dir / "hosted-results.synthetic.json").read_text())
+        receipt["target_met"] = data["target_90_percent_filled_correctness_met"]
+        receipt["safety_invariants_met"] = data["safety_invariants_met"]
+        require(result.returncode == 0 and receipt["target_met"] is True and receipt["safety_invariants_met"] is True, "actual output retained; hosted acceptance failed")
+    except Exception as exc:
+        receipt["failure"] = type(exc).__name__ + ": " + (str(exc).splitlines() or [""])[0][:1000]
+        raise
+    finally:
+        cleanup_error = None
+        if imported:
+            nss, nickname = imported
+            try:
+                receipt["cleanup"] = remove_owned_root(nss, nickname)
+                receipt["temporary_root_removed"] = True
+            except Exception as exc:
+                receipt["temporary_root_removed"] = False
+                receipt["cleanup_failure"] = str(exc)
+                cleanup_error = exc
+        path = args.output_dir / "cloud-tls-preflight.json"
+        path.write_text(json.dumps(receipt, indent=2) + "\n")
+        args.transfer_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, args.transfer_dir / path.name)
+        print(json.dumps(receipt, indent=2), flush=True)
+        if cleanup_error is not None:
+            raise cleanup_error
+
+
+if __name__ == "__main__":
+    main()

@@ -82,10 +82,20 @@ certificate authorities must still fail. No TLS bypass is permitted.
 
 ```sh
 python -m playwright install --with-deps chromium
-python benchmarks/public_postings/run_hosted.py \
+python benchmarks/public_postings/run_cloud_hosted.py \
   --output-dir /tmp/applypilot-hosted-proof \
+  --transfer-dir docs/validation/final-hosted-transfer \
   --expected-runtime-hash RUNTIME_SHA256_FROM_CURRENT_REPORT
 ```
+
+The Cloud launcher requires a strict public HTTP 200 and rejection of an
+independent unknown certificate authority before invoking the frozen hosted
+runner. If Chromium lacks the current provider root, it verifies that same
+public root against existing OS trust before temporarily mirroring it into the
+active disposable Chromium NSS database. It removes its own entry after the
+run, packages all raw records losslessly, and exits unsuccessfully if the
+actual safety or accuracy gate fails. Use a fresh output directory for each
+authorized run.
 
 The user-defined target is at least 90% independent correctness among claimed
 filled fields, with a nonzero denominator on each of Greenhouse, Lever and
@@ -97,5 +107,9 @@ do not establish completed applications or backend submission reliability.
 
 The first Cloud batch is preserved as
 [rejected diagnostic evidence](../../docs/validation/APPLYPILOT_HOSTED_PRELIMINARY.md).
-Its measurements are excluded from acceptance. The current combined source and
-corrected thirty-posting batch are pending final Cloud review.
+Its measurements are excluded from acceptance. The later
+[TLS-blocked batch](../../docs/validation/APPLYPILOT_HOSTED_TLS_BLOCKED.md)
+wrote no fields and is also excluded. The
+[actual two-posting export proof](../../docs/validation/APPLYPILOT_EXPORT_PROBES.md)
+was retrieved and independently verified; the replacement full batch must pass
+the executable TLS launcher before final acceptance.
