@@ -25,6 +25,7 @@ from applypilot.tracker import ApplicationRecord, ApplicationTracker, CapturedAn
 from applypilot.tracker import FieldState as TrackedField
 from applypilot.tracker.store import canonicalize_url
 from .consents import ConsentHold, classify_consent
+from .settings import CopilotSettings
 
 
 @dataclass(frozen=True)
@@ -214,6 +215,29 @@ _LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
 
 
+def _field_category(slot: str, text: str, control_type: str) -> str:
+    """Map a classified field to the stable applicant-facing exclusion groups."""
+    if _LEGAL.search(text):
+        return "consent"
+    if re.search(r"\b(gender|race|ethnic\w*|hispanic|veteran\w*|disabil\w*)\b", text, re.I):
+        return "eeo"
+    if slot.startswith("contact."):
+        return "contact"
+    if slot.startswith("links."):
+        return "links"
+    if slot.startswith("education."):
+        return "education"
+    if slot.startswith("employment.") or slot.startswith("experience."):
+        return "experience"
+    if slot.startswith("documents.") or control_type == "file":
+        return "documents"
+    if re.search(r"\b(work authori[sz]|sponsor|citizen|visa)\b", text, re.I):
+        return "work_authorization"
+    if control_type == "textarea" or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b", text, re.I):
+        return "narrative"
+    return "screening"
+
+
 class FormAssistant:
     """Connect field understanding, profile facts, saved answers, and tracking.
 
@@ -221,8 +245,9 @@ class FormAssistant:
     browser engine's read-back results can be called filled. No submission or
     account-creation operation exists in this service.
     """
-    def __init__(self, *, answer_bank: AnswerBank | None = None) -> None:
+    def __init__(self, *, answer_bank: AnswerBank | None = None, settings: CopilotSettings | None = None) -> None:
         self.answer_bank = answer_bank or AnswerBank()
+        self.settings = settings or CopilotSettings()
         self.classifier = FieldClassifier()
 
     def plan(
@@ -309,6 +334,8 @@ class FormAssistant:
             # A model score can prioritize review; it cannot establish a fact.
             elif rule.slot != "unknown":
                 value = _profile_value(profile, slot)
+                if slot == "contact.email" and self.settings.use_application_email and self.settings.application_email.strip():
+                    value = self.settings.application_email.strip()
                 if value is not None and str(value).strip() and not str(value).startswith("YOUR_"):
                     state, reason = "ready", "explicit reviewed profile value"
             # Only a human-approved, exact-context answer can resolve these
@@ -351,6 +378,12 @@ class FormAssistant:
                     value, state, reason = group_answer.values[field.field_id], "ready", group_answer.reason
                 elif state != "ready":
                     value, state, reason = None, "needs_review", group_answer.reason
+            category = _field_category(slot, reviewed_text, field.control_type)
+            question_key = field.stable_key or field.field_id
+            exact_keys = {field.field_id, question_key, answer_binding}
+            if category in self.settings.excluded_categories or exact_keys.intersection(self.settings.excluded_fields):
+                value, state, reason = None, "skipped", "excluded_by_settings"
+                holds = [hold for hold in holds if hold.field_id != field.field_id]
             results.append(FieldProposal(
                 field.field_id, question, field.selector, field.frame_url, slot, state, reason,
                 field.required, value if state == "ready" else None, confidence, choices,
