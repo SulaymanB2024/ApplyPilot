@@ -348,11 +348,17 @@ def main() -> None:
     parser.add_argument("--benchmark-id", action="append", help="Run only an exact reviewed posting (guarded probe mode).")
     parser.add_argument("--synthetic-documents", action="store_true",
                         help="Upload deterministic fictional PDFs only inside the verified network guard.")
+    parser.add_argument("--applicant", type=Path, default=ROOT / "synthetic-applicant.json",
+                        help="ProfileV2 JSON to use (defaults to the reproducible v1 applicant).")
+    parser.add_argument("--expectations", choices=("v1", "v2"), default="v1",
+                        help="Independent measurement version; v1 remains the default.")
     args = parser.parse_args()
-    applicant = ROOT / "synthetic-applicant.json"
+    applicant = args.applicant
     captures = ROOT / "captures.json"
-    if sha256(applicant) != SYNTHETIC_SHA256 or sha256(captures) != CAPTURES_SHA256:
-        raise ValueError("this experiment requires the reviewed public corpus and exact synthetic applicant")
+    if sha256(captures) != CAPTURES_SHA256:
+        raise ValueError("this experiment requires the reviewed public corpus")
+    if applicant == ROOT / "synthetic-applicant.json" and sha256(applicant) != SYNTHETIC_SHA256:
+        raise ValueError("the default v1 synthetic applicant changed")
     runtime_hash = runtime_tree_sha256()
     if args.expected_runtime_hash and runtime_hash != args.expected_runtime_hash:
         raise ValueError("runtime changed before the hosted experiment")
@@ -543,17 +549,30 @@ def main() -> None:
               all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9
                   for name in ("greenhouse", "lever", "ashby")))
     safety = all(not row["attempted"] or row["safety_verified"] for row in rows)
+    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else "expectations_v2.py")
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
         "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)), "capture_sha256": sha256(captures),
-        "synthetic_applicant_sha256": sha256(applicant), "expectations_sha256": sha256(ROOT / "expectations.py"),
+        "synthetic_applicant_sha256": sha256(applicant), "expectations_version": args.expectations,
+        "expectations_sha256": sha256(expectation_path),
         "strict_tls": True, "native_clocks_unchanged": True, "target_90_percent_filled_correctness_met": target and safety,
         "safety_invariants_met": safety, "tracker_drafts": len(tracked), "tracker_submission_snapshots": snapshots,
         "real_applications_submitted": 0, "totals": summarize(rows), "by_ats": by_ats, "postings": rows}
     (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
     (args.output_dir / "hosted-approval-queue.synthetic.json").write_text(json.dumps({"synthetic_only": True, "jobs": queue}, indent=2) + "\n")
     (args.output_dir / "hosted-screenshots.base64.json").write_text(json.dumps({"screenshots": screenshots}, indent=2) + "\n")
-    print(json.dumps({"target_met": target and safety, "totals": result["totals"], "by_ats": by_ats}, indent=2))
+    output_summary: dict[str, Any] = {"target_met": target and safety, "totals": result["totals"], "by_ats": by_ats}
+    if args.expectations == "v2":
+        try:
+            from scoring_v2 import score_results
+        except ImportError:
+            from benchmarks.public_postings.scoring_v2 import score_results
+        measurement_v2 = score_results(result)
+        result["measurement_v2"] = {key: measurement_v2[key]
+                                    for key in ("summary", "by_ats", "question_summary")}
+        output_summary["measurement_v2"] = result["measurement_v2"]
+        (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(output_summary, indent=2))
     assert runtime_tree_sha256() == runtime_hash, "source changed during the run"
     assert len(rows) == len(queue) == len(tracked) == len(jobs) and snapshots == 0
     assert all(row["current_status"] == "drafted" for row in tracked)
