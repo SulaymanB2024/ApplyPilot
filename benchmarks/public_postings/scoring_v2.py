@@ -98,6 +98,9 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         if alias == question:
             alias = question.replace("sponsorship", "sponorship")
         expectation = expectations.get((benchmark_id, alias), {"category": "no_expectation"})
+    override = expectation.get("by_label", {}).get(normalize_question(str(control.get("label") or "")))
+    if override is not None:
+        expectation = override
     category = expectation["category"]
     if category in {"held_for_approval", "drafted", "gated"}:
         return str(category)
@@ -133,6 +136,8 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         if not observed and control.get("control_type") == "custom-dropdown":
             is_observed = True
         return "correct" if is_observed and is_decline else "missed"
+    if "answer_prefix" in expectation:
+        return "correct" if str(actual or "").strip().startswith(expectation["answer_prefix"]) else "missed"
     if "numeric_range" in expectation:
         return "correct" if _range_contains(actual, expectation["numeric_range"]) else "missed"
     answer = expectation.get("answer")

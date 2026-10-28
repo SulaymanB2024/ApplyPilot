@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable
@@ -14,6 +15,8 @@ from applypilot.copilot import FormAssistant, JobContext
 from applypilot.copilot.service import load_profile
 
 from benchmarks.public_postings.expectations_v2 import EXPECTATIONS, normalize_question
+from benchmarks.public_postings.scoring_v2 import DECLINE_PHRASES
+from benchmarks.public_postings.synthetic_documents import synthetic_documents
 
 ROOT = Path(__file__).resolve().parents[2]
 CAPTURES = ROOT / "benchmarks/public_postings/captures.json"
@@ -57,9 +60,14 @@ def _matches(expected: dict[str, Any], proposals: list[Any]) -> bool:
     ready = [row for row in proposals if row.state == "ready"]
     if expected.get("decline"):
         selected = [row for row in ready if row.value is True or row.control_type not in {"radio", "checkbox"}]
-        return len(selected) == 1 and any(token in str(selected[0].option_label or selected[0].value).casefold()
-                                          for token in ("decline", "prefer not", "don't wish", "do not wish"))
+        if len(selected) != 1:
+            return False
+        row = selected[0]
+        chosen = str(row.option_label if row.control_type in {"radio", "checkbox"} else row.value).strip().casefold()
+        return any(chosen == phrase.casefold() for phrase in DECLINE_PHRASES)
     answer = expected.get("answer")
+    if "answer_prefix" in expected:
+        return len(ready) == 1 and str(ready[0].value or "").startswith(expected["answer_prefix"])
     if "members" in expected:
         states = {normalize_question(row.option_label): row.value is True for row in ready
                   if row.control_type in {"radio", "checkbox"}}
@@ -77,8 +85,13 @@ def _matches(expected: dict[str, Any], proposals: list[Any]) -> bool:
     if len(proposals) != 1 or len(ready) != 1:
         return False
     actual = ready[0].value
+    if ready[0].control_type == "file":
+        actual = Path(str(actual)).name
     if isinstance(answer, list):
-        return isinstance(actual, list) and {str(v).casefold() for v in actual} == {str(v).casefold() for v in answer}
+        if isinstance(actual, list):
+            return {str(v).casefold() for v in actual} == {str(v).casefold() for v in answer}
+        # A list for a single text or choice field lists acceptable answers.
+        return str(actual).strip().casefold() in {str(v).strip().casefold() for v in answer}
     return str(actual).strip().casefold() == str(answer).strip().casefold()
 
 
@@ -88,6 +101,8 @@ def measure(posting_ids: Iterable[str] | None = None) -> dict[str, Any]:
     profile = load_profile(json.loads(PROFILE.read_text()))
     wanted = set(posting_ids or ())
     gaps, wrong = [], []
+    # The same fictional documents the guarded hosted run uploads.
+    documents = synthetic_documents(Path(tempfile.mkdtemp(prefix="applypilot-plan-offline-")))
     for posting in capture["postings"]:
         benchmark_id = posting["benchmark_id"]
         if wanted and benchmark_id not in wanted:
@@ -96,20 +111,33 @@ def measure(posting_ids: Iterable[str] | None = None) -> dict[str, Any]:
         plan = FormAssistant().plan(fields, profile, JobContext(
             posting["url"], posting["employer"], posting["title"],
             location=posting.get("location"),
-        ))
-        by_question: dict[str, list[Any]] = defaultdict(list)
-        for proposal in plan.fields:
-            by_question[normalize_question(proposal.label)].append(proposal)
+        ), documents=documents)
+        # Key proposals exactly as scoring_v2 keys controls: the field's own
+        # section heading, else its label (not the planner's display label).
+        by_question: dict[str, list[tuple[FieldState, Any]]] = defaultdict(list)
+        for field, proposal in zip(fields, plan.fields):
+            by_question[normalize_question(field.section_heading or field.label)].append((field, proposal))
+        checks = []
         for (item_id, question), expectation in EXPECTATIONS.items():
             if item_id != benchmark_id or expectation.get("category") != "expected":
                 continue
-            proposals = by_question.get(question, [])
+            pairs = by_question.get(question, [])
+            # A per-label override (e.g. a dialling-country combobox under a
+            # Phone heading) is checked separately, exactly as scoring_v2 does.
+            overrides = expectation.get("by_label", {})
+            base = [proposal for field, proposal in pairs if normalize_question(field.label) not in overrides]
+            checks.append((question, expectation, base))
+            for label, override in overrides.items():
+                sub = [proposal for field, proposal in pairs if normalize_question(field.label) == label]
+                if sub and override.get("category") == "expected":
+                    checks.append((f"{question} :: {label}", override, sub))
+        for question, expectation, proposals in checks:
             if _matches(expectation, proposals):
                 continue
             ready = [row for row in proposals if row.state == "ready"]
             reason = "; ".join(sorted({row.reason for row in proposals if row.state != "ready"})) or "question not captured/planned"
             row = {"posting": benchmark_id, "ats": posting["ats"], "question": question,
-                   "expected": expectation.get("answer", "decline"), "reason": reason,
+                   "expected": expectation.get("answer", expectation.get("answer_prefix", "decline")), "reason": reason,
                    "planned": [item.value for item in ready]}
             gaps.append(row)
             if ready:
@@ -124,8 +152,10 @@ def render(result: dict[str, Any]) -> str:
              "## Before and after", "",
              "| Replay | Expected-question gaps | Wrong ready plans |", "| --- | ---: | ---: |",
              "| Initial FX6 replay (before planner fixes) | 116 | 18 |",
-             f"| After FX6 | {len(gaps)} | {len(wrong)} |", "",
-             f"**After FX6: {len(gaps)} expected questions remain gaps; {len(wrong)} are wrong ready plans.**", "",
+             "| After FX6 | 97 | 1 |",
+             f"| Current (replay keyed like scoring_v2, documents, wording fixes) | {len(gaps)} | {len(wrong)} |", "",
+             f"**Current: {len(gaps)} expected questions remain gaps; {len(wrong)} are wrong ready plans.** "
+             "Greenhouse comboboxes (async_options) are only measurable live: the capture never opened them.", "",
              "## Gap counts by ATS", "", "| ATS | Gaps |", "| --- | ---: |"]
     for ats, count in sorted(Counter(row["ats"] for row in gaps).items()):
         lines.append(f"| {ats} | {count} |")

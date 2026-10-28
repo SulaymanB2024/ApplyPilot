@@ -61,8 +61,9 @@ def test_empty_results_have_null_rates() -> None:
     assert summary["median_time_per_application_ms"] is None
 
 
-def _one_control_score(expectation: dict, value: str, *, options: list[str] | None = None) -> str:
-    field = control("field", "Question", control_type="custom-dropdown")
+def _one_control_score(expectation: dict, value: str, *, options: list[str] | None = None,
+                       control_type: str = "custom-dropdown") -> str:
+    field = control("field", "Question", control_type=control_type)
     field["options"] = options or []
     data = {"postings": [{
         "benchmark_id": "tiny-1", "ats": "greenhouse", "controls": [field],
@@ -82,7 +83,12 @@ def test_decline_category_requires_observed_decline_option() -> None:
     assert _one_control_score(
         expectation, "Female", options=["Female", "I prefer not to say"]
     ) == "missed"
-    assert _one_control_score(expectation, "Decline to answer", options=[]) == "missed"
+    # A combobox's options exist only while it is open, so passive rediscovery
+    # records none; a verified committed decline value is still credited.
+    assert _one_control_score(expectation, "Decline to answer", options=[]) == "correct"
+    assert _one_control_score(expectation, "Female", options=[]) == "missed"
+    # A native select's options are always observable, so they must include it.
+    assert _one_control_score(expectation, "Decline to answer", options=[], control_type="select-one") == "missed"
 
 
 def test_numeric_bucket_expectation_matches_range_label() -> None:
