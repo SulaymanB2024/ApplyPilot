@@ -1,0 +1,6 @@
+/* Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only */
+:root { color-scheme: light dark; font: 14px system-ui, sans-serif; } body { margin: 16px; } h1 { margin-bottom: 2px; } h2 { font-size: 15px; }
+section { border-top: 1px solid #8885; padding: 12px 0; } label { display: block; margin: 8px 0; } input[type=password] { min-width: 0; flex: 1; }
+.row { display: flex; gap: 8px; } button { padding: 7px 10px; } .primary { background: #356ae6; color: white; border: 0; border-radius: 4px; }
+ul { list-style: none; padding: 0; } li { border: 1px solid #8885; border-radius: 5px; margin: 7px 0; padding: 8px; } .status { font-weight: 700; text-transform: capitalize; }
+.reason { display: block; opacity: .75; } .notice { background: #f0a00033; padding: 10px; } .answer { display: flex; gap: 5px; margin-top: 7px; } .answer input { min-width: 0; flex: 1; }
