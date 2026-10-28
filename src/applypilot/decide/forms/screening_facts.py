@@ -138,6 +138,13 @@ def resolve_screening_fact(
     # Some employer-authored forms contain this stable misspelling.  It is
     # still unambiguous, and the answer remains backed by the sponsorship fact.
     if re.search(r"\b(?:sponsor(?:ship)?|sponorship)\b", lower):
+        # The sponsorship facts describe the applicant's own authorized
+        # countries. A question about the job's country or a location chosen in
+        # an earlier answer needs that country, which this resolver lacks.
+        if re.search(r"country.*\b(?:job|role|position|based|located|applied|applying)\b|that country|"
+                     r"previous (?:response|answer)|locations?\(s\)", lower):
+            return ScreeningFactResolution(True, "sponsorship.requires_future",
+                                           reason="job-relative sponsorship needs the job's country")
         sponsorship = profile.get("sponsorship")
         requires = None
         if isinstance(sponsorship, Mapping):
