@@ -33,13 +33,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--expected-postings", type=int, default=30)
     parser.add_argument("--max-base64-bytes", type=int, default=800_000)
     args = parser.parse_args()
     raw = {name: (args.input_dir / name).read_bytes() for name in NAMES}
     values = {name: json.loads(data) for name, data in raw.items()}
     results, queue, images = (values[name] for name in NAMES)
-    assert len(results["postings"]) == len(queue["jobs"]) == results["tracker_drafts"] == 30
-    assert len({row["benchmark_id"] for row in results["postings"]}) == 30
+    assert 1 <= args.expected_postings <= 30
+    assert len(results["postings"]) == len(queue["jobs"]) == results["tracker_drafts"] == args.expected_postings
+    assert len({row["benchmark_id"] for row in results["postings"]}) == args.expected_postings
     assert len(images["screenshots"]) <= 1, "retain one representative; never drop raw posting rows"
     pngs = []
     for shot in images["screenshots"]:
@@ -73,6 +75,7 @@ def main() -> None:
     )}
     manifest = {
         "schema_version": "applypilot.hosted-evidence-transfer.v1", "identity": identity,
+        "posting_count": args.expected_postings, "full_corpus": args.expected_postings == 30,
         "encoding": "base64, then xz, then uncompressed tar with three fixed JSON members",
         "bundle": {"path": "hosted-evidence.tar.xz.base64", "bytes": len(encoded),
                    "sha256": digest(encoded), "compressed_sha256": digest(compressed),
