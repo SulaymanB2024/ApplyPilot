@@ -23,6 +23,8 @@ EXPECTED = {
     "taleo",
     "workable",
     "workday",
+    "successfactors",
+    "oracle_hcm",
 }
 
 
