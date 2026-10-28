@@ -96,7 +96,10 @@ def field_key(field: FieldState) -> tuple[int, str]:
 
 
 def semantics(field: FieldState) -> tuple[Any, ...]:
-    return (field.control_type, field.label, field.section_heading, field.options,
+    # Combobox options come from opening the control, not passive discovery, so
+    # a passive rediscovery cannot be compared with them.
+    options = () if field.control_type == "custom-dropdown" else field.options
+    return (field.control_type, field.label, field.section_heading, options,
             field.required, field.group_required, " ".join(field.nearby_text.split()))
 
 
@@ -312,8 +315,9 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
                                     polling=50, timeout=5_000)
             observed = engine.verify(field, claim.expected)
             detail = frame.evaluate(_READ_SCRIPT, [field.selector])
-            row["final_readback"] = {key: detail.get(key) for key in ("found", "value", "selected_label", "selection_confirmed") if key in detail}
-            row["final_verified"] = observed.status == FieldStatus.FILLED and observed.observed == detail.get("value")
+            row["final_readback"] = {key: detail.get(key) for key in ("found", "value", "selected_label", "selection_confirmed", "files") if key in detail}
+            current_value = detail.get("files") if field.control_type == "file" else detail.get("value")
+            row["final_verified"] = observed.status == FieldStatus.FILLED and observed.observed == current_value
             if field.control_type == "location-autocomplete":
                 binding = engine._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                 row["final_verified"] = (row["final_verified"] and detail.get("selection_confirmed") is True
@@ -582,13 +586,18 @@ def main() -> None:
                                     for key in ("summary", "by_ats", "question_summary")}
         # Under v2 the correctness gate judges every claimed fill against the
         # v2 table; v1's whitelist does not know the new answer families.
-        claimed = {(row["benchmark_id"], audit["field"]["field_id_sha256"]) for row in rows for audit in row["audits"]}
+        # The denominator is the immutable claim set: a claimed control that is
+        # missing from the final page still counts, as incorrect.
+        categories = {(control["benchmark_id"], control["field_id_sha256"]): control["category"]
+                      for control in measurement_v2["controls"]}
         claims_by_ats: dict[str, dict[str, int]] = {}
-        for control in measurement_v2["controls"]:
-            if (control["benchmark_id"], control["field_id_sha256"]) in claimed:
-                counts = claims_by_ats.setdefault(control["ats"], {"claimed": 0, "correct": 0})
+        for row in rows:
+            for audit in row["audits"]:
+                counts = claims_by_ats.setdefault(row["ats"], {"claimed": 0, "correct": 0})
                 counts["claimed"] += 1
-                counts["correct"] += control["category"] in {"correct", "correct_unselected"}
+                counts["correct"] += (audit.get("final_verified") is True and
+                                      categories.get((row["benchmark_id"], audit["field"]["field_id_sha256"]))
+                                      in {"correct", "correct_unselected"})
         target = (not args.benchmark_id and
                   all(claims_by_ats.get(name, {}).get("claimed", 0) > 0 and
                       claims_by_ats[name]["correct"] / claims_by_ats[name]["claimed"] >= .9

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Form coverage plan (October 28, 2026)
 
 Baseline: the accepted guarded dry run on 30 public postings

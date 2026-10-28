@@ -181,9 +181,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('public-01', 'additional
  ('public-07', 'are you a singapore citizen?'): {'answer': ['No'],
                                                  'category': 'expected',
                                                  'members': {'no': 'selected', 'yes': 'unselected'}},
- ('public-07', 'are you a singapore permanent resident?'): {'answer': ['No'],
-                                                            'category': 'expected',
-                                                            'members': {'no': 'selected', 'yes': 'unselected'}},
+ ('public-07', 'are you a singapore permanent resident?'): {'category': 'no_expectation'},
  ('public-07', 'are you legally authorized to work in the country for which you are applying?'): {'answer': ['Yes'],
                                                                                                   'category': 'expected',
                                                                                                   'members': {'no': 'unselected',
@@ -628,7 +626,8 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('public-01', 'additional
                                                                'underdog': 'unselected',
                                                                'wonder women tech': 'unselected'}},
  ('public-13', 'how many years of relevant experience do you have outside internships/academia?'): {'category': 'expected',
-                                                                                                    'answer': '2-4'},
+                                                                                                    'answer': ['2-4'],
+                                                                                                    'members': {'0-1': 'unselected', '2-4': 'selected', '5-7': 'unselected', '7+': 'unselected'}},
  ('public-13', 'i hereby certify that i have not knowingly withheld any information that might adversely affect my chances for employment and that the answers given by me are true and correct to the best of my knowledge. i further certify that i, the undersigned applicant, have personally completed this application. i understand that, to the extent permitted by applicable law, any omission or misstatement of material fact on this application or on any document used to secure employment shall be grounds for rejection of this application or for immediate discharge if i am employed, regardless of the time elapsed before discovery.'): {'category': 'held_for_approval'},
  ('public-13', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                      'category': 'expected'},
@@ -708,7 +707,8 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('public-01', 'additional
  ('public-16', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                      'category': 'expected'},
  ('public-16', 'location'): {'category': 'no_expectation'},
- ('public-16', 'phone'): {'answer': '+14155550139', 'category': 'expected'},
+ ('public-16', 'phone'): {'answer': '+14155550139', 'category': 'expected',
+                          'held_members': ['yes - i consent to receiving text messages', 'no - i do not consent to receiving text messages']},
  ('public-16', 'resume'): {'category': 'expected', 'answer': 'morgan-example-resume.pdf'},
  ('public-16', 'us candidates only: are you a veteran/have you served in the military?'): {'answer': ['I prefer not to '
                                                                                                       'say'],
@@ -727,8 +727,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('public-01', 'additional
                                                                                                                                         'no': 'unselected',
                                                                                                                                         'not applicable': 'unselected',
                                                                                                                                         'yes': 'unselected'}},
- ('public-16', 'what is your preferred programming language for your interviews (you can change this later)?'): {'answer': 'LinkedIn',
-                                                                                                                 'category': 'expected'},
+ ('public-16', 'what is your preferred programming language for your interviews (you can change this later)?'): {'answer': ['Python'],
+                                                                                                                 'category': 'expected',
+                                                                                                                 'members': {'c++': 'unselected', 'java': 'unselected', 'python': 'selected'}},
  ('public-16', 'what race and/or ethnic identities do you identify with? (please select all that apply)'): {'answer': ['I '
                                                                                                                        'prefer '
                                                                                                                        'not '

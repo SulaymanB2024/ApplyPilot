@@ -75,7 +75,9 @@ def _readbacks(posting: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
     for audit in posting.get("audits", []):
         identifier = audit.get("field", {}).get("field_id_sha256")
         readback = audit.get("final_readback")
-        if identifier and isinstance(readback, Mapping):
+        # Only a claim that passed the runner's final verification has a usable
+        # readback; a stale display value is never credited.
+        if identifier and isinstance(readback, Mapping) and audit.get("final_verified") is True:
             rows[str(identifier)] = readback
     return rows
 
@@ -94,6 +96,8 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
     category = expectation["category"]
     if category in {"held_for_approval", "drafted", "gated"}:
         return str(category)
+    if normalize_question(str(control.get("label") or "")) in expectation.get("held_members", ()):
+        return "held_for_approval"
     if category != "expected" or not readback or not readback.get("found"):
         return "missed"
     members = expectation.get("members")
@@ -107,6 +111,10 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         if isinstance(checked, bool) and checked == (state == "selected"):
             return "correct" if checked else "correct_unselected"
         return "missed"
+    if control.get("control_type") == "file":
+        files = readback.get("files")
+        answer = expectation.get("answer")
+        return "correct" if isinstance(files, list) and files == [answer] else "missed"
     actual = readback.get("selected_label")
     if actual is None:
         actual = readback.get("value")

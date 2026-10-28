@@ -40,3 +40,5 @@ for big in "$TRANSFER"/hosted-evidence.tar.xz.base64; do
 done
 (cd benchmarks/public_postings && python summarize_remeasure.py --number "$N" --output-dir "$OUT" \
   --transfer-dir "../../$TRANSFER" --report "../../$REPORT" --exit-code "$CODE")
+# The launcher's status is the result: a failed TLS, safety or correctness gate is a failed re-measure.
+exit "$CODE"

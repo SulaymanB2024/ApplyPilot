@@ -69,7 +69,7 @@ def main() -> None:
         reason = json.loads(receipt.read_text()).get("failure", "no results") if receipt.is_file() else "no results"
         summary = {"number": n, "launcher_exit": args.exit_code, "measured": False, "failure": reason}
         (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-        args.report.write_text(f"# ApplyPilot re-measure {n}: not measured\n\nLauncher exit {args.exit_code}. Failure: `{reason}`.\n")
+        args.report.write_text(f"<!-- SPDX-License-Identifier: AGPL-3.0-only -->\n# ApplyPilot re-measure {n}: not measured\n\nLauncher exit {args.exit_code}. Failure: `{reason}`.\n")
         print(f"TITLE: R{n} failed: {reason[:120]}")
         return
     data = json.loads(results_path.read_text())
@@ -102,6 +102,7 @@ def main() -> None:
              f"v2 {pct(v2_summary.get('coverage'))} per-control, {pct(question_cov)} per-question | "
              f"review {pct(totals['review_rate'])} | exit {args.exit_code}")
     lines = [
+        "<!-- SPDX-License-Identifier: AGPL-3.0-only -->",
         f"# ApplyPilot re-measure {n}",
         "",
         f"**{title}**",

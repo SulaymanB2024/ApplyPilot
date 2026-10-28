@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Integrated parity branch validation (October 28, 2026)
 
 Task T2 validated the eleven sequential parity changes (PX01–PX11) on top of
