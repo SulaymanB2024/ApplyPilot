@@ -13,6 +13,7 @@ from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus, A
 from applypilot.autofill import FieldState
 from applypilot.copilot.service import FormAssistant, JobContext, checked_plan, confirmed_profile, load_profile, ranked_profile_skills, reviewed_navigation, write_private_json
 from applypilot.tracker import ApplicationTracker
+from applypilot.tracker.sync import refresh_tracker, require_tracker_consistency, tracker_path
 
 copilot_app = typer.Typer(help="Discover, prepare, assist forms, and review one exact job before submission.")
 
@@ -63,13 +64,20 @@ def run(
     run_id: Optional[str] = typer.Option(None, "--run-id"),
     response: Optional[Path] = typer.Option(None, "--response"),
     aggregation_snapshot: Optional[str] = typer.Option(None, "--aggregation-snapshot"),
+    source: Optional[list[str]] = typer.Option(None, "--source"),
+    idl_release: Optional[Path] = typer.Option(None, "--idl-release", exists=True, dir_okay=False),
+    idl_manifest: Optional[Path] = typer.Option(None, "--idl-manifest", exists=True, dir_okay=False),
+    capture_import: Optional[Path] = typer.Option(None, "--capture-import", exists=True, dir_okay=False),
+    inbox: bool = typer.Option(False, "--inbox", help="Prepare from the latest committed local job inbox."),
 ) -> None:
     """Start discovery or resume the canonical workflow up to its next handoff."""
     _bootstrap()
     from rich.console import Console
     from applypilot.copilot.runner import start_or_resume
     try:
-        result = start_or_resume(query=query, terms=term or [], locations=location or [], run_id=run_id, response=response, snapshot=aggregation_snapshot)
+        result = start_or_resume(query=query, terms=term or [], locations=location or [], run_id=run_id, response=response,
+                                 snapshot=aggregation_snapshot, source_names=source, idl_release=idl_release,
+                                 idl_manifest=idl_manifest, capture_import=capture_import, inbox=inbox)
         Console().print_json(data=result)
     except (ValueError, RuntimeError) as exc:
         typer.echo(f"Copilot stopped: {exc}", err=True)
@@ -91,6 +99,7 @@ def fields(
     from applypilot.cli import _confirmed_form_fact_snapshot
     from applypilot.workflow import WorkflowStore
     with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        require_tracker_consistency(store)
         matches = [item for item in store.shortlist(run_id, limit=100) if item["candidate_id"] == candidate]
         if len(matches) != 1:
             raise typer.BadParameter("candidate is not in this run's reviewed shortlist")
@@ -130,29 +139,87 @@ def fields(
             plan = assistant.suggest(plan, AnswerService(assistant.answer_bank), profile)
         payload = plan.to_dict()
         path = store.save_copilot_plan(run_id, candidate, payload)
-        assistant.track(plan, ApplicationTracker(config.DB_PATH))
+        tracker = ApplicationTracker(tracker_path())
+        try:
+            assistant.track(plan, tracker)
+        finally:
+            tracker.connection.close()
         from rich.console import Console
         Console().print_json(data={
             "plan_path": str(path), "sha256": payload["sha256"], "counts": payload["counts"],
             "required_unresolved": payload["required_unresolved"], "submission_authorized": False,
             "ranked_profile_skills": ranked_profile_skills(profile, plan.job.description),
+            "tracker_projection": refresh_tracker(store),
         })
 
 
 @copilot_app.command("queue")
-def queue(run_id: str = typer.Option(..., "--run-id")) -> None:
+def queue(run_id: str = typer.Option(..., "--run-id"), history: bool = typer.Option(False, "--history")) -> None:
     """Show exact URLs, materials, form evidence, and unresolved fields."""
     _bootstrap()
     from applypilot import config
     from applypilot.workflow import WorkflowStore
     from rich.console import Console
     with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
-        rows = store.shortlist(run_id, limit=100)
+        rows = store.queue(run_id, history=history)
         for row in rows:
             path = store.source_run_dir(run_id) / "copilot" / f"{row['candidate_id']}.plan.json"
             row["copilot_plan_path"] = str(path) if path.exists() else None
             row["copilot_plan"] = json.loads(path.read_text()) if path.exists() else None
-        Console().print_json(data={"run_id": run_id, "jobs": rows, "approval_is_per_job": True})
+            history = store.candidate_status(run_id, row["candidate_id"])
+            row["stage"], row["attempts"] = history["stage"], history["attempts"]
+        Console().print_json(data={"run_id": run_id, "jobs": rows, "approval_is_per_job": True,
+                                  "tracker_projection": refresh_tracker(store)})
+
+
+@copilot_app.command("history")
+def history(
+    run_id: str = typer.Option(..., "--run-id"),
+    candidate: str = typer.Option(..., "--candidate"),
+) -> None:
+    """Resume one posting's saved drafts, exact attempts and receipt references."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.workflow import WorkflowStore
+    from rich.console import Console
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        Console().print_json(data={**store.candidate_history(run_id, candidate),
+                                  "tracker_projection": refresh_tracker(store)})
+
+
+@copilot_app.command("correct-requisition")
+def correct_requisition(
+    run_id: str = typer.Option(..., "--run-id"), candidate: str = typer.Option(..., "--candidate"),
+    legacy_id: str = typer.Option(..., "--legacy-id"), requisition: str = typer.Option(..., "--requisition"),
+) -> None:
+    """Explicitly repair an unattempted legacy ID and invalidate its old review."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.workflow import WorkflowStore
+    from rich.console import Console
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        result = store.correct_legacy_requisition(run_id=run_id, candidate_id=candidate,
+                                                  legacy_requisition_id=legacy_id, requisition_id=requisition)
+        Console().print_json(data={**result, "tracker_projection": refresh_tracker(store)})
+
+
+@copilot_app.command("begin-attempt")
+def begin_attempt(
+    approval_id: str = typer.Option(..., "--approval-id"), candidate: str = typer.Option(..., "--candidate"),
+) -> None:
+    """Record the approved driver's start immediately before its final action.
+
+    This marker performs no browser action and is not a submission receipt.
+    An acknowledged attempt must be reconciled before any retry.
+    """
+    _bootstrap()
+    from applypilot import config
+    from applypilot.workflow import WorkflowStore
+    from rich.console import Console
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        require_tracker_consistency(store)
+        result = store.mark_submission_attempted(approval_id=approval_id, candidate_id=candidate)
+        Console().print_json(data={**result, "tracker_projection": refresh_tracker(store)})
 
 
 @copilot_app.command("review")
@@ -188,8 +255,10 @@ def dry_run(
             packet = json.loads(request.read_text())
             if packet.get("run_id") != run_id or packet.get("candidate_id") != candidate or packet.get("mode") != "dry_run":
                 raise typer.BadParameter("browser request belongs to another run, candidate, or mode")
-            Console().print_json(data=store.import_browser_response(request_path=request, input_path=response))
+            result = store.import_browser_response(request_path=request, input_path=response)
+            Console().print_json(data={**result, "tracker_projection": refresh_tracker(store)})
             return
+        require_tracker_consistency(store)
         fact_digest, _ = _confirmed_form_fact_snapshot(store, run_id)
         row = store.candidate_status(run_id, candidate)
         path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
@@ -198,7 +267,8 @@ def dry_run(
             run_id=run_id, candidate_ids=[candidate], form_fact_digest=fact_digest,
             action_policy=BrowserInterventionPolicy.create(),
         )
-        Console().print_json(data={"requests": [str(item) for item in requests], "submission_authorized": False})
+        Console().print_json(data={"requests": [str(item) for item in requests], "submission_authorized": False,
+                                  "tracker_projection": refresh_tracker(store)})
 
 
 @copilot_app.command("answer")
@@ -265,6 +335,8 @@ def approve(
     from applypilot.workflow import WorkflowStore
     from rich.console import Console
     with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        require_tracker_consistency(store)
+        require_tracker_consistency(store)
         fact_digest, _ = _confirmed_form_fact_snapshot(store, run_id)
         row = store.candidate_status(run_id, candidate)
         path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
@@ -275,7 +347,7 @@ def approve(
             run_id=run_id, candidate_ids=[candidate], form_fact_digest=fact_digest, max_submissions=1,
             action_policy=BrowserInterventionPolicy.create(applicant_confirmations=applicant_confirmation or ()),
         )
-        Console().print_json(data=approval)
+        Console().print_json(data={**approval, "tracker_projection": refresh_tracker(store)})
 
 
 @copilot_app.command("execute")

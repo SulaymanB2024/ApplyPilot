@@ -7,6 +7,7 @@ from applypilot.aggregation.sources.jobspy import JobSpySettings, JobSpySource
 from applypilot.aggregation.sources.manual_import import ManualImportSource
 from applypilot.aggregation.sources.smart_extract import SmartExtractSource
 from applypilot.aggregation.sources.workday import WorkdaySource
+from applypilot.aggregation.sources.internshipdeadlines import InternshipDeadlinesSource
 
 __all__ = [
     "CacheSource",
@@ -17,4 +18,5 @@ __all__ = [
     "SmartExtractSource",
     "SourceAdapter",
     "WorkdaySource",
+    "InternshipDeadlinesSource",
 ]
