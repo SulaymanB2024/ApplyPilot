@@ -17,6 +17,7 @@ from typing import Any
 
 from .labels import LABEL_RESOLVER_JS
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
+from .adapters import adapter_for_url
 from .combobox import enumerate_options as enumerate_combobox_options, select_option
 
 _DISCOVER_SCRIPT = r"""
@@ -221,6 +222,13 @@ class AutofillEngine:
                 if not self._frame_chain_visible(frame):
                     continue
                 raw_fields = frame.evaluate(_DISCOVER_SCRIPT)
+                adapter = adapter_for_url(frame.url)
+                if adapter is not None:
+                    gate = adapter.gate(frame)
+                    if gate:
+                        self.discovery_errors.append(adapter.describe_gate(frame.url, gate).message)
+                        continue
+                    raw_fields = adapter.discover(frame, raw_fields)
             except Exception:  # inaccessible or detached cross-origin frame
                 self.discovery_errors.append(f"frame_{index}_unavailable")
                 continue
@@ -304,6 +312,9 @@ class AutofillEngine:
 
     def run(self, values: Mapping[str, Any]) -> list[FieldAction]:
         """Fill one or more pages without conflating navigation with submission."""
+        adapter = adapter_for_url(self.page.url)
+        if adapter is not None:
+            return adapter.run(self, values)
         for _page_number in range(self.settings.max_pages):
             self.fill(values)
             if not self.settings.fill_all_pages or not self.settings.auto_continue:
@@ -330,6 +341,13 @@ class AutofillEngine:
     def _write(self, field: FieldState, value: Any) -> FieldAction:
         try:
             frame = self._frame(field)
+            adapter = adapter_for_url(frame.url)
+            if adapter is not None:
+                if adapter.gate(frame):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "account_or_challenge_gate", value)
+                action = adapter.write(self, field, value)
+                if action is not None:
+                    return action
             if field.control_type == "file":
                 if self._is_resume_parse_input(field):
                     return FieldAction(field, FieldStatus.SKIPPED, "resume_parse_input", expected=value)
@@ -419,6 +437,12 @@ class AutofillEngine:
         """Recheck a current control after other fields or frameworks changed it."""
         try:
             frame = self._frame(field)
+            adapter = adapter_for_url(frame.url)
+            if adapter is not None:
+                if adapter.gate(frame):
+                    return FieldAction(field, FieldStatus.FAILED, "account_or_challenge_gate", expected)
+                if field.control_type.startswith("ats-") or field.control_type == "select-multiple":
+                    return adapter.verify(self, field, expected)
             if field.control_type != "file":
                 self._scroll_to_field(frame, field.selector)
                 self._await_native_render(frame)
@@ -443,8 +467,13 @@ class AutofillEngine:
             return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", expected)
 
     def _click_named_button(self, names: tuple[str, ...]) -> bool:
+        if any(name not in {"continue", "next"} for name in names):
+            raise ValueError("autofill navigation cannot invoke a submission control")
         if self.settings.dry_run:
             return False
+        adapter = adapter_for_url(self.page.url)
+        if adapter is not None:
+            return adapter.advance(self)
         for name in names:
             if name not in {"continue", "next"}:
                 raise ValueError("autofill navigation cannot invoke a submission control")

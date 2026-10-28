@@ -18,14 +18,46 @@
       "selectors": [
         {
           "css": "input[data-automation-id='legalNameSection_firstName']",
-          "note": "ATS-specific stable attribute"
+          "note": "Observed stable attribute or scoped fallback"
         },
         {
-          "css": "input[autocomplete='given-name']",
-          "note": "semantic fallback"
+          "css": "input[autocomplete=\"given-name\"]",
+          "note": "Observed stable attribute or scoped fallback"
         }
       ],
       "profile_path": "contact.first_name",
+      "sensitive": false
+    },
+    {
+      "name": "last_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-automation-id='legalNameSection_lastName']",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[autocomplete=\"family-name\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.last_name",
+      "sensitive": false
+    },
+    {
+      "name": "preferred_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-automation-id='preferredNameSection_firstName']",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[name=\"preferredName\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.preferred_name",
       "sensitive": false
     },
     {
@@ -34,14 +66,110 @@
       "selectors": [
         {
           "css": "input[data-automation-id='email']",
-          "note": "ATS-specific stable attribute"
+          "note": "Observed stable attribute or scoped fallback"
         },
         {
-          "css": "input[type='email']",
-          "note": "semantic fallback"
+          "css": "input[name=\"email\"]",
+          "note": "Observed stable attribute or scoped fallback"
         }
       ],
       "profile_path": "contact.email",
+      "sensitive": false
+    },
+    {
+      "name": "phone",
+      "kind": "tel",
+      "selectors": [
+        {
+          "css": "input[data-automation-id='phone-number__phoneNumber']",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[data-automation-id=\"phoneNumber\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.phone",
+      "sensitive": false
+    },
+    {
+      "name": "address",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-automation-id='addressSection_addressLine1']",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[autocomplete=\"address-line1\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.address_line",
+      "sensitive": false
+    },
+    {
+      "name": "city",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-automation-id='addressSection_city']",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[autocomplete=\"address-level2\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.city",
+      "sensitive": false
+    },
+    {
+      "name": "postal_code",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-automation-id='addressSection_postalCode']",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "input[autocomplete=\"postal-code\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.postal_code",
+      "sensitive": false
+    },
+    {
+      "name": "country",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "[data-automation-id=\"countryDropdown\"] button[aria-haspopup=\"listbox\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "select[autocomplete=\"country-name\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.country",
+      "sensitive": false
+    },
+    {
+      "name": "region",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "[data-automation-id=\"countryRegion\"] button[aria-haspopup=\"listbox\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        },
+        {
+          "css": "select[autocomplete=\"address-level1\"]",
+          "note": "Observed stable attribute or scoped fallback"
+        }
+      ],
+      "profile_path": "contact.region",
       "sensitive": false
     },
     {
@@ -50,11 +178,11 @@
       "selectors": [
         {
           "css": "button[data-automation-id='promptIcon']",
-          "note": "ATS-specific stable attribute"
+          "note": "Observed stable attribute or scoped fallback"
         },
         {
-          "css": "[role='combobox']",
-          "note": "semantic fallback"
+          "css": "[role=\"combobox\"][aria-label=\"Location\"]",
+          "note": "Observed stable attribute or scoped fallback"
         }
       ],
       "profile_path": null,
@@ -66,11 +194,11 @@
       "selectors": [
         {
           "css": "input[data-automation-id='file-upload-input-ref']",
-          "note": "ATS-specific stable attribute"
+          "note": "Observed stable attribute or scoped fallback"
         },
         {
-          "css": "input[type='file']",
-          "note": "semantic fallback"
+          "css": "[data-automation-id=\"resumeSection\"] input[type=\"file\"]",
+          "note": "Observed stable attribute or scoped fallback"
         }
       ],
       "profile_path": "documents.resume",
@@ -84,7 +212,39 @@
     },
     {
       "operation": "fill",
+      "control": "last_name"
+    },
+    {
+      "operation": "fill",
+      "control": "preferred_name"
+    },
+    {
+      "operation": "fill",
       "control": "email"
+    },
+    {
+      "operation": "fill",
+      "control": "phone"
+    },
+    {
+      "operation": "fill",
+      "control": "address"
+    },
+    {
+      "operation": "fill",
+      "control": "city"
+    },
+    {
+      "operation": "fill",
+      "control": "postal_code"
+    },
+    {
+      "operation": "dropdown_search",
+      "control": "country"
+    },
+    {
+      "operation": "dropdown_search",
+      "control": "region"
     },
     {
       "operation": "dropdown_search",
@@ -132,6 +292,7 @@
     ]
   },
   "provenance": [
-    "https://doc.workday.com/admin-guide/en-us/human-capital-management/recruiting/external-career-sites.html"
+    "https://doc.workday.com/admin-guide/en-us/human-capital-management/recruiting/external-career-sites.html",
+    "https://github.com/SulaymanB2024/ApplyPilot/blob/2b0e2655bdb884cc93fecb1e6a95eee6fee07168/benchmarks/public_postings/captures.json"
   ]
 }
