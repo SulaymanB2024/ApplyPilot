@@ -340,8 +340,6 @@ class FormAssistant:
                     value = field.label in selected or field.option_value in selected
                 else:
                     value, state, reason = None, "needs_review", "checkbox requires an explicit boolean or group selection"
-            if field.control_type == "location-autocomplete" and not field.options:
-                value, state, reason = None, "needs_review", "location requires one observed provider option; typed text alone is not a selection"
             if field.control_type == "custom-dropdown" and not field.options:
                 value, state, reason = None, "needs_review", "async_options"
             # A supported multi-select decision is all-or-nothing and takes
@@ -379,6 +377,7 @@ class FormAssistant:
         blocked = None
         for page_number in range(options.max_pages):
             attempted = set()
+            review_after_attempt: dict[str, str] = {}
             claims = []
             plan = None
             for _ in range(500):
@@ -422,6 +421,9 @@ class FormAssistant:
                     actions.append(action)
                     if action.status == FieldStatus.SKIPPED:
                         continue
+                    if action.status == FieldStatus.NEEDS_REVIEW:
+                        review_after_attempt[field.field_id] = action.reason
+                        continue
                     if action.status != FieldStatus.FILLED:
                         blocked = "write_verification_requires_review"
                         break
@@ -430,6 +432,11 @@ class FormAssistant:
             else:
                 blocked = "dynamic_field_limit_requires_review"
             if plan is not None:
+                if review_after_attempt:
+                    plan = replace(plan, fields=tuple(
+                        replace(proposal, state="needs_review", reason=review_after_attempt[proposal.field_id], value=None)
+                        if proposal.field_id in review_after_attempt else proposal for proposal in plan.fields
+                    ))
                 page_plans.append(plan)
             if not options.dry_run and claims:
                 def semantics(field):

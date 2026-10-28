@@ -33,6 +33,7 @@ from applypilot.copilot import FormAssistant, JobContext
 from applypilot.profile_v2 import ProfileV2
 from applypilot.tracker import ApplicationTracker
 from expectations import allowed
+from guard_policy import TypeaheadGuardPolicy
 from synthetic_documents import synthetic_documents
 
 ROOT = Path(__file__).resolve().parent
@@ -352,6 +353,8 @@ def main() -> None:
                         help="ProfileV2 JSON to use (defaults to the reproducible v1 applicant).")
     parser.add_argument("--expectations", choices=("v1", "v2"), default="v1",
                         help="Independent measurement version; v1 remains the default.")
+    parser.add_argument("--typeahead-allowlist", action="store_true",
+                        help="Permit only the audited GET-only ATS typeahead endpoints while guarded.")
     args = parser.parse_args()
     applicant = args.applicant
     captures = ROOT / "captures.json"
@@ -403,6 +406,7 @@ def main() -> None:
             page.on("framedetached", lambda frame: lifecycle("detached", frame))
             page.on("framenavigated", lambda frame: lifecycle("navigated", frame))
             network: dict[int, dict[str, Any]] = {}
+            typeahead_policy = TypeaheadGuardPolicy(enabled=args.typeahead_allowlist)
             request_handles: list[Any] = []
             ledger = {"active": False}
             def requested(request: Any) -> None:
@@ -436,10 +440,12 @@ def main() -> None:
             ready_at = time.perf_counter()
             job_context = JobContext(job["url"], job["employer"], job["title"])
             plan = assistant.plan(fields, profile, job_context, documents=documents)
-            context.route("**/*", lambda route: route.abort())
+            context.route("**/*", typeahead_policy.handle)
             ledger["active"] = True
             phase["preflight"] = True
-            context.set_offline(True)
+            # Offline mode would also suppress the explicitly allowed GETs. The
+            # fail-closed route remains the transport boundary in opt-in mode.
+            context.set_offline(not args.typeahead_allowlist)
             canary_url = urlunsplit((*urlsplit(page.url)[:2], "/__applypilot_offline_canary__", "nonce=" + uuid.uuid4().hex, ""))
             canary_failed = False
             try:
@@ -511,7 +517,11 @@ def main() -> None:
             correct = sum(bool(audit["correct"]) for audit in audits)
             blocked = gate or load_error or run.get("blocked") or (None if final_fields else "no_visible_application_controls")
             context.close()  # close under the guard, then serialize all observed request outcomes
-            clean_network = all(not entry["response"] for entry in network.values())
+            allowed_ledger = {(entry["method"], entry["origin_path"], entry["query_sha256"])
+                              for entry in typeahead_policy.ledger}
+            clean_network = all(not entry["response"] or
+                                (entry["method"], entry["origin_path"], entry["query_sha256"]) in allowed_ledger
+                                for entry in network.values())
             safety_verified = guard_verified and final_guard["complete"] and final_guard["attempts"] == 0 and clean_network
             row = {"benchmark_id": job["benchmark_id"], "ats": job["ats"], "employer": job["employer"], "title": job["title"],
                 "url": job["url"], "observed_utc": datetime.now(timezone.utc).isoformat(), "gate": gate,

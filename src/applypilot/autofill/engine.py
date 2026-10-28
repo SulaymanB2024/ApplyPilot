@@ -85,7 +85,9 @@ _DISCOVER_SCRIPT = r"""
       const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
       const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
-      const type = yesno ? 'button-choice' : locationBinding ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
+      const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
+        /\b(location|city|school)\b/i.test(label + ' ' + groupLabel);
+      const type = yesno ? 'button-choice' : (locationBinding || providerTypeahead) ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
         ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,
@@ -179,9 +181,11 @@ _READ_SCRIPT = r"""
   }
   const el = current;
   if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
-  const locationBinding = el.matches('input[data-qa="location-input"]') &&
-    el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"]');
-  if (locationBinding) return {found: true, value: el.value, selection_confirmed: Boolean(locationBinding.value.trim()), selection_token: locationBinding.value};
+  const locationBinding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]');
+  if (locationBinding || el.getAttribute('aria-autocomplete') === 'list') {
+    const token = locationBinding?.value || el.dataset.selectedValue || '';
+    return {found: true, value: el.value, selection_confirmed: Boolean(token.trim()), selection_token: token};
+  }
   if (el.matches('.ashby-application-form-input-yesno')) {
     const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
     return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
@@ -340,9 +344,22 @@ class AutofillEngine:
             elif field.control_type == "location-autocomplete":
                 self._scroll_to_field(frame, field.selector)
                 control = self._locator(frame, field.selector)
-                choice = control.locator("..").locator(".dropdown-results").get_by_text(str(value), exact=True)
-                if choice.count() != 1 or not choice.is_visible():
+                expected = str(value).strip()
+                is_school = "school" in (field.label + " " + field.section_heading).casefold()
+                search_text = expected if is_school else expected.split(",", 1)[0].strip()
+                control.fill(search_text)
+                candidates = frame.locator('[role="option"], .dropdown-results > *')
+                try:
+                    candidates.first.wait_for(state="visible", timeout=self.settings.render_timeout_ms)
+                except Exception:
+                    control.fill("")
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW,
+                                       "location_requires_one_observed_provider_option", expected=value)
+                wanted = self._matching_typeahead_indexes(candidates.all_text_contents(), expected, is_school)
+                if len(wanted) != 1:
+                    control.fill("")
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
+                choice = candidates.nth(wanted[0])
                 if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_choice_could_navigate_or_submit", expected=value)
                 location_key = (field.frame_index, field.stable_key or field.selector)
@@ -452,6 +469,18 @@ class AutofillEngine:
     def _requires_review(field: FieldState) -> bool:
         label = (field.section_heading + " " + field.label).casefold()
         return any(term in label for term in _REVIEW_TERMS)
+
+    @staticmethod
+    def _matching_typeahead_indexes(options: list[str], expected: str, is_school: bool) -> list[int]:
+        """Return one exact school or one location containing every profile component."""
+        def normalize(text: str) -> str:
+            return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+        target = normalize(expected)
+        if is_school:
+            return [index for index, option in enumerate(options) if normalize(option) == target]
+        components = [normalize(part) for part in expected.split(",") if normalize(part)]
+        return [index for index, option in enumerate(options)
+                if all(re.search(r"(?:^| )" + re.escape(part) + r"(?: |$)", normalize(option)) for part in components)]
 
     @staticmethod
     def _equal(field: FieldState, expected: Any, observed: Any) -> bool:
