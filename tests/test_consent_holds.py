@@ -1,0 +1,92 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Consent controls stay inert until an exact form-plan approval."""
+
+import pytest
+
+from applypilot.autofill import FieldState
+from applypilot.copilot import FormAssistant, JobContext
+from applypilot.copilot.consents import classify_consent
+from applypilot.profile_v2 import ProfileV2
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("I certify that the information provided is true", "attestation"),
+        ("I understand my application will be processed in accordance with Datadog's Candidate Privacy Policy", "privacy_acknowledgement"),
+        ("Acknowledge/Confirm", "attestation"),
+        ("I acknowledge OpenAI's arbitration agreement", "arbitration"),
+        ("We may use AI note-takers. Yes, I consent / No, I do not consent", "recording_consent"),
+        ("Do you opt-in to receive WhatsApp messages?", "marketing_opt_in"),
+        ("Do you consent to SMS messages?", "marketing_opt_in"),
+    ],
+)
+def test_consent_families_are_classified(text, kind):
+    hold = classify_consent("field", text, required=True, options=("Yes", "No"))
+    assert hold is not None
+    assert hold.kind == kind
+
+
+def test_proposals_are_conservative_and_use_exact_offered_choices():
+    attestation = classify_consent(
+        "truth", "I certify the information is true", required=True,
+        options=("I certify", "I cannot certify"),
+    )
+    marketing = classify_consent(
+        "sms", "Opt in to SMS messages", required=False,
+        options=("Yes, send messages", "No, do not send messages"),
+    )
+    recording = classify_consent(
+        "notes", "AI note-taker recording consent", required=True,
+        options=("Yes, I consent", "No, I do not consent"),
+    )
+    assert attestation and attestation.proposed_choice == "I certify"
+    assert marketing and marketing.proposed_choice == "No, do not send messages"
+    assert recording and recording.proposed_choice is None
+
+
+def _plan():
+    fields = [
+        FieldState(
+            "certify", "https://jobs.example.test/apply", "#certify", "input",
+            "checkbox", "I certify that the information provided is true", True,
+        ),
+        FieldState(
+            "whatsapp", "https://jobs.example.test/apply", "#whatsapp", "select",
+            "select-one", "Do you opt-in to receive WhatsApp messages?", False,
+            ("Yes", "No"),
+        ),
+    ]
+    return FormAssistant().plan(
+        fields, ProfileV2(),
+        JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
+    )
+
+
+def test_holds_are_separate_and_never_become_preapproval_writes():
+    plan = _plan()
+    payload = plan.to_dict()
+    assert [field.state for field in plan.fields] == ["held_for_approval", "held_for_approval"]
+    assert all(field.value is None for field in plan.fields)
+    assert payload["counts"]["held_for_approval"] == 2
+    assert payload["required_unresolved"] == []
+    assert payload["submission_authorized"] is False
+    assert {hold["field_id"] for hold in payload["holds"]} == {"certify", "whatsapp"}
+
+
+def test_hold_choices_are_bound_to_the_exact_approved_plan():
+    plan = _plan()
+    digest = plan.to_dict()["sha256"]
+    approval = {
+        "copilot_plan_digest": digest,
+        "consent_holds": {"certify": True, "whatsapp": "No"},
+    }
+    assert plan.approved_hold_values(approval) == {"certify": True, "whatsapp": "No"}
+
+    with pytest.raises(ValueError, match="another form plan"):
+        plan.approved_hold_values({**approval, "copilot_plan_digest": "0" * 64})
+    with pytest.raises(ValueError, match="every held field id"):
+        plan.approved_hold_values({**approval, "consent_holds": {"certify": True}})
+    with pytest.raises(ValueError, match="invalid approved consent choice"):
+        plan.approved_hold_values({**approval, "consent_holds": {"certify": True, "whatsapp": "Maybe"}})

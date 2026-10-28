@@ -22,6 +22,7 @@ from applypilot.recipes import match_recipe
 from applypilot.tracker import ApplicationRecord, ApplicationTracker, CapturedAnswer
 from applypilot.tracker import FieldState as TrackedField
 from applypilot.tracker.store import canonicalize_url
+from .consents import ConsentHold, classify_consent
 
 
 @dataclass(frozen=True)
@@ -63,23 +64,55 @@ class FormPlan:
     source_fact_digest: str = ""
     documents: dict[str, Any] = dataclass_field(default_factory=dict)
     application_binding: dict[str, Any] = dataclass_field(default_factory=dict)
+    holds: tuple[ConsentHold, ...] = ()
     schema_version: str = "applypilot.copilot-plan.v1"
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
-        data["counts"] = {state: sum(f.state == state for f in self.fields) for state in ("ready", "needs_review", "skipped")}
-        unresolved = {f.field_id for f in self.fields if f.required and (
+        data["counts"] = {state: sum(f.state == state for f in self.fields) for state in ("ready", "held_for_approval", "needs_review", "skipped")}
+        data["holds"] = [asdict(hold) for hold in self.holds]
+        unresolved = {f.field_id for f in self.fields if f.required and f.state != "held_for_approval" and (
             f.state != "ready" or (f.control_type in {"checkbox", "radio"} and f.value is not True)
         )}
         groups = {f.group_id for f in self.fields if f.group_id and f.group_required}
         for group in groups:
             members = [f for f in self.fields if f.group_id == group]
-            if not any(f.state == "ready" and f.value is True for f in members):
+            if not any((f.state == "ready" and f.value is True) or f.state == "held_for_approval" for f in members):
                 unresolved.add(members[0].field_id)
         data["required_unresolved"] = sorted(unresolved)
         data["submission_authorized"] = False
         data["sha256"] = digest(data)
         return data
+
+    def approved_hold_values(self, approval: Mapping[str, Any]) -> dict[str, Any]:
+        """Validate and expose hold writes from an exact-plan approval record."""
+        payload = self.to_dict()
+        binding = approval.get("copilot_plan_digest", approval.get("plan_digest"))
+        if binding != payload["sha256"]:
+            raise ValueError("consent approval belongs to another form plan")
+        choices = approval.get("consent_holds")
+        if not isinstance(choices, Mapping):
+            raise ValueError("consent approval must list held field ids and choices")
+        known = {hold.field_id: hold for hold in self.holds}
+        if set(choices) != set(known):
+            raise ValueError("consent approval must match every held field id exactly")
+        result: dict[str, Any] = {}
+        for field_id, choice in choices.items():
+            hold = known[field_id]
+            field = next(item for item in self.fields if item.field_id == field_id)
+            checkbox_boolean = field.control_type == "checkbox" and isinstance(choice, bool)
+            if choice is None or (hold.options and choice not in hold.options and not checkbox_boolean):
+                raise ValueError(f"invalid approved consent choice for {field_id}")
+            if not hold.options and not isinstance(choice, bool):
+                raise ValueError(f"invalid approved consent choice for {field_id}")
+            if field.control_type == "radio":
+                result[field_id] = str(choice).strip().casefold() in {
+                    field.label.strip().casefold(),
+                    *(option.strip().casefold() for option in field.options if len(field.options) == 1),
+                }
+            else:
+                result[field_id] = choice
+        return result
 
 
 def digest(value: Any) -> str:
@@ -175,7 +208,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
     return None
 
 
-_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|privacy|terms|signature|ssn|social security|password)\b", re.I)
+_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|confirm|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
 
 
@@ -202,6 +235,7 @@ class FormAssistant:
             recipe = next(iter(matches.values())) if len(matches) == 1 else None
         results: list[FieldProposal] = []
         group_answers = answer_groups(fields, profile)
+        holds: list[ConsentHold] = []
         profile_data = profile.model_dump(mode="json")
         variants = list(documents)
         selection = select_documents(
@@ -238,7 +272,16 @@ class FormAssistant:
             screening_answer = answer_screening_question(control, profile_data, classifier=self.classifier)
             # Attestations and consents never take a screening answer.
             if _LEGAL.search(reviewed_text):
-                reason = "applicant must review this question explicitly"
+                hold = classify_consent(
+                    field.field_id, reviewed_text, required=field.required,
+                    options=choices, control_type=field.control_type,
+                )
+                if hold is not None:
+                    state = "held_for_approval"
+                    reason = "consent choice requires exact-job approval"
+                    holds.append(hold)
+                else:
+                    reason = "applicant must review this question explicitly"
             elif screening_answer.state == "filled":
                 slot, confidence = screening_answer.slot, screening_answer.confidence
                 value, reason, state = screening_answer.value, screening_answer.reason, "ready"
@@ -269,7 +312,7 @@ class FormAssistant:
             # Only a human-approved, exact-context answer can resolve these
             # questions. Similarity and generated proposals never can.
             hard_blocked = bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
-            if state != "ready" and not hard_blocked:
+            if state not in {"ready", "held_for_approval"} and not hard_blocked:
                 saved = self.answer_bank.lookup(
                     field.field_id, question, context_key=answer_binding, choices=choices,
                 )
@@ -315,9 +358,13 @@ class FormAssistant:
                 group_required=field.group_required, answer_context_key=answer_binding,
                 context_text=field.nearby_text,
             ))
-        return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings)
+        return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings, holds=tuple(holds))
 
-    def run(self, page: Any, profile: ProfileV2, job: JobContext, *, settings: AutofillSettings | None = None) -> dict[str, Any]:
+    def run(
+        self, page: Any, profile: ProfileV2, job: JobContext, *,
+        settings: AutofillSettings | None = None,
+        approval: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """Re-plan newly revealed controls and each explicitly enabled next page."""
         from applypilot.autofill import FieldAction, FieldStatus
         options = settings or AutofillSettings()
@@ -358,6 +405,8 @@ class FormAssistant:
                     break
                 plan = self.plan(fields, profile, job)
                 ready = {f.field_id: f.value for f in plan.fields if f.state == "ready"}
+                if approval is not None and not options.dry_run:
+                    ready.update(plan.approved_hold_values(approval))
                 field = next((f for f in fields if f.field_id in ready and (f.frame_index, f.stable_key or f.field_id) not in attempted), None)
                 if field is None:
                     break
