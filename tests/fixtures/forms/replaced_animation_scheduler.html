@@ -1,0 +1,10 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<meta charset="utf-8">
+<title>Synthetic stopped application scheduler</title>
+<label for="name">Full name</label><input id="name">
+<script>
+  // A hand-written reproduction of an application scheduler which stops
+  // accepting callbacks after its network lifecycle is shut down.
+  window.requestAnimationFrame = () => 1;
+</script>

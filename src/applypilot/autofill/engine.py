@@ -165,14 +165,17 @@ _WRITE_SCRIPT = r"""
 
 _NATIVE_RENDER_SCRIPT = r"""
 timeout => new Promise((resolve, reject) => {
+  // The hosted guard captures Chromium's primitive before application code can
+  // replace requestAnimationFrame with an application scheduler.
+  const animationFrame = window.__applypilotNativeRequestAnimationFrame || requestAnimationFrame.bind(window);
   let count = 0;
   const timer = setTimeout(() => reject(new Error('native_render_timeout')), timeout);
   const rendered = () => {
     count += 1;
     if (count === 2) { clearTimeout(timer); resolve(true); }
-    else requestAnimationFrame(rendered);
+    else animationFrame(rendered);
   };
-  requestAnimationFrame(rendered);
+  animationFrame(rendered);
 })
 """
 
@@ -454,7 +457,7 @@ class AutofillEngine:
         except Exception as exc:
             return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", value)
 
-    def verify(self, field: FieldState, expected: Any) -> FieldAction:
+    def verify(self, field: FieldState, expected: Any, *, await_render: bool = True) -> FieldAction:
         """Recheck a current control after other fields or frameworks changed it."""
         try:
             frame = self._frame(field)
@@ -466,7 +469,8 @@ class AutofillEngine:
                     return adapter.verify(self, field, expected)
             if field.control_type != "file":
                 self._scroll_to_field(frame, field.selector)
-                self._await_native_render(frame)
+                if await_render:
+                    self._await_native_render(frame)
             result = frame.evaluate(_READ_SCRIPT, [field.selector])
             if field.control_type == "file":
                 observed = result.get("files", [])

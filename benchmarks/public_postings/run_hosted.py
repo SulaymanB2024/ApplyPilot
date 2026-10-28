@@ -41,6 +41,11 @@ SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665
 CAPTURES_SHA256 = "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041"
 GUARD_SCRIPT = r"""
 (() => {
+  if (typeof window.__applypilotNativeRequestAnimationFrame !== 'function') {
+    Object.defineProperty(window, '__applypilotNativeRequestAnimationFrame', {
+      value: requestAnimationFrame.bind(window), configurable: false, writable: false
+    });
+  }
   const counts = window.__applypilotGuardCounts || {submitCalls: 0, requestSubmitCalls: 0, submitEvents: 0};
   if (!window.__applypilotGuardCounts) {
     Object.defineProperty(window, '__applypilotGuardCounts', {value: counts});
@@ -303,6 +308,16 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
     for field in engine.discover():
         current[field_key(field)].append(field)
     audits = []
+    render_error: Exception | None = None
+    # A single native render checkpoint covers the immutable final DOM snapshot.
+    # Per-control waits only multiplied latency and allowed a vendor replacement
+    # scheduler to make every otherwise valid readback time out.
+    try:
+        frames = {engine._frame(claim.field) for claim in claims}
+        for frame in frames:
+            engine._await_native_render(frame)
+    except Exception as exc:
+        render_error = exc
     for claim in claims:
         row = {"field": field_metadata(claim.field), "expected": claim.expected,
                "initial_observed": claim.observed, "final_verified": False, "correct": False}
@@ -314,9 +329,9 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
         field = matches[0]
         try:
             frame = engine._frame(field)
-            frame.wait_for_function("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))",
-                                    polling=50, timeout=5_000)
-            observed = engine.verify(field, claim.expected)
+            if render_error is not None:
+                raise render_error
+            observed = engine.verify(field, claim.expected, await_render=False)
             detail = frame.evaluate(_READ_SCRIPT, [field.selector])
             row["final_readback"] = {key: detail.get(key) for key in ("found", "value", "selected_label", "selection_confirmed", "files") if key in detail}
             current_value = detail.get("files") if field.control_type == "file" else detail.get("value")

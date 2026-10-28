@@ -16,6 +16,7 @@ import pytest
 from playwright.sync_api import Error, sync_playwright
 
 ROOT = Path(__file__).parents[1]
+STOPPED_SCHEDULER = ROOT / "tests" / "fixtures" / "forms" / "replaced_animation_scheduler.html"
 BENCHMARK = ROOT / "benchmarks/public_postings"
 sys.path.insert(0, str(BENCHMARK))
 SPEC = importlib.util.spec_from_file_location("run_hosted", BENCHMARK / "run_hosted.py")
@@ -48,6 +49,31 @@ def test_audit_reads_current_dom_with_same_engine(browser) -> None:
     assert audit["final_readback"]["value"] == ""
     assert audit["final_verified"] is False
     assert audit["correct"] is False
+    context.close()
+
+
+def test_audit_uses_guarded_native_render_once_when_application_scheduler_stops(browser) -> None:
+    context = browser.new_context()
+    context.add_init_script(run_hosted.GUARD_SCRIPT)
+    page = context.new_page()
+    page.goto(STOPPED_SCHEDULER.as_uri())
+    engine = run_hosted.AutofillEngine(page, run_hosted.AutofillSettings(dry_run=False))
+    field = engine.discover()[0]
+    claim = engine._write(field, "Morgan Example")
+    assert claim.status == run_hosted.FieldStatus.FILLED
+    calls = 0
+    original = engine._await_native_render
+
+    def counted(frame):
+        nonlocal calls
+        calls += 1
+        return original(frame)
+
+    engine._await_native_render = counted
+    audits = run_hosted.audit_claims(engine, [claim, claim])
+
+    assert calls == 1
+    assert all(audit["correct"] and audit["final_verified"] for audit in audits)
     context.close()
 
 
@@ -86,8 +112,8 @@ def test_audit_rechecks_location_binding_in_final_readback(browser, replacement:
         document.querySelector('[name=selectedLocation]').value='synthetic-city';
       };</script>''')
     class BindingDriftEngine(run_hosted.AutofillEngine):
-        def verify(self, field, expected):
-            result = super().verify(field, expected)
+        def verify(self, field, expected, **kwargs):
+            result = super().verify(field, expected, **kwargs)
             page.locator('[name=selectedLocation]').evaluate('(element, value) => element.value = value', replacement)
             return result
     engine = BindingDriftEngine(page, run_hosted.AutofillSettings(dry_run=False))
