@@ -25,7 +25,7 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "11e9c31edd2fecc0b6978eaad5e5167a3ce7ef093b07da4fe77b71c09b6f3c53"
+FROZEN_RUNNER = "b0f7a4c27c9598ec88322bb9c348ac391f9c81c59f8c7eed9018a5c0dc10ccae"
 
 
 def require(condition: bool, message: str) -> None:

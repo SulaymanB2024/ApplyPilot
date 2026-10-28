@@ -580,6 +580,22 @@ def main() -> None:
         measurement_v2 = score_results(result)
         result["measurement_v2"] = {key: measurement_v2[key]
                                     for key in ("summary", "by_ats", "question_summary")}
+        # Under v2 the correctness gate judges every claimed fill against the
+        # v2 table; v1's whitelist does not know the new answer families.
+        claimed = {(row["benchmark_id"], audit["field"]["field_id_sha256"]) for row in rows for audit in row["audits"]}
+        claims_by_ats: dict[str, dict[str, int]] = {}
+        for control in measurement_v2["controls"]:
+            if (control["benchmark_id"], control["field_id_sha256"]) in claimed:
+                counts = claims_by_ats.setdefault(control["ats"], {"claimed": 0, "correct": 0})
+                counts["claimed"] += 1
+                counts["correct"] += control["category"] in {"correct", "correct_unselected"}
+        target = (not args.benchmark_id and
+                  all(claims_by_ats.get(name, {}).get("claimed", 0) > 0 and
+                      claims_by_ats[name]["correct"] / claims_by_ats[name]["claimed"] >= .9
+                      for name in ("greenhouse", "lever", "ashby")))
+        result["measurement_v2"]["claimed_filled_correctness"] = claims_by_ats
+        result["target_90_percent_filled_correctness_met"] = target and safety
+        output_summary["target_met"] = target and safety
         output_summary["measurement_v2"] = result["measurement_v2"]
         (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(output_summary, indent=2))
