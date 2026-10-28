@@ -39,6 +39,15 @@ def test_country_alias_and_referral_are_profile_backed():
     assert [field.value for field in FormAssistant().plan(referrals, profile, JOB).fields] == [False, False, True]
 
 
+def test_country_group_uses_visible_options_not_opaque_browser_values():
+    fields = _fields("Countries you anticipate working in", ["US", "UK"])
+    fields = [FieldState(**{**field.__dict__, "option_value": f"database-{index}"})
+              for index, field in enumerate(fields)]
+    profile = ProfileV2(work_authorization={"countries": ["US"]})
+
+    assert [field.value for field in FormAssistant().plan(fields, profile, JOB).fields] == [True, False]
+
+
 def test_citizenship_group_never_uses_work_authorization_countries():
     fields = _fields("Which countries are you a citizen of?", ["US", "Canada", "Other"])
     profile = ProfileV2(work_authorization={"countries": ["United States"]})

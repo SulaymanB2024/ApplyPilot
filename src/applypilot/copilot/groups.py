@@ -129,7 +129,10 @@ def answer_groups(fields: Iterable[FieldState], profile: ProfileV2) -> dict[str,
         kind = _kind(_question(members[0]))
         if kind is None:
             continue
-        labels = [member.option_value or member.label for member in members]
+        # Browser values are frequently opaque database ids (notably
+        # Greenhouse).  The visible label is the offered option applicants can
+        # compare with a profile fact; use the value only when no label exists.
+        labels = [member.label or member.option_value for member in members]
         selected, reason = _resolve(labels, _wanted(profile, kind), kind)
         ready = selected is not None
         values = {member.field_id: (labels[index] in selected) for index, member in enumerate(members)} if ready else {}

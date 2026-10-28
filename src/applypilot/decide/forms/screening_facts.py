@@ -135,6 +135,17 @@ def resolve_screening_fact(
         target = match.group(1).strip().casefold()
         return _boolean("screening.previous_employers", any(target == str(item).strip().casefold() for item in employers), options)
 
+    # Some employer-authored forms contain this stable misspelling.  It is
+    # still unambiguous, and the answer remains backed by the sponsorship fact.
+    if re.search(r"\b(?:sponsor(?:ship)?|sponorship)\b", lower):
+        sponsorship = profile.get("sponsorship")
+        requires = None
+        if isinstance(sponsorship, Mapping):
+            now, future = sponsorship.get("requires_now"), sponsorship.get("requires_future")
+            if isinstance(now, bool) and isinstance(future, bool):
+                requires = now or future
+        return _boolean("sponsorship.requires_future", requires, options)
+
     if re.search(r"\bbound by any agreements?\b|\brestrictive agreement\b", lower):
         return _boolean("screening.bound_by_restrictive_agreement", _fact(profile, "bound_by_restrictive_agreement"), options)
 

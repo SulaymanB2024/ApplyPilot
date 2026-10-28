@@ -50,6 +50,20 @@ def test_capture_questions_resolve_only_from_explicit_facts() -> None:
         assert decision.state == "filled"
         assert decision.value == expected
 
+
+def test_misspelled_sponorship_uses_explicit_profile_fact() -> None:
+    profile = _profile().model_dump(mode="json")
+    decision = answer_screening_question(
+        FieldControl(
+            label="Do you now or in the future require sponorship to work here?",
+            control_type="button-choice", options=("Yes", "No"),
+        ),
+        profile,
+    )
+
+    assert decision.state == "filled"
+    assert decision.value == "No"
+
     assert answer_screening_question(
         FieldControl(label="Are you based in a EU or equivalent timezone?", options=("Yes", "No")), profile,
     ).state == "needs_review"

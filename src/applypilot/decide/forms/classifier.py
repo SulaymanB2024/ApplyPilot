@@ -152,7 +152,7 @@ class FieldClassifier:
 
 
 _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("screening.sponsorship", ("sponsor", "sponsorship")),
+    ("screening.sponsorship", ("sponsor", "sponsorship", "sponorship")),
     ("screening.work_authorization", ("authoriz", "authoris", "legally work")),
     ("screening.salary_expectations", ("salary", "compensation", "desired pay")),
     ("screening.relocation", ("relocat", "willing to move")),
