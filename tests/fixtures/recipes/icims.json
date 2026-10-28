@@ -1,0 +1,1 @@
+{"recipe":"icims","url":"https://careers-example.icims.com/jobs/123/test/job","primary_selectors":{"first_name":"input[id*='firstName']","email":"input[id*='email']","location":"select[id*='country']","resume":"input[type='file'][id*='resume']"}}

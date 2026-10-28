@@ -1,0 +1,1 @@
+{"recipe":"bamboohr","url":"https://example.bamboohr.com/careers/123","primary_selectors":{"first_name":"input[name='firstName']","email":"input[name='email']","location":"select[name='country']","resume":"input[type='file'][name='resume']"}}

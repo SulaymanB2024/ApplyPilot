@@ -1,0 +1,1 @@
+{"recipe":"jobvite","url":"https://jobs.jobvite.com/example/job/test","primary_selectors":{"first_name":"input[name='jvFirstName']","email":"input[name='jvEmail']","location":"select[name='jvCountry']","resume":"input[type='file'][name='jvResume']"}}
