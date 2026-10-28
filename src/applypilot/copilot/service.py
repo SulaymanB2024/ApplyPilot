@@ -265,7 +265,8 @@ class FormAssistant:
 
     Plans contain proposals, never a claim that values were written. Only the
     browser engine's read-back results can be called filled. No submission or
-    account-creation operation exists in this service.
+    account creation is delegated only to an explicitly supplied, exact-job
+    approval-bound account helper.
     """
     def __init__(self, *, answer_bank: AnswerBank | None = None, settings: CopilotSettings | None = None) -> None:
         self.answer_bank = answer_bank or AnswerBank()
@@ -478,6 +479,7 @@ class FormAssistant:
         self, page: Any, profile: ProfileV2, job: JobContext, *,
         settings: AutofillSettings | None = None,
         approval: Mapping[str, Any] | Callable[[FormPlan], Mapping[str, Any] | None] | None = None,
+        accounts: Any | None = None,
         documents: Iterable[DocumentVariant] = (),
         write_only: Collection[tuple[int, str]] | None = None,
     ) -> dict[str, Any]:
@@ -512,6 +514,14 @@ class FormAssistant:
                 fields = engine.discover()
                 gate = detect_account_gate(page, fields)
                 if gate is not None:
+                    account_approval = approval if isinstance(approval, Mapping) else None
+                    if accounts is not None and account_approval is not None and not options.dry_run:
+                        account_result = accounts.run(page, profile, job.url, account_approval)
+                        gate["account_status"] = account_result.status
+                        if account_result.status in {"signed_in", "account_created", "verified"}:
+                            gate = None
+                            engine = AutofillEngine(page, options)
+                            continue
                     break
                 if not fields:
                     blocked = "no_application_fields_observed"
@@ -617,7 +627,8 @@ class FormAssistant:
             output["blocked"] = blocked
         if gate:
             output.update(gate)
-            output["blocked"] = "account_gate_requires_specific_job_review"
+            output["blocked"] = ("captcha_skipped" if gate.get("account_status") == "captcha_skipped"
+                                 else "account_gate_requires_specific_job_review")
         return output
 
     @staticmethod
