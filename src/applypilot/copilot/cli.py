@@ -118,6 +118,18 @@ def queue(run_id: str = typer.Option(..., "--run-id")) -> None:
         Console().print_json(data={"run_id": run_id, "jobs": rows, "approval_is_per_job": True})
 
 
+@copilot_app.command("review")
+def review(run_id: str = typer.Option(..., "--run-id"), output: Path = typer.Option(Path("applypilot-review.html"), "--output"), json_mode: bool = typer.Option(False, "--json")) -> None:
+    """Write a read-only deadline-ordered review page, or print its JSON data."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.copilot.review_queue import load_review_queue, write_html
+    from applypilot.workflow import WorkflowStore
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        data = load_review_queue(run_id, store, ApplicationTracker(config.DB_PATH))
+    typer.echo(json.dumps(data, indent=2, ensure_ascii=False) if json_mode else str(write_html(data, output)))
+
+
 @copilot_app.command("dry-run")
 def dry_run(
     run_id: str = typer.Option(..., "--run-id"),
