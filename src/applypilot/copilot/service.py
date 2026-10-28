@@ -19,7 +19,7 @@ from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
-from applypilot.decide.forms.eeo import choose_eeo_option
+from applypilot.decide.forms.eeo import choose_eeo_option, eeo_category
 from applypilot.profile_v2 import ProfileV2, DocumentVariant, JobDocumentContext, migrate_legacy_profile, select_documents
 from applypilot.recipes import match_recipe
 from applypilot.tracker import ApplicationRecord, ApplicationTracker, CapturedAnswer
@@ -36,6 +36,7 @@ class JobContext:
     title: str
     requisition_id: str = ""
     description: str = ""
+    location: str | None = None
 
 
 @dataclass(frozen=True)
@@ -178,7 +179,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
     if slot.startswith("contact."):
         key = slot.split(".", 1)[1]
         if key == "phone_country_code":
-            key = "country"
+            key = "phone"
         if key in {"city_region", "location"}:
             keys = ("city", "region") if key == "city_region" else ("city", "region", "country")
             if all(not _review_pending(profile, "contact." + item) and getattr(profile.contact, item) for item in keys):
@@ -304,7 +305,9 @@ class FormAssistant:
             reason = "no confirmed profile mapping"
             state = "needs_review"
             reviewed_text = question + (" " + field.nearby_text if grouped else "")
-            screening_answer = answer_screening_question(control, profile_data, classifier=self.classifier)
+            screening_answer = answer_screening_question(
+                control, profile_data, classifier=self.classifier, job_location=job.location,
+            )
             # Attestations and consents never take a screening answer.
             legal_match = bool(_LEGAL.search(reviewed_text))
             group_consent_hold = field.group_id in held_group_ids
@@ -327,7 +330,11 @@ class FormAssistant:
                 value, reason, state = screening_answer.value, screening_answer.reason, "ready"
             elif _SENSITIVE.search(reviewed_text):
                 reason = "applicant must review this question explicitly"
-                eeo_option = choose_eeo_option(question, choices, profile.eeo)
+                category = eeo_category(question)
+                eeo_option = (
+                    None if category is None or _review_pending(profile, f"eeo.{category}")
+                    else choose_eeo_option(question, choices, profile.eeo)
+                )
                 if eeo_option is not None:
                     value = (field.label.strip().casefold() == eeo_option.strip().casefold() or
                              field.option_value.strip().casefold() == eeo_option.strip().casefold()) \
@@ -362,8 +369,16 @@ class FormAssistant:
                     value, state, reason = saved.value, "ready", "exact-context user-approved answer"
             if state == "ready" and field.options and field.control_type not in {"radio", "checkbox"}:
                 if slot == "contact.phone_country_code":
-                    prefix = str(value).strip().casefold()
-                    matches = [option for option in field.options if option.strip().casefold().startswith(prefix + " ")]
+                    phone = re.match(r"^\s*\+(\d+)", str(value))
+                    offered = [(option, match.group(1)) for option in field.options
+                               if (match := re.search(r"\+(\d{1,3})\b", option))]
+                    codes = {code for _, code in offered if phone and phone.group(1).startswith(code)}
+                    code = max(codes, key=len) if codes else None
+                    matches = [option for option, offered_code in offered if offered_code == code]
+                    if len(matches) > 1 and profile.contact.country:
+                        country = profile.contact.country.strip().casefold()
+                        preferred = [option for option in matches if option.strip().casefold().startswith(country + " ")]
+                        matches = preferred if len(preferred) == 1 else matches
                 else:
                     matches = [option for option in field.options if option.strip().casefold() == str(value).strip().casefold()]
                 if len(matches) == 1:

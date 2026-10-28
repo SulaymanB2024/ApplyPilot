@@ -442,7 +442,10 @@ def main() -> None:
             if gate == "account_required":
                 fields = []  # login controls are not application-fill coverage
             ready_at = time.perf_counter()
-            job_context = JobContext(job["url"], job["employer"], job["title"])
+            job_context = JobContext(
+                job["url"], job["employer"], job["title"],
+                location=job.get("location") or job.get("public_location"),
+            )
             plan = assistant.plan(fields, profile, job_context, documents=documents)
             context.route("**/*", typeahead_policy.handle)
             ledger["active"] = True

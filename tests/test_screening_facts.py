@@ -36,23 +36,56 @@ def _profile() -> ProfileV2:
 def test_capture_questions_resolve_only_from_explicit_facts() -> None:
     profile = _profile().model_dump(mode="json")
     cases = [
-        ("Are you legally authorized to work in the country for which you are applying?", ("Yes", "No"), "Yes"),
         ("Will you now or in the future require sponsorship for employment visa status (e.g., H-1B, etc.)?", ("Yes", "No"), "No"),
         ("Are you a Singapore citizen?", ("Yes", "No"), "No"),
         ("Are you a Singapore permanent resident?", ("Yes", "No"), "Yes"),
         ("Do you currently hold an active US/UK security clearance?", ("Yes", "No"), "No"),
         ("Are you eligible to obtain the security clearance required for this role?", ("Yes", "No"), "Yes"),
         ("Are you able to work from our San Francisco HQ 3 days per week?", ("Yes", "No"), "Yes"),
-        ("Are you based in a EU or equivalent timezone?", ("Yes", "No"), "No"),
         ("How many years of relevant experience do you have?", ("0-1", "2-4", "5-7", "7+"), "2-4"),
         ("What is your preferred programming language for your interviews (you can change this later)?", ("C++", "Java", "Python"), "Python"),
-        ("Have you ever worked for Figma before, as an employee or a contractor/consultant?", ("Yes", "No"), "No"),
-        ("Are you currently bound by any agreements with a current or former employer that may restrict your ability to work?", ("Yes", "No"), "No"),
     ]
     for question, options, expected in cases:
         decision = answer_screening_question(FieldControl(label=question, options=options), profile)
         assert decision.state == "filled"
         assert decision.value == expected
+
+    assert answer_screening_question(
+        FieldControl(label="Are you based in a EU or equivalent timezone?", options=("Yes", "No")), profile,
+    ).state == "needs_review"
+    assert answer_screening_question(
+        FieldControl(
+            label="Are you currently bound by any agreements with a current or former employer that may restrict your ability to work?",
+            options=("Yes", "No"),
+        ),
+        profile,
+    ).state == "needs_review"
+    assert answer_screening_question(
+        FieldControl(
+            label="Have you ever worked for Figma before, as an employee or a contractor/consultant?",
+            options=("Yes", "No"),
+        ),
+        profile,
+    ).state == "needs_review"
+
+
+def test_job_relative_authorization_requires_the_jobs_known_country() -> None:
+    question = FieldControl(
+        label="Are you legally authorized to work in the country where the job is located?",
+        options=("Yes", "No"),
+    )
+    profile = _profile().model_dump(mode="json")
+    assert answer_screening_question(question, profile).state == "needs_review"
+    assert answer_screening_question(question, profile, job_location="Toronto, Canada").value == "No"
+    assert answer_screening_question(question, profile, job_location="Remote — United States").value == "Yes"
+
+
+def test_negated_citizenship_is_guarded_before_screening_fact_resolution() -> None:
+    decision = answer_screening_question(
+        FieldControl(label="Are you NOT a US citizen?", options=("Yes", "No")),
+        _profile().model_dump(mode="json"),
+    )
+    assert decision.state == "needs_review"
 
 
 def test_missing_or_ambiguous_facts_need_review() -> None:

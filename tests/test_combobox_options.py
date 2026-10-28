@@ -57,14 +57,26 @@ def test_engine_enrichment_and_async_review():
         browser.close()
 
 
-def test_phone_country_requires_one_prefix_match():
+def test_phone_country_uses_calling_code_then_residence_to_break_ties():
     assistant = FormAssistant()
     field = FieldState(
         "country", "https://job-boards.greenhouse.io/example/jobs/1", "#country", "input",
         "custom-dropdown", "Country", options=("Canada +1", "United States +1"), control_id="country",
         section_heading="Phone",
     )
-    profile = ProfileV2.model_validate({"contact": {"country": "United States"}})
+    profile = ProfileV2.model_validate({"contact": {"country": "United States", "phone": "+44 20 7946 0958"}})
+    plan = assistant.plan([field], profile, JobContext(field.frame_url, "Example", "Engineer"))
+    assert plan.fields[0].state == "needs_review"
+
+    field = FieldState(
+        "country", field.frame_url, "#country", "input", "custom-dropdown", "Country",
+        options=("Canada +1", "United States +1", "United Kingdom +44"), control_id="country",
+        section_heading="Phone",
+    )
+    plan = assistant.plan([field], profile, JobContext(field.frame_url, "Example", "Engineer"))
+    assert plan.fields[0].value == "United Kingdom +44"
+
+    profile.contact.phone = "+1 415 555 0100"
     plan = assistant.plan([field], profile, JobContext(field.frame_url, "Example", "Engineer"))
     assert plan.fields[0].value == "United States +1"
 

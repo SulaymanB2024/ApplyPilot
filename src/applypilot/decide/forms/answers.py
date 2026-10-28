@@ -58,6 +58,7 @@ def answer_screening_question(
     profile: Mapping[str, Any],
     *,
     classifier: FieldClassifier | None = None,
+    job_location: str | None = None,
 ) -> AnswerDecision:
     """Answer known affirmative meanings; novel/compound/negated wording abstains.
 
@@ -65,14 +66,6 @@ def answer_screening_question(
     missing future sponsorship or country scope is never silently filled from a
     broader fact. Model probabilities never authorize screening facts.
     """
-    fact = resolve_screening_fact(control.label, control.options, profile)
-    if fact.matched:
-        pending = set(profile.get("review_required") or [])
-        if any(fact.slot == path or fact.slot.startswith(path + ".") or path.startswith(fact.slot + ".") for path in pending):
-            return AnswerDecision(AnswerState.NEEDS_REVIEW, fact.slot, None, 1.0, "profile fact has not been reviewed")
-        state = AnswerState.FILLED if fact.value is not None else AnswerState.NEEDS_REVIEW
-        return AnswerDecision(state, fact.slot, fact.value, 1.0, fact.reason)
-
     prediction = rules_baseline(control)
     if prediction.slot == "unknown" and classifier is not None:
         prediction = classifier.classify(control)
@@ -87,14 +80,25 @@ def answer_screening_question(
     if re.search(r"\b(and|or)\b", label) and slot != "screening.sponsorship":
         return review("compound screening wording requires review")
 
+    fact = resolve_screening_fact(control.label, control.options, profile)
+    if fact.matched:
+        pending = set(profile.get("review_required") or [])
+        if any(fact.slot == path or fact.slot.startswith(path + ".") or path.startswith(fact.slot + ".") for path in pending):
+            return AnswerDecision(AnswerState.NEEDS_REVIEW, fact.slot, None, 1.0, "profile fact has not been reviewed")
+        state = AnswerState.FILLED if fact.value is not None else AnswerState.NEEDS_REVIEW
+        return AnswerDecision(state, fact.slot, fact.value, 1.0, fact.reason)
+
     value: Any = None
     source_paths: tuple[str, ...] = ()
     if slot == "screening.work_authorization":
         residence_scope = bool(re.search(r"country.*(?:currently reside|live in)", label))
         if re.search(r"\b(permanent(?:ly)?|unrestricted|indefinite)\b", label):
             return review("permanent or unrestricted authorization requires a separately scoped fact")
-        lever_application_scope = bool(re.search(r"country for which you are applying", label))
-        if not residence_scope and not lever_application_scope and re.search(r"country.*(?:job|role|position|based|appl)|country (?:where|in which|for which)|that country|previous (?:response|answer)|full[- ]time", label):
+        application_scope = bool(re.search(
+            r"country.*(?:job|role|position|based|locat|appl)|country (?:where|in which|for which)|that country",
+            label,
+        ))
+        if not residence_scope and not application_scope and re.search(r"previous (?:response|answer)|full[- ]time", label):
             return review("job-relative country or full-time authorization requires a separately scoped fact")
         if not re.search(r"(?:authorized|authorised|right|eligible|legally).{0,45}(?:work|employment)", label):
             return review("unsupported authorization wording")
@@ -108,11 +112,19 @@ def answer_screening_question(
             if country is None:
                 return review("current residence country is not explicitly confirmed")
         countries = _get(profile, "work_authorization.countries") or []
-        if lever_application_scope and len(countries) != 1:
-            return review("application country is ambiguous")
+        if not isinstance(countries, list) or not countries:
+            return review("authorized country list is missing")
+        if application_scope:
+            country = _country(job_location) if job_location else None
+            source_paths += ("job.location",)
+            if country is None:
+                return review("job country is not explicitly known")
         known = {str(c).upper() if len(str(c)) == 2 else _country(str(c)) for c in countries}
         if country and country not in known:
-            return review("authorization is not confirmed for the question's country")
+            if application_scope:
+                value = False
+            else:
+                return review("authorization is not confirmed for the question's country")
         if not isinstance(value, bool):
             return review("explicit authorization boolean is missing")
     elif slot == "screening.sponsorship":
