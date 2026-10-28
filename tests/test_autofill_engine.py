@@ -31,6 +31,87 @@ def test_unknown_sensitive_answers_always_need_review():
 def test_settings_validate_flow_bounds():
     with pytest.raises(ValueError, match="max_pages"):
         AutofillSettings(max_pages=0)
+    with pytest.raises(ValueError, match="render_timeout"):
+        AutofillSettings(render_timeout_ms=0)
+
+
+def test_tel_accepts_only_harmless_native_formatting():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<input id="phone" type="tel"><input id="text" type="text">
+        <script>for (const el of document.querySelectorAll('input')) el.addEventListener('input', () => {
+          if (el.id === 'phone' && el.value === '+14155550139') el.value = '+1 415-555-0139';
+          if (el.id === 'text') el.value = el.value.replace('C++', 'C#');
+        })</script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        fields = {field.control_id: field for field in engine.discover()}
+        accepted = engine._write(fields['phone'], '+14155550139')
+        assert accepted.status == FieldStatus.FILLED
+        assert accepted.observed == '+1 415-555-0139'
+        assert engine.verify(fields['phone'], '+14155550139').status == FieldStatus.FILLED
+        for displayed in ('+1 415-555-0140', '1 415-555-0139', '+1 415-555-0139 x2'):
+            page.locator('#phone').evaluate('(el, value) => el.value = value', displayed)
+            assert engine.verify(fields['phone'], '+14155550139').status == FieldStatus.FAILED
+        assert engine._write(fields['phone'], '4155550139').status == FieldStatus.FILLED
+        assert engine.verify(fields['phone'], '4155550139').status == FieldStatus.FILLED
+        assert engine._write(fields['text'], 'C++').status == FieldStatus.FAILED
+        browser.close()
+
+
+def test_hidden_frame_is_skipped_and_offscreen_frame_and_shadow_are_fillable():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 800, "height": 500})
+        page.set_content('''<iframe style="display:none" srcdoc='<input id="hidden" value="measurable">'></iframe>
+        <div style="height:2000px"></div><iframe id="visible" srcdoc='<label for="name">Full name</label><input id="name">'></iframe>
+        <div id="host"></div><script>document.querySelector('#host').attachShadow({mode:'open'}).innerHTML='<label for="shadow">Shadow value</label><input id="shadow">'</script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        fields = engine.discover()
+        assert all(field.control_id != 'hidden' for field in fields)
+        results = engine.fill({'full name': 'Example Candidate', 'shadow value': 'open-shadow'})
+        assert all(action.status == FieldStatus.FILLED for action in results)
+        assert page.frames[2].locator('#name').input_value() == 'Example Candidate'
+        assert page.locator('#host').locator('#shadow').input_value() == 'open-shadow'
+        browser.close()
+
+
+def test_suppressed_native_animation_frames_fail_closed_without_hanging():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.add_init_script("window.requestAnimationFrame = () => 1")
+        page.goto('data:text/html,<label for="name">Full name</label><input id="name">')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False, render_timeout_ms=25))
+        action = engine.fill({'full name': 'Example Candidate'})[0]
+        assert action.status == FieldStatus.FAILED
+        assert action.reason.startswith('browser_error:')
+        browser.close()
+
+
+def test_final_verification_requires_rendering_and_host_timeout_survives_freeze():
+    import time
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('<label for="name">Full name</label><input id="name">')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False, render_timeout_ms=200))
+        field = engine.discover()[0]
+        assert engine._write(field, 'Morgan Example').status == FieldStatus.FILLED
+        session = page.context.new_cdp_session(page)
+        session.send('Page.setWebLifecycleState', {'state': 'frozen'})
+        started = time.monotonic()
+        try:
+            audit = engine.verify(field, 'Morgan Example')
+            assert audit.status == FieldStatus.FAILED
+            assert time.monotonic() - started < 3
+        finally:
+            session.send('Page.setWebLifecycleState', {'state': 'active'})
+        browser.close()
 
 
 def test_fixture_is_offline_and_synthetic():
@@ -162,6 +243,33 @@ def test_sso_only_account_gate_and_empty_page_are_not_successful_dry_runs():
         assert assistant.run(page, ProfileV2(), job)['blocked'] == 'account_gate_requires_specific_job_review'
         page.set_content('<h1>Loading</h1>')
         assert assistant.run(page, ProfileV2(), job)['blocked'] == 'no_application_fields_observed'
+        page.set_content('<input type="password" style="display:none"><label for="name">Full name</label><input id="name">')
+        assert assistant.run(page, ProfileV2(contact={"full_name": "Example Candidate"}), job,
+                             settings=AutofillSettings(dry_run=False)).get('blocked') is None
+        page.set_content('<iframe srcdoc="<h2>Sign In</h2><input type=password>"></iframe>')
+        assert assistant.run(page, ProfileV2(), job)['blocked'] == 'account_gate_requires_specific_job_review'
+        browser.close()
+
+
+def test_blocked_write_still_audits_every_prior_filled_claim():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<label for="name">Full name</label><input id="name">
+        <label for="email">Email</label><input id="email"><script>
+        document.querySelector('#email').addEventListener('input', () => {
+          document.querySelector('#name').value = 'replaced'; document.querySelector('#email').remove();
+        });</script>''')
+        result = FormAssistant().run(page, ProfileV2(contact={"full_name": "Example Candidate", "email": "candidate@example.test"}),
+            JobContext('https://jobs.example.test/a', 'Example', 'Engineer'), settings=AutofillSettings(dry_run=False))
+        assert result['blocked'] == 'write_verification_requires_review'
+        assert len(result['filled_claims']) == 1
+        assert result['filled_claims'][0]['observed'] == 'Example Candidate'
+        assert result['final_audits'][0]['status'] == 'failed'
+        assert result['plan']['fields']
         browser.close()
 
 

@@ -89,6 +89,7 @@ class AutofillSettings:
     allow_file_uploads: bool = False
     dry_run: bool = True
     page_change_timeout_ms: int = 5_000
+    render_timeout_ms: int = 2_000
     max_pages: int = 10
 
     def __post_init__(self) -> None:
@@ -96,5 +97,7 @@ class AutofillSettings:
             raise ValueError("autofill cannot submit; use the exact-job approval queue and canonical execute")
         if self.page_change_timeout_ms < 0:
             raise ValueError("page_change_timeout_ms cannot be negative")
+        if self.render_timeout_ms < 1:
+            raise ValueError("render_timeout_ms must be positive")
         if self.max_pages < 1:
             raise ValueError("max_pages must be positive")

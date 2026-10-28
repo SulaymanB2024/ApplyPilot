@@ -3,6 +3,16 @@
 Accountable chat: `01a1800d-4db1-7111-8d42-dc9992d41956`.
 Source objective: `CodexWork/claude-managed/goals/APPLYPILOT.md`, read in full.
 
+## Current checkpoint (2026-10-28)
+
+- Goal **active**. User metric: **90% accuracy among filled fields, coverage separate**.
+- Nine modules/queue are merged in fork PRs #11/#12; later repairs are on `codex/applypilot-20261027`.
+- Valid local hosted evidence: one Lever job, **9/9** attempts verified/cleared, synthetic data only. Original thirty-posting offline replay is separate.
+- Preliminary Cloud 73/73 is **rejected**, retained under `hosted-preliminary/`; no acceptance claim derives from it.
+- Product correction task `task_e_6ae1958adab48333863355b0319893d7` passed **513 tests** at runtime `44de9e06...`; root imported/reviewed it and added a bounded-host/final-render/literal-phone follow-up. Current runtime `10f032f40d5ace06be527f33435d301bd19103552560d5e27ee98a3e81ab01ba` still needs Cloud validation.
+- Harness/TLS/guard task `task_e_6ae19dbd72f48333b06341fa93dca04b` owns only the new benchmark/guard tests and a verified existing-CA setup helper; no full public batch in that task.
+- Next: review/import harness patch; validate the combined source and perform one final strict-TLS, unmodified-clock, fresh-readback 30-posting Cloud run; review actual metrics/queue, then normally merge the follow-up PR. No real application/profile/account/consent/upload/message is authorized.
+
 ## Acceptance and retained decisions
 
 Ship the integrated clean-room autofill, ten ATS recipes, reviewed answers,
@@ -11,8 +21,8 @@ decision model, and form logic on `SulaymanB2024/ApplyPilot` at
 `claude/base-20261027`. One CLI workflow must connect the modules and retain an
 exact-job approval queue. Prove dry runs against 30 real public postings across
 Greenhouse, Lever, Ashby, Workday, and SmartRecruiters; report correct-field,
-needs-review, and elapsed-time denominators. Target at least 90% correct fields
-on Greenhouse, Lever, and Ashby. Fixture, live-read, and live-write evidence must
+needs-review, and elapsed-time denominators. Target at least 90% accuracy among filled fields
+on Greenhouse, Lever, and Ashby; report coverage separately (explicit user clarification). Fixture, live-read, and live-write evidence must
 remain distinguishable. No application submission is authorized by this goal.
 
 Preserve AGPL-3.0 notices, existing canonical workflow approval and confirmation
@@ -49,15 +59,15 @@ submission completion rule is superseded for this goal by dry-run-only proof.
 
 | Item | Cloud task suffix | Current disposition |
 | --- | --- | --- |
-| AP1 autofill | `6ae149e4dbd483339ce16865fa344d25` | Ready; patch review required |
-| AP2 recipes | `6ae149e9a04c8333813dbf93ed6bd67e` | Ready; patch review required |
-| AP3 answers | `6ae149eddaa88333a80113425f92b6af` | Ready; patch review required |
-| AP4 tracker | `6ae149f1f3088333ae1b3d9ec8e9eca7` | Ready; patch review required |
-| AP5 profile | `6ae149f5bff48333a7ddd602241a60fb` | Ready; patch review required |
-| AP6 upgrade | `6ae149fc1da4833394bb8056ed812dfe` | Ready; patch review required |
-| J1 data | `6ae149fff8ec8333af9b9ae24a7b2d7f` | Ready; patch review required |
-| J2 decision | `6ae14a03d61c8333b6d068abf952ee6e` | Ready; patch review required |
-| J3 forms | `6ae14a0787f88333bc7ee6fb5f2a0df4` | Ready; patch review required |
+| AP1 autofill | `6ae149e4dbd483339ce16865fa344d25` | Integrated through merged PR #11 |
+| AP2 recipes | `6ae149e9a04c8333813dbf93ed6bd67e` | Integrated through merged PR #11 |
+| AP3 answers | `6ae149eddaa88333a80113425f92b6af` | Integrated through merged PR #11 |
+| AP4 tracker | `6ae149f1f3088333ae1b3d9ec8e9eca7` | Integrated through merged PR #11 |
+| AP5 profile | `6ae149f5bff48333a7ddd602241a60fb` | Integrated through merged PR #11 |
+| AP6 upgrade | `6ae149fc1da4833394bb8056ed812dfe` | Integrated through merged PR #11 |
+| J1 data | `6ae149fff8ec8333af9b9ae24a7b2d7f` | Integrated through merged PR #11 |
+| J2 decision | `6ae14a03d61c8333b6d068abf952ee6e` | Integrated through merged PR #11 |
+| J3 forms | `6ae14a0787f88333bc7ee6fb5f2a0df4` | Integrated through merged PR #11 |
 
 ## Remaining work and next action
 
@@ -438,3 +448,17 @@ engine. The synthetic phone display alias is explicitly documented; facts and
 old expectations are unchanged. This runner has only been syntax-parsed locally;
 Cloud guard tests/TLS setup review and current-source hosted rerun are still
 required. No new local test/browser batch or dependency install occurred.
+
+
+### Product corrections candidate reviewed; root follow-up pending
+
+The actual six-file correction patch from `task_e_6ae1958adab48333863355b0319893d7`
+was read and imported, matching its **513-test / 46-focused / zero-skip** runtime
+`44de9e06840cfb93b3b888f9337116dd82aa402feeb6f4e215476dc35d124269`.
+Root then strengthened the native-frame wait with a Playwright host deadline,
+bounded iframe/control scrolling, required genuine rendering during final verify,
+kept exact national-phone equality, and made account checks tolerate detached
+frames so earlier claims still reach audit. A real frozen-page regression was
+added; this follow-up is only syntax-checked locally and needs Cloud execution.
+The new harness task is `task_e_6ae19dbd72f48333b06341fa93dca04b`; its scope is
+separate from product files, with strict TLS and a negative unknown-cert test.

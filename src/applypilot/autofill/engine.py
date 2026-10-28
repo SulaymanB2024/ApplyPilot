@@ -112,6 +112,11 @@ _DISCOVER_SCRIPT = r"""
 
 _WRITE_SCRIPT = r"""
 ([selector, kind, value]) => {
+  const phoneEqual = (expected, observed) => {
+    const allowed = /^\+[0-9 ()\-.]+$/;
+    return allowed.test(String(expected)) && allowed.test(String(observed)) &&
+      String(expected).replace(/[ ()\-.]/g, '') === String(observed).replace(/[ ()\-.]/g, '');
+  };
   const deepQuery = (root, parts) => {
     let current = root;
     for (const part of parts) {
@@ -147,8 +152,22 @@ _WRITE_SCRIPT = r"""
   if (descriptor && descriptor.set) descriptor.set.call(el, String(value)); else el.textContent = String(value);
   // Native prototype setters plus composed events update React, Vue, and Angular controlled inputs.
   emit();
-  return {ok: String(el.value ?? el.textContent ?? '') === String(value), observed: el.value ?? el.textContent};
+  const observed = el.value ?? el.textContent ?? '';
+  return {ok: String(observed) === String(value) || (el instanceof HTMLInputElement && el.type === 'tel' && phoneEqual(value, observed)), observed};
 }
+"""
+
+_NATIVE_RENDER_SCRIPT = r"""
+timeout => new Promise((resolve, reject) => {
+  let count = 0;
+  const timer = setTimeout(() => reject(new Error('native_render_timeout')), timeout);
+  const rendered = () => {
+    count += 1;
+    if (count === 2) { clearTimeout(timer); resolve(true); }
+    else requestAnimationFrame(rendered);
+  };
+  requestAnimationFrame(rendered);
+})
 """
 
 _READ_SCRIPT = r"""
@@ -195,12 +214,50 @@ class AutofillEngine:
         self.discovery_errors = []
         for index, frame in enumerate(self.page.frames):
             try:
+                if not self._frame_chain_visible(frame):
+                    continue
                 raw_fields = frame.evaluate(_DISCOVER_SCRIPT)
             except Exception:  # inaccessible or detached cross-origin frame
                 self.discovery_errors.append(f"frame_{index}_unavailable")
                 continue
             fields.extend(FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields)
         return fields
+
+    @staticmethod
+    def _frame_chain_visible(frame: Any) -> bool:
+        current = frame
+        while current.parent_frame is not None:
+            element = current.frame_element()
+            if not element.is_visible():
+                return False
+            current = current.parent_frame
+        return True
+
+    @staticmethod
+    def _locator(frame: Any, selector: str) -> Any:
+        """Resolve the discovery protocol's open-shadow boundary segments."""
+        parts = re.split(r"\s*>>>\s*", selector)
+        # The first segment is explicitly light DOM so a duplicate id in an
+        # open shadow root cannot make an ordinary document selector ambiguous.
+        locator = frame.locator("css:light=" + parts[0])
+        for part in parts[1:]:
+            locator = locator.locator(part)
+        return locator
+
+    def _scroll_to_field(self, frame: Any, selector: str) -> None:
+        chain = []
+        current = frame
+        while current.parent_frame is not None:
+            chain.append(current.frame_element())
+            current = current.parent_frame
+        for element in reversed(chain):
+            element.scroll_into_view_if_needed(timeout=self.settings.render_timeout_ms)
+        self._locator(frame, selector).scroll_into_view_if_needed(timeout=self.settings.render_timeout_ms)
+
+    def _await_native_render(self, frame: Any) -> None:
+        # A host deadline still applies if page timers themselves are frozen.
+        frame.wait_for_function(_NATIVE_RENDER_SCRIPT, arg=self.settings.render_timeout_ms,
+                                polling=50, timeout=self.settings.render_timeout_ms + 250)
 
     def fill(self, values: Mapping[str, Any]) -> list[FieldAction]:
         """Fill the current page by field id or normalized label, recording every outcome."""
@@ -258,11 +315,12 @@ class AutofillEngine:
                 path = Path(str(value)).expanduser()
                 if not path.is_file():
                     return FieldAction(field, FieldStatus.FAILED, "file_not_found", expected=str(path))
-                frame.locator(field.selector).set_input_files(str(path))
-                observed = frame.locator(field.selector).evaluate("el => el.files ? el.files.length : 0")
+                self._locator(frame, field.selector).set_input_files(str(path))
+                observed = self._locator(frame, field.selector).evaluate("el => el.files ? el.files.length : 0")
                 ok = observed == 1
             elif field.control_type == "location-autocomplete":
-                control = frame.locator(field.selector)
+                self._scroll_to_field(frame, field.selector)
+                control = self._locator(frame, field.selector)
                 choice = control.locator("..").locator(".dropdown-results").get_by_text(str(value), exact=True)
                 if choice.count() != 1 or not choice.is_visible():
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
@@ -271,50 +329,54 @@ class AutofillEngine:
                 location_key = (field.frame_index, field.stable_key or field.selector)
                 before = frame.evaluate(_READ_SCRIPT, [field.selector])
                 choice.click()
-                frame.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                self._await_native_render(frame)
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed = result.get("value")
                 selection = (str(value), result.get("selection_token", ""))
                 committed = result.get("selection_token") != before.get("selection_token") or self._location_bindings.get(location_key) == selection
-                ok = result.get("found") and result.get("selection_confirmed") and self._equal(value, observed) and committed
+                ok = result.get("found") and result.get("selection_confirmed") and self._equal(field, value, observed) and committed
                 if ok:
                     self._location_bindings[location_key] = selection
                 else:
                     self._location_bindings.pop(location_key, None)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_selection_not_committed", expected=value, observed=observed)
             elif field.control_type == "button-choice":
-                control = frame.locator(field.selector)
+                self._scroll_to_field(frame, field.selector)
+                control = self._locator(frame, field.selector)
                 button = control.get_by_role("button", name=str(value), exact=True)
                 if button.count() != 1 or not button.evaluate("el => !el.form || el.getAttribute('type') === 'button'"):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "choice_button_could_submit_or_is_ambiguous")
                 button.click()
-                frame.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                self._await_native_render(frame)
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
-                observed, ok = result.get("value"), result.get("found") and self._equal(value, result.get("value"))
+                observed, ok = result.get("value"), result.get("found") and self._equal(field, value, result.get("value"))
             elif field.control_type == "custom-dropdown":
-                control = frame.locator(field.selector)
+                self._scroll_to_field(frame, field.selector)
+                control = self._locator(frame, field.selector)
                 if not control.evaluate("el => el.tagName !== 'BUTTON' || !el.form || el.getAttribute('type') === 'button'"):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "dropdown_button_could_submit")
                 control.click()
                 frame.get_by_role("option", name=str(value), exact=True).click()
+                self._await_native_render(frame)
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed, ok = result.get("value"), result.get("found") and str(value) in str(result.get("value", ""))
             else:
+                self._scroll_to_field(frame, field.selector)
                 if field.control_type in {"checkbox", "radio"} and not isinstance(value, bool):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "explicit_boolean_required")
                 if field.control_type in {"checkbox", "radio"}:
-                    frame.locator(field.selector).set_checked(value)
+                    self._locator(frame, field.selector).set_checked(value)
                     result = {"ok": True}
                 else:
                     result = frame.evaluate(_WRITE_SCRIPT, [field.selector, field.control_type, value])
                 if not result.get("ok"):
                     return FieldAction(field, FieldStatus.FAILED, result.get("reason", "write_rejected"), value, result.get("observed"))
                 # Let controlled frameworks commit a render before read-back.
-                frame.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                self._await_native_render(frame)
                 readback = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed = readback.get("value")
                 ok = readback.get("found") and (
-                    self._equal(value, observed) or self._equal(value, readback.get("selected_label"))
+                    self._equal(field, value, observed) or self._equal(field, value, readback.get("selected_label"))
                 )
             status = FieldStatus.FILLED if ok else FieldStatus.FAILED
             reason = "verified_readback" if ok else "readback_mismatch"
@@ -325,13 +387,17 @@ class AutofillEngine:
     def verify(self, field: FieldState, expected: Any) -> FieldAction:
         """Recheck a current control after other fields or frameworks changed it."""
         try:
-            result = self._frame(field).evaluate(_READ_SCRIPT, [field.selector])
+            frame = self._frame(field)
+            if field.control_type != "file":
+                self._scroll_to_field(frame, field.selector)
+                self._await_native_render(frame)
+            result = frame.evaluate(_READ_SCRIPT, [field.selector])
             if field.control_type == "file":
                 observed = result.get("files", [])
                 ok = observed == [Path(str(expected)).name]
             else:
                 observed = result.get("value")
-                ok = result.get("found") and (self._equal(expected, observed) or self._equal(expected, result.get("selected_label")))
+                ok = result.get("found") and (self._equal(field, expected, observed) or self._equal(field, expected, result.get("selected_label")))
                 if field.control_type == "location-autocomplete":
                     binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                     ok = ok and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
@@ -360,7 +426,14 @@ class AutofillEngine:
         return any(term in label for term in _REVIEW_TERMS)
 
     @staticmethod
-    def _equal(expected: Any, observed: Any) -> bool:
+    def _equal(field: FieldState, expected: Any, observed: Any) -> bool:
         if isinstance(expected, bool):
             return observed is expected
+        if str(expected) == str(observed):
+            return True
+        if field.tag == "input" and field.control_type == "tel":
+            expected_text, observed_text = str(expected), str(observed)
+            allowed = re.compile(r"^\+[0-9 ()\-.]+$")
+            return bool(allowed.fullmatch(expected_text) and allowed.fullmatch(observed_text) and
+                        re.sub(r"[ ()\-.]", "", expected_text) == re.sub(r"[ ()\-.]", "", observed_text))
         return str(expected) == str(observed)
