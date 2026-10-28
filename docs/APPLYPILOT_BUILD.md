@@ -12,7 +12,7 @@ Source objective: `CodexWork/claude-managed/goals/APPLYPILOT.md`, read in full.
 - Root identified the remaining actual write failures: six Lever widgets were misclassified because the dropdown results are wrapped/delayed; two Greenhouse city dropdowns had no observed choices. Candidate repairs recognize the direct input/hidden location binding even before options appear, and keep unknown dropdown choices in review while other facts continue.
 - Current candidate runtime **`3e8ecc8f392ed230214e27b1b55c2665d3a4d7f2ebb044d6813e574c60cde741`** is AST-checked only. Exporter hash updated. Cloud must validate it.
 - Next: bounded Cloud diagnosis of whether offline setup causes the transient frame changes BEFORE any values are written. Establish a genuine stable guard baseline after offline/canary preparation, retaining preflight lifecycle diagnostics, and still fail every post-baseline navigation/detach. Prove the method on focused synthetic tests and one GH/Ashby probe before another 30-job batch. If gaps recur after writes, retain/report them and change approach; never waive them, shim clocks or repeat unchanged full batches.
-- Source-owned continuation is this record; board block is <=5 lines. Use the existing personal Cloud task follow-up, current UI route `/remote/task_e_6ae1ab78dea483338e5eba7008183c40`; do not duplicate tasks/batches or message another top-level chat.
+- The old task follow-up could not fetch the pushed private candidate: no in-VM remote/credentials, HTTPS auth unavailable and SSH22 unreachable. No source checks/public probes were run there. Root used the existing Cloud repository connection for a fresh snapshot job **`task_e_6ae1b76c01f8833395d8cb70c9b0e2c0`**, dispatched at `af0ac6d`; ignored receipt `.applypilot-dev/preflight-validation-receipt.txt`. Await that job before another dispatch. Source-owned continuation is this record; board block is <=5 lines. Do not message another top-level chat.
 
 ## Acceptance and retained decisions
 
@@ -599,3 +599,36 @@ dropdowns for review and proceeds to other confirmed fields. Three new test
 cases cover wrapped/delayed location options and a missing-choice dropdown that
 must not stop a later confirmed name. Candidate runtime `3e8ecc8f...` needs Cloud
 execution. No local browser test/build/model batch was run.
+
+
+### Bounded preflight follow-up dispatched in the same Cloud task
+
+Root pushed `af0ac6d` with candidate runtime `3e8ecc8f...` and sent a new
+follow-up through the completed task's Send control. The task must fetch/verify
+that branch; first diagnose offline/preflight lifecycle transitions without
+values, retain their diagnostics, and establish a finite, genuinely stable
+zero-counter baseline immediately before writes. Every later document
+replacement/detach still invalidates the counter window; no URL/visibility
+filter or clock modification is authorized. One exact Figma and one exact OpenAI
+probe must demonstrate complete counters/blocked transport/fresh readbacks before
+a further full thirty-posting batch. If gaps persist after the baseline, stop
+public batches and return the exact remaining boundary. Product changes require
+one current full suite/build/resource check after setup; no prior count stands
+in for the new runtime. All profile/approval/account/consent/upload/challenge
+and submission boundaries remain. No new task or PR was requested.
+
+
+### Private-fetch boundary avoided through a fresh Cloud snapshot
+
+The old task's follow-up ended without a candidate: no af0ac6d object or
+authenticated remote existed in its retained VM; HTTPS fetch had no credentials
+and SSH22 was unreachable. Root did not retry credentials, change permissions or
+ask the user to repair this routine setup issue. GitHub confirms no additional
+PR was actually created by its claimed PR-record tool; #13 remains the sole
+follow-up. A fresh initial Cloud job uses the service's existing repository
+connection and the already pushed branch snapshot: task
+`task_e_6ae1b76c01f8833395d8cb70c9b0e2c0`, expected af0ac6d/runtime3e8ecc8f.
+Prompt/receipt are retained in ignored `.applypilot-dev/preflight-validation-*`.
+The task must check two guarded probes before any full public batch and stop if
+post-baseline counter gaps persist. No other Cloud batch is running for this
+goal; zero local helpers are active.
