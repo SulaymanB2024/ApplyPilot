@@ -1,0 +1,25 @@
+<!-- Copyright (C) 2026 ApplyPilot contributors -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html><body>
+  <fieldset>
+    <legend>Are you a Singapore citizen?</legend>
+    <label><input type="radio" name="citizen" value="Yes" required>Yes</label>
+    <label><input type="radio" name="citizen" value="No" required>No</label>
+  </fieldset>
+  <div class="ashby-application-form-field-entry">
+    <label class="ashby-application-form-question-title _required_example">Are you able to come into the office four days per week?</label>
+    <div class="ashby-application-form-input-yesno">
+      <button type="button" aria-pressed="false" data-option="yes">Yes</button>
+      <button type="button" aria-pressed="false" data-option="no">No</button>
+      <input type="checkbox" name="office" hidden>
+    </div>
+  </div>
+  <label for="clearance">Do you currently hold an active US/UK security clearance?</label>
+  <select id="clearance"><option value="">Select...</option><option>Yes</option><option>No</option></select>
+  <script>
+    document.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }));
+  </script>
+</body></html>

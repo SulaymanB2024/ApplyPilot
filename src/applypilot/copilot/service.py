@@ -232,10 +232,14 @@ class FormAssistant:
             reason = "no confirmed profile mapping"
             state = "needs_review"
             reviewed_text = question + (" " + field.nearby_text if grouped else "")
-            if _LEGAL.search(reviewed_text) or _SENSITIVE.search(reviewed_text):
+            screening_answer = answer_screening_question(control, profile_data, classifier=self.classifier)
+            if screening_answer.state == "filled":
+                slot, confidence = screening_answer.slot, screening_answer.confidence
+                value, reason, state = screening_answer.value, screening_answer.reason, "ready"
+            elif _LEGAL.search(reviewed_text) or _SENSITIVE.search(reviewed_text):
                 reason = "applicant must review this question explicitly"
             elif rule.slot.startswith("screening.") or rule.slot == "education.graduation_date":
-                answer = answer_screening_question(control, profile_data, classifier=self.classifier)
+                answer = screening_answer
                 value, reason = answer.value, answer.reason
                 state = "ready" if answer.state == "filled" else "needs_review"
             elif (field.control_type == "textarea" and slot != "contact.address") or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b|\b(referral|referred|referrer|previously applied|if different)\b", question, re.I):
