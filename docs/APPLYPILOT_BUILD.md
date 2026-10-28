@@ -281,3 +281,31 @@ flags. Reverify the actual merge receipt and preserve original-checkout dirt.
 The optional target-definition question remains pending; correctness and coverage
 are explicitly separate regardless of the answer. The strict hosted/live proof
 boundary remains visible in the acceptance report.
+
+### Delivery receipt
+
+**PR #11 is MERGED** into `SulaymanB2024/ApplyPilot:claude/base-20261027`.
+GitHub reports merge commit **`e955d84fc99627896b5b3259de6fdc581220cd2d`** at
+**2026-10-28 04:44:07 UTC**. Root verified both the PR receipt and the target
+branch SHA, fetched the fork, fast-forwarded this integration checkout and
+rechecked the same tested runtime-tree hash. The normal `gh pr merge --merge`
+path matched reviewed head `e1d9a63` and used no admin/bypass flag.
+
+Build, quick-start, queue and the bounded thirty-posting offline dry-run report
+are shipped on the requested fork base. Conditional proposal/write accuracy is
+100%; coverage and review are separate. The optional target-definition question
+has no answer, so these conditional scores do not close the requested hosted
+end-to-end proof or establish the 90% all-fields target. The goal stays active.
+Synthetic public-form dry runs are within the user's request; root is checking
+a tab-scoped outgoing-request guard before entering any values. Exact-job
+approval remains mandatory for real submissions, account creation or employer
+messages. All-live-control coverage and Simplify parity remain unproved.
+
+At closeout the original checkout remains on
+`codex/second-mac-campaign-sync-20260808` with **26 dirty/untracked entries**
+(the initial orientation recorded 25). This chat performed its source edits
+only in the isolated integration checkout and did not assume ownership of the
+original checkout's current files or clean them. Keep that original work intact.
+No task preview/server was started; the retained ignored raw capture supports
+the committed provenance hashes. One independent helper was reused and is
+complete; no helper or watcher remains active.
