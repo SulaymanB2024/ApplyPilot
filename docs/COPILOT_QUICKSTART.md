@@ -5,6 +5,9 @@ profile, scoped reviewed answers, a tracker and local decision models to the
 existing evidence-bound workflow. Source and fixture validation are distinct
 from a live application. The public sample and measured limits are in
 [the posting benchmark](../benchmarks/public_postings/README.md).
+The [accepted build report](validation/APPLYPILOT_FINAL_ACCEPTANCE.md) records
+124/124 verified synthetic fills across the evaluated public postings, with
+19.31% coverage and all account/challenge boundaries held for review.
 
 ## Install the fork
 

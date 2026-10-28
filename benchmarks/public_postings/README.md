@@ -111,5 +111,11 @@ Its measurements are excluded from acceptance. The later
 [TLS-blocked batch](../../docs/validation/APPLYPILOT_HOSTED_TLS_BLOCKED.md)
 wrote no fields and is also excluded. The
 [actual two-posting export proof](../../docs/validation/APPLYPILOT_EXPORT_PROBES.md)
-was retrieved and independently verified; the replacement full batch must pass
-the executable TLS launcher before final acceptance.
+was retrieved and independently verified. The
+[accepted full batch](../../docs/validation/APPLYPILOT_HOSTED_PUBLIC.md) then
+passed the executable TLS launcher and independent root review: 124/124 correct
+filled fields, 19.31% coverage and 78.82% review across 30 exact postings.
+Six Workday account gates, one Ashby challenge and seven cases without visible
+supported controls remain explicit. The raw result, queue, native PNG and
+lossless transfer hashes are retained under `docs/validation/public-postings/`
+and `docs/validation/final-hosted-transfer/`.

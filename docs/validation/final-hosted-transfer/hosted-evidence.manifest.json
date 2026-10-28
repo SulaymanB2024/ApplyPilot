@@ -1,0 +1,169 @@
+{
+  "schema_version": "applypilot.hosted-evidence-transfer.v1",
+  "identity": {
+    "source_sha": "f615f9051a92c511b68c816f10ebe4aa8052ec40",
+    "runtime_tree_sha256": "3e8ecc8f392ed230214e27b1b55c2665d3a4d7f2ebb044d6813e574c60cde741",
+    "runner_sha256": "47f9ecd86fa287bbed5d1cee0ab9ad45bdc105c7aa829eb90794d81195138625",
+    "capture_sha256": "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041",
+    "synthetic_applicant_sha256": "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18",
+    "expectations_sha256": "f2a988d746befb7fbd1e94473c403cd10c138ea32950f3a4ba1266c8198a42bd"
+  },
+  "posting_count": 30,
+  "full_corpus": true,
+  "encoding": "base64, then xz, then uncompressed tar with three fixed JSON members",
+  "bundle": {
+    "path": "hosted-evidence.tar.xz.base64",
+    "bytes": 191884,
+    "sha256": "1d5b8966881f3319309affd8cee68f9549892f6a2499d15d782f38304df7629e",
+    "compressed_sha256": "e8e0ed8ec8e99eaf9b0550d13ff86cc9dd9025d8c5c9913e150a245ec9e92f7d",
+    "tar_sha256": "0515f74963166152fa164a452dddd89c963863a0ebfe4adbc32e1836c436cde5"
+  },
+  "files": [
+    {
+      "path": "docs/validation/public-postings/hosted-results.synthetic.json",
+      "bytes": 3456162,
+      "sha256": "8cb3b13e0cf0dee548fe859e78839c8e7ba33ba8e29ae4ad73522f19e296db5c",
+      "canonical_json_sha256": "a6c9cb26fc788675f3d7ce76461f020bf5e70bcdc12962e83b7636dd4e375c9d"
+    },
+    {
+      "path": "docs/validation/public-postings/hosted-approval-queue.synthetic.json",
+      "bytes": 48279,
+      "sha256": "6888f2865cf834677733e4848c0f1190d51634cb35a6c9f6e777c6e6bf18a8db",
+      "canonical_json_sha256": "90632c960219a99e69b61e8b0298ca10c507977bd1cf22dd4d0f4563493deb6c"
+    },
+    {
+      "path": "docs/validation/public-postings/hosted-screenshots.base64.json",
+      "bytes": 53156,
+      "sha256": "73e9580f6ab5bcccaa7d80c1c3ff69898cca9672454e15107f743d528ba0ba71",
+      "canonical_json_sha256": "b20052797400dc20f33c4214f24db31039996a09dae00514566b842f0ca71bc0"
+    }
+  ],
+  "pngs": [
+    {
+      "ats": "greenhouse",
+      "benchmark_id": "public-01",
+      "sha256": "63f29cd36dfa36655fca0a78b35bc7a83630dd0ac2bb765b3d892c1c16834e0b",
+      "bytes": 39714
+    }
+  ],
+  "totals": {
+    "observed_controls": 642,
+    "eligible_controls": 142,
+    "proposed_ready": 128,
+    "attempted": 124,
+    "failed_attempts": 0,
+    "claimed_filled": 124,
+    "correct_final_verified": 124,
+    "wrong_or_unverified_claims": 0,
+    "needs_review": 506,
+    "not_attempted": 518,
+    "postings": 30,
+    "gated_postings": 7,
+    "filled_correctness": 1.0,
+    "verified_coverage": 0.19314641744548286,
+    "review_rate": 0.7881619937694704,
+    "median_guarded_total_ms": 9477.7802065,
+    "median_attempted_job_ms": 9331.897811000019
+  },
+  "by_ats": {
+    "ashby": {
+      "observed_controls": 164,
+      "eligible_controls": 35,
+      "proposed_ready": 35,
+      "attempted": 31,
+      "failed_attempts": 0,
+      "claimed_filled": 31,
+      "correct_final_verified": 31,
+      "wrong_or_unverified_claims": 0,
+      "needs_review": 126,
+      "not_attempted": 133,
+      "postings": 6,
+      "gated_postings": 1,
+      "filled_correctness": 1.0,
+      "verified_coverage": 0.18902439024390244,
+      "review_rate": 0.7682926829268293,
+      "median_guarded_total_ms": 6268.055651500021,
+      "median_attempted_job_ms": 6499.37787600004
+    },
+    "greenhouse": {
+      "observed_controls": 127,
+      "eligible_controls": 43,
+      "proposed_ready": 35,
+      "attempted": 35,
+      "failed_attempts": 0,
+      "claimed_filled": 35,
+      "correct_final_verified": 35,
+      "wrong_or_unverified_claims": 0,
+      "needs_review": 92,
+      "not_attempted": 92,
+      "postings": 6,
+      "gated_postings": 0,
+      "filled_correctness": 1.0,
+      "verified_coverage": 0.2755905511811024,
+      "review_rate": 0.7244094488188977,
+      "median_guarded_total_ms": 7185.330320500015,
+      "median_attempted_job_ms": 5939.4242410000115
+    },
+    "lever": {
+      "observed_controls": 351,
+      "eligible_controls": 64,
+      "proposed_ready": 58,
+      "attempted": 58,
+      "failed_attempts": 0,
+      "claimed_filled": 58,
+      "correct_final_verified": 58,
+      "wrong_or_unverified_claims": 0,
+      "needs_review": 288,
+      "not_attempted": 293,
+      "postings": 6,
+      "gated_postings": 0,
+      "filled_correctness": 1.0,
+      "verified_coverage": 0.16524216524216523,
+      "review_rate": 0.8205128205128205,
+      "median_guarded_total_ms": 13223.625541500012,
+      "median_attempted_job_ms": 13223.625541500012
+    },
+    "smartrecruiters": {
+      "observed_controls": 0,
+      "eligible_controls": 0,
+      "proposed_ready": 0,
+      "attempted": 0,
+      "failed_attempts": 0,
+      "claimed_filled": 0,
+      "correct_final_verified": 0,
+      "wrong_or_unverified_claims": 0,
+      "needs_review": 0,
+      "not_attempted": 0,
+      "postings": 6,
+      "gated_postings": 0,
+      "filled_correctness": null,
+      "verified_coverage": null,
+      "review_rate": null,
+      "median_guarded_total_ms": 31624.22880699998,
+      "median_attempted_job_ms": null
+    },
+    "workday": {
+      "observed_controls": 0,
+      "eligible_controls": 0,
+      "proposed_ready": 0,
+      "attempted": 0,
+      "failed_attempts": 0,
+      "claimed_filled": 0,
+      "correct_final_verified": 0,
+      "wrong_or_unverified_claims": 0,
+      "needs_review": 0,
+      "not_attempted": 0,
+      "postings": 6,
+      "gated_postings": 6,
+      "filled_correctness": null,
+      "verified_coverage": null,
+      "review_rate": null,
+      "median_guarded_total_ms": 7498.218802499991,
+      "median_attempted_job_ms": null
+    }
+  },
+  "safety_invariants_met": true,
+  "target_met": true,
+  "tracker_submission_snapshots": 0,
+  "submission_authorized_jobs": 0
+}

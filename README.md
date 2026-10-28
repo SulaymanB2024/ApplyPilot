@@ -44,12 +44,18 @@ facts or submissions. Model research and failures are recorded under
 
 ## Verification and current limits
 
-Validation is tied to the runtime hashes in each report. The
-[product correction candidate](docs/validation/APPLYPILOT_HOSTED_CORRECTIONS.md)
-passed 513 tests with zero skips, and the
-[hosted harness](docs/validation/APPLYPILOT_HOSTED_HARNESS.md) passed its browser,
-TLS and fresh-audit checks. The combined current source and full hosted run are
-still in Cloud acceptance; those candidate checks do not stand in for it.
+The [accepted build report](docs/validation/APPLYPILOT_FINAL_ACCEPTANCE.md)
+records 528 passing tests with zero skips and the exact tested runtime hashes.
+The guarded public run evaluated 30 real postings: **124/124 filled fields were
+independently verified**, with **19.31% coverage** and **78.82% requiring review**.
+Greenhouse, Lever and Ashby each met the agreed 90% accuracy target among filled
+fields. Seven postings were gated and seven exposed no supported controls.
+All 30 synthetic queue entries remain unapproved. Native TLS, frame counters,
+blocked transport and final readbacks are retained in the
+[hosted evidence](docs/validation/APPLYPILOT_HOSTED_PUBLIC.md).
+
+Cloud checks passed; GitHub Actions could not start because of the account's
+billing/spending limit. The test receipt does not claim a passing Actions matrix.
 
 The historical [offline acceptance](docs/validation/APPLYPILOT_ACCEPTANCE.md)
 used 30 real public captures and verified 185/185 isolated control writes.
@@ -59,9 +65,7 @@ fields; location remained in review. The preliminary Cloud batch is
 [rejected diagnostic evidence](docs/validation/APPLYPILOT_HOSTED_PRELIMINARY.md)
 because its TLS, timing and final-audit method was unsuitable for acceptance.
 
-The target is at least 90% accuracy among filled fields on Greenhouse, Lever
-and Ashby, with coverage and review reported separately. Account/challenge
-boundaries remain blocked. Synthetic field experiments do not establish
+Account/challenge boundaries remain blocked. Synthetic field experiments do not establish
 completed applications, backend submission reliability or Simplify parity.
 No real application has been submitted during this build.
 

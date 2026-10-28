@@ -42,3 +42,11 @@ Actions did not execute: the current check annotation says account payments or
 the spending limit prevented the jobs from starting. That is an environmental
 limit, not a passing multi-version Actions matrix. No billing or repository
 protection settings were changed.
+
+The new executable Cloud launcher at source
+`f615f9051a92c511b68c816f10ebe4aa8052ec40` passed focused Ruff and compilation
+in task `task_e_6ae1d8a2dc788333b4a9c43b6abca0bf`. The explicit negative control
+`python -O ... run_cloud_hosted.require(False, 'optimization gate')` exited 1
+with the intended `RuntimeError: optimization gate`; its checks cannot disappear
+under Python optimization. Source hashes matched before execution. TLS and the
+actual hosted outcome are separate observations in the hosted report.
