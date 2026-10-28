@@ -380,7 +380,9 @@ def test_browser_gate_in_shadow_and_late_semantics_change_block_writes_or_naviga
     page.locator("#host").evaluate(
         'el => el.shadowRoot.innerHTML="<div data-sitekey=example>Applicant challenge</div>"'
     )
-    assert engine.discover() == [] and engine.discovery_errors == ["challenge requires user action at jobs.smartrecruiters.com"]
+    assert engine.discover() == [] and engine.discovery_errors == [
+        "challenge requires user action at jobs.smartrecruiters.com"
+    ]
     mount(
         page,
         "smartrecruiters",
@@ -418,3 +420,25 @@ def test_browser_navigation_rejects_a_different_requisition(page):
     engine.run({"email": "morgan@example.test"})
     assert engine.discovery_errors == ["application_scope_changed_requires_review"]
     assert page.locator("input").input_value() == ""
+
+
+def test_browser_nested_captured_shadow_boundaries_are_discovered(page):
+    mount(page, "smartrecruiters", (FIXTURES / "smartrecruiters/nested-shadow.synthetic.html").read_text())
+    engine = AutofillEngine(page)
+    fields = engine.discover()
+    assert len(fields) == 4
+    assert {f.control_id for f in fields} == {
+        "first-name-input",
+        "email-input",
+        "spl-form-element_5",
+        "spl-form-element_12",
+    }
+    assert next(f for f in fields if f.label == "Phone number").selector.count(">>>") == 2
+    assert next(f for f in fields if f.label == "Country code").selector.count(">>>") == 2
+
+
+def test_browser_provider_challenge_is_a_gate_instead_of_an_empty_form(page):
+    mount(page, "smartrecruiters", (FIXTURES / "smartrecruiters/provider-challenge.synthetic.html").read_text())
+    engine = AutofillEngine(page)
+    assert engine.discover() == []
+    assert engine.discovery_errors == ["challenge requires user action at jobs.smartrecruiters.com"]

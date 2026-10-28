@@ -122,12 +122,31 @@ PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_ats2_offline.py tests/te
 PYTHONPATH=src .venv/bin/python scripts/measure_ats2.py
 ```
 
-**74 passed, 31 deselected in 1.95s**. Deselected browser/legacy executor tests
+**74 passed, 33 deselected in 12.21s** on the final focused run. The earlier
+browser-free run passed 74 checks in 1.95s. Deselected browser/legacy executor tests
 were intentionally not executed. Focused Ruff and `git diff --check` pass.
 The default measurement command is browser-free; `--browser` is reserved for
 an authorized Cloud run. No full suite, account creation, application submission,
 employer contact or current hosted write was performed.
 
-Next delivery: commit/push this follow-up, open the requested draft fork PR
-against `claude/base-20261027`, post exactly three plain lines under the shared
-board's `For Claude`, and leave integration/Cloud qualification with the lead.
+## Delivery and next owner
+
+- Checkpoint `557c381` and diagnosis/gate implementation `10326a2` are pushed to
+  `fork/codex/applypilot-workday-sr-20261028`.
+- [Draft fork PR 15](https://github.com/SulaymanB2024/ApplyPilot/pull/15) was
+  created and read back as OPEN/draft, targeting `claude/base-20261027` with the
+  requested before/after numbers and their metric boundary. No merge.
+- Exactly three plain lines were inserted at the top of `For Claude` in
+  `claude-managed/BOARD.md` and read back. They include the commits/PR, provider
+  challenge evidence, selector numbers, tenant gate, checks and file boundaries.
+- Added deferred browser regressions for the nested captured shadow paths and
+  provider gate; these remain unexecuted under the no-local-browser direction.
+- `output/` is not tracked. `copilot/service.py` matches base Git blob
+  `a0ca52bed863d3ff023ab4f89c8f70aace84f22f`. The original primary checkout and
+  APPLYPILOT/Cloud lanes were preserved.
+
+The ApplyPilot lead owns integration with the coverage tasks, approval-queue
+presentation of `PlanGate`, composed copilot navigation, and fresh Cloud
+hydration/JavaScript/hosted qualification. Do not convert selector readiness,
+prior synthetic readbacks or provider/account gates into live coverage claims.
+No account, application or employer communication is authorized by this work.
