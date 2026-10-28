@@ -56,3 +56,62 @@ def test_empty_results_have_null_rates() -> None:
     assert summary["coverage"] is None
     assert summary["needs_review_rate"] is None
     assert summary["median_time_per_application_ms"] is None
+
+
+def _one_control_score(expectation: dict, value: str, *, options: list[str] | None = None) -> str:
+    field = control("field", "Question", control_type="custom-dropdown")
+    field["options"] = options or []
+    data = {"postings": [{
+        "benchmark_id": "tiny-1", "ats": "greenhouse", "controls": [field],
+        "audits": [{"field": {"field_id_sha256": "field"},
+                    "final_readback": {"found": True, "selected_label": value}}],
+    }]}
+    return score_results(data, {("tiny-1", "question"): expectation})["controls"][0]["category"]
+
+
+def test_decline_category_requires_observed_decline_option() -> None:
+    expectation = {"category": "expected", "decline": True}
+
+    assert _one_control_score(
+        expectation, "I prefer not to say", options=["Female", "I prefer not to say"]
+    ) == "correct"
+    assert _one_control_score(
+        expectation, "Female", options=["Female", "I prefer not to say"]
+    ) == "missed"
+    assert _one_control_score(expectation, "Decline to answer", options=[]) == "missed"
+
+
+def test_numeric_bucket_expectation_matches_range_label() -> None:
+    expectation = {"category": "expected", "numeric_range": 2.8}
+
+    assert _one_control_score(expectation, "2-4", options=["0-1", "2-4", "5-7"]) == "correct"
+    assert _one_control_score(expectation, "5-7", options=["0-1", "2-4", "5-7"]) == "missed"
+
+
+def test_language_group_scores_selected_and_unselected_members() -> None:
+    expectations = {("tiny-1", "languages"): {
+        "category": "expected", "answer": ["English (ENG)"],
+        "members": {"english (eng)": "selected", "other": "unselected"},
+    }}
+    data = {"postings": [{
+        "benchmark_id": "tiny-1", "ats": "lever",
+        "controls": [control("english", "English (ENG)", "Languages", "checkbox"),
+                     control("other", "Other", "Languages", "checkbox")],
+        "audits": [
+            {"field": {"field_id_sha256": "english"},
+             "final_readback": {"found": True, "checked": True}},
+            {"field": {"field_id_sha256": "other"},
+             "final_readback": {"found": True, "checked": False}},
+        ],
+    }]}
+
+    assert [row["category"] for row in score_results(data, expectations)["controls"]] == [
+        "correct", "correct_unselected"
+    ]
+
+
+def test_file_name_expectation_matches_readback() -> None:
+    expectation = {"category": "expected", "answer": "morgan-example-resume.pdf"}
+
+    assert _one_control_score(expectation, "morgan-example-resume.pdf") == "correct"
+    assert _one_control_score(expectation, "different-resume.pdf") == "missed"

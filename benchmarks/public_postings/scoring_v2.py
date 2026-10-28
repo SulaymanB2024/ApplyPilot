@@ -7,6 +7,7 @@ import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import re
 import statistics
 from typing import Any, Mapping
 
@@ -16,6 +17,17 @@ except ImportError:
     from expectations_v2 import EXPECTATIONS, normalize_question
 
 CATEGORIES = ("correct", "correct_unselected", "held_for_approval", "drafted", "gated", "missed")
+DECLINE_PHRASES = (
+    "Decline to self-identify",
+    "Decline To Self Identify",
+    "I don't wish to answer",
+    "I do not wish to answer",
+    "I prefer not to say",
+    "Prefer not to say",
+    "Choose not to disclose",
+    "I decline to self-identify for protected veteran status",
+    "Decline to answer",
+)
 
 
 def _question(control: Mapping[str, Any]) -> str:
@@ -39,6 +51,25 @@ def _same(actual: Any, expected: Any) -> bool:
     return False
 
 
+def _range_contains(label: Any, value: Any) -> bool:
+    """Whether a human-readable numeric bucket label contains ``value``."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    text = normalize_question(str(label)).replace("–", "-").replace("—", "-")
+    match = re.search(r"(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)", text)
+    if match:
+        return float(match.group(1)) <= number <= float(match.group(2))
+    match = re.search(r"(-?\d+(?:\.\d+)?)\s*\+", text)
+    return bool(match and number >= float(match.group(1)))
+
+
+def _observed_options(control: Mapping[str, Any]) -> list[Any]:
+    options = control.get("options", [])
+    return list(options) if isinstance(options, list) else []
+
+
 def _readbacks(posting: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
     rows: dict[str, Mapping[str, Any]] = {}
     for audit in posting.get("audits", []):
@@ -51,7 +82,15 @@ def _readbacks(posting: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
 
 def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapping[str, Any] | None,
                    expectations: Mapping[tuple[str, str], Mapping[str, Any]]) -> str:
-    expectation = expectations.get((benchmark_id, _question(control)), {"category": "no_expectation"})
+    question = _question(control)
+    expectation = expectations.get((benchmark_id, question))
+    if expectation is None:
+        # A public posting contains this typo; tolerate either spelling without
+        # weakening matching for unrelated questions.
+        alias = question.replace("sponorship", "sponsorship")
+        if alias == question:
+            alias = question.replace("sponsorship", "sponorship")
+        expectation = expectations.get((benchmark_id, alias), {"category": "no_expectation"})
     category = expectation["category"]
     if category in {"held_for_approval", "drafted", "gated"}:
         return str(category)
@@ -71,6 +110,13 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
     actual = readback.get("selected_label")
     if actual is None:
         actual = readback.get("value")
+    if expectation.get("decline") is True:
+        observed = _observed_options(control)
+        is_observed = any(_same(actual, option) for option in observed)
+        is_decline = any(_same(actual, phrase) for phrase in DECLINE_PHRASES)
+        return "correct" if is_observed and is_decline else "missed"
+    if "numeric_range" in expectation:
+        return "correct" if _range_contains(actual, expectation["numeric_range"]) else "missed"
     answer = expectation.get("answer")
     answers = answer if isinstance(answer, list) else [answer]
     return "correct" if any(_same(actual, item) for item in answers) else "missed"

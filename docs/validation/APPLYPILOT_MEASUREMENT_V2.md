@@ -23,9 +23,9 @@ readbacks.
 | Needs review | 506/642 (78.82%) | 506/642 (78.82%) |
 | Median time per application | 9,477.78 ms | 9,477.78 ms |
 | Held for approval | not categorized | 20 controls |
-| Drafted narrative | not categorized | 44 controls |
+| Drafted narrative | not categorized | 39 controls |
 | Gated | not categorized | 18 controls |
-| Missed | 518 controls | 436 controls |
+| Missed | 518 controls | 441 controls |
 
 The unchanged coverage is expected for this historical artifact. The runner
 retained final readbacks for attempted controls, but it did not retain final
@@ -34,17 +34,17 @@ assume that those controls were unchecked: a control without a final readback
 can never be correct. A future v2 run can therefore credit verified unselected
 group members without the old 1-of-N penalty.
 
-At question granularity, v2 reports 111 correct, 14 held for approval, 44
-drafted, 14 gated, and 142 missed questions across 325 observed questions.
+At question granularity, v2 reports 111 correct, 14 held for approval, 39
+drafted, 14 gated, and 147 missed questions across 325 observed questions.
 
 ## V2 control categories by observed ATS
 
 | ATS | Correct | Correct unselected | Held | Drafted | Gated | Missed | Observed |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ashby | 31 | 0 | 2 | 12 | 18 | 101 | 164 |
-| Greenhouse | 35 | 0 | 4 | 5 | 0 | 83 | 127 |
+| Ashby | 31 | 0 | 2 | 10 | 18 | 103 | 164 |
+| Greenhouse | 35 | 0 | 4 | 2 | 0 | 86 | 127 |
 | Lever | 58 | 0 | 14 | 27 | 0 | 252 | 351 |
-| **Total** | **124** | **0** | **20** | **44** | **18** | **436** | **642** |
+| **Total** | **124** | **0** | **20** | **39** | **18** | **441** | **642** |
 
 Workday and SmartRecruiters had no observed application controls in the
 accepted run, so they do not appear in this observed-control table.
@@ -57,11 +57,28 @@ Workday exposed an account gate and therefore contributed no captured questions.
 
 | ATS | Expected answer | Held for approval | Drafted | Gated | No expectation | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Greenhouse | 76 | 6 | 7 | 0 | 20 | 109 |
-| Lever | 82 | 8 | 27 | 0 | 18 | 135 |
-| Ashby | 43 | 3 | 12 | 14 | 25 | 97 |
+| Greenhouse | 92 | 6 | 3 | 0 | 8 | 109 |
+| Lever | 94 | 8 | 27 | 0 | 6 | 135 |
+| Ashby | 57 | 3 | 10 | 12 | 15 | 97 |
 | SmartRecruiters | 54 | 0 | 6 | 0 | 19 | 79 |
-| **Total** | **255** | **17** | **52** | **14** | **82** | **420** |
+| **Total** | **297** | **17** | **46** | **12** | **48** | **420** |
+
+## Corrections (CV11b)
+
+- Language expectations now select captured English labels and explicitly leave
+  every other Lever language member unselected; Datadog expects English.
+- Prior-employer, office-days, country/timezone, typo-bearing sponsorship, and
+  referral-source questions now use the synthetic applicant's explicit facts.
+- EEO declines are semantic expectations restricted to an observed option with
+  one of the scorer's explicit decline phrases, rather than a possibly absent
+  literal label.
+- Experience answers now use the captured `2` and `2-4` bucket labels instead
+  of the raw `2.8` profile value.
+- Labeled résumé and cover-letter file inputs now expect
+  `morgan-example-resume.pdf` and `morgan-example-cover-letter.pdf`. The
+  `synthetic_documents.py` module is not present on this branch, so CV11b
+  hard-codes those reviewed names; unlabeled Ashby parse inputs stay without an
+  expectation, and cover-letter textareas stay drafted.
 
 ## Reproduction
 
