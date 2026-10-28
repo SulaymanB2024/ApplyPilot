@@ -291,14 +291,15 @@ branch SHA, fetched the fork, fast-forwarded this integration checkout and
 rechecked the same tested runtime-tree hash. The normal `gh pr merge --merge`
 path matched reviewed head `e1d9a63` and used no admin/bypass flag.
 
-Build, quick-start, queue and the bounded thirty-posting dry-run report are
-shipped on the requested fork base. The 90% correctness target is interpreted
-as accuracy among proposed/attempted fields, with coverage and review reported
-separately, as stated during the optional clarification. No answer to that
-optional metric question has been treated as action authorization. Actual
-production use, account creation, hosted fills/uploads and application sending
-still require their own appropriate job/data approvals and fresh evidence.
-All-live-control coverage and Simplify parity remain unproved.
+Build, quick-start, queue and the bounded thirty-posting offline dry-run report
+are shipped on the requested fork base. Conditional proposal/write accuracy is
+100%; coverage and review are separate. The optional target-definition question
+has no answer, so these conditional scores do not close the requested hosted
+end-to-end proof or establish the 90% all-fields target. The goal stays active.
+Synthetic public-form dry runs are within the user's request; root is checking
+a tab-scoped outgoing-request guard before entering any values. Exact-job
+approval remains mandatory for real submissions, account creation or employer
+messages. All-live-control coverage and Simplify parity remain unproved.
 
 At closeout the original checkout remains on
 `codex/second-mac-campaign-sync-20260808` with **26 dirty/untracked entries**
