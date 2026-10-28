@@ -176,6 +176,40 @@ class ScreeningFacts(ProfileModel):
     preferred_programming_language: str | None = None
 
 
+class StandingConsents(ProfileModel):
+    """Decisions the applicant makes once for recurring consent questions.
+
+    ``None`` means ask per job (the question is held for exact-job approval).
+    """
+
+    attestation: bool | None = None
+    privacy_acknowledgement: bool | None = None
+    arbitration: bool | None = None
+    recording_consent: bool | None = None
+    marketing_opt_in: bool | None = None
+
+
+class EssayTemplate(ProfileModel):
+    """An applicant-approved answer for a recurring essay question.
+
+    ``match`` holds case-insensitive regular expressions; a question uses the
+    template only when exactly one template matches. ``{company}`` and
+    ``{role}`` are replaced with the posting's employer and title.
+    """
+
+    name: str
+    match: list[str]
+    template: str
+
+
+class StandingAnswers(ProfileModel):
+    """Answers the applicant gives once so unattended runs can fill them."""
+
+    consents: StandingConsents = Field(default_factory=StandingConsents)
+    essay_templates: list[EssayTemplate] = Field(default_factory=list)
+    additional_information: str | None = None
+
+
 class SalaryRules(ProfileModel):
     """Applicant-owned compensation constraints, not an authorization to negotiate."""
 
@@ -202,5 +236,6 @@ class ProfileV2(ProfileModel):
     start_date: StartDate = Field(default_factory=StartDate)
     eeo: EEOPreferences = Field(default_factory=EEOPreferences)
     screening: ScreeningFacts = Field(default_factory=ScreeningFacts)
+    standing: StandingAnswers = Field(default_factory=StandingAnswers)
     salary: SalaryRules = Field(default_factory=SalaryRules)
     review_required: list[str] = Field(default_factory=list)

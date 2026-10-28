@@ -82,7 +82,8 @@ def answer_screening_question(
     broader fact. Model probabilities never authorize screening facts.
     """
     prediction = rules_baseline(control)
-    if prediction.slot == "unknown" and classifier is not None:
+    rule_matched = prediction.slot != "unknown"
+    if not rule_matched and classifier is not None:
         prediction = classifier.classify(control)
     slot = prediction.slot
     label = " ".join(control.label.lower().split())
@@ -94,7 +95,8 @@ def answer_screening_question(
         return review("negated or conditional screening wording requires review")
     # Sponsorship and restrictive-agreement questions are single facts whose
     # standard legal wording always contains alternatives.
-    single_fact = slot == "screening.sponsorship" or bool(re.search(r"\bbound by any agreements?\b|\brestrictive agreements?\b", label))
+    single_fact = slot == "screening.sponsorship" or bool(re.search(
+        r"\bbound by any agreements?\b|\brestrictive agreements?\b|\bnon-?compete\b|\bnon-?solicitation\b", label))
     if re.search(r"\b(and|or)\b", _without_benign_alternatives(label)) and not single_fact:
         return review("compound screening wording requires review")
 
@@ -105,6 +107,10 @@ def answer_screening_question(
             return AnswerDecision(AnswerState.NEEDS_REVIEW, fact.slot, None, 1.0, "profile fact has not been reviewed")
         state = AnswerState.FILLED if fact.value is not None else AnswerState.NEEDS_REVIEW
         return AnswerDecision(state, fact.slot, fact.value, 1.0, fact.reason)
+
+    if not rule_matched:
+        # A model score can prioritize review; it cannot establish a fact.
+        return review("model classification alone cannot establish a screening answer")
 
     value: Any = None
     source_paths: tuple[str, ...] = ()

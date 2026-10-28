@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from applypilot.answers import AnswerBank, AnswerService
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
+from applypilot.answers.standing import standing_consent_choice, standing_essay
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
@@ -351,7 +352,12 @@ class FormAssistant:
                     field.field_id, reviewed_text, required=field.required,
                     options=choices, control_type=field.control_type,
                 )
-                if hold is not None:
+                standing_choice = None if hold is None else standing_consent_choice(
+                    hold.kind, getattr(profile.standing.consents, hold.kind, None), hold.options, field.control_type,
+                )
+                if standing_choice is not None:
+                    value, state, reason = standing_choice, "ready", "standing consent answer"
+                elif hold is not None:
                     state = "held_for_approval"
                     reason = "consent choice requires exact-job approval"
                     holds.append(hold)
@@ -379,8 +385,15 @@ class FormAssistant:
                 answer = screening_answer
                 value, reason = answer.value, answer.reason
                 state = "ready" if answer.state == "filled" else "needs_review"
-            elif (field.control_type == "textarea" and slot != "contact.address") or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b|\b(referral|referred|referrer|previously applied|if different)\b", question, re.I):
+            elif ((field.control_type == "textarea" and slot != "contact.address")
+                  or is_optional_additional_information(question, required=field.required)
+                  or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b|\b(referral|referred|referrer|previously applied|if different)\b", question, re.I)):
                 reason = "narrative or third-party context requires an explicit answer"
+                essay = (standing_essay(question, profile.standing, employer=job.employer, title=job.title,
+                                        required=field.required)
+                         if field.control_type in {"textarea", "text"} else None)
+                if essay is not None:
+                    value, state, reason = essay, "ready", "standing answer template"
             elif slot.startswith("documents.") or field.control_type == "file":
                 reason = "document upload requires a reviewed job-bound document and explicit permission"
                 kind = "cover_letter" if rule.slot == "documents.cover_letter" else "resume" if rule.slot == "documents.resume" else ""

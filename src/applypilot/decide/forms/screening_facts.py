@@ -156,7 +156,7 @@ def resolve_screening_fact(
                 requires = now or future
         return _boolean("sponsorship.requires_future", requires, options)
 
-    if re.search(r"\bhow did you (?:hear|find out|learn) about\b", lower):
+    if re.search(r"\bhow (?:did )?you (?:hear|heard|find out|found out|learn(?:ed)?) about\b", lower):
         source = _fact(profile, "referral_source")
         if not isinstance(source, str) or not source.strip():
             return ScreeningFactResolution(True, "screening.referral_source", reason="referral source is missing")
@@ -164,7 +164,7 @@ def resolve_screening_fact(
         return ScreeningFactResolution(True, "screening.referral_source", rendered,
                                        "explicit reviewed screening fact" if rendered else "referral source is not uniquely offered")
 
-    if re.search(r"\bbound by any agreements?\b|\brestrictive agreement\b", lower):
+    if re.search(r"\bbound by any agreements?\b|\brestrictive agreements?\b|\bnon-?compete\b|\bnon-?solicitation\b", lower):
         return _boolean("screening.bound_by_restrictive_agreement", _fact(profile, "bound_by_restrictive_agreement"), options)
 
     return ScreeningFactResolution(False)
