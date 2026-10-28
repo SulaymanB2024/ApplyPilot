@@ -186,6 +186,13 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         if not observed and control.get("control_type") == "custom-dropdown":
             is_observed = True
         return "correct" if is_observed and is_decline else "missed"
+    if expectation.get("affirm") is True:
+        # A consent combobox whose options were never captured: the committed
+        # value must be an affirmative choice and not a decline.
+        text = str(actual or "").strip()
+        affirmative = re.search(r"\b(?:yes|agree|accept|acknowledge|confirm|consent|certify|understand)\b", text, re.I)
+        declining = re.search(r"\b(?:no|not|decline|don't|do not|disagree)\b", text, re.I)
+        return "correct" if text and affirmative and not declining else "missed"
     if "answer_prefix" in expectation:
         return "correct" if str(actual or "").strip().startswith(expectation["answer_prefix"]) else "missed"
     if "numeric_range" in expectation:

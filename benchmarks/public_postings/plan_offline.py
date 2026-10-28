@@ -153,7 +153,8 @@ def render(result: dict[str, Any]) -> str:
              "| Replay | Expected-question gaps | Wrong ready plans |", "| --- | ---: | ---: |",
              "| Initial FX6 replay (before planner fixes) | 116 | 18 |",
              "| After FX6 | 97 | 1 |",
-             f"| Current (replay keyed like scoring_v2, documents, wording fixes) | {len(gaps)} | {len(wrong)} |", "",
+             "| Replay keyed like scoring_v2, documents, wording fixes | 62 | 0 |",
+             f"| Current (standing answers for consents and essays) | {len(gaps)} | {len(wrong)} |", "",
              f"**Current: {len(gaps)} expected questions remain gaps; {len(wrong)} are wrong ready plans.** "
              "Greenhouse comboboxes (async_options) are only measurable live: the capture never opened them.", "",
              "## Gap counts by ATS", "", "| ATS | Gaps |", "| --- | ---: |"]
