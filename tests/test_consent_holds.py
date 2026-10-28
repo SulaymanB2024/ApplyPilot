@@ -133,3 +133,12 @@ def test_confirm_email_is_contact_data_not_an_attestation_hold():
     assert proposal.state == "ready"
     assert proposal.slot == "contact.email"
     assert proposal.value == "morgan@example.test"
+
+
+def test_future_opportunity_contact_is_marketing_consent() -> None:
+    from applypilot.copilot.consents import classify_consent
+
+    hold = classify_consent("c", "Palantir Technologies has my consent to contact me about future job opportunities.",
+                            required=False, options=("Palantir Technologies has my consent to contact me about future job opportunities.",),
+                            control_type="checkbox")
+    assert hold is not None and hold.kind == "marketing_opt_in"

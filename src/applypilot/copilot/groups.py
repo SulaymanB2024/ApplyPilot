@@ -28,6 +28,15 @@ _CITIZENSHIP = re.compile(r"\b(citizen\w*|nationality|passport\w*)\b", re.I)
 _PERMANENT_RESIDENCE = re.compile(r"\bpermanent[ -]?residen(?:ce|cy|t)\b", re.I)
 _REFERRAL = re.compile(r"\b(how did you hear|referral source|referred by|source)\b", re.I)
 _MULTI_CONTROL_TYPES = {"custom-dropdown", "combobox", "multi-select"}
+# Residence is the contact country, not a work-authorization list.
+_RESIDENCE = re.compile(r"\b(?:reside|residence|currently live|based in)\b", re.I)
+_YES_NO = re.compile(r"^(?:yes|no)\b", re.I)
+
+
+def _is_yes_no(options: Iterable[str]) -> bool:
+    """A yes/no question about a country is a fact question, not a country list."""
+    offered = [str(option).strip() for option in options if str(option).strip()]
+    return bool(offered) and len(offered) <= 4 and any(_YES_NO.match(option) for option in offered)
 
 
 def _words(value: str) -> tuple[str, ...]:
@@ -68,7 +77,7 @@ def _kind(question: str) -> str | None:
         return "citizenship"
     if _LANGUAGE.search(question):
         return "language"
-    if _COUNTRY.search(question):
+    if _COUNTRY.search(question) and not _RESIDENCE.search(question):
         return "country"
     if _REFERRAL.search(question):
         return "referral"
@@ -127,7 +136,7 @@ def answer_groups(fields: Iterable[FieldState], profile: ProfileV2) -> dict[str,
         if len(members) < 2:
             continue
         kind = _kind(_question(members[0]))
-        if kind is None:
+        if kind is None or _is_yes_no(member.label for member in members):
             continue
         # Browser values are frequently opaque database ids (notably
         # Greenhouse).  The visible label is the offered option applicants can
@@ -143,7 +152,7 @@ def answer_groups(fields: Iterable[FieldState], profile: ProfileV2) -> dict[str,
         if field.control_type not in _MULTI_CONTROL_TYPES or not field.options:
             continue
         kind = _kind(_question(field))
-        if kind is None:
+        if kind is None or _is_yes_no(field.options):
             continue
         selected, reason = _resolve(list(field.options), _wanted(profile, kind), kind)
         if selected is not None and field.control_type != "multi-select":

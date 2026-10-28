@@ -137,3 +137,22 @@ def test_browser_fills_and_reads_back_every_group_member(fixture, profile, expec
         assert [action.observed for action in actions] == expected
         assert page.locator('input[type="checkbox"]').evaluate_all("els => els.map(el => el.checked)") == expected
         browser.close()
+
+
+def test_yes_no_and_residence_questions_are_not_country_lists() -> None:
+    from applypilot.autofill import FieldState
+    from applypilot.copilot.groups import answer_groups
+    from applypilot.profile_v2 import ProfileV2
+
+    profile = ProfileV2.model_validate({"work_authorization": {"authorized": True, "countries": ["US"]}})
+
+    def combobox(field_id: str, label: str, options: tuple[str, ...]) -> FieldState:
+        return FieldState(field_id=field_id, frame_url="https://jobs.example.test/1", selector="#" + field_id,
+                          tag="input", control_type="custom-dropdown", label=label, options=options)
+
+    fields = [combobox("auth", "Are you authorized to work in the country for which you applied?", ("Yes", "No")),
+              combobox("home", "Please select the country where you currently reside.", ("Canada", "United States")),
+              combobox("work", "Which countries would you work in?", ("Canada", "United States"))]
+    answers = answer_groups(fields, profile)
+    assert "auth" not in answers and "home" not in answers
+    assert answers["work"].values == {"work": "United States"}

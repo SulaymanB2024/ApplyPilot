@@ -28,7 +28,8 @@ class ConsentHold:
 
 
 _RECORDING = re.compile(r"\b(record(?:ing|ed)?|note[- ]?takers?|transcri(?:be|ption)|interview notes?)\b", re.I)
-_MARKETING = re.compile(r"\b(whats\s*app|sms|text messages?|marketing|promotional|job alerts?|receive messages?)\b", re.I)
+_MARKETING = re.compile(r"\b(whats\s*app|sms|text messages?|marketing|promotional|job alerts?|receive messages?|"
+                        r"contact me about (?:future|other|new) (?:job )?opportunit\w*|future (?:job )?opportunities)\b", re.I)
 _ARBITRATION = re.compile(r"\barbitration\b", re.I)
 _PRIVACY = re.compile(r"\b(privacy|data (?:processing|protection)|processed in accordance)\b", re.I)
 _ATTESTATION = re.compile(r"\b(certif(?:y|ication)|attest|acknowledge|i understand|agree|true and (?:correct|complete)|information provided)\b", re.I)
