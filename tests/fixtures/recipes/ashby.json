@@ -1,0 +1,1 @@
+{"recipe":"ashby","url":"https://jobs.ashbyhq.com/example/11111111-1111-1111-1111-111111111111/application","primary_selectors":{"first_name":"input[name='_systemfield_name']","email":"input[name='_systemfield_email']","location":"button[aria-haspopup='listbox']","resume":"input[type='file'][name='_systemfield_resume']"}}

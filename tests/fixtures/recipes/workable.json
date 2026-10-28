@@ -1,0 +1,1 @@
+{"recipe":"workable","url":"https://apply.workable.com/example/j/ABC123/","primary_selectors":{"first_name":"input[name='firstname']","email":"input[name='email']","location":"button[aria-haspopup='listbox']","resume":"input[type='file'][name='resume']"}}

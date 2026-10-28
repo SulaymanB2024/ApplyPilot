@@ -1,0 +1,1 @@
+{"recipe":"taleo","url":"https://example.taleo.net/careersection/ext/jobapply.ftl","primary_selectors":{"first_name":"input[id*='firstName']","email":"input[id*='email']","location":"select[id*='country']","resume":"input[type='file'][id*='resume']"}}

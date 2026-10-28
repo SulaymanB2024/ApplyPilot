@@ -1,0 +1,1 @@
+{"recipe":"workday","url":"https://example.wd5.myworkdayjobs.com/en-US/jobs/job/Test_R1","primary_selectors":{"first_name":"input[data-automation-id='legalNameSection_firstName']","email":"input[data-automation-id='email']","location":"button[data-automation-id='promptIcon']","resume":"input[data-automation-id='file-upload-input-ref']"}}
