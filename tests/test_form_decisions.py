@@ -63,20 +63,22 @@ def test_classifier_uses_context_and_abstains_on_new_question() -> None:
 
 
 def test_common_screening_answers_require_explicit_profile_facts() -> None:
-    profile = {
-        "work_authorization": {"authorized": True, "requires_sponsorship": False},
-        "preferences": {"willing_to_relocate": True},
-        "availability": {"start_date": "2027-06-01"},
-        "compensation": {"salary_range": [90000, 110000]},
-        "education": {"graduation_date": "2027-05"},
-    }
+    from applypilot.profile_v2 import ProfileV2
+    profile = ProfileV2.model_validate({
+        "work_authorization": {"authorized": True},
+        "sponsorship": {"requires_now": False, "requires_future": False},
+        "relocation": {"willing": True},
+        "start_date": {"earliest": "2027-06-01"},
+        "salary": {"disclosure": "applicant_provided", "expectation": "90000–110000"},
+        "education": [{"institution": "Example University", "end_date": "2027-05-31"}],
+    }).model_dump(mode="json")
     cases = [
         ("Are you legally authorized to work?", "Yes"),
         ("Will you now or in the future require visa sponsorship?", "No"),
         ("Are you willing to relocate?", "Yes"),
         ("What is your earliest start date?", "2027-06-01"),
         ("What are your salary expectations?", "90000–110000"),
-        ("What is your expected graduation date?", "2027-05"),
+        ("What is your expected graduation date?", "2027-05-31"),
     ]
     for label, expected in cases:
         decision = answer_screening_question(FieldControl(label=label), profile)

@@ -6,6 +6,7 @@ This package is licensed under the GNU Affero General Public License v3.0.
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import re
 import tempfile
@@ -19,7 +20,7 @@ from .models import Answer, AnswerSource, AnswerStatus
 def normalize_question(question: str) -> str:
     """Normalize a question for exact semantic-looking, non-fuzzy lookup."""
     normalized = unicodedata.normalize("NFKC", question).casefold()
-    normalized = re.sub(r"[^\w\s]", " ", normalized)
+    normalized = re.sub(r"[^\w\s+#]", " ", normalized)
     return " ".join(normalized.split())
 
 
@@ -42,20 +43,36 @@ class AnswerBank:
                 raise ValueError("answer bank entries must be an object")
             self._answers = entries
 
-    def lookup(self, question_id: str, question: str) -> Answer | None:
+    @staticmethod
+    def _key(question: str, context_key: str, choices: tuple[str, ...]) -> str:
+        if not context_key and not choices:
+            return normalize_question(question)
+        binding = json.dumps([normalize_question(question), context_key, choices], ensure_ascii=False)
+        return hashlib.sha256(binding.encode()).hexdigest()
+
+    def lookup(
+        self, question_id: str, question: str, *, context_key: str = "",
+        choices: tuple[str, ...] = (), max_characters: int | None = None,
+    ) -> Answer | None:
         """Return an approved saved answer for an exact normalized question."""
-        entry = self._answers.get(normalize_question(question))
+        entry = self._answers.get(self._key(question, context_key, choices))
         if entry is None:
             return None
         value = entry["value"]
         if isinstance(value, list):
             value = tuple(str(item) for item in value)
+        selected = (value,) if isinstance(value, str) else value
+        if choices and any(item not in choices for item in selected):
+            return None
+        if max_characters is not None and any(len(item) > max_characters for item in selected):
+            return None
         return Answer(
             question_id=question_id,
             question=question,
             value=value,
             source=AnswerSource.SAVED,
             status=AnswerStatus.APPROVED,
+            context_key=context_key, choices=choices, max_characters=max_characters,
         )
 
     def approve(self, answer: Answer) -> Answer:
@@ -66,9 +83,11 @@ class AnswerBank:
             value=answer.value,
             source=answer.source,
             status=AnswerStatus.APPROVED,
+            context_key=answer.context_key, choices=answer.choices,
+            max_characters=answer.max_characters,
         )
         value: str | list[str] = list(approved.value) if isinstance(approved.value, tuple) else approved.value
-        self._answers[normalize_question(approved.question)] = {"value": value}
+        self._answers[self._key(approved.question, approved.context_key, approved.choices)] = {"value": value}
         self._save()
         return approved
 

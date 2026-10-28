@@ -64,3 +64,40 @@ def test_playwright_discovers_and_verifies_standard_controls(tmp_path):
         assert by_label["Country"].status == FieldStatus.FILLED
         assert by_label["Are you authorized to work?"].status == FieldStatus.NEEDS_REVIEW
         browser.close()
+
+
+def test_shadow_frames_dynamic_fields_and_controlled_readback():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<label for="email">Email</label><input id="email">
+        <label for="country">Country</label><select id="country"><option value="ca">Canada</option></select>
+        <label for="bool">Confirmed</label><input id="bool" type="checkbox">
+        <input type="submit" value="Never click"><button type="submit">Next and submit application</button>
+        <div id="host"></div><iframe srcdoc='<label for="name">Full name</label><input id="name">'></iframe>
+        <iframe srcdoc='<label for="name">Full name</label><input id="name">'></iframe>
+        <script>
+        document.querySelector('#host').attachShadow({mode:'open'}).innerHTML='<label for="email">Shadow email</label><input id="email">';
+        document.querySelector('#email').addEventListener('input', () => {
+          if (!document.querySelector('#dependent')) document.body.insertAdjacentHTML('beforeend','<label for="dependent">Dependent field</label><input id="dependent">');
+        });
+        </script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        initial = engine.discover()
+        assert len({f.field_id for f in initial}) == len(initial)
+        assert len([f for f in initial if f.label == 'Full name']) == 2
+        assert all(f.control_type != 'submit' for f in initial)
+        actions = engine.fill({'email':'one@example.test','shadow email':'two@example.test','country':'Canada',
+                               'full name':'Example Candidate','dependent field':'Re-discovered','confirmed':True})
+        outcomes = {action.field.label: action for action in actions}
+        assert outcomes['Shadow email'].status == FieldStatus.FILLED
+        assert outcomes['Country'].status == FieldStatus.FILLED
+        assert outcomes['Country'].observed == 'ca'
+        assert outcomes['Dependent field'].status == FieldStatus.FILLED
+        assert outcomes['Confirmed'].status == FieldStatus.FILLED
+        assert engine._click_named_button(('next',)) is False
+        page.set_content('<label for="revert">Controlled</label><input id="revert"><script>document.querySelector("input").addEventListener("input",e=>requestAnimationFrame(()=>e.target.value="reverted"))</script>')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        assert engine.fill({'controlled':'temporary'})[0].status == FieldStatus.FAILED
+        browser.close()

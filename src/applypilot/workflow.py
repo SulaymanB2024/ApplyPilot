@@ -1075,12 +1075,14 @@ class WorkflowStore:
             if form_review.get("fact_snapshot_path") != str(fact_snapshot_path):
                 raise WorkflowError(f"candidate {candidate_id} fact snapshot changed after dry-run")
             self._validate_persisted_evidence(form_review)
+            copilot_digest = self._copilot_plan_digest(run_id, candidate_id, form_fact_digest)
             bindings[candidate_id] = {
                 "canonical_url": row["canonical_url"],
                 "material_digest": row["material_digest"],
                 "form_review_digest": row["form_review_digest"],
                 "form_fact_digest": form_fact_digest,
                 "fact_snapshot_path": str(fact_snapshot_path),
+                "copilot_plan_digest": copilot_digest,
             }
         issued = datetime.now(timezone.utc)
         approval_id = "approval-" + secrets.token_hex(12)
@@ -1193,6 +1195,8 @@ class WorkflowStore:
                     f"candidate {candidate_id} already has legacy submission state {legacy_outcome}"
                 )
             binding = bindings.get(candidate_id) or {}
+            if binding.get("copilot_plan_digest", "") != self._copilot_plan_digest(run_id, candidate_id, form_fact_digest):
+                raise WorkflowError("approved form plan changed after review")
             if (
                 binding.get("canonical_url") != row["canonical_url"]
                 or binding.get("material_digest") != row["material_digest"]
@@ -1246,6 +1250,19 @@ class WorkflowStore:
             return request_path
         return None
 
+    def _copilot_plan_digest(self, run_id: str, candidate_id: str, fact_digest: str) -> str:
+        """Optional local form plans supplement, and never replace, ATS evidence."""
+        from applypilot.copilot.service import checked_plan
+        path = self._run_dir(run_id) / "copilot" / f"{candidate_id}.plan.json"
+        if not path.exists():
+            return ""
+        row = self._candidate(run_id, candidate_id)
+        try:
+            plan = checked_plan(path, official_url=row["canonical_url"], fact_digest=fact_digest)
+        except (ValueError, KeyError, TypeError) as exc:
+            raise WorkflowError("form plan requires renewed review: " + str(exc)) from exc
+        return str(plan["sha256"])
+
     def candidate_status(self, run_id: str, candidate_id: str) -> dict[str, Any]:
         row = self._candidate(run_id, candidate_id)
         return {
@@ -1257,6 +1274,13 @@ class WorkflowStore:
             "evidence_path": row["evidence_path"],
             "last_error": row["last_error"],
         }
+
+    def reviewed_materials(self, run_id: str, candidate_id: str) -> dict[str, Any]:
+        """Return only an unchanged, reviewed candidate's local document paths."""
+        row = self._candidate(run_id, candidate_id)
+        if row["state"] not in {"materials_ready", "dry_run_ready", "authorized"}:
+            raise WorkflowError("candidate does not have reviewed materials")
+        return self._validated_material_paths(row)
 
     def invalidate_form_review(
         self,

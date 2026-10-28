@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -44,13 +45,13 @@ def canonicalize_url(url: str) -> str:
     return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), path, query, ""))
 
 
-def _identity(employer: str, role: str, requisition_id: str) -> str:
+def _identity(employer: str, role: str, requisition_id: str, canonical_url: str = "") -> str:
     def normalized(value: str) -> str:
         return " ".join(value.casefold().split())
 
-    # A requisition ID is the strongest cross-site key. Without one, keep the
-    # employer/role pair stable while URL aliases remain separately searchable.
-    material = [normalized(employer), normalized(requisition_id) or normalized(role)]
+    # A same-title role can represent several requisitions or locations. Only
+    # explicit URL aliases or an employer-scoped requisition justify joining it.
+    material = [normalized(employer), normalized(requisition_id) or canonical_url or normalized(role)]
     return hashlib.sha256("\x1f".join(material).encode()).hexdigest()[:24]
 
 
@@ -124,7 +125,12 @@ class ApplicationTracker:
     """Persist and query application records in ApplyPilot's existing SQLite database."""
 
     def __init__(self, db_path: Path | str | None = None) -> None:
+        if db_path is not None and str(db_path) != ":memory:":
+            path = Path(db_path)
+            path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.connection = get_connection(db_path)
+        if db_path is not None and str(db_path) != ":memory:":
+            os.chmod(Path(db_path), 0o600)
         self._ensure_schema()
 
     def _ensure_schema(self) -> None:
@@ -155,6 +161,15 @@ class ApplicationTracker:
             );
             CREATE INDEX IF NOT EXISTS idx_application_timeline
                 ON application_status_timeline(application_id, event_id);
+            CREATE TABLE IF NOT EXISTS application_submission_snapshots (
+                application_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                captured_at TEXT NOT NULL,
+                documents_json TEXT NOT NULL,
+                questions_json TEXT NOT NULL,
+                field_states_json TEXT NOT NULL,
+                PRIMARY KEY(application_id, status, captured_at)
+            );
         """)
         self.connection.commit()
 
@@ -162,7 +177,7 @@ class ApplicationTracker:
         """Insert or refresh an application, de-duplicating URL aliases across sites."""
         canonical_url = canonicalize_url(record.canonical_url)
         alias = canonicalize_url(source_url) if source_url else canonical_url
-        expected_id = _identity(record.employer, record.role, record.requisition_id)
+        expected_id = _identity(record.employer, record.role, record.requisition_id, canonical_url)
         alias_row = self.connection.execute(
             "SELECT application_id FROM application_url_aliases WHERE canonical_url IN (?, ?)",
             (canonical_url, alias),
@@ -176,9 +191,19 @@ class ApplicationTracker:
         )
         with self.connection:
             previous = self.connection.execute(
-                "SELECT current_status FROM tracked_applications WHERE application_id = ?",
+                "SELECT current_status, documents_json, questions_json, field_states_json FROM tracked_applications WHERE application_id = ?",
                 (application_id,),
             ).fetchone()
+            if previous is not None and previous[0] != "drafted" and record.status == "drafted":
+                # A new planning pass must not erase the historical sent payload
+                # or make a submitted application appear to be an unsent draft.
+                for url in {canonical_url, alias}:
+                    self.connection.execute(
+                        "INSERT OR IGNORE INTO application_url_aliases VALUES (?, ?)", (url, application_id),
+                    )
+                return application_id
+            if previous is not None and previous[0] != "drafted":
+                payloads = tuple(previous[1:])
             self.connection.execute(
                 """INSERT INTO tracked_applications (
                        application_id, employer, role, requisition_id, canonical_url,
@@ -209,6 +234,8 @@ class ApplicationTracker:
                 )
             elif previous[0] != record.status:
                 self.add_status(application_id, record.status, occurred_at=now)
+            if record.status != "drafted":
+                self._snapshot(application_id, record.status, now)
         return application_id
 
     def add_status(
@@ -224,6 +251,11 @@ class ApplicationTracker:
             raise ValueError(f"status must be one of {STATUSES}")
         when = occurred_at or _now()
         with self.connection:
+            previous = self.connection.execute(
+                "SELECT current_status FROM tracked_applications WHERE application_id=?", (application_id,),
+            ).fetchone()
+            if previous is not None and previous[0] != "drafted" and status == "drafted":
+                raise ValueError("a submitted application cannot become a draft")
             cursor = self.connection.execute(
                 "UPDATE tracked_applications SET current_status=?, updated_at=? WHERE application_id=?",
                 (status, when, application_id),
@@ -235,6 +267,16 @@ class ApplicationTracker:
                    VALUES (?, ?, ?, ?)""",
                 (application_id, status, when, note),
             )
+            if status != "drafted":
+                self._snapshot(application_id, status, when)
+
+    def _snapshot(self, application_id: str, status: str, when: str) -> None:
+        self.connection.execute(
+            """INSERT OR IGNORE INTO application_submission_snapshots
+               SELECT application_id, ?, ?, documents_json, questions_json, field_states_json
+               FROM tracked_applications WHERE application_id=?""",
+            (status, when, application_id),
+        )
 
     def get(self, application_id: str) -> dict[str, object]:
         """Return one application with decoded snapshots and its timeline."""
@@ -254,6 +296,9 @@ class ApplicationTracker:
                 (application_id,),
             )
         ]
+        result["submission_snapshots"] = [dict(snapshot) for snapshot in self.connection.execute(
+            "SELECT * FROM application_submission_snapshots WHERE application_id=? ORDER BY captured_at", (application_id,),
+        )]
         return result
 
     def list(self) -> list[dict[str, object]]:

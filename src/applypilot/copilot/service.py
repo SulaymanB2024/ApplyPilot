@@ -1,0 +1,261 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Local form planning shared by visible-browser handoffs and offline replays."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import asdict, dataclass, field as dataclass_field
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+
+from applypilot.answers import AnswerBank
+from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.decide import decide
+from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
+from applypilot.profile_v2 import ProfileV2, DocumentVariant, JobDocumentContext, migrate_legacy_profile, select_documents
+from applypilot.recipes import match_recipe
+from applypilot.tracker import ApplicationRecord, ApplicationTracker, CapturedAnswer
+from applypilot.tracker import FieldState as TrackedField
+from applypilot.tracker.store import canonicalize_url
+
+
+@dataclass(frozen=True)
+class JobContext:
+    url: str
+    employer: str
+    title: str
+    requisition_id: str = ""
+    description: str = ""
+
+
+@dataclass(frozen=True)
+class FieldProposal:
+    field_id: str
+    label: str
+    selector: str
+    frame_url: str
+    slot: str
+    state: str
+    reason: str
+    required: bool
+    value: Any = None
+    confidence: float = 0.0
+    options: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class FormPlan:
+    job: JobContext
+    fields: tuple[FieldProposal, ...]
+    recipe: str | None
+    profile_digest: str
+    source_fact_digest: str = ""
+    documents: dict[str, Any] = dataclass_field(default_factory=dict)
+    schema_version: str = "applypilot.copilot-plan.v1"
+
+    def to_dict(self) -> dict[str, Any]:
+        data = asdict(self)
+        data["counts"] = {state: sum(f.state == state for f in self.fields) for state in ("ready", "needs_review", "skipped")}
+        data["required_unresolved"] = [f.field_id for f in self.fields if f.required and f.state != "ready" and f.reason != "another radio option is selected by the confirmed answer"]
+        data["submission_authorized"] = False
+        data["sha256"] = digest(data)
+        return data
+
+
+def digest(value: Any) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str).encode()).hexdigest()
+
+
+def load_profile(value: Mapping[str, Any]) -> ProfileV2:
+    return ProfileV2.model_validate(value) if "schema_version" in value else migrate_legacy_profile(dict(value))
+
+
+def confirmed_profile(value: dict[str, Any], ledger: dict[str, Any]) -> dict[str, Any]:
+    """Remove rejected/unknown profile leaves before any migration or plan."""
+    confirmed = {row["fact_id"] for row in ledger["records"] if row["state"] == "confirmed"}
+    def visit(item: Any, path: str) -> Any:
+        if isinstance(item, dict):
+            return {key: visit(child, f"{path}.{key}" if path else key) for key, child in item.items()}
+        if isinstance(item, list):
+            return [visit(child, f"{path}.{index}") for index, child in enumerate(item)]
+        return item if "profile." + path in confirmed else None
+    return visit(value, "")
+
+
+def _review_pending(profile: ProfileV2, path: str) -> bool:
+    return any(path == p or path.startswith(p + ".") or p.startswith(path + ".") for p in profile.review_required)
+
+
+def _profile_value(profile: ProfileV2, slot: str) -> Any:
+    if _review_pending(profile, slot):
+        return None
+    if slot.startswith("contact."):
+        key = slot.split(".", 1)[1]
+        key = "address_line" if key == "address" else key
+        return getattr(profile.contact, key, None)
+    if slot.startswith("links."):
+        label = slot.split(".", 1)[1]
+        links = [str(link.url) for link in profile.links if link.label.casefold() == label]
+        if label == "website" and not links:
+            links = [str(link.url) for link in profile.links if link.label.casefold() in {"portfolio", "website"}]
+        return links[0] if len(links) == 1 else None
+    if slot in {"education.school", "education.degree"} and len(profile.education) == 1:
+        return getattr(profile.education[0], "institution" if slot.endswith("school") else "degree")
+    if slot in {"employment.company", "employment.title"}:
+        current = [item for item in profile.experience if item.current is True]
+        if len(current) == 1:
+            return getattr(current[0], "organization" if slot.endswith("company") else "title")
+    return None
+
+
+_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|privacy|terms|signature|ssn|social security|password)\b", re.I)
+_SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth)\b", re.I)
+
+
+class FormAssistant:
+    """Connect field understanding, profile facts, saved answers, and tracking.
+
+    Plans contain proposals, never a claim that values were written. Only the
+    browser engine's read-back results can be called filled. No submission or
+    account-creation operation exists in this service.
+    """
+    def __init__(self, *, answer_bank: AnswerBank | None = None) -> None:
+        self.answer_bank = answer_bank or AnswerBank()
+        self.classifier = FieldClassifier()
+
+    def plan(
+        self, fields: Iterable[FieldState], profile: ProfileV2, job: JobContext,
+        *, source_fact_digest: str = "", documents: Iterable[DocumentVariant] = (),
+    ) -> FormPlan:
+        recipe = match_recipe(job.url)
+        results: list[FieldProposal] = []
+        profile_data = profile.model_dump(mode="json")
+        variants = list(documents)
+        selection = select_documents(JobDocumentContext(job_id=job.url, title=job.title), variants)
+        selected = {variant.kind.value: variant for variant in variants if variant.document_id in {selection.resume_id, selection.cover_letter_id}}
+        document_bindings = {}
+        for kind, variant in selected.items():
+            path = Path(variant.path).expanduser()
+            if path.is_file():
+                document_bindings[kind] = {"document_id": variant.document_id, "path": str(path.resolve()), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        for field in fields:
+            question = field.section_heading if field.control_type in {"radio", "checkbox"} and field.section_heading else field.label
+            control = FieldControl(
+                label=question, name=field.name, control_id=field.control_id,
+                placeholder=field.placeholder, control_type=field.control_type,
+                options=field.options, section_heading=field.section_heading,
+            )
+            rule = rules_baseline(control)
+            model = self.classifier.classify(control)
+            slot = rule.slot if rule.slot != "unknown" else model.slot
+            confidence = rule.confidence if rule.slot != "unknown" else model.confidence
+            value: Any = None
+            reason = "no confirmed profile mapping"
+            state = "needs_review"
+            if _LEGAL.search(question) or _SENSITIVE.search(question):
+                reason = "applicant must review this question explicitly"
+            elif slot.startswith("screening.") or slot == "education.graduation_date":
+                answer = answer_screening_question(control, profile_data, classifier=self.classifier)
+                value, reason = answer.value, answer.reason
+                state = "ready" if answer.state == "filled" else "needs_review"
+            elif slot.startswith("documents.") or field.control_type == "file":
+                reason = "document upload requires a reviewed job-bound document and explicit permission"
+                kind = "cover_letter" if slot == "documents.cover_letter" else "resume" if slot == "documents.resume" else ""
+                if kind in document_bindings:
+                    value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
+            elif rule.slot != "unknown" or model.confidence >= 0.9:
+                value = _profile_value(profile, slot)
+                if value is not None and str(value).strip() and not str(value).startswith("YOUR_"):
+                    state, reason = "ready", "explicit reviewed profile value"
+            if state != "ready" and not (_LEGAL.search(question) or _SENSITIVE.search(question)):
+                saved = self.answer_bank.lookup(
+                    field.field_id, question, context_key=canonicalize_url(job.url), choices=field.options,
+                )
+                if saved is not None:
+                    value, state, reason = saved.value, "ready", "exact-context user-approved answer"
+            if state == "ready" and field.options and field.control_type not in {"radio", "checkbox"}:
+                matches = [option for option in field.options if option.strip().casefold() == str(value).strip().casefold()]
+                if len(matches) == 1:
+                    value = matches[0]
+                else:
+                    value, state, reason = None, "needs_review", "confirmed value is not one exact offered option"
+            if state == "ready" and field.control_type == "radio":
+                if str(value).strip().casefold() in {field.label.strip().casefold(), field.option_value.strip().casefold()}:
+                    value = True
+                else:
+                    value, state, reason = None, "skipped", "another radio option is selected by the confirmed answer"
+            if state == "ready" and field.control_type == "checkbox" and not isinstance(value, bool):
+                value, state, reason = None, "needs_review", "checkbox requires an explicit boolean or group selection"
+            results.append(FieldProposal(
+                field.field_id, question, field.selector, field.frame_url, slot, state, reason,
+                field.required, value if state == "ready" else None, confidence, field.options,
+            ))
+        return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings)
+
+    def run(self, page: Any, profile: ProfileV2, job: JobContext, *, settings: AutofillSettings | None = None) -> dict[str, Any]:
+        engine = AutofillEngine(page, settings or AutofillSettings())
+        plan = self.plan(engine.discover(), profile, job)
+        values = {field.field_id: field.value for field in plan.fields if field.state == "ready"}
+        actions = engine.run(values)
+        return {"plan": plan.to_dict(), "actions": [asdict(action) for action in actions], "discovery_errors": engine.discovery_errors}
+
+    @staticmethod
+    def track(plan: FormPlan, tracker: ApplicationTracker) -> str:
+        answers = tuple(CapturedAnswer(
+            field.label, str(field.value) if field.state == "ready" else None,
+            confirmed=field.state == "ready", needs_review=field.state != "ready",
+        ) for field in plan.fields)
+        return tracker.record(ApplicationRecord(
+            employer=plan.job.employer, role=plan.job.title, requisition_id=plan.job.requisition_id,
+            canonical_url=plan.job.url, questions=answers,
+            field_states=tuple(TrackedField(f.field_id, "needs_review" if f.state == "needs_review" else "skipped", "planned: " + f.reason) for f in plan.fields),
+        ))
+
+
+def ranked_profile_skills(profile: ProfileV2, job_description: str) -> list[str]:
+    """Rank only skill names the applicant supplied, retaining original wording."""
+    remaining = list(dict.fromkeys(skill.name for skill in profile.skills))
+    ranked: list[str] = []
+    while remaining:
+        result = decide("evidence", job_description, remaining)
+        ranked.append(result["label"])
+        remaining.remove(result["label"])
+    return ranked
+
+
+def write_private_json(path: Path, value: Any) -> None:
+    """Atomically store applicant-owned values outside source control."""
+    import os
+    import tempfile
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix=".copilot-")
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(value, stream, ensure_ascii=False, indent=2, default=str)
+            stream.write("\n")
+        os.replace(temporary, path)
+        os.chmod(path, 0o600)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def checked_plan(path: Path, *, official_url: str, fact_digest: str) -> dict[str, Any]:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    claimed = value.pop("sha256", None)
+    if claimed != digest(value) or value.get("schema_version") != "applypilot.copilot-plan.v1":
+        raise ValueError("form plan digest or schema is invalid")
+    if canonicalize_url(value["job"]["url"]) != canonicalize_url(official_url):
+        raise ValueError("form plan belongs to another job")
+    if value.get("source_fact_digest") != fact_digest:
+        raise ValueError("form plan facts changed; regenerate the plan")
+    if value.get("required_unresolved"):
+        raise ValueError("required form answers still need review")
+    for document in value.get("documents", {}).values():
+        path = Path(document["path"])
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != document["sha256"]:
+            raise ValueError("reviewed document changed; regenerate the plan")
+    value["sha256"] = claimed
+    return value

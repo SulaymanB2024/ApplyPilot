@@ -62,6 +62,8 @@ def migrate_legacy_profile(legacy: dict[str, Any]) -> ProfileV2:
     return ProfileV2(
         contact=Contact(
             full_name=_present(personal.get("full_name")),
+            first_name=_present(personal.get("first_name")),
+            last_name=_present(personal.get("last_name")),
             preferred_name=_present(personal.get("preferred_name")),
             email=_present(personal.get("email")),
             phone=_present(personal.get("phone")),
@@ -100,7 +102,7 @@ def _migrate_eeo(values: dict[str, Any]) -> EEOPreferences:
         value = _present(values.get(key))
         if value is None:
             return EEOPreference()
-        if "decline" in value.lower() or "wish to answer" in value.lower():
+        if "decline" in value.lower() or "do not wish to answer" in value.lower() or "prefer not to" in value.lower():
             return EEOPreference(preference=EEOPreferenceValue.DECLINE)
         return EEOPreference(preference=EEOPreferenceValue.APPLICANT_PROVIDED, answer=value)
 

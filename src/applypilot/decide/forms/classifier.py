@@ -47,7 +47,7 @@ class FieldControl:
 
 @dataclass(frozen=True)
 class SlotPrediction:
-    """Predicted profile slot and calibrated-enough confidence for abstention."""
+    """Predicted profile slot and model confidence; calibration is evaluated separately."""
 
     slot: str
     confidence: float
@@ -56,6 +56,8 @@ class SlotPrediction:
 # Minimal clean-room builder examples. They are generic synthetic field descriptions,
 # not copied from another autofill product or a person's application.
 _TRAINING: dict[str, tuple[str, ...]] = {
+    "contact.full_name": ("full name", "legal name", "your name name", "_systemfield_name"),
+    "contact.preferred_name": ("preferred name", "name you go by", "chosen name"),
     "contact.first_name": ("first name given name", "legal first name", "first_name"),
     "contact.last_name": ("last name family name surname", "legal last name", "last_name"),
     "contact.email": ("email address", "your email", "email input email"),
@@ -63,9 +65,13 @@ _TRAINING: dict[str, tuple[str, ...]] = {
     "contact.address": ("street address home address", "address line 1", "mailing address"),
     "contact.city": ("city town", "current city", "address city"),
     "contact.country": ("country of residence", "country select", "current country"),
+    "contact.region": ("state province region", "province state", "address region"),
+    "contact.postal_code": ("zip code postal code", "postcode", "address postal code"),
+    "links.github": ("github profile url", "github website", "github link"),
     "links.linkedin": ("linkedin profile url", "linkedin", "linkedin website"),
     "links.website": ("personal website portfolio url", "portfolio link", "website url"),
     "documents.resume": ("resume cv upload file", "attach resume", "curriculum vitae"),
+    "documents.cover_letter": ("cover letter", "upload cover letter", "attach motivation letter"),
     "education.school": ("school university institution", "college name", "education school"),
     "education.degree": ("degree type qualification", "education degree", "highest degree"),
     "education.graduation_date": ("graduation date", "expected graduation month year", "degree end date"),
@@ -152,10 +158,14 @@ _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("education.graduation_date", ("graduat", "degree end date")),
     ("contact.first_name", ("first name", "given name", "first_name")),
     ("contact.last_name", ("last name", "surname", "family name", "last_name")),
+    ("contact.preferred_name", ("preferred name", "chosen name", "name you go by")),
+    ("contact.full_name", ("full name", "legal name", "_systemfield_name")),
     ("contact.email", ("email",)),
     ("contact.phone", ("phone", "telephone", "mobile")),
     ("links.linkedin", ("linkedin",)),
-    ("links.website", ("portfolio", "personal website")),
+    ("links.github", ("github",)),
+    ("links.website", ("portfolio", "website")),
+    ("documents.cover_letter", ("cover letter", "motivation letter")),
     ("documents.resume", ("resume", "curriculum vitae", " cv ")),
     ("education.school", ("school", "university", "college")),
     ("education.degree", ("degree",)),
@@ -163,12 +173,16 @@ _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("employment.title", ("job title", "position title")),
     ("contact.country", ("country",)),
     ("contact.city", ("city", "town")),
+    ("contact.postal_code", ("zip code", "postal code", "postcode")),
+    ("contact.region", ("state province", "province", "state/region")),
     ("contact.address", ("street address", "address line")),
 )
 
 
 def rules_baseline(control: FieldControl) -> SlotPrediction:
     """Return the first transparent keyword match, otherwise abstain."""
+    if control.label.strip().casefold().rstrip(" *:") in {"name", "your name"}:
+        return SlotPrediction("contact.full_name", 0.95)
     text = f" {control.text()} "
     for slot, terms in _RULES:
         if any(term in text for term in terms):

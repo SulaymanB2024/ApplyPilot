@@ -61,8 +61,8 @@ _TEMPERATURE = {
     DecisionKind.EVIDENCE: 0.82,
 }
 _SENSITIVE = re.compile(
-    r"\b(race|ethnicity|gender|sex|disability|veteran|religion|sponsor|"
-    r"authori[sz](?:ation|ed)|citizen|visa|eeo)\b",
+    r"\b(race|ethnic\w*|gender|sex|disabil\w*|veteran\w*|religion|sponsor\w*|"
+    r"authori[sz]\w*|citizen\w*|visa|eeo)\b",
     re.IGNORECASE,
 )
 
@@ -136,7 +136,8 @@ def decide(
     if len(set(categories)) != len(categories):
         raise ValueError("labels must be unique")
 
-    query = _text(context)
+    # Category descriptions define labels; they are not evidence for the query.
+    query = _text({key: value for key, value in context.items() if key != "label_descriptions"}) if isinstance(context, Mapping) else context
     review_label = next(
         (label for label in categories if label.casefold() in {"needs_review", "unknown"}),
         None,

@@ -1,25 +1,24 @@
-"""Truthful, profile-driven answers for common screening questions."""
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Conservative screening rules over explicit, reviewed profile facts."""
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Mapping
 
-from .classifier import FieldClassifier, FieldControl
+from .classifier import FieldClassifier, FieldControl, rules_baseline
 
 
 class AnswerState(StrEnum):
-    """Outcome of deciding whether a screening field can be filled."""
-
     FILLED = "filled"
     NEEDS_REVIEW = "needs_review"
 
 
 @dataclass(frozen=True)
 class AnswerDecision:
-    """A value only when supported by an explicit applicant profile fact."""
-
     state: AnswerState
     slot: str
     value: str | None
@@ -27,23 +26,10 @@ class AnswerDecision:
     reason: str
 
 
-_PROFILE_PATHS: dict[str, tuple[tuple[str, ...], ...]] = {
-    "screening.work_authorization": (("work_authorization", "authorized"), ("authorization", "work_authorized")),
-    "screening.sponsorship": (
-        ("work_authorization", "requires_sponsorship"),
-        ("authorization", "requires_sponsorship"),
-    ),
-    "screening.relocation": (("preferences", "willing_to_relocate"),),
-    "screening.start_date": (("availability", "start_date"),),
-    "screening.salary_expectations": (("compensation", "salary_expectation"), ("compensation", "salary_range")),
-    "education.graduation_date": (("education", "graduation_date"),),
-}
-
-
-def _lookup(profile: Mapping[str, Any], paths: tuple[tuple[str, ...], ...]) -> Any:
+def _get(profile: Mapping[str, Any], *paths: str) -> Any:
     for path in paths:
         value: Any = profile
-        for part in path:
+        for part in path.split("."):
             if not isinstance(value, Mapping) or part not in value:
                 break
             value = value[part]
@@ -53,13 +39,16 @@ def _lookup(profile: Mapping[str, Any], paths: tuple[tuple[str, ...], ...]) -> A
     return None
 
 
-def _render(value: Any) -> str | None:
-    if isinstance(value, bool):
-        return "Yes" if value else "No"
-    if isinstance(value, (str, int, float)) and not isinstance(value, bool):
-        return str(value)
-    if isinstance(value, (list, tuple)) and len(value) == 2:
-        return f"{value[0]}–{value[1]}"
+def _country(text: str) -> str | None:
+    aliases = {
+        "US": r"united states|u\.?s\.?a?\.?|america",
+        "CA": r"canada|canadian",
+        "GB": r"united kingdom|u\.?k\.?|great britain",
+        "AU": r"australia", "DE": r"germany", "IN": r"india",
+    }
+    for code, pattern in aliases.items():
+        if re.search(r"\b(?:" + pattern + r")(?:\b|$)", text, re.IGNORECASE):
+            return code
     return None
 
 
@@ -69,30 +58,103 @@ def answer_screening_question(
     *,
     classifier: FieldClassifier | None = None,
 ) -> AnswerDecision:
-    """Answer a supported question or abstain; never infer authorization or EEO facts."""
-    prediction = (classifier or FieldClassifier()).classify(control)
-    if prediction.slot not in _PROFILE_PATHS:
-        return AnswerDecision(
-            AnswerState.NEEDS_REVIEW,
-            prediction.slot,
-            None,
-            prediction.confidence,
-            "new, unsupported, or low-confidence question",
-        )
-    value = _lookup(profile, _PROFILE_PATHS[prediction.slot])
-    rendered = _render(value)
-    if rendered is None:
-        return AnswerDecision(
-            AnswerState.NEEDS_REVIEW,
-            prediction.slot,
-            None,
-            prediction.confidence,
-            "explicit profile fact is missing or not a supported scalar/range",
-        )
-    return AnswerDecision(
-        AnswerState.FILLED,
-        prediction.slot,
-        rendered,
-        prediction.confidence,
-        "explicit profile fact",
-    )
+    """Answer known affirmative meanings; novel/compound/negated wording abstains.
+
+    ProfileV2 owns the schema. Selected legacy paths are accepted explicitly;
+    missing future sponsorship or country scope is never silently filled from a
+    broader fact. Model probabilities never authorize screening facts.
+    """
+    prediction = rules_baseline(control)
+    if prediction.slot == "unknown" and classifier is not None:
+        prediction = classifier.classify(control)
+    slot = prediction.slot
+    label = " ".join(control.label.lower().split())
+
+    def review(reason: str) -> AnswerDecision:
+        return AnswerDecision(AnswerState.NEEDS_REVIEW, slot, None, prediction.confidence, reason)
+
+    if re.search(r"\b(not|without|unless|except|neither|unable|ineligible)\b|n't\b", label):
+        return review("negated or conditional screening wording requires review")
+    if re.search(r"\b(and|or)\b", label) and slot != "screening.sponsorship":
+        return review("compound screening wording requires review")
+
+    value: Any = None
+    source_paths: tuple[str, ...] = ()
+    if slot == "screening.work_authorization":
+        if not re.search(r"(?:authorized|authorised|right|eligible|legally).{0,45}(?:work|employment)", label):
+            return review("unsupported authorization wording")
+        source_paths = ("work_authorization.authorized", "work_authorization.legally_authorized_to_work", "authorization.work_authorized")
+        value = _get(profile, *source_paths)
+        country = _country(label)
+        countries = _get(profile, "work_authorization.countries") or []
+        known = {str(c).upper() if len(str(c)) == 2 else _country(str(c)) for c in countries}
+        if country and country not in known:
+            return review("authorization is not confirmed for the question's country")
+        if not isinstance(value, bool):
+            return review("explicit authorization boolean is missing")
+    elif slot == "screening.sponsorship":
+        if not re.search(r"\b(?:require|need)\b.{0,45}(?:sponsor|visa)|(?:sponsor|visa).{0,45}\b(?:require|need)\b", label):
+            return review("unsupported sponsorship wording")
+        now = _get(profile, "sponsorship.requires_now")
+        future = _get(profile, "sponsorship.requires_future")
+        source_paths = ("sponsorship.requires_now", "sponsorship.requires_future")
+        if re.search(r"\bfuture\b", label):
+            if not isinstance(future, bool):
+                return review("future sponsorship fact is missing")
+            if re.search(r"\bnow\b|currently|present", label):
+                if not isinstance(now, bool):
+                    return review("present sponsorship fact is missing")
+                value = now or future
+            else:
+                value = future
+        else:
+            value = now if isinstance(now, bool) else _get(
+                profile, "work_authorization.requires_sponsorship", "work_authorization.require_sponsorship", "authorization.requires_sponsorship",
+            )
+        if not isinstance(value, bool):
+            return review("explicit sponsorship boolean is missing")
+    elif slot == "screening.relocation":
+        if not re.search(r"(?:willing|open|able).{0,25}(?:relocate|moving|move)", label):
+            return review("unsupported relocation wording")
+        if re.search(r"(?:relocate|move|moving)\s+to\b", label):
+            return review("destination-specific relocation requires review")
+        source_paths = ("relocation.willing", "preferences.willing_to_relocate", "availability.willing_to_relocate")
+        value = _get(profile, *source_paths)
+        if not isinstance(value, bool):
+            return review("explicit relocation boolean is missing")
+    elif slot == "screening.start_date":
+        source_paths = ("start_date.earliest", "availability.earliest_start_date", "availability.start_date")
+        value = _get(profile, *source_paths)
+    elif slot == "screening.salary_expectations":
+        if _get(profile, "salary.disclosure") == "needs_review":
+            return review("salary disclosure needs review")
+        source_paths = ("salary.expectation", "compensation.salary_expectation", "compensation.salary_range")
+        value = _get(profile, *source_paths)
+    elif slot == "education.graduation_date":
+        source_paths = ("education.graduation_date", "education.expected_graduation_date")
+        value = _get(profile, *source_paths)
+        education = profile.get("education")
+        if isinstance(education, list) and len(education) == 1:
+            value = education[0].get("end_date")
+            source_paths = ("education.0.end_date",)
+    else:
+        return review("new, unsupported, or low-confidence question")
+
+    pending = set(profile.get("review_required") or [])
+    if any(path in pending or any(path.startswith(p + ".") for p in pending) for path in source_paths):
+        return review("profile fact has not been reviewed")
+    if isinstance(value, bool):
+        rendered = "Yes" if value else "No"
+    elif isinstance(value, (str, int, float)) and str(value).strip():
+        rendered = str(value)
+    elif isinstance(value, (list, tuple)) and len(value) == 2:
+        rendered = f"{value[0]}–{value[1]}"
+    else:
+        return review("explicit profile fact is missing or unsupported")
+
+    if control.options:
+        matches = [option for option in control.options if option.strip().casefold() == rendered.casefold()]
+        if len(matches) != 1:
+            return review("profile value does not exactly match one offered option")
+        rendered = matches[0]
+    return AnswerDecision(AnswerState.FILLED, slot, rendered, prediction.confidence, "explicit reviewed profile fact")

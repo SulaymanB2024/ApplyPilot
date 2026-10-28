@@ -1,0 +1,179 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""One resumable entry point and an exact-job approval queue."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Optional
+
+import typer
+
+from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus
+from applypilot.autofill import FieldState
+from applypilot.copilot.service import FormAssistant, JobContext, checked_plan, confirmed_profile, load_profile, ranked_profile_skills, write_private_json
+from applypilot.tracker import ApplicationTracker
+
+copilot_app = typer.Typer(help="Discover, prepare, assist forms, and review one exact job before submission.")
+
+
+def _bootstrap() -> None:
+    from applypilot.cli import _bootstrap_config_only
+    _bootstrap_config_only()
+
+
+@copilot_app.command("run")
+def run(
+    query: Optional[str] = typer.Option(None, "--query"),
+    term: Optional[list[str]] = typer.Option(None, "--term"),
+    location: Optional[list[str]] = typer.Option(None, "--location"),
+    run_id: Optional[str] = typer.Option(None, "--run-id"),
+    response: Optional[Path] = typer.Option(None, "--response"),
+    aggregation_snapshot: Optional[str] = typer.Option(None, "--aggregation-snapshot"),
+) -> None:
+    """Start discovery or resume the canonical workflow up to its next handoff."""
+    _bootstrap()
+    from rich.console import Console
+    from applypilot.copilot.runner import start_or_resume
+    try:
+        result = start_or_resume(query=query, terms=term or [], locations=location or [], run_id=run_id, response=response, snapshot=aggregation_snapshot)
+        Console().print_json(data=result)
+    except (ValueError, RuntimeError) as exc:
+        typer.echo(f"Copilot stopped: {exc}", err=True)
+        raise typer.Exit(1) from exc
+
+
+@copilot_app.command("fields")
+def fields(
+    run_id: str = typer.Option(..., "--run-id"),
+    candidate: str = typer.Option(..., "--candidate"),
+    snapshot: Path = typer.Option(..., "--snapshot", exists=True, dir_okay=False),
+) -> None:
+    """Plan captured browser controls using the run's confirmed local facts."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.cli import _confirmed_form_fact_snapshot
+    from applypilot.workflow import WorkflowStore
+    from applypilot.tracker.store import canonicalize_url
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        matches = [item for item in store.shortlist(run_id, limit=100) if item["candidate_id"] == candidate]
+        if len(matches) != 1:
+            raise typer.BadParameter("candidate is not in this run's reviewed shortlist")
+        row = matches[0]
+        data = json.loads(snapshot.read_text(encoding="utf-8"))
+        if canonicalize_url(str(data.get("url", ""))) != canonicalize_url(row["official_url"]):
+            raise typer.BadParameter("browser snapshot belongs to a different job URL")
+        fact_digest, raw_profile = _confirmed_form_fact_snapshot(store, run_id)
+        fact_path = store.source_run_dir(run_id) / "workflow-facts" / f"facts.{fact_digest}.json"
+        profile = load_profile(confirmed_profile(raw_profile, json.loads(fact_path.read_text())))
+        from applypilot.profile_v2 import DocumentKind, DocumentVariant
+        paths = store.reviewed_materials(run_id, candidate)
+        documents = []
+        for kind, keys in [(DocumentKind.RESUME, ("resume_pdf", "resume_text")), (DocumentKind.COVER_LETTER, ("cover_letter_pdf", "cover_letter"))]:
+            selected = next((str(paths[key]) for key in keys if paths.get(key)), None)
+            if selected:
+                documents.append(DocumentVariant(document_id=candidate + "-" + kind.value, kind=kind, path=selected, applicant_reviewed=True))
+        descriptions = [FieldState(**item) for item in data["fields"]]
+        if not descriptions:
+            raise typer.BadParameter("no form controls were observed; do not treat this as a successful dry-run")
+        assistant = FormAssistant(answer_bank=AnswerBank(config.APP_DIR / "answers.json"))
+        plan = assistant.plan(descriptions, profile, JobContext(
+            row["official_url"], row["company"], row["title"], str(row.get("requisition_id") or ""),
+            str(data.get("job_description") or ""),
+        ), source_fact_digest=fact_digest, documents=documents)
+        payload = plan.to_dict()
+        path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
+        write_private_json(path, payload)
+        assistant.track(plan, ApplicationTracker(config.DB_PATH))
+        from rich.console import Console
+        Console().print_json(data={
+            "plan_path": str(path), "sha256": payload["sha256"], "counts": payload["counts"],
+            "required_unresolved": payload["required_unresolved"], "submission_authorized": False,
+            "ranked_profile_skills": ranked_profile_skills(profile, plan.job.description),
+        })
+
+
+@copilot_app.command("queue")
+def queue(run_id: str = typer.Option(..., "--run-id")) -> None:
+    """Show exact URLs, materials, form evidence, and unresolved fields."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.workflow import WorkflowStore
+    from rich.console import Console
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        rows = store.shortlist(run_id, limit=100)
+        for row in rows:
+            path = store.source_run_dir(run_id) / "copilot" / f"{row['candidate_id']}.plan.json"
+            row["copilot_plan_path"] = str(path) if path.exists() else None
+            row["copilot_plan"] = json.loads(path.read_text()) if path.exists() else None
+        Console().print_json(data={"run_id": run_id, "jobs": rows, "approval_is_per_job": True})
+
+
+@copilot_app.command("answer")
+def approve_answer(
+    run_id: str = typer.Option(..., "--run-id"),
+    candidate: str = typer.Option(..., "--candidate"),
+    field_id: str = typer.Option(..., "--field-id"),
+    value: str = typer.Option(..., "--value", help="Your reviewed answer for this exact job and question."),
+) -> None:
+    """Save one user-reviewed answer; regenerate the field plan afterward."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.workflow import WorkflowStore
+    from applypilot.tracker.store import canonicalize_url
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        row = store.candidate_status(run_id, candidate)
+        path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
+        data = json.loads(path.read_text())
+        matches = [f for f in data["fields"] if f["field_id"] == field_id]
+        if len(matches) != 1:
+            raise typer.BadParameter("field is not uniquely present in the current plan")
+        field = matches[0]
+        choices = tuple(field.get("options") or ())
+        if choices and value not in choices:
+            raise typer.BadParameter("answer is not one of this field's exact choices")
+        AnswerBank(config.APP_DIR / "answers.json").approve(Answer(
+            field_id, field["label"], value, AnswerSource.SAVED, AnswerStatus.APPROVED,
+            context_key=canonicalize_url(row["official_url"]), choices=choices,
+        ))
+        # This file is no longer the current proposal. Existing approval bindings
+        # fail closed until a new snapshot is planned and reviewed.
+        data["required_unresolved"] = [field_id]
+        data.pop("sha256", None)
+        write_private_json(path, data)
+        typer.echo("Answer saved for this job. Regenerate the plan and repeat the visible dry-run before approval.")
+
+
+@copilot_app.command("approve")
+def approve(
+    run_id: str = typer.Option(..., "--run-id"),
+    candidate: str = typer.Option(..., "--candidate"),
+    plan_digest: str = typer.Option(..., "--plan-digest", help="Exact SHA-256 shown in the reviewed queue."),
+    applicant_confirmation: Optional[list[str]] = typer.Option(None, "--applicant-confirmation"),
+) -> None:
+    """Approve this exact job after reviewing its fields, documents, and dry-run."""
+    _bootstrap()
+    from applypilot import config
+    from applypilot.apply.browser_actions import BrowserInterventionPolicy
+    from applypilot.cli import _confirmed_form_fact_snapshot
+    from applypilot.workflow import WorkflowStore
+    from rich.console import Console
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        fact_digest, _ = _confirmed_form_fact_snapshot(store, run_id)
+        row = store.candidate_status(run_id, candidate)
+        path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
+        plan = checked_plan(path, official_url=row["official_url"], fact_digest=fact_digest)
+        if plan["sha256"] != plan_digest:
+            raise typer.BadParameter("reviewed plan digest does not match the current plan")
+        approval = store.create_approval(
+            run_id=run_id, candidate_ids=[candidate], form_fact_digest=fact_digest, max_submissions=1,
+            action_policy=BrowserInterventionPolicy.create(applicant_confirmations=applicant_confirmation or ()),
+        )
+        Console().print_json(data=approval)
+
+
+@copilot_app.command("execute")
+def execute(approval_id: str = typer.Option(..., "--approval-id")) -> None:
+    """Resume only the canonical transport bound to an existing exact-job approval."""
+    from applypilot.cli import execute_workflow_batch
+    execute_workflow_batch(approval_id=approval_id, request=None, response=None)

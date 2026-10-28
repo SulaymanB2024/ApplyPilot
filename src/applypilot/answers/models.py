@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from enum import StrEnum
+import re
 from typing import Any
 
 
@@ -43,6 +44,16 @@ class Question:
     choices: tuple[str, ...] = ()
     max_characters: int | None = None
     requires_applicant_fact: bool = False
+    context_key: str = ""
+
+    @property
+    def needs_explicit_fact(self) -> bool:
+        """Sensitive screening facts never enter generative answering."""
+        return self.requires_applicant_fact or bool(re.search(
+            r"\b(sponsor\w*|authori[sz]\w*|visa|citizen\w*|gender|race|ethnic\w*|"
+            r"veteran|disabil\w*|religion|salary|compensation|relocat\w*|criminal|ssn)\b",
+            self.text, re.IGNORECASE,
+        ))
 
 
 @dataclass(frozen=True)
@@ -54,6 +65,9 @@ class Answer:
     value: str | tuple[str, ...]
     source: AnswerSource
     status: AnswerStatus
+    context_key: str = ""
+    choices: tuple[str, ...] = ()
+    max_characters: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible representation."""

@@ -6,6 +6,8 @@ This package is licensed under the GNU Affero General Public License v3.0.
 from __future__ import annotations
 
 import json
+import hashlib
+from dataclasses import replace
 from collections.abc import Sequence
 from typing import Protocol
 
@@ -63,14 +65,21 @@ class AnswerService:
         form_context: str,
     ) -> list[Answer]:
         """Propose answers without approving or persisting any generated value."""
+        binding = hashlib.sha256(json.dumps([job_description, form_context]).encode()).hexdigest()
+        questions = [replace(q, context_key=q.context_key or binding) for q in questions]
+        if len({q.question_id for q in questions}) != len(questions):
+            raise ValueError("question IDs must be unique")
         resolved: dict[str, Answer] = {}
         unknown: list[Question] = []
         for question in questions:
-            saved = self.bank.lookup(question.question_id, question.text)
+            saved = self.bank.lookup(
+                question.question_id, question.text, context_key=question.context_key,
+                choices=question.choices, max_characters=question.max_characters,
+            )
             if saved is not None:
                 resolved[question.question_id] = saved
                 continue
-            if question.requires_applicant_fact:
+            if question.needs_explicit_fact:
                 continue
             decision = self._local_decision(question)
             if decision is not None:
@@ -80,6 +89,8 @@ class AnswerService:
                     decision,
                     AnswerSource.DECISION_MODEL,
                     AnswerStatus.NEEDS_REVIEW,
+                    context_key=question.context_key, choices=question.choices,
+                    max_characters=question.max_characters,
                 )
             else:
                 unknown.append(question)
@@ -163,12 +174,18 @@ class AnswerService:
                 raise ValueError("LLM returned a duplicate or unknown question id")
             question = expected[question_id]
             value = item.get("value")
-            if not isinstance(value, str) or not value.strip():
+            if question.kind == QuestionKind.MULTIPLE_CHOICE:
+                if not isinstance(value, list) or not value or any(not isinstance(v, str) for v in value):
+                    raise ValueError("multiple-choice answers must be non-empty string arrays")
+                value = tuple(dict.fromkeys(v.strip() for v in value))
+            elif not isinstance(value, str) or not value.strip():
                 raise ValueError("LLM answer values must be non-empty strings")
-            value = value.strip()
-            if question.kind != QuestionKind.TEXT and value not in question.choices:
+            else:
+                value = value.strip()
+            selected = (value,) if isinstance(value, str) else value
+            if question.kind != QuestionKind.TEXT and any(v not in question.choices for v in selected):
                 raise ValueError("LLM returned a value outside the offered choices")
-            if question.max_characters is not None and len(value) > question.max_characters:
+            if question.max_characters is not None and any(len(v) > question.max_characters for v in selected):
                 raise ValueError("LLM answer exceeds the form character limit")
             seen.add(question_id)
             answers.append(
@@ -178,6 +195,8 @@ class AnswerService:
                     value,
                     AnswerSource.LLM,
                     AnswerStatus.NEEDS_REVIEW,
+                    context_key=question.context_key, choices=question.choices,
+                    max_characters=question.max_characters,
                 )
             )
         return answers

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import date
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
@@ -24,6 +25,8 @@ class Contact(ProfileModel):
     """Applicant contact details."""
 
     full_name: str | None = None
+    first_name: str | None = None
+    last_name: str | None = None
     preferred_name: str | None = None
     email: str | None = None
     phone: str | None = None
@@ -158,12 +161,13 @@ class SalaryRules(ProfileModel):
     maximum_annual: int | None = Field(default=None, ge=0)
     minimum_hourly: int | None = Field(default=None, ge=0)
     disclosure: str = "needs_review"
+    expectation: str | None = None
 
 
 class ProfileV2(ProfileModel):
     """Versioned, typed applicant profile."""
 
-    schema_version: str = "2.0"
+    schema_version: Literal["2.0"] = "2.0"
     contact: Contact = Field(default_factory=Contact)
     links: list[Link] = Field(default_factory=list)
     education: list[Education] = Field(default_factory=list)

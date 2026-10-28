@@ -1238,3 +1238,41 @@ def test_private_candidate_urls_are_rejected() -> None:
         canonicalize_url("http://127.0.0.1/apply")
     with pytest.raises(WorkflowError, match="public HTTP"):
         canonicalize_url("https://user:secret@jobs.example.com/apply")
+
+
+def test_copilot_plan_is_bound_to_approval_and_changed_plan_cannot_execute(tmp_path):
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.copilot.service import write_private_json
+    from applypilot.profile_v2 import ProfileV2
+    from applypilot.autofill import FieldState
+    store, run_dir = prepared_store(tmp_path)
+    dry_run_candidate(store, run_dir, tmp_path)
+    assistant = FormAssistant()
+    field = FieldState('email', URL, '#email', 'input', 'email', 'Email', True)
+    profile = ProfileV2.model_validate({'contact': {'email': 'example@example.test'}})
+    plan = assistant.plan([field], profile, JobContext(URL, 'Example', 'Intern'), source_fact_digest=FORM_FACT_LEDGER.digest)
+    path = run_dir / 'copilot' / f'{CANDIDATE_ID}.plan.json'
+    write_private_json(path, plan.to_dict())
+    approval = store.create_approval(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_LEDGER.digest, max_submissions=1)
+    assert approval['bindings'][CANDIDATE_ID]['copilot_plan_digest'] == plan.to_dict()['sha256']
+    profile.contact.email = 'changed@example.test'
+    changed = assistant.plan([field], profile, plan.job, source_fact_digest=FORM_FACT_LEDGER.digest)
+    write_private_json(path, changed.to_dict())
+    with pytest.raises(WorkflowError, match='form plan changed'):
+        store.create_submission_request(approval_id=approval['approval_id'], form_fact_digest=FORM_FACT_LEDGER.digest)
+    store.close()
+
+
+def test_unresolved_required_copilot_field_blocks_all_approval_routes(tmp_path):
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.copilot.service import write_private_json
+    from applypilot.profile_v2 import ProfileV2
+    from applypilot.autofill import FieldState
+    store, run_dir = prepared_store(tmp_path)
+    dry_run_candidate(store, run_dir, tmp_path)
+    field = FieldState('sponsor', URL, '#sponsor', 'select', 'select-one', 'Will you require sponsorship?', True, ('Yes', 'No'))
+    plan = FormAssistant().plan([field], ProfileV2(), JobContext(URL, 'Example', 'Intern'), source_fact_digest=FORM_FACT_LEDGER.digest)
+    write_private_json(run_dir / 'copilot' / f'{CANDIDATE_ID}.plan.json', plan.to_dict())
+    with pytest.raises(WorkflowError, match='still need review'):
+        store.create_approval(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_LEDGER.digest, max_submissions=1)
+    store.close()

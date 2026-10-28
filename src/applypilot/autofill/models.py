@@ -32,12 +32,18 @@ class FieldState:
     label: str
     required: bool = False
     options: tuple[str, ...] = ()
+    frame_index: int = 0
+    name: str = ""
+    control_id: str = ""
+    placeholder: str = ""
+    section_heading: str = ""
+    option_value: str = ""
 
     @classmethod
-    def from_dict(cls, value: dict[str, Any], *, frame_url: str) -> "FieldState":
+    def from_dict(cls, value: dict[str, Any], *, frame_url: str, frame_index: int = 0) -> "FieldState":
         """Build a normalized descriptor from browser JavaScript output."""
         return cls(
-            field_id=str(value["field_id"]),
+            field_id=f"{frame_index}:{value['field_id']}",
             frame_url=frame_url,
             selector=str(value["selector"]),
             tag=str(value.get("tag", "input")).lower(),
@@ -45,6 +51,11 @@ class FieldState:
             label=" ".join(str(value.get("label", "")).split()),
             required=bool(value.get("required", False)),
             options=tuple(str(item) for item in value.get("options", ())),
+            frame_index=frame_index,
+            name=str(value.get("name", "")), control_id=str(value.get("control_id", "")),
+            placeholder=str(value.get("placeholder", "")),
+            section_heading=str(value.get("section_heading", "")),
+            option_value=str(value.get("option_value", "")),
         )
 
 
@@ -67,11 +78,14 @@ class AutofillSettings:
     fill_all_pages: bool = False
     auto_continue: bool = False
     auto_submit: bool = False
+    allow_file_uploads: bool = False
     dry_run: bool = True
     page_change_timeout_ms: int = 5_000
     max_pages: int = 10
 
     def __post_init__(self) -> None:
+        if self.auto_submit:
+            raise ValueError("autofill cannot submit; use the exact-job approval queue and canonical execute")
         if self.page_change_timeout_ms < 0:
             raise ValueError("page_change_timeout_ms cannot be negative")
         if self.max_pages < 1:

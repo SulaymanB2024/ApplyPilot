@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
+import re
 from typing import Any
 
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
@@ -23,12 +24,11 @@ _DISCOVER_SCRIPT = r"""
   const cssEscape = (window.CSS && CSS.escape) ? CSS.escape : (s) => String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&');
   const text = (node) => node ? (node.innerText || node.textContent || '').trim() : '';
   const selectorFor = (el, prefix) => {
-    if (el.id) return '#' + cssEscape(el.id);
+    if (el.id) return (prefix ? prefix + ' >>> ' : '') + '#' + cssEscape(el.id);
     const path = [];
     for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
       let part = node.tagName.toLowerCase();
-      if (node.getAttribute('name')) part += '[name="' + cssEscape(node.getAttribute('name')) + '"]';
-      else if (node.parentElement) part += ':nth-child(' + (Array.from(node.parentElement.children).indexOf(node) + 1) + ')';
+      if (node.parentElement) part += ':nth-child(' + (Array.from(node.parentElement.children).indexOf(node) + 1) + ')';
       path.unshift(part);
       if (node.parentElement && node.parentElement.shadowRoot) {
         path.unshift('>>>');
@@ -54,16 +54,20 @@ _DISCOVER_SCRIPT = r"""
       if (el.shadowRoot) roots.push({root: el.shadowRoot, prefix: selectorFor(el, entry.prefix)});
     });
     root.querySelectorAll('input, textarea, select, [role="combobox"], [contenteditable="true"]').forEach((el, index) => {
-      if (el.disabled || el.type === 'hidden' || el.getAttribute('aria-hidden') === 'true') return;
+      if (el.disabled || el.readOnly || ['password', 'hidden', 'submit', 'reset', 'button', 'image'].includes(el.type) || el.getAttribute('aria-hidden') === 'true') return;
+      if (el.type !== 'file' && (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden')) return;
       const selector = selectorFor(el, entry.prefix);
       const label = labelFor(el, root);
       const type = el.getAttribute('role') === 'combobox' && !['INPUT', 'SELECT'].includes(el.tagName)
         ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
       results.push({
-        field_id: [location.href, selector, label, index].join('|'), selector,
+        field_id: [location.href, selector, label].join('|'), selector,
         tag: el.tagName.toLowerCase(), control_type: type, label,
         required: Boolean(el.required || el.getAttribute('aria-required') === 'true'),
-        options: el.tagName === 'SELECT' ? Array.from(el.options).map(o => o.text.trim()) : []
+        options: el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : [],
+        name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
+        option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
+        section_heading: text(el.closest('fieldset')?.querySelector('legend'))
       });
     });
   }
@@ -117,7 +121,8 @@ _READ_SCRIPT = r"""
     current = found.shadowRoot || found;
   }
   const el = current;
-  return {found: true, value: (el.type === 'checkbox' || el.type === 'radio') ? el.checked : (el.value ?? el.textContent ?? '')};
+  return {found: true, value: (el.type === 'checkbox' || el.type === 'radio') ? el.checked : (el.value ?? el.textContent ?? ''),
+    selected_label: el.tagName === 'SELECT' ? Array.from(el.selectedOptions).map(o => o.text.trim()).join(', ') : null};
 }
 """
 
@@ -134,21 +139,31 @@ class AutofillEngine:
         self.page = page
         self.settings = settings or AutofillSettings()
         self.actions: list[FieldAction] = []
+        self.discovery_errors: list[str] = []
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
         fields: list[FieldState] = []
-        for frame in self.page.frames:
+        self.discovery_errors = []
+        for index, frame in enumerate(self.page.frames):
             try:
                 raw_fields = frame.evaluate(_DISCOVER_SCRIPT)
             except Exception:  # inaccessible or detached cross-origin frame
+                self.discovery_errors.append(f"frame_{index}_unavailable")
                 continue
-            fields.extend(FieldState.from_dict(item, frame_url=frame.url) for item in raw_fields)
+            fields.extend(FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields)
         return fields
 
     def fill(self, values: Mapping[str, Any]) -> list[FieldAction]:
         """Fill the current page by field id or normalized label, recording every outcome."""
-        for field in self.discover():
+        attempted: set[str] = set()
+        # Writes may reveal dependent fields. Re-enumerate after every action;
+        # a bounded ceiling also stops a broken form from creating an infinite loop.
+        for _ in range(500):
+            field = next((item for item in self.discover() if item.field_id not in attempted), None)
+            if field is None:
+                break
+            attempted.add(field.field_id)
             value = values.get(field.field_id, values.get(field.label.casefold()))
             if value is None:
                 status = FieldStatus.NEEDS_REVIEW if self._requires_review(field) else FieldStatus.SKIPPED
@@ -167,20 +182,31 @@ class AutofillEngine:
             self.fill(values)
             if not self.settings.fill_all_pages or not self.settings.auto_continue:
                 break
+            before = self.page.evaluate("() => location.href + document.body.innerText")
             if not self._click_named_button(("continue", "next")):
                 break
-            self.page.wait_for_timeout(min(self.settings.page_change_timeout_ms, 1_000))
-        if self.settings.auto_submit:
-            self._click_named_button(("submit application", "submit"))
+            try:
+                self.page.wait_for_function(
+                    "before => location.href + document.body.innerText !== before",
+                    arg=before, timeout=self.settings.page_change_timeout_ms,
+                )
+            except Exception:
+                self.discovery_errors.append("navigation_did_not_change_the_observed_page")
+                break
         return list(self.actions)
 
-    def _frame(self, url: str) -> Any:
-        return next(frame for frame in self.page.frames if frame.url == url)
+    def _frame(self, field: FieldState) -> Any:
+        frame = self.page.frames[field.frame_index]
+        if frame.url != field.frame_url:
+            raise ValueError("frame navigated after discovery")
+        return frame
 
     def _write(self, field: FieldState, value: Any) -> FieldAction:
-        frame = self._frame(field.frame_url)
         try:
+            frame = self._frame(field)
             if field.control_type == "file":
+                if not self.settings.allow_file_uploads:
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "file_upload_requires_explicit_job_permission")
                 path = Path(str(value)).expanduser()
                 if not path.is_file():
                     return FieldAction(field, FieldStatus.FAILED, "file_not_found", expected=str(path))
@@ -194,12 +220,22 @@ class AutofillEngine:
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed, ok = result.get("value"), result.get("found") and str(value) in str(result.get("value", ""))
             else:
-                result = frame.evaluate(_WRITE_SCRIPT, [field.selector, field.control_type, value])
+                if field.control_type in {"checkbox", "radio"} and not isinstance(value, bool):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "explicit_boolean_required")
+                if field.control_type in {"checkbox", "radio"}:
+                    frame.locator(field.selector).set_checked(value)
+                    result = {"ok": True}
+                else:
+                    result = frame.evaluate(_WRITE_SCRIPT, [field.selector, field.control_type, value])
                 if not result.get("ok"):
                     return FieldAction(field, FieldStatus.FAILED, result.get("reason", "write_rejected"), value, result.get("observed"))
+                # Let controlled frameworks commit a render before read-back.
+                frame.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 readback = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed = readback.get("value")
-                ok = readback.get("found") and self._equal(value, observed)
+                ok = readback.get("found") and (
+                    self._equal(value, observed) or self._equal(value, readback.get("selected_label"))
+                )
             status = FieldStatus.FILLED if ok else FieldStatus.FAILED
             reason = "verified_readback" if ok else "readback_mismatch"
             return FieldAction(field, status, reason, value, observed)
@@ -210,8 +246,12 @@ class AutofillEngine:
         if self.settings.dry_run:
             return False
         for name in names:
-            locator = self.page.get_by_role("button", name=name, exact=False)
-            if locator.count():
+            if name not in {"continue", "next"}:
+                raise ValueError("autofill navigation cannot invoke a submission control")
+            locator = self.page.get_by_role("button", name=re.compile(f"^{name}$", re.IGNORECASE))
+            # The default HTML button type submits a form. Only an explicit
+            # non-submitting navigation control can be used by this engine.
+            if locator.count() == 1 and locator.first.get_attribute("type") == "button":
                 locator.first.click()
                 return True
         return False
