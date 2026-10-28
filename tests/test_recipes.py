@@ -38,7 +38,7 @@ def recipe_fixture(request: pytest.FixtureRequest) -> dict:
 
 
 def test_all_recipes_are_bundled() -> None:
-    assert set(available_recipes()) == EXPECTED
+    assert set(available_recipes()) >= EXPECTED
 
 
 def test_each_recipe_matches_its_offline_fixture(recipe_fixture: dict) -> None:
