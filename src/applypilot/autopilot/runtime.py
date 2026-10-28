@@ -10,6 +10,8 @@ from applypilot import config
 from applypilot.aggregation.inbox import TrustedInbox
 from applypilot.aggregation.store import AggregationStore
 from applypilot.autopilot.runner import AutopilotRunner, Posting
+from applypilot.autopilot.submit import SubmissionTracker
+from applypilot.accounts import AccountFlow
 from applypilot.copilot.service import FormAssistant
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.copilot.service import JobContext, load_profile
@@ -60,4 +62,5 @@ def build_runner() -> AutopilotRunner:
                            assistant=FormAssistant(settings=settings), profile=profile,
                            job_context=lambda job: JobContext(url=job.url, employer=job.employer, title=job.role,
                                                               description=str(job.metadata.get("description") or "")),
-                           settings=settings)
+                           settings=settings, tracker=SubmissionTracker(config.APP_DIR),
+                           accounts=AccountFlow(app_dir=config.APP_DIR))

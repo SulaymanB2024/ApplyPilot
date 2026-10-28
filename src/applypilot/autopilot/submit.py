@@ -1,0 +1,266 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Fail-closed final application submission.
+
+This is the only ApplyPilot module that activates a final submit control. It
+submits a job only when the applicant's criteria matched it, at most
+``daily_submit_cap`` times per local day, never twice, and only when every
+required field was filled from verified profile facts, standing answers or
+approved templates and read back. Anything else waits in the applicant's
+queue with its reason. It never sends an employer message.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+from dataclasses import asdict, dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Mapping
+
+_CONFIRMATION = re.compile(
+    r"(thank you for (?:your )?(?:applying|application|interest)|application (?:has been |was )?(?:submitted|received)|"
+    r"we(?: have|'ve) received your application|successfully (?:submitted|applied))", re.I,
+)
+_CONFIRMATION_URL = re.compile(r"/(?:confirmation|thank[-_]?you|thanks|submitted|success)(?:[/?#]|$)", re.I)
+_CAPTCHA = ("iframe[src*='captcha' i], iframe[src*='recaptcha' i], iframe[src*='hcaptcha' i], "
+            "iframe[src*='turnstile' i], .g-recaptcha, .h-captcha, [data-sitekey]")
+_CONTROLS = "button, input[type=submit]"
+_SUBMIT_TEXT = re.compile(r"\b(?:submit|apply|send application)\b", re.I)
+# "Apply with LinkedIn" and resume-parse buttons are not the form's own submit.
+_THIRD_PARTY = re.compile(r"\b(?:linkedin|indeed|google|glassdoor|github|seek|autofill|parse|upload|import)\b", re.I)
+_MESSAGE = re.compile(
+    r"\b(?:message (?:the )?(?:recruiter|hiring (?:manager|team))|send (?:us )?(?:a )?message|"
+    r"contact (?:the )?(?:recruiter|hiring (?:manager|team)))\b", re.I,
+)
+_CONDITIONAL = re.compile(r"^\s*if (?:you|yes|no|so|other|applicable)\b|\bif (?:different|so|yes|applicable)\b", re.I)
+_APPROVED_TEXT = frozenset({"standing answer template", "exact-context user-approved answer"})
+_FICTIONAL_DOMAINS = ("example.test", "example.com", "example.org", "example.net")
+_ATTEMPTED = frozenset({"submit_attempted", "submitted", "submit_unconfirmed"})
+
+
+@dataclass(frozen=True)
+class SubmissionResult:
+    status: str
+    reason: str
+    receipt: Mapping[str, Any] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+class SubmissionTracker:
+    """Owner-only, append-only ledger of final-submit attempts.
+
+    A ``submit_attempted`` row is written before the click, so a crash or a
+    retry after clicking can never submit the same job again, and every click
+    counts toward the daily cap whether or not a confirmation was seen.
+    """
+
+    def __init__(self, app_dir: Path) -> None:
+        self.path = Path(app_dir) / "submission-ledger.json"
+        try:
+            self.records: list[dict[str, Any]] = json.loads(self.path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            self.records = []
+
+    def statuses_for(self, job: Any) -> set[str]:
+        identity, url = _identity(job), _canonical_url(_value(job, "url", ""))
+        return {str(row["status"]) for row in self.records
+                if row.get("job_id") == identity or (url and row.get("url") == url)}
+
+    def attempts_on(self, day: str) -> int:
+        return sum(row.get("status") == "submit_attempted" and str(row.get("occurred_at", ""))[:10] == day
+                   for row in self.records)
+
+    def record(self, job: Any, *, status: str, reason: str, receipt: Mapping[str, Any] | None = None) -> None:
+        self.records.append({"job_id": _identity(job), "url": _canonical_url(_value(job, "url", "")),
+                             "status": status, "reason": reason,
+                             "occurred_at": datetime.now().astimezone().isoformat(), "receipt": receipt})
+        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        temporary = self.path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(self.records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        os.chmod(temporary, 0o600)
+        os.replace(temporary, self.path)
+
+    def record_status(self, job: Any, status: str, *, reason: str = "", **_values: Any) -> None:
+        # Preparation states are logged by the runner; only ``record`` above
+        # describes a submit attempt.
+        return None
+
+
+def _value(item: Any, name: str, default: Any = None) -> Any:
+    return item.get(name, default) if isinstance(item, Mapping) else getattr(item, name, default)
+
+
+def _identity(job: Any) -> str:
+    return str(_value(job, "job_id") or _value(job, "url") or "")
+
+
+def _canonical_url(url: Any) -> str:
+    return re.sub(r"[?#].*$", "", str(url or "")).rstrip("/").casefold()
+
+
+def _today() -> str:
+    return datetime.now().astimezone().date().isoformat()
+
+
+def _fictional(profile: Any) -> bool:
+    contact = _value(profile, "contact")
+    email = str((_value(contact, "email", "") if contact is not None else _value(profile, "email", "")) or "")
+    domain = email.strip().casefold().rpartition("@")[2]
+    return not domain or domain in _FICTIONAL_DOMAINS or domain.endswith((".test", ".example"))
+
+
+def _plan_reason(plan: Mapping[str, Any], final_audits: Any) -> str | None:
+    """Why this plan cannot be submitted unattended, or None when it can."""
+    fields = list(plan.get("fields") or ())
+    if not fields:
+        return "no_plan"
+    if plan.get("holds") or any(field.get("state") == "held_for_approval" for field in fields):
+        return "held_for_approval"
+    if plan.get("required_unresolved"):
+        return "required_field_unresolved"
+    for field in fields:
+        state, reason = str(field.get("state", "")), str(field.get("reason", ""))
+        if state == "drafted" or isinstance(field.get("suggested_value"), Mapping):
+            return "new_essay"
+        if "best-effort ai" in reason.casefold():
+            return "best_effort_ai_field"
+        essay = field.get("control_type") == "textarea" or "narrative" in reason.casefold()
+        if essay and state == "ready" and reason not in _APPROVED_TEXT:
+            return "new_essay"
+        if essay and state == "needs_review" and not _CONDITIONAL.search(str(field.get("label", ""))):
+            # An optional essay with no approved template is the applicant's
+            # to write; a conditional follow-up ("If yes, explain") stays empty.
+            return "unanswered_essay"
+    audited = {str((audit.get("field") or {}).get("field_id", "")): str(audit.get("status", ""))
+               for audit in final_audits or () if isinstance(audit, Mapping)}
+    for field in fields:
+        if field.get("state") == "ready" and audited.get(str(field.get("field_id", ""))) != "filled":
+            return "field_not_verified"
+    return None
+
+
+def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracker: SubmissionTracker | None,
+                      profile: Any) -> str | None:
+    """Every gate that does not need the page. None means the page may be checked."""
+    if not _value(settings, "auto_submit", False) or os.environ.get("APPLYPILOT_NO_SUBMIT") is not None:
+        return "auto_submit_disabled"
+    if _fictional(profile):
+        return "fictional_identity"
+    if _value(job, "matched", False) is not True:
+        return "criteria_not_matched"
+    if output.get("blocked"):
+        return str(output["blocked"])
+    if tracker is None:
+        return "no_submission_ledger"
+    if tracker.statuses_for(job) & _ATTEMPTED:
+        return "duplicate"
+    if tracker.attempts_on(_today()) >= int(_value(settings, "daily_submit_cap", 0) or 0):
+        return "cap_reached"
+    return _plan_reason(output.get("plan") or {}, output.get("final_audits"))
+
+
+def _captcha_visible(page: Any) -> bool:
+    for frame in page.frames:
+        label = f"{getattr(frame, 'url', '')} {getattr(frame, 'name', '')}".casefold()
+        try:
+            if any(word in label for word in ("captcha", "recaptcha", "hcaptcha", "turnstile")) and \
+                    frame.frame_element().is_visible():
+                return True
+            nodes = frame.locator(_CAPTCHA)
+            if any(nodes.nth(index).is_visible() for index in range(nodes.count())):
+                return True
+        except Exception:
+            return True
+    return False
+
+
+def _submit_control(page: Any) -> tuple[Any, Any, str] | str:
+    """The form's single visible submit control and its frame, or a reason."""
+    found = []
+    for frame in page.frames:
+        controls = frame.locator(_CONTROLS)
+        for index in range(controls.count()):
+            control = controls.nth(index)
+            if not control.is_visible():
+                continue
+            text = " ".join(filter(None, [control.inner_text(), control.get_attribute("value"),
+                                          control.get_attribute("aria-label")])).strip()
+            if _MESSAGE.search(text):
+                return "messaging_form"
+            if _SUBMIT_TEXT.search(text) and not _THIRD_PARTY.search(text):
+                found.append((frame, control, text))
+    submits = [item for item in found if re.search(r"\bsubmit\b", item[2], re.I)] or found
+    if len(submits) != 1:
+        return "submit_control_not_unique"
+    return submits[0]
+
+
+_CONTAINS = """(root, selectors) => selectors.every(selector => {
+  const el = document.querySelector(selector);
+  return el !== null && root.contains(el);
+})"""
+
+
+def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings: Any,
+                       tracker: SubmissionTracker | None, profile: Any) -> SubmissionResult:
+    """Run every safety gate, click once, and durably describe the outcome."""
+    reason = pre_submit_reason(job, output, settings, tracker, profile)
+    if reason:
+        return SubmissionResult("waiting", reason)
+    if _captcha_visible(page):
+        return SubmissionResult("waiting", "captcha_skipped")
+    found = _submit_control(page)
+    if isinstance(found, str):
+        return SubmissionResult("waiting", found)
+    frame, control, _text = found
+    form = control.locator("xpath=ancestor::form[1]")
+    if not form.count():
+        return SubmissionResult("waiting", "submit_control_outside_application")
+    if _MESSAGE.search(form.first.inner_text()):
+        return SubmissionResult("waiting", "messaging_form")
+    # Every written control must sit in this same form, in this same frame.
+    ready = [field for field in (output.get("plan") or {}).get("fields", ()) if field.get("state") == "ready"]
+    selectors = [str(field.get("selector", "")) for field in ready]
+    frame_url = _canonical_url(getattr(frame, "url", ""))
+    if (any(_canonical_url(field.get("frame_url", "")) != frame_url for field in ready)
+            or any(not selector or ">>>" in selector for selector in selectors)):
+        return SubmissionResult("waiting", "submit_control_outside_application")
+    try:
+        if not form.first.evaluate(_CONTAINS, selectors):
+            return SubmissionResult("waiting", "submit_control_outside_application")
+    except Exception:
+        return SubmissionResult("waiting", "submit_control_outside_application")
+
+    assert tracker is not None  # pre_submit_reason refuses a missing ledger
+    tracker.record(job, status="submit_attempted", reason="clicking_final_submit")
+    before_url, before_text = page.url, page.locator("body").inner_text()
+    control.click()
+    try:
+        page.wait_for_function("before => location.href + '\\n' + document.body.innerText !== before",
+                               arg=f"{before_url}\n{before_text}", timeout=15000)
+    except Exception:
+        pass
+    match = _CONFIRMATION.search(page.locator("body").inner_text())
+    if match and _CONFIRMATION.search(before_text):
+        match = None  # the phrase was already on the form, so it confirms nothing
+    confirmed_url = page.url != before_url and _CONFIRMATION_URL.search(page.url)
+    application_id = re.sub(r"[^A-Za-z0-9._-]", "_", _identity(job))[:100] or \
+        hashlib.sha256(str(_value(job, "url", page.url)).encode()).hexdigest()[:24]
+    receipt_dir = Path(_value(settings, "app_dir")) / "receipts"
+    receipt_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    screenshot = receipt_dir / f"{application_id}.png"
+    page.screenshot(path=str(screenshot), full_page=True)
+    os.chmod(screenshot, 0o600)
+    receipt = {"final_url": page.url, "page_title": page.title(),
+               "confirmation_phrase": match.group(0) if match else "",
+               "screenshot_path": str(screenshot),
+               "screenshot_sha256": hashlib.sha256(screenshot.read_bytes()).hexdigest()}
+    status = "submitted" if match or confirmed_url else "submit_unconfirmed"
+    reason = "confirmation_detected" if status == "submitted" else "confirmation_not_detected"
+    tracker.record(job, status=status, reason=reason, receipt=receipt)
+    return SubmissionResult(status, reason, receipt)

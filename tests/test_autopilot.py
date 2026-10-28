@@ -15,16 +15,24 @@ from applypilot.copilot.settings import CopilotSettings
 
 
 class Assistant:
-    def run(self, page, profile, job, *, settings):
+    def run(self, page, profile, job, *, settings, **_kwargs):
         if "captcha" in job.url:
             return {"blocked": "captcha challenge"}
         return {"actions": [{"status": "filled"}], "final_audits": [{"status": "filled"}],
                 "plan": {"sha256": "abc"}}
 
 
+class Page:
+    def goto(self, url, **_kwargs):
+        self.url = url
+
+    def wait_for_selector(self, *_args, **_kwargs):
+        return None
+
+
 @contextmanager
 def browser():
-    yield object()
+    yield Page()
 
 
 def runner(tmp_path, *, settings=None, submit=None):

@@ -503,6 +503,7 @@ class FormAssistant:
         accounts: Any | None = None,
         documents: Iterable[DocumentVariant] = (),
         write_only: Collection[tuple[int, str]] | None = None,
+        account_approval: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Re-plan newly revealed controls and each explicitly enabled next page.
 
@@ -510,6 +511,8 @@ class FormAssistant:
         the record for the plan being executed (its digest binding still
         applies). ``write_only`` limits writes to these (frame, stable key)
         identities, so an approval pass touches only the approved fields.
+        ``account_approval`` authorizes only an account step; without it a
+        mapping ``approval`` serves both.
         """
         from applypilot.autofill import FieldAction, FieldStatus
         options = settings or AutofillSettings()
@@ -535,9 +538,10 @@ class FormAssistant:
                 fields = engine.discover()
                 gate = detect_account_gate(page, fields)
                 if gate is not None:
-                    account_approval = approval if isinstance(approval, Mapping) else None
-                    if accounts is not None and account_approval is not None and not options.dry_run:
-                        account_result = accounts.run(page, profile, job.url, account_approval)
+                    account_record = account_approval if account_approval is not None else (
+                        approval if isinstance(approval, Mapping) else None)
+                    if accounts is not None and account_record is not None and not options.dry_run:
+                        account_result = accounts.run(page, profile, job.url, account_record)
                         gate["account_status"] = account_result.status
                         if account_result.status in {"signed_in", "account_created", "verified"}:
                             gate = None

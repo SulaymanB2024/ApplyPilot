@@ -2,9 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Applicant-owned Copilot preferences.
 
-These settings can control filling and safe Continue/Next navigation.  There is
-intentionally no setting that enables submission, account creation, or an
-employer message; final submission remains outside this settings surface.
+These settings control filling, safe navigation, and the fail-closed autopilot
+submission gate. Employer messaging remains permanently unsupported.
 """
 from __future__ import annotations
 
