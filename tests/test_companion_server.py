@@ -63,6 +63,9 @@ def plan_body(fields):
 
 def test_auth_cors_plan_documents_results_and_answers(tmp_path: Path):
     profile = json.loads(Path("benchmarks/public_postings/synthetic-applicant-v2.json").read_text())
+    # Exercise the companion's approval-hold response independently of the
+    # benchmark applicant's opt-in standing answers.
+    profile["standing"] = {}
     resume = tmp_path / "resume.pdf"
     resume.write_bytes(b"%PDF-1.4\nfictional resume")
     variant = DocumentVariant(document_id="resume-v1", kind=DocumentKind.RESUME, path=str(resume), applicant_reviewed=True)
