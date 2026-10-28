@@ -441,6 +441,8 @@ def main() -> None:
             readiness = await_preflight_readiness(page, preflight_lifecycle)
             fields = AutofillEngine(page, settings).discover() if readiness["ready"] else fields
             gate = visible_gate(page, fields) or gate
+            if gate == "account_required":
+                gate_controls, fields = fields, []
             plan = assistant.plan(fields, profile, job_context)
             initial_guard = guard_snapshot(page, [], [])
             guard_verified = bool(canary_failed and canaries and all(entry["failed"] and not entry["response"] for entry in canaries)
