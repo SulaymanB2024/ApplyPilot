@@ -365,10 +365,12 @@ class FormAssistant:
         self, page: Any, profile: ProfileV2, job: JobContext, *,
         settings: AutofillSettings | None = None,
         approval: Mapping[str, Any] | None = None,
+        documents: Iterable[DocumentVariant] = (),
     ) -> dict[str, Any]:
         """Re-plan newly revealed controls and each explicitly enabled next page."""
         from applypilot.autofill import FieldAction, FieldStatus
         options = settings or AutofillSettings()
+        document_variants = tuple(documents)
         engine = AutofillEngine(page, options)
         actions = []
         filled_claims = []
@@ -404,7 +406,7 @@ class FormAssistant:
                 if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):
                     blocked = "applicant_challenge_requires_user_action"
                     break
-                plan = self.plan(fields, profile, job)
+                plan = self.plan(fields, profile, job, documents=document_variants)
                 ready = {f.field_id: f.value for f in plan.fields if f.state == "ready"}
                 if approval is not None and not options.dry_run:
                     ready.update(plan.approved_hold_values(approval))
@@ -418,6 +420,8 @@ class FormAssistant:
                 else:
                     action = engine._write(field, value)
                     actions.append(action)
+                    if action.status == FieldStatus.SKIPPED:
+                        continue
                     if action.status != FieldStatus.FILLED:
                         blocked = "write_verification_requires_review"
                         break

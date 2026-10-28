@@ -32,6 +32,7 @@ from applypilot.copilot import FormAssistant, JobContext
 from applypilot.profile_v2 import ProfileV2
 from applypilot.tracker import ApplicationTracker
 from expectations import allowed
+from synthetic_documents import synthetic_documents
 
 ROOT = Path(__file__).resolve().parent
 SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18"
@@ -342,6 +343,8 @@ def main() -> None:
     parser.add_argument("--navigation-timeout-ms", type=int, default=30_000)
     parser.add_argument("--surface-timeout-ms", type=int, default=30_000)
     parser.add_argument("--benchmark-id", action="append", help="Run only an exact reviewed posting (guarded probe mode).")
+    parser.add_argument("--synthetic-documents", action="store_true",
+                        help="Upload deterministic fictional PDFs only inside the verified network guard.")
     args = parser.parse_args()
     applicant = ROOT / "synthetic-applicant.json"
     captures = ROOT / "captures.json"
@@ -364,6 +367,7 @@ def main() -> None:
     from playwright.sync_api import sync_playwright
     with tempfile.TemporaryDirectory(prefix="applypilot-guarded-") as directory, sync_playwright() as pw:
         tracker = ApplicationTracker(Path(directory) / "drafts.sqlite3")
+        documents = synthetic_documents(Path(directory) / "documents") if args.synthetic_documents else ()
         browser = pw.chromium.launch(headless=True)
         for job in jobs:
             print("public", job["benchmark_id"], job["ats"], flush=True)
@@ -422,7 +426,7 @@ def main() -> None:
                 fields = []  # login controls are not application-fill coverage
             ready_at = time.perf_counter()
             job_context = JobContext(job["url"], job["employer"], job["title"])
-            plan = assistant.plan(fields, profile, job_context)
+            plan = assistant.plan(fields, profile, job_context, documents=documents)
             context.route("**/*", lambda route: route.abort())
             ledger["active"] = True
             phase["preflight"] = True
@@ -443,7 +447,7 @@ def main() -> None:
             gate = visible_gate(page, fields) or gate
             if gate == "account_required":
                 gate_controls, fields = fields, []
-            plan = assistant.plan(fields, profile, job_context)
+            plan = assistant.plan(fields, profile, job_context, documents=documents)
             initial_guard = guard_snapshot(page, [], [])
             guard_verified = bool(canary_failed and canaries and all(entry["failed"] and not entry["response"] for entry in canaries)
                                   and readiness["ready"] and initial_guard["complete"] and initial_guard["attempts"] == 0)
@@ -454,6 +458,12 @@ def main() -> None:
                     self.writes: list[Any] = []
                     engines.append(self)
                 def _write(self, field: FieldState, value: Any) -> Any:
+                    if field.control_type == "file" and self.settings.allow_file_uploads:
+                        active_guard = guard_snapshot(page, detached, navigated)
+                        # An explicit raise, not an assert: this gate must survive python -O.
+                        if not (phase["window"] and ledger["active"] and active_guard["complete"]
+                                and active_guard["attempts"] == 0):
+                            raise RuntimeError("file upload requires the active network guard")
                     action = super()._write(field, value)
                     self.writes.append(action)
                     return action
@@ -464,7 +474,13 @@ def main() -> None:
                 phase["window"] = True
                 try:
                     with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine):
-                        run = assistant.run(page, profile, job_context, settings=settings)
+                        guarded_settings = AutofillSettings(
+                            dry_run=False, allow_file_uploads=args.synthetic_documents,
+                            auto_continue=False, fill_all_pages=False,
+                        )
+                        run = assistant.run(
+                            page, profile, job_context, settings=guarded_settings, documents=documents,
+                        )
                 except Exception as exc:
                     run = {"actions": [], "blocked": "pipeline_exception:" + type(exc).__name__}
             writes = [action for engine in engines for action in engine.writes]
@@ -472,7 +488,7 @@ def main() -> None:
             claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
             audits = [audit for engine, items in claims for audit in audit_claims(engine, items)]
             final_fields = engines[-1].discover() if engines else fields
-            plan = assistant.plan(final_fields, profile, job_context)
+            plan = assistant.plan(final_fields, profile, job_context, documents=documents)
             final_guard = guard_snapshot(page, detached, navigated)
             if audits and not screenshots:
                 # One fixed-order representative keeps the evidence export small;

@@ -100,7 +100,7 @@ _DISCOVER_SCRIPT = r"""
         name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
         option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
         section_heading: groupLabel,
-        nearby_text: help || text(ashbyOwner),
+        nearby_text: (help || text(ashbyOwner)) + (el.type === 'file' && el.getAttribute('accept') ? ' [accept: ' + el.getAttribute('accept') + ']' : ''),
         field_role: resolvedLabel.role
       });
     });
@@ -327,14 +327,16 @@ class AutofillEngine:
         try:
             frame = self._frame(field)
             if field.control_type == "file":
+                if self._is_resume_parse_input(field):
+                    return FieldAction(field, FieldStatus.SKIPPED, "resume_parse_input", expected=value)
                 if not self.settings.allow_file_uploads:
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "file_upload_requires_explicit_job_permission")
                 path = Path(str(value)).expanduser()
                 if not path.is_file():
                     return FieldAction(field, FieldStatus.FAILED, "file_not_found", expected=str(path))
                 self._locator(frame, field.selector).set_input_files(str(path))
-                observed = self._locator(frame, field.selector).evaluate("el => el.files ? el.files.length : 0")
-                ok = observed == 1
+                observed = frame.evaluate(_READ_SCRIPT, [field.selector]).get("files", [])
+                ok = observed == [path.name]
             elif field.control_type == "location-autocomplete":
                 self._scroll_to_field(frame, field.selector)
                 control = self._locator(frame, field.selector)
@@ -436,6 +438,15 @@ class AutofillEngine:
                 locator.first.click()
                 return True
         return False
+
+    @staticmethod
+    def _is_resume_parse_input(field: FieldState) -> bool:
+        """Recognize résumé-to-form import controls, which are never document uploads."""
+        identity = " ".join((field.label, field.name, field.control_id, field.placeholder, field.nearby_text)).casefold()
+        explicit = re.search(r"\b(?:autofill|auto[ -]?fill|import|parse|populate)\b.*\b(?:resume|résumé|cv)\b|\b(?:resume|résumé|cv)\b.*\b(?:autofill|auto[ -]?fill|import|parse|populate)\b", identity)
+        fallback_label = " ".join((field.label, field.name, field.control_id, field.placeholder)).strip()
+        resume_accept = "[accept:" in field.nearby_text.casefold() and bool(re.search(r"\.(?:pdf|docx?|rtf|txt)\b|application/pdf", identity))
+        return bool(explicit or (not fallback_label and resume_accept))
 
     @staticmethod
     def _requires_review(field: FieldState) -> bool:
