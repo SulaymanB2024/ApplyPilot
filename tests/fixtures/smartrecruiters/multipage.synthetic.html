@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Offline SmartRecruiters flow</title>
+<!-- Synthetic, offline fixture. Only first-page public controls were observed.
+     Later pages model contracts, not captured hosted behavior. -->
+<form onsubmit="window.submissions++;event.preventDefault()"><h1>Application</h1><main></main></form>
+<script>
+window.submissions=0;window.step=0;
+function render(){
+ const main=document.querySelector('main');main.replaceChildren();
+ const host=document.createElement('spl-form-field');main.append(host);const root=host.attachShadow({mode:'open'});
+ if(step===0)root.innerHTML='<label>First name<input id="first-name-input" required></label><label>Last name<input id="last-name-input" required></label><label>Email<input id="email-input" type="email" required></label><label>Confirm your email<input id="confirm-email-input" type="email" required></label><button type="button">Next</button>';
+ if(step===1)root.innerHTML='<label>Website<input id="website-input" type="url"></label><label>LinkedIn<input id="linkedin-input"></label><button type="button">Next</button>';
+ if(step===2)root.innerHTML='<label>I agree to the privacy terms<input type="checkbox" required></label><label>Why this company?<textarea></textarea></label><button type="button">Next</button>';
+ if(step===3)root.innerHTML='<button type="submit">Submit application</button>';
+ root.querySelector('button[type=button]')?.addEventListener('click',()=>{window.step++;render()});
+}
+render();
+</script></html>

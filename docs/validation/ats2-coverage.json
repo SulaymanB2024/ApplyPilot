@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "mode": "browser_free_selector_readiness",
+  "measured_utc": "2026-10-28T17:22:50.276803+00:00",
+  "python": "3.13.1 (v3.13.1:06714517797, Dec  3 2024, 14:00:22) [Clang 15.0.0 (clang-1500.3.9.4)]",
+  "baseline": "2b0e2655bdb884cc93fecb1e6a95eee6fee07168",
+  "boundary": "CSS selector readiness on public metadata projections. No JavaScript runtime, browser, field writes, accounts, submissions or employer contact. These are not filled-correct or hosted coverage numbers.",
+  "smartrecruiters": {
+    "postings": 6,
+    "observed_controls": 85,
+    "before_ready": 0,
+    "after_ready": 42,
+    "before_share": 0.0,
+    "after_share": 0.49411764705882355,
+    "cases": [
+      {
+        "id": "public-19",
+        "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/611bfd47-bd06-4eb3-99e3-e307dff74ce5?dcr_ci=ServiceNow",
+        "observed_controls": 15,
+        "before_ready": {},
+        "after_ready": {
+          "first-name-input": "Morgan",
+          "last-name-input": "Example",
+          "email-input": "morgan@example.test",
+          "confirm-email-input": "morgan@example.test",
+          "spl-form-element_5": "+15125550123",
+          "linkedin-input": "https://www.linkedin.com/in/example-fixture",
+          "website-input": "https://example.test"
+        },
+        "before_count": 0,
+        "after_count": 7
+      },
+      {
+        "id": "public-20",
+        "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/af8cc0d8-a86d-4d5d-bdc6-06fdf6c32401?dcr_ci=ServiceNow",
+        "observed_controls": 14,
+        "before_ready": {},
+        "after_ready": {
+          "first-name-input": "Morgan",
+          "last-name-input": "Example",
+          "email-input": "morgan@example.test",
+          "confirm-email-input": "morgan@example.test",
+          "spl-form-element_5": "+15125550123",
+          "linkedin-input": "https://www.linkedin.com/in/example-fixture",
+          "website-input": "https://example.test"
+        },
+        "before_count": 0,
+        "after_count": 7
+      },
+      {
+        "id": "public-21",
+        "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/eaf3e2c8-cd66-4cf9-aa50-4e1b72ba6c4d?dcr_ci=ServiceNow",
+        "observed_controls": 14,
+        "before_ready": {},
+        "after_ready": {
+          "first-name-input": "Morgan",
+          "last-name-input": "Example",
+          "email-input": "morgan@example.test",
+          "confirm-email-input": "morgan@example.test",
+          "spl-form-element_5": "+15125550123",
+          "linkedin-input": "https://www.linkedin.com/in/example-fixture",
+          "website-input": "https://example.test"
+        },
+        "before_count": 0,
+        "after_count": 7
+      },
+      {
+        "id": "public-22",
+        "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/0d33f269-60b8-496d-aaf9-3fbcd5c626ef?dcr_ci=ServiceNow",
+        "observed_controls": 14,
+        "before_ready": {},
+        "after_ready": {
+          "first-name-input": "Morgan",
+          "last-name-input": "Example",
+          "email-input": "morgan@example.test",
+          "confirm-email-input": "morgan@example.test",
+          "spl-form-element_5": "+15125550123",
+          "linkedin-input": "https://www.linkedin.com/in/example-fixture",
+          "website-input": "https://example.test"
+        },
+        "before_count": 0,
+        "after_count": 7
+      },
+      {
+        "id": "public-23",
+        "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/99e904e8-1e5a-4096-beb0-5996c4cf5427?dcr_ci=ServiceNow",
+        "observed_controls": 14,
+        "before_ready": {},
+        "after_ready": {
+          "first-name-input": "Morgan",
+          "last-name-input": "Example",
+          "email-input": "morgan@example.test",
+          "confirm-email-input": "morgan@example.test",
+          "spl-form-element_5": "+15125550123",
+          "linkedin-input": "https://www.linkedin.com/in/example-fixture",
+          "website-input": "https://example.test"
+        },
+        "before_count": 0,
+        "after_count": 7
+      },
+      {
+        "id": "public-24",
+        "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/84750d70-38bc-46f1-8e69-1a826a146796?dcr_ci=ServiceNow",
+        "observed_controls": 14,
+        "before_ready": {},
+        "after_ready": {
+          "first-name-input": "Morgan",
+          "last-name-input": "Example",
+          "email-input": "morgan@example.test",
+          "confirm-email-input": "morgan@example.test",
+          "spl-form-element_5": "+15125550123",
+          "linkedin-input": "https://www.linkedin.com/in/example-fixture",
+          "website-input": "https://example.test"
+        },
+        "before_count": 0,
+        "after_count": 7
+      }
+    ]
+  },
+  "workday": {
+    "postings": 6,
+    "observed_controls": 0,
+    "fill_share": null,
+    "gates": [
+      {
+        "code": "account_required",
+        "tenant": "nvidia",
+        "message": "account required at nvidia"
+      },
+      {
+        "code": "account_required",
+        "tenant": "nvidia",
+        "message": "account required at nvidia"
+      },
+      {
+        "code": "account_required",
+        "tenant": "nvidia",
+        "message": "account required at nvidia"
+      },
+      {
+        "code": "account_required",
+        "tenant": "nvidia",
+        "message": "account required at nvidia"
+      },
+      {
+        "code": "account_required",
+        "tenant": "nvidia",
+        "message": "account required at nvidia"
+      },
+      {
+        "code": "account_required",
+        "tenant": "nvidia",
+        "message": "account required at nvidia"
+      }
+    ]
+  },
+  "input_sha256": {
+    "scripts/measure_ats2.py": "e9095d38f92d926badcf98572ad07c914a63f91d1f6e4d1b2c523e16967ee106",
+    "src/applypilot/autofill/adapters.py": "c928a342eb24aec10efabf3acf0759c32ace6aacbbbd86cfac09d46f7b0dbf3f",
+    "src/applypilot/autofill/engine.py": "8c2819bb4fae9e77e318f9f514205390e64b0fb45bb2bde610e849b04c563d7d",
+    "src/applypilot/recipes/data/smartrecruiters.json": "65005787a60d84fb678e8fae210f06c7e41af54fc48c445e3a978f3a9ce376bb",
+    "src/applypilot/recipes/data/workday.json": "84a273fa700f8a120107fabaf68680080abdb459d02b69fa4302db818d7cad8f",
+    "src/applypilot/recipes/executor.py": "c97d7161ec47cf7e41af626a97c30545ea4fcbecbdd173deb05ffbc6c4929ce1",
+    "tests/ats2_support.py": "ff7036df50e7f0b80c79614d989bfb919e85fc82c913b0ce9823ce1137ce5406",
+    "tests/fixtures/smartrecruiters/README.md": "d9985904670e9d3486c5d76c8cc78ddb5ed09c7ca49b2c4c2f71bf6cc333a289",
+    "tests/fixtures/smartrecruiters/multipage.synthetic.html": "fa6d226e5afd9c06faa5988ee840d82d8a136af9594cf78a29f24c6510360578",
+    "tests/fixtures/smartrecruiters/nested-shadow.synthetic.html": "cb2029e0c5d1b34ef8ff70d07afe2e152ef3fb2d688f8ef4059d3488957f536a",
+    "tests/fixtures/smartrecruiters/provider-challenge.synthetic.html": "0e798c9c2ab64cbb163e50cdaef3ba0069a1022acf56d0756a714a5a1e518d38",
+    "tests/fixtures/smartrecruiters/public-19.json": "d042e1afe1ec80173e859131a07f29af98a41456a61455fbbb0cd54bb0ff0add",
+    "tests/fixtures/smartrecruiters/public-20.json": "b3344a53a53b290d7a8022703c6aa438a6476cea8f64a05617dd6b5e27e1a710",
+    "tests/fixtures/smartrecruiters/public-21.json": "be46aa18b8356e1b091b31edff78096f1ca5f86af139d83459b2e67db22b8f43",
+    "tests/fixtures/smartrecruiters/public-22.json": "870773d4d24fe98952f0796518b5777f389909304afd10e67a58ef368fcab000",
+    "tests/fixtures/smartrecruiters/public-23.json": "ea00417c72663ca16c26a486d77d98bce5bf4b1483558102f8e308876e5dbb60",
+    "tests/fixtures/smartrecruiters/public-24.json": "df838d1b34aedc22fbd105206097b6e772fcd641ef8f24d55a3aa7ee78d4e07c",
+    "tests/fixtures/smartrecruiters/recipe.before.json": "786b172cd8e625d0d73152c0438f3a046ce720a43defd7bbef5367ee5ac8c362",
+    "tests/fixtures/workday/README.md": "0b0277fe4fa3b4d0315772cf7da3af0021808f159307fbe361182fe00c946477",
+    "tests/fixtures/workday/flow.expectations.json": "eb4eac6cdf2617bd7ebd69177e6347aa8cff643d9326482fffa58c024363a582",
+    "tests/fixtures/workday/multipage.synthetic.html": "62972738c5b93db34165352166f36cf4f50f0202b50e000c966cdf9d95a7daf9",
+    "tests/fixtures/workday/public-25.json": "c136d3c16f478fbf5c8041c7b2f240f29a90c31fb40f868c05af67ef046e9c76",
+    "tests/fixtures/workday/public-26.json": "ba26fcf1e2ebd2ebe16eebebb4ef81df94a360943ef9b358f6e7bece5bb6897c",
+    "tests/fixtures/workday/public-27.json": "6d5e9978d885d402a7047f5cdd76fc7a7c73aa4f8e45877d57abfb2a6c5695d5",
+    "tests/fixtures/workday/public-28.json": "7a80d45e3e7231ef877bf6a22bc4ea543d66e812cf02d21af93fc5fbbcf96739",
+    "tests/fixtures/workday/public-29.json": "475e54d39fd9ad74fbb635403ad178bd1edd2c7ef70a5f17fd8492f6ec97d755",
+    "tests/fixtures/workday/public-30.json": "46d6cc035172e971cc6d53362e003210d9dbce797bd61fdbcbcde0644f4c3384"
+  }
+}
