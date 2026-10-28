@@ -81,15 +81,22 @@ def answer_screening_question(
     value: Any = None
     source_paths: tuple[str, ...] = ()
     if slot == "screening.work_authorization":
+        residence_scope = bool(re.search(r"country.*(?:currently reside|live in)", label))
         if re.search(r"\b(permanent(?:ly)?|unrestricted|indefinite)\b", label):
             return review("permanent or unrestricted authorization requires a separately scoped fact")
-        if re.search(r"country.*(?:job|role|position|based|appl)|country (?:where|in which|for which)|that country|previous (?:response|answer)|full[- ]time", label):
+        if not residence_scope and re.search(r"country.*(?:job|role|position|based|appl)|country (?:where|in which|for which)|that country|previous (?:response|answer)|full[- ]time", label):
             return review("job-relative country or full-time authorization requires a separately scoped fact")
         if not re.search(r"(?:authorized|authorised|right|eligible|legally).{0,45}(?:work|employment)", label):
             return review("unsupported authorization wording")
         source_paths = ("work_authorization.authorized", "work_authorization.legally_authorized_to_work", "authorization.work_authorized")
         value = _get(profile, *source_paths)
         country = _country(label)
+        if residence_scope:
+            residence = _get(profile, "contact.country", "personal.country")
+            country = _country(str(residence)) if residence else None
+            source_paths += ("contact.country", "personal.country")
+            if country is None:
+                return review("current residence country is not explicitly confirmed")
         countries = _get(profile, "work_authorization.countries") or []
         known = {str(c).upper() if len(str(c)) == 2 else _country(str(c)) for c in countries}
         if country and country not in known:

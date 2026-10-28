@@ -1,3 +1,5 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 """Offline form-field classification and truthful screening decisions."""
 
 from .answers import AnswerDecision, AnswerState, answer_screening_question

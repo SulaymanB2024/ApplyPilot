@@ -1,3 +1,5 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 """SQLite-backed application tracker.
 
 The tracker stores submitted facts, rather than trying to derive applicant facts.

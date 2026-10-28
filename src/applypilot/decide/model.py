@@ -1,3 +1,5 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 """Dependency-free calibrated baseline for bounded application decisions."""
 
 from __future__ import annotations
@@ -104,7 +106,12 @@ def _features(query: str, label: str, description: str) -> list[float]:
         for phrase in _ALIASES.get(label.casefold(), set())
     )
     label_phrase = " ".join(_TOKEN.findall(label.casefold()))
-    exact = bool(label_phrase and re.search(r"(?<!\w)" + re.escape(label_phrase) + r"(?!\w)", normalized_query))
+    if re.fullmatch(r"[a-z](?:\+\+|#)?", label, re.I) or "+" in label or "#" in label:
+        # Language choices such as C, C++ and C# are different labels. Their
+        # punctuation must survive matching against an explicit preference.
+        exact = bool(re.search(r"(?<![\w+#])" + re.escape(label) + r"(?![\w+#])", query, re.I))
+    else:
+        exact = bool(label_phrase and re.search(r"(?<!\w)" + re.escape(label_phrase) + r"(?!\w)", normalized_query))
     return [overlap / union, overlap / max(1, len(label_tokens)), float(alias), float(exact),
             float(label.casefold() in {"needs_review", "unknown"})]
 

@@ -173,3 +173,66 @@ Next: commit and push this source snapshot; run the thirty-posting plan/replay
 and full changed-contract validation in personal Cloud; inspect actual wrong
 proposals and misses, fix material errors, then create/attach the fork PR.
 Do not merge around GitHub's current billing-blocked required checks.
+
+### Final integration candidate after independent review and first replay
+
+The first public replay task `task_e_6ae16dfb5db48333ae5459d09ccc18b5`
+completed at `d9c9a6e` plus its reviewed patch: **495 tests passed, zero skips**,
+strict configured typing, lint and wheel build. Results/queue are retained under
+`docs/validation/public-postings/` and the two PUBLIC reports. Initial scoring
+was 195 correct / 205 ready, 205 / 744 observed-control coverage, 176 semantically
+correct writes with readback / 185 attempts. Those results are historical, not
+acceptance for the newer source. Cloud repaired empty-label tracker handling,
+`drafted` status, and conservative rule authority. Root reviewed and imported
+those actual changes, retaining stronger subsequent consent/navigation fixes.
+
+The first whitelist wrongly treated consent radio choices in a Phone section as
+phone-number fields and missed six visible Preferred Name headings plus two
+explicit US/right-to-current-residence questions. Root corrected that independent
+whitelist and documented the reason; no captured controls or synthetic applicant
+facts were removed or changed. A long public encoded challenge's section text
+was omitted with a hash, matching the existing long-label omission policy.
+The full raw capture and its archive hash remain retained locally. The updated
+replay must report its own input hashes, current readback and runtime source-tree
+hash rather than reuse the initial scores.
+
+Independent review then found missing consent-statement binding and an unusable
+posting-to-Apply redirect path. Root added complete context text/hash bindings,
+explicit `--reviewed-application-url` plus local navigation-evidence binding,
+response import within Copilot, and cross-approval response rejection. New
+synthetic CLI regression covers fields -> reviewed redirect -> strict dry-run
+request -> response import -> queue -> exact approval, without submission.
+The composed assistant now re-plans after revealed controls and each explicitly
+safe Next page, and rechecks all previously written visible controls before
+completion/Next; cleared or repurposed earlier controls block advancement.
+No model confidence can authorize a new profile fact or unknown document kind.
+
+Model-v2 task `task_e_6ae165672a0083338fe9872af6355d22` measured the five-feature
+lexical scorer on all held-out groups: profile 35/41, option 8/8, evidence 9/9,
+medians below 2 ms. Its small schema-v2 artifact is accepted as a bounded
+candidate. DeBERTa timed out after 300s even with one CPU thread; Zesyde's SDK
+could not find its required ONNX graph after the repository redirect. Actual
+failures are retained in `ml/decision/REPORT-v2.md`. Embedding task
+`task_e_6ae1710a4a2c8333a7359cee443fe03e` genuinely measured pinned MiniLM ONNX:
+37/41 profile, 8/8 option, 7/9 evidence; overall p95 41.34 ms. It ties aggregate
+accuracy, regresses evidence and exceeds the 30-ms whole-candidate target, so
+research artifacts are retained under `ml/decision/` without adding a heavy
+production model. Root also preserves C/C++/C# distinctions in literal options;
+that feature refinement requires a fresh baseline fit/measurement before release.
+
+Correction to the earlier CI-boundary note: GitHub API now confirms the target
+`claude/base-20261027` is **unprotected** and repository rulesets are empty.
+GitHub CI jobs still cannot start because of account payments/spending limits
+(annotation checked on current `d9c9a6e`). There are no configured required
+checks to bypass. Once actual source review and Cloud validation pass, use the
+normal fork PR merge path under the user's standing authorization; do not
+change billing, permissions, protections or account settings.
+
+Next: commit this source, run one consolidated personal-Cloud full suite/build,
+refit/measure the refined baseline, then rerun the public corpus with corrected
+whitelist and current readbacks last. Verify the runtime tree hash when importing
+that candidate. Review final results, create/attach and normally merge the fork
+PR, update README/quick-start/board with final evidence and goal boundaries.
+At most one local independent helper has been reused; it is complete (0 live).
+No live ATS value entry, uploads, account creation, employer messages or real
+applications occurred. Thirty synthetic tracker drafts are not applications.

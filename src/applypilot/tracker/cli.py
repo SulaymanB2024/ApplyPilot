@@ -1,3 +1,5 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 """Command-line views and export for the application tracker."""
 
 from __future__ import annotations

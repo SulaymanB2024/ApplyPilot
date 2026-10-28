@@ -121,6 +121,7 @@ def metrics(results):
             ece += len(group)/len(calibrated) * abs(sum(r['correct'] for r in group)/len(group) - statistics.mean(r['probability'] for r in group))
     times = sorted(r['latency_ms'] for r in results)
     return {'count': len(results), 'accuracy': correct/len(results), 'ece_10_bins': ece if calibrated else None,
+            'top1_brier': statistics.mean((r['probability'] - float(r['correct']))**2 for r in calibrated) if calibrated else None,
             'confidence_count': len(calibrated), 'median_ms': statistics.median(times), 'p95_ms': times[min(len(times)-1, math.ceil(len(times)*.95)-1)]}
 
 

@@ -939,6 +939,7 @@ class WorkflowStore:
                     "Fill only ready values; suggestions and unresolved fields require human review.",
                     "Verify each write by reading the actual control after the framework renders.",
                     "Return copilot_plan_digest exactly as supplied in this request; never relabel an older result.",
+                    "If the plan has application_binding, verify its navigation evidence and follow only that exact reviewed Apply destination from official_url; stop on any changed destination.",
                 ]
             with self.connection:
                 self._update_candidate_fields(
@@ -1251,6 +1252,12 @@ class WorkflowStore:
             if binding.get("copilot_plan_digest"):
                 request["copilot_plan_digest"] = binding["copilot_plan_digest"]
                 request["copilot_plan_path"] = str(run_dir / "copilot" / f"{candidate_id}.plan.json")
+                request["copilot_instructions"] = [
+                    "Read the exact local plan and verify copilot_plan_digest before any action.",
+                    "Use only the reviewed values and documents in that plan; suggestions remain unapproved.",
+                    "If application_binding exists, verify its evidence and follow only its exact Apply destination from official_url; stop on navigation drift.",
+                    "Verify all current values after other writes, then return copilot_plan_digest exactly as supplied.",
+                ]
             if not resuming_reservation:
                 with self.connection:
                     self.connection.execute(
@@ -1443,6 +1450,10 @@ class WorkflowStore:
         current_plan = self._copilot_plan_digest(run_id, candidate_id, str(request.get("form_fact_digest") or ""))
         if request.get("copilot_plan_digest", "") != current_plan:
             raise WorkflowError("browser request form-plan binding mismatch")
+        if current_plan:
+            expected_plan_path = self._run_dir(run_id) / "copilot" / f"{candidate_id}.plan.json"
+            if Path(str(request.get("copilot_plan_path") or "")).resolve() != expected_plan_path.resolve():
+                raise WorkflowError("browser request form-plan path binding mismatch")
 
         policy: BrowserInterventionPolicy | None = None
         if schema_version == BROWSER_ACTION_SCHEMA_VERSION:

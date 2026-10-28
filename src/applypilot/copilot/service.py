@@ -49,6 +49,7 @@ class FieldProposal:
     group_id: str = ""
     group_required: bool = False
     answer_context_key: str = ""
+    context_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,7 @@ class FormPlan:
     profile_digest: str
     source_fact_digest: str = ""
     documents: dict[str, Any] = dataclass_field(default_factory=dict)
+    application_binding: dict[str, Any] = dataclass_field(default_factory=dict)
     schema_version: str = "applypilot.copilot-plan.v1"
 
     def to_dict(self) -> dict[str, Any]:
@@ -86,6 +88,26 @@ def load_profile(value: Mapping[str, Any]) -> ProfileV2:
     return ProfileV2.model_validate(value) if "schema_version" in value else migrate_legacy_profile(dict(value))
 
 
+def reviewed_navigation(official_url: str, observed_url: str, reviewed_url: str | None,
+                        evidence_path: Path | None) -> dict[str, Any]:
+    """Bind an explicitly reviewed Apply destination without rewriting job identity."""
+    from applypilot.workflow import WorkflowError, canonicalize_url as public_url
+    try:
+        official, observed = public_url(official_url), public_url(observed_url)
+        reviewed = public_url(reviewed_url) if reviewed_url else None
+    except WorkflowError as exc:
+        raise ValueError("application navigation requires public HTTP(S) URLs without credentials") from exc
+    if observed == official and reviewed_url is None and evidence_path is None:
+        return {}
+    if reviewed != observed or evidence_path is None:
+        raise ValueError("different application URL requires --reviewed-application-url matching the snapshot and --navigation-evidence")
+    evidence_path = evidence_path.expanduser().resolve()
+    if not evidence_path.is_file() or evidence_path.stat().st_size > 10 * 1024 * 1024:
+        raise ValueError("navigation evidence must be a local file of at most 10 MiB")
+    return {"kind": "reviewed_apply_navigation", "official_url": official, "application_url": observed,
+            "evidence_path": str(evidence_path), "evidence_sha256": hashlib.sha256(evidence_path.read_bytes()).hexdigest()}
+
+
 def confirmed_profile(value: dict[str, Any], ledger: dict[str, Any]) -> dict[str, Any]:
     """Remove rejected/unknown profile leaves before any migration or plan."""
     confirmed = {row["fact_id"] for row in ledger["records"] if row["state"] == "confirmed"}
@@ -103,7 +125,8 @@ def answer_context(job_url: str, field: FieldState) -> str:
     identity = field.group_id or field.stable_key or field.field_id
     frame = urlsplit(field.frame_url)
     frame_surface = f"{frame.scheme}://{frame.netloc}{frame.path}"
-    return digest([canonicalize_url(job_url), frame_surface, field.frame_index, identity, field.section_heading])
+    return digest([canonicalize_url(job_url), frame_surface, field.frame_index, identity,
+                   field.section_heading, " ".join(field.nearby_text.split())])
 
 
 def _review_pending(profile: ProfileV2, path: str) -> bool:
@@ -206,9 +229,10 @@ class FormAssistant:
             value: Any = None
             reason = "no confirmed profile mapping"
             state = "needs_review"
-            if _LEGAL.search(question) or _SENSITIVE.search(question):
+            reviewed_text = question + (" " + field.nearby_text if grouped else "")
+            if _LEGAL.search(reviewed_text) or _SENSITIVE.search(reviewed_text):
                 reason = "applicant must review this question explicitly"
-            elif slot.startswith("screening.") or slot == "education.graduation_date":
+            elif rule.slot.startswith("screening.") or rule.slot == "education.graduation_date":
                 answer = answer_screening_question(control, profile_data, classifier=self.classifier)
                 value, reason = answer.value, answer.reason
                 state = "ready" if answer.state == "filled" else "needs_review"
@@ -216,10 +240,11 @@ class FormAssistant:
                 reason = "narrative or third-party context requires an explicit answer"
             elif slot.startswith("documents.") or field.control_type == "file":
                 reason = "document upload requires a reviewed job-bound document and explicit permission"
-                kind = "cover_letter" if slot == "documents.cover_letter" else "resume" if slot == "documents.resume" else ""
+                kind = "cover_letter" if rule.slot == "documents.cover_letter" else "resume" if rule.slot == "documents.resume" else ""
                 if field.control_type == "file" and kind in document_bindings:
                     value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
-            elif rule.slot != "unknown" or model.confidence >= 0.9:
+            # A model score can prioritize review; it cannot establish a fact.
+            elif rule.slot != "unknown":
                 value = _profile_value(profile, slot)
                 if value is not None and str(value).strip() and not str(value).startswith("YOUR_"):
                     state, reason = "ready", "explicit reviewed profile value"
@@ -254,23 +279,98 @@ class FormAssistant:
                 field.required, value if state == "ready" else None, confidence, choices,
                 control_type=field.control_type, group_id=field.group_id,
                 group_required=field.group_required, answer_context_key=answer_binding,
+                context_text=field.nearby_text,
             ))
         return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings)
 
     def run(self, page: Any, profile: ProfileV2, job: JobContext, *, settings: AutofillSettings | None = None) -> dict[str, Any]:
-        sign_in = page.get_by_role("heading", name=re.compile(r"^(?:sign in|create (?:an? )?account)$", re.I))
-        if page.locator("input[type='password']").count() or any(item.is_visible() for item in sign_in.all()):
-            return {"blocked": "account_gate_requires_specific_job_review", "actions": [], "submission_authorized": False}
-        engine = AutofillEngine(page, settings or AutofillSettings())
-        fields = engine.discover()
-        if not fields:
-            return {"blocked": "no_application_fields_observed", "actions": [], "submission_authorized": False}
-        if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):
-            return {"blocked": "applicant_challenge_requires_user_action", "actions": [], "submission_authorized": False}
-        plan = self.plan(fields, profile, job)
-        values = {field.field_id: field.value for field in plan.fields if field.state == "ready"}
-        actions = engine.run(values)
-        return {"plan": plan.to_dict(), "actions": [asdict(action) for action in actions], "discovery_errors": engine.discovery_errors}
+        """Re-plan newly revealed controls and each explicitly enabled next page."""
+        from applypilot.autofill import FieldAction, FieldStatus
+        options = settings or AutofillSettings()
+        engine = AutofillEngine(page, options)
+        actions = []
+        page_plans = []
+        blocked = None
+        for page_number in range(options.max_pages):
+            attempted = set()
+            verified = {}
+            for _ in range(500):
+                sign_in = page.get_by_role("heading", name=re.compile(r"^(?:sign in|create (?:an? )?account)$", re.I))
+                if page.locator("input[type='password']").count() or any(item.is_visible() for item in sign_in.all()):
+                    blocked = "account_gate_requires_specific_job_review"
+                    break
+                fields = engine.discover()
+                if not fields:
+                    blocked = "no_application_fields_observed"
+                    break
+                if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):
+                    blocked = "applicant_challenge_requires_user_action"
+                    break
+                plan = self.plan(fields, profile, job)
+                ready = {f.field_id: f.value for f in plan.fields if f.state == "ready"}
+                field = next((f for f in fields if f.field_id in ready and (f.frame_index, f.stable_key or f.field_id) not in attempted), None)
+                if field is None:
+                    break
+                attempted.add((field.frame_index, field.stable_key or field.field_id))
+                value = ready[field.field_id]
+                if options.dry_run:
+                    actions.append(FieldAction(field, FieldStatus.SKIPPED, "dry_run_would_fill", expected=value, dry_run=True))
+                else:
+                    action = engine._write(field, value)
+                    actions.append(action)
+                    if action.status != FieldStatus.FILLED:
+                        blocked = "write_verification_requires_review"
+                        break
+                    verified[(field.frame_index, field.stable_key or field.field_id)] = (field, value)
+            else:
+                blocked = "dynamic_field_limit_requires_review"
+            if blocked:
+                break
+            if not options.dry_run:
+                def semantics(field):
+                    return (field.control_type, field.label, field.section_heading, field.options,
+                            field.required, field.group_required, " ".join(field.nearby_text.split()))
+                for current in fields:
+                    previous = verified.get((current.frame_index, current.stable_key or current.field_id))
+                    if previous is None:
+                        continue
+                    old, expected = previous
+                    if semantics(old) != semantics(current):
+                        actions.append(FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected))
+                        blocked = "write_verification_requires_review"
+                        break
+                    readback = engine.verify(current, expected)
+                    if readback.status != FieldStatus.FILLED:
+                        actions.append(readback)
+                        blocked = "write_verification_requires_review"
+                        break
+                if blocked:
+                    break
+            page_plans.append(plan)
+            if not options.fill_all_pages or not options.auto_continue or options.dry_run:
+                break
+            if plan.to_dict()["required_unresolved"]:
+                blocked = "required_fields_need_review"
+                break
+            if page_number + 1 == options.max_pages:
+                blocked = "page_limit_requires_review"
+                break
+            before = page.evaluate("() => location.href + document.body.innerText")
+            if not engine._click_named_button(("continue", "next")):
+                break
+            try:
+                page.wait_for_function("before => location.href + document.body.innerText !== before", arg=before, timeout=options.page_change_timeout_ms)
+            except Exception:
+                blocked = "navigation_did_not_change_the_observed_page"
+                break
+        output = {"actions": [asdict(action) for action in actions], "submission_authorized": False,
+                  "discovery_errors": engine.discovery_errors, "page_plans": [p.to_dict() for p in page_plans]}
+        if page_plans:
+            combined = {f.field_id: f for p in page_plans for f in p.fields}
+            output["plan"] = replace(page_plans[-1], fields=tuple(combined.values())).to_dict()
+        if blocked:
+            output["blocked"] = blocked
+        return output
 
     @staticmethod
     def suggest(plan: FormPlan, service: AnswerService) -> FormPlan:
@@ -290,7 +390,8 @@ class FormAssistant:
     @staticmethod
     def track(plan: FormPlan, tracker: ApplicationTracker) -> str:
         answers = tuple(CapturedAnswer(
-            field.label, str(field.value) if field.state == "ready" else None,
+            field.label.strip() or f"Unlabeled {field.control_type or 'form'} field ({field.field_id})",
+            str(field.value) if field.state == "ready" else None,
             confirmed=field.state == "ready", needs_review=field.state != "ready",
         ) for field in plan.fields)
         return tracker.record(ApplicationRecord(
@@ -348,5 +449,10 @@ def checked_plan(path: Path, *, official_url: str, fact_digest: str) -> dict[str
         path = Path(document["path"])
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != document["sha256"]:
             raise ValueError("reviewed document changed; regenerate the plan")
+    binding = value.get("application_binding") or {}
+    if binding:
+        verified = reviewed_navigation(official_url, binding["application_url"], binding["application_url"], Path(binding["evidence_path"]))
+        if verified != binding:
+            raise ValueError("reviewed application navigation changed; regenerate the plan")
     value["sha256"] = claimed
     return value

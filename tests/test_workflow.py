@@ -1353,3 +1353,73 @@ def test_cli_explicit_check_resolves_a_standalone_required_checkbox(tmp_path, mo
     assert updated.fields[0].value is True
     assert updated.to_dict()['required_unresolved'] == []
     store.close()
+
+
+def test_copilot_cli_round_trip_reviews_apply_navigation_and_binds_approval(tmp_path,monkeypatch):
+    from typer.testing import CliRunner
+    from applypilot import cli,config
+    store,run_dir=prepared_store(tmp_path)
+    monkeypatch.setattr(config,'APP_DIR',tmp_path)
+    monkeypatch.setattr(config,'DB_PATH',tmp_path/'synthetic-tracker.sqlite3')
+    monkeypatch.setattr(cli,'_bootstrap_config_only',lambda:None)
+    monkeypatch.setattr(cli,'_confirmed_form_fact_snapshot',lambda *_:(FORM_FACT_DIGEST,FORM_PROFILE))
+    official=URL.split('?')[0]
+    application=official+'/apply'
+    evidence=tmp_path/'apply-navigation.txt'
+    evidence.write_text('Observed Apply navigation from '+official+' to '+application)
+    snapshot=tmp_path/'form.json'
+    write_json(snapshot,{'url':application,'fields':[{'field_id':'phone','frame_url':application,
+        'selector':'#phone','tag':'input','control_type':'tel','label':'Phone','required':True}]})
+    runner=CliRunner()
+    args=['copilot','fields','--run-id',RUN_ID,'--candidate',CANDIDATE_ID,'--snapshot',str(snapshot)]
+    rejected=runner.invoke(cli.app,args)
+    assert rejected.exit_code!=0 and '--reviewed-application-url' in rejected.output
+    result=runner.invoke(cli.app,args+['--reviewed-application-url',application,'--navigation-evidence',str(evidence)])
+    assert result.exit_code==0,result.output
+    plan=json.loads((run_dir/'copilot'/f'{CANDIDATE_ID}.plan.json').read_text())
+    assert plan['job']['url']==official
+    assert plan['application_binding']['application_url']==application
+    assert plan['fields'][0]['value']=='555-0100'
+    request_result=runner.invoke(cli.app,['copilot','dry-run','--run-id',RUN_ID,'--candidate',CANDIDATE_ID])
+    assert request_result.exit_code==0,request_result.output
+    request_path=run_dir/'workflow-handoff'/f'dry-run.{CANDIDATE_ID}.request.json'
+    request=json.loads(request_path.read_text())
+    assert request['action_policy']['account_creation'] is False
+    assert request['action_policy']['email_otp'] is False
+    review=tmp_path/'review.png'
+    review.write_bytes(b'isolated synthetic browser evidence')
+    response={k:request[k] for k in ['schema_version','request_id','run_id','candidate_id','mode','material_digest','form_fact_digest','copilot_plan_digest']}
+    response.update(status='dry_run_verified',final_submission_performed=False,review_page_reached=True,evidence_artifacts=[str(review)])
+    response_path=tmp_path/'response.json'
+    write_json(response_path,response)
+    forged=dict(request, copilot_plan_path=str(tmp_path/'unrelated-plan.json'))
+    write_json(request_path,forged)
+    with pytest.raises(WorkflowError,match='form-plan path binding mismatch'):
+        store.import_browser_response(request_path=request_path,input_path=response_path)
+    write_json(request_path,request)
+    imported=runner.invoke(cli.app,['copilot','dry-run','--run-id',RUN_ID,'--candidate',CANDIDATE_ID,'--request',str(request_path),'--response',str(response_path)])
+    assert imported.exit_code==0,imported.output
+    queue=runner.invoke(cli.app,['copilot','queue','--run-id',RUN_ID])
+    assert queue.exit_code==0 and 'reviewed_apply_navigation' in queue.output
+    approval=runner.invoke(cli.app,['copilot','approve','--run-id',RUN_ID,'--candidate',CANDIDATE_ID,'--plan-digest',plan['sha256']])
+    assert approval.exit_code==0,approval.output
+    assert store.connection.execute('SELECT COUNT(*) FROM workflow_submission_registry').fetchone()[0]==0
+    approval_id=store.connection.execute('SELECT approval_id FROM workflow_approvals').fetchone()[0]
+    evidence.write_text('Changed navigation terms or destination')
+    with pytest.raises(WorkflowError,match='navigation changed'):
+        store.create_submission_request(approval_id=approval_id,form_fact_digest=FORM_FACT_DIGEST)
+    store.close()
+
+
+def test_copilot_execute_rejects_cross_approval_response_before_transport(tmp_path,monkeypatch):
+    from typer.testing import CliRunner
+    from applypilot import cli
+    called=[]
+    monkeypatch.setattr(cli,'execute_workflow_batch',lambda **kw:called.append(kw))
+    request=tmp_path/'submit.request.json'
+    response=tmp_path/'submit.response.json'
+    write_json(request,{'approval_id':'other-approval','mode':'submit'})
+    write_json(response,{})
+    result=CliRunner().invoke(cli.app,['copilot','execute','--approval-id','reviewed-approval','--request',str(request),'--response',str(response)])
+    assert result.exit_code!=0 and 'another approval' in result.output
+    assert called==[]

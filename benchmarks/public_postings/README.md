@@ -35,7 +35,7 @@ for correctly filled fields.
 There are two evidence layers:
 
 1. **Hosted read + local planning.** Plan the metadata captured from real pages;
-   measure proposed-field precision, known-fact recall, all-control coverage and
+   measure proposed-field precision, known-fact recall, observed-control coverage and
    needs-review rate. No values were entered into any hosted ATS.
 2. **Offline control replay.** Project supported semantic controls into isolated
    Chromium, abort every network request, write proposed values with the real
@@ -49,3 +49,9 @@ records. It asserts no submission event and no submitted tracker snapshot.
 `target_90_percent_all_controls_met` remains false: these layers cannot establish
 90% live correctly filled controls. Actual coverage and gate limitations belong
 in the accompanying report. Do not run this harness against real applicant data.
+
+The revised whitelist uses the visible question heading where a native control
+has only a generic placeholder. Consent radios never inherit a Phone value.
+The synthetic applicant explicitly supplies US residence and US work rights.
+Earlier incorrect expectations and scores remain available at their recorded
+source commit; later results retain their own expectation/input hashes.

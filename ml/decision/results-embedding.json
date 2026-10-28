@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "status": "measured",
+  "dataset_sha256": "05978a6c924c84a1198248a6e9e4653fb3ffaf2078adbf388aaad04f16fd1918",
+  "dataset_counts": {
+    "profile_slot:test": 41,
+    "profile_slot:train": 137,
+    "profile_slot:calibration": 22,
+    "evidence:calibration": 11,
+    "evidence:test": 9,
+    "evidence:train": 30,
+    "option:train": 36,
+    "option:test": 8,
+    "option:calibration": 4
+  },
+  "group_counts": {
+    "train": 46,
+    "calibration": 13,
+    "test": 13
+  },
+  "source": {
+    "repository": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "license": "apache-2.0",
+    "artifact": "onnx/model_qint8_avx512.onnx",
+    "artifact_sha256": "4278337fd0ff3c68bfb6291042cad8ab363e1d9fbc43dcb499fe91c871902474",
+    "artifact_bytes": 23026053,
+    "trust_remote_code": false
+  },
+  "configuration": {
+    "cpu_threads": 1,
+    "max_tokens": 256,
+    "pooling": "attention-mask mean + L2 norm",
+    "features": [
+      "query/label-description cosine",
+      "unknown/review intercept"
+    ],
+    "fit": "train only; per-kind multinomial logistic gradient descent",
+    "calibration": "temperature selected by calibration NLL only"
+  },
+  "fitted": {
+    "profile_slot": {
+      "weights": [
+        12.449205371676099,
+        5.0746422802091375
+      ],
+      "temperature": 0.8500000000000001,
+      "train_count": 137,
+      "calibration_count": 22
+    },
+    "option": {
+      "weights": [
+        9.813435084021174,
+        0.0
+      ],
+      "temperature": 0.25,
+      "train_count": 36,
+      "calibration_count": 4
+    },
+    "evidence": {
+      "weights": [
+        4.99743760594805,
+        0.0
+      ],
+      "temperature": 0.35,
+      "train_count": 30,
+      "calibration_count": 11
+    }
+  },
+  "cold_startup_ms_excluding_download": 389.68632799998204,
+  "download_or_cache_resolution_ms": 2975.0349930000084,
+  "metrics": {
+    "overall": {
+      "count": 58,
+      "correct": 52,
+      "accuracy": 0.896551724137931,
+      "ece_10_bins": 0.14711958284537513,
+      "top1_brier": 0.10683940911119216,
+      "warm_label_new_query_median_ms": 2.1616339999894763,
+      "warm_label_new_query_p95_ms": 41.335286999981236
+    },
+    "per_kind": {
+      "profile_slot": {
+        "count": 41,
+        "correct": 37,
+        "accuracy": 0.9024390243902439,
+        "ece_10_bins": 0.15148236958228478,
+        "top1_brier": 0.10186229115278615,
+        "warm_label_new_query_median_ms": 1.8278269999996155,
+        "warm_label_new_query_p95_ms": 5.763701999995874
+      },
+      "option": {
+        "count": 8,
+        "correct": 8,
+        "accuracy": 1,
+        "ece_10_bins": 5.593215639976279e-06,
+        "top1_brier": 4.5680596928377965e-11,
+        "warm_label_new_query_median_ms": 2.2978939999944714,
+        "warm_label_new_query_p95_ms": 3.3195609999836506
+      },
+      "evidence": {
+        "count": 9,
+        "correct": 7,
+        "accuracy": 0.7777777777777778,
+        "ece_10_bins": 0.2580225997648005,
+        "top1_brier": 0.22448131009105207,
+        "warm_label_new_query_median_ms": 38.672257000001764,
+        "warm_label_new_query_p95_ms": 42.51215399997932
+      }
+    }
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "packages": {
+      "numpy": "2.5.4",
+      "onnxruntime": "1.23.2",
+      "tokenizers": "0.22.1",
+      "huggingface-hub": "0.36.0"
+    }
+  }
+}

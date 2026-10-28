@@ -75,14 +75,15 @@ _DISCOVER_SCRIPT = r"""
       const logicalMultiple = el.type === 'checkbox' && peers.length > 1 && (group?.querySelector('.application-label.multiple-select') || group?.matches('.ashby-application-form-input-checkbox-group'));
       const yesno = el.matches('.ashby-application-form-input-yesno');
       const ashbyOwner = el.closest('[data-field-path]');
-      const ashbyLabel = ashbyOwner?.querySelector('label.ashby-application-form-question-title');
+      const ashbyLabel = ashbyOwner?.querySelector('label.ashby-application-form-question-title') ||
+        (yesno ? group?.querySelector('label.ashby-application-form-question-title') : null);
       const help = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).map(id => text(root.getElementById ? root.getElementById(id) : null)).join(' ');
       const ashbyPath = ashbyOwner?.getAttribute('data-field-path');
       const namedKey = ashbyPath && el.name?.endsWith('_' + ashbyPath) ? ashbyPath : el.name || '';
       const primary = yesno || logicalMultiple || !el.name || namedKey === ashbyPath || el.id === ashbyPath;
       const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
       const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
-      const stableKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
+      const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
       const type = yesno ? 'button-choice' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
         ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
       results.push({
@@ -134,6 +135,10 @@ _WRITE_SCRIPT = r"""
     return {ok: el.value === option.value, observed: el.value};
   }
   if (kind === 'custom-dropdown') return {ok: false, reason: 'requires_pointer_selection'};
+  if (el.isContentEditable) {
+    el.textContent = String(value); emit();
+    return {ok: el.textContent === String(value), observed: el.textContent};
+  }
   const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
   const descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
   if (descriptor && descriptor.set) descriptor.set.call(el, String(value)); else el.textContent = String(value);
@@ -152,6 +157,7 @@ _READ_SCRIPT = r"""
     current = found.shadowRoot || found;
   }
   const el = current;
+  if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
   if (el.matches('.ashby-application-form-input-yesno')) {
     const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
     return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
@@ -287,6 +293,21 @@ class AutofillEngine:
             return FieldAction(field, status, reason, value, observed)
         except Exception as exc:
             return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", value)
+
+    def verify(self, field: FieldState, expected: Any) -> FieldAction:
+        """Recheck a current control after other fields or frameworks changed it."""
+        try:
+            result = self._frame(field).evaluate(_READ_SCRIPT, [field.selector])
+            if field.control_type == "file":
+                observed = result.get("files", [])
+                ok = observed == [Path(str(expected)).name]
+            else:
+                observed = result.get("value")
+                ok = result.get("found") and (self._equal(expected, observed) or self._equal(expected, result.get("selected_label")))
+            return FieldAction(field, FieldStatus.FILLED if ok else FieldStatus.FAILED,
+                               "verified_current_readback" if ok else "readback_changed_after_other_writes", expected, observed)
+        except Exception as exc:
+            return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", expected)
 
     def _click_named_button(self, names: tuple[str, ...]) -> bool:
         if self.settings.dry_run:

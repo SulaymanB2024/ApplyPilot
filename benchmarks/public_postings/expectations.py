@@ -52,13 +52,17 @@ SPONSORSHIP = {
     'will you now or in the future require sponsorship for employment visa status?',
     'will you now or in the future require sponsorship for employment visa status in the united states?',
 }
+AUTHORIZATION = {
+    'are you authorized to work lawfully in the us?',
+    'are you authorized to work in the country you currently reside in?',
+}
 
 
 def allowed(field):
     """Return exact allowable fill values, or [] for an unapproved field."""
     if field.control_type == 'file':
         return []
-    question = field.section_heading if field.group_id else field.label
+    question = field.section_heading or field.label
     normalized = key(question)
     if field.control_id == 'country' and field.control_type == 'custom-dropdown':
         return []  # Greenhouse telephone dialing country, not residence.
@@ -66,6 +70,13 @@ def allowed(field):
         if field.control_type == 'radio':
             return [True] if key(field.label) == 'no' else []
         return ['No']
+    if normalized in AUTHORIZATION:
+        # This synthetic applicant explicitly supplied US residence and US rights.
+        if field.control_type == 'radio':
+            return [True] if key(field.label) == 'yes' else []
+        return ['Yes']
+    if field.control_type in {'radio','checkbox'}:
+        return []  # A 'Phone' group title is not an answer to an SMS consent.
     values = VALUES.get(normalized, [])
     if field.options and field.control_type not in {'radio','checkbox'}:
         return [v for v in values if v in field.options]

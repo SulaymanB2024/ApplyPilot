@@ -71,3 +71,9 @@ def test_cpu_inference_is_under_thirty_ms_per_decision():
     milliseconds = (time.perf_counter() - started) * 1_000 / 2_000
 
     assert milliseconds < 30
+
+
+def test_dynamic_language_options_keep_c_cpp_and_csharp_distinct():
+    for language in ['C','C++','C#']:
+        result=decide('option',f'Applicant-confirmed preferred interview language: {language}.',['C','C++','C#'])
+        assert result['label']==language

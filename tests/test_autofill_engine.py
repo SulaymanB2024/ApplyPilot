@@ -200,9 +200,68 @@ def test_ashby_stable_question_keys_preserve_separate_consent_groups():
         context = answer_context('https://jobs.example.test/stable', first[0])
         sms, whatsapp = first[2], first[4]
         assert sms.group_id != whatsapp.group_id
+        assert 'smsConsent' in sms.stable_key and 'whatsAppConsent' in whatsapp.stable_key
         assert not sms.group_required and not whatsapp.group_required
         page.set_content(markup('second'))
         second = AutofillEngine(page).discover()
         assert first[0].selector != second[0].selector
         assert context == answer_context('https://jobs.example.test/stable', second[0])
+        browser.close()
+
+
+def test_composed_assistant_replans_revealed_fields_and_each_safe_next_page():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser=playwright.chromium.launch(headless=True)
+        page=browser.new_page()
+        page.set_content('''<main><label for="full">Full name</label><input id="full" required><div id="dependent"></div>
+        <button type="button" id="next">Next</button></main><script>
+        document.querySelector('#full').oninput=()=>{if(!document.querySelector('#email'))document.querySelector('#dependent').innerHTML='<label for="email">Email</label><input id="email" required>';};
+        document.querySelector('#next').onclick=()=>{document.querySelector('main').innerHTML='<label for="phone">Phone</label><input id="phone"><button type="submit">Submit application</button>';};
+        </script>''')
+        profile=ProfileV2.model_validate({'contact':{'full_name':'Morgan Example','email':'morgan@example.test','phone':'+14155550139'}})
+        result=FormAssistant().run(page,profile,JobContext('https://jobs.example.test/dynamic','Example','Engineer'),
+            settings=AutofillSettings(dry_run=False,fill_all_pages=True,auto_continue=True))
+        assert 'blocked' not in result
+        assert len(result['page_plans'])==2
+        assert {a['field']['label'] for a in result['actions'] if a['status']=='filled'}=={'Full name','Email','Phone'}
+        assert len(result['plan']['fields'])==3
+        assert result['submission_authorized'] is False
+        assert page.locator('#phone').input_value()=='+14155550139'
+        browser.close()
+
+
+def test_contenteditable_uses_its_own_text_contract():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser=playwright.chromium.launch(headless=True)
+        page=browser.new_page()
+        page.set_content('<div id="answer" contenteditable="true" aria-label="Reviewed answer"></div>')
+        engine=AutofillEngine(page,AutofillSettings(dry_run=False))
+        result=engine.fill({'reviewed answer':'Explicitly reviewed text'})
+        assert result[0].status==FieldStatus.FILLED
+        assert result[0].observed=='Explicitly reviewed text'
+        browser.close()
+
+
+@pytest.mark.parametrize('change',["document.querySelector('#full').value=''", "document.querySelector('label[for=full]').textContent='Gender'"])
+def test_composed_assistant_blocks_when_later_write_invalidates_prior_control(change):
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant,JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser=playwright.chromium.launch(headless=True)
+        page=browser.new_page()
+        page.set_content('''<label for="full">Full name</label><input id="full" required>
+        <label for="email">Email</label><input id="email" required><button type="button" id="next">Next</button>
+        <script>window.nextCalls=0;document.querySelector('#next').onclick=()=>window.nextCalls++;
+        document.querySelector('#email').oninput=()=>{'''+change+'''}</script>''')
+        profile=ProfileV2.model_validate({'contact':{'full_name':'Morgan Example','email':'morgan@example.test'}})
+        result=FormAssistant().run(page,profile,JobContext('https://jobs.example.test/revert','Example','Engineer'),
+            settings=AutofillSettings(dry_run=False,fill_all_pages=True,auto_continue=True))
+        assert result['blocked']=='write_verification_requires_review'
+        assert any(a['status']=='failed' for a in result['actions'])
+        assert page.evaluate('() => window.nextCalls')==0
         browser.close()

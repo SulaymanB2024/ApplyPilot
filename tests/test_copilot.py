@@ -117,6 +117,22 @@ def test_plan_binds_facts_tracks_only_drafts_and_requires_review(tmp_path):
         checked_plan(path, official_url=job.url, fact_digest="e" * 64)
 
 
+def test_tracking_preserves_unlabelled_control_identity(tmp_path):
+    profile = ProfileV2.model_validate({})
+    field = FieldState(
+        "resume-upload", "https://jobs.example.test/apply", "#resume", "input", "file", "", True,
+    )
+    plan = FormAssistant().plan(
+        [field], profile, JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
+    )
+
+    tracker = ApplicationTracker(tmp_path / "tracker.sqlite3")
+    record = tracker.get(FormAssistant.track(plan, tracker))
+
+    assert record["questions"][0]["question"] == "Unlabeled file field (resume-upload)"
+    assert record["questions"][0]["needs_review"] is True
+
+
 def test_confirmation_adapter_excludes_rejected_values():
     raw = {"personal": {"email": "example@example.test", "phone": "555-0100"}}
     ledger = {"records": [{"fact_id": "profile.personal.email", "state": "confirmed"}, {"fact_id": "profile.personal.phone", "state": "rejected"}]}
@@ -175,6 +191,41 @@ def test_hosted_greenhouse_preferred_name_and_permanent_authorization_are_distin
     assert answer_screening_question(FieldControl(label='Are you permanently authorized to work in the U.S.?'), profile).state == 'needs_review'
     assert answer_screening_question(FieldControl(label='Do you have permanent authorization to work in the U.S.?'), profile).state == 'needs_review'
     assert Question('eeo', 'Are you Hispanic/Latino?').needs_explicit_fact
+
+
+def test_hosted_ambiguous_metadata_never_authorizes_unrelated_profile_values():
+    profile = ProfileV2.model_validate({
+        'contact': {'preferred_name': 'Mo', 'country': 'United States'},
+        'experience': [{'organization': 'Example Labs', 'title': 'Engineer', 'current': True}],
+        'start_date': {'earliest': '2027-06-01'},
+        'salary': {'disclosure': 'applicant_provided', 'expectation': '$90,000'},
+    })
+    labels = [
+        'Type your response',
+        'Are you bound by an agreement with a former employer?',
+        'Where do you plan on working from (for payroll tax purposes)?',
+        'Exercise Submission (Shared URL)',
+    ]
+    fields = [FieldState(str(index), 'https://jobs.example.test/apply', f'#f{index}', 'input', 'text', label)
+              for index, label in enumerate(labels)]
+
+    plan = FormAssistant().plan(fields, profile, JobContext('https://jobs.example.test/apply', 'Example', 'Engineer'))
+
+    assert all(field.state == 'needs_review' for field in plan.fields)
+
+
+def test_hosted_semantic_link_prompts_use_explicit_profile_links():
+    profile = ProfileV2.model_validate({'links': [
+        {'label': 'github', 'url': 'https://github.com/example-candidate'},
+        {'label': 'website', 'url': 'https://example.test/'},
+    ]})
+    labels = ['Where can we find samples of your code?', 'Where can we learn more about you?']
+    fields = [FieldState(str(index), 'https://jobs.example.test/apply', f'#f{index}', 'input', 'url', label)
+              for index, label in enumerate(labels)]
+
+    plan = FormAssistant().plan(fields, profile, JobContext('https://jobs.example.test/apply', 'Example', 'Engineer'))
+
+    assert [field.value for field in plan.fields] == ['https://github.com/example-candidate', 'https://example.test/']
 
 
 def test_human_answer_can_resolve_exact_job_review_without_becoming_a_global_fact():
@@ -252,3 +303,75 @@ def test_hosted_username_phone_country_and_narrative_context_are_not_flat_profil
     plan = FormAssistant().plan(fields,profile,job)
     assert plan.fields[0].value == 'example-candidate'
     assert plan.fields[1].state == plan.fields[2].state == 'needs_review'
+
+
+def test_complete_consent_statement_is_visible_and_bound_to_saved_approval():
+    from dataclasses import replace
+    job = JobContext('https://jobs.ashbyhq.com/example/consent/application','Example','Engineer')
+    fields = [FieldState(label,job.url,'#'+label,'input','radio',label,False,('Yes','No'),
+        section_heading='Phone',group_id='smsConsent',group_required=True,
+        nearby_text='Phone. I consent to receive messages about this application only.') for label in ('Yes','No')]
+    bank = AnswerBank()
+    first = FormAssistant(answer_bank=bank).plan(fields,ProfileV2(),job)
+    assert 'about this application only' in first.fields[0].context_text
+    bank.approve(Answer('yes',first.fields[0].label,'Yes',AnswerSource.SAVED,AnswerStatus.APPROVED,
+                        context_key=first.fields[0].answer_context_key,choices=('Yes','No')))
+    assert FormAssistant(answer_bank=bank).plan(fields,ProfileV2(),job).fields[0].value is True
+    changed = [replace(f,nearby_text='Phone. I consent to promotional messages for all future jobs.') for f in fields]
+    updated = FormAssistant(answer_bank=bank).plan(changed,ProfileV2(),job)
+    assert all(f.state=='needs_review' for f in updated.fields)
+    assert updated.to_dict()['required_unresolved']
+
+
+def test_reviewed_apply_navigation_preserves_posting_identity_and_rejects_drift(tmp_path):
+    from dataclasses import replace
+    from applypilot.copilot.service import reviewed_navigation, checked_plan, write_private_json
+    import pytest
+    official='https://jobs.lever.co/example/real-job'
+    application=official+'/apply'
+    evidence=tmp_path/'navigation.txt'
+    evidence.write_text('Observed official Apply link: '+application)
+    with pytest.raises(ValueError,match='requires --reviewed-application-url'):
+        reviewed_navigation(official,application,None,None)
+    with pytest.raises(ValueError,match='requires --reviewed-application-url'):
+        reviewed_navigation(official,application,official+'/other/apply',evidence)
+    binding=reviewed_navigation(official,application,application,evidence)
+    plan=replace(FormAssistant().plan([],ProfileV2(),JobContext(official,'Example','Engineer'),source_fact_digest='f'*64),application_binding=binding)
+    path=tmp_path/'plan.json'
+    write_private_json(path,plan.to_dict())
+    assert checked_plan(path,official_url=official,fact_digest='f'*64)['job']['url']==official
+    evidence.write_text('Changed or substituted evidence')
+    with pytest.raises(ValueError,match='navigation changed'):
+        checked_plan(path,official_url=official,fact_digest='f'*64)
+    with pytest.raises(ValueError):
+        reviewed_navigation(official,'https://user:password@jobs.example.com/apply','https://user:password@jobs.example.com/apply',evidence)
+
+
+def test_residence_authorization_uses_confirmed_country_scope():
+    question=FieldControl(label='Are you authorized to work in the country you currently reside in?')
+    profile={'contact':{'country':'United States'},'work_authorization':{'authorized':True,'countries':['US']}}
+    assert answer_screening_question(question,profile).value=='Yes'
+    profile['contact']['country']='Canada'
+    assert answer_screening_question(question,profile).state=='needs_review'
+    profile['contact']['country']=None
+    assert answer_screening_question(question,profile).state=='needs_review'
+
+
+def test_complete_labels_do_not_match_city_inside_capacity_or_discard_github_instructions():
+    from applypilot.decide.forms import rules_baseline
+    assert rules_baseline(FieldControl(label='Have you worked for this employer in any capacity?')).slot=='unknown'
+    control=FieldControl(label='Github',nearby_text='Please provide your GitHub username, not a link.')
+    assert rules_baseline(control).slot=='links.github_username'
+
+
+def test_document_classifier_cannot_choose_an_unlabeled_or_photo_upload(tmp_path):
+    from applypilot.profile_v2 import DocumentVariant,DocumentKind
+    document=tmp_path/'resume.pdf'
+    document.write_bytes(b'explicit synthetic reviewed document')
+    variant=DocumentVariant(document_id='resume',kind=DocumentKind.RESUME,path=str(document),applicant_reviewed=True)
+    job=JobContext('https://jobs.example.test/documents','Example','Engineer')
+    fields=[FieldState('photo',job.url,'#photo','input','file','Upload profile image'),
+            FieldState('resume',job.url,'#resume','input','file','Resume')]
+    plan=FormAssistant().plan(fields,ProfileV2(),job,documents=[variant])
+    assert plan.fields[0].state=='needs_review' and plan.fields[0].value is None
+    assert plan.fields[1].state=='ready' and plan.fields[1].value==str(document)

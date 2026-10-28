@@ -1,3 +1,5 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 """Load, lint, and match bundled ATS recipe documents."""
 
 from __future__ import annotations

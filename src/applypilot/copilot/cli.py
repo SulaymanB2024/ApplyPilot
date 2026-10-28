@@ -11,7 +11,7 @@ import typer
 
 from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus, AnswerService
 from applypilot.autofill import FieldState
-from applypilot.copilot.service import FormAssistant, JobContext, checked_plan, confirmed_profile, load_profile, ranked_profile_skills, write_private_json
+from applypilot.copilot.service import FormAssistant, JobContext, checked_plan, confirmed_profile, load_profile, ranked_profile_skills, reviewed_navigation, write_private_json
 from applypilot.tracker import ApplicationTracker
 
 copilot_app = typer.Typer(help="Discover, prepare, assist forms, and review one exact job before submission.")
@@ -48,6 +48,8 @@ def fields(
     run_id: str = typer.Option(..., "--run-id"),
     candidate: str = typer.Option(..., "--candidate"),
     snapshot: Path = typer.Option(..., "--snapshot", exists=True, dir_okay=False),
+    reviewed_application_url: Optional[str] = typer.Option(None, "--reviewed-application-url", help="Exact observed Apply destination you reviewed for this job."),
+    navigation_evidence: Optional[Path] = typer.Option(None, "--navigation-evidence", exists=True, dir_okay=False, help="Local screenshot or DOM evidence of the reviewed Apply navigation."),
     suggest_answers: bool = typer.Option(False, "--suggest-answers", help="Use your configured LLM for proposals; all generated answers require review."),
 ) -> None:
     """Plan captured browser controls using the run's confirmed local facts."""
@@ -55,7 +57,6 @@ def fields(
     from applypilot import config
     from applypilot.cli import _confirmed_form_fact_snapshot
     from applypilot.workflow import WorkflowStore
-    from applypilot.tracker.store import canonicalize_url
     with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
         matches = [item for item in store.shortlist(run_id, limit=100) if item["candidate_id"] == candidate]
         if len(matches) != 1:
@@ -64,8 +65,10 @@ def fields(
         data = json.loads(snapshot.read_text(encoding="utf-8"))
         if data.get("gate"):
             raise typer.BadParameter("observed account/challenge gate requires review; no form fill is authorized")
-        if canonicalize_url(str(data.get("url", ""))) != canonicalize_url(row["official_url"]):
-            raise typer.BadParameter("browser snapshot belongs to a different job URL")
+        try:
+            binding = reviewed_navigation(row["official_url"], str(data.get("url", "")), reviewed_application_url, navigation_evidence)
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc)) from exc
         fact_digest, raw_profile = _confirmed_form_fact_snapshot(store, run_id)
         fact_path = store.source_run_dir(run_id) / "workflow-facts" / f"facts.{fact_digest}.json"
         profile = load_profile(confirmed_profile(raw_profile, json.loads(fact_path.read_text())))
@@ -84,6 +87,8 @@ def fields(
             row["official_url"], row["company"], row["title"], str(row.get("requisition_id") or ""),
             str(data.get("job_description") or ""),
         ), source_fact_digest=fact_digest, documents=documents)
+        from dataclasses import replace
+        plan = replace(plan, application_binding=binding)
         if suggest_answers:
             plan = assistant.suggest(plan, AnswerService(assistant.answer_bank))
         payload = plan.to_dict()
@@ -117,6 +122,8 @@ def queue(run_id: str = typer.Option(..., "--run-id")) -> None:
 def dry_run(
     run_id: str = typer.Option(..., "--run-id"),
     candidate: str = typer.Option(..., "--candidate"),
+    request: Optional[Path] = typer.Option(None, "--request", exists=True, dir_okay=False),
+    response: Optional[Path] = typer.Option(None, "--response", exists=True, dir_okay=False),
 ) -> None:
     """Request a visible review without account creation, OTP, or submission."""
     _bootstrap()
@@ -126,6 +133,14 @@ def dry_run(
     from applypilot.workflow import WorkflowStore
     from rich.console import Console
     with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        if request is not None or response is not None:
+            if request is None or response is None:
+                raise typer.BadParameter("--request and --response must be supplied together")
+            packet = json.loads(request.read_text())
+            if packet.get("run_id") != run_id or packet.get("candidate_id") != candidate or packet.get("mode") != "dry_run":
+                raise typer.BadParameter("browser request belongs to another run, candidate, or mode")
+            Console().print_json(data=store.import_browser_response(request_path=request, input_path=response))
+            return
         fact_digest, _ = _confirmed_form_fact_snapshot(store, run_id)
         row = store.candidate_status(run_id, candidate)
         path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
@@ -215,7 +230,17 @@ def approve(
 
 
 @copilot_app.command("execute")
-def execute(approval_id: str = typer.Option(..., "--approval-id")) -> None:
+def execute(
+    approval_id: str = typer.Option(..., "--approval-id"),
+    request: Optional[Path] = typer.Option(None, "--request", exists=True, dir_okay=False),
+    response: Optional[Path] = typer.Option(None, "--response", exists=True, dir_okay=False),
+) -> None:
     """Resume only the canonical transport bound to an existing exact-job approval."""
+    if request is not None or response is not None:
+        if request is None or response is None:
+            raise typer.BadParameter("--request and --response must be supplied together")
+        packet = json.loads(request.read_text())
+        if packet.get("approval_id") != approval_id or packet.get("mode") != "submit":
+            raise typer.BadParameter("browser request belongs to another approval or mode")
     from applypilot.cli import execute_workflow_batch
-    execute_workflow_batch(approval_id=approval_id, request=None, response=None)
+    execute_workflow_batch(approval_id=approval_id, request=request, response=response)

@@ -40,12 +40,12 @@ confirmed facts, resumability and submission outcomes.
 Recipe definitions are candidates for vendor-specific behavior, not proof that
 every current vendor flow works. Local model outputs do not authorize applicant
 facts or submissions. Model research and failures are recorded under
-[`ml/decision`](ml/decision/REPORT.md).
+[`ml/decision`](ml/decision/REPORT-v2.md).
 
 ## Verification and current limits
 
 The latest full code report is
-[489 passing tests, zero skips](docs/validation/APPLYPILOT_FINAL_CODE_VALIDATION.md)
+[495 passing tests, zero skips](docs/validation/APPLYPILOT_PUBLIC_CODE_VALIDATION.md)
 at its named source snapshot. Later changes require the report associated with
 their own commit. Focused browser tests cover controlled rerenders, dependent
 fields, duplicate IDs in Shadow DOM, multiple iframes, native choices, safe

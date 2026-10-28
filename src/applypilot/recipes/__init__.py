@@ -1,3 +1,5 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 """Declarative, fail-closed recipes for recognizing public ATS application forms.
 
 Recipes describe controls and actions; they do not execute browser operations or

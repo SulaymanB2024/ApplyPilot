@@ -1,3 +1,5 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 """A tiny, dependency-free field classifier with an auditable rules baseline.
 
 The model is multinomial logistic regression over binary word/character features.
@@ -151,7 +153,7 @@ class FieldClassifier:
 
 _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("screening.sponsorship", ("sponsor", "sponsorship")),
-    ("screening.work_authorization", ("authoriz", "legally work")),
+    ("screening.work_authorization", ("authoriz", "authoris", "legally work")),
     ("screening.salary_expectations", ("salary", "compensation", "desired pay")),
     ("screening.relocation", ("relocat", "willing to move")),
     ("screening.start_date", ("start date", "available to start", "when can you begin", "when can you start")),
@@ -169,9 +171,7 @@ _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("documents.resume", ("resume", "curriculum vitae", " cv ")),
     ("education.school", ("school", "university", "college")),
     ("education.degree", ("degree",)),
-    ("employment.company", ("employer", "company")),
     ("employment.title", ("job title", "position title")),
-    ("contact.country", ("country",)),
     ("contact.city", ("city", "town")),
     ("contact.postal_code", ("zip code", "postal code", "postcode")),
     ("contact.region", ("state province", "province", "state/region")),
@@ -186,8 +186,12 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
     if control.label.strip().casefold().rstrip(" *:") in {"name", "your name"}:
         return SlotPrediction("contact.full_name", 0.95)
     # Choice labels are candidate answers, not evidence about the question.
-    text = " ".join((control.label, control.placeholder, control.name.replace("_", " "), control.control_id.replace("_", " "), control.nearby_text)).lower()
-    if re.search(r"github.*\b(user\s*name|handle)\b", text):
+    # Nearby DOM text and opaque vendor identifiers are useful model features,
+    # but are not strong enough to authorize a value through keyword rules.
+    text = " ".join((control.label, control.placeholder)).lower()
+    if re.search(r"github.*\b(user\s*name|handle)\b", text) or (
+        re.search(r"\bgithub\b", control.label, re.I) and re.search(r"\b(user\s*name|handle)\b", control.nearby_text, re.I)
+    ):
         return SlotPrediction("links.github_username", 0.95)
     if (control.control_id == "country" and control.control_type == "custom-dropdown") or re.search(r"\bcountry code\b", control.label, re.I):
         return SlotPrediction("contact.phone_country_code", 0.95)
@@ -197,9 +201,21 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         return SlotPrediction("contact.location", 0.95)
     if re.search(r"\bnotice\s+period\b", control.label, re.I):
         return SlotPrediction("availability.notice_period", 0.95)
+    if re.search(r"\b(?:samples? of (?:your )?code|code samples?)\b", control.label, re.I):
+        return SlotPrediction("links.github", 0.95)
+    if re.search(r"\bwhere can we learn more about you\b", control.label, re.I):
+        return SlotPrediction("links.website", 0.95)
+    if re.search(r"^(?:what (?:is )?(?:your )?|please select (?:the )?)country\b", control.label.strip(), re.I):
+        return SlotPrediction("contact.country", 0.95)
+    if re.fullmatch(r"current company[ *:]*", control.label.strip(), re.I) or (
+        re.search(r"\b(?:current|most recent|previous) (?:company|employer)\b", control.label, re.I)
+        and re.search(r"\b(?:what|who|name)\b", control.label, re.I)
+    ):
+        return SlotPrediction("employment.company", 0.95)
     if control.label.strip().casefold().rstrip(" *:") in {"x", "x (fka twitter)", "twitter", "facebook"}:
         return SlotPrediction("links.facebook" if "facebook" in control.label.casefold() else "links.x", 0.95)
     for slot, terms in _RULES:
-        if any(term in text for term in terms):
+        stems = {"sponsor", "authoriz", "authoris", "relocat", "graduat"}
+        if any(re.search(r"\b" + re.escape(term.strip()) + (r"\w*\b" if term in stems else r"\b"), text) for term in terms):
             return SlotPrediction(slot, 0.8)
     return SlotPrediction(UNKNOWN_SLOT, 0.0)

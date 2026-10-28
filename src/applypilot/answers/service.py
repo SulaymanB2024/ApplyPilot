@@ -1,3 +1,5 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
 """Decision-first, review-gated application question answering.
 
 This package is licensed under the GNU Affero General Public License v3.0.

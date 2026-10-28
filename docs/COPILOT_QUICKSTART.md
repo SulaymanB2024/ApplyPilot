@@ -60,11 +60,16 @@ contract for supported Playwright integrations. Browser tooling must use its
 own documented read-only DOM API; the public benchmark is an example of the
 evidence schema, not a reusable live form snapshot.
 
-The snapshot URL must match the exact shortlisted URL. If an ATS redirects to
-another application URL, return that observed navigation for candidate review
-and bind the correct application URL before planning. Do not edit the snapshot
-URL to disguise a different job. Login/account/CAPTCHA/applicant-challenge gates
-stop form assistance. Unknown values remain unresolved.
+The snapshot URL must match the exact shortlisted URL or an explicitly reviewed
+Apply destination. For a redirect, retain a local screenshot or DOM record that
+shows navigation from this posting to the observed destination. Pass both
+`--reviewed-application-url 'EXACT_OBSERVED_APPLY_URL'` and
+`--navigation-evidence /private/path/observed-apply-link.png` to `copilot fields`.
+The binding preserves the original posting identity and hashes the navigation
+evidence into the reviewed plan. Editing that evidence invalidates approval.
+Do not edit the snapshot URL to disguise a different job.
+Login/account/CAPTCHA/applicant-challenge gates stop form assistance.
+Unknown values remain unresolved.
 
 ```sh
 applypilot copilot fields --run-id RUN_ID --candidate CANDIDATE_ID \
@@ -86,6 +91,8 @@ Regenerate the plan after any change.
 
 ```sh
 applypilot copilot dry-run --run-id RUN_ID --candidate CANDIDATE_ID
+applypilot copilot dry-run --run-id RUN_ID --candidate CANDIDATE_ID \
+  --request /private/path/dry-run.request.json --response /private/path/dry-run.response.json
 applypilot copilot queue --run-id RUN_ID
 ```
 
@@ -106,6 +113,10 @@ applypilot copilot approve --run-id RUN_ID --candidate CANDIDATE_ID \
   --plan-digest EXACT_SHA256_FROM_REVIEWED_QUEUE
 applypilot copilot execute --approval-id EXACT_APPROVAL_ID
 ```
+
+Import a completed browser execution response with the same
+`copilot execute --approval-id ... --request ... --response ...` command. It
+retains the exact approved run and candidate bindings.
 
 Add `--applicant-confirmation 'exact statement I accept'` only for a
 certification or agreement the applicant has read. Approval permits one exact

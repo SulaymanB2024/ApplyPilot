@@ -30,6 +30,14 @@ from expectations import allowed
 ROOT = Path(__file__).resolve().parent
 
 
+def runtime_tree_sha256():
+    """Identify the actual tested runtime bytes, including post-checkout fixes."""
+    source=ROOT.parents[1]/'src'
+    files=sorted(path for path in source.rglob('*') if path.suffix in {'.py','.json','.yaml'})
+    manifest=[(str(path.relative_to(source)),hashlib.sha256(path.read_bytes()).hexdigest()) for path in files]
+    return hashlib.sha256(json.dumps(manifest,separators=(',',':')).encode()).hexdigest()
+
+
 def project(fields):
     """Minimal, escaped control projections using only observed choice labels."""
     nodes = ['<meta charset="utf-8"><h1>Offline public-control projection</h1>']
@@ -66,7 +74,7 @@ def project(fields):
 def summary(rows):
     totals = Counter()
     for row in rows:
-        totals.update({k:row[k] for k in ['observed_controls','eligible_controls','proposed_ready','correct_proposals','wrong_proposals','needs_review','offline_write_attempts','offline_verified','offline_wrong','offline_unproved']})
+        totals.update({k:row[k] for k in ['observed_controls','eligible_controls','proposed_ready','correct_proposals','wrong_proposals','needs_review','offline_write_attempts','offline_verified','offline_wrong','offline_unproved','offline_readbacks_verified','offline_transport_failures']})
     result = dict(totals)
     result.update(postings=len(rows),gated_postings=sum(bool(r['gate']) for r in rows),
         proposal_precision=totals['correct_proposals']/totals['proposed_ready'] if totals['proposed_ready'] else None,
@@ -124,9 +132,18 @@ def main():
                     field=replace(fields[index],frame_url=page.url,frame_index=0,selector=f'#capture-{index}')
                     action=engine._write(field,plan.fields[index].value)
                     writes.append({'field_index':index,'status':str(action.status),'reason':action.reason,
+                        'readback_verified':action.status==FieldStatus.FILLED,
                         'correct':index in correct and action.status==FieldStatus.FILLED})
             else:
                 unproved.extend(ready)
+            for written in writes:
+                index=written['field_index']
+                if written['readback_verified']:
+                    current=replace(fields[index],frame_url=page.url,frame_index=0,selector=f'#capture-{index}')
+                    final_readback=engine.verify(current,plan.fields[index].value)
+                    written.update(status=str(final_readback.status),reason=final_readback.reason,
+                        readback_verified=final_readback.status==FieldStatus.FILLED,
+                        correct=index in correct and final_readback.status==FieldStatus.FILLED)
             assert page.evaluate('() => window.submissionCount')==0
             application_id=assistant.track(plan,tracker)
             row={'benchmark_id':job['benchmark_id'],'ats':job['ats'],'employer':job['employer'],'title':job['title'],
@@ -137,6 +154,8 @@ def main():
                 'wrong_proposals':len(wrong),'needs_review':sum(f.state=='needs_review' for f in plan.fields),
                 'offline_write_attempts':len(writes),'offline_verified':sum(w['correct'] for w in writes),
                 'offline_wrong':sum(not w['correct'] for w in writes),'offline_unproved':len(unproved),
+                'offline_readbacks_verified':sum(w['readback_verified'] for w in writes),
+                'offline_transport_failures':sum(not w['readback_verified'] for w in writes),
                 'plan_ms':plan_ms,'offline_total_ms':(time.perf_counter()-started)*1000,
                 'hosted_read_elapsed_ms':job.get('hosted_discovery_ms'),
                 'errors':[{'index':i,'label':fields[i].label,'slot':plan.fields[i].slot,'proposed':plan.fields[i].value,'allowable':expected[i]} for i in wrong],
@@ -149,15 +168,19 @@ def main():
                 'submission_authorized':False})
         tracked=tracker.list()
         assert len(tracked)==len(data['postings'])==30
-        assert all(row['current_status']=='draft' for row in tracked)
+        assert all(row['current_status']=='drafted' for row in tracked)
         snapshots=tracker.connection.execute('SELECT COUNT(*) FROM application_submission_snapshots').fetchone()[0]
         assert snapshots==0
         tracker.connection.close()
         browser.close()
     grouped=defaultdict(list)
-    for row in results:grouped[row['ats']].append(row)
+    for row in results:
+        grouped[row['ats']].append(row)
     sha=subprocess.run(['git','rev-parse','HEAD'],check=True,capture_output=True,text=True).stdout.strip()
     output={'schema_version':'applypilot.public-proof.v1','source_sha':sha,'generated_utc':datetime.now(timezone.utc).isoformat(),
+        'runtime_tree_sha256':runtime_tree_sha256(),
+        'expectations_sha256':hashlib.sha256((ROOT/'expectations.py').read_bytes()).hexdigest(),
+        'synthetic_applicant_sha256':hashlib.sha256((ROOT/'synthetic-applicant.json').read_bytes()).hexdigest(),
         'capture_sha256':hashlib.sha256(capture_bytes).hexdigest(),'source_archive_sha256':data['source_archive_sha256'],
         'method':'Hosted DOM captures in personal Chrome; local planning and isolated Chromium control projections. No live ATS values or uploads.',
         'target_90_percent_all_controls_met':False,'live_field_writes':0,'real_applications_submitted':0,
