@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from applypilot.autofill import AutofillSettings  # noqa: E402
 from applypilot.recipes import RecipeExecutor, load_recipe  # noqa: E402
 from applypilot.recipes.models import AtsRecipe  # noqa: E402
-from ats2_support import FIXTURES, PROFILE, public_fixtures, public_replay  # noqa: E402
+from ats2_support import FIXTURES, PROFILE, public_fixtures, public_replay, selector_readiness  # noqa: E402
 
 
 GOLD_INFORMATION = [
@@ -195,8 +195,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", default="2b0e2655bdb884cc93fecb1e6a95eee6fee07168")
     parser.add_argument("--chromium-executable")
+    parser.add_argument(
+        "--browser",
+        action="store_true",
+        help="Cloud-only browser comparison; default is browser-free selector readiness",
+    )
     parser.add_argument("--output", type=Path, default=ROOT / "docs/validation/ats2-coverage.json")
     args = parser.parse_args()
+    if not args.browser:
+        return measure_metadata(args)
     from playwright.sync_api import sync_playwright
 
     before_executor, before_recipes = baseline(args.baseline)
@@ -250,6 +257,74 @@ def main():
             )
     if any(r["submissions"] for r in before + after):
         raise RuntimeError("offline submission sentinel fired")
+
+
+def measure_metadata(args):
+    before_recipe = AtsRecipe.from_dict(
+        json.loads(git_source(args.baseline, "src/applypilot/recipes/data/smartrecruiters.json"))
+    )
+    after_recipe = load_recipe("smartrecruiters")
+    cases = []
+    for record in public_fixtures("smartrecruiters"):
+        before, after = selector_readiness(record, before_recipe), selector_readiness(record, after_recipe)
+        cases.append(
+            {
+                "id": record["benchmark_id"],
+                "url": record["url"],
+                "observed_controls": len(record["fields"]),
+                "before_ready": before,
+                "after_ready": after,
+                "before_count": len(before),
+                "after_count": len(after),
+            }
+        )
+    controls = sum(r["observed_controls"] for r in cases)
+    before = sum(r["before_count"] for r in cases)
+    after = sum(r["after_count"] for r in cases)
+    result = {
+        "schema_version": 1,
+        "mode": "browser_free_selector_readiness",
+        "measured_utc": datetime.now(timezone.utc).isoformat(),
+        "python": sys.version,
+        "baseline": args.baseline,
+        "boundary": "CSS selector readiness on public metadata projections. No JavaScript runtime, browser, field writes, accounts, submissions or employer contact. These are not filled-correct or hosted coverage numbers.",
+        "smartrecruiters": {
+            "postings": 6,
+            "observed_controls": controls,
+            "before_ready": before,
+            "after_ready": after,
+            "before_share": before / controls,
+            "after_share": after / controls,
+            "cases": cases,
+        },
+        "workday": {
+            "postings": 6,
+            "observed_controls": 0,
+            "fill_share": None,
+            "gates": [r["plan_gate"] for r in public_fixtures("workday")],
+        },
+    }
+    inputs = [
+        ROOT / "src/applypilot/autofill/adapters.py",
+        ROOT / "src/applypilot/autofill/engine.py",
+        ROOT / "src/applypilot/recipes/executor.py",
+        ROOT / "src/applypilot/recipes/data/workday.json",
+        ROOT / "src/applypilot/recipes/data/smartrecruiters.json",
+        ROOT / "tests/ats2_support.py",
+        Path(__file__),
+        *(FIXTURES / "workday").glob("*"),
+        *(FIXTURES / "smartrecruiters").glob("*"),
+    ]
+    result["input_sha256"] = {
+        str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(inputs)
+        if path.is_file()
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    print(
+        f"Selector readiness only: SmartRecruiters {before}/{controls} -> {after}/{controls} ({after / controls:.2%}); Workday N/A, six tenant-named account gates; no browser launched"
+    )
 
 
 if __name__ == "__main__":

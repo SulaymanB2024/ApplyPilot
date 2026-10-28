@@ -58,7 +58,8 @@ class RecipeExecutor:
                 break
             gate = adapter.gate(self.page.main_frame)
             if gate:
-                output.append(RecipeOutcome("detect", self.recipe.name, "needs_review", gate))
+                detail = adapter.describe_gate(self.page.url, gate)
+                output.append(RecipeOutcome("plan_gate", detail.tenant, "needs_review", detail.message))
                 break
             before = adapter.signature(self.engine)
             if before in visited:
@@ -111,6 +112,9 @@ class RecipeExecutor:
                     continue
                 found = []
                 for field in self.engine.discover():
+                    adapter = adapter_for_url(field.frame_url)
+                    if adapter is not None and not adapter.compatible(control.name, field):
+                        continue
                     frame = self.engine._frame(field)
                     for selector in control.selectors:
                         candidate = frame.locator(selector.css)

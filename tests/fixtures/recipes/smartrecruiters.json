@@ -6,7 +6,7 @@
     "last_name": "input#last-name-input",
     "email": "input#email-input",
     "confirm_email": "input#confirm-email-input",
-    "phone": "oc-phone-field input[type=\"tel\"]",
+    "phone": "input[type='tel']",
     "linkedin": "input#linkedin-input",
     "website": "input#website-input",
     "facebook": "input#facebook-input",

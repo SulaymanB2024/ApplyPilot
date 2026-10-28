@@ -17,6 +17,7 @@ from pathlib import Path
 import re
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "benchmarks/public_postings/captures.json"
@@ -93,6 +94,13 @@ def main() -> None:
                 "test_fixture": "multipage.synthetic.html",
             },
         }
+        if ats == "workday" and record["gate"] == "account_required":
+            tenant = (urlsplit(record["url"]).hostname or "").split(".")[0]
+            value["plan_gate"] = {
+                "code": "account_required",
+                "tenant": tenant,
+                "message": f"account required at {tenant}",
+            }
         if args.http:
             if ats in denied:
                 value["http_recheck"] = {"state": "not_retried_after_provider_denial", **denied[ats]}

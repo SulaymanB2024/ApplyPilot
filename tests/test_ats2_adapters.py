@@ -148,9 +148,9 @@ def test_browser_workday_gates_have_no_fabricated_fill_denominator(page, record)
         page, load_recipe("workday"), settings=AutofillSettings(dry_run=False, fill_all_pages=True, auto_continue=True)
     )
     assert executor.engine.discover() == []
-    assert executor.engine.discovery_errors == ["account_required"]
+    assert executor.engine.discovery_errors == ["account required at example"]
     result = executor.execute(PROFILE)
-    assert len(result) == 1 and result[0].reason == "account_required"
+    assert len(result) == 1 and result[0].reason == "account required at example"
     assert not executor.engine.actions
 
 
@@ -376,11 +376,11 @@ def test_browser_gate_in_shadow_and_late_semantics_change_block_writes_or_naviga
         '<div id="host"></div><script>document.querySelector("#host").attachShadow({mode:"open"}).innerHTML="<h2>Sign In</h2><label>Email<input type=email></label>"</script>',
     )
     engine = AutofillEngine(page, AutofillSettings(dry_run=False))
-    assert engine.discover() == [] and engine.discovery_errors == ["account_required"]
+    assert engine.discover() == [] and engine.discovery_errors == ["account required at jobs.smartrecruiters.com"]
     page.locator("#host").evaluate(
         'el => el.shadowRoot.innerHTML="<div data-sitekey=example>Applicant challenge</div>"'
     )
-    assert engine.discover() == [] and engine.discovery_errors == ["challenge_requires_user_action"]
+    assert engine.discover() == [] and engine.discovery_errors == ["challenge requires user action at jobs.smartrecruiters.com"]
     mount(
         page,
         "smartrecruiters",

@@ -81,12 +81,12 @@
       "kind": "tel",
       "selectors": [
         {
-          "css": "oc-phone-field input[type=\"tel\"]",
-          "note": "Observed stable attribute or scoped fallback"
+          "css": "input[type='tel']",
+          "note": "One native telephone input, with exact phone label guard in the ATS adapter"
         },
         {
-          "css": "input[type=\"tel\"]",
-          "note": "Observed stable attribute or scoped fallback"
+          "css": "input[name='phoneNumber']",
+          "note": "Legacy named input, subject to the same label guard"
         }
       ],
       "profile_path": "contact.phone",

@@ -88,9 +88,7 @@ def public_replay(record: dict) -> str:
         else:
             native = f'<input{attrs} type="{kind}">'
         ancestor = (
-            "oc-phone-field"
-            if kind == "tel"
-            else "oc-apply-with-resume"
+            "oc-apply-with-resume"
             if "oc-apply-with-resume" in field["selector"]
             else "oc-resume-upload"
             if "oc-resume-upload" in field["selector"]
@@ -117,3 +115,45 @@ for (const control of """
 }
 </script>"""
     )
+
+
+def selector_readiness(record: dict, recipe) -> dict[str, str]:
+    """Independent CSS selection on a metadata projection, with no DOM writes.
+
+    BeautifulSoup/SoupSieve supplies CSS matching. This tests selector readiness,
+    not browser hydration, selected-provider state or verified field filling.
+    """
+    from bs4 import BeautifulSoup
+    from applypilot.autofill import FieldState
+    from applypilot.autofill.adapters import adapter_for_url
+    from applypilot.recipes.executor import _get
+
+    markup = []
+    for i, field in enumerate(record["fields"]):
+        tag = "textarea" if field["control_type"] == "textarea" else "input"
+        attrs = f' data-fixture-index="{i}" id="{escape(field["control_id"])}" name="{escape(field["name"])}" type="{escape(field["control_type"])}"'
+        node = f"<{tag}{attrs}></{tag}>" if tag == "textarea" else f"<input{attrs}>"
+        if "oc-resume-upload" in field["selector"]:
+            node = f"<oc-resume-upload>{node}</oc-resume-upload>"
+        markup.append(node)
+    soup = BeautifulSoup("".join(markup), "html.parser")
+    adapter = adapter_for_url(record["url"])
+    result = {}
+    for control in recipe.controls:
+        value = _get(PROFILE, control.profile_path)
+        if value is None or control.sensitive:
+            continue
+        matches = set()
+        for selector in control.selectors:
+            nodes = soup.select(selector.css)
+            if len(nodes) != 1:
+                continue
+            index = int(nodes[0]["data-fixture-index"])
+            field = record["fields"][index]
+            state = FieldState.from_dict(field, frame_url=record["url"])
+            if adapter.compatible(control.name, state):
+                matches.add(index)
+        if len(matches) == 1:
+            field = record["fields"][matches.pop()]
+            result[field["control_id"]] = str(value)
+    return result

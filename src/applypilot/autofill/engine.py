@@ -223,7 +223,7 @@ class AutofillEngine:
                 if adapter is not None:
                     gate = adapter.gate(frame)
                     if gate:
-                        self.discovery_errors.append(gate)
+                        self.discovery_errors.append(adapter.describe_gate(frame.url, gate).message)
                         continue
                     raw_fields = adapter.discover(frame, raw_fields)
             except Exception:  # inaccessible or detached cross-origin frame

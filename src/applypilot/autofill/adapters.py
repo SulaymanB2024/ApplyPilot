@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from dataclasses import dataclass
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
@@ -100,14 +101,20 @@ _DISCOVER = r"""
 _GATE = r"""
 () => {
   const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
-  const roots=[document];
+  const roots=[document], frame_urls=[];
+  let account_required=false, visible_challenge=false, application_controls=0, custom_elements=0;
   for (let i=0;i<roots.length;i++) {
-    for(const el of roots[i].querySelectorAll('*')) if(el.shadowRoot) roots.push(el.shadowRoot);
-    if (Array.from(roots[i].querySelectorAll('input[type="password"], [data-automation-id="signInPage"], [data-automation-id="createAccountPage"]')).some(visible)) return 'account_required';
-    if (Array.from(roots[i].querySelectorAll('h1,h2,h3,[role="heading"]')).some(el => visible(el) && /^(sign in|create (an? )?account)$/i.test(el.textContent.trim()))) return 'account_required';
-    if (Array.from(roots[i].querySelectorAll('iframe[src*="captcha"], [data-sitekey], [data-automation-id="captcha"]')).some(visible)) return 'challenge_requires_user_action';
+    for(const el of roots[i].querySelectorAll('*')) {
+      if(el.shadowRoot) roots.push(el.shadowRoot);
+      if(/^(spl|oc)-/.test(el.localName)) custom_elements++;
+      if(el.matches('iframe[src]')) frame_urls.push(el.src);
+      if(el.matches('input:not([type=password]):not([type=hidden]):not([type=submit]):not([type=button]),textarea,select,[role=combobox]') && (el.type==='file'||visible(el))) application_controls++;
+    }
+    account_required ||= Array.from(roots[i].querySelectorAll('input[type="password"], [data-automation-id="signInPage"], [data-automation-id="createAccountPage"]')).some(visible);
+    account_required ||= Array.from(roots[i].querySelectorAll('h1,h2,h3,[role="heading"]')).some(el => visible(el) && /^(sign in|create (an? )?account)$/i.test(el.textContent.trim()));
+    visible_challenge ||= Array.from(roots[i].querySelectorAll('iframe[src*="captcha"], [data-sitekey], [data-automation-id="captcha"]')).some(visible);
   }
-  return null;
+  return {account_required, visible_challenge, application_controls, frame_urls, custom_elements, open_shadow_roots:roots.length-1};
 }
 """
 
@@ -117,6 +124,14 @@ el => ({value: el.matches('[role="checkbox"], [role="radio"]') ? el.getAttribute
   token: el.getAttribute('data-value') || el.getAttribute('data-selected-id') || '',
   invalid: el.getAttribute('aria-invalid') === 'true'})
 """
+
+
+@dataclass(frozen=True)
+class PlanGate:
+    code: str
+    tenant: str
+    url: str
+    message: str
 
 
 class AtsAdapter:
@@ -130,9 +145,61 @@ class AtsAdapter:
             return []
         return frame.evaluate(_DISCOVER, {"ats": self.name, "fields": fields})
 
+    def gate(self, frame: Any) -> str | None:
+        result = self.plan_gate(frame)
+        return result.code if result else None
+
+    def plan_gate(self, frame: Any) -> PlanGate | None:
+        return self.classify_surface(frame.url, frame.evaluate(_GATE))
+
+    def describe_gate(self, url: str, code: str) -> PlanGate:
+        host = urlsplit(url).hostname or "unknown tenant"
+        tenant = host.split(".")[0] if self.name == "workday" else host
+        message = (
+            f"account required at {tenant}"
+            if code == "account_required"
+            else f"challenge requires user action at {tenant}"
+        )
+        return PlanGate(code, tenant, url, message)
+
+    def classify_surface(self, url: str, snapshot: Mapping[str, Any]) -> PlanGate | None:
+        """Classify observations without equating a provider challenge to a blank form.
+
+        The hosted receipts retain child-frame origins even when visibility was
+        not captured. With zero application controls, the exact provider frame
+        is sufficient to hold the plan; no CAPTCHA is inspected or solved.
+        """
+        if snapshot.get("account_required"):
+            return self.describe_gate(url, "account_required")
+        provider_challenge = False
+        for source in snapshot.get("frame_urls", ()):
+            try:
+                parsed = urlsplit(source)
+            except ValueError:
+                continue
+            if (
+                parsed.scheme == "https"
+                and parsed.hostname == "geo.captcha-delivery.com"
+                and parsed.path.startswith("/captcha/")
+            ):
+                provider_challenge = True
+        if snapshot.get("visible_challenge") or (
+            self.name == "smartrecruiters" and not snapshot.get("application_controls") and provider_challenge
+        ):
+            return self.describe_gate(url, "challenge_requires_user_action")
+        return None
+
     @staticmethod
-    def gate(frame: Any) -> str | None:
-        return frame.evaluate(_GATE)
+    def compatible(control_name: str, field: FieldState) -> bool:
+        labels = {
+            "first_name": r"(?:legal )?(?:first|given) name",
+            "last_name": r"(?:legal )?(?:last|family) name|surname",
+            "email": r"(?:email|e-mail)(?: address)?",
+            "confirm_email": r"confirm (?:your )?(?:email|e-mail)(?: address)?",
+            "phone": r"(?:phone|telephone|mobile)(?: (?:phone|telephone))?(?: number)?",
+        }
+        pattern = labels.get(control_name)
+        return pattern is None or bool(re.fullmatch(pattern, field.label.strip(" *:"), re.I))
 
     def write(self, engine: Any, field: FieldState, value: Any) -> FieldAction | None:
         if not field.control_type.startswith("ats-") and field.control_type != "select-multiple":
@@ -339,7 +406,7 @@ class AtsAdapter:
                 break
             gate = self.gate(engine.page.main_frame)
             if gate:
-                engine.discovery_errors.append(gate)
+                engine.discovery_errors.append(self.describe_gate(engine.page.url, gate).message)
                 break
             before = self.signature(engine)
             if before in visited:

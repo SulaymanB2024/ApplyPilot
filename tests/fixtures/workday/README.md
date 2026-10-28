@@ -10,6 +10,10 @@ All six stop at **Sign In / Create Account**. There are **zero observed
 application input controls**. Public fill accuracy and control coverage are
 **N/A**. An account gate is detected and never filled, advanced or counted as a
 successful application. These six observations come from one employer/template.
+Each fixture and adapter exposes the plan gate **`account required at nvidia`**,
+with a machine-readable `account_required` code and tenant. The recipe executor
+returns a `plan_gate` outcome; no account action exists. Queue presentation and
+`copilot/service.py` integration remain with the lead's Cloud lanes.
 
 `multipage.synthetic.html` is authored offline, with no vendor implementation.
 Its later pages are **not public captures**. `flow.expectations.json` defines

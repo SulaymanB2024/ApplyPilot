@@ -46,6 +46,88 @@ SmartRecruiters' hosted zero-control observation with local fixtures and focused
 browser-free pytest. Workday must expose `account required at <tenant>` as a
 plan gate. No further local browsers or heavy tests. No accounts or submissions.
 
-Next: push this checkpoint; inspect the coverage plan and hosted capture/runtime
-evidence; implement/verify the discovery correction without a local browser,
-then update this record, open the requested draft PR, and post three board lines.
+## Follow-up result under the coverage lead
+
+Checkpoint `557c381` was pushed to `fork/codex/applypilot-workday-sr-20261028`
+before follow-up work. `output/` was excluded. Read the complete coverage plan
+from `fork/claude/coverage-20261028` at `88986e1` (PR 14), without merging it or
+editing its owned files. No further local browsers were launched.
+
+### SmartRecruiters diagnosis and correction
+
+All six accepted hosted records retain an exact
+`https://geo.captcha-delivery.com/captcha/` child-frame origin and zero controls,
+with public discovery lasting 30,579–30,827 ms. The runner waits for visible
+fields for 30 seconds before installing its HTTP/offline guard, so that guard
+did not cause the initial empty result. Its `visible_gate` recognizes account
+headings and text challenges, but not this provider frame. This explains why
+the observation was labelled `no_visible_application_controls`.
+
+The base discovery script already recursively visits open shadow roots. The
+earlier read-only capture contains 85 controls, including repeated IDs and two
+shadow boundaries around the shared phone/country-code host. A general missing
+shadow traversal is therefore unsupported as the explanation for the hosted
+zero. A provider challenge is the strongest explanation in the retained
+evidence; no retained raw DOM/SmartRecruiters screenshot proves iframe visibility
+or the provider's exact decision. The later public GET also returned 403; it
+was not bypassed or repeatedly retried.
+
+The adapter now distinguishes a visible challenge or an empty surface with the
+exact provider iframe from a rendered form. It exposes a review gate and does
+not solve it. Separate authored fixtures model the blocked surface and the
+captured nested shadow structure. Expanded selectors match the actual native
+input IDs, including confirm email; row/label guards prevent a telephone fallback
+from writing another person's number. Avatar and parse-upload controls are not
+generic resume fallbacks. Typed city text without a committed provider selection
+never earns a successful write.
+
+### Workday and multipage boundaries
+
+All six public Workday URLs stop at an account gate. Each now carries a
+machine-readable `account_required` code, tenant `nvidia`, and the exact plan
+message **`account required at nvidia`**. `AtsAdapter.plan_gate()` and recipe
+`plan_gate` outcomes expose that state without any account operation. Public
+Workday fill accuracy/coverage remain N/A. Synthetic later-page tests and the
+two-record 41-control gold flow remain explicitly separate from public evidence.
+
+The standalone engine/recipe adapter supports bounded navigation, repeated
+histories and current-value audits. The lead still owns queue display and
+composed copilot integration: `copilot/service.py` is byte-identical to base.
+In particular, its body-text-only page-change wait can miss a same-heading
+shadow transition; the experimental fix was removed as instructed. All adapter
+behavior lives in `autofill/adapters.py`; `engine.py` has only 29 added hook lines,
+and its shared discovery JavaScript and existing widget/file branches are intact.
+
+### Measured evidence and current checks
+
+[Browser-free measurement](ats2-coverage.json) compares base `2b0e2655` with the
+current recipes on the same public metadata projections using an independent
+CSS matcher. Its explicit metric is **selector readiness**, not browser filling:
+
+| ATS / surface | Before | After |
+| --- | ---: | ---: |
+| SmartRecruiters public metadata, eligible selectors / all 85 controls | 0 / 85 (0%) | 42 / 85 (49.41%) |
+| SmartRecruiters eligible selectors / 42 explicit profile controls | 0 / 42 | 42 / 42 |
+| Workday public application controls | N/A, six account gates | N/A, six tenant-named account gates |
+
+The initial real offline checks independently read back all 42 claimed
+SmartRecruiters values and 36 synthetic Workday values correctly, before the
+lead's no-browser instruction. Those are prior local fixture results, not a
+post-follow-up or hosted measurement. No new filled-correct rate is claimed.
+
+Current browser-free command:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_ats2_offline.py tests/test_ats2_adapters.py tests/test_recipes.py -k 'not browser and not executor'
+PYTHONPATH=src .venv/bin/python scripts/measure_ats2.py
+```
+
+**74 passed, 31 deselected in 1.95s**. Deselected browser/legacy executor tests
+were intentionally not executed. Focused Ruff and `git diff --check` pass.
+The default measurement command is browser-free; `--browser` is reserved for
+an authorized Cloud run. No full suite, account creation, application submission,
+employer contact or current hosted write was performed.
+
+Next delivery: commit/push this follow-up, open the requested draft fork PR
+against `claude/base-20261027`, post exactly three plain lines under the shared
+board's `For Claude`, and leave integration/Cloud qualification with the lead.

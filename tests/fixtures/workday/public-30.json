@@ -35,6 +35,11 @@
     "boundary": "Account gate",
     "test_fixture": "multipage.synthetic.html"
   },
+  "plan_gate": {
+    "code": "account_required",
+    "tenant": "nvidia",
+    "message": "account required at nvidia"
+  },
   "http_recheck": {
     "state": "public_shell_only",
     "checked_utc": "2026-10-28T16:54:26.554831+00:00",
