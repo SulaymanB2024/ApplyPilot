@@ -1355,6 +1355,217 @@ def test_cli_explicit_check_resolves_a_standalone_required_checkbox(tmp_path, mo
     store.close()
 
 
+def history_submission_packet(store: WorkflowStore, run_dir: Path, tmp_path: Path) -> tuple[dict, Path, Path]:
+    """Create a synthetic approved request and local response, never a browser action."""
+    dry_run_candidate(store, run_dir, tmp_path)
+    approval = store.create_approval(
+        run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_DIGEST, max_submissions=1,
+    )
+    request_path = store.create_submission_request(approval_id=approval["approval_id"], form_fact_digest=FORM_FACT_DIGEST)
+    assert request_path is not None
+    request = json.loads(request_path.read_text())
+    evidence = tmp_path / "synthetic-receipt.html"
+    evidence.write_text("Synthetic receipt for this exact offline test")
+    response = {key: request[key] for key in (
+        "schema_version", "request_id", "run_id", "candidate_id", "mode", "material_digest", "form_fact_digest",
+    )}
+    if request.get("copilot_plan_digest"):
+        response["copilot_plan_digest"] = request["copilot_plan_digest"]
+    response.update(
+        status="submitted_confirmed", final_submission_performed=True, confirmation_kind="ats_receipt",
+        confirmation_text="Synthetic exact-attempt receipt", evidence_artifacts=[str(evidence)],
+    )
+    response_path = tmp_path / "synthetic-receipt.response.json"
+    write_json(response_path, response)
+    return approval, request_path, response_path
+
+
+def test_canonical_receipt_survives_crash_and_tracker_failure(tmp_path: Path, monkeypatch) -> None:
+    from applypilot.tracker import ApplicationRecord, ApplicationTracker, DocumentVersion
+
+    store, run_dir = prepared_store(tmp_path)
+    approval, request, response = history_submission_packet(store, run_dir, tmp_path)
+    store.mark_submission_attempted(approval_id=approval["approval_id"], candidate_id=CANDIDATE_ID)
+    outcome = store.import_browser_response(request_path=request, input_path=response)
+    identity = outcome["posting_id"]
+    receipt = outcome["attempts"][0]
+    assert outcome["stage"] == "ats_confirmed"
+    store.close()  # Crash/restart before any tracker delivery.
+
+    tracker = ApplicationTracker(tmp_path / "tracker.sqlite3")
+    with WorkflowStore(tmp_path / "workflow.sqlite3") as reopened:
+        assert reopened.candidate_status(RUN_ID, CANDIDATE_ID)["attempts"] == [receipt]
+        apply = tracker._apply_workflow_projection
+
+        def interrupted(*args) -> None:
+            apply(*args)
+            raise OSError("synthetic tracker failure")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(tracker, "_apply_workflow_projection", interrupted)
+            with pytest.raises(OSError, match="tracker failure"):
+                reopened.project_tracker(tracker)
+        assert reopened.candidate_status(RUN_ID, CANDIDATE_ID)["stage"] == "ats_confirmed"
+        assert tracker.list() == []
+        assert reopened.project_tracker(tracker)["projected_events"] > 0
+        projected = tracker.get(identity)
+        assert projected["stage"] == "ats_confirmed" and projected["has_ats_receipt"] is True
+        assert projected["current_status"] == "drafted"
+        assert projected["submission_snapshots"] == []  # Never fabricate a manual sent payload.
+        assert projected["attempts"][0]["attempt_id"] == receipt["attempt_id"]
+        tracker.record(ApplicationRecord(
+            employer="Example", role="Business Analytics Intern", requisition_id="123", canonical_url=URL,
+            documents=(DocumentVersion("resume", "late-draft"),),
+        ))
+        assert tracker.get(identity)["stage"] == "ats_confirmed"
+        assert tracker.get(identity)["attempts"] == projected["attempts"]
+        reopened.import_browser_response(request_path=request, input_path=response)
+        assert reopened.project_tracker(tracker)["projected_events"] == 0
+        assert reopened.approval_status(approval["approval_id"])["consumed_count"] == 1
+        assert len(tracker.get(identity)["attempts"]) == 1
+        reopened.sync_batch_result(run_dir=run_dir, result={"run_id": RUN_ID, "discoveries": [{
+            "candidate_id": "late-draft", "company": "Example", "title": "Business Analytics Intern",
+            "official_url": URL, "requisition_id": "123",
+        }]})
+        late = reopened.candidate_history(RUN_ID, "late-draft")
+        assert late["stage"] == "ats_confirmed" and late["attempts"][0]["attempt_id"] == receipt["attempt_id"]
+        assert late["attempts"][0]["candidate_id"] == CANDIDATE_ID
+        assert any(item["candidate_id"] == CANDIDATE_ID for item in late["history"])
+        reopened.project_tracker(tracker)
+        assert len(tracker.get(identity)["attempts"]) == 1
+
+
+def test_reserved_attempted_unconfirmed_and_receipt_are_distinct(tmp_path: Path) -> None:
+    from applypilot.tracker import ApplicationTracker
+
+    store, run_dir = prepared_store(tmp_path)
+    assert store.candidate_status(RUN_ID, CANDIDATE_ID)["stage"] == "preparing"
+    approval, request, response = history_submission_packet(store, run_dir, tmp_path)
+    reserved = store.candidate_status(RUN_ID, CANDIDATE_ID)
+    assert reserved["stage"] == "filled" and reserved["attempts"][0]["status"] == "reserved"
+    acknowledged = store.mark_submission_attempted(approval_id=approval["approval_id"], candidate_id=CANDIDATE_ID)
+    assert acknowledged["stage"] == "attempted"
+    store.close()
+    with WorkflowStore(tmp_path / "workflow.sqlite3") as reopened:
+        with pytest.raises(WorkflowError, match="acknowledged"):
+            reopened.create_submission_request(approval_id=approval["approval_id"], form_fact_digest=FORM_FACT_DIGEST)
+        with pytest.raises(WorkflowError, match="acknowledged"):
+            reopened.mark_submission_attempted(approval_id=approval["approval_id"], candidate_id=CANDIDATE_ID)
+        tracker = ApplicationTracker(tmp_path / "tracker.sqlite3")
+        reopened.project_tracker(tracker)
+        assert tracker.list()[0]["stage"] == "attempted" and tracker.list()[0]["has_ats_receipt"] is False
+        payload = json.loads(response.read_text())
+        payload.update(status="submitted_unconfirmed", confirmation_kind="", confirmation_text="")
+        write_json(response, payload)
+        assert reopened.import_browser_response(request_path=request, input_path=response)["stage"] == "unconfirmed"
+        reopened.project_tracker(tracker)
+        assert tracker.list()[0]["stage"] == "unconfirmed" and tracker.list()[0]["has_ats_receipt"] is False
+        assert reopened.create_submission_request(approval_id=approval["approval_id"], form_fact_digest=FORM_FACT_DIGEST) is None
+
+
+def test_changed_duplicate_receipt_is_an_explicit_conflict(tmp_path: Path) -> None:
+    store, run_dir = prepared_store(tmp_path)
+    _, request, response = history_submission_packet(store, run_dir, tmp_path)
+    store.import_browser_response(request_path=request, input_path=response)
+    retained = store.candidate_history(RUN_ID, CANDIDATE_ID)
+    payload = json.loads(response.read_text())
+    payload["confirmation_text"] = "Different purported receipt for an already finalized attempt"
+    write_json(response, payload)
+    with pytest.raises(WorkflowError, match="immutable receipt"):
+        store.import_browser_response(request_path=request, input_path=response)
+    assert store.candidate_history(RUN_ID, CANDIDATE_ID) == retained
+    store.close()
+
+
+def test_stale_thank_you_without_final_action_cannot_make_receipt(tmp_path: Path) -> None:
+    store, run_dir = prepared_store(tmp_path)
+    _, request, response = history_submission_packet(store, run_dir, tmp_path)
+    payload = json.loads(response.read_text())
+    payload["final_submission_performed"] = False
+    write_json(response, payload)
+    with pytest.raises(WorkflowError, match="performed final action"):
+        store.import_browser_response(request_path=request, input_path=response)
+    result = store.candidate_status(RUN_ID, CANDIDATE_ID)
+    assert result["stage"] == "filled" and result["attempts"][0]["receipt_digest"] == ""
+    store.close()
+
+
+def test_explicit_legacy_requisition_correction_invalidates_unreserved_review(tmp_path: Path) -> None:
+    from applypilot.autofill import FieldState
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    from applypilot.tracker import ApplicationTracker
+
+    store, run_dir = prepared_store(tmp_path)
+    plan = FormAssistant().plan(
+        [FieldState("email", URL, "#email", "input", "email", "Email", True)],
+        ProfileV2.model_validate({"contact": {"email": "synthetic@example.test"}}),
+        JobContext(URL, "Example", "Business Analytics Intern", requisition_id="123"), source_fact_digest=FORM_FACT_DIGEST,
+    )
+    store.save_copilot_plan(RUN_ID, CANDIDATE_ID, plan.to_dict())
+    dry_run_candidate(store, run_dir, tmp_path)
+    approval = store.create_approval(
+        run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_DIGEST, max_submissions=1,
+    )
+    old = store.candidate_history(RUN_ID, CANDIDATE_ID)
+    tracker = ApplicationTracker(tmp_path / "tracker.sqlite3")
+    store.project_tracker(tracker)
+    with pytest.raises(WorkflowError, match="exact old ID"):
+        store.correct_legacy_requisition(run_id=RUN_ID, candidate_id=CANDIDATE_ID, legacy_requisition_id="wrong", requisition_id="REQ-actual")
+    corrected = store.correct_legacy_requisition(
+        run_id=RUN_ID, candidate_id=CANDIDATE_ID, legacy_requisition_id="123", requisition_id="REQ-actual",
+    )
+    assert corrected["posting_id"] == old["posting_id"]
+    assert corrected["requisition_id"] == "REQ-actual" and corrected["stage"] == "preparing"
+    assert old["posting_id"] in corrected["posting_aliases"]
+    assert corrected["attempts"][0]["bindings"] == old["attempts"][0]["bindings"]
+    assert corrected["attempts"][0]["status"] == "invalidated"
+    assert store.approval_status(approval["approval_id"])["status"] == "invalidated"
+    with pytest.raises(WorkflowError, match="not active"):
+        store.create_submission_request(approval_id=approval["approval_id"], form_fact_digest=FORM_FACT_DIGEST)
+    with pytest.raises(WorkflowError, match="predates.*correction"):
+        store.create_dry_run_requests(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_DIGEST)
+    store.project_tracker(tracker)
+    assert tracker.get(old["posting_id"])["requisition_id"] == "REQ-actual"
+    assert tracker.get(old["posting_id"])["attempts"][0]["bindings"]["requisition_id"] == "123"
+    # A restored/new tracker may already contain the corrected public record
+    # before replaying the source's older, explicitly corrected history.
+    from applypilot.tracker import ApplicationRecord
+    fresh = ApplicationTracker(tmp_path / "fresh-tracker.sqlite3")
+    preserved_tracker_id = fresh.record(ApplicationRecord(
+        employer="Example", role="Business Analytics Intern", canonical_url=URL, requisition_id="REQ-actual",
+    ))
+    store.project_tracker(fresh)
+    assert fresh.get(old["posting_id"])["application_id"] == preserved_tracker_id
+    assert fresh.get(old["posting_id"])["posting_id"] == old["posting_id"]
+    assert fresh.get(old["posting_id"])["requisition_id"] == "REQ-actual"
+    store.close()
+
+
+def test_requisition_correction_cannot_reassign_a_reserved_or_acknowledged_attempt(tmp_path: Path) -> None:
+    store, run_dir = prepared_store(tmp_path)
+    approval, _, _ = history_submission_packet(store, run_dir, tmp_path)
+    for acknowledged in (False, True):
+        if acknowledged:
+            store.mark_submission_attempted(approval_id=approval["approval_id"], candidate_id=CANDIDATE_ID)
+        retained = store.candidate_history(RUN_ID, CANDIDATE_ID)
+        with pytest.raises(WorkflowError, match="reconciliation"):
+            store.correct_legacy_requisition(run_id=RUN_ID, candidate_id=CANDIDATE_ID, legacy_requisition_id="123", requisition_id="other")
+        assert store.candidate_history(RUN_ID, CANDIDATE_ID) == retained
+    store.close()
+
+
+def test_posting_metadata_survives_late_updates_without_metadata(tmp_path: Path) -> None:
+    store, run_dir = prepared_store(tmp_path)
+    metadata = {"deadline": "2027-02-01", "deadline_source": "public employer page", "publisher_id": "public-uuid"}
+    store.sync_batch_result(run_dir=run_dir, result={"run_id": RUN_ID, "discoveries": [{"candidate_id": CANDIDATE_ID, "metadata": metadata}]})
+    store.sync_batch_result(run_dir=run_dir, result={"run_id": RUN_ID, "discoveries": [{"candidate_id": CANDIDATE_ID, "description": "Late description"}]})
+    assert store.candidate_status(RUN_ID, CANDIDATE_ID)["metadata"] == metadata
+    assert store.candidate_history(RUN_ID, CANDIDATE_ID)["metadata"] == metadata
+    assert store.shortlist(RUN_ID)[0]["metadata"] == metadata
+    store.close()
+
+
 def test_copilot_cli_round_trip_reviews_apply_navigation_and_binds_approval(tmp_path,monkeypatch):
     from typer.testing import CliRunner
     from applypilot import cli,config
@@ -1423,3 +1634,46 @@ def test_copilot_execute_rejects_cross_approval_response_before_transport(tmp_pa
     result=CliRunner().invoke(cli.app,['copilot','execute','--approval-id','reviewed-approval','--request',str(request),'--response',str(response)])
     assert result.exit_code!=0 and 'another approval' in result.output
     assert called==[]
+
+
+def test_expired_confirmed_deadline_blocks_new_actions_but_retains_receipt(tmp_path: Path) -> None:
+    store, run_dir = prepared_store(tmp_path)
+    approval, request, response = history_submission_packet(store, run_dir, tmp_path)
+    with store.connection:
+        store.connection.execute("UPDATE workflow_candidates SET posting_metadata_json=? WHERE run_id=? AND candidate_id=?", (
+            json.dumps({"deadline": {"kind": "DATE", "value": "2020-01-01", "certainty": "confirmed", "time_zone": ""}}),
+            RUN_ID, CANDIDATE_ID))
+    assert store.shortlist(RUN_ID) == []
+    assert store.candidate_status(RUN_ID, CANDIDATE_ID)["next_action"] == "retain_expired_history"
+    with pytest.raises(WorkflowError, match="requires review"):
+        store.mark_submission_attempted(approval_id=approval["approval_id"], candidate_id=CANDIDATE_ID)
+    # An existing exact request may still produce a receipt after its deadline.
+    assert store.import_browser_response(request_path=request, input_path=response)["state"] == "submitted_confirmed"
+    assert store.candidate_history(RUN_ID, CANDIDATE_ID)["stage"] == "ats_confirmed"
+    store.close()
+
+
+def test_actual_copilot_begin_attempt_halts_on_restored_source_conflict(tmp_path: Path, monkeypatch) -> None:
+    from typer.testing import CliRunner
+    from applypilot import config, cli
+    from applypilot.tracker import ApplicationTracker
+    store, run_dir = prepared_store(tmp_path)
+    approval, _, _ = history_submission_packet(store, run_dir, tmp_path)
+    checkpoint = sqlite3.connect(tmp_path / "checkpoint.sqlite3")
+    store.connection.backup(checkpoint)
+    tracker = ApplicationTracker(tmp_path / "tracker.sqlite3")
+    store.project_tracker(tracker)
+    store.add_posting_alias(run_id=RUN_ID, candidate_id=CANDIDATE_ID, alias_url="https://careers.example.test/123")
+    store.project_tracker(tracker)
+    checkpoint.backup(store.connection)
+    checkpoint.close()
+    store.close()
+    tracker.connection.close()
+    monkeypatch.setattr(config, "APP_DIR", tmp_path)
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "tracker.sqlite3")
+    monkeypatch.setattr(cli, "_bootstrap_config_only", lambda: None)
+    result = CliRunner().invoke(cli.app, ["copilot", "begin-attempt", "--approval-id", approval["approval_id"], "--candidate", CANDIDATE_ID])
+    assert result.exit_code != 0
+    assert "reconcile" in str(result.exception)
+    with WorkflowStore(tmp_path / "workflow.sqlite3") as reopened:
+        assert reopened.candidate_status(RUN_ID, CANDIDATE_ID)["attempts"][0]["status"] == "reserved"

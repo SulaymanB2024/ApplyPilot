@@ -38,6 +38,30 @@ drafts separate. A Playwright integration also needs its supported Chromium
 runtime (`python -m playwright install chromium`); the canonical browser
 handoff uses the applicant's chosen visible session.
 
+## Save jobs in one local inbox
+
+```sh
+applypilot inbox import --release /private/path/internship-release.json
+applypilot inbox capture --url 'https://jobs.lever.co/example/ROLE' \
+  --title 'Product Intern' --company 'Example' --text-file /private/path/job.txt
+# Inspect the preview, correct it, then repeat with --reviewed to save.
+applypilot inbox list
+applypilot inbox list --history --cohort 2027
+applypilot copilot run --inbox
+```
+
+The import validates the whole bounded local release before publishing a new
+snapshot. JSON/CSV formats and native archive compatibility are documented in
+[the InternshipDeadlines bridge](INTERNSHIPDEADLINES_BRIDGE.md). The public feed
+is not qualified or enabled by this consumer. Captures save public job facts;
+remove form values and private page content before exporting a page.
+
+Confirmed deadlines and explicit closure control the actionable queue. Date-only
+deadlines keep their precision; estimated/unknown dates do not automatically
+expire. An expired release/permission asks for refreshed evidence and does not
+claim that the employer closed the role. `--history` retains closed roles.
+Missing cohort or track evidence stays marked for review.
+
 ## Start and resume one run
 
 ```sh
@@ -135,3 +159,30 @@ Execution creates/services the canonical browser handoff; it does not declare a
 successful application. A recorded submission requires durable ATS confirmation.
 If the result is ambiguous, stop and inspect it before trying again. The tracker
 preserves the submitted snapshot separately from later draft changes.
+
+## Resume the same history
+
+```sh
+applypilot copilot history --run-id RUN_ID --candidate CANDIDATE_ID
+applypilot tracker view POSTING_ID
+applypilot tracker replay
+```
+
+The canonical workflow owns approvals, attempts and receipts. Tracker views
+replay committed events and preserve legacy IDs, URL aliases and immutable sent
+snapshots. Tracker failure leaves the canonical receipt intact. Replay retries a
+projection; it does not repeat a browser action. Backup/identity conflicts stop
+new actions until reconciled.
+
+A generated final-action request is reserved. A driver must acknowledge
+`copilot begin-attempt --approval-id APPROVAL_ID --candidate CANDIDATE_ID`
+immediately before the separately approved final action. The acknowledgment is
+an attempted stage, not an ATS receipt. An acknowledged or ambiguous attempt
+requires reconciliation before retry. These dry-run development checks never
+invoke a real application's final action.
+
+For a known legacy producer that used a grouping hash as its requisition, use
+`copilot correct-requisition --run-id RUN_ID --candidate CANDIDATE_ID
+--legacy-id EXACT_OLD_ID --requisition EXACT_ACTUAL_ID`. This explicit correction
+preserves identity/history and invalidates old unattempted review bindings.
+Attempt-bound identities require separate reconciliation.

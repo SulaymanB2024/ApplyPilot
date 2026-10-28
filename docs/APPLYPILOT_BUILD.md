@@ -3,7 +3,20 @@
 Accountable chat: `01a1800d-4db1-7111-8d42-dc9992d41956`.
 Source objective: `CodexWork/claude-managed/goals/APPLYPILOT.md`, read in full.
 
-## Current checkpoint (2026-10-28, accepted hosted proof)
+## Current checkpoint (2026-10-28, history/inbox and completion follow-up)
+
+- Human request: integrate incoming A1/A2/A3 completion PRs, implement ROADMAP milestones 1/2, rerun the same thirty public postings, and put three plain before/after lines under For Sulayman. No real application submission is authorized.
+- Active clean checkout: `applypilot-integration-20261027`, branch `codex/applypilot-history-inbox-20261028`, base merged `2b0e265`. The original dirty checkout is preserved. Original goal completion remains historical below; this is new follow-up work.
+- Implemented candidate: shared PostingID/AttemptID, durable hashed outbox/cursor projection, legacy mapping/immutable sent snapshots, history/attempt/correction/replay commands; local validated IDL release/capture/inbox, typed deadline/certainty/timezone, source qualification/permission checks, and exact-snapshot Copilot entry.
+- One helper completed bounded read-only review. Root corrected reservation-versus-attempt staging, alias round-trip/cross-run identity, lineage conflict continuation, editable-value capture, chronological precision-preserving ordering, cohort normalization and effective qualification leases. Root owns all writes again; zero helpers active. Meaningful synthetic regressions are written, not yet executed.
+- Scoped Ruff 0.15.12 passes. Owned ignored Python3.12 venv exists; no new local test batches ran because memory pressure remains warning and one-minute load exceeded16 on8CPUs (observed up to144). Validation will run at an exact pushed candidate in the standing-authorized personal Cloud environment. No unrelated processes were stopped.
+- A1/A2/A3 prompt files have moved under `cloud/web/superseded`; only new fork PR14 (coverage plan, no completion logic) exists at current inspection. Asked asynchronously whether replacement CV PRs are now intended. Do not relaunch duplicates or infer launches from prompt files. Also asked whether the next90% completion bar uses known-answer or all-control coverage; existing accepted90% correctness-among-fills rule remains distinct.
+- Baseline actual evidence remains124/124 correct fills,124/642=19.31% all-control coverage and506/642=78.82% review. Frozen corpus, v1 profile and independent expectations remain unchanged. New profile fixtures must be reported separately; no metric claims for unexecuted code.
+- Native local IDL archive contract was inspected read-only at its source owner; a synthetic fixture hash was generated independently using the producer's documented JS canonicalization. This does not qualify a deployed public endpoint; consumer network import is disabled. No producer source or private data changed.
+- Next: execute focused/full validation as warranted, fix real failures, integrate/review actual completion PRs as they land, run the guarded unchanged public corpus with complete transport/readback/counter evidence, merge ready task work via the normal fork path, and post the measured three-line comparison.
+
+## Previous completed build (accepted hosted proof)
+
 
 - The nine modules and exact-job queue are integrated. Personal Cloud environment and all nine original task receipts are reconciled below; PR #11/#12 are merged. Delivery follows [fork PR #13](https://github.com/SulaymanB2024/ApplyPilot/pull/13) to `claude/base-20261027`; the goal board records the provider merge receipt.
 - **Accepted:** actual initial task `task_e_6ae1d8a2dc788333b4a9c43b6abca0bf` diff retrieved (213,938 bytes), complete 191,884-byte bundle decoded and every raw/canonical JSON/PNG hash verified. Root independently checked all 30 rows, all 124 factual final readbacks, current field semantics, counters, transport and queue flags. Final reports: `validation/APPLYPILOT_FINAL_ACCEPTANCE.md` and `validation/APPLYPILOT_HOSTED_PUBLIC.md`.

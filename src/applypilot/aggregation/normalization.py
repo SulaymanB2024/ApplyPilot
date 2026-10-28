@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import re
 from collections.abc import Iterable
+from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 from applypilot.aggregation.models import (
@@ -13,13 +16,22 @@ from applypilot.aggregation.models import (
     SourceKind,
     VerificationState,
 )
+from applypilot.aggregation.timing import Deadline, instant
+
+
 from applypilot.employment import (
     ApplicationSurface,
     OpportunityKind,
     classify_opportunity,
     infer_application_surface,
 )
+from applypilot.identity import posting_id
 from applypilot.workflow import WorkflowError, canonicalize_url
+
+def current_qualification(metadata_rows):
+    """A newer explicitly reviewed open capture may replace an old release lease."""
+    return next((row for row in reversed(metadata_rows) if row.get("release_id") or (
+        row.get("capture_reviewed") is True and row.get("availability") == "open" and row.get("deadline_supplied") is True)), {})
 
 _PORTAL_HOST_SUFFIXES = ("joinhandshake.com", "joinrunway.io")
 _INTERACTIVE_SOURCES = frozenset(
@@ -30,6 +42,18 @@ _INTERACTIVE_SOURCES = frozenset(
         SourceKind.RUNWAY_MANUAL,
     }
 )
+
+
+def requisition_from_url(url: str) -> str:
+    """Read only explicit requisition path segments on recognized ATS hosts."""
+    parsed = urlsplit(url)
+    host, parts = (parsed.hostname or "").lower(), parsed.path.strip("/").split("/")
+    if host in {"job-boards.greenhouse.io", "boards.greenhouse.io"} and len(parts) >= 3 and parts[-2] == "jobs":
+        return parts[-1]
+    if host in {"jobs.lever.co", "jobs.ashbyhq.com"} and len(parts) >= 2:
+        return parts[1]
+    match = re.search(r"(?:_|/)(R[0-9]+)$", parsed.path)
+    return match.group(1) if host.endswith("myworkdayjobs.com") and match else ""
 
 
 def _canonical_url(value: str, *, field_name: str, required: bool = True) -> str:
@@ -56,6 +80,9 @@ def normalize_job(raw: RawJob) -> JobObservation:
         raw.application_url or raw.official_url or raw.discovery_url,
         field_name="application_url",
     )
+    if raw.source in {SourceKind.INTERNSHIPDEADLINES, SourceKind.REVIEWED_CAPTURE} and raw.application_url:
+        if infer_application_surface(application_url) is ApplicationSurface.PROVIDER_REQUISITION:
+            official_url = application_url
     if official_url and _is_portal_url(official_url):
         raise ValueError("official_url must resolve to an employer or ATS posting")
     if not official_url and raw.source not in _INTERACTIVE_SOURCES and raw.source is not SourceKind.JOBSPY:
@@ -82,6 +109,13 @@ def normalize_job(raw: RawJob) -> JobObservation:
         for key, value in list(raw.metadata.items())[:30]
         if value is None or isinstance(value, (str, int, float, bool))
     }
+    Deadline.from_metadata(metadata)
+    if raw.source is SourceKind.REVIEWED_CAPTURE and metadata.get("capture_reviewed") is not True:
+        raise ValueError("captured posting requires explicit review")
+    if official_url:
+        metadata["requisition_id"] = str(metadata.get("requisition_id") or requisition_from_url(official_url))
+        metadata["posting_id"] = posting_id(employer=company, role=title, canonical_url=official_url,
+                                            requisition_id=str(metadata["requisition_id"]))
     surface_hint = infer_application_surface(official_url or application_url)
     if raw.source in {SourceKind.DIRECT_ATS, SourceKind.WORKDAY} and official_url:
         surface_hint = ApplicationSurface.PROVIDER_REQUISITION
@@ -127,7 +161,7 @@ def normalize_job(raw: RawJob) -> JobObservation:
 
 def merge_observations(observations: Iterable[JobObservation]) -> CanonicalJob:
     """Merge observations that already share an exact canonical identity."""
-    ordered = tuple(sorted(observations, key=lambda item: (item.observed_at, item.source.value)))
+    ordered = tuple(sorted(observations, key=lambda item: (instant(item.observed_at), int(item.metadata.get("release_sequence") or 0), item.source.value)))
     if not ordered or len({item.canonical_key for item in ordered}) != 1:
         raise ValueError("merge requires observations for one canonical key")
     freshest = ordered[-1]
@@ -140,6 +174,27 @@ def merge_observations(observations: Iterable[JobObservation]) -> CanonicalJob:
         ),
         freshest,
     )
+    timing_rows = [item for item in ordered if item.source is SourceKind.INTERNSHIPDEADLINES or item.metadata.get("deadline_supplied") is True]
+    timing = timing_rows[-1] if timing_rows else freshest
+    deadline = Deadline.from_metadata(timing.metadata)
+    qualification = current_qualification([item.metadata for item in ordered])
+    availability_rows = [item for item in ordered if item.metadata.get("availability") in {"open", "closed", "withdrawn"}]
+    availability = str(availability_rows[-1].metadata["availability"]) if availability_rows else "unknown"
+    req = next((str(item.metadata["requisition_id"]) for item in reversed(ordered) if item.metadata.get("requisition_id")), "")
+    official = next((item.official_url for item in reversed(ordered) if item.official_url), "")
+    if availability in {"closed", "withdrawn"}:
+        advanceable, next_action = False, "retain_closed_history"
+    elif deadline.expired():
+        advanceable, next_action = False, "retain_expired_history"
+    elif any(qualification.get(key) and instant(str(qualification[key])) <= datetime.now(UTC) for key in ("release_expires_at", "publication_permission_expires_at")):
+        advanceable, next_action = False, "refresh_release"
+    elif qualification.get("application_available") is False:
+        advanceable, next_action = False, "review_application_destination"
+    else:
+        next_action = "prepare_application" if advanceable else "review_job"
+    anchor = next((str(item.metadata["posting_identity_anchor"]) for item in ordered if item.metadata.get("posting_identity_anchor")), "")
+    stable_identity = posting_id(**json.loads(anchor)) if anchor else (posting_id(
+        employer=freshest.company, role=freshest.title, canonical_url=official, requisition_id=req) if official else "")
     return CanonicalJob(
         canonical_key=freshest.canonical_key,
         title=freshest.title,
@@ -160,4 +215,7 @@ def merge_observations(observations: Iterable[JobObservation]) -> CanonicalJob:
         application_surface=strongest.application_surface,
         routing_reasons=strongest.routing_reasons,
         observations=ordered,
+        posting_id=stable_identity,
+        requisition_id=req, deadline=deadline, availability=availability,
+        track=str(timing.metadata.get("track") or ""), season=str(timing.metadata.get("season") or ""), next_action=next_action,
     )

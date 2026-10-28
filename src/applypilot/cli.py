@@ -19,6 +19,7 @@ from rich.table import Table
 from applypilot import __version__
 from applypilot.tracker.cli import tracker_app
 from applypilot.copilot.cli import copilot_app
+from applypilot.aggregation.inbox_cli import inbox_app
 
 if TYPE_CHECKING:
     from applypilot.workflow import WorkflowStore
@@ -66,6 +67,7 @@ app.add_typer(campaign_run_app, name="campaign-run")
 app.add_typer(opportunities_app, name="opportunities")
 app.add_typer(tracker_app, name="tracker")
 app.add_typer(copilot_app, name="copilot")
+app.add_typer(inbox_app, name="inbox")
 console = Console()
 log = logging.getLogger(__name__)
 
@@ -236,6 +238,9 @@ def _build_aggregation_sources(
     source_names: list[str],
     import_path: Optional[Path],
     cache_db_path: Path,
+    internshipdeadlines_path: Optional[Path] = None,
+    internshipdeadlines_manifest: Optional[Path] = None,
+    capture_path: Optional[Path] = None,
 ) -> list[Any]:
     """Build only explicit deterministic source adapters."""
     from applypilot.aggregation.sources import (
@@ -244,7 +249,9 @@ def _build_aggregation_sources(
         ManualImportSource,
         SmartExtractSource,
         WorkdaySource,
+        InternshipDeadlinesSource,
     )
+    from applypilot.aggregation.capture import ReviewedCaptureSource
 
     registry = {
         "cache": lambda: CacheSource(db_path=cache_db_path),
@@ -253,7 +260,22 @@ def _build_aggregation_sources(
         "smart_extract": SmartExtractSource,
     }
     sources: list[Any] = []
-    for name in source_names:
+    names = list(source_names)
+    if internshipdeadlines_path is not None and "internshipdeadlines" not in names:
+        names.append("internshipdeadlines")
+    if capture_path is not None and "reviewed_capture" not in names:
+        names.append("reviewed_capture")
+    for name in names:
+        if name == "internshipdeadlines":
+            if internshipdeadlines_path is None:
+                raise ValueError("internshipdeadlines requires a validated local --idl-release; a public application feed is not qualified")
+            sources.append(InternshipDeadlinesSource(internshipdeadlines_path, internshipdeadlines_manifest))
+            continue
+        if name == "reviewed_capture":
+            if capture_path is None:
+                raise ValueError("reviewed_capture requires --capture-import")
+            sources.append(ReviewedCaptureSource(capture_path))
+            continue
         factory = registry.get(name)
         if factory is None:
             if name in {"handshake", "runway"}:
@@ -935,6 +957,9 @@ def aggregate_jobs(
         "--import",
         help="Explicit Handshake or Runway JSONL import.",
     ),
+    idl_release: Optional[Path] = typer.Option(None, "--idl-release", exists=True, dir_okay=False),
+    idl_manifest: Optional[Path] = typer.Option(None, "--idl-manifest", exists=True, dir_okay=False),
+    capture_import: Optional[Path] = typer.Option(None, "--capture-import", exists=True, dir_okay=False),
     mode: str = typer.Option("quick", "--mode", help="quick or deep."),
     watch: bool = typer.Option(True, "--watch/--no-watch", help="Show live source telemetry."),
 ) -> None:
@@ -949,7 +974,7 @@ def aggregate_jobs(
 
     store: Optional[AggregationStore] = None
     try:
-        source_names = list(source or ["cache", "direct_ats", "workday", "smart_extract"])
+        source_names = list(source or ([] if idl_release or capture_import else ["cache", "direct_ats", "workday", "smart_extract"]))
         if len(set(source_names)) != len(source_names):
             raise ValueError("aggregation sources must be unique")
         enrichment = list(enrich or [])
@@ -966,6 +991,9 @@ def aggregate_jobs(
             source_names=source_names,
             import_path=import_path,
             cache_db_path=cache_db_path,
+            internshipdeadlines_path=idl_release,
+            internshipdeadlines_manifest=idl_manifest,
+            capture_path=capture_import,
         )
         if not adapters:
             raise ValueError("at least one deterministic source or import is required")
@@ -1767,9 +1795,11 @@ def approve_workflow_batch(
     from applypilot import config
     from applypilot.apply.browser_actions import BrowserInterventionPolicy
     from applypilot.workflow import WorkflowStore
+    from applypilot.tracker.sync import require_tracker_consistency
 
     try:
         with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+            require_tracker_consistency(store)
             form_fact_digest, _profile = _confirmed_form_fact_snapshot(store, run_id)
             approval = store.create_approval(
                 run_id=run_id,
@@ -1815,6 +1845,7 @@ def execute_workflow_batch(
     _bootstrap_config_only()
     from applypilot import config
     from applypilot.workflow import WorkflowStore
+    from applypilot.tracker.sync import refresh_tracker, require_tracker_consistency
 
     try:
         with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
@@ -1826,6 +1857,8 @@ def execute_workflow_batch(
                     request_path=request,
                     input_path=response,
                 )
+                refresh_tracker(store)
+            require_tracker_consistency(store)
             approval = store.approval_status(approval_id)
             form_fact_digest, _profile = _confirmed_form_fact_snapshot(
                 store,
@@ -1841,6 +1874,7 @@ def execute_workflow_batch(
                     "imported": imported,
                     "status": "awaiting_visible_chrome_submission" if next_request else "batch_stopped",
                     "request_path": str(next_request) if next_request else None,
+                    "tracker_projection": refresh_tracker(store),
                 }
             )
     except Exception as exc:
