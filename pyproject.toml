@@ -35,7 +35,7 @@ dependencies = [
     ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "pytest-httpx>=0.35", "ruff>=0.1"]
+dev = ["mypy>=1.11", "pytest>=7.0", "pytest-httpx>=0.35", "ruff>=0.1"]
 discovery = [
     "python-jobspy==1.1.82",
     "markdownify>=0.11",
@@ -65,3 +65,17 @@ artifacts = ["src/applypilot/config/*.yaml"]
 [tool.ruff]
 target-version = "py311"
 line-length = 120
+
+
+# Start strict on stable, dependency-light boundary modules. Expand this list as
+# the ordered migration in docs/UPGRADE_PLAN.md removes legacy dynamic types.
+[tool.mypy]
+python_version = "3.11"
+files = [
+    "src/applypilot/aggregation/models.py",
+    "src/applypilot/model_routing.py",
+    "src/applypilot/opportunities/models.py",
+]
+strict = true
+show_error_codes = true
+pretty = true
