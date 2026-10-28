@@ -1,0 +1,79 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Fixture-backed coverage for conservative multi-select group answers."""
+from pathlib import Path
+
+import pytest
+
+from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.copilot import FormAssistant, JobContext
+from applypilot.profile_v2 import ProfileV2
+
+FIXTURES = Path(__file__).parent / "fixtures" / "forms"
+JOB = JobContext("https://jobs.example.test/apply", "Example", "Engineer")
+
+
+def _fields(question, labels, *, group="group", name="choices"):
+    return [
+        FieldState(str(index), JOB.url, f"#choice-{index}", "input", "checkbox", label,
+                   options=tuple(labels), name=name, section_heading=question,
+                   option_value=label, group_id=group)
+        for index, label in enumerate(labels)
+    ]
+
+
+def test_language_group_plans_every_member_true_or_false():
+    fields = _fields("Language Skill(s) (Check all that apply)", ["English (ENG)", "French (FRA)", "Other"])
+    plan = FormAssistant().plan(fields, ProfileV2(screening={"languages": ["English"]}), JOB)
+    assert [(field.state, field.value) for field in plan.fields] == [
+        ("ready", True), ("ready", False), ("ready", False)
+    ]
+
+
+def test_country_alias_and_referral_are_profile_backed():
+    countries = _fields("Please select the country or countries you anticipate working in", ["US", "Canada", "Other"])
+    profile = ProfileV2(work_authorization={"countries": ["United States"]})
+    assert [field.value for field in FormAssistant().plan(countries, profile, JOB).fields] == [True, False, False]
+    referrals = _fields("How did you hear about OpenAI?", ["LinkedIn", "Conference", "Other"])
+    profile = ProfileV2(screening={"referral_source": "Other"})
+    assert [field.value for field in FormAssistant().plan(referrals, profile, JOB).fields] == [False, False, True]
+
+
+def test_empty_and_ambiguous_profile_values_hold_the_whole_group_for_review():
+    fields = _fields("Languages you speak fluently", ["English", "English (ENG)", "Other"])
+    for profile in (ProfileV2(), ProfileV2(screening={"languages": ["English"]})):
+        plan = FormAssistant().plan(fields, profile, JOB)
+        assert all(field.state == "needs_review" and field.value is None for field in plan.fields)
+
+
+def test_multi_value_combobox_returns_selected_offered_labels():
+    field = FieldState("languages", JOB.url, "#languages", "div", "custom-dropdown",
+                       "Languages you speak fluently", options=("English (ENG)", "French", "Other"))
+    plan = FormAssistant().plan([field], ProfileV2(screening={"languages": ["English"]}), JOB)
+    assert plan.fields[0].state == "ready"
+    assert plan.fields[0].value == ["English (ENG)"]
+
+
+@pytest.mark.parametrize(
+    ("fixture", "profile", "expected"),
+    [
+        ("lever_languages.html", ProfileV2(screening={"languages": ["English"]}), [True, False, False]),
+        ("greenhouse_country_checkboxes.html", ProfileV2(work_authorization={"countries": ["United States"]}), [True, False, False]),
+        ("ashby_referral_checkboxes.html", ProfileV2(screening={"referral_source": "LinkedIn"}), [True, False, False]),
+    ],
+)
+def test_browser_fills_and_reads_back_every_group_member(fixture, profile, expected):
+    playwright = pytest.importorskip("playwright.sync_api")
+    with playwright.sync_playwright() as runtime:
+        browser = runtime.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.abort())
+        page.set_content((FIXTURES / fixture).read_text())
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        fields = engine.discover()
+        plan = FormAssistant().plan(fields, profile, JOB)
+        assert [proposal.value for proposal in plan.fields] == expected
+        actions = [engine._write(field, proposal.value) for field, proposal in zip(fields, plan.fields)]
+        assert [action.observed for action in actions] == expected
+        assert page.locator('input[type="checkbox"]').evaluate_all("els => els.map(el => el.checked)") == expected
+        browser.close()

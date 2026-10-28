@@ -12,6 +12,7 @@ from typing import Any, Iterable, Mapping
 from urllib.parse import urlsplit
 
 from applypilot.answers import AnswerBank, AnswerService, Question, QuestionKind
+from applypilot.copilot.groups import answer_groups
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
@@ -200,6 +201,7 @@ class FormAssistant:
             matches = {item.name: item for item in embedded if item is not None}
             recipe = next(iter(matches.values())) if len(matches) == 1 else None
         results: list[FieldProposal] = []
+        group_answers = answer_groups(fields, profile)
         profile_data = profile.model_dump(mode="json")
         variants = list(documents)
         selection = select_documents(
@@ -298,6 +300,14 @@ class FormAssistant:
                 value, state, reason = None, "needs_review", "location requires one observed provider option; typed text alone is not a selection"
             if field.control_type == "custom-dropdown" and not field.options:
                 value, state, reason = None, "needs_review", "async_options"
+            # A supported multi-select decision is all-or-nothing and takes
+            # precedence over per-control classification and saved answers.
+            group_answer = group_answers.get(field.field_id)
+            if group_answer is not None:
+                if group_answer.ready:
+                    value, state, reason = group_answer.values[field.field_id], "ready", group_answer.reason
+                elif state != "ready":
+                    value, state, reason = None, "needs_review", group_answer.reason
             results.append(FieldProposal(
                 field.field_id, question, field.selector, field.frame_url, slot, state, reason,
                 field.required, value if state == "ready" else None, confidence, choices,
