@@ -6,6 +6,7 @@ import pytest
 
 from applypilot.autofill import FieldState
 from applypilot.copilot import FormAssistant, JobContext
+from applypilot.copilot.service import FieldProposal, FormPlan
 from applypilot.copilot.consents import classify_consent
 from applypilot.profile_v2 import ProfileV2
 
@@ -90,3 +91,45 @@ def test_hold_choices_are_bound_to_the_exact_approved_plan():
         plan.approved_hold_values({**approval, "consent_holds": {"certify": True}})
     with pytest.raises(ValueError, match="invalid approved consent choice"):
         plan.approved_hold_values({**approval, "consent_holds": {"certify": True, "whatsapp": "Maybe"}})
+
+
+def test_approved_radio_choice_selects_only_its_exact_option_member():
+    fields = [
+        FieldState(
+            option.casefold(), "https://jobs.example.test/apply", f"#{option.casefold()}", "input",
+            "radio", "I acknowledge the recruiting communications consent", True, ("Yes", "No"),
+            group_id="communications", option_value=option,
+        )
+        for option in ("Yes", "No")
+    ]
+    plan = FormAssistant().plan(
+        fields, ProfileV2(), JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
+    )
+    approval = {
+        "copilot_plan_digest": plan.to_dict()["sha256"],
+        "consent_holds": {"yes": "Yes", "no": "Yes"},
+    }
+    assert plan.approved_hold_values(approval) == {"yes": True, "no": False}
+
+    ambiguous = tuple(
+        FieldProposal(**{**field.__dict__, "option_value": "Yes"}) for field in plan.fields
+    )
+    ambiguous_plan = FormPlan(**{**plan.__dict__, "fields": ambiguous})
+    ambiguous_approval = {**approval, "copilot_plan_digest": ambiguous_plan.to_dict()["sha256"]}
+    with pytest.raises(ValueError, match="exactly one option"):
+        ambiguous_plan.approved_hold_values(ambiguous_approval)
+
+
+def test_confirm_email_is_contact_data_not_an_attestation_hold():
+    profile = ProfileV2()
+    profile.contact.email = "morgan@example.test"
+    field = FieldState(
+        "email-confirm", "https://jobs.smartrecruiters.com/example", "#email-confirm", "input",
+        "email", "Confirm your e-mail address", True,
+    )
+    proposal = FormAssistant().plan(
+        [field], profile, JobContext("https://jobs.smartrecruiters.com/example", "Example", "Engineer"),
+    ).fields[0]
+    assert proposal.state == "ready"
+    assert proposal.slot == "contact.email"
+    assert proposal.value == "morgan@example.test"

@@ -87,18 +87,22 @@ def build_review_queue(
             continue
         fields = [field for field in plan.get("fields", []) if isinstance(field, Mapping)]
         states = [str(field.get("state") or "") for field in fields]
+        drafted = [field for field in fields if (
+            str(field.get("state")) == "drafted" or field.get("drafted_value") is not None or
+            (isinstance(field.get("suggested_value"), Mapping) and
+             field["suggested_value"].get("state") == "drafted")
+        )]
         counts = {
             "filled": sum(state in {"ready", "filled", "correct", "correct_unselected"} for state in states),
             "needs_review": sum(state in {"needs_review", "skipped", "failed"} for state in states),
             "held": sum(state in {"held", "held_for_approval"} for state in states),
-            "drafted": sum(state == "drafted" for state in states),
+            "drafted": len(drafted),
         }
         consent_fields = [field for field in fields if str(field.get("state")) in {"held", "held_for_approval"} and (
             str(field.get("slot") or "").casefold() == "consent" or
             any(word in (str(field.get("label") or "") + " " + str(field.get("reason") or "")).casefold()
                 for word in ("consent", "agree", "certify", "privacy", "attest"))
         )]
-        drafted = [field for field in fields if str(field.get("state")) == "drafted" or field.get("drafted_value") is not None]
         gates = list(plan.get("gates") or [])
         account_gate = plan.get("account_gate")
         if not isinstance(account_gate, Mapping) and isinstance(plan.get("gate"), Mapping):
@@ -132,8 +136,12 @@ def build_review_queue(
             "plan_digest": digest, "counts": counts,
             "unresolved_required_fields": _labels(fields, plan.get("required_unresolved") or []),
             "consents": [str(field.get("label") or field.get("field_id") or "") for field in consent_fields],
-            "drafted_answers": [{"question": str(field.get("label") or field.get("field_id") or ""),
-                                  "answer": field.get("drafted_value", field.get("suggested_value"))} for field in drafted],
+            "drafted_answers": [{
+                "question": str(field.get("label") or field.get("field_id") or ""),
+                "answer": (field.get("suggested_value") or {}).get("value")
+                if isinstance(field.get("suggested_value"), Mapping)
+                else field.get("drafted_value"),
+            } for field in drafted],
             "gates": list(dict.fromkeys(str(gate) for gate in gates if gate)),
             "account_gate": dict(account_gate) if isinstance(account_gate, Mapping) else None,
             "approve_command": command,

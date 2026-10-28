@@ -55,3 +55,18 @@ def test_html_escapes_untrusted_text_and_has_no_action_surface() -> None:
     assert "<button" not in page.casefold()
     assert "submit" not in page.casefold()
     assert "approve endpoint" not in page.casefold()
+
+
+def test_nested_suggested_draft_is_listed_while_field_stays_pending_review() -> None:
+    plan = _plan("soon", "2026-10-30")
+    plan["fields"][-1] = {
+        "field_id": "draft", "label": "Why us?", "state": "needs_review",
+        "suggested_value": {"state": "drafted", "value": "A thoughtful draft"},
+    }
+    queue = build_review_queue(
+        [{"candidate_id": "soon"}], {"soon": plan}, run_id="run-1", now=NOW,
+    )
+    job = queue["jobs"][0]
+    assert job["counts"]["drafted"] == 1
+    assert job["counts"]["needs_review"] == 2
+    assert job["drafted_answers"] == [{"question": "Why us?", "answer": "A thoughtful draft"}]

@@ -58,6 +58,8 @@ class FieldProposal:
     group_required: bool = False
     answer_context_key: str = ""
     context_text: str = ""
+    option_label: str = ""
+    option_value: str = ""
 
 
 @dataclass(frozen=True)
@@ -102,6 +104,7 @@ class FormPlan:
         if set(choices) != set(known):
             raise ValueError("consent approval must match every held field id exactly")
         result: dict[str, Any] = {}
+        radio_choices: dict[str, Any] = {}
         for field_id, choice in choices.items():
             hold = known[field_id]
             field = next(item for item in self.fields if item.field_id == field_id)
@@ -111,12 +114,23 @@ class FormPlan:
             if not hold.options and not isinstance(choice, bool):
                 raise ValueError(f"invalid approved consent choice for {field_id}")
             if field.control_type == "radio":
-                result[field_id] = str(choice).strip().casefold() in {
-                    field.label.strip().casefold(),
-                    *(option.strip().casefold() for option in field.options if len(field.options) == 1),
-                }
+                group = field.group_id or field.field_id
+                previous = radio_choices.setdefault(group, choice)
+                if previous != choice:
+                    raise ValueError(f"radio consent group {group} must have one approved choice")
             else:
                 result[field_id] = choice
+        for group, choice in radio_choices.items():
+            members = [field for field in self.fields
+                       if field.control_type == "radio" and (field.group_id or field.field_id) == group]
+            wanted = str(choice).strip().casefold()
+            matches = [field for field in members if wanted in {
+                field.option_label.strip().casefold(), field.option_value.strip().casefold(),
+            }]
+            if len(matches) != 1:
+                raise ValueError(f"approved radio choice for {group} must match exactly one option")
+            selected = matches[0].field_id
+            result.update({field.field_id: field.field_id == selected for field in members})
         return result
 
 
@@ -213,7 +227,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
     return None
 
 
-_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|confirm|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
+_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
 
 
@@ -352,7 +366,7 @@ class FormAssistant:
                 if field.control_type == "file" and kind in document_bindings:
                     value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
             # A model score can prioritize review; it cannot establish a fact.
-            elif rule.slot != "unknown":
+            elif rule.slot != "unknown" or slot == "contact.email":
                 value = _profile_value(profile, slot)
                 if slot == "contact.email" and self.settings.use_application_email and self.settings.application_email.strip():
                     value = self.settings.application_email.strip()
@@ -417,7 +431,8 @@ class FormAssistant:
                 field.required, value if state == "ready" else None, confidence, choices,
                 control_type=field.control_type, group_id=field.group_id,
                 group_required=field.group_required, answer_context_key=answer_binding,
-                context_text=field.nearby_text,
+                context_text=field.nearby_text, option_label=field.label,
+                option_value=field.option_value,
             ))
         return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings, holds=tuple(holds))
 
