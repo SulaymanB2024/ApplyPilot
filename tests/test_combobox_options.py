@@ -117,7 +117,7 @@ def test_assistant_still_enumerates_and_fills_an_ordinary_confirmed_combobox():
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page()
         page.route("**/*", lambda route: route.abort())
-        page.goto(FIXTURE.as_uri())
+        page.set_content(FIXTURE.read_text())
         result = FormAssistant().run(page, ProfileV2(contact={"country": "United States"}),
             JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
             settings=AutofillSettings(dry_run=False, auto_continue=False, fill_all_pages=False))
