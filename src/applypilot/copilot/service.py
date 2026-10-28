@@ -15,6 +15,7 @@ from applypilot.answers import AnswerBank, AnswerService, Question, QuestionKind
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
+from applypilot.decide.forms.eeo import choose_eeo_option
 from applypilot.profile_v2 import ProfileV2, DocumentVariant, JobDocumentContext, migrate_legacy_profile, select_documents
 from applypilot.recipes import match_recipe
 from applypilot.tracker import ApplicationRecord, ApplicationTracker, CapturedAnswer
@@ -233,11 +234,20 @@ class FormAssistant:
             state = "needs_review"
             reviewed_text = question + (" " + field.nearby_text if grouped else "")
             screening_answer = answer_screening_question(control, profile_data, classifier=self.classifier)
-            if screening_answer.state == "filled":
+            # Attestations and consents never take a screening answer.
+            if _LEGAL.search(reviewed_text):
+                reason = "applicant must review this question explicitly"
+            elif screening_answer.state == "filled":
                 slot, confidence = screening_answer.slot, screening_answer.confidence
                 value, reason, state = screening_answer.value, screening_answer.reason, "ready"
-            elif _LEGAL.search(reviewed_text) or _SENSITIVE.search(reviewed_text):
+            elif _SENSITIVE.search(reviewed_text):
                 reason = "applicant must review this question explicitly"
+                eeo_option = choose_eeo_option(question, choices, profile.eeo)
+                if eeo_option is not None:
+                    value = (field.label.strip().casefold() == eeo_option.strip().casefold() or
+                             field.option_value.strip().casefold() == eeo_option.strip().casefold()) \
+                        if field.control_type in {"radio", "checkbox"} else eeo_option
+                    state, reason = "ready", "explicit EEO profile preference"
             elif rule.slot.startswith("screening.") or rule.slot == "education.graduation_date":
                 answer = screening_answer
                 value, reason = answer.value, answer.reason
@@ -273,7 +283,7 @@ class FormAssistant:
                     value = matches[0]
                 else:
                     value, state, reason = None, "needs_review", "confirmed value is not one exact offered option"
-            if state == "ready" and field.control_type == "radio":
+            if state == "ready" and field.control_type == "radio" and not isinstance(value, bool):
                 if str(value).strip().casefold() in {field.label.strip().casefold(), field.option_value.strip().casefold()}:
                     value = True
                 else:
