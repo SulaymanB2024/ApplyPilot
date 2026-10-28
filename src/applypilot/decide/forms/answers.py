@@ -45,7 +45,9 @@ def _country(text: str) -> str | None:
         "US": r"united states|u\.?s\.?a?\.?|america",
         "CA": r"canada|canadian",
         "GB": r"united kingdom|u\.?k\.?|great britain",
-        "AU": r"australia", "DE": r"germany", "IN": r"india",
+        "AU": r"australia", "DE": r"germany", "IN": r"india", "SG": r"singapore",
+        "IE": r"ireland", "FR": r"france", "NL": r"netherlands", "JP": r"japan",
+        "CH": r"switzerland", "ES": r"spain", "MX": r"mexico", "BR": r"brazil", "IL": r"israel",
     }
     for code, pattern in aliases.items():
         if re.search(r"\b(?:" + pattern + r")(?:\b|$)", text, re.IGNORECASE):
@@ -100,7 +102,7 @@ def answer_screening_question(
     if re.search(r"\b(and|or)\b", _without_benign_alternatives(label)) and not single_fact:
         return review("compound screening wording requires review")
 
-    fact = resolve_screening_fact(control.label, control.options, profile)
+    fact = resolve_screening_fact(control.label, control.options, profile, job_location=job_location)
     if fact.matched:
         pending = set(profile.get("review_required") or [])
         if any(fact.slot == path or fact.slot.startswith(path + ".") or path.startswith(fact.slot + ".") for path in pending):

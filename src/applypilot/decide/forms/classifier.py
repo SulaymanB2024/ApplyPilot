@@ -199,6 +199,12 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         return SlotPrediction("contact.city_region", 0.95)
     if re.search(r"\bcurrent location\b", control.label, re.I):
         return SlotPrediction("contact.location", 0.95)
+    # "From where do you intend to work?" asks where the applicant is, unless
+    # it offers a working arrangement (remote, office, hybrid) to choose.
+    if re.search(r"\bwhere (?:do|will) you (?:intend|plan|expect) to (?:work|be based)\b|"
+                 r"\bwhere (?:are you|will you be) (?:currently )?(?:based|located)\b", control.label, re.I) and \
+            not re.search(r"\b(?:remote|office|hybrid|relocat)", control.label, re.I):
+        return SlotPrediction("contact.location", 0.95)
     if re.search(r"\bnotice\s+period\b", control.label, re.I):
         return SlotPrediction("availability.notice_period", 0.95)
     if re.search(r"\b(?:samples? of (?:your )?code|code samples?)\b", control.label, re.I):

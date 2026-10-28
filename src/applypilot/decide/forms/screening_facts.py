@@ -27,6 +27,8 @@ _COUNTRIES = {
     "AU": ("australia", "australian"),
     "DE": ("germany", "german"),
     "IN": ("india", "indian"),
+    "IE": ("ireland",), "FR": ("france",), "NL": ("netherlands",), "JP": ("japan",),
+    "CH": ("switzerland",), "ES": ("spain",), "MX": ("mexico",), "BR": ("brazil",), "IL": ("israel",),
 }
 
 
@@ -63,9 +65,12 @@ def _fact(profile: Mapping[str, Any], name: str) -> Any:
 
 
 def resolve_screening_fact(
-    question: str, options: Sequence[str], profile: Mapping[str, Any]
+    question: str, options: Sequence[str], profile: Mapping[str, Any], *, job_location: str | None = None
 ) -> ScreeningFactResolution:
-    """Map a recognized question to one fact and exactly one offered option."""
+    """Map a recognized question to one fact and exactly one offered option.
+
+    ``job_location`` is the posting's own location, read from the page.
+    """
     text = " ".join(question.split())
     lower = text.casefold()
 
@@ -142,10 +147,27 @@ def resolve_screening_fact(
     # still unambiguous, and the answer remains backed by the sponsorship fact.
     if re.search(r"\b(?:sponsor(?:ship)?|sponorship)\b", lower):
         # The sponsorship facts describe the applicant's own authorized
-        # countries. A question about the job's country or a location chosen in
-        # an earlier answer needs that country, which this resolver lacks.
-        if re.search(r"country.*\b(?:job|role|position|based|located|applied|applying)\b|that country|"
-                     r"previous (?:response|answer)|locations?\(s\)", lower):
+        # countries. A location chosen in an earlier answer is unknown here.
+        if re.search(r"previous (?:response|answer)|locations?\(s\)", lower):
+            return ScreeningFactResolution(True, "sponsorship.requires_future",
+                                           reason="sponsorship for a previously chosen location needs review")
+        authorization = profile.get("work_authorization")
+        countries = authorization.get("countries") if isinstance(authorization, Mapping) else None
+        known = {_country(str(item)) for item in countries} if isinstance(countries, list) else set()
+        contact = profile.get("contact")
+        residence = contact.get("country") if isinstance(contact, Mapping) else None
+        if re.search(r"country (?:you|where you) (?:currently )?(?:reside|live)|country of residence", lower):
+            scope = _country(str(residence)) if residence else None
+        else:
+            # A bare "us" is the employer ("sponsor us"), not a country.
+            scope = _country(re.sub(r"\bus\b", " ", text, flags=re.I)) or (
+                _country(job_location) if job_location else None)
+        if scope and known - {None} and scope not in known:
+            # Working outside the applicant's authorized countries needs
+            # sponsorship there, whatever the applicant needs at home.
+            return _boolean("sponsorship.requires_future", True, options)
+        if scope is None and re.search(r"country.*\b(?:job|role|position|based|located|applied|applying)\b|that country",
+                                       lower):
             return ScreeningFactResolution(True, "sponsorship.requires_future",
                                            reason="job-relative sponsorship needs the job's country")
         sponsorship = profile.get("sponsorship")

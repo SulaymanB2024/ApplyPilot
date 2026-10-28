@@ -201,3 +201,21 @@ def test_after_approval_counts_only_exact_approved_readbacks() -> None:
 
     unapproved = score_results(_held_and_drafted(True, "I build careful tools.", approve=False), AFTER_EXPECTATIONS)
     assert unapproved["after_approval"]["covered"] == 0
+
+
+def test_a_reviewed_blank_counts_only_when_untouched_optional_and_read_back_empty() -> None:
+    expectations = {("tiny-6", "legal name (if different)"): {"category": "expected", "blank": True}}
+
+    def scored(control_extra: dict, posting_extra: dict) -> str:
+        field = {**control("legal", "Legal name (if different)"), "required": False, **control_extra}
+        data = {"postings": [{"benchmark_id": "tiny-6", "ats": "greenhouse", "controls": [field], **posting_extra}]}
+        return score_results(data, expectations)["controls"][0]["category"]
+
+    empty = {"blank_readbacks": [{"field": {"field_id_sha256": "legal"}, "empty": True}]}
+    assert scored({}, empty) == "correct_unselected"
+    assert scored({"required": True}, empty) == "missed"
+    assert scored({}, {"blank_readbacks": [{"field": {"field_id_sha256": "legal"}, "empty": False}]}) == "missed"
+    assert scored({}, {}) == "missed"
+    written = {**empty, "audits": [{"field": {"field_id_sha256": "legal"}, "final_verified": True,
+                                    "final_readback": {"found": True, "value": "Pat Example"}}]}
+    assert scored({}, written) == "missed"

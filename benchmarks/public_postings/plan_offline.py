@@ -19,6 +19,15 @@ from benchmarks.public_postings.scoring_v2 import DECLINE_PHRASES
 from benchmarks.public_postings.synthetic_documents import synthetic_documents
 
 ROOT = Path(__file__).resolve().parents[2]
+# Posting locations the live runner reads from each page (Lever's header,
+# Ashby's JSON-LD); the captures predate location reading. Greenhouse boards
+# publish none, so their job-country questions stay unscoped live and here.
+REVIEWED_LOCATIONS = {
+    "public-07": "Singapore, Singapore", "public-09": "Washington, D.C., United States",
+    "public-10": "New York, NY, United States", "public-12": "London, United Kingdom",
+    "public-13": "San Francisco, California, United States", "public-17": "Toronto, Ontario, Canada",
+    "public-18": "San Francisco, California, United States",
+}
 CAPTURES = ROOT / "benchmarks/public_postings/captures.json"
 PROFILE = ROOT / "benchmarks/public_postings/synthetic-applicant-v2.json"
 REPORT = ROOT / "docs/validation/APPLYPILOT_PLAN_GAPS.md"
@@ -58,6 +67,9 @@ def build_fields(posting: dict[str, Any], option_sets: dict[str, list[str]]) -> 
 
 def _matches(expected: dict[str, Any], proposals: list[Any]) -> bool:
     ready = [row for row in proposals if row.state == "ready"]
+    if expected.get("blank"):
+        # Reviewed optional field the applicant leaves empty: nothing written.
+        return bool(proposals) and not ready
     if expected.get("decline"):
         selected = [row for row in ready if row.value is True or row.control_type not in {"radio", "checkbox"}]
         if len(selected) != 1:
@@ -110,7 +122,7 @@ def measure(posting_ids: Iterable[str] | None = None) -> dict[str, Any]:
         fields = build_fields(posting, capture["option_sets"])
         plan = FormAssistant().plan(fields, profile, JobContext(
             posting["url"], posting["employer"], posting["title"],
-            location=posting.get("location"),
+            location=posting.get("location") or REVIEWED_LOCATIONS.get(benchmark_id),
         ), documents=documents)
         # Key proposals exactly as scoring_v2 keys controls: the field's own
         # section heading, else its label (not the planner's display label).
@@ -137,7 +149,8 @@ def measure(posting_ids: Iterable[str] | None = None) -> dict[str, Any]:
             ready = [row for row in proposals if row.state == "ready"]
             reason = "; ".join(sorted({row.reason for row in proposals if row.state != "ready"})) or "question not captured/planned"
             row = {"posting": benchmark_id, "ats": posting["ats"], "question": question,
-                   "expected": expectation.get("answer", expectation.get("answer_prefix", "decline")), "reason": reason,
+                   "expected": "(blank)" if expectation.get("blank") else
+                   expectation.get("answer", expectation.get("answer_prefix", "decline")), "reason": reason,
                    "planned": [item.value for item in ready]}
             gaps.append(row)
             if ready:
@@ -154,7 +167,8 @@ def render(result: dict[str, Any]) -> str:
              "| Initial FX6 replay (before planner fixes) | 116 | 18 |",
              "| After FX6 | 97 | 1 |",
              "| Replay keyed like scoring_v2, documents, wording fixes | 62 | 0 |",
-             f"| Current (standing answers for consents and essays) | {len(gaps)} | {len(wrong)} |", "",
+             "| Standing answers for consents and essays | 67 | 0 |",
+             f"| Current (reviewed blanks, posting locations, location question) | {len(gaps)} | {len(wrong)} |", "",
              f"**Current: {len(gaps)} expected questions remain gaps; {len(wrong)} are wrong ready plans.** "
              "Greenhouse comboboxes (async_options) are only measurable live: the capture never opened them.", "",
              "## Gap counts by ATS", "", "| ATS | Gaps |", "| --- | ---: |"]

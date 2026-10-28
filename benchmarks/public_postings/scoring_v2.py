@@ -92,6 +92,12 @@ def _member_states(posting: Mapping[str, Any]) -> dict[str, bool]:
             if isinstance(item.get("checked"), bool)}
 
 
+def _blank_states(posting: Mapping[str, Any]) -> dict[str, bool]:
+    """Whether each optional control ApplyPilot did not write read back empty."""
+    return {_identity(item.get("field", {})): item["empty"] for item in posting.get("blank_readbacks", [])
+            if isinstance(item.get("empty"), bool)}
+
+
 def _approved_matches(posting: Mapping[str, Any]) -> set[str]:
     """Controls whose final readback holds exactly the value approved for them.
 
@@ -132,7 +138,7 @@ def _readbacks(posting: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
 
 def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapping[str, Any] | None,
                    expectations: Mapping[tuple[str, str], Mapping[str, Any]],
-                   member_checked: bool | None = None) -> str:
+                   member_checked: bool | None = None, left_empty: bool | None = None) -> str:
     question = _question(control)
     expectation = expectations.get((benchmark_id, question))
     if expectation is None:
@@ -150,6 +156,12 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         return str(category)
     if normalize_question(str(control.get("label") or "")) in expectation.get("held_members", ()):
         return "held_for_approval"
+    if category == "expected" and expectation.get("blank") is True:
+        # A reviewed optional field the applicant leaves empty ("Legal name, if
+        # different", "If yes, explain"): credited like an unselected option,
+        # only when ApplyPilot wrote nothing and the field read back empty.
+        untouched = readback is None and left_empty is True and control.get("required") is not True
+        return "correct_unselected" if untouched else "missed"
     members = expectation.get("members")
     if category == "expected" and (not readback or not readback.get("found")) and isinstance(members, Mapping):
         # An option ApplyPilot did not write but read back as unchecked. It is
@@ -219,6 +231,7 @@ def score_results(data: Mapping[str, Any],
         benchmark_id, ats = str(posting["benchmark_id"]), str(posting["ats"])
         readbacks = _readbacks(posting)
         member_states = _member_states(posting)
+        blank_states = _blank_states(posting)
         approved_matches = _approved_matches(posting)
         needs_review += int(posting.get("needs_review", 0))
         total_ms = posting.get("timing_ms", {}).get("total")
@@ -233,7 +246,7 @@ def score_results(data: Mapping[str, Any],
             # posting-level observed gate is therefore the only reviewable key.
             category = ("gated" if posting.get("gate") == "applicant_challenge" else
                         _score_control(benchmark_id, control, readbacks.get(joined), expectations,
-                                       member_states.get(joined)))
+                                       member_states.get(joined), blank_states.get(joined)))
             after = category
             if category in {"held_for_approval", "drafted"} and joined in approved_matches:
                 after = "correct_after_approval"

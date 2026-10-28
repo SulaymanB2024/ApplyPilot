@@ -20,7 +20,9 @@ _COUNTRY_NAMES = {
     "GB": "United Kingdom", "UK": "United Kingdom", "UNITED KINGDOM": "United Kingdom",
     "CA": "Canada", "CANADA": "Canada", "AU": "Australia", "AUSTRALIA": "Australia",
     "DE": "Germany", "GERMANY": "Germany", "IN": "India", "INDIA": "India",
-    "SG": "Singapore", "SINGAPORE": "Singapore",
+    "SG": "Singapore", "SINGAPORE": "Singapore", "IE": "Ireland", "IRELAND": "Ireland",
+    "FRANCE": "France", "NETHERLANDS": "Netherlands", "JAPAN": "Japan", "SWITZERLAND": "Switzerland",
+    "SPAIN": "Spain", "MEXICO": "Mexico", "BRAZIL": "Brazil", "ISRAEL": "Israel",
 }
 _US_STATES = frozenset(
     "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY "

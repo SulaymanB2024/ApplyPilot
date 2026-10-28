@@ -54,3 +54,37 @@ def test_experience_years_wording_and_single_number_buckets() -> None:
     question = "How many years of relevant, post college work experience do you have?"
     assert _answer(question, ("0", "1", "2", "3", "4", "5+")).value == "2"
     assert _answer(question, ("0-1", "2-4", "5-7", "7+")).value == "2-4"
+
+
+@pytest.mark.parametrize("location, authorized, sponsorship", [
+    ("New York, NY, United States", "Yes", "No"),
+    ("London, United Kingdom", "No", "Yes"),
+    ("Singapore, Singapore", "No", "Yes"),
+    (None, None, "No"),
+])
+def test_the_posting_country_decides_authorization_and_sponsorship(location, authorized, sponsorship) -> None:
+    def answer(label: str):
+        control = FieldControl(label=label, control_type="radio", options=YES_NO)
+        return answer_screening_question(control, PROFILE, job_location=location).value
+    assert answer("Are you legally authorized to work in the country for which you are applying?") == authorized
+    assert answer("Will you now or in the future require sponsorship for employment visa status (e.g., H-1B)?") == \
+        sponsorship
+    # A named country outranks the posting's; "sponsor us" names the employer.
+    assert answer("Will you require sponsorship to work in the United States?") == "No"
+    assert answer("Will you require us to sponsor your visa?") == sponsorship
+    assert answer("Do you, now or in the future, require sponorship to work in the country you currently "
+                  "reside in?") == "No"
+
+
+def test_sponsorship_for_a_location_chosen_earlier_still_needs_review() -> None:
+    control = FieldControl(label="Will you require Stripe to sponsor you for the location(s) you selected in your "
+                                 "previous response?", control_type="select-one", options=YES_NO)
+    assert answer_screening_question(control, PROFILE, job_location="London, United Kingdom").value is None
+
+
+def test_where_you_intend_to_work_is_the_applicants_location() -> None:
+    from applypilot.decide.forms.classifier import rules_baseline
+    assert rules_baseline(FieldControl(label="From where do you intend to work?", control_type="text")).slot == \
+        "contact.location"
+    assert rules_baseline(FieldControl(label="Where do you intend to work: remote or in office?",
+                                       control_type="text")).slot != "contact.location"

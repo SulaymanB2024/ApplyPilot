@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from coverage_breakdown import breakdown
-from scoring_v2 import score_results
+from scoring_v2 import _question, score_results
 
 ATS_ORDER = ("greenhouse", "lever", "ashby", "smartrecruiters", "workday")
 
@@ -33,8 +33,8 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
     """Per posting: block reason, timing, and one compact row per control.
 
     Row: [control_type, question (70 chars), v2 category, plan state, plan reason,
-    attempt status, attempt reason, final audit reason]. Labels are public; values
-    are never exported.
+    attempt status, attempt reason, final audit reason, oracle key (90 chars),
+    nearby text (60 chars)]. Labels are public; values are never exported.
     """
     categories = {(row["benchmark_id"], row["field_id_sha256"]): row["category"] for row in score_results(data)["controls"]}
     postings = []
@@ -54,7 +54,8 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
             rows.append([control["control_type"], " ".join(str(question or "").split())[:70],
                          categories.get((posting["benchmark_id"], fid), "?"), plan_state or "", (plan_reason or "")[:80],
                          attempt.get("status", ""), attempt.get("reason", ""),
-                         "" if not audit else ("verified" if audit.get("final_verified") else audit.get("reason", "unverified"))])
+                         "" if not audit else ("verified" if audit.get("final_verified") else audit.get("reason", "unverified")),
+                         _question(control)[:90], " ".join(str(control.get("nearby_text") or "").split())[:60]])
         postings.append({"id": posting["benchmark_id"], "ats": posting["ats"], "blocked": posting.get("blocked"),
                          "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
                          "controls": rows})

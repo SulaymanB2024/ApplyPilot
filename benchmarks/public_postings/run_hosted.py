@@ -581,6 +581,23 @@ def main() -> None:
                 if detail.get("found") and isinstance(detail.get("value"), bool):
                     member_readbacks.append({"field": field_metadata(field, gate == "applicant_challenge"),
                                              "checked": detail["value"]})
+            # The final value of each optional control ApplyPilot did not
+            # write, so a field correctly left empty is verified, not assumed.
+            blank_readbacks = []
+            for field in final_fields if engines else []:
+                if field.control_type in {"radio", "checkbox"} or field.required or field_key(field) in attempted_keys:
+                    continue
+                try:
+                    frame = engines[-1]._frame(field)
+                    detail = frame.evaluate(_READ_SCRIPT, [field.selector])
+                    if field.control_type == "custom-dropdown" and detail.get("found"):
+                        detail = {**detail, "value": committed_combobox_value(frame, field)}
+                except Exception:
+                    continue
+                if detail.get("found"):
+                    current = detail.get("files") if field.control_type == "file" else detail.get("value")
+                    blank_readbacks.append({"field": field_metadata(field, gate == "applicant_challenge"),
+                                            "empty": current in (None, []) or (isinstance(current, str) and not current.strip())})
             # Optional second pass: the fictional applicant approves this exact
             # job (consent proposals and essay drafts). Only those fields are
             # written, under the same guard, and audited like every other claim.
@@ -667,7 +684,7 @@ def main() -> None:
                 "wrong_or_unverified_claims": len(audits) - correct,
                 "needs_review": sum(field.state == "needs_review" for field in plan.fields),
                 "not_attempted": sum(field_key(field) not in attempted_keys for field in final_fields), "audits": audits,
-                "member_readbacks": member_readbacks,
+                "member_readbacks": member_readbacks, "blank_readbacks": blank_readbacks,
                 "approvals": approvals, "approval_audits": approval_audits, "approval_error": approval_error,
                 # The plan FormAssistant.run actually executed (options enumerated
                 # under the guard), so every unattempted control has a reason.
