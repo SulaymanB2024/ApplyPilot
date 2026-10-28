@@ -136,7 +136,8 @@ globalThis.ApplyPilotDiscover = () => {
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
         !remoteWorkQuestion && /\b(location|city|school)\b/i.test(providerQuestion);
       const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
-        (el.getAttribute('aria-multiselectable') === 'true' || el.closest('[aria-multiselectable="true"]') ||
+        (el.getAttribute('aria-multiselectable') === 'true' || /\[\]$/.test(el.id || el.name || '') ||
+         el.closest('[aria-multiselectable="true"]') ||
          el.closest('[class*="control"], [class*="Control"], [data-combobox]')?.querySelector('[class*="multiValue"], [data-multi-value]'));
       const type = yesno ? 'button-choice' : (locationBinding || providerTypeahead) ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
         ? (multiCombobox ? 'multi-select' : 'custom-dropdown') : (el.type || el.tagName.toLowerCase());

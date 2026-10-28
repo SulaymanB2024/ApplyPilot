@@ -219,6 +219,23 @@ def test_ashby_visible_yes_no_is_one_logical_choice_and_never_submits():
         browser.close()
 
 
+def test_ashby_button_choice_ignores_hidden_duplicate_and_allows_formless_default_button():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<div class="ashby-application-form-field-entry">
+          <label class="ashby-application-form-question-title _required_x">Require sponsorship?</label>
+          <div class="ashby-application-form-input-yesno"><button data-option="yes">Yes</button>
+          <button data-option="no">No</button><button data-option="no" hidden>No</button></div></div>
+          <script>document.querySelectorAll('button:not([hidden])').forEach(b => b.onclick = () =>
+          b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))))</script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        action = engine._write(engine.discover()[0], "No")
+        assert action.status == FieldStatus.FILLED
+        browser.close()
+
+
 def test_required_radio_without_a_recognized_group_keeps_approval_blocked():
     from playwright.sync_api import sync_playwright
     from applypilot.copilot import FormAssistant, JobContext

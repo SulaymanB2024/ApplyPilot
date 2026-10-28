@@ -75,6 +75,18 @@ def test_location_plans_before_options_exist_and_selects_one_city_region_match()
         browser.close()
 
 
+def test_location_accepts_consistent_region_country_abbreviations_only() -> None:
+    match = AutofillEngine._matching_typeahead_indexes
+    options = [
+        "San Francisco, CA, USA",
+        "San Francisco, CA, Canada",
+        "San Francisco, NY, USA",
+        "Oakland, CA, USA",
+    ]
+    assert match(options, LOCATION, False) == [0]
+    assert match(["San Francisco, CA, USA", "San Francisco, California, US"], LOCATION, False) == [0, 1]
+
+
 def test_ashby_plain_location_maps_to_contact_location() -> None:
     from playwright.sync_api import sync_playwright
 

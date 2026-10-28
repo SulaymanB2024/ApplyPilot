@@ -83,6 +83,9 @@ def select_option(frame: Any, field: FieldState, label: str) -> str:
         control.press("Escape")
         raise ValueError("combobox option could navigate or submit")
     option.click()
+    committed = committed_value(frame, field)
+    if committed:
+        control.evaluate("(el, label) => el.dataset.applypilotSelectedLabel = label", label)
     return committed_value(frame, field)
 
 
@@ -96,9 +99,16 @@ def committed_value(frame: Any, field: FieldState) -> str:
           // generated ids are the most precise relationship available.
           const id = el.id && el.id.endsWith('-input') ? el.id.slice(0, -6) + '-single-value' : '';
           const byId = id && document.getElementById(id);
-          if (byId) return (byId.innerText || byId.textContent || '').trim();
+          const displayed = byId && (byId.innerText || byId.textContent || '').trim();
           const owner = el.closest('[class*="control"], [class*="Control"], [data-combobox]') || el.parentElement;
           const single = owner && owner.querySelector('[class*="singleValue"], [data-single-value]');
-          return single ? (single.innerText || single.textContent || '').trim() : '';
+          const value = displayed || (single ? (single.innerText || single.textContent || '').trim() : '');
+          const selected = el.dataset.applypilotSelectedLabel || '';
+          // Some react-select renderers shorten the committed display (for
+          // example by dropping a calling-code suffix). Preserve the exact
+          // observed option only while a related committed display exists.
+          const norm = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          return value && selected && (norm(selected).startsWith(norm(value)) || norm(value).startsWith(norm(selected)))
+            ? selected : value;
         }"""
     )

@@ -103,6 +103,17 @@ def test_detected_multi_value_combobox_returns_selected_offered_labels():
     assert plan.fields[0].value == ["English (ENG)", "French"]
 
 
+def test_greenhouse_array_combobox_is_discovered_as_multi_value() -> None:
+    playwright = pytest.importorskip("playwright.sync_api")
+    with playwright.sync_playwright() as runtime:
+        browser = runtime.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<label for="languages[]">Languages you speak fluently</label>
+          <div class="select__control"><input id="languages[]" role="combobox"></div>''')
+        assert AutofillEngine(page).discover()[0].control_type == "multi-select"
+        browser.close()
+
+
 @pytest.mark.parametrize(
     ("fixture", "profile", "expected"),
     [

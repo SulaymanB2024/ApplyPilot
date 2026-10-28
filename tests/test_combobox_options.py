@@ -113,3 +113,29 @@ def test_custom_dropdown_rejects_a_list_instead_of_stringifying_it():
         assert page.locator("[data-single-value]").first.inner_text() == ""
         assert page.locator("#submits").text_content() == "0"
         browser.close()
+
+
+def test_exact_option_remains_verifiable_when_committed_display_is_shortened():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.goto(LIVE_FIXTURE.as_uri())
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field = engine.discover()[0]
+        page.evaluate("""() => {
+          const input = document.querySelector('[role=combobox]');
+          input.onclick = input.onkeydown = event => {
+            if (event.type === 'keydown' && event.key !== 'ArrowDown') return;
+            if (document.querySelector('[role=listbox]')) return;
+            const list = document.createElement('div'); list.role = 'listbox'; list.id = 'react-select-2-listbox';
+            const option = document.createElement('div'); option.role = 'option';
+            option.textContent = 'United States +1'; option.onclick = () => {
+              let value = document.querySelector('#react-select-2-single-value');
+              if (!value) { value = document.createElement('div'); value.id = 'react-select-2-single-value'; input.before(value); }
+              value.textContent = 'United States'; list.remove();
+            }; list.append(option); document.body.append(list);
+          };
+        }""")
+        assert select_option(page.main_frame, field, "United States +1") == "United States +1"
+        assert engine.verify(field, "United States +1").status == "filled"
+        browser.close()

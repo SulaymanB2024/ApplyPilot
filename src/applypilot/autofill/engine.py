@@ -95,7 +95,8 @@ _DISCOVER_SCRIPT = r"""
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
         !remoteWorkQuestion && /\b(location|city|school)\b/i.test(providerQuestion);
       const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
-        (el.getAttribute('aria-multiselectable') === 'true' || el.closest('[aria-multiselectable="true"]') ||
+        (el.getAttribute('aria-multiselectable') === 'true' || /\[\]$/.test(el.id || el.name || '') ||
+         el.closest('[aria-multiselectable="true"]') ||
          el.closest('[class*="control"], [class*="Control"], [data-combobox]')?.querySelector('[class*="multiValue"], [data-multi-value]'));
       const type = yesno ? 'button-choice' : (locationBinding || providerTypeahead) ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
         ? (multiCombobox ? 'multi-select' : 'custom-dropdown') : (el.type || el.tagName.toLowerCase());
@@ -415,10 +416,14 @@ class AutofillEngine:
             elif field.control_type == "button-choice":
                 self._scroll_to_field(frame, field.selector)
                 control = self._locator(frame, field.selector)
-                button = control.get_by_role("button", name=str(value), exact=True)
-                if button.count() != 1 or not button.evaluate("el => !el.form || el.getAttribute('type') === 'button'"):
+                buttons = control.get_by_role("button", name=str(value), exact=True)
+                visible = [buttons.nth(index) for index in range(buttons.count())
+                           if buttons.nth(index).is_visible()]
+                if len(visible) != 1 or not visible[0].evaluate(
+                    "el => el.getAttribute('type') === 'button' || !el.form"
+                ):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "choice_button_could_submit_or_is_ambiguous")
-                button.click()
+                visible[0].click()
                 self._await_native_render(frame)
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed, ok = result.get("value"), result.get("found") and self._equal(field, value, result.get("value"))
@@ -542,18 +547,34 @@ class AutofillEngine:
 
     @staticmethod
     def _matching_typeahead_indexes(options: list[str], expected: str, is_school: bool) -> list[int]:
-        """Return one exact school or one location containing every profile component."""
+        """Return exact schools or geographically consistent location options."""
         def normalize(text: str) -> str:
             return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
         target = normalize(expected)
         if is_school:
             return [index for index, option in enumerate(options) if normalize(option) == target]
-        # Providers disagree on whether the country is displayed, but city and
-        # region identify the requested profile location.  Never accept only a
-        # city when a region was supplied.
-        components = [normalize(part) for part in expected.split(",") if normalize(part)][:2]
-        return [index for index, option in enumerate(options)
-                if all(re.search(r"(?:^| )" + re.escape(part) + r"(?: |$)", normalize(option)) for part in components)]
+        aliases = {
+            "california": {"california", "ca"},
+            "ca": {"california", "ca"},
+            "united states": {"united states", "united states of america", "usa", "us"},
+            "united states of america": {"united states", "united states of america", "usa", "us"},
+            "usa": {"united states", "united states of america", "usa", "us"},
+            "us": {"united states", "united states of america", "usa", "us"},
+        }
+        wanted = [normalize(part) for part in expected.split(",") if normalize(part)]
+
+        def matches(option: str) -> bool:
+            offered = [normalize(part) for part in option.split(",") if normalize(part)]
+            if not offered or offered[0] != wanted[0]:
+                return False
+            # A provider may omit trailing geography, but anything it supplies
+            # must agree with the corresponding reviewed profile component.
+            for position in range(1, min(len(wanted), len(offered))):
+                if offered[position] not in aliases.get(wanted[position], {wanted[position]}):
+                    return False
+            return len(offered) >= min(2, len(wanted))
+
+        return [index for index, option in enumerate(options) if matches(option)]
 
     @staticmethod
     def _clear_location(control: Any) -> None:
