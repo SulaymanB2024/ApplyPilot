@@ -11,8 +11,9 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 from urllib.parse import urlsplit
 
-from applypilot.answers import AnswerBank, AnswerService, Question, QuestionKind
+from applypilot.answers import AnswerBank, AnswerService
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
+from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.decide import decide
@@ -485,8 +486,13 @@ class FormAssistant:
         return output
 
     @staticmethod
-    def suggest(plan: FormPlan, service: AnswerService, profile: ProfileV2 | None = None) -> FormPlan:
-        """Attach review-only proposals; narrative drafts can never make a field ready."""
+    def suggest(
+        plan: FormPlan, service: AnswerService, profile: ProfileV2 | None = None, *,
+        best_effort_ai_answers: bool = False,
+        approval_binding: Mapping[str, Any] | None = None,
+        dry_run: bool = True,
+    ) -> FormPlan:
+        """Attach review-only proposals, with a narrowly approval-bound choice opt-in."""
         narrative = {
             field.field_id: build_narrative_draft(
                 question=field.label, field_id=field.field_id,
@@ -500,20 +506,37 @@ class FormAssistant:
             and field.reason == "narrative or third-party context requires an explicit answer"
             and not is_optional_additional_information(field.label, required=field.required)
         }
-        questions = [Question(
-            field.field_id, field.label,
-            QuestionKind.SINGLE_CHOICE if field.options else QuestionKind.TEXT,
-            field.options,
-            requires_applicant_fact=field.slot != "unknown",
-            context_key=field.answer_context_key,
-        ) for field in plan.fields if field.state == "needs_review"
-            and field.field_id not in narrative and not _LEGAL.search(field.label)
+        candidates = [field for field in plan.fields if field.state == "needs_review"
+            and field.field_id not in narrative
+            and not _LEGAL.search(field.label)
             and not is_optional_additional_information(field.label, required=field.required)]
-        answers = service.answer(questions, job_description=plan.job.description,
-                                 form_context=json.dumps({"url": plan.job.url, "employer": plan.job.employer, "role": plan.job.title}))
-        proposed: dict[str, Any] = {answer.question_id: answer.value for answer in answers}
+        ai_questions = [UnresolvedQuestion(
+            field.field_id, field.label, field.options,
+            section=field.label.split(":", 1)[0] if ":" in field.label else "",
+            form_context=field.context_text,
+        ) for field in candidates]
+        ai_answers = suggest_answers(
+            ai_questions, employer=plan.job.employer, title=plan.job.title,
+            description=plan.job.description, llm_client=service._llm_client,
+        ) if ai_questions else []
+        proposed: dict[str, Any] = {answer.question_id: answer.to_dict() for answer in ai_answers}
         proposed.update(narrative)
-        return replace(plan, fields=tuple(replace(field, suggested_value=proposed.get(field.field_id)) for field in plan.fields))
+        # Best effort is intentionally restricted to non-sensitive choices in a
+        # live run whose exact job URL is present in the caller's approval.
+        approved_job = bool(
+            approval_binding and approval_binding.get("approved") is True
+            and canonicalize_url(str(approval_binding.get("job_url", ""))) == canonicalize_url(plan.job.url)
+        )
+        values = {answer.question_id: answer.value for answer in ai_answers}
+        def attach(field: FieldProposal) -> FieldProposal:
+            suggestion = proposed.get(field.field_id)
+            if (best_effort_ai_answers and approved_job and not dry_run and field.options
+                    and field.field_id in values):
+                return replace(field, state="ready", value=values[field.field_id],
+                               reason="best-effort AI choice under exact-job approval",
+                               suggested_value=suggestion)
+            return replace(field, suggested_value=suggestion)
+        return replace(plan, fields=tuple(attach(field) for field in plan.fields))
 
     @staticmethod
     def track(plan: FormPlan, tracker: ApplicationTracker) -> str:
