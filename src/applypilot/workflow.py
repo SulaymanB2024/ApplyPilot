@@ -900,6 +900,7 @@ class WorkflowStore:
                 raise WorkflowError(f"candidate {candidate_id} does not have reviewed materials")
             material_paths = self._validated_material_paths(row)
             generation = int(row["form_review_generation"] or 0)
+            copilot_digest = self._copilot_plan_digest(run_id, candidate_id, form_fact_digest)
             request_path = request_dir / f"dry-run.{candidate_id}.request.json"
             response_path = request_path.with_name(request_path.name.replace(".request.json", ".response.json"))
             request = {
@@ -908,7 +909,7 @@ class WorkflowStore:
                     run_id,
                     candidate_id,
                     "dry_run",
-                    _dry_run_binding(str(row["material_digest"]), generation),
+                    _dry_run_binding(str(row["material_digest"]), generation, copilot_digest),
                 ),
                 "run_id": run_id,
                 "candidate_id": candidate_id,
@@ -930,6 +931,16 @@ class WorkflowStore:
                 **action_contract,
                 "response_path": str(response_path),
             }
+            if copilot_digest:
+                request["copilot_plan_digest"] = copilot_digest
+                request["copilot_plan_path"] = str(run_dir / "copilot" / f"{candidate_id}.plan.json")
+                request["copilot_instructions"] = [
+                    "Read the exact local plan and check its digest before filling.",
+                    "Fill only ready values; suggestions and unresolved fields require human review.",
+                    "Verify each write by reading the actual control after the framework renders.",
+                    "Return copilot_plan_digest exactly as supplied in this request; never relabel an older result.",
+                    "If the plan has application_binding, verify its navigation evidence and follow only that exact reviewed Apply destination from official_url; stop on any changed destination.",
+                ]
             with self.connection:
                 self._update_candidate_fields(
                     run_id,
@@ -959,6 +970,8 @@ class WorkflowStore:
             raise WorkflowError("browser response material binding mismatch")
         if response.get("form_fact_digest") != request.get("form_fact_digest"):
             raise WorkflowError("browser response form-fact binding mismatch")
+        if response.get("copilot_plan_digest", "") != request.get("copilot_plan_digest", ""):
+            raise WorkflowError("browser response form-plan binding mismatch")
         if request.get("schema_version") == BROWSER_ACTION_SCHEMA_VERSION:
             try:
                 BrowserInterventionPolicy.from_dict(
@@ -1075,12 +1088,16 @@ class WorkflowStore:
             if form_review.get("fact_snapshot_path") != str(fact_snapshot_path):
                 raise WorkflowError(f"candidate {candidate_id} fact snapshot changed after dry-run")
             self._validate_persisted_evidence(form_review)
+            copilot_digest = self._copilot_plan_digest(run_id, candidate_id, form_fact_digest)
+            if form_review.get("copilot_plan_digest", "") != copilot_digest:
+                raise WorkflowError("current form plan lacks a matching verified dry-run")
             bindings[candidate_id] = {
                 "canonical_url": row["canonical_url"],
                 "material_digest": row["material_digest"],
                 "form_review_digest": row["form_review_digest"],
                 "form_fact_digest": form_fact_digest,
                 "fact_snapshot_path": str(fact_snapshot_path),
+                "copilot_plan_digest": copilot_digest,
             }
         issued = datetime.now(timezone.utc)
         approval_id = "approval-" + secrets.token_hex(12)
@@ -1193,6 +1210,8 @@ class WorkflowStore:
                     f"candidate {candidate_id} already has legacy submission state {legacy_outcome}"
                 )
             binding = bindings.get(candidate_id) or {}
+            if binding.get("copilot_plan_digest", "") != self._copilot_plan_digest(run_id, candidate_id, form_fact_digest):
+                raise WorkflowError("approved form plan changed after review")
             if (
                 binding.get("canonical_url") != row["canonical_url"]
                 or binding.get("material_digest") != row["material_digest"]
@@ -1230,6 +1249,15 @@ class WorkflowStore:
                 **action_contract,
                 "response_path": str(response_path),
             }
+            if binding.get("copilot_plan_digest"):
+                request["copilot_plan_digest"] = binding["copilot_plan_digest"]
+                request["copilot_plan_path"] = str(run_dir / "copilot" / f"{candidate_id}.plan.json")
+                request["copilot_instructions"] = [
+                    "Read the exact local plan and verify copilot_plan_digest before any action.",
+                    "Use only the reviewed values and documents in that plan; suggestions remain unapproved.",
+                    "If application_binding exists, verify its evidence and follow only its exact Apply destination from official_url; stop on navigation drift.",
+                    "Verify all current values after other writes, then return copilot_plan_digest exactly as supplied.",
+                ]
             if not resuming_reservation:
                 with self.connection:
                     self.connection.execute(
@@ -1246,6 +1274,37 @@ class WorkflowStore:
             return request_path
         return None
 
+    def _copilot_plan_digest(self, run_id: str, candidate_id: str, fact_digest: str) -> str:
+        """Optional local form plans supplement, and never replace, ATS evidence."""
+        from applypilot.copilot.service import checked_plan
+        path = self._run_dir(run_id) / "copilot" / f"{candidate_id}.plan.json"
+        if not path.exists():
+            return ""
+        row = self._candidate(run_id, candidate_id)
+        try:
+            plan = checked_plan(path, official_url=row["canonical_url"], fact_digest=fact_digest)
+        except (ValueError, KeyError, TypeError) as exc:
+            raise WorkflowError("form plan requires renewed review: " + str(exc)) from exc
+        return str(plan["sha256"])
+
+    def save_copilot_plan(self, run_id: str, candidate_id: str, payload: dict[str, Any]) -> Path:
+        """A changed proposal invalidates prior browser proof before it is saved."""
+        from applypilot.copilot.service import digest, write_private_json
+        _safe_file_identifier(candidate_id, "candidate id")
+        row = self._candidate(run_id, candidate_id)
+        if row["state"] not in {"materials_ready", "dry_run_ready", "authorized"}:
+            raise WorkflowError("form plans require an unsubmitted, material-ready candidate")
+        content = dict(payload)
+        claimed = content.pop("sha256", None)
+        if claimed != digest(content):
+            raise WorkflowError("form plan digest is invalid")
+        path = self._run_dir(run_id) / "copilot" / f"{candidate_id}.plan.json"
+        old_digest = _read_json(path).get("sha256") if path.exists() else None
+        if old_digest != payload.get("sha256"):
+            self.invalidate_form_review(run_id=run_id, candidate_id=candidate_id, reason="form_plan_changed")
+        write_private_json(path, payload)
+        return path
+
     def candidate_status(self, run_id: str, candidate_id: str) -> dict[str, Any]:
         row = self._candidate(run_id, candidate_id)
         return {
@@ -1257,6 +1316,13 @@ class WorkflowStore:
             "evidence_path": row["evidence_path"],
             "last_error": row["last_error"],
         }
+
+    def reviewed_materials(self, run_id: str, candidate_id: str) -> dict[str, Any]:
+        """Return only an unchanged, reviewed candidate's local document paths."""
+        row = self._candidate(run_id, candidate_id)
+        if row["state"] not in {"materials_ready", "dry_run_ready", "authorized"}:
+            raise WorkflowError("candidate does not have reviewed materials")
+        return self._validated_material_paths(row)
 
     def invalidate_form_review(
         self,
@@ -1381,6 +1447,13 @@ class WorkflowStore:
         )
         if request.get("fact_snapshot_path") != str(fact_snapshot_path):
             raise WorkflowError("browser request fact snapshot binding mismatch")
+        current_plan = self._copilot_plan_digest(run_id, candidate_id, str(request.get("form_fact_digest") or ""))
+        if request.get("copilot_plan_digest", "") != current_plan:
+            raise WorkflowError("browser request form-plan binding mismatch")
+        if current_plan:
+            expected_plan_path = self._run_dir(run_id) / "copilot" / f"{candidate_id}.plan.json"
+            if Path(str(request.get("copilot_plan_path") or "")).resolve() != expected_plan_path.resolve():
+                raise WorkflowError("browser request form-plan path binding mismatch")
 
         policy: BrowserInterventionPolicy | None = None
         if schema_version == BROWSER_ACTION_SCHEMA_VERSION:
@@ -1413,7 +1486,7 @@ class WorkflowStore:
                 run_id,
                 candidate_id,
                 "dry_run",
-                _dry_run_binding(str(row["material_digest"]), generation),
+                _dry_run_binding(str(row["material_digest"]), generation, current_plan),
             )
             if schema_version == BROWSER_ACTION_SCHEMA_VERSION:
                 try:
@@ -1438,6 +1511,8 @@ class WorkflowStore:
                 or binding.get("form_review_digest") != row["form_review_digest"]
                 or binding.get("form_fact_digest") != request.get("form_fact_digest")
                 or binding.get("fact_snapshot_path") != request.get("fact_snapshot_path")
+                or binding.get("copilot_plan_digest", "") != current_plan
+                or binding.get("copilot_plan_digest", "") != request.get("copilot_plan_digest", "")
                 or request.get("form_review_digest") != row["form_review_digest"]
                 or request.get("campaign_id") != approval["campaign_id"]
                 or request.get("season") != approval["season"]
@@ -2059,9 +2134,10 @@ def _request_id(run_id: str, candidate_id: str, mode: str, binding: str) -> str:
     return hashlib.sha256(f"{run_id}\0{candidate_id}\0{mode}\0{binding}".encode()).hexdigest()
 
 
-def _dry_run_binding(material_digest: str, generation: int) -> str:
+def _dry_run_binding(material_digest: str, generation: int, copilot_digest: str = "") -> str:
     """Keep generation-zero request ids compatible while supporting re-review."""
-    return material_digest if generation == 0 else f"{material_digest}:review-{generation}"
+    base = material_digest if generation == 0 else f"{material_digest}:review-{generation}"
+    return f"{base}:plan-{copilot_digest}" if copilot_digest else base
 
 
 def _sha256_text(value: str) -> str:

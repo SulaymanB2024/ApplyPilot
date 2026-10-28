@@ -1,5 +1,13 @@
 # User data (NEVER commit)
 profile.json
+profile*.json
+!profile.example.json
+!profile.v2.example.json
+answers.json
+*.plan.json
+*.sqlite3
+*.sqlite3-*
+error.log
 resume.txt
 resume.pdf
 *.env

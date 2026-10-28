@@ -1,0 +1,221 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""A tiny, dependency-free field classifier with an auditable rules baseline.
+
+The model is multinomial logistic regression over binary word/character features.
+It is trained only from the small synthetic builder below; no external corpus,
+applicant data, or network service is used.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass
+from hashlib import sha256
+from typing import Iterable
+
+UNKNOWN_SLOT = "unknown"
+
+
+@dataclass(frozen=True)
+class FieldControl:
+    """Text and HTML metadata visible around one form control."""
+
+    label: str = ""
+    placeholder: str = ""
+    name: str = ""
+    control_id: str = ""
+    control_type: str = "text"
+    options: tuple[str, ...] = ()
+    nearby_text: str = ""
+    section_heading: str = ""
+
+    def text(self) -> str:
+        """Return a normalized model input containing every supported signal."""
+        return " ".join(
+            (
+                self.label,
+                self.placeholder,
+                self.name.replace("_", " "),
+                self.control_id.replace("_", " "),
+                self.control_type,
+                " ".join(self.options),
+                self.nearby_text,
+                self.section_heading,
+            )
+        ).lower()
+
+
+@dataclass(frozen=True)
+class SlotPrediction:
+    """Predicted profile slot and model confidence; calibration is evaluated separately."""
+
+    slot: str
+    confidence: float
+
+
+# Minimal clean-room builder examples. They are generic synthetic field descriptions,
+# not copied from another autofill product or a person's application.
+_TRAINING: dict[str, tuple[str, ...]] = {
+    "contact.full_name": ("full name", "legal name", "your name name", "_systemfield_name"),
+    "contact.preferred_name": ("preferred name", "name you go by", "chosen name"),
+    "contact.first_name": ("first name given name", "legal first name", "first_name"),
+    "contact.last_name": ("last name family name surname", "legal last name", "last_name"),
+    "contact.email": ("email address", "your email", "email input email"),
+    "contact.phone": ("phone number", "mobile telephone", "phone input tel"),
+    "contact.address": ("street address home address", "address line 1", "mailing address"),
+    "contact.city": ("city town", "current city", "address city"),
+    "contact.country": ("country of residence", "country select", "current country"),
+    "contact.region": ("state province region", "province state", "address region"),
+    "contact.postal_code": ("zip code postal code", "postcode", "address postal code"),
+    "links.github": ("github profile url", "github website", "github link"),
+    "links.linkedin": ("linkedin profile url", "linkedin", "linkedin website"),
+    "links.website": ("personal website portfolio url", "portfolio link", "website url"),
+    "documents.resume": ("resume cv upload file", "attach resume", "curriculum vitae"),
+    "documents.cover_letter": ("cover letter", "upload cover letter", "attach motivation letter"),
+    "education.school": ("school university institution", "college name", "education school"),
+    "education.degree": ("degree type qualification", "education degree", "highest degree"),
+    "education.graduation_date": ("graduation date", "expected graduation month year", "degree end date"),
+    "employment.company": ("company employer name", "previous employer", "employment company"),
+    "employment.title": ("job title position", "current title", "employment role"),
+    "screening.work_authorization": ("authorized to work work authorization", "legally authorized employment"),
+    "screening.sponsorship": ("require visa sponsorship now or future", "immigration sponsorship", "sponsor work visa"),
+    "screening.relocation": ("willing to relocate relocation", "open to moving", "relocate for this role"),
+    "screening.start_date": ("available start date", "when can you begin", "earliest start date"),
+    "screening.salary_expectations": (
+        "salary expectation compensation desired",
+        "expected pay",
+        "desired salary range",
+    ),
+}
+
+
+def _tokens(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    features = {f"w:{word}" for word in words}
+    compact = "".join(words)
+    features.update(f"c:{compact[i : i + 3]}" for i in range(max(0, len(compact) - 2)))
+    return features
+
+
+def _bucket(feature: str, dimensions: int) -> int:
+    return int.from_bytes(sha256(feature.encode()).digest()[:4], "big") % dimensions
+
+
+class FieldClassifier:
+    """Tiny hashed-feature logistic regression trained deterministically in memory."""
+
+    def __init__(self, *, threshold: float = 0.45, dimensions: int = 512) -> None:
+        self.threshold = threshold
+        self.dimensions = dimensions
+        self.slots = tuple(_TRAINING)
+        self._known_words = {
+            word for texts in _TRAINING.values() for text in texts for word in re.findall(r"[a-z0-9]+", text)
+        } - {"input", "select", "text", "file"}
+        self.weights = [[0.0] * dimensions for _ in self.slots]
+        examples = [(text, slot) for slot, texts in _TRAINING.items() for text in texts]
+        self._fit(examples)
+
+    def _vector(self, text: str) -> set[int]:
+        return {_bucket(feature, self.dimensions) for feature in _tokens(text)}
+
+    def _fit(self, examples: Iterable[tuple[str, str]]) -> None:
+        rows = [(self._vector(text), self.slots.index(slot)) for text, slot in examples]
+        for epoch in range(100):
+            rate = 0.35 / (1 + epoch / 35)
+            for features, target in rows:
+                scores = [sum(row[index] for index in features) for row in self.weights]
+                peak = max(scores)
+                exp = [math.exp(score - peak) for score in scores]
+                total = sum(exp)
+                for class_index, row in enumerate(self.weights):
+                    error = (1.0 if class_index == target else 0.0) - exp[class_index] / total
+                    for index in features:
+                        row[index] += rate * error
+
+    def classify(self, control: FieldControl) -> SlotPrediction:
+        """Classify a control, returning ``unknown`` below the confidence threshold."""
+        text = control.text()
+        lexical_words = set(re.findall(r"[a-z0-9]+", text)) - {"input", "select", "text", "file"}
+        features = self._vector(text)
+        if not features or not lexical_words.intersection(self._known_words):
+            return SlotPrediction(UNKNOWN_SLOT, 0.0)
+        scores = [sum(row[index] for index in features) for row in self.weights]
+        peak = max(scores)
+        exp = [math.exp(score - peak) for score in scores]
+        probabilities = [value / sum(exp) for value in exp]
+        best = max(range(len(probabilities)), key=probabilities.__getitem__)
+        confidence = probabilities[best]
+        slot = self.slots[best] if confidence >= self.threshold else UNKNOWN_SLOT
+        return SlotPrediction(slot, round(confidence, 6))
+
+
+_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("screening.sponsorship", ("sponsor", "sponsorship")),
+    ("screening.work_authorization", ("authoriz", "authoris", "legally work")),
+    ("screening.salary_expectations", ("salary", "compensation", "desired pay")),
+    ("screening.relocation", ("relocat", "willing to move")),
+    ("screening.start_date", ("start date", "available to start", "when can you begin", "when can you start")),
+    ("education.graduation_date", ("graduat", "degree end date")),
+    ("contact.first_name", ("first name", "given name", "first_name")),
+    ("contact.last_name", ("last name", "surname", "family name", "last_name")),
+    ("contact.preferred_name", ("preferred name", "chosen name", "name you go by")),
+    ("contact.full_name", ("full name", "legal name", "_systemfield_name")),
+    ("contact.email", ("email",)),
+    ("contact.phone", ("phone", "telephone", "mobile")),
+    ("links.linkedin", ("linkedin",)),
+    ("links.github", ("github",)),
+    ("links.website", ("portfolio", "website")),
+    ("documents.cover_letter", ("cover letter", "motivation letter")),
+    ("documents.resume", ("resume", "curriculum vitae", " cv ")),
+    ("education.school", ("school", "university", "college")),
+    ("education.degree", ("degree",)),
+    ("employment.title", ("job title", "position title")),
+    ("contact.city", ("city", "town")),
+    ("contact.postal_code", ("zip code", "postal code", "postcode")),
+    ("contact.region", ("state province", "province", "state/region")),
+    ("contact.address", ("street address", "address line")),
+)
+
+
+def rules_baseline(control: FieldControl) -> SlotPrediction:
+    """Return the first transparent keyword match, otherwise abstain."""
+    if re.search(r"\b(preferred|chosen)\b.*\bname\b", control.label, re.IGNORECASE):
+        return SlotPrediction("contact.preferred_name", 0.95)
+    if control.label.strip().casefold().rstrip(" *:") in {"name", "your name"}:
+        return SlotPrediction("contact.full_name", 0.95)
+    # Choice labels are candidate answers, not evidence about the question.
+    # Nearby DOM text and opaque vendor identifiers are useful model features,
+    # but are not strong enough to authorize a value through keyword rules.
+    text = " ".join((control.label, control.placeholder)).lower()
+    if re.search(r"github.*\b(user\s*name|handle)\b", text) or (
+        re.search(r"\bgithub\b", control.label, re.I) and re.search(r"\b(user\s*name|handle)\b", control.nearby_text, re.I)
+    ):
+        return SlotPrediction("links.github_username", 0.95)
+    if (control.control_id == "country" and control.control_type == "custom-dropdown") or re.search(r"\bcountry code\b", control.label, re.I):
+        return SlotPrediction("contact.phone_country_code", 0.95)
+    if re.search(r"\bcity and state\b", control.label, re.I):
+        return SlotPrediction("contact.city_region", 0.95)
+    if re.search(r"\bcurrent location\b", control.label, re.I):
+        return SlotPrediction("contact.location", 0.95)
+    if re.search(r"\bnotice\s+period\b", control.label, re.I):
+        return SlotPrediction("availability.notice_period", 0.95)
+    if re.search(r"\b(?:samples? of (?:your )?code|code samples?)\b", control.label, re.I):
+        return SlotPrediction("links.github", 0.95)
+    if re.search(r"\bwhere can we learn more about you\b", control.label, re.I):
+        return SlotPrediction("links.website", 0.95)
+    if re.search(r"^(?:what (?:is )?(?:your )?|please select (?:the )?)country\b", control.label.strip(), re.I):
+        return SlotPrediction("contact.country", 0.95)
+    if re.fullmatch(r"current company[ *:]*", control.label.strip(), re.I) or (
+        re.search(r"\b(?:current|most recent|previous) (?:company|employer)\b", control.label, re.I)
+        and re.search(r"\b(?:what|who|name)\b", control.label, re.I)
+    ):
+        return SlotPrediction("employment.company", 0.95)
+    if control.label.strip().casefold().rstrip(" *:") in {"x", "x (fka twitter)", "twitter", "facebook"}:
+        return SlotPrediction("links.facebook" if "facebook" in control.label.casefold() else "links.x", 0.95)
+    for slot, terms in _RULES:
+        stems = {"sponsor", "authoriz", "authoris", "relocat", "graduat"}
+        if any(re.search(r"\b" + re.escape(term.strip()) + (r"\w*\b" if term in stems else r"\b"), text) for term in terms):
+            return SlotPrediction(slot, 0.8)
+    return SlotPrediction(UNKNOWN_SLOT, 0.0)

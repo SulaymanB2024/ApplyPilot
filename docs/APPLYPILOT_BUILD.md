@@ -1,0 +1,283 @@
+# ApplyPilot build — October 27, 2026
+
+Accountable chat: `01a1800d-4db1-7111-8d42-dc9992d41956`.
+Source objective: `CodexWork/claude-managed/goals/APPLYPILOT.md`, read in full.
+
+## Acceptance and retained decisions
+
+Ship the integrated clean-room autofill, ten ATS recipes, reviewed answers,
+tracker, profile/documents, code-quality upgrade, public-data builders, typed
+decision model, and form logic on `SulaymanB2024/ApplyPilot` at
+`claude/base-20261027`. One CLI workflow must connect the modules and retain an
+exact-job approval queue. Prove dry runs against 30 real public postings across
+Greenhouse, Lever, Ashby, Workday, and SmartRecruiters; report correct-field,
+needs-review, and elapsed-time denominators. Target at least 90% correct fields
+on Greenhouse, Lever, and Ashby. Fixture, live-read, and live-write evidence must
+remain distinguishable. No application submission is authorized by this goal.
+
+Preserve AGPL-3.0 notices, existing canonical workflow approval and confirmation
+invariants, and the original checkout's 25 pre-existing dirty entries. No
+Simplify source/adapters/data or real applicant facts/documents enter Git or
+cloud prompts. Public research is read-only. Unknown personal and sensitive
+answers require review. Account creation and employer messages require separate
+approval for the specific job. Heavy tests/builds run in personal Codex Cloud.
+At most one local helper, only for independent review.
+
+Prior sources read: current goal and all nine cloud briefs plus the common
+launch boundary; `CONTRIBUTING.md`, `pyproject.toml`, README startup contract,
+`docs/CANONICAL_WORKFLOW.md` startup/dry-run sections, and the historical
+functional rebuild ledger's ownership/acceptance sections. The earlier ledger
+belongs to another task and is not this task's continuation route. Its old live
+submission completion rule is superseded for this goal by dry-run-only proof.
+
+## Verified surface and cloud receipts
+
+- Integration checkout:
+  `/Users/sulaymanbowles/Projects/CodexWork/applypilot-integration-20261027`.
+- Branch: `codex/applypilot-20261027`; base
+  `638488ed69b6bd2ba41a46faefbef0294add94b3`.
+- Shared Git owner: `/Users/sulaymanbowles/Projects/ApplyPilot/.git`.
+- Existing private cloud environment `applypilot-checks`:
+  `6ae149651e1c81919bf3c66fbad2a12b`, repository verified in Chrome profile
+  `Sulayman`, signed in as Sulayman Bowles Pro. Existing settings show internet
+  On/all domains and setup `pip install -e '.[dev]' || pip install -e .`.
+  Reused the existing environment rather than duplicating it.
+- Existing nine launch receipts were reconciled from
+  `claude-managed/cloud/applypilot-state.json`; all nine report READY through
+  the personal CLI. No duplicate tasks were launched. Existing shared browser
+  tab belonged to another chat; inspection uses this task's separate tab.
+
+| Item | Cloud task suffix | Current disposition |
+| --- | --- | --- |
+| AP1 autofill | `6ae149e4dbd483339ce16865fa344d25` | Ready; patch review required |
+| AP2 recipes | `6ae149e9a04c8333813dbf93ed6bd67e` | Ready; patch review required |
+| AP3 answers | `6ae149eddaa88333a80113425f92b6af` | Ready; patch review required |
+| AP4 tracker | `6ae149f1f3088333ae1b3d9ec8e9eca7` | Ready; patch review required |
+| AP5 profile | `6ae149f5bff48333a7ddd602241a60fb` | Ready; patch review required |
+| AP6 upgrade | `6ae149fc1da4833394bb8056ed812dfe` | Ready; patch review required |
+| J1 data | `6ae149fff8ec8333af9b9ae24a7b2d7f` | Ready; patch review required |
+| J2 decision | `6ae14a03d61c8333b6d068abf952ee6e` | Ready; patch review required |
+| J3 forms | `6ae14a0787f88333bc7ee6fb5f2a0df4` | Ready; patch review required |
+
+## Remaining work and next action
+
+### Integration checkpoint (same chat, October 27 evening)
+
+All nine actual patches were exported and imported in `ab4e2bc`; J1's first export
+timed out, its explicit-attempt retry succeeded. J3's extra parent `decide/__init__`
+was excluded so the J2 public API remains intact and `decide.forms` is directly
+importable. Cloud validation task `task_e_6ae150315654833393e56671e1f06238`
+reported 73 focused and 463 total tests passing, zero skips, including installed
+Chromium, plus Ruff and strict mypy on the configured three files. Its reviewed
+report is `docs/validation/APPLYPILOT_IMPORT_VALIDATION.md`. That evidence covers
+`ab4e2bc`, not later changes.
+
+One independent read-only helper completed review; zero helpers remain active.
+Root repaired job/choice-scoped saved answers (including C++/C# key collisions),
+screening polarity/country/future-sponsorship scope and ProfileV2 paths, tracker
+identity and immutable sent snapshots, decision evidence contamination and
+sensitive wording gaps, shadow/iframe/dynamic-field discovery, deferred readback,
+and the unconditional autofill Submit switch. Root added a `copilot` composition
+layer and per-job CLI queue, with plan digests checked by canonical approval and
+execution. Candidate `64cf345` is pushed to the fork; a cloud-only validation
+task is recorded in `.applypilot-dev/integration-validation-receipt.json`.
+Newer working edits add recipe execution and optional review-only LLM proposals;
+they are not yet validated or shipped. The original checkout remains untouched.
+
+Next: import the 64cf345 validation report and fix actual failures; finish and
+test recipe execution and CLI composition; replace the unmeasured J2 baseline
+claim with real train/calibration/test measurements and genuinely attempted open
+candidates; collect and dry-run 30 complete hosted forms across all five named
+ATSs in personal Chrome; repair measured failures; finish README/quick-start,
+review diff, and deliver through the normal fork PR path. No live application,
+account, employer message, or real-profile upload has occurred. Do not invoke
+submission/approval commands on the user's data during this goal.
+
+Review exported patches and actual cloud evidence; integrate compatible code,
+repair material gaps, wire CLI and exact approval handling, run cloud checks,
+measure public-posting dry runs, and deliver README/quick-start/report through
+the normal reviewed fork merge path. This record is the sole continuation route
+for this build. READY and launch receipts do not establish completion.
+
+### Hosted-form and approval checkpoint (October 28 UTC)
+
+`121ce38` adds safe recipe execution and a source-bound calibration harness.
+Cloud task `task_e_6ae158c555888333907b3d1fa8f18741` executed 116 focused tests,
+zero skips, plus lint/typing/CLI and wheel recipe-resource checks; report is
+`docs/validation/APPLYPILOT_RECIPE_VALIDATION.md`. The earlier 64cf345 full check
+had one stale context-free answer expectation (475 pass); it was repaired before
+121ce38. Current edits require fresh cloud checks, especially the canonical
+workflow changes.
+
+Initial model/public-collector task `task_e_6ae158ca93108333b2fd5a310fedad5d`
+produced `ml/decision/{REPORT.md,results.json}` and the collection manifest.
+Only 30/50 registered boards returned usable public responses; 20 failures are
+retained. Its four-feature fitted artifact was rejected: profile-slot accuracy
+was 45% on the limited held-out sample. Laya ran; DeBERTa exceeded its CPU bound;
+Zesyde hit an SDK signature mismatch. No claim of parity or successful external
+model calibration is established. Five-feature schema-v2 fitting, corrected SDK
+arguments and bounded single-thread CPU evaluation are pending cloud evidence.
+
+Personal Chrome hosted read-only captures currently cover six Greenhouse and
+six Lever jobs, plus Ashby in progress (one Airtable pilot is excluded from the
+30 target). Live forms exposed preferred-name, phone-country, GitHub username,
+Ashby Yes/No and Lever group semantics. Root added corresponding fixes and
+regressions. No values, documents, accounts or submissions were sent to an ATS.
+The attempted browser network override was refused; its tab was closed. Do not
+claim a live-fill test or enforced isolation from this hosted-read evidence.
+
+Independent helper reviewed approval bindings; root added field/group-scoped
+answer keys, individual-vs-group required state, plan hashes in dry-run request
+identity and response attestation, and current-plan checks at submission import.
+A final review found ungrouped required radios were dropping their requirement;
+root preserved that blocking requirement and added a real-browser regression.
+The helper is complete (zero live). Original checkout remains untouched.
+
+Next: commit this checkpoint and cloud-validate it; finish the 30 real postings,
+persist sanitized metadata, run the reproducible offline filling/readback replay
+and separate hosted plan grading, repair measured failures; finish documentation
+and the normal fork PR path. GitHub Actions currently cannot start due account
+billing/spending enforcement; no billing change or protection bypass is allowed.
+
+### Thirty public postings captured; coverage proof pending
+
+The corrected public-only raw capture is saved in this task's ignored
+`.applypilot-dev/public-hosted-snapshots.json`, exported through TextEdit after
+the Mac was unlocked. `benchmarks/public_postings/captures.json` retains its
+hash, 30 exact posting/application URLs and 744 observed controls with deduped
+choice lists. Six jobs per ATS: Greenhouse, Lever, Ashby, SmartRecruiters and
+Workday. Six Workday jobs are account-gated; six SmartRecruiters captures are
+first-page-only; Ramp has an unsolved applicant challenge. Same-page capture
+errors were repaired by recapturing volatile Ashby IDs, not counted as proof.
+No live values, uploads, account creation, employer messages or submissions.
+
+Root added provider-observed required/group behavior, stable Ashby question keys,
+separate consent-group identities, no-field/SSO gate handling, and a strict
+`copilot dry-run` entry point (account creation and email OTP off). Captured
+metadata, a fully synthetic profile, an independent allowable-value whitelist
+and the network-aborted offline replay harness are now source-owned under
+`benchmarks/public_postings/`. These are not live-fill proof; all-control
+coverage and proposal/write precision remain separate. Target 90% all live
+controls is not established. README and `docs/COPILOT_QUICKSTART.md` now document
+the actual resumable queue and scope of proof.
+
+Cloud `task_e_6ae165549dcc8333bf39b5deed0484e5` passed **489 tests, zero skips**,
+lint, configured typing and CLI at `1f66606` after fixing `permanently` vs
+`permanent` authorization wording. Its reviewed minimal fix/report are imported
+in the working tree. Newer hosted-discovery changes and the benchmark need a
+fresh cloud validation/proof run. Model-v2 task
+`task_e_6ae165672a0083338fe9872af6355d22` remains separately pending; do not
+install a fitted artifact based on the rejected initial model results.
+
+Next: commit and push this source snapshot; run the thirty-posting plan/replay
+and full changed-contract validation in personal Cloud; inspect actual wrong
+proposals and misses, fix material errors, then create/attach the fork PR.
+Do not merge around GitHub's current billing-blocked required checks.
+
+### Final integration candidate after independent review and first replay
+
+The first public replay task `task_e_6ae16dfb5db48333ae5459d09ccc18b5`
+completed at `d9c9a6e` plus its reviewed patch: **495 tests passed, zero skips**,
+strict configured typing, lint and wheel build. Results/queue are retained under
+`docs/validation/public-postings/` and the two PUBLIC reports. Initial scoring
+was 195 correct / 205 ready, 205 / 744 observed-control coverage, 176 semantically
+correct writes with readback / 185 attempts. Those results are historical, not
+acceptance for the newer source. Cloud repaired empty-label tracker handling,
+`drafted` status, and conservative rule authority. Root reviewed and imported
+those actual changes, retaining stronger subsequent consent/navigation fixes.
+
+The first whitelist wrongly treated consent radio choices in a Phone section as
+phone-number fields and missed six visible Preferred Name headings plus two
+explicit US/right-to-current-residence questions. Root corrected that independent
+whitelist and documented the reason; no captured controls or synthetic applicant
+facts were removed or changed. A long public encoded challenge's section text
+was omitted with a hash, matching the existing long-label omission policy.
+The full raw capture and its archive hash remain retained locally. The updated
+replay must report its own input hashes, current readback and runtime source-tree
+hash rather than reuse the initial scores.
+
+Independent review then found missing consent-statement binding and an unusable
+posting-to-Apply redirect path. Root added complete context text/hash bindings,
+explicit `--reviewed-application-url` plus local navigation-evidence binding,
+response import within Copilot, and cross-approval response rejection. New
+synthetic CLI regression covers fields -> reviewed redirect -> strict dry-run
+request -> response import -> queue -> exact approval, without submission.
+The composed assistant now re-plans after revealed controls and each explicitly
+safe Next page, and rechecks all previously written visible controls before
+completion/Next; cleared or repurposed earlier controls block advancement.
+No model confidence can authorize a new profile fact or unknown document kind.
+
+Model-v2 task `task_e_6ae165672a0083338fe9872af6355d22` measured the five-feature
+lexical scorer on all held-out groups: profile 35/41, option 8/8, evidence 9/9,
+medians below 2 ms. Its small schema-v2 artifact is accepted as a bounded
+candidate. DeBERTa timed out after 300s even with one CPU thread; Zesyde's SDK
+could not find its required ONNX graph after the repository redirect. Actual
+failures are retained in `ml/decision/REPORT-v2.md`. Embedding task
+`task_e_6ae1710a4a2c8333a7359cee443fe03e` genuinely measured pinned MiniLM ONNX:
+37/41 profile, 8/8 option, 7/9 evidence; overall p95 41.34 ms. It ties aggregate
+accuracy, regresses evidence and exceeds the 30-ms whole-candidate target, so
+research artifacts are retained under `ml/decision/` without adding a heavy
+production model. Root also preserves C/C++/C# distinctions in literal options;
+that feature refinement requires a fresh baseline fit/measurement before release.
+
+Correction to the earlier CI-boundary note: GitHub API now confirms the target
+`claude/base-20261027` is **unprotected** and repository rulesets are empty.
+GitHub CI jobs still cannot start because of account payments/spending limits
+(annotation checked on current `d9c9a6e`). There are no configured required
+checks to bypass. Once actual source review and Cloud validation pass, use the
+normal fork PR merge path under the user's standing authorization; do not
+change billing, permissions, protections or account settings.
+
+Next: commit this source, run one consolidated personal-Cloud full suite/build,
+refit/measure the refined baseline, then rerun the public corpus with corrected
+whitelist and current readbacks last. Verify the runtime tree hash when importing
+that candidate. Review final results, create/attach and normally merge the fork
+PR, update README/quick-start/board with final evidence and goal boundaries.
+At most one local independent helper has been reused; it is complete (0 live).
+No live ATS value entry, uploads, account creation, employer messages or real
+applications occurred. Thirty synthetic tracker drafts are not applications.
+
+Draft fork PR **#11** is created and attached to this chat:
+`https://github.com/SulaymanB2024/ApplyPilot/pull/11`. Do not create a duplicate.
+Consolidated acceptance task is **`task_e_6ae178fb867483338111f8cea12f93f5`**
+for source **`a24bce4`**; receipt is in ignored
+`.applypilot-dev/acceptance-receipt.json`. It must finish and be reviewed before
+ready/merge. Only documentation is being prepared while that exact source runs.
+Product decision reports were stale from the pre-J1 task checkout; their working
+updates now route to actual measured v2/embedding evidence and will receive v3
+results after acceptance. The metric-interpretation question to the user is
+optional and pending; report correctness and observed-control coverage separately
+in every case. No interpretation grants application/account authorization.
+
+### Consolidated acceptance verified by root
+
+Cloud `task_e_6ae178fb867483338111f8cea12f93f5` is READY. Its actual patch adds
+five report/result files and **no product-code change**. Root read the acceptance
+and model reports, applied the patch, and independently verified current runtime
+source-tree SHA-256 **186ef67ea65699b17a3f0115d73866bf139264fa57d209a3024eb0f4e9b2dd02**
+against the replay. Corpus, corrected expectations, synthetic applicant and the
+retained full raw capture hashes also match. All 30 rows have empty wrong-proposal
+and eligible-miss arrays.
+
+Final evidence: **507 full tests passed, zero skips** (89 focused passed), lint,
+configured strict mypy on 3 files, all seven CLI subcommand helps, sdist/wheel,
+and byte-identical ten recipes plus model artifact. Source was exact `a24bce4`.
+The final model fit retained identical schema-v2 artifact bytes; profile 35/41,
+options 8/8, evidence 9/9, every p95 <1.6 ms. Current documentation updates are
+source-neutral and receive diff/link checks rather than another full test run.
+
+Final public dry-run: **204/204** correct known-fact proposals and **185/185**
+semantically correct offline writes with final readback, zero transport failures.
+Ready coverage **27.42%** of **744 observed controls**, review rate **71.51%**;
+**30** synthetic drafts, **0** submission snapshots. Seven gates are retained
+(6 Workday accounts; Ramp challenge); SmartRecruiters remains first-page-only.
+Nineteen ready values are not proved writable by the projection. No live ATS
+values/uploads/accounts/messages/applications occurred. These figures do not
+prove 90% of all live controls filled, production reliability or Simplify parity.
+
+PR #11 may now be updated with final evidence, marked ready and normally merged
+into `claude/base-20261027`, matching the reviewed head and without admin/bypass
+flags. Reverify the actual merge receipt and preserve original-checkout dirt.
+The optional target-definition question remains pending; correctness and coverage
+are explicitly separate regardless of the answer. The strict hosted/live proof
+boundary remains visible in the acceptance report.

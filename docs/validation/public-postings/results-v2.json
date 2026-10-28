@@ -1,0 +1,2545 @@
+{
+  "schema_version": "applypilot.public-proof.v1",
+  "source_sha": "a24bce45029081159faeb1474129867963b280d6",
+  "generated_utc": "2026-10-28T04:30:56.415639+00:00",
+  "runtime_tree_sha256": "186ef67ea65699b17a3f0115d73866bf139264fa57d209a3024eb0f4e9b2dd02",
+  "expectations_sha256": "f2a988d746befb7fbd1e94473c403cd10c138ea32950f3a4ba1266c8198a42bd",
+  "synthetic_applicant_sha256": "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18",
+  "capture_sha256": "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041",
+  "source_archive_sha256": "90b8b44cfac5e8b39d03dc7a3688bd62575d1ea93719edbae26f071910df3fba",
+  "method": "Hosted DOM captures in personal Chrome; local planning and isolated Chromium control projections. No live ATS values or uploads.",
+  "target_90_percent_all_controls_met": false,
+  "live_field_writes": 0,
+  "real_applications_submitted": 0,
+  "tracker_drafts": 30,
+  "tracker_submission_snapshots": 0,
+  "totals": {
+    "observed_controls": 744,
+    "eligible_controls": 204,
+    "proposed_ready": 204,
+    "correct_proposals": 204,
+    "wrong_proposals": 0,
+    "needs_review": 532,
+    "offline_write_attempts": 185,
+    "offline_verified": 185,
+    "offline_wrong": 0,
+    "offline_unproved": 19,
+    "offline_readbacks_verified": 185,
+    "offline_transport_failures": 0,
+    "postings": 30,
+    "gated_postings": 7,
+    "proposal_precision": 1.0,
+    "ready_control_coverage": 0.27419354838709675,
+    "eligible_recall": 1.0,
+    "needs_review_rate": 0.7150537634408602,
+    "offline_write_precision": 1.0,
+    "median_plan_ms": 10.505889000000934,
+    "median_offline_total_ms": 322.8096194999921
+  },
+  "by_ats": {
+    "greenhouse": {
+      "observed_controls": 144,
+      "eligible_controls": 50,
+      "proposed_ready": 50,
+      "correct_proposals": 50,
+      "wrong_proposals": 0,
+      "needs_review": 94,
+      "offline_write_attempts": 41,
+      "offline_verified": 41,
+      "offline_wrong": 0,
+      "offline_unproved": 9,
+      "offline_readbacks_verified": 41,
+      "offline_transport_failures": 0,
+      "postings": 6,
+      "gated_postings": 0,
+      "proposal_precision": 1.0,
+      "ready_control_coverage": 0.3472222222222222,
+      "eligible_recall": 1.0,
+      "needs_review_rate": 0.6527777777777778,
+      "offline_write_precision": 1.0,
+      "median_plan_ms": 12.686223999992308,
+      "median_offline_total_ms": 278.7701904999835
+    },
+    "lever": {
+      "observed_controls": 351,
+      "eligible_controls": 59,
+      "proposed_ready": 59,
+      "correct_proposals": 59,
+      "wrong_proposals": 0,
+      "needs_review": 287,
+      "offline_write_attempts": 59,
+      "offline_verified": 59,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 59,
+      "offline_transport_failures": 0,
+      "postings": 6,
+      "gated_postings": 0,
+      "proposal_precision": 1.0,
+      "ready_control_coverage": 0.16809116809116809,
+      "eligible_recall": 1.0,
+      "needs_review_rate": 0.8176638176638177,
+      "offline_write_precision": 1.0,
+      "median_plan_ms": 125.68569100000104,
+      "median_offline_total_ms": 655.4128670000239
+    },
+    "ashby": {
+      "observed_controls": 164,
+      "eligible_controls": 35,
+      "proposed_ready": 35,
+      "correct_proposals": 35,
+      "wrong_proposals": 0,
+      "needs_review": 126,
+      "offline_write_attempts": 31,
+      "offline_verified": 31,
+      "offline_wrong": 0,
+      "offline_unproved": 4,
+      "offline_readbacks_verified": 31,
+      "offline_transport_failures": 0,
+      "postings": 6,
+      "gated_postings": 1,
+      "proposal_precision": 1.0,
+      "ready_control_coverage": 0.21341463414634146,
+      "eligible_recall": 1.0,
+      "needs_review_rate": 0.7682926829268293,
+      "offline_write_precision": 1.0,
+      "median_plan_ms": 16.039594499972054,
+      "median_offline_total_ms": 271.5800745000081
+    },
+    "smartrecruiters": {
+      "observed_controls": 85,
+      "eligible_controls": 60,
+      "proposed_ready": 60,
+      "correct_proposals": 60,
+      "wrong_proposals": 0,
+      "needs_review": 25,
+      "offline_write_attempts": 54,
+      "offline_verified": 54,
+      "offline_wrong": 0,
+      "offline_unproved": 6,
+      "offline_readbacks_verified": 54,
+      "offline_transport_failures": 0,
+      "postings": 6,
+      "gated_postings": 0,
+      "proposal_precision": 1.0,
+      "ready_control_coverage": 0.7058823529411765,
+      "eligible_recall": 1.0,
+      "needs_review_rate": 0.29411764705882354,
+      "offline_write_precision": 1.0,
+      "median_plan_ms": 7.05338049999682,
+      "median_offline_total_ms": 335.15056449996905
+    },
+    "workday": {
+      "observed_controls": 0,
+      "eligible_controls": 0,
+      "proposed_ready": 0,
+      "correct_proposals": 0,
+      "wrong_proposals": 0,
+      "needs_review": 0,
+      "offline_write_attempts": 0,
+      "offline_verified": 0,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 0,
+      "offline_transport_failures": 0,
+      "postings": 6,
+      "gated_postings": 6,
+      "proposal_precision": null,
+      "ready_control_coverage": null,
+      "eligible_recall": null,
+      "needs_review_rate": null,
+      "offline_write_precision": null,
+      "median_plan_ms": 0.31118499998683546,
+      "median_offline_total_ms": 8.955503499976203
+    }
+  },
+  "postings": [
+    {
+      "benchmark_id": "public-01",
+      "ats": "greenhouse",
+      "employer": "Figma",
+      "title": "Account Executive, Enterprise",
+      "url": "https://job-boards.greenhouse.io/figma/jobs/5426468004?gh_jid=5426468004",
+      "posting_url": "https://job-boards.greenhouse.io/figma/jobs/5426468004?gh_jid=5426468004",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 19,
+      "logical_questions": 19,
+      "eligible_controls": 8,
+      "proposed_ready": 8,
+      "correct_proposals": 8,
+      "wrong_proposals": 0,
+      "needs_review": 11,
+      "offline_write_attempts": 7,
+      "offline_verified": 7,
+      "offline_wrong": 0,
+      "offline_unproved": 1,
+      "offline_readbacks_verified": 7,
+      "offline_transport_failures": 0,
+      "plan_ms": 20.747275000019272,
+      "offline_total_ms": 376.3069499999574,
+      "hosted_read_elapsed_ms": null,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 0,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 13,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "00cf42a27b72336c976ab4ca0a949c65241a487d3e8cb7d73b36e151dfb82a88",
+        "31574cfc744ce432fe9a33d9cd0d8afcfb69fef432dd015534cc442eff6082b3",
+        "3536b9bebe5b699330d32d43eada8a3a68b0e3ded2d6914d62ae721e7152fddd",
+        "c290bdd635040c6e74166831ad0d961e19b00c080b2a760c7fa591cad40edcfd",
+        "d3646170df1296c68fa92fd3593e32692df6dedd0e7549f4e58cc3f7e5ef4a99",
+        "eaed4e81312e3f3ade9e3bbcd4a68b4b3d7068d1c09c4332364f42300555efdc"
+      ]
+    },
+    {
+      "benchmark_id": "public-02",
+      "ats": "greenhouse",
+      "employer": "Cloudflare",
+      "title": "Account Executive, FedCiv",
+      "url": "https://job-boards.greenhouse.io/cloudflare/jobs/7695702?gh_jid=7695702",
+      "posting_url": "https://job-boards.greenhouse.io/cloudflare/jobs/7695702?gh_jid=7695702",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 16,
+      "logical_questions": 16,
+      "eligible_controls": 7,
+      "proposed_ready": 7,
+      "correct_proposals": 7,
+      "wrong_proposals": 0,
+      "needs_review": 9,
+      "offline_write_attempts": 5,
+      "offline_verified": 5,
+      "offline_wrong": 0,
+      "offline_unproved": 2,
+      "offline_readbacks_verified": 5,
+      "offline_transport_failures": 0,
+      "plan_ms": 9.412300000008145,
+      "offline_total_ms": 197.92608299997028,
+      "hosted_read_elapsed_ms": null,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 0,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 10,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "69c91ac71f5fb6ddda4316e55cea0c744ace6f1929b16a156631c3042a17a0bb",
+        "a3a77895571d054628b89ca6ea0f7378113e84f75fde5b4c2b37c341ed8040e4",
+        "c08d1e7c0d29cb6ba5a1094cabd8b61feb9c1ea841b100dcebe5f37938e680b7",
+        "f8df2e319e3e683d6a2234be644ee24773a5871339ab1233583ce9d4d3aa9313"
+      ]
+    },
+    {
+      "benchmark_id": "public-03",
+      "ats": "greenhouse",
+      "employer": "Scale AI",
+      "title": "Account Based Marketing Lead",
+      "url": "https://job-boards.greenhouse.io/scaleai/jobs/4739727005",
+      "posting_url": "https://job-boards.greenhouse.io/scaleai/jobs/4739727005",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 21,
+      "logical_questions": 21,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 11,
+      "offline_write_attempts": 9,
+      "offline_verified": 9,
+      "offline_wrong": 0,
+      "offline_unproved": 1,
+      "offline_readbacks_verified": 9,
+      "offline_transport_failures": 0,
+      "plan_ms": 12.851301000011972,
+      "offline_total_ms": 343.0321069999991,
+      "hosted_read_elapsed_ms": null,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 0,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 9,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 10,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 16,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 17,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "026ad2802ee5724134c2a1a9a614648b3db32d684e367bcad3df0dc9d5d2099a",
+        "0e874b7c1e8d96148edfa5b0abbeb1830835ebd5542a4e29a0e56cdb268a4772",
+        "1c5aa4af169697a667d41b84b116c908e8faaa9cbf2218eb73f0e732790c08bf",
+        "560d0878347ac330eab36bd001f3b6a9a67206149b1721675bf0a8dd421c142d",
+        "b0e963976fb923a179983bb6bf6aa4780b7983d0dc3c46a95815938cd4a6e4e8"
+      ]
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "employer": "Stripe",
+      "title": "Abuse Investigator",
+      "url": "https://stripe.com/careers/apply/abuse-investigator/8172510",
+      "posting_url": "https://stripe.com/careers/listing/abuse-investigator/8172510?gh_jid=8172510",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 52,
+      "logical_questions": 52,
+      "eligible_controls": 11,
+      "proposed_ready": 11,
+      "correct_proposals": 11,
+      "wrong_proposals": 0,
+      "needs_review": 41,
+      "offline_write_attempts": 7,
+      "offline_verified": 7,
+      "offline_wrong": 0,
+      "offline_unproved": 4,
+      "offline_readbacks_verified": 7,
+      "offline_transport_failures": 0,
+      "plan_ms": 39.9035180000169,
+      "offline_total_ms": 292.5473579999789,
+      "hosted_read_elapsed_ms": null,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 0,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 10,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 11,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 48,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "006e581464114e4f2ef9e6053260728c51907da6b837e1f7b1d48e031337a9bd",
+        "031e61478367e2940be0171c3f0cd3117af81fb7c4d3d28efa4108c4225eb4cd",
+        "075cc83a47619bfbc2f0df9730ee286b44b560efb874b3c8d354f3eacc10b2ab",
+        "172eb41fcce364acb82b0e066d42da1df3b77e3ef0419802fac842b2979731a5",
+        "1f4b5382de97d7ca3d85a8c47660c2a43b8b32417e104e50c53576c0b01ec1c1",
+        "2fe4baaccf2a3bd23ba308305f2d5648e6199726bcb9b66168094f491f02bf71",
+        "311b0d7953d374954a4bee8db42f0705f35330584c0a513ac62ce925761354c6",
+        "37c5a3c604d5d1e7131ef68ec5aac5d1a2dadcf0979066518451a0ba533cb717",
+        "39601badffe66828b7dea7a5221edcf455ca174e397695cb0dcfe5b38276cf7a",
+        "4afe7cd8d55a592685163395ca307dd06674881e490fe4deddcea786d684d662",
+        "542d145c5e1717b95345504b5ae37e02db6025bcaa25b5d28bf5a56fa41a0d88",
+        "6c924bd1f7a0d8117cc17b9befa23951855c98eadd4a1a63a39087c273a98d11",
+        "6d03c6715a01597c66586b005a64e6eca226c4dc8f971b929c5cde26f43cc23b",
+        "74b03c69ae629a360a05d2958b10fbac90c2f59257714da1c72977c3ba5e2af6",
+        "8686dcc6ab8b94f443ce7bffdbd8897cabafcf1209f79e8b14aaab8c562e7a5f",
+        "8c01ba845bd5a3cf7425d1267c24ed925adebd2f76299f826a20852b0037bf6a",
+        "8f6a22329ade8f4a21660bcfad0eb55e5a210a7cad7d69d7a803d9b7d4b88e98",
+        "90301b149b85d0e4b606273eb1f42e53e2538286f46c292c24075ad4756ef866",
+        "91f1bcf6659e0ab9dde705b6ac6e9cf23e1bade815d07e6e90bd84278ba2f4e2",
+        "a93ec92afbda91d3684026845ba768174dae17c9ceddbf0d888910ebac1a70b9",
+        "ad3311b0498396f0c489a23a20653625950ba86ba15a37dbb340cc1ac9bd1d8e",
+        "b94ef083c2cecbc97302216ec6cbf04a832d18ab8aa9de46a56d376b88d6969b",
+        "c21d34b723ca9586dd5ad01be991f965467fca28fe4f1c8aede83b910071702a",
+        "c2813b101279dee73c5307c216db24c83cdb9b83dd2457ec015604a3daf82a07",
+        "c4cf17988f8e8055bda900f73427a3d6ec9f850c2bb059f217719e5a570af09a",
+        "cf0fbb1206e66bd4fb8a10f3f402f0965f9740124804cdb8cd61834251aeea01",
+        "d20822034a6f052ba55e0b73a85b48ed24fa6b1c1a2dc7d7edbe7cdfb6361bc0",
+        "d81ad14e17fc62e8ae00e269057c2f243daeed0fb30e19875c22ae736ee1e522",
+        "e0f071174f74e959b20cc5bca456908193ddb9c39992d713b7f767bb4f453222",
+        "e31cc4273eac722a7d5b15ffd5faf347e714452c4e0e97d90d44d673113a7677",
+        "e5749be671c87e639da2fed503d31beb0de7701b77c484f1044f99cb59d415b5",
+        "e589d3c24dd525ac979bba607245db340ab40d38b2ace065b9390f23d81b5178",
+        "f2cb195089ad988eee1ad7a12a2d0788a732583600b1532427362c7dadd480c1",
+        "f955d469d510cf264ad7b0e005b647f59c68ee76e9475f9a940b6868f0f4ef93",
+        "ffc20eb24e94088da0205f3f76c091efe1b7155b2a41547aeda119bec75d73ec",
+        "ffca799e7490fb1ce4034d60eedfc767bb6f602ca2e94d657cf74a35b24b49fe"
+      ]
+    },
+    {
+      "benchmark_id": "public-05",
+      "ats": "greenhouse",
+      "employer": "Airbnb",
+      "title": "Associate Legal Counsel, Japan",
+      "url": "https://careers.airbnb.com/positions/7789554/?gh_jid=7789554",
+      "posting_url": "https://careers.airbnb.com/positions/7789554/?gh_jid=7789554",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 18,
+      "logical_questions": 18,
+      "eligible_controls": 7,
+      "proposed_ready": 7,
+      "correct_proposals": 7,
+      "wrong_proposals": 0,
+      "needs_review": 11,
+      "offline_write_attempts": 6,
+      "offline_verified": 6,
+      "offline_wrong": 0,
+      "offline_unproved": 1,
+      "offline_readbacks_verified": 6,
+      "offline_transport_failures": 0,
+      "plan_ms": 11.151577000021007,
+      "offline_total_ms": 247.4018869999668,
+      "hosted_read_elapsed_ms": null,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 0,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 9,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "006e581464114e4f2ef9e6053260728c51907da6b837e1f7b1d48e031337a9bd",
+        "01f7fba8a40b74e20f3760fe570beaeaa0102fa1b4d5958d691ad3f93687955e",
+        "18fa7c8341c972e72ed48f8926492b287ecc21280bc8927e57a7ad0e15ac8d05",
+        "6be182e2dcec7a8b9739c2eeadfd36861d6d7870977640e92bce9eaacb68ee1d",
+        "7fa7504fdeb8c33aa1cfbf4328c890d78606d6b22905d1a80ed41f50a29b0aa3",
+        "982f34dda9b4f80457969128dd48f22938574eaf81cb7db8826a7d7c9c725e2e",
+        "aeee3eb16574067114cea2e045d591490e71b6b9fcd33146912688ab82c22986",
+        "bb148737c6e0fac4ef4dafd7c1c351e1dc29a35892eb38cc3645b01610a300d4",
+        "e216f91708c5251625ef386a7b215f6c05e64e8764b61d19cec6cbe7c8d3a915",
+        "e76b48ef4ea3be642278f8ded6600f49dc9ec8cf6f0f7df280df43c9a7530c3a"
+      ]
+    },
+    {
+      "benchmark_id": "public-06",
+      "ats": "greenhouse",
+      "employer": "Datadog",
+      "title": "Accounts Payable Analyst",
+      "url": "https://careers.datadoghq.com/detail/8257324/?gh_jid=8257324",
+      "posting_url": "https://careers.datadoghq.com/detail/8257324/?gh_jid=8257324",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 18,
+      "logical_questions": 18,
+      "eligible_controls": 7,
+      "proposed_ready": 7,
+      "correct_proposals": 7,
+      "wrong_proposals": 0,
+      "needs_review": 11,
+      "offline_write_attempts": 7,
+      "offline_verified": 7,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 7,
+      "offline_transport_failures": 0,
+      "plan_ms": 12.521146999972643,
+      "offline_total_ms": 264.99302299998817,
+      "hosted_read_elapsed_ms": null,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 0,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "006e581464114e4f2ef9e6053260728c51907da6b837e1f7b1d48e031337a9bd",
+        "0087da1a27338745d427fc4f10916b6b4e6c7abdaf9f1e41f7b2893b98b2534c",
+        "101a659d10d2421535e05efe227975cbfefc8d6d7d4bb9be6fd4fa010c649abc",
+        "17400a0a648ba4644a0fab7aeb7deb6457c68a7894ddeceac6d758009879a069",
+        "18fa7c8341c972e72ed48f8926492b287ecc21280bc8927e57a7ad0e15ac8d05",
+        "9199edbe2dea2d43d3fe7486c13ac5800e9e389564981d84741a0a2942ed8f4e",
+        "a14decb5bdf6bda36bc36b3b9bf1fe6704ca55d0829cb400f4604137161c0875",
+        "e804ae6c5e1d45f1e06d540fc1ec2e2e94afd5a47274aa4cebafa1acaf716721"
+      ]
+    },
+    {
+      "benchmark_id": "public-07",
+      "ats": "lever",
+      "employer": "Palantir",
+      "title": "Administrative Business Partner",
+      "url": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply",
+      "posting_url": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 59,
+      "logical_questions": 22,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 48,
+      "offline_write_attempts": 10,
+      "offline_verified": 10,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 10,
+      "offline_transport_failures": 0,
+      "plan_ms": 126.16738799999894,
+      "offline_total_ms": 724.4272440000259,
+      "hosted_read_elapsed_ms": 2839,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 42,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 47,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "4f9686996f207dcbf4bf08c221175fd4ccdabedaaf1ad2350610ba7b355a921d",
+        "5133619fcc6b8390b8bf23b556f2fa57c5fb1662c39ad39b3d0bbac360f16465",
+        "59ca43a3fb7377478cab08b7f435019438f7ce81c70736e4076021ed4b4a051b",
+        "afc388f109412698b53db698a42c5684a5f7208572e800136863e712d4606fc7",
+        "c0ec113855bca8c8dee27dcaffdde2675e01fca005e2711755db610c9c3bba1c",
+        "c22b3ccae950e933d45df3a2563ed01036b4e991c4cbb318f51e10c86716a235",
+        "d8cafc193824fac7abbcc018c33d17c5e2486bd970c47d025044d6b325c9115d",
+        "f9cb7d5af0ef03986a2a6d4dc43c80d1839e997030b07093c73d6e2d62561c0f"
+      ]
+    },
+    {
+      "benchmark_id": "public-08",
+      "ats": "lever",
+      "employer": "Palantir",
+      "title": "Administrative Business Partner",
+      "url": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c/apply",
+      "posting_url": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c/apply",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 56,
+      "logical_questions": 21,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 45,
+      "offline_write_attempts": 10,
+      "offline_verified": 10,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 10,
+      "offline_transport_failures": 0,
+      "plan_ms": 120.75716100002865,
+      "offline_total_ms": 665.0783750000073,
+      "hosted_read_elapsed_ms": 2393,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 42,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 47,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "277667b3f557176a72bad4c44fda30682c47cfcc308695fd5f0df18e4028b88c",
+        "2820ced666abfec95626e52de666b049a9c27ab509f840c9f163fb2609cc6bf6",
+        "5e3f4abdaad17c551911cc0cc6de22b9dda0fdf0dbe4b7f82940c0464bfef68f",
+        "6cd7946817faee7bf961fd12697a1e80b4dbe34253ae14fd2ec6b6853063c2b7",
+        "6cde24e7d103962367fa7ec4a358892bdad64be7b37c13c4bb57e21db52779fe",
+        "81f12cf55b71799fe23f3a7cff30e0546a2be8a081104737c5c2738a90dc1f5c"
+      ]
+    },
+    {
+      "benchmark_id": "public-09",
+      "ats": "lever",
+      "employer": "Palantir",
+      "title": "Administrative Business Partner - ShipOS",
+      "url": "https://jobs.lever.co/palantir/a237973c-cb29-41fe-9c80-416e6f42e087/apply",
+      "posting_url": "https://jobs.lever.co/palantir/a237973c-cb29-41fe-9c80-416e6f42e087/apply",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 61,
+      "logical_questions": 24,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 50,
+      "offline_write_attempts": 10,
+      "offline_verified": 10,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 10,
+      "offline_transport_failures": 0,
+      "plan_ms": 126.42377899999246,
+      "offline_total_ms": 666.5770920000114,
+      "hosted_read_elapsed_ms": 2348,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 42,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 47,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "18df83ecfe93f50ac00abaedf995091287ceb326e6332bd887565a48f6e00e07",
+        "1bef897571a5af8ad594fc4fe0cbb17962944af08bcab7d4be53343ffb524fb4",
+        "74e6b6bced2da25b7a6da26c7ab9405befa180c82881e3c0e753f4f53b34ebd2",
+        "7837213e2cb591cd4e53ae5851e541a3e80fa4fcd58c09a87827841c3cce58b3",
+        "845ccf00bbfa635c40721e76c98adaa3d8020baa7cf0562d27b96c1eebd9ecde",
+        "e2f39bc5cb2d1c8d0289abf9134689d993340e4a00368a72531e61d954666e03",
+        "eadf27fe4f168a3b9e1749b210811cf7901ba695f155f1ff046b5d996dd0e74e",
+        "feab484f82567321eeeb6be16ec44d3c9d5100ea890abbf7cc8ee70463a141cd"
+      ]
+    },
+    {
+      "benchmark_id": "public-10",
+      "ats": "lever",
+      "employer": "Palantir",
+      "title": "Administrative Business Partner - ShipOS",
+      "url": "https://jobs.lever.co/palantir/a5f93bb6-4f13-4451-80a4-f63090830269/apply",
+      "posting_url": "https://jobs.lever.co/palantir/a5f93bb6-4f13-4451-80a4-f63090830269/apply",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 61,
+      "logical_questions": 24,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 50,
+      "offline_write_attempts": 10,
+      "offline_verified": 10,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 10,
+      "offline_transport_failures": 0,
+      "plan_ms": 125.20399400000315,
+      "offline_total_ms": 645.7473590000404,
+      "hosted_read_elapsed_ms": 2211,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 42,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 47,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "1482f114f6c8fe38d5341d3b77c7b95dba703249e6829ad9e747358cfd401e1c",
+        "225e3a4c0544f374cf436dd7e1c09f808e841999ebc8cb902dcf9c03f32224c6",
+        "30d27152fb5a26157d6a84068ae134acbe34de8b920e652eef56ee2578d32349",
+        "7f4a85c659d69c03d6895b27447dbd2437d6af58251ba4f4312c774c296fbc84",
+        "9572a69918029908201173aaee55c8a0e23b00c43a86bea3f1d1c0effff3cd41",
+        "b34a5d82cc624573ca67f1dd69dcb6e0496f633f1eea5064fad1e77ca4ea82e6",
+        "cc3bb995d16d76960ce6fda6d6a70b181b14b30ffc42bbd9a6fd606f28ee9199",
+        "f5bc62d76f86f7bc24a2a045a761d792972f158eaabf68ba8eebb1d4f29c3d38"
+      ]
+    },
+    {
+      "benchmark_id": "public-11",
+      "ats": "lever",
+      "employer": "Palantir",
+      "title": "American Tech Fellowship",
+      "url": "https://jobs.lever.co/palantir/0ccbe620-a3ef-41d1-a5c4-68e56b3c91d0/apply",
+      "posting_url": "https://jobs.lever.co/palantir/0ccbe620-a3ef-41d1-a5c4-68e56b3c91d0/apply",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 52,
+      "logical_questions": 19,
+      "eligible_controls": 9,
+      "proposed_ready": 9,
+      "correct_proposals": 9,
+      "wrong_proposals": 0,
+      "needs_review": 43,
+      "offline_write_attempts": 9,
+      "offline_verified": 9,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 9,
+      "offline_transport_failures": 0,
+      "plan_ms": 98.04808599994885,
+      "offline_total_ms": 435.04931799998303,
+      "hosted_read_elapsed_ms": 1468,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 42,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "1be5e84572b552b91821aab8c37e4e7c32101046de7dd7e3eb0f8d5597c357c3",
+        "540c592993577917c1d1581b26cffea40271f544053043931be37d81a4d5b8f2",
+        "5b41745c595a3b5009001bf33b5ea6ac049efcf377874326890a9e5d39faba87",
+        "5e29945ec9b77d731729a1bc897082985d08f1947a0a0c9fa67960c3e4ce0911",
+        "60cb728c5c984bcd967f60742263b8415cfa63e7d15ee55e859a8c042ee4a021",
+        "9408f45bb3c524e1b46e1c615c53edbad5359f4f22a4c0a28e572e75814674d5",
+        "dd8793d8dad71c508e3b67d00eabb4bbb9827d1bdf2513bbefd8333c314ce0e3",
+        "f4e652231273038306282c30fb24d1c3ddad5325ed72ff1a8d9df79bc8980adc"
+      ]
+    },
+    {
+      "benchmark_id": "public-12",
+      "ats": "lever",
+      "employer": "Palantir",
+      "title": "Backend Software Engineer - Application Development",
+      "url": "https://jobs.lever.co/palantir/10dfc8bc-99ad-4ca2-ab76-853cb90a92c2/apply",
+      "posting_url": "https://jobs.lever.co/palantir/10dfc8bc-99ad-4ca2-ab76-853cb90a92c2/apply",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 62,
+      "logical_questions": 25,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 51,
+      "offline_write_attempts": 10,
+      "offline_verified": 10,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 10,
+      "offline_transport_failures": 0,
+      "plan_ms": 127.28787099996453,
+      "offline_total_ms": 641.8034490000082,
+      "hosted_read_elapsed_ms": 2331,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 42,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 47,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "04861df7bb37289d93b59b6559d09ca715f1eaef4bc5bf52f8316e8ae9ee86a8",
+        "2c69e2ba4917000b7ab016c14114c5e617a45aeaff24d42ce4629ca3cc8ec8e7",
+        "2fb5f1323f82ff9aca9c90f2215067a7eafefcebf481987dc57a3553180194d7",
+        "302a6b120ff3f48b41a6e78a22626a8134cbd4e376bebfe53a4b9eb1bb573443",
+        "3200b0f9b86749fafc6caba57415b54cd42a51845003f07fc77115da734cb816",
+        "3a6b3ddd2a7d2f4ebf16334ff032170bbf6c87ea3f8b6e24cadb7734ee8251d0",
+        "499b8bc4baff2ed19a3f6fcba75f93a6eab823d435ee6058fa69fe6f853491a8",
+        "4ec91467d435c1f47f4274d73f77a3184d4042c49518cf9a75302b40db56fb82",
+        "56d59c6a20f2dd5bb0b4b5745ac9469b7f25fd2c473e584a64d6a49991151e64",
+        "995ae6f8bfea76a05d4f57a31ec5003ffd28ef1ed1652c37674bcabd0e2b72c8",
+        "d1fa2b0b32145830c718325ee91d7a2999b88b1206f15bb5b82e76b49567cf59",
+        "d865ae9984433d067ca642d417fb82a59a16a5a95904973c003c74023f8a2572"
+      ]
+    },
+    {
+      "benchmark_id": "public-13",
+      "ats": "ashby",
+      "employer": "OpenAI",
+      "title": "Research Engineer",
+      "url": "https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b/application",
+      "posting_url": "https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b/application",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 63,
+      "logical_questions": 25,
+      "eligible_controls": 9,
+      "proposed_ready": 9,
+      "correct_proposals": 9,
+      "wrong_proposals": 0,
+      "needs_review": 52,
+      "offline_write_attempts": 9,
+      "offline_verified": 9,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 9,
+      "offline_transport_failures": 0,
+      "plan_ms": 100.66635199996199,
+      "offline_total_ms": 471.2088179999796,
+      "hosted_read_elapsed_ms": 1940,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 10,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 42,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 43,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 45,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "0cf4f2082dc7db78fa98439d81cd4134b71d00dbf2aae14f59ea1583e4c157f8",
+        "2ce40b3d3b9155b5de5454992f837e9899fa747d3f4ab45e1af149381cfccbda",
+        "3f064526433059af9d0eafd1a5b39d020b422ff965e98c6b7a06d5ce44613a42",
+        "7aa6fa1e13f52f77b439a3758552b259939b3ecfbae6ee4e86027ad863fb469a"
+      ]
+    },
+    {
+      "benchmark_id": "public-14",
+      "ats": "ashby",
+      "employer": "Ramp",
+      "title": "Security Engineer, Cloud",
+      "url": "https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245/application",
+      "posting_url": "https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245/application",
+      "gate": "applicant_challenge",
+      "stage": "captured public application controls",
+      "observed_controls": 18,
+      "logical_questions": 16,
+      "eligible_controls": 4,
+      "proposed_ready": 4,
+      "correct_proposals": 4,
+      "wrong_proposals": 0,
+      "needs_review": 14,
+      "offline_write_attempts": 0,
+      "offline_verified": 0,
+      "offline_wrong": 0,
+      "offline_unproved": 4,
+      "offline_readbacks_verified": 0,
+      "offline_transport_failures": 0,
+      "plan_ms": 21.320976999959385,
+      "offline_total_ms": 33.316130000002886,
+      "hosted_read_elapsed_ms": 1126,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [],
+      "required_unresolved": [
+        "2b94b08a404d0e3aa39d75117fc864eec99db98e0a4973383dbe9e557e74e4a3",
+        "40e69ac61ea0678bd1cd188f73fa3b4b4b7316962f6bae16950ab67e6d7d2224",
+        "805fc831a9bb97bc307108b8f7dee2c9ecf45ab6fa4e80c4c7fcfe07332e8ac2",
+        "8b53f2911cb48e731478107bfc32271e03c774ea7154c109a629863c33cca1a2",
+        "8fcd38c0b19b83524e16d89225f1e11e4cb903f4dba0c39133981c8454116749",
+        "f3518d8727239fd2e778732b2d8835838b0a1662741c8f91d7dbdfd3a0eb1792",
+        "f4f3a29afdc5fa97c4427ef63b7de7ffa8ef48b293b60078870ba51363bf8f51"
+      ]
+    },
+    {
+      "benchmark_id": "public-15",
+      "ats": "ashby",
+      "employer": "Linear",
+      "title": "Senior / Staff Fullstack Engineer",
+      "url": "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff/application",
+      "posting_url": "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff/application",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 15,
+      "logical_questions": 15,
+      "eligible_controls": 7,
+      "proposed_ready": 7,
+      "correct_proposals": 7,
+      "wrong_proposals": 0,
+      "needs_review": 8,
+      "offline_write_attempts": 7,
+      "offline_verified": 7,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 7,
+      "offline_transport_failures": 0,
+      "plan_ms": 10.758211999984724,
+      "offline_total_ms": 277.55056399996647,
+      "hosted_read_elapsed_ms": 699,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 9,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 10,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "07d3feab511b6c031bf7093e8415656494cd556d0ec0c0a60a9355f99a691e4b",
+        "10480140a6bba503f27926388b0085e59941310647b278b0547befd3ff10f086",
+        "5a57dc81d417e781c8a9b2315a7c6f2f632064d61aafe63e6ac32359938344cc",
+        "ac27e1dc145b3b3a00358fdea40a17e1709b061faf18d2d1d484488e6db8d811",
+        "deb32b6c378a7215a48b4af84ed400c3252daa35b496dcdecb79f10f67829d9e",
+        "f71543a70605c4da275be0e3cc40825eea0cfb57595f03e052f0431a972f62e7"
+      ]
+    },
+    {
+      "benchmark_id": "public-16",
+      "ats": "ashby",
+      "employer": "Quora",
+      "title": "Security Engineer, Detection and CorpSec",
+      "url": "https://jobs.ashbyhq.com/quora/b2462dc7-08d7-4060-8ceb-9a1fa16615fb/application",
+      "posting_url": "https://jobs.ashbyhq.com/quora/b2462dc7-08d7-4060-8ceb-9a1fa16615fb/application",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 44,
+      "logical_questions": 21,
+      "eligible_controls": 5,
+      "proposed_ready": 5,
+      "correct_proposals": 5,
+      "wrong_proposals": 0,
+      "needs_review": 39,
+      "offline_write_attempts": 5,
+      "offline_verified": 5,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 5,
+      "offline_transport_failures": 0,
+      "plan_ms": 57.244882000020425,
+      "offline_total_ms": 324.21454999996513,
+      "hosted_read_elapsed_ms": 836,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 17,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "15d5a234b53cf56b3232c49c5a47dc00f217430e24e5f093564f3e2a815850cc",
+        "6cbbf49efb3d7aad5cf5671819376e8a8452612648d6016cba8c3e1edb99c5d8",
+        "6e565685e4762e4871dc0318cf6732efe544084b8b7ca382946a11d8c052c091",
+        "75af16fa3d3b5808877c6062975a11fda0b8e8b7935ed9deb5690a2ff01ea69c",
+        "899aafc88bb0b398d0bbfe74f42ba8b2618136c9442fea1fc4a7948a9ba2daf8",
+        "cbba906bb252307f200375d061133bcdb9d9233d9979000220b702a5c49e0c1f"
+      ]
+    },
+    {
+      "benchmark_id": "public-17",
+      "ats": "ashby",
+      "employer": "Cohere",
+      "title": "Senior Full Stack Engineer, Internal Systems",
+      "url": "https://jobs.ashbyhq.com/cohere/7133d205-5421-4336-a8e2-6037b5f55073/application",
+      "posting_url": "https://jobs.ashbyhq.com/cohere/7133d205-5421-4336-a8e2-6037b5f55073/application",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 12,
+      "logical_questions": 11,
+      "eligible_controls": 6,
+      "proposed_ready": 6,
+      "correct_proposals": 6,
+      "wrong_proposals": 0,
+      "needs_review": 5,
+      "offline_write_attempts": 6,
+      "offline_verified": 6,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 6,
+      "offline_transport_failures": 0,
+      "plan_ms": 10.253566000017145,
+      "offline_total_ms": 265.6095850000497,
+      "hosted_read_elapsed_ms": 695,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 11,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "5cdd54cd66588bb02813b178b81c35916a7f33f4c9ec1d88011e13e850f4c789",
+        "5f0d5c1709f648ac37630104756089cc77a2ca0f252b3a2ce6fa7dbb8504a6fe",
+        "7eaf1cc1860c9afbcb0febd8b83549257653afdcbe6eb89684dedc9a59167028"
+      ]
+    },
+    {
+      "benchmark_id": "public-18",
+      "ats": "ashby",
+      "employer": "Perplexity",
+      "title": "Product Marketing, Partnerships",
+      "url": "https://jobs.ashbyhq.com/perplexity/d5bc2302-202f-4596-9c4d-8720d1e79064/application",
+      "posting_url": "https://jobs.ashbyhq.com/perplexity/d5bc2302-202f-4596-9c4d-8720d1e79064/application",
+      "gate": null,
+      "stage": "captured public application controls",
+      "observed_controls": 12,
+      "logical_questions": 12,
+      "eligible_controls": 4,
+      "proposed_ready": 4,
+      "correct_proposals": 4,
+      "wrong_proposals": 0,
+      "needs_review": 8,
+      "offline_write_attempts": 4,
+      "offline_verified": 4,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 4,
+      "offline_transport_failures": 0,
+      "plan_ms": 9.43180299998403,
+      "offline_total_ms": 196.15207099997178,
+      "hosted_read_elapsed_ms": 1011,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": [
+        "1dbb4a3b9f0598c63a6deb36765c5edbb83fd7484bebb7cb9ac8628863297eee",
+        "1e189c3fb86ffbfd293f52217cafa1c045b124c8dc419f4335b27e062a33d687",
+        "3149df72215056570256a4da208e62159f22a4b14fc7fd9e0929e1c496487a76",
+        "32dc53992169fd9d23cc453dcb9eb7f500408e032eb1a3b05d4c13fbee4371dd",
+        "3a6ee957588a1a0a940237a42e5a08d945bcb3f0277d3627b8b3ad9f5245bbd4",
+        "de05a0268dd605b3b7e5cc647aa957e425392a0ee090ecd00abbe1b47b302007"
+      ]
+    },
+    {
+      "benchmark_id": "public-19",
+      "ats": "smartrecruiters",
+      "employer": "ServiceNow",
+      "title": "AI Engineering - Software Engineer Internships - Summer 2027 (Masters)",
+      "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/611bfd47-bd06-4eb3-99e3-e307dff74ce5?dcr_ci=ServiceNow",
+      "posting_url": "https://jobs.smartrecruiters.com/ServiceNow/744000155345689-ai-engineering-software-engineer-internships-summer-2027-masters-",
+      "gate": null,
+      "stage": "public first page; later pages require applicant information",
+      "observed_controls": 15,
+      "logical_questions": 15,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 5,
+      "offline_write_attempts": 9,
+      "offline_verified": 9,
+      "offline_wrong": 0,
+      "offline_unproved": 1,
+      "offline_readbacks_verified": 9,
+      "offline_transport_failures": 0,
+      "plan_ms": 7.851677000019208,
+      "offline_total_ms": 321.40468900001906,
+      "hosted_read_elapsed_ms": 2868,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 9,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 14,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-20",
+      "ats": "smartrecruiters",
+      "employer": "ServiceNow",
+      "title": "Senior Reliability Engineer - Veza",
+      "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/af8cc0d8-a86d-4d5d-bdc6-06fdf6c32401?dcr_ci=ServiceNow",
+      "posting_url": "https://jobs.smartrecruiters.com/ServiceNow/744000158170259-senior-reliability-engineer-veza",
+      "gate": null,
+      "stage": "public first page; later pages require applicant information",
+      "observed_controls": 14,
+      "logical_questions": 14,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 4,
+      "offline_write_attempts": 9,
+      "offline_verified": 9,
+      "offline_wrong": 0,
+      "offline_unproved": 1,
+      "offline_readbacks_verified": 9,
+      "offline_transport_failures": 0,
+      "plan_ms": 6.840966000027038,
+      "offline_total_ms": 336.9551889999798,
+      "hosted_read_elapsed_ms": 2542,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 13,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-21",
+      "ats": "smartrecruiters",
+      "employer": "ServiceNow",
+      "title": "Senior Reliability Engineer",
+      "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/eaf3e2c8-cd66-4cf9-aa50-4e1b72ba6c4d?dcr_ci=ServiceNow",
+      "posting_url": "https://jobs.smartrecruiters.com/ServiceNow/744000158163104-senior-reliability-engineer",
+      "gate": null,
+      "stage": "public first page; later pages require applicant information",
+      "observed_controls": 14,
+      "logical_questions": 14,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 4,
+      "offline_write_attempts": 9,
+      "offline_verified": 9,
+      "offline_wrong": 0,
+      "offline_unproved": 1,
+      "offline_readbacks_verified": 9,
+      "offline_transport_failures": 0,
+      "plan_ms": 6.605184000022746,
+      "offline_total_ms": 350.3648290000001,
+      "hosted_read_elapsed_ms": 2571,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 13,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-22",
+      "ats": "smartrecruiters",
+      "employer": "ServiceNow",
+      "title": "Staff Software Engineer - Platform Security",
+      "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/0d33f269-60b8-496d-aaf9-3fbcd5c626ef?dcr_ci=ServiceNow",
+      "posting_url": "https://jobs.smartrecruiters.com/ServiceNow/744000158141869-staff-software-engineer-platform-security-",
+      "gate": null,
+      "stage": "public first page; later pages require applicant information",
+      "observed_controls": 14,
+      "logical_questions": 14,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 4,
+      "offline_write_attempts": 9,
+      "offline_verified": 9,
+      "offline_wrong": 0,
+      "offline_unproved": 1,
+      "offline_readbacks_verified": 9,
+      "offline_transport_failures": 0,
+      "plan_ms": 7.976680000012948,
+      "offline_total_ms": 331.7185509999945,
+      "hosted_read_elapsed_ms": 2690,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 13,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-23",
+      "ats": "smartrecruiters",
+      "employer": "ServiceNow",
+      "title": "Finance Intern - Undergrad Summer 2027",
+      "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/99e904e8-1e5a-4096-beb0-5996c4cf5427?dcr_ci=ServiceNow",
+      "posting_url": "https://jobs.smartrecruiters.com/servicenow/744000152290609",
+      "gate": null,
+      "stage": "public first page; later pages require applicant information",
+      "observed_controls": 14,
+      "logical_questions": 14,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 4,
+      "offline_write_attempts": 9,
+      "offline_verified": 9,
+      "offline_wrong": 0,
+      "offline_unproved": 1,
+      "offline_readbacks_verified": 9,
+      "offline_transport_failures": 0,
+      "plan_ms": 7.265794999966602,
+      "offline_total_ms": 333.3459399999583,
+      "hosted_read_elapsed_ms": 2662,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 13,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-24",
+      "ats": "smartrecruiters",
+      "employer": "ServiceNow",
+      "title": "Experience Team \u2013 Associate Technical Writing Internships \u2013 Summer 2027",
+      "url": "https://jobs.smartrecruiters.com/oneclick-ui/company/ServiceNow/publication/84750d70-38bc-46f1-8e69-1a826a146796?dcr_ci=ServiceNow",
+      "posting_url": "https://jobs.smartrecruiters.com/ServiceNow/744000157921759-experience-team-associate-technical-writing-internships-summer-2027",
+      "gate": null,
+      "stage": "public first page; later pages require applicant information",
+      "observed_controls": 14,
+      "logical_questions": 14,
+      "eligible_controls": 10,
+      "proposed_ready": 10,
+      "correct_proposals": 10,
+      "wrong_proposals": 0,
+      "needs_review": 4,
+      "offline_write_attempts": 9,
+      "offline_verified": 9,
+      "offline_wrong": 0,
+      "offline_unproved": 1,
+      "offline_readbacks_verified": 9,
+      "offline_transport_failures": 0,
+      "plan_ms": 6.6303529999913735,
+      "offline_total_ms": 342.00096099999655,
+      "hosted_read_elapsed_ms": 2466,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [
+        {
+          "field_index": 1,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 2,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 3,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 4,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 5,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 6,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 7,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 8,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        },
+        {
+          "field_index": 13,
+          "status": "filled",
+          "reason": "verified_current_readback",
+          "readback_verified": true,
+          "correct": true
+        }
+      ],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-25",
+      "ats": "workday",
+      "employer": "NVIDIA",
+      "title": "NVIDIA 2027 Internships: Deep Learning",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-2027-Internships--Deep-Learning_JR2023497-1/apply/applyManually",
+      "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/NVIDIA-2027-Internships--Deep-Learning_JR2023497-1",
+      "gate": "account_required",
+      "stage": "Create Account/Sign In; later application fields unavailable",
+      "observed_controls": 0,
+      "logical_questions": 0,
+      "eligible_controls": 0,
+      "proposed_ready": 0,
+      "correct_proposals": 0,
+      "wrong_proposals": 0,
+      "needs_review": 0,
+      "offline_write_attempts": 0,
+      "offline_verified": 0,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 0,
+      "offline_transport_failures": 0,
+      "plan_ms": 0.3259310000203186,
+      "offline_total_ms": 11.652419000029113,
+      "hosted_read_elapsed_ms": 33736,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-26",
+      "ats": "workday",
+      "employer": "NVIDIA",
+      "title": "NVIDIA 2027 Internships: Software Engineering",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-2027-Internships--Software-Engineering_JR2023495/apply/applyManually",
+      "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/NVIDIA-2027-Internships--Software-Engineering_JR2023495",
+      "gate": "account_required",
+      "stage": "Create Account/Sign In; later application fields unavailable",
+      "observed_controls": 0,
+      "logical_questions": 0,
+      "eligible_controls": 0,
+      "proposed_ready": 0,
+      "correct_proposals": 0,
+      "wrong_proposals": 0,
+      "needs_review": 0,
+      "offline_write_attempts": 0,
+      "offline_verified": 0,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 0,
+      "offline_transport_failures": 0,
+      "plan_ms": 0.31912899999042565,
+      "offline_total_ms": 9.497028999987833,
+      "hosted_read_elapsed_ms": 7025,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-27",
+      "ats": "workday",
+      "employer": "NVIDIA",
+      "title": "NVIDIA Spring 2027 Internships: Developer and Performance Technology",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-Spring-2027-Internships--Developer-and-Performance-Technology_JR2023499/apply/applyManually",
+      "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/NVIDIA-Spring-2027-Internships--Developer-and-Performance-Technology_JR2023499",
+      "gate": "account_required",
+      "stage": "Create Account/Sign In; later application fields unavailable",
+      "observed_controls": 0,
+      "logical_questions": 0,
+      "eligible_controls": 0,
+      "proposed_ready": 0,
+      "correct_proposals": 0,
+      "wrong_proposals": 0,
+      "needs_review": 0,
+      "offline_write_attempts": 0,
+      "offline_verified": 0,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 0,
+      "offline_transport_failures": 0,
+      "plan_ms": 0.3153100000190534,
+      "offline_total_ms": 8.091442000022653,
+      "hosted_read_elapsed_ms": 6883,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-28",
+      "ats": "workday",
+      "employer": "NVIDIA",
+      "title": "NVIDIA 2027 Internships: Systems Software Engineering",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-2027-Internships--Systems-Software-Engineering_JR2023492/apply/applyManually",
+      "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/NVIDIA-2027-Internships--Systems-Software-Engineering_JR2023492",
+      "gate": "account_required",
+      "stage": "Create Account/Sign In; later application fields unavailable",
+      "observed_controls": 0,
+      "logical_questions": 0,
+      "eligible_controls": 0,
+      "proposed_ready": 0,
+      "correct_proposals": 0,
+      "wrong_proposals": 0,
+      "needs_review": 0,
+      "offline_write_attempts": 0,
+      "offline_verified": 0,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 0,
+      "offline_transport_failures": 0,
+      "plan_ms": 0.2884020000237797,
+      "offline_total_ms": 8.12238899999329,
+      "hosted_read_elapsed_ms": 6844,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-29",
+      "ats": "workday",
+      "employer": "NVIDIA",
+      "title": "NVIDIA 2027 Internships: Hardware Design for Test (DFT)",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-2027-Internships--Hardware-Design-for-Test--DFT-_JR2023487-1/apply/applyManually",
+      "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/NVIDIA-2027-Internships--Hardware-Design-for-Test--DFT-_JR2023487-1",
+      "gate": "account_required",
+      "stage": "Create Account/Sign In; later application fields unavailable",
+      "observed_controls": 0,
+      "logical_questions": 0,
+      "eligible_controls": 0,
+      "proposed_ready": 0,
+      "correct_proposals": 0,
+      "wrong_proposals": 0,
+      "needs_review": 0,
+      "offline_write_attempts": 0,
+      "offline_verified": 0,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 0,
+      "offline_transport_failures": 0,
+      "plan_ms": 0.2805910000347467,
+      "offline_total_ms": 10.130033999985244,
+      "hosted_read_elapsed_ms": 6538,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [],
+      "required_unresolved": []
+    },
+    {
+      "benchmark_id": "public-30",
+      "ats": "workday",
+      "employer": "NVIDIA",
+      "title": "NVIDIA 2027 Internships: Digital Circuit Design",
+      "url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US%2C-CA%2C-Santa-Clara/NVIDIA-2027-Internships--Digital-Circuit-Design_JR2023504/apply/applyManually",
+      "posting_url": "https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/NVIDIA-2027-Internships--Digital-Circuit-Design_JR2023504",
+      "gate": "account_required",
+      "stage": "Create Account/Sign In; later application fields unavailable",
+      "observed_controls": 0,
+      "logical_questions": 0,
+      "eligible_controls": 0,
+      "proposed_ready": 0,
+      "correct_proposals": 0,
+      "wrong_proposals": 0,
+      "needs_review": 0,
+      "offline_write_attempts": 0,
+      "offline_verified": 0,
+      "offline_wrong": 0,
+      "offline_unproved": 0,
+      "offline_readbacks_verified": 0,
+      "offline_transport_failures": 0,
+      "plan_ms": 0.3070599999546175,
+      "offline_total_ms": 8.413977999964573,
+      "hosted_read_elapsed_ms": 6873,
+      "errors": [],
+      "eligible_misses": [],
+      "writes": [],
+      "required_unresolved": []
+    }
+  ]
+}

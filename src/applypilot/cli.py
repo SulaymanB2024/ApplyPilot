@@ -17,6 +17,8 @@ from rich.console import Console
 from rich.table import Table
 
 from applypilot import __version__
+from applypilot.tracker.cli import tracker_app
+from applypilot.copilot.cli import copilot_app
 
 if TYPE_CHECKING:
     from applypilot.workflow import WorkflowStore
@@ -62,6 +64,8 @@ app.add_typer(autonomy_app, name="autonomy")
 app.add_typer(campaign_app, name="campaign")
 app.add_typer(campaign_run_app, name="campaign-run")
 app.add_typer(opportunities_app, name="opportunities")
+app.add_typer(tracker_app, name="tracker")
+app.add_typer(copilot_app, name="copilot")
 console = Console()
 log = logging.getLogger(__name__)
 

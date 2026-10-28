@@ -1,0 +1,267 @@
+"""Offline tests for the clean-room autofill engine."""
+
+from pathlib import Path
+
+import pytest
+
+from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
+
+
+FIXTURE = Path(__file__).parent / "fixtures" / "autofill" / "public_application.html"
+
+
+def test_defaults_are_dry_run_and_never_navigate_or_submit():
+    settings = AutofillSettings()
+
+    assert settings.dry_run is True
+    assert settings.fill_all_pages is False
+    assert settings.auto_continue is False
+    assert settings.auto_submit is False
+
+
+def test_unknown_sensitive_answers_always_need_review():
+    field = FieldState("id", "about:blank", "#auth", "select", "select-one", "Are you authorized to work?")
+
+    assert AutofillEngine._requires_review(field)
+    assert not AutofillEngine._requires_review(
+        FieldState("name", "about:blank", "#name", "input", "text", "Full name")
+    )
+
+
+def test_settings_validate_flow_bounds():
+    with pytest.raises(ValueError, match="max_pages"):
+        AutofillSettings(max_pages=0)
+
+
+def test_fixture_is_offline_and_synthetic():
+    markup = FIXTURE.read_text(encoding="utf-8")
+
+    assert "Synthetic, offline fixture" in markup
+    assert "authorized to work" in markup
+    assert "http://" not in markup and "https://" not in markup
+
+
+def test_playwright_discovers_and_verifies_standard_controls(tmp_path):
+    pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        try:
+            browser = playwright.chromium.launch(headless=True)
+        except Exception as exc:
+            pytest.skip(f"local Chromium is unavailable: {exc}")
+        page = browser.new_page()
+        page.goto(FIXTURE.as_uri())
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        fields = engine.discover()
+        labels = {field.label for field in fields}
+
+        assert {"Full name", "Email", "Available date", "Country", "Resume"} <= labels
+        actions = engine.fill({"full name": "Example Candidate", "email": "candidate@example.test", "country": "Canada"})
+        by_label = {action.field.label: action for action in actions}
+        assert by_label["Full name"].status == FieldStatus.FILLED
+        assert by_label["Full name"].observed == "Example Candidate"
+        assert by_label["Country"].status == FieldStatus.FILLED
+        assert by_label["Are you authorized to work?"].status == FieldStatus.NEEDS_REVIEW
+        browser.close()
+
+
+def test_shadow_frames_dynamic_fields_and_controlled_readback():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<label for="email">Email</label><input id="email">
+        <label for="country">Country</label><select id="country"><option value="ca">Canada</option></select>
+        <label for="bool">Confirmed</label><input id="bool" type="checkbox">
+        <input type="submit" value="Never click"><button type="submit">Next and submit application</button>
+        <div id="host"></div><iframe srcdoc='<label for="name">Full name</label><input id="name">'></iframe>
+        <iframe srcdoc='<label for="name">Full name</label><input id="name">'></iframe>
+        <script>
+        document.querySelector('#host').attachShadow({mode:'open'}).innerHTML='<label for="email">Shadow email</label><input id="email">';
+        document.querySelector('#email').addEventListener('input', () => {
+          if (!document.querySelector('#dependent')) document.body.insertAdjacentHTML('beforeend','<label for="dependent">Dependent field</label><input id="dependent">');
+        });
+        </script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        initial = engine.discover()
+        assert len({f.field_id for f in initial}) == len(initial)
+        assert len([f for f in initial if f.label == 'Full name']) == 2
+        assert all(f.control_type != 'submit' for f in initial)
+        actions = engine.fill({'email':'one@example.test','shadow email':'two@example.test','country':'Canada',
+                               'full name':'Example Candidate','dependent field':'Re-discovered','confirmed':True})
+        outcomes = {action.field.label: action for action in actions}
+        assert outcomes['Shadow email'].status == FieldStatus.FILLED
+        assert outcomes['Country'].status == FieldStatus.FILLED
+        assert outcomes['Country'].observed == 'ca'
+        assert outcomes['Dependent field'].status == FieldStatus.FILLED
+        assert outcomes['Confirmed'].status == FieldStatus.FILLED
+        assert engine._click_named_button(('next',)) is False
+        page.set_content('<label for="revert">Controlled</label><input id="revert"><script>document.querySelector("input").addEventListener("input",e=>requestAnimationFrame(()=>e.target.value="reverted"))</script>')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        assert engine.fill({'controlled':'temporary'})[0].status == FieldStatus.FAILED
+        browser.close()
+
+
+def test_ashby_visible_yes_no_is_one_logical_choice_and_never_submits():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<div class="ashby-application-form-field-entry">
+        <label class="ashby-application-form-question-title _required_example" for="timezone">Based in the EU?</label>
+        <div class="ashby-application-form-input-yesno" id="choice">
+        <button aria-pressed="false" data-option="yes">Yes</button>
+        <button aria-pressed="false" data-option="no">No</button>
+        <input type="checkbox" name="timezone" style="display:none"></div></div>
+        <script>document.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+        document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b===button)));
+        });</script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        fields = engine.discover()
+        assert len(fields) == 1
+        assert fields[0].required and fields[0].options == ('Yes', 'No')
+        assert fields[0].control_type == 'button-choice'
+        action = engine.fill({fields[0].field_id: 'No'})[0]
+        assert action.status == FieldStatus.FILLED and action.observed == 'No'
+        # The same markup inside a form has unsafe implicit-submit buttons.
+        page.evaluate("() => document.querySelector('.ashby-application-form-field-entry').outerHTML = '<form>' + document.querySelector('.ashby-application-form-field-entry').outerHTML + '</form>'")
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field = engine.discover()[0]
+        action = engine.fill({field.field_id: 'Yes'})[0]
+        assert action.status == FieldStatus.NEEDS_REVIEW
+        assert action.reason == 'choice_button_could_submit_or_is_ambiguous'
+        browser.close()
+
+
+def test_required_radio_without_a_recognized_group_keeps_approval_blocked():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('<div>Do you consent?<label><input type="radio" name="consent" required>Yes</label><label><input type="radio" name="consent" required>No</label></div>')
+        fields = AutofillEngine(page).discover()
+        assert all(field.required and not field.group_id for field in fields)
+        plan = FormAssistant().plan(fields, ProfileV2(), JobContext('https://jobs.example.test/radio','Example','Engineer'))
+        assert len(plan.to_dict()['required_unresolved']) == 2
+        browser.close()
+
+
+def test_sso_only_account_gate_and_empty_page_are_not_successful_dry_runs():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('<h2>Sign In</h2><button>Sign in with Google</button><button>Sign in with email</button>')
+        assistant = FormAssistant()
+        job = JobContext('https://jobs.example.test/account','Example','Engineer')
+        assert assistant.run(page, ProfileV2(), job)['blocked'] == 'account_gate_requires_specific_job_review'
+        page.set_content('<h1>Loading</h1>')
+        assert assistant.run(page, ProfileV2(), job)['blocked'] == 'no_application_fields_observed'
+        browser.close()
+
+
+def test_lever_required_multiple_select_is_one_obligation_not_every_language():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<div class="application-question"><div class="application-label multiple-select">Language skills ✱</div>
+        <div class="application-field required-field"><label><input name="languages" type="checkbox" required>English</label>
+        <label><input name="languages" type="checkbox" required>French</label></div></div>''')
+        fields = AutofillEngine(page).discover()
+        assert len(fields) == 2
+        assert all(not field.required and field.group_required for field in fields)
+        assert fields[0].group_id == fields[1].group_id
+        browser.close()
+
+
+def test_ashby_stable_question_keys_preserve_separate_consent_groups():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot.service import answer_context
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        def markup(prefix):
+            return f'''<div data-field-path="language"><fieldset class="ashby-application-form-input-radio-group">
+            <label class="ashby-application-form-question-title _required_example">Interview language</label>
+            <label for="{prefix}_language-labeled-radio-0">Python</label><input type="radio" id="{prefix}_language-labeled-radio-0" name="{prefix}_language">
+            <label for="{prefix}_language-labeled-radio-1">C++</label><input type="radio" id="{prefix}_language-labeled-radio-1" name="{prefix}_language"></fieldset></div>
+            <div class="ashby-application-form-field-entry" data-field-path="phone"><label class="ashby-application-form-question-title _required_example">Phone</label>
+            <label><input type="radio" name="smsConsent">SMS yes</label><label><input type="radio" name="smsConsent">SMS no</label>
+            <label><input type="radio" name="whatsAppConsent">WhatsApp yes</label><label><input type="radio" name="whatsAppConsent">WhatsApp no</label></div>'''
+        page.set_content(markup('first'))
+        first = AutofillEngine(page).discover()
+        assert first[0].group_required and not first[0].required
+        context = answer_context('https://jobs.example.test/stable', first[0])
+        sms, whatsapp = first[2], first[4]
+        assert sms.group_id != whatsapp.group_id
+        assert 'smsConsent' in sms.stable_key and 'whatsAppConsent' in whatsapp.stable_key
+        assert not sms.group_required and not whatsapp.group_required
+        page.set_content(markup('second'))
+        second = AutofillEngine(page).discover()
+        assert first[0].selector != second[0].selector
+        assert context == answer_context('https://jobs.example.test/stable', second[0])
+        browser.close()
+
+
+def test_composed_assistant_replans_revealed_fields_and_each_safe_next_page():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser=playwright.chromium.launch(headless=True)
+        page=browser.new_page()
+        page.set_content('''<main><label for="full">Full name</label><input id="full" required><div id="dependent"></div>
+        <button type="button" id="next">Next</button></main><script>
+        document.querySelector('#full').oninput=()=>{if(!document.querySelector('#email'))document.querySelector('#dependent').innerHTML='<label for="email">Email</label><input id="email" required>';};
+        document.querySelector('#next').onclick=()=>{document.querySelector('main').innerHTML='<label for="phone">Phone</label><input id="phone"><button type="submit">Submit application</button>';};
+        </script>''')
+        profile=ProfileV2.model_validate({'contact':{'full_name':'Morgan Example','email':'morgan@example.test','phone':'+14155550139'}})
+        result=FormAssistant().run(page,profile,JobContext('https://jobs.example.test/dynamic','Example','Engineer'),
+            settings=AutofillSettings(dry_run=False,fill_all_pages=True,auto_continue=True))
+        assert 'blocked' not in result
+        assert len(result['page_plans'])==2
+        assert {a['field']['label'] for a in result['actions'] if a['status']=='filled'}=={'Full name','Email','Phone'}
+        assert len(result['plan']['fields'])==3
+        assert result['submission_authorized'] is False
+        assert page.locator('#phone').input_value()=='+14155550139'
+        browser.close()
+
+
+def test_contenteditable_uses_its_own_text_contract():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser=playwright.chromium.launch(headless=True)
+        page=browser.new_page()
+        page.set_content('<div id="answer" contenteditable="true" aria-label="Reviewed answer"></div>')
+        engine=AutofillEngine(page,AutofillSettings(dry_run=False))
+        result=engine.fill({'reviewed answer':'Explicitly reviewed text'})
+        assert result[0].status==FieldStatus.FILLED
+        assert result[0].observed=='Explicitly reviewed text'
+        browser.close()
+
+
+@pytest.mark.parametrize('change',["document.querySelector('#full').value=''", "document.querySelector('label[for=full]').textContent='Gender'"])
+def test_composed_assistant_blocks_when_later_write_invalidates_prior_control(change):
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant,JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser=playwright.chromium.launch(headless=True)
+        page=browser.new_page()
+        page.set_content('''<label for="full">Full name</label><input id="full" required>
+        <label for="email">Email</label><input id="email" required><button type="button" id="next">Next</button>
+        <script>window.nextCalls=0;document.querySelector('#next').onclick=()=>window.nextCalls++;
+        document.querySelector('#email').oninput=()=>{'''+change+'''}</script>''')
+        profile=ProfileV2.model_validate({'contact':{'full_name':'Morgan Example','email':'morgan@example.test'}})
+        result=FormAssistant().run(page,profile,JobContext('https://jobs.example.test/revert','Example','Engineer'),
+            settings=AutofillSettings(dry_run=False,fill_all_pages=True,auto_continue=True))
+        assert result['blocked']=='write_verification_requires_review'
+        assert any(a['status']=='failed' for a in result['actions'])
+        assert page.evaluate('() => window.nextCalls')==0
+        browser.close()

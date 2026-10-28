@@ -1,0 +1,10 @@
+{
+  "recipe": "lever",
+  "url": "https://jobs.lever.co/example/11111111-1111-1111-1111-111111111111/apply",
+  "primary_selectors": {
+    "email": "input[name='email']",
+    "location": "select[name='location']",
+    "resume": "input[name='resume']",
+    "full_name": "input[name='name']"
+  }
+}

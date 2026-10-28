@@ -1,0 +1,335 @@
+"""Live-DOM form discovery and verified Playwright writes.
+
+This module is clean-room code based only on browser platform behavior. It does
+not contain third-party form recipes or application data.
+
+Copyright (C) 2026 ApplyPilot contributors
+SPDX-License-Identifier: AGPL-3.0-only
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from pathlib import Path
+import re
+from typing import Any
+
+from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
+
+_DISCOVER_SCRIPT = r"""
+() => {
+  const results = [];
+  const roots = [{root: document, prefix: ''}];
+  const seen = new Set();
+  const cssEscape = (window.CSS && CSS.escape) ? CSS.escape : (s) => String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+  const text = (node) => node ? (node.innerText || node.textContent || '').trim() : '';
+  const selectorFor = (el, prefix) => {
+    if (el.id) return (prefix ? prefix + ' >>> ' : '') + '#' + cssEscape(el.id);
+    const root = el.getRootNode();
+    if (el.name) {
+      let named = '[name=' + JSON.stringify(el.name) + ']';
+      if (root.querySelectorAll(named).length !== 1 && el.hasAttribute('value')) named += '[value=' + JSON.stringify(el.getAttribute('value')) + ']';
+      if (root.querySelectorAll(named).length === 1) return (prefix ? prefix + ' >>> ' : '') + named;
+    }
+    const path = [];
+    for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
+      let part = node.tagName.toLowerCase();
+      if (node.parentElement) part += ':nth-child(' + (Array.from(node.parentElement.children).indexOf(node) + 1) + ')';
+      path.unshift(part);
+      if (node.parentElement && node.parentElement.shadowRoot) {
+        path.unshift('>>>');
+        node = node.parentElement;
+      }
+    }
+    const local = path.join(' > ');
+    return prefix ? prefix + ' >>> ' + local : local;
+  };
+  const labelFor = (el, root) => {
+    const labelled = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+      .map(id => text(root.getElementById ? root.getElementById(id) : document.getElementById(id))).join(' ');
+    const explicit = el.id && root.querySelector ? root.querySelector('label[for="' + cssEscape(el.id) + '"]') : null;
+    const upload = el.type === 'file' && el.id && root.getElementById ? root.getElementById('upload-label-' + el.id) : null;
+    const ashby = el.closest('[data-field-path]')?.querySelector('label.ashby-application-form-question-title');
+    return text(upload) || labelled || text(explicit) || text(el.closest && el.closest('label')) || text(ashby) ||
+      el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('name') || el.id || '';
+  };
+  while (roots.length) {
+    const entry = roots.shift();
+    const root = entry.root;
+    if (!root || seen.has(root)) continue;
+    seen.add(root);
+    root.querySelectorAll('*').forEach(el => {
+      if (el.shadowRoot) roots.push({root: el.shadowRoot, prefix: selectorFor(el, entry.prefix)});
+    });
+    root.querySelectorAll('input, textarea, select, [role="combobox"], [contenteditable="true"], .ashby-application-form-input-yesno').forEach((el, index) => {
+      if (el.disabled || el.readOnly || (['password', 'hidden', 'submit', 'reset', 'button', 'image'].includes(el.type) && el.getAttribute('role') !== 'combobox') || el.getAttribute('aria-hidden') === 'true') return;
+      if (el.type !== 'file' && (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden')) return;
+      const selector = selectorFor(el, entry.prefix);
+      const label = labelFor(el, root);
+      const group = el.closest('fieldset, [role="group"], .application-question, .ashby-application-form-field-entry');
+      const groupLabel = text(group && group.querySelector('legend, .application-label, .ashby-application-form-question-title'));
+      const peers = group && ['radio', 'checkbox'].includes(el.type)
+        ? Array.from(group.querySelectorAll('input')).filter(peer => peer.type === el.type && (peer.name === el.name || (el.type === 'checkbox' && group.matches('.ashby-application-form-input-checkbox-group')))) : ['radio','checkbox'].includes(el.type) ? [el] : [];
+      // Lever marks every input required while its multiple-select question
+      // requires a selection from the group, rather than every offered language.
+      const logicalMultiple = el.type === 'checkbox' && peers.length > 1 && (group?.querySelector('.application-label.multiple-select') || group?.matches('.ashby-application-form-input-checkbox-group'));
+      const yesno = el.matches('.ashby-application-form-input-yesno');
+      const ashbyOwner = el.closest('[data-field-path]');
+      const ashbyLabel = ashbyOwner?.querySelector('label.ashby-application-form-question-title') ||
+        (yesno ? group?.querySelector('label.ashby-application-form-question-title') : null);
+      const help = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).map(id => text(root.getElementById ? root.getElementById(id) : null)).join(' ');
+      const ashbyPath = ashbyOwner?.getAttribute('data-field-path');
+      const namedKey = ashbyPath && el.name?.endsWith('_' + ashbyPath) ? ashbyPath : el.name || '';
+      const primary = yesno || logicalMultiple || !el.name || namedKey === ashbyPath || el.id === ashbyPath;
+      const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
+      const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
+      const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
+      const type = yesno ? 'button-choice' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
+        ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
+      results.push({
+        field_id: [location.href, selector, label].join('|'), selector,
+        tag: el.tagName.toLowerCase(), control_type: type, label,
+        required: Boolean(!logicalMultiple && !(el.type === 'radio' && peers.length > 1 && group) && (el.required || el.getAttribute('aria-required') === 'true' || /[*✱]/.test(label) ||
+          ashbyRequired)),
+        stable_key: stableKey,
+        group_id: peers.length > 1 && group ? groupKey + '|' + el.type : '',
+        group_required: Boolean(peers.length > 1 && (el.closest('.required-field') ||
+          /[*✱]\s*$/.test(groupLabel) || ashbyRequired || (el.type === 'radio' && peers.some(peer => peer.required)))),
+        options: yesno ? Array.from(el.querySelectorAll('button[data-option]')).map(text) : el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : peers.map(peer => labelFor(peer, root)),
+        name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
+        option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
+        section_heading: groupLabel,
+        nearby_text: help || text(ashbyOwner)
+      });
+    });
+  }
+  return results;
+}
+"""
+
+_WRITE_SCRIPT = r"""
+([selector, kind, value]) => {
+  const deepQuery = (root, parts) => {
+    let current = root;
+    for (const part of parts) {
+      const found = current.querySelector(part.trim());
+      if (!found) return null;
+      current = found.shadowRoot || found;
+    }
+    return current instanceof ShadowRoot ? null : current;
+  };
+  const el = deepQuery(document, selector.split(/\s*>>>\s*/));
+  if (!el) return {ok: false, reason: 'field_disappeared'};
+  const emit = () => ['input', 'change', 'blur'].forEach(name =>
+    el.dispatchEvent(new Event(name, {bubbles: true, composed: true})));
+  if (kind === 'checkbox' || kind === 'radio') {
+    const wanted = Boolean(value);
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked').set;
+    setter.call(el, wanted); emit();
+    return {ok: el.checked === wanted, observed: el.checked};
+  }
+  if (el.tagName === 'SELECT') {
+    const option = Array.from(el.options).find(o => o.value === String(value) || o.text.trim() === String(value));
+    if (!option) return {ok: false, reason: 'option_not_found'};
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, option.value); emit();
+    return {ok: el.value === option.value, observed: el.value};
+  }
+  if (kind === 'custom-dropdown') return {ok: false, reason: 'requires_pointer_selection'};
+  if (el.isContentEditable) {
+    el.textContent = String(value); emit();
+    return {ok: el.textContent === String(value), observed: el.textContent};
+  }
+  const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  const descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
+  if (descriptor && descriptor.set) descriptor.set.call(el, String(value)); else el.textContent = String(value);
+  // Native prototype setters plus composed events update React, Vue, and Angular controlled inputs.
+  emit();
+  return {ok: String(el.value ?? el.textContent ?? '') === String(value), observed: el.value ?? el.textContent};
+}
+"""
+
+_READ_SCRIPT = r"""
+([selector]) => {
+  let current = document;
+  for (const part of selector.split(/\s*>>>\s*/)) {
+    const found = current.querySelector(part.trim());
+    if (!found) return {found: false};
+    current = found.shadowRoot || found;
+  }
+  const el = current;
+  if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
+  if (el.matches('.ashby-application-form-input-yesno')) {
+    const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
+    return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
+  }
+  return {found: true, value: (el.type === 'checkbox' || el.type === 'radio') ? el.checked : (el.value ?? el.textContent ?? ''),
+    selected_label: el.tagName === 'SELECT' ? Array.from(el.selectedOptions).map(o => o.text.trim()).join(', ') : null};
+}
+"""
+
+_REVIEW_TERMS = frozenset({
+    "sponsorship", "authorized to work", "work authorization", "veteran", "disability",
+    "gender", "race", "ethnicity", "sexual orientation", "citizenship", "visa",
+})
+
+
+class AutofillEngine:
+    """Discover fields on every accessible frame and perform verified writes."""
+
+    def __init__(self, page: Any, settings: AutofillSettings | None = None) -> None:
+        self.page = page
+        self.settings = settings or AutofillSettings()
+        self.actions: list[FieldAction] = []
+        self.discovery_errors: list[str] = []
+
+    def discover(self) -> list[FieldState]:
+        """Read the current DOM anew, including same-origin shadow roots and frames."""
+        fields: list[FieldState] = []
+        self.discovery_errors = []
+        for index, frame in enumerate(self.page.frames):
+            try:
+                raw_fields = frame.evaluate(_DISCOVER_SCRIPT)
+            except Exception:  # inaccessible or detached cross-origin frame
+                self.discovery_errors.append(f"frame_{index}_unavailable")
+                continue
+            fields.extend(FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields)
+        return fields
+
+    def fill(self, values: Mapping[str, Any]) -> list[FieldAction]:
+        """Fill the current page by field id or normalized label, recording every outcome."""
+        attempted: set[str] = set()
+        # Writes may reveal dependent fields. Re-enumerate after every action;
+        # a bounded ceiling also stops a broken form from creating an infinite loop.
+        for _ in range(500):
+            field = next((item for item in self.discover() if item.field_id not in attempted), None)
+            if field is None:
+                break
+            attempted.add(field.field_id)
+            value = values.get(field.field_id, values.get(field.label.casefold()))
+            if value is None:
+                status = FieldStatus.NEEDS_REVIEW if self._requires_review(field) else FieldStatus.SKIPPED
+                reason = "unknown_sensitive_or_authorization_answer" if status == FieldStatus.NEEDS_REVIEW else "no_matching_value"
+                self.actions.append(FieldAction(field, status, reason, dry_run=self.settings.dry_run))
+                continue
+            if self.settings.dry_run:
+                self.actions.append(FieldAction(field, FieldStatus.SKIPPED, "dry_run_would_fill", expected=value, dry_run=True))
+                continue
+            self.actions.append(self._write(field, value))
+        return list(self.actions)
+
+    def run(self, values: Mapping[str, Any]) -> list[FieldAction]:
+        """Fill one or more pages without conflating navigation with submission."""
+        for _page_number in range(self.settings.max_pages):
+            self.fill(values)
+            if not self.settings.fill_all_pages or not self.settings.auto_continue:
+                break
+            before = self.page.evaluate("() => location.href + document.body.innerText")
+            if not self._click_named_button(("continue", "next")):
+                break
+            try:
+                self.page.wait_for_function(
+                    "before => location.href + document.body.innerText !== before",
+                    arg=before, timeout=self.settings.page_change_timeout_ms,
+                )
+            except Exception:
+                self.discovery_errors.append("navigation_did_not_change_the_observed_page")
+                break
+        return list(self.actions)
+
+    def _frame(self, field: FieldState) -> Any:
+        frame = self.page.frames[field.frame_index]
+        if frame.url != field.frame_url:
+            raise ValueError("frame navigated after discovery")
+        return frame
+
+    def _write(self, field: FieldState, value: Any) -> FieldAction:
+        try:
+            frame = self._frame(field)
+            if field.control_type == "file":
+                if not self.settings.allow_file_uploads:
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "file_upload_requires_explicit_job_permission")
+                path = Path(str(value)).expanduser()
+                if not path.is_file():
+                    return FieldAction(field, FieldStatus.FAILED, "file_not_found", expected=str(path))
+                frame.locator(field.selector).set_input_files(str(path))
+                observed = frame.locator(field.selector).evaluate("el => el.files ? el.files.length : 0")
+                ok = observed == 1
+            elif field.control_type == "button-choice":
+                control = frame.locator(field.selector)
+                button = control.get_by_role("button", name=str(value), exact=True)
+                if button.count() != 1 or not button.evaluate("el => !el.form || el.getAttribute('type') === 'button'"):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "choice_button_could_submit_or_is_ambiguous")
+                button.click()
+                frame.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                result = frame.evaluate(_READ_SCRIPT, [field.selector])
+                observed, ok = result.get("value"), result.get("found") and self._equal(value, result.get("value"))
+            elif field.control_type == "custom-dropdown":
+                control = frame.locator(field.selector)
+                if not control.evaluate("el => el.tagName !== 'BUTTON' || !el.form || el.getAttribute('type') === 'button'"):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "dropdown_button_could_submit")
+                control.click()
+                frame.get_by_role("option", name=str(value), exact=True).click()
+                result = frame.evaluate(_READ_SCRIPT, [field.selector])
+                observed, ok = result.get("value"), result.get("found") and str(value) in str(result.get("value", ""))
+            else:
+                if field.control_type in {"checkbox", "radio"} and not isinstance(value, bool):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "explicit_boolean_required")
+                if field.control_type in {"checkbox", "radio"}:
+                    frame.locator(field.selector).set_checked(value)
+                    result = {"ok": True}
+                else:
+                    result = frame.evaluate(_WRITE_SCRIPT, [field.selector, field.control_type, value])
+                if not result.get("ok"):
+                    return FieldAction(field, FieldStatus.FAILED, result.get("reason", "write_rejected"), value, result.get("observed"))
+                # Let controlled frameworks commit a render before read-back.
+                frame.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                readback = frame.evaluate(_READ_SCRIPT, [field.selector])
+                observed = readback.get("value")
+                ok = readback.get("found") and (
+                    self._equal(value, observed) or self._equal(value, readback.get("selected_label"))
+                )
+            status = FieldStatus.FILLED if ok else FieldStatus.FAILED
+            reason = "verified_readback" if ok else "readback_mismatch"
+            return FieldAction(field, status, reason, value, observed)
+        except Exception as exc:
+            return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", value)
+
+    def verify(self, field: FieldState, expected: Any) -> FieldAction:
+        """Recheck a current control after other fields or frameworks changed it."""
+        try:
+            result = self._frame(field).evaluate(_READ_SCRIPT, [field.selector])
+            if field.control_type == "file":
+                observed = result.get("files", [])
+                ok = observed == [Path(str(expected)).name]
+            else:
+                observed = result.get("value")
+                ok = result.get("found") and (self._equal(expected, observed) or self._equal(expected, result.get("selected_label")))
+            return FieldAction(field, FieldStatus.FILLED if ok else FieldStatus.FAILED,
+                               "verified_current_readback" if ok else "readback_changed_after_other_writes", expected, observed)
+        except Exception as exc:
+            return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", expected)
+
+    def _click_named_button(self, names: tuple[str, ...]) -> bool:
+        if self.settings.dry_run:
+            return False
+        for name in names:
+            if name not in {"continue", "next"}:
+                raise ValueError("autofill navigation cannot invoke a submission control")
+            locator = self.page.get_by_role("button", name=re.compile(f"^{name}$", re.IGNORECASE))
+            # The default HTML button type submits a form. Only an explicit
+            # non-submitting navigation control can be used by this engine.
+            if locator.count() == 1 and locator.first.get_attribute("type") == "button":
+                locator.first.click()
+                return True
+        return False
+
+    @staticmethod
+    def _requires_review(field: FieldState) -> bool:
+        label = (field.section_heading + " " + field.label).casefold()
+        return any(term in label for term in _REVIEW_TERMS)
+
+    @staticmethod
+    def _equal(expected: Any, observed: Any) -> bool:
+        if isinstance(expected, bool):
+            return observed is expected
+        return str(expected) == str(observed)

@@ -1,0 +1,169 @@
+{
+  "dataset_sha256": "05978a6c924c84a1198248a6e9e4653fb3ffaf2078adbf388aaad04f16fd1918",
+  "dataset_counts": {
+    "profile_slot:test": 41,
+    "profile_slot:train": 137,
+    "profile_slot:calibration": 22,
+    "evidence:calibration": 11,
+    "evidence:test": 9,
+    "evidence:train": 30,
+    "option:train": 36,
+    "option:test": 8,
+    "option:calibration": 4
+  },
+  "group_counts": {
+    "train": 46,
+    "calibration": 13,
+    "test": 13
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "packages": {
+      "torch": "2.14.1+cpu",
+      "transformers": "5.21.0",
+      "laya": "0.4.15",
+      "zesyde": "1.1.0",
+      "onnxruntime": "1.31.1"
+    }
+  },
+  "fitted_baseline": {
+    "profile_slot": {
+      "weights": [
+        7.164593530990147,
+        3.617947971717308,
+        2.8,
+        3.9374699447770545
+      ],
+      "temperature": 0.65,
+      "train_count": 137,
+      "calibration_count": 22
+    },
+    "option": {
+      "weights": [
+        3.4706831909737663,
+        1.9779610589754777,
+        2.8,
+        3.4779610589754744
+      ],
+      "temperature": 0.25,
+      "train_count": 36,
+      "calibration_count": 4
+    },
+    "evidence": {
+      "weights": [
+        3.209559008963155,
+        2.2114483965586444,
+        2.8,
+        4.0132230266942
+      ],
+      "temperature": 0.25,
+      "train_count": 30,
+      "calibration_count": 11
+    }
+  },
+  "candidates": {
+    "baseline": {
+      "source": {
+        "license": "AGPL-3.0-only",
+        "source": "src/applypilot/decide/model.py"
+      },
+      "metrics": {
+        "profile_slot": {
+          "count": 20,
+          "accuracy": 0.45,
+          "ece_10_bins": 0.08166579806722102,
+          "confidence_count": 20,
+          "median_ms": 0.17983899999762798,
+          "p95_ms": 0.386807000012368
+        },
+        "option": {
+          "count": 8,
+          "accuracy": 1.0,
+          "ece_10_bins": 1.0460599053629949e-10,
+          "confidence_count": 8,
+          "median_ms": 0.060496499997952924,
+          "p95_ms": 0.08076200001028155
+        },
+        "evidence": {
+          "count": 9,
+          "accuracy": 1.0,
+          "ece_10_bins": 1.0388144788819886e-09,
+          "confidence_count": 9,
+          "median_ms": 1.6473340000118242,
+          "p95_ms": 1.7833830000029138
+        }
+      },
+      "status": "measured"
+    },
+    "laya": {
+      "source": {
+        "repo": "convaiinnovations/laya",
+        "license": "apache-2.0",
+        "source": "https://huggingface.co/convaiinnovations/laya"
+      },
+      "metrics": {
+        "profile_slot": {
+          "count": 20,
+          "accuracy": 0.55,
+          "ece_10_bins": 0.28668000000000005,
+          "confidence_count": 20,
+          "median_ms": 1321.9074629999739,
+          "p95_ms": 1960.4362339999852
+        },
+        "option": {
+          "count": 8,
+          "accuracy": 1.0,
+          "ece_10_bins": 0.058274999999999966,
+          "confidence_count": 8,
+          "median_ms": 593.5289979999823,
+          "p95_ms": 649.8901340000316
+        },
+        "evidence": {
+          "count": 9,
+          "accuracy": 0.1111111111111111,
+          "ece_10_bins": 0.10391111111111109,
+          "confidence_count": 9,
+          "median_ms": 2663.5219930000176,
+          "p95_ms": 3364.360124999962
+        }
+      },
+      "repository_revision_observed": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+      "revision_pinned_in_loader": false,
+      "warmup_ms": {
+        "profile_slot": 1815.161861999968,
+        "option": 642.361367000035,
+        "evidence": 2749.9190949999957
+      },
+      "status": "measured"
+    },
+    "deberta": {
+      "source": {
+        "repo": "MoritzLaurer/deberta-v3-base-zeroshot-v2.0",
+        "license": "model card states MIT foundation; mixed training licences",
+        "source": "https://huggingface.co/MoritzLaurer/deberta-v3-base-zeroshot-v2.0"
+      },
+      "metrics": {},
+      "repository_revision_observed": "8e7e5af5983a0ddb1a5b45a38b129ab69e2258e8",
+      "revision_pinned_in_loader": true,
+      "status": "unavailable_or_failed",
+      "failure_type": "TimeoutExpired",
+      "failure": "External model invocation exceeded the enforced 480-second CPU limit after weights loaded; no candidate metrics were emitted."
+    },
+    "zesyde": {
+      "source": {
+        "repo": "zoebchhatriwala/Zesyde-2B-Multimodal-Router",
+        "license": "apache-2.0",
+        "source": "https://huggingface.co/zoebchhatriwala/Zesyde-2B-Multimodal-Router",
+        "note": "150M URL redirects here; the requested old MIT claim is not verified"
+      },
+      "metrics": {},
+      "repository_revision_observed": "2378d3d691fb0772f3b698f26cf8b7ebd511104c",
+      "revision_pinned_in_loader": false,
+      "status": "unavailable_or_failed",
+      "failure_type": "TypeError",
+      "failure": "ZesydeRouter.from_pretrained() got an unexpected keyword argument 'precision'"
+    }
+  }
+}

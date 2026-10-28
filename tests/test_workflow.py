@@ -202,6 +202,7 @@ def dry_run_candidate(store: WorkflowStore, run_dir: Path, tmp_path: Path) -> Pa
             "mode": "dry_run",
             "material_digest": request["material_digest"],
             "form_fact_digest": FORM_FACT_DIGEST,
+            **({"copilot_plan_digest": request["copilot_plan_digest"]} if request.get("copilot_plan_digest") else {}),
             "status": "dry_run_verified",
             "final_submission_performed": False,
             "review_page_reached": True,
@@ -1238,3 +1239,187 @@ def test_private_candidate_urls_are_rejected() -> None:
         canonicalize_url("http://127.0.0.1/apply")
     with pytest.raises(WorkflowError, match="public HTTP"):
         canonicalize_url("https://user:secret@jobs.example.com/apply")
+
+
+def test_copilot_plan_is_bound_to_approval_and_changed_plan_cannot_execute(tmp_path):
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.copilot.service import write_private_json
+    from applypilot.profile_v2 import ProfileV2
+    from applypilot.autofill import FieldState
+    store, run_dir = prepared_store(tmp_path)
+    assistant = FormAssistant()
+    field = FieldState('email', URL, '#email', 'input', 'email', 'Email', True)
+    profile = ProfileV2.model_validate({'contact': {'email': 'example@example.test'}})
+    plan = assistant.plan([field], profile, JobContext(URL, 'Example', 'Intern'), source_fact_digest=FORM_FACT_LEDGER.digest)
+    path = run_dir / 'copilot' / f'{CANDIDATE_ID}.plan.json'
+    write_private_json(path, plan.to_dict())
+    dry_run_candidate(store, run_dir, tmp_path)
+    approval = store.create_approval(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_LEDGER.digest, max_submissions=1)
+    assert approval['bindings'][CANDIDATE_ID]['copilot_plan_digest'] == plan.to_dict()['sha256']
+    profile.contact.email = 'changed@example.test'
+    changed = assistant.plan([field], profile, plan.job, source_fact_digest=FORM_FACT_LEDGER.digest)
+    write_private_json(path, changed.to_dict())
+    with pytest.raises(WorkflowError, match='form plan changed'):
+        store.create_submission_request(approval_id=approval['approval_id'], form_fact_digest=FORM_FACT_LEDGER.digest)
+    store.close()
+
+
+def test_unresolved_required_copilot_field_blocks_all_approval_routes(tmp_path):
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.copilot.service import write_private_json
+    from applypilot.profile_v2 import ProfileV2
+    from applypilot.autofill import FieldState
+    store, run_dir = prepared_store(tmp_path)
+    dry_run_candidate(store, run_dir, tmp_path)
+    field = FieldState('sponsor', URL, '#sponsor', 'select', 'select-one', 'Will you require sponsorship?', True, ('Yes', 'No'))
+    plan = FormAssistant().plan([field], ProfileV2(), JobContext(URL, 'Example', 'Intern'), source_fact_digest=FORM_FACT_LEDGER.digest)
+    write_private_json(run_dir / 'copilot' / f'{CANDIDATE_ID}.plan.json', plan.to_dict())
+    with pytest.raises(WorkflowError, match='still need review'):
+        store.create_approval(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_LEDGER.digest, max_submissions=1)
+    store.close()
+
+
+def test_new_plan_after_browser_review_requires_a_fresh_review(tmp_path):
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    from applypilot.autofill import FieldState
+    store, run_dir = prepared_store(tmp_path)
+    dry_run_candidate(store, run_dir, tmp_path)
+    plan = FormAssistant().plan([FieldState('email', URL, '#email', 'input', 'email', 'Email', True)],
+                               ProfileV2.model_validate({'contact': {'email':'example@example.test'}}),
+                               JobContext(URL, 'Example', 'Intern'), source_fact_digest=FORM_FACT_DIGEST)
+    store.save_copilot_plan(RUN_ID, CANDIDATE_ID, plan.to_dict())
+    assert store.candidate_status(RUN_ID, CANDIDATE_ID)['state'] == 'materials_ready'
+    with pytest.raises(WorkflowError, match='lacks a verified dry-run'):
+        store.create_approval(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_DIGEST, max_submissions=1)
+    dry_run_candidate(store, run_dir, tmp_path)
+    approval = store.create_approval(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_DIGEST, max_submissions=1)
+    request = json.loads(store.create_submission_request(approval_id=approval['approval_id'], form_fact_digest=FORM_FACT_DIGEST).read_text())
+    assert request['copilot_plan_digest'] == plan.to_dict()['sha256']
+    store.close()
+
+
+def test_pending_response_cannot_be_relabelled_as_a_new_form_plan(tmp_path):
+    from applypilot.autofill import FieldState
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    store, run_dir = prepared_store(tmp_path)
+    assistant = FormAssistant()
+    profile = ProfileV2.model_validate({'contact': {'email':'one@example.test'}})
+    field = FieldState('email', URL, '#email', 'input', 'email', 'Email', True)
+    job = JobContext(URL, 'Example', 'Intern')
+    plan = assistant.plan([field], profile, job, source_fact_digest=FORM_FACT_DIGEST)
+    store.save_copilot_plan(RUN_ID, CANDIDATE_ID, plan.to_dict())
+    request_path = store.create_dry_run_requests(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_DIGEST)[0]
+    old = json.loads(request_path.read_text())
+    profile.contact.email = 'two@example.test'
+    changed = assistant.plan([field], profile, job, source_fact_digest=FORM_FACT_DIGEST)
+    store.save_copilot_plan(RUN_ID, CANDIDATE_ID, changed.to_dict())
+    store.create_dry_run_requests(run_id=RUN_ID, candidate_ids=[CANDIDATE_ID], form_fact_digest=FORM_FACT_DIGEST)
+    new = json.loads(request_path.read_text())
+    assert new['request_id'] != old['request_id']
+    evidence = tmp_path/'pending.png'
+    evidence.write_bytes(b'synthetic evidence')
+    response = {key:old[key] for key in ['schema_version','request_id','run_id','candidate_id','mode','material_digest','form_fact_digest','copilot_plan_digest']}
+    response.update(status='dry_run_verified', final_submission_performed=False, review_page_reached=True, evidence_artifacts=[str(evidence)])
+    path = tmp_path/'old-response.json'
+    write_json(path,response)
+    with pytest.raises(WorkflowError, match='request_id binding mismatch'):
+        store.import_browser_response(request_path=request_path,input_path=path)
+    response['request_id'] = new['request_id']
+    write_json(path,response)
+    with pytest.raises(WorkflowError, match='form-plan binding mismatch'):
+        store.import_browser_response(request_path=request_path,input_path=path)
+    store.close()
+
+
+def test_cli_explicit_check_resolves_a_standalone_required_checkbox(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+    from applypilot import config, cli
+    from applypilot.answers import AnswerBank
+    from applypilot.autofill import FieldState
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    store, run_dir = prepared_store(tmp_path)
+    field = FieldState('certify', URL, '#certify', 'input', 'checkbox', 'I certify this statement', True)
+    job = JobContext(URL,'Example','Intern')
+    plan = FormAssistant().plan([field], ProfileV2(), job, source_fact_digest=FORM_FACT_DIGEST)
+    store.save_copilot_plan(RUN_ID,CANDIDATE_ID,plan.to_dict())
+    monkeypatch.setattr(config,'APP_DIR',tmp_path)
+    monkeypatch.setattr(cli,'_bootstrap_config_only',lambda:None)
+    result = CliRunner().invoke(cli.app,['copilot','answer','--run-id',RUN_ID,'--candidate',CANDIDATE_ID,'--field-id','certify','--check'])
+    assert result.exit_code == 0, result.output
+    updated = FormAssistant(answer_bank=AnswerBank(tmp_path/'answers.json')).plan([field],ProfileV2(),job,source_fact_digest=FORM_FACT_DIGEST)
+    assert updated.fields[0].value is True
+    assert updated.to_dict()['required_unresolved'] == []
+    store.close()
+
+
+def test_copilot_cli_round_trip_reviews_apply_navigation_and_binds_approval(tmp_path,monkeypatch):
+    from typer.testing import CliRunner
+    from applypilot import cli,config
+    store,run_dir=prepared_store(tmp_path)
+    monkeypatch.setattr(config,'APP_DIR',tmp_path)
+    monkeypatch.setattr(config,'DB_PATH',tmp_path/'synthetic-tracker.sqlite3')
+    monkeypatch.setattr(cli,'_bootstrap_config_only',lambda:None)
+    monkeypatch.setattr(cli,'_confirmed_form_fact_snapshot',lambda *_:(FORM_FACT_DIGEST,FORM_PROFILE))
+    official=URL.split('?')[0]
+    application=official+'/apply'
+    evidence=tmp_path/'apply-navigation.txt'
+    evidence.write_text('Observed Apply navigation from '+official+' to '+application)
+    snapshot=tmp_path/'form.json'
+    write_json(snapshot,{'url':application,'fields':[{'field_id':'phone','frame_url':application,
+        'selector':'#phone','tag':'input','control_type':'tel','label':'Phone','required':True}]})
+    runner=CliRunner()
+    args=['copilot','fields','--run-id',RUN_ID,'--candidate',CANDIDATE_ID,'--snapshot',str(snapshot)]
+    rejected=runner.invoke(cli.app,args)
+    assert rejected.exit_code!=0 and '--reviewed-application-url' in rejected.output
+    result=runner.invoke(cli.app,args+['--reviewed-application-url',application,'--navigation-evidence',str(evidence)])
+    assert result.exit_code==0,result.output
+    plan=json.loads((run_dir/'copilot'/f'{CANDIDATE_ID}.plan.json').read_text())
+    assert plan['job']['url']==official
+    assert plan['application_binding']['application_url']==application
+    assert plan['fields'][0]['value']=='555-0100'
+    request_result=runner.invoke(cli.app,['copilot','dry-run','--run-id',RUN_ID,'--candidate',CANDIDATE_ID])
+    assert request_result.exit_code==0,request_result.output
+    request_path=run_dir/'workflow-handoff'/f'dry-run.{CANDIDATE_ID}.request.json'
+    request=json.loads(request_path.read_text())
+    assert request['action_policy']['account_creation'] is False
+    assert request['action_policy']['email_otp'] is False
+    review=tmp_path/'review.png'
+    review.write_bytes(b'isolated synthetic browser evidence')
+    response={k:request[k] for k in ['schema_version','request_id','run_id','candidate_id','mode','material_digest','form_fact_digest','copilot_plan_digest']}
+    response.update(status='dry_run_verified',final_submission_performed=False,review_page_reached=True,evidence_artifacts=[str(review)])
+    response_path=tmp_path/'response.json'
+    write_json(response_path,response)
+    forged=dict(request, copilot_plan_path=str(tmp_path/'unrelated-plan.json'))
+    write_json(request_path,forged)
+    with pytest.raises(WorkflowError,match='form-plan path binding mismatch'):
+        store.import_browser_response(request_path=request_path,input_path=response_path)
+    write_json(request_path,request)
+    imported=runner.invoke(cli.app,['copilot','dry-run','--run-id',RUN_ID,'--candidate',CANDIDATE_ID,'--request',str(request_path),'--response',str(response_path)])
+    assert imported.exit_code==0,imported.output
+    queue=runner.invoke(cli.app,['copilot','queue','--run-id',RUN_ID])
+    assert queue.exit_code==0 and 'reviewed_apply_navigation' in queue.output
+    approval=runner.invoke(cli.app,['copilot','approve','--run-id',RUN_ID,'--candidate',CANDIDATE_ID,'--plan-digest',plan['sha256']])
+    assert approval.exit_code==0,approval.output
+    assert store.connection.execute('SELECT COUNT(*) FROM workflow_submission_registry').fetchone()[0]==0
+    approval_id=store.connection.execute('SELECT approval_id FROM workflow_approvals').fetchone()[0]
+    evidence.write_text('Changed navigation terms or destination')
+    with pytest.raises(WorkflowError,match='navigation changed'):
+        store.create_submission_request(approval_id=approval_id,form_fact_digest=FORM_FACT_DIGEST)
+    store.close()
+
+
+def test_copilot_execute_rejects_cross_approval_response_before_transport(tmp_path,monkeypatch):
+    from typer.testing import CliRunner
+    from applypilot import cli
+    called=[]
+    monkeypatch.setattr(cli,'execute_workflow_batch',lambda **kw:called.append(kw))
+    request=tmp_path/'submit.request.json'
+    response=tmp_path/'submit.response.json'
+    write_json(request,{'approval_id':'other-approval','mode':'submit'})
+    write_json(response,{})
+    result=CliRunner().invoke(cli.app,['copilot','execute','--approval-id','reviewed-approval','--request',str(request),'--response',str(response)])
+    assert result.exit_code!=0 and 'another approval' in result.output
+    assert called==[]

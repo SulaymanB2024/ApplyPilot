@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "name": "taleo",
+  "site_match": {
+    "hosts": [
+      "taleo.net"
+    ],
+    "path_patterns": [
+      "/careersection/.+/jobapply\\.ftl",
+      "/careersection/.+/jobdetail\\.ftl"
+    ]
+  },
+  "controls": [
+    {
+      "name": "first_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[id*='firstName']",
+          "note": "ATS-specific stable attribute"
+        },
+        {
+          "css": "input[autocomplete='given-name']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.first_name",
+      "sensitive": false
+    },
+    {
+      "name": "email",
+      "kind": "email",
+      "selectors": [
+        {
+          "css": "input[id*='email']",
+          "note": "ATS-specific stable attribute"
+        },
+        {
+          "css": "input[type='email']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.email",
+      "sensitive": false
+    },
+    {
+      "name": "location",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "select[id*='country']",
+          "note": "ATS-specific stable attribute"
+        },
+        {
+          "css": "[role='combobox']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": null,
+      "sensitive": false
+    },
+    {
+      "name": "resume",
+      "kind": "file",
+      "selectors": [
+        {
+          "css": "input[type='file'][id*='resume']",
+          "note": "ATS-specific stable attribute"
+        },
+        {
+          "css": "input[type='file']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "documents.resume",
+      "sensitive": true
+    }
+  ],
+  "actions": [
+    {
+      "operation": "fill",
+      "control": "first_name"
+    },
+    {
+      "operation": "fill",
+      "control": "email"
+    },
+    {
+      "operation": "dropdown_search",
+      "control": "location"
+    },
+    {
+      "operation": "upload",
+      "control": "resume"
+    },
+    {
+      "operation": "repeat_group",
+      "group": "education"
+    },
+    {
+      "operation": "rediscover"
+    },
+    {
+      "operation": "repeat_group",
+      "group": "experience"
+    },
+    {
+      "operation": "rediscover"
+    },
+    {
+      "operation": "wait",
+      "wait_ms": 500
+    },
+    {
+      "operation": "exception",
+      "exception": "Leave unknown, authorization, sponsorship, and voluntary EEO answers in needs-review; never infer them."
+    },
+    {
+      "operation": "verify"
+    }
+  ],
+  "success": {
+    "any_selectors": [
+      "[id*='submissionConfirmation']"
+    ],
+    "url_patterns": [
+      "/(?:thank-you|confirmation|submitted)(?:/|$)"
+    ],
+    "text_patterns": [
+      "(?i)application (?:has been )?(?:received|submitted)"
+    ]
+  },
+  "provenance": [
+    "https://docs.oracle.com/en/cloud/saas/taleo-enterprise/"
+  ]
+}

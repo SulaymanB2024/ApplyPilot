@@ -1,0 +1,1 @@
+{"recipe":"smartrecruiters","url":"https://jobs.smartrecruiters.com/example/123-test","primary_selectors":{"first_name":"input[name='firstName']","email":"input[name='email']","location":"button[aria-haspopup='listbox']","resume":"input[name='resume']"}}

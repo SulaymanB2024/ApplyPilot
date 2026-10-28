@@ -40,6 +40,9 @@ jobs:
       - name: Compile package
         run: python -m compileall -q src/
 
+      - name: Check configured strict typing boundary
+        run: python -m mypy
+
   test:
     name: Test Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
@@ -61,6 +64,9 @@ jobs:
 
       - name: Install dependencies
         run: python -m pip install -e ".[dev]"
+
+      - name: Install Chromium for offline form fixtures
+        run: python -m playwright install --with-deps chromium
 
       - name: Test
         run: python -m pytest tests/ -q

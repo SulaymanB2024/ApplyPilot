@@ -1,0 +1,2529 @@
+{
+  "registry_sha256": "8bbad4517109f4ea1f074839ba2078183ef334d8138c248a1e9e2524a3636c08",
+  "source_count": 50,
+  "observed_sources": 30,
+  "failed_sources": 20,
+  "observations": [
+    {
+      "name": "1Password",
+      "provider": "greenhouse",
+      "slug": "1password",
+      "observed_at": "2026-10-28T02:10:56.942480+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Airbnb",
+      "provider": "greenhouse",
+      "slug": "airbnb",
+      "observed_at": "2026-10-28T02:10:56.944765+00:00",
+      "status": "observed",
+      "posting_count": 194,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "7789554",
+          "title": "Associate Legal Counsel, Japan",
+          "url": "https://careers.airbnb.com/positions/7789554?gh_jid=7789554",
+          "description_sha256": "5b16b6fd92f6761e0ef1c96b57c67eb9f588b65f0441ac0ebfde7dca58855a39",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8231416",
+          "title": "Associate Principal, Procurement Innovation Supplier Programs",
+          "url": "https://careers.airbnb.com/positions/8231416?gh_jid=8231416",
+          "description_sha256": "c43e45f2b2af960ffc87f17b1b5a946b7ac8ab2fad65de2f6fe6cfcece0aa48b",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7995153",
+          "title": "Business Development Manager",
+          "url": "https://careers.airbnb.com/positions/7995153?gh_jid=7995153",
+          "description_sha256": "e75b6cc913aaa5384236f0ff5180264de64b2fb5f5779e16c9b56691688211dd",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8242459",
+          "title": "Business Operations and Growth Lead, Asia",
+          "url": "https://careers.airbnb.com/positions/8242459?gh_jid=8242459",
+          "description_sha256": "aa3c2a0fa7afe516fadfb958829478a1b969fec3d5c67403a087d99a94c44a35",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8325376",
+          "title": "Business Process Improvement Manager",
+          "url": "https://careers.airbnb.com/positions/8325376?gh_jid=8325376",
+          "description_sha256": "14b71189498b4e8a55d1ed9f2419fd6ad82311f48c3968037b87559c58e8c450",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7982715",
+          "title": "Community Engagement Lead, Spain and Portugal",
+          "url": "https://careers.airbnb.com/positions/7982715?gh_jid=7982715",
+          "description_sha256": "d6d92db22c01e4a4e7760a850a4f652d618c5f299cf7bba5f958351344b4cfc7",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8316843",
+          "title": "Connectivity Partner Manager",
+          "url": "https://careers.airbnb.com/positions/8316843?gh_jid=8316843",
+          "description_sha256": "028fc80a74dc609b333f1cec9a37b907c15c82b3b97b7e99905529bd1ab48793",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8275370",
+          "title": "Counsel, Corporate",
+          "url": "https://careers.airbnb.com/positions/8275370?gh_jid=8275370",
+          "description_sha256": "cff40189125ff7de0f875365a46fa4ed36a0fdc51fbf97c96ee68c8d959c2659",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7839229",
+          "title": "CS Forecasting and Demand Planning Analyst",
+          "url": "https://careers.airbnb.com/positions/7839229?gh_jid=7839229",
+          "description_sha256": "18d356ddebc92ea565443e8b42f506630dc07962a0dbe110c41be3394906adc1",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8172735",
+          "title": "Customer Service Partner Operations Manager, Mandarin Speaking (Manila Based)",
+          "url": "https://careers.airbnb.com/positions/8172735?gh_jid=8172735",
+          "description_sha256": "fdee8443e52beae0a65f13c491368f09f9f8eb68b4d151e53183b5f69c541fcb",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Airtable",
+      "provider": "greenhouse",
+      "slug": "airtable",
+      "observed_at": "2026-10-28T02:10:56.945912+00:00",
+      "status": "observed",
+      "posting_count": 4,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8403107002",
+          "title": "Account Executive, Corporate",
+          "url": "https://job-boards.greenhouse.io/airtable/jobs/8403107002",
+          "description_sha256": "29c8283ee6a0a4010d5475988c0c4aba83df808515f6ccd20e9762b813ee1c48",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8403127002",
+          "title": "Account Executive, Strategic",
+          "url": "https://job-boards.greenhouse.io/airtable/jobs/8403127002",
+          "description_sha256": "dba21c44dac98c87fc82f4cb5062fa7bc1174973cabd0d786a3c60315e15371b",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8425211002",
+          "title": "Business Development Representative",
+          "url": "https://job-boards.greenhouse.io/airtable/jobs/8425211002",
+          "description_sha256": "1bf73b5cc599d0a0e244e41539b650dbd3a463ecda66217848796da81f6d4543",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8368711002",
+          "title": "Sales Manager, Strategic Accounts",
+          "url": "https://job-boards.greenhouse.io/airtable/jobs/8368711002",
+          "description_sha256": "6c49d201c7983fa7b8b3fe25c6ac7b1317e363e7c868fc9062d42f330cf0e563",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Anthropic",
+      "provider": "greenhouse",
+      "slug": "anthropic",
+      "observed_at": "2026-10-28T02:10:57.209448+00:00",
+      "status": "observed",
+      "posting_count": 681,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "5456619008",
+          "title": "3P Revenue Accounting & Reporting",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/5456619008",
+          "description_sha256": "e9c07f75f64604c58710015af69b7a8911211ca9c669849256530e5651a97a84",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "4461450008",
+          "title": "Account Executive, AI Native",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/4461450008",
+          "description_sha256": "214af6bbba77a32fcbfcf5f0a8b07bd279afd77b01e6a824922abe31bdb6c71b",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5391376008",
+          "title": "Account Executive - DNB",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/5391376008",
+          "description_sha256": "2a783b1ff2179f433fcdb1508e9d99ac1c2a535a078767b55e0fc43281e99f38",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "4976314008",
+          "title": "Account Executive, Nonprofit",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/4976314008",
+          "description_sha256": "6fb3bbffb92d11682b6bafb7c0539ab607d9d7653de7ed9313ee83dea0e26d0b",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5391381008",
+          "title": "Account Executive - Public Sector (ASEAN)",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/5391381008",
+          "description_sha256": "424c94a800ddfa4218ec5c5ec06a99a1a0b09d9870c702c136aa3871c3c2a183",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5400138008",
+          "title": "Account Executive, Startups",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/5400138008",
+          "description_sha256": "6f2fc541508458296baca762f11c0422735eed330ba58dd04f11f26d218d44de",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5391313008",
+          "title": "Account Executive, Startups",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/5391313008",
+          "description_sha256": "080dd6eadc264e5b6d3d7cfb721a8cb5e6d61fdba46f9289b7321388096b310d",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5398438008",
+          "title": "Activation Manager, Beneficial Deployments",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/5398438008",
+          "description_sha256": "61c8b85f4393394e30d38e95dad1f284e3b85359d00f78625a8b33a433442fac",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5382750008",
+          "title": "AI Infrastructure Operations, Demand Planning",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/5382750008",
+          "description_sha256": "a9222a72230854576cb1c54f9330566baa81c8917a92db9ba7ecf0302fafcc38",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5391062008",
+          "title": "AI Outcomes Manager, Financial Services",
+          "url": "https://job-boards.greenhouse.io/anthropic/jobs/5391062008",
+          "description_sha256": "8bd08df9e339a07ed161188ff7eac4d160f04a10a578dc1914a11f159b6bb91d",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Asana",
+      "provider": "greenhouse",
+      "slug": "asana",
+      "observed_at": "2026-10-28T02:10:57.262531+00:00",
+      "status": "observed",
+      "posting_count": 113,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8165477",
+          "title": "Administrative Business Partner",
+          "url": "https://www.asana.com/jobs/apply/8165477?gh_jid=8165477",
+          "description_sha256": "e8494c2b2bece9b99604a0b9a1135375a179d722b351fc705cab6ea799a5af7e",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8194380",
+          "title": "AI GTM Specialist",
+          "url": "https://www.asana.com/jobs/apply/8194380?gh_jid=8194380",
+          "description_sha256": "5088081a865a2d0fd2271a466e1b4b104329cf1afc08ee70a7429b542066b408",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8092044",
+          "title": "Analytical Engineer",
+          "url": "https://www.asana.com/jobs/apply/8092044?gh_jid=8092044",
+          "description_sha256": "e1dcc48822404a680f6d49a0c70722a561af00cc6623371679eb5415314b9d37",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8177854",
+          "title": "Analytical Engineering Manager",
+          "url": "https://www.asana.com/jobs/apply/8177854?gh_jid=8177854",
+          "description_sha256": "3c10d90baac3fbc4684a29438d94332af1262508986a7e777e404538e5133d9f",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8221174",
+          "title": "API Support Engineer",
+          "url": "https://www.asana.com/jobs/apply/8221174?gh_jid=8221174",
+          "description_sha256": "eb5d94398a0203749447dbac6e1c0af998026b6cabcb2c21ca8095e682f9cb4d",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7964297",
+          "title": "Backend Software Engineer",
+          "url": "https://www.asana.com/jobs/apply/7964297?gh_jid=7964297",
+          "description_sha256": "b125bb18e71ff83e81182656cf0c92ef311bd462c8929ff36c42d0ff07ef571c",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8137748",
+          "title": "Benefits Manager, NAMER",
+          "url": "https://www.asana.com/jobs/apply/8137748?gh_jid=8137748",
+          "description_sha256": "62afa31bcd8d1d226a48900504316bc8d7cb28f641624d8bec41903603e64324",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8282374",
+          "title": "Business Value Consultant",
+          "url": "https://www.asana.com/jobs/apply/8282374?gh_jid=8282374",
+          "description_sha256": "c75c8fbb5190a73fa86663a6fbe5277d44767e005837193b8e70d797ef8e479a",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8161860",
+          "title": "Channel Account Executive, LATAM",
+          "url": "https://www.asana.com/jobs/apply/8161860?gh_jid=8161860",
+          "description_sha256": "cb6e4f0f29a2b38b6b6b50fa0b13a3737ca88c168bdcd4e84d2e1fb53e45eeca",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8293698",
+          "title": "Commercial Counsel",
+          "url": "https://www.asana.com/jobs/apply/8293698?gh_jid=8293698",
+          "description_sha256": "45a98cc665c5ecc4d9bd7720f039353aed1f4e5cb997038864ac8c5dd5ca97df",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Cloudflare",
+      "provider": "greenhouse",
+      "slug": "cloudflare",
+      "observed_at": "2026-10-28T02:10:57.359001+00:00",
+      "status": "observed",
+      "posting_count": 461,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "7695702",
+          "title": "Account Executive, FedCiv",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/7695702?gh_jid=7695702",
+          "description_sha256": "cd6d40d87570a8ec23bba05205ff4a45fa43889f0812152e18d447b0b86533b8",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8172582",
+          "title": "Account Executive, Indonesia",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/8172582?gh_jid=8172582",
+          "description_sha256": "482043b9d978e5b371ceb3fd572d96c1245113694c6519d94d2a3d38651e5d4f",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8097321",
+          "title": "AI Security Research & Red Team Engineer",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/8097321?gh_jid=8097321",
+          "description_sha256": "3ba07410d81833eb9b9ef54fa84451f49ce757168d7942b78bfb8100333a2451",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8287256",
+          "title": "Associate, Strategic Finance & Investor Relations",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/8287256?gh_jid=8287256",
+          "description_sha256": "a6fb49e8637052d5df278e38f60b1c667049acc35978084954472f03feacd660",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8288902",
+          "title": "Business Development Representative",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/8288902?gh_jid=8288902",
+          "description_sha256": "83dc5ba5a5208b24b9fb8392819ff6b331bd426965166b962431172ff46a5b09",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "6696709",
+          "title": "Business Development Representative - Arabic Speaking",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/6696709?gh_jid=6696709",
+          "description_sha256": "99956bfa00d0e8299b94e157245fc09bedb5dfd3118decf1096f752d67a904fc",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7167659",
+          "title": "Business Development Representative - Bahasa Indonesia Speaking",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/7167659?gh_jid=7167659",
+          "description_sha256": "3cf50a77ab57c2b998e99000e0d065c2e52233b47078b7dc05cb795ef86e70cd",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "6557318",
+          "title": "Business Development Representative (BDR)",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/6557318?gh_jid=6557318",
+          "description_sha256": "609053b5281567e3a4ce457b9b4ec8d2567750f87164d6a19b858af4deb6bbc3",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8234270",
+          "title": "Business Development Representative (BDR), LATAM Portuguese Speaking",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/8234270?gh_jid=8234270",
+          "description_sha256": "b49ea5884f3aef2b210bbdd152de2f21e3d3fbc59d579707057119047c4565a9",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7991345",
+          "title": "Business Development Representative (BDR), LATAM Spanish Speaking",
+          "url": "https://boards.greenhouse.io/cloudflare/jobs/7991345?gh_jid=7991345",
+          "description_sha256": "1db926733e4069ef8c60f284d6668f9b05b7fd04a782a1968e16face3f1ea0c7",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Datadog",
+      "provider": "greenhouse",
+      "slug": "datadog",
+      "observed_at": "2026-10-28T02:10:57.629303+00:00",
+      "status": "observed",
+      "posting_count": 424,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8257324",
+          "title": "Accounts Payable Analyst",
+          "url": "https://careers.datadoghq.com/detail/8257324/?gh_jid=8257324",
+          "description_sha256": "ae92fd2c5cff0f4636cf832efd11613a4081b06102e2006e2cc348284f95e1d1",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7194969",
+          "title": "AI Research Engineer - Datadog AI Research (DAIR)",
+          "url": "https://careers.datadoghq.com/detail/7194969/?gh_jid=7194969",
+          "description_sha256": "82199f6143482425fc77ff1ecf7b4b28d4539d32626abc44d1c43328a1b402d2",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "6572669",
+          "title": "AI Research Scientist - Datadog AI Research (DAIR)",
+          "url": "https://careers.datadoghq.com/detail/6572669/?gh_jid=6572669",
+          "description_sha256": "4a3d8b5f0b81553a40ad020505cbd193acc8cec40d7f9ca4c3e92b14fc0075d2",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "6652564",
+          "title": "AI Research Scientist - Datadog AI Research (DAIR)",
+          "url": "https://careers.datadoghq.com/detail/6652564/?gh_jid=6652564",
+          "description_sha256": "0efac3d855fa2884c2db731b1a6542579596b788c02fc5e897380e85300e3900",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8181440",
+          "title": "Applied Science Intern",
+          "url": "https://careers.datadoghq.com/detail/8181440/?gh_jid=8181440",
+          "description_sha256": "b38cdc8b4453e206926d0ea9e2b85f5926a094295a9e8e67fba8d66e4391f8c4",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8301102",
+          "title": "Associate Customer Success Manager - Boston",
+          "url": "https://careers.datadoghq.com/detail/8301102/?gh_jid=8301102",
+          "description_sha256": "6ca1d0e33bf370d9daccaf0a5108f58ff4eb7791eda23d0b11c4c24a54d4923c",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8301113",
+          "title": "Associate Customer Success Manager - Denver",
+          "url": "https://careers.datadoghq.com/detail/8301113/?gh_jid=8301113",
+          "description_sha256": "cf6ad17a18ff44c611ea7ae60ce3f7c841812e6e28f67af673fd6150fa09b29f",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "6512326",
+          "title": "Commercial Account Executive",
+          "url": "https://careers.datadoghq.com/detail/6512326/?gh_jid=6512326",
+          "description_sha256": "9707d725019ace9c56061c2feb08e686119c0cc188a782e92d755665a2f9df2a",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "1694375",
+          "title": "Commercial Account Executive",
+          "url": "https://careers.datadoghq.com/detail/1694375/?gh_jid=1694375",
+          "description_sha256": "489a38cf6ff64d4a795a3d35359c46d3b054e7d1ad2e1ca83efe623e558536e4",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7463765",
+          "title": "Commercial Account Executive",
+          "url": "https://careers.datadoghq.com/detail/7463765/?gh_jid=7463765",
+          "description_sha256": "8df394afb01b1883f81e5842293b4cb9a0dd0be5b425620be276efb9bdfe9013",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Discord",
+      "provider": "greenhouse",
+      "slug": "discord",
+      "observed_at": "2026-10-28T02:10:57.980793+00:00",
+      "status": "observed",
+      "posting_count": 46,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8806482002",
+          "title": "Commercial Policy Lead",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8806482002",
+          "description_sha256": "9eab045eebf891a97d3049951e45370690fad6b8ed91a50658bcee2f221897db",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8840756002",
+          "title": "Data Scientist - Client Platform",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8840756002",
+          "description_sha256": "a3a050d79fed53ce13606255a263ac948891364a1cfaf7239f09e4dc1eb7ca30",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8722538002",
+          "title": "Engineering Manager, Machine Learning (Safety)",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8722538002",
+          "description_sha256": "29050b5d937b359c7431049fa92e96849165378bc9717d72fbdbc313724a79c0",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8885940002",
+          "title": "Engineering Manager, Notifications",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8885940002",
+          "description_sha256": "299b2ef3dafea6c81e78ef2c28201f51db85baf5303ecb8287bb914c37f2614b",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8649856002",
+          "title": "Engineering Manager, Platform Security",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8649856002",
+          "description_sha256": "d8d523147534edf78c3f4e9c51b9e9d285c976ee5e0d0d5b8db01fd7d35a4e12",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8847080002",
+          "title": "Group Product Manager, Data/ML",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8847080002",
+          "description_sha256": "033c6737d0abbf1c452249237ebe9d9823d491b0f477a68292324469e9abe08a",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8796132002",
+          "title": "IT Ops Engineer - Lisbon",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8796132002",
+          "description_sha256": "d9c38731e36a3c1f25199d60fc4705650869238c948f96e247573263cf132ecb",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8801465002",
+          "title": "Marketing Program Manager",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8801465002",
+          "description_sha256": "69b5d36fe4b3caedb318d7784c63acad5713ff3d6c154846f54b97ae8aa67bbc",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8879502002",
+          "title": "Product Designer, Player Experiences",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8879502002",
+          "description_sha256": "2af77fbf37416016134f4e7f290d5a4613d982c24278f3a02470df7fe20729b4",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8771059002",
+          "title": "Program Manager, Fraud and Payments Risk",
+          "url": "https://job-boards.greenhouse.io/discord/jobs/8771059002",
+          "description_sha256": "755e0281c9174bf192eb7651a8fcfd581acbcdbb9f7d6bc58687a5a1710cff9c",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Figma",
+      "provider": "greenhouse",
+      "slug": "figma",
+      "observed_at": "2026-10-28T02:10:58.143670+00:00",
+      "status": "observed",
+      "posting_count": 142,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "5426468004",
+          "title": "Account Executive, Enterprise",
+          "url": "https://boards.greenhouse.io/figma/jobs/5426468004?gh_jid=5426468004",
+          "description_sha256": "27099c307e5e010aa310a8a2d311a643ef1cdd6b1b13cf34edff41bf29ad1362",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5579204004",
+          "title": "Account Executive, Enterprise (Bengaluru, India)",
+          "url": "https://boards.greenhouse.io/figma/jobs/5579204004?gh_jid=5579204004",
+          "description_sha256": "8a4c91bef606b52d5727eb8e719b52bb442809050f12ac0547c1ea1912e11c53",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5783812004",
+          "title": "Account Executive, Enterprise (Berlin, Germany)",
+          "url": "https://boards.greenhouse.io/figma/jobs/5783812004?gh_jid=5783812004",
+          "description_sha256": "9c888665cccfc42d50f6cd20dcff54b79f5ba55ccbc4d8ff3e7a401e0fd8626b",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5458801004",
+          "title": "Account Executive, Enterprise (London, United Kingdom)",
+          "url": "https://boards.greenhouse.io/figma/jobs/5458801004?gh_jid=5458801004",
+          "description_sha256": "db2f567b3e516dd03bb3cddaf76e8988c15cc4efad3de7f54aba8a2659dcd58e",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5753209004",
+          "title": "Account Executive, Enterprise, Mandarin Speaking (Singapore)",
+          "url": "https://boards.greenhouse.io/figma/jobs/5753209004?gh_jid=5753209004",
+          "description_sha256": "46bd615f28f93813252274c368e98d492caaa5c3e7890a1ea9586839ac0ac299",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5806875004",
+          "title": "Account Executive, Enterprise (Tokyo, Japan)",
+          "url": "https://boards.greenhouse.io/figma/jobs/5806875004?gh_jid=5806875004",
+          "description_sha256": "12c526cfbd1254403510f33b680aac3eabdecfd7b52ee2d3d1db95c7820fda5c",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "6230952004",
+          "title": "Account Executive, Federal - State & Local",
+          "url": "https://boards.greenhouse.io/figma/jobs/6230952004?gh_jid=6230952004",
+          "description_sha256": "9827ad4ecf8808b08dae7ab7c7d35530373d51aff413cd18f2d2c24051568218",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5415515004",
+          "title": "Account Executive, Mid-Market (London, United Kingdom)",
+          "url": "https://boards.greenhouse.io/figma/jobs/5415515004?gh_jid=5415515004",
+          "description_sha256": "21388a6a5159fe1220eed2fc5a42d1a34d4f88fe7198427768131bf36da5769c",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "6161021004",
+          "title": "Account Executive, Mid-Market, Mandarin Speaking (Singapore)",
+          "url": "https://boards.greenhouse.io/figma/jobs/6161021004?gh_jid=6161021004",
+          "description_sha256": "2edc86d775a4e2b9b7887c13d8453954d3a89696e3851534eaab335af434387b",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5844225004",
+          "title": "Account Executive, Mid-Market (Paris, France)",
+          "url": "https://boards.greenhouse.io/figma/jobs/5844225004?gh_jid=5844225004",
+          "description_sha256": "cb6afc6bd37713d0332e1a28f69daa861e7514cc4f8bb76f17c669cbf174fbc3",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "GitLab",
+      "provider": "greenhouse",
+      "slug": "gitlab",
+      "observed_at": "2026-10-28T02:10:58.159509+00:00",
+      "status": "observed",
+      "posting_count": 236,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8638232002",
+          "title": "AI Transformation Owner, CRO",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8638232002",
+          "description_sha256": "a3de63c7e50554a8adcef973c838667f217dea814b46d0c0d5dba3a9eec77f8a",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8716179002",
+          "title": "AI Transformation Owner, Product & Design",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8716179002",
+          "description_sha256": "d9a3900ff343b2c8960f176645fbbd15c570927872455144eef5bbb476737ea7",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8785825002",
+          "title": "Associate Renewals Manager",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8785825002",
+          "description_sha256": "b84608b2f821ebb2891d54e5905bbe8d6f77ba78089c19af2c060523d75dd7d2",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8857611002",
+          "title": "Associate Renewals Manager, India",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8857611002",
+          "description_sha256": "57ebfc75dd946563e6aed3a9781f67102d1acbd96e2ca0109c97779c0e95ef7c",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8857185002",
+          "title": "Associate Renewals Manager, SMB",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8857185002",
+          "description_sha256": "97bf0d2e0856991c69ea7f8ea543ecadcb3d33855b91c0020207c13256a3b9e2",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8859694002",
+          "title": "Associate Revenue Operations Manager, India",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8859694002",
+          "description_sha256": "2338dd674f74cb54d6d9cd147d903029c8716f032adb39d854b04ec4a9c95254",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8771512002",
+          "title": "Backend Engineer, Knowledge Graph (Rust)",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8771512002",
+          "description_sha256": "01981e87c556ac5c29aee20849f60a7ba14149ee0a9d57ea68738ae70eb458de",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8704363002",
+          "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8704363002",
+          "description_sha256": "961bfe4da2174b382bc1ec505beb90ee2eb261855460e11ee71f3f427e2fcc76",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8620720002",
+          "title": "Backend Engineer (Ruby), AI Engineering: Agent Foundations",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8620720002",
+          "description_sha256": "c6988b1b37b5c89ea7497c95f31b9c4900944feb980c1321dda0740a4d309418",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8891301002",
+          "title": "Backend Engineer (Ruby), Create: Change Record",
+          "url": "https://job-boards.greenhouse.io/gitlab/jobs/8891301002",
+          "description_sha256": "0bfc6670b343b2b6f034d50234f85514d42a40c37c9fa4031aba85d5d1eef73c",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "HashiCorp",
+      "provider": "greenhouse",
+      "slug": "hashicorp",
+      "observed_at": "2026-10-28T02:10:58.372126+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "MongoDB",
+      "provider": "greenhouse",
+      "slug": "mongodb",
+      "observed_at": "2026-10-28T02:10:58.460071+00:00",
+      "status": "observed",
+      "posting_count": 363,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8209134",
+          "title": "2027 - Software Engineering Intern, AMER",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=8209134",
+          "description_sha256": "20b375c07a12593612862794e72dad352e1c2bdfa320e3f4036b9b5c1b372b80",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8258279",
+          "title": "2027 - Software Engineer Intern, Dublin - 6 Month Internship",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=8258279",
+          "description_sha256": "73d713b4a3dd515b743ff92f2ed90f97eedac640e90313493ee9c2bcded7d39f",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8267099",
+          "title": "2027 - Summer Software Engineer Intern, Dublin",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=8267099",
+          "description_sha256": "a6c9cce3e69fcc4f6928684388d45fb2bf006332a8c6054590cd0b68f6741458",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8079914",
+          "title": "Account Development Representative",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=8079914",
+          "description_sha256": "0eecf28e10a228eb3ca4f7e5c1f2e461d2efa9fc6983d9a7cb7929e7bb9e8f8c",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7310552",
+          "title": "Account Development Representative",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=7310552",
+          "description_sha256": "7f9f2923a0468c66227501ed12e8e4d5dfac68321cae30fa52c2ab82146fabbb",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7318558",
+          "title": "Account Development Representative",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=7318558",
+          "description_sha256": "5e7899c48362d933d115d1f1f7d915736d5ba2a2d056648e86d411917ccaf3a1",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7318466",
+          "title": "Account Development Representative",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=7318466",
+          "description_sha256": "54416b3f04c2e8acae44aae6a47f58da81fae03ebea344ff548632491aac323d",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8273899",
+          "title": "Account Development Representative - Arabic Speaking",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=8273899",
+          "description_sha256": "db852a767480df47400a929366d27a3df9107bbf76f8f9fb1e79d588533c6fcb",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8240010",
+          "title": "Account Development Representative - Benelux/Nordics",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=8240010",
+          "description_sha256": "274ff282512a2f055d36779bf59f7a1504e67de0bd6a8f59e5d76549edc7f48f",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8305915",
+          "title": "Account Development Representative - English Speaking (SDR/BDR)",
+          "url": "https://www.mongodb.com/careers/job/?gh_jid=8305915",
+          "description_sha256": "acb924d5b849b334d0a9864f35420ec490c7991fcfeb5d0cd5c12c0675f082af",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Notion",
+      "provider": "greenhouse",
+      "slug": "notion",
+      "observed_at": "2026-10-28T02:10:58.551879+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Plaid",
+      "provider": "greenhouse",
+      "slug": "plaid",
+      "observed_at": "2026-10-28T02:10:58.553247+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Reddit",
+      "provider": "greenhouse",
+      "slug": "reddit",
+      "observed_at": "2026-10-28T02:10:58.654389+00:00",
+      "status": "observed",
+      "posting_count": 160,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8153017",
+          "title": "Account Executive, Mid-Market (DACH)",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8153017",
+          "description_sha256": "c91acaf290019aa397ad77b650d3a0c6e6c1b26d0320c25cb1497d615121b545",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8282760",
+          "title": "Analytics Engineer",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8282760",
+          "description_sha256": "8a1b012cf4c28eae2d3ee72d0176065046832ee3646842b75f3580467a3363f8",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8249259",
+          "title": "Chief of Staff, Global Sales",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8249259",
+          "description_sha256": "84f1b2b16ac3a5cea6d7ad4f64c32da94b8c074f3c444175cbe90f1f66fe7249",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8187521",
+          "title": "Chief of Staff, Global Sales",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8187521",
+          "description_sha256": "cbd09928effde26dfc5354722278b6883d8d36545b8ab0d0ba7c9ff838737cdf",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8049518",
+          "title": "Client Account Manager, Large Customer Sales (Tech)",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8049518",
+          "description_sha256": "24262ea33ab0da02e93f9d016b88c1b48eb0758dee063fcb9fdc94b015349ea9",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8303790",
+          "title": "Client Account Manager, Mid-Market Sales (Goods)",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8303790",
+          "description_sha256": "f9e090cc37f421a476f9721cd03af67e188e09e7e67b8a85fd868110665b7e26",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8275952",
+          "title": "Community Manager, Dutch Speaking (Contract)",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8275952",
+          "description_sha256": "0c7fa8b11b9055ca71c734162d02c64a2ac396b007062dadb81a829153fbe1e5",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8275964",
+          "title": "Community Manager, French Speaking (Contract)",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8275964",
+          "description_sha256": "07fde168974ebb3804186438788f94615fc9f5a3a4897ab2273936cab9915e55",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8143677",
+          "title": "Community Manager, French Speaking (Contract)",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8143677",
+          "description_sha256": "07fde168974ebb3804186438788f94615fc9f5a3a4897ab2273936cab9915e55",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8121099",
+          "title": "Country Lead, Business Marketing, UK",
+          "url": "https://job-boards.greenhouse.io/reddit/jobs/8121099",
+          "description_sha256": "5a9730ac68c235386b794cfb2e30a8e47ac39bcde2cf97100a05f615d43dd6c8",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Roblox",
+      "provider": "greenhouse",
+      "slug": "roblox",
+      "observed_at": "2026-10-28T02:10:58.704416+00:00",
+      "status": "observed",
+      "posting_count": 269,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8242621",
+          "title": "[2027] Applied Scientist - PhD Intern",
+          "url": "https://careers.roblox.com/jobs/8242621?gh_jid=8242621",
+          "description_sha256": "edb39f3e56c5c9204dc0c19cdc1a1c2afb8c3148102509fbad98a143efd2fa62",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8143982",
+          "title": "[2027] Associate Product Designer, Early Career",
+          "url": "https://careers.roblox.com/jobs/8143982?gh_jid=8143982",
+          "description_sha256": "c2fbf5981008816892b8daee56cd7d4f4fd187fdec931f38e61a5d29ebae4182",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8143976",
+          "title": "[2027] Associate Product Manager, Early Career",
+          "url": "https://careers.roblox.com/jobs/8143976?gh_jid=8143976",
+          "description_sha256": "22cc21edd1e7d0930b21e767c981dcf0c2573124f9a175fd90c0e67dbb78a6e4",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8242619",
+          "title": "[2027] Data Scientist - PhD Intern",
+          "url": "https://careers.roblox.com/jobs/8242619?gh_jid=8242619",
+          "description_sha256": "6c3998772067313b4424a1c5f7953fd52e155ec5ab421c88a7f49d1320b51c13",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8242623",
+          "title": "[2027] Senior Machine Learning Engineer - PhD Early Career",
+          "url": "https://careers.roblox.com/jobs/8242623?gh_jid=8242623",
+          "description_sha256": "1816a0bc204c874189a671d243d54c3629f9830b1d25d5dd4ddf548955f9b135",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8072244",
+          "title": "[2027] Software Engineer, Early Career",
+          "url": "https://careers.roblox.com/jobs/8072244?gh_jid=8072244",
+          "description_sha256": "8af68ddbee5d05f2ebd49f374744839b96de487d854d9cf8af4c0f0ac45a1514",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8120368",
+          "title": "Business Operations Associate",
+          "url": "https://careers.roblox.com/jobs/8120368?gh_jid=8120368",
+          "description_sha256": "8ed064b85b30e5fceb82d27c82c34572766d8a803fabfb7963ff675141ed551d",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8258066",
+          "title": "Communications Manager, India",
+          "url": "https://careers.roblox.com/jobs/8258066?gh_jid=8258066",
+          "description_sha256": "f12608208ea485874774de0454bc221ecfd48303d1313e62726d8c968dca2e13",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8167425",
+          "title": "Creative Director",
+          "url": "https://careers.roblox.com/jobs/8167425?gh_jid=8167425",
+          "description_sha256": "58c5c7f2ef05cae3485f13279bcdb14907565ce6d33ca0efbc6de51129ddba02",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8020695",
+          "title": "Developer Engagement Representative - ANZ (Australia / New Zealand) (Part-Time Contract)",
+          "url": "https://careers.roblox.com/jobs/8020695?gh_jid=8020695",
+          "description_sha256": "1d5fdee9fde76a78da302f9a932761282a814e07b1019e3217526d5c328d9f0f",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Stripe",
+      "provider": "greenhouse",
+      "slug": "stripe",
+      "observed_at": "2026-10-28T02:10:58.791733+00:00",
+      "status": "observed",
+      "posting_count": 713,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8172487",
+          "title": "Abuse Investigator",
+          "url": "https://stripe.com/jobs/search?gh_jid=8172487",
+          "description_sha256": "fd583298f582af9a7592636c57b3612138350eca3134608d4ab50cc6278e46de",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8172508",
+          "title": "Abuse Investigator",
+          "url": "https://stripe.com/jobs/search?gh_jid=8172508",
+          "description_sha256": "e1380b3ebc05d1c83645a567d16074b581a3658674ae8a640891b01c656aa06f",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8172510",
+          "title": "Abuse Investigator",
+          "url": "https://stripe.com/jobs/search?gh_jid=8172510",
+          "description_sha256": "9862c8648953f3a4788ef9a83599d8b11f3b8d9681fae6b6175034377e179303",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8172503",
+          "title": "Abuse Research Engineer",
+          "url": "https://stripe.com/jobs/search?gh_jid=8172503",
+          "description_sha256": "3ea8f2228c7800e92542cbb2256da8fd414ab55029622b68f3cb4defd644e518",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8138044",
+          "title": "Account Executive, AI Sales",
+          "url": "https://stripe.com/jobs/search?gh_jid=8138044",
+          "description_sha256": "1eb55808c4ffc7a87550a2ce331fe3343ddbdbfe5dcb834349c336f7199de878",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8238731",
+          "title": "Account Executive, AI Startups - Grower",
+          "url": "https://stripe.com/jobs/search?gh_jid=8238731",
+          "description_sha256": "5ea56a981549a42bc8c693765e5b50af9b78bec63a5734daeb4c5f801583b5a3",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8215824",
+          "title": "Account Executive - Bridge",
+          "url": "https://stripe.com/jobs/search?gh_jid=8215824",
+          "description_sha256": "ee2dd3f105fa38d30ad609d516ecde8506683892c455907ca3baa8a2e9357ca4",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8077887",
+          "title": "Account Executive, Bridge",
+          "url": "https://stripe.com/jobs/search?gh_jid=8077887",
+          "description_sha256": "c488203600c05cc0b7515e3c98e668e07e387107d71fd9bb00d17c442f502592",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8299647",
+          "title": "Account Executive, Bridge - Hunter (Stripe Crypto and Stablecoins)",
+          "url": "https://stripe.com/jobs/search?gh_jid=8299647",
+          "description_sha256": "b6cd34ad2a041e73d3cbe0d5646d9b55685f654a683930bb2ac50f0c7bac9ae9",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8123027",
+          "title": "Account Executive, Commercial (Grower)",
+          "url": "https://stripe.com/jobs/search?gh_jid=8123027",
+          "description_sha256": "c5d9464a77aa92a271cfd1953b4b484d33402d8acb6bc1220a9772071848f3a7",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Twilio",
+      "provider": "greenhouse",
+      "slug": "twilio",
+      "observed_at": "2026-10-28T02:10:58.883581+00:00",
+      "status": "observed",
+      "posting_count": 133,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "8249615",
+          "title": "Account Executive 4",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/8249615",
+          "description_sha256": "bffd45b5c774e3e551e0bc25082d919536f7e1902aad8976a00c44eb4be7874e",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8304419",
+          "title": "Americas Sales Business Partner Manager",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/8304419",
+          "description_sha256": "edd1311c719a8a51ad85cb827450403a46eaa43bc8babf957f147635f90c4af6",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "7781659",
+          "title": "Applications Engineer 2",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/7781659",
+          "description_sha256": "c49cfe356af3650f9c2345c3342f44ee89720b7d62f471b5099cb7af2c92a0f3",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8261245",
+          "title": "Billing Operations Analyst 1",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/8261245",
+          "description_sha256": "7954620afe7a7dec11dc3837fa76b0fae1147a9391d7ceea027933ab5ce2ed06",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8077538",
+          "title": "CEO Communications Director",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/8077538",
+          "description_sha256": "00983d14f650f4aa054f427e8607ed99d45a3a45ad849172cb6725bfd01ca664",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8240694",
+          "title": "Commercial Finance Manager, Carrier Relations",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/8240694",
+          "description_sha256": "96074f46e042c52d74811770594728c9002e6276c96be42eb05f09daab73b48b",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8197328",
+          "title": "Compliance Operations Specialist 1",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/8197328",
+          "description_sha256": "23fb871b5be6f676a1c245204cc96ba47c727c0db38e868efae4eee074eabb85",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8266975",
+          "title": "Developer Success Engineer",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/8266975",
+          "description_sha256": "ca6efdc7f680a2ec2c224f925190a0fd18d98b2e29b7c48ff31d893ad81138ef",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8176810",
+          "title": "Digital Marketing Manager",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/8176810",
+          "description_sha256": "a6b4203c263a0c7756766579e39d9c27f75f69e70e94fdbf62981b32fc249dd7",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "8168599",
+          "title": "Digital Sales Representative",
+          "url": "https://job-boards.greenhouse.io/twilio/jobs/8168599",
+          "description_sha256": "0c577f93e87902a2623929593c6aecf36649a3ed041b793193e9b733c8b94b65",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Vercel",
+      "provider": "greenhouse",
+      "slug": "vercel",
+      "observed_at": "2026-10-28T02:10:58.930155+00:00",
+      "status": "observed",
+      "posting_count": 93,
+      "sample": [
+        {
+          "source": "greenhouse",
+          "posting_id": "6136160004",
+          "title": "Account Executive, Commercial",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/6136160004",
+          "description_sha256": "5d3c5e08aa0fb31662cc199d9e319abac892849db8bc1816791715ca9d9e223d",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "6231864004",
+          "title": "Account Executive, Commercial",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/6231864004",
+          "description_sha256": "033501c84101b51333165fc1e6568bd78d4ec1bc5c7a06de0135fd15580f9c15",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5999792004",
+          "title": "Account Executive, Majors",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/5999792004",
+          "description_sha256": "47084f7d32fd9deb4c72289a1bc9e5be8969f10cc6078fa214012162a5440510",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5841911004",
+          "title": "Account Executive, Majors (APAC)",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/5841911004",
+          "description_sha256": "aff261cba1c2a8b6bd394af74fe64eab8c901d1f409876432abab0abc945c2e3",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "6100103004",
+          "title": "Account Executive, Majors- Install Base (APAC)",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/6100103004",
+          "description_sha256": "81a85269ecebff73f43ef4bbed23804fc46843c918152fb0d29c0e9bcecca0b7",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5752956004",
+          "title": "Account Executive-Startups, EMEA (French Speaker)",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/5752956004",
+          "description_sha256": "82db239ebcdfd6b84b7fc08fb718694403d1f18217b34e188a19d9fab3846f3a",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5624231004",
+          "title": "Account Executive- Startups, Greenfield",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/5624231004",
+          "description_sha256": "5f63f2c5af54e0024093a71ab53e51175b45220eb7b0ef7598a70ab5e4e181ac",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5789770004",
+          "title": "Account Executive- Startups, Install Base",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/5789770004",
+          "description_sha256": "8566cd480a3eaa9e08e3978ac9a0a38b982ce0ec62382fe34c3387debda850d9",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5039945004",
+          "title": "Business Development Representative, Majors",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/5039945004",
+          "description_sha256": "48b152157673d95f05559e79f2e97b4adae75a82e1c8e834bee3f774586a4f78",
+          "application_url": ""
+        },
+        {
+          "source": "greenhouse",
+          "posting_id": "5557835004",
+          "title": "Business Development Representative, UK&I",
+          "url": "https://job-boards.greenhouse.io/vercel/jobs/5557835004",
+          "description_sha256": "35d09d8a429ee4aaa259efe8f9cbaffaa8acff5dad679f72cc99910e3a3ad9da",
+          "application_url": ""
+        }
+      ]
+    },
+    {
+      "name": "Webflow",
+      "provider": "greenhouse",
+      "slug": "webflow",
+      "observed_at": "2026-10-28T02:10:59.064605+00:00",
+      "status": "observed",
+      "posting_count": 0,
+      "sample": []
+    },
+    {
+      "name": "Anduril",
+      "provider": "lever",
+      "slug": "anduril",
+      "observed_at": "2026-10-28T02:10:59.122628+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Benchling",
+      "provider": "lever",
+      "slug": "benchling",
+      "observed_at": "2026-10-28T02:10:59.142428+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Brex",
+      "provider": "lever",
+      "slug": "brex",
+      "observed_at": "2026-10-28T02:10:59.246815+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Canva",
+      "provider": "lever",
+      "slug": "canva",
+      "observed_at": "2026-10-28T02:10:59.457749+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Checkr",
+      "provider": "lever",
+      "slug": "checkr",
+      "observed_at": "2026-10-28T02:10:59.535947+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Docker",
+      "provider": "lever",
+      "slug": "docker",
+      "observed_at": "2026-10-28T02:10:59.790487+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Eventbrite",
+      "provider": "lever",
+      "slug": "eventbrite",
+      "observed_at": "2026-10-28T02:11:00.034162+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Highspot",
+      "provider": "lever",
+      "slug": "highspot",
+      "observed_at": "2026-10-28T02:11:00.080171+00:00",
+      "status": "observed",
+      "posting_count": 0,
+      "sample": []
+    },
+    {
+      "name": "Mixpanel",
+      "provider": "lever",
+      "slug": "mixpanel",
+      "observed_at": "2026-10-28T02:11:00.128285+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Netflix",
+      "provider": "lever",
+      "slug": "netflix",
+      "observed_at": "2026-10-28T02:11:00.203154+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Palantir",
+      "provider": "lever",
+      "slug": "palantir",
+      "observed_at": "2026-10-28T02:11:00.244175+00:00",
+      "status": "observed",
+      "posting_count": 306,
+      "sample": [
+        {
+          "source": "lever",
+          "posting_id": "6ed76ce8-4156-4b60-b120-403538bd66cd",
+          "title": "Administrative Business Partner",
+          "url": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd",
+          "description_sha256": "47331e942b712500e4fcd361bc9f0229675e00e0eec4b587f5fca16891ca3f0b",
+          "application_url": "https://jobs.lever.co/palantir/6ed76ce8-4156-4b60-b120-403538bd66cd/apply"
+        },
+        {
+          "source": "lever",
+          "posting_id": "ac978161-6f46-4f6b-ad9e-a258e642751c",
+          "title": "Administrative Business Partner",
+          "url": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c",
+          "description_sha256": "47331e942b712500e4fcd361bc9f0229675e00e0eec4b587f5fca16891ca3f0b",
+          "application_url": "https://jobs.lever.co/palantir/ac978161-6f46-4f6b-ad9e-a258e642751c/apply"
+        },
+        {
+          "source": "lever",
+          "posting_id": "a237973c-cb29-41fe-9c80-416e6f42e087",
+          "title": "Administrative Business Partner - ShipOS",
+          "url": "https://jobs.lever.co/palantir/a237973c-cb29-41fe-9c80-416e6f42e087",
+          "description_sha256": "f6276d0ee8e9811cbc6150058459480fd1f020a59afe3463b0cb1ee0f5011789",
+          "application_url": "https://jobs.lever.co/palantir/a237973c-cb29-41fe-9c80-416e6f42e087/apply"
+        },
+        {
+          "source": "lever",
+          "posting_id": "a5f93bb6-4f13-4451-80a4-f63090830269",
+          "title": "Administrative Business Partner - ShipOS",
+          "url": "https://jobs.lever.co/palantir/a5f93bb6-4f13-4451-80a4-f63090830269",
+          "description_sha256": "f6276d0ee8e9811cbc6150058459480fd1f020a59afe3463b0cb1ee0f5011789",
+          "application_url": "https://jobs.lever.co/palantir/a5f93bb6-4f13-4451-80a4-f63090830269/apply"
+        },
+        {
+          "source": "lever",
+          "posting_id": "0ccbe620-a3ef-41d1-a5c4-68e56b3c91d0",
+          "title": "American Tech Fellowship",
+          "url": "https://jobs.lever.co/palantir/0ccbe620-a3ef-41d1-a5c4-68e56b3c91d0",
+          "description_sha256": "4ef85e1eb933ad11ba5655b486a373bc12bc87e353f4a630de8cde95aa73a312",
+          "application_url": "https://jobs.lever.co/palantir/0ccbe620-a3ef-41d1-a5c4-68e56b3c91d0/apply"
+        },
+        {
+          "source": "lever",
+          "posting_id": "10dfc8bc-99ad-4ca2-ab76-853cb90a92c2",
+          "title": "Backend Software Engineer - Application Development",
+          "url": "https://jobs.lever.co/palantir/10dfc8bc-99ad-4ca2-ab76-853cb90a92c2",
+          "description_sha256": "9b0f7df4ec9f1d1854977aef7540ba0f7122f086e206d9375cac43936c3b797f",
+          "application_url": "https://jobs.lever.co/palantir/10dfc8bc-99ad-4ca2-ab76-853cb90a92c2/apply"
+        },
+        {
+          "source": "lever",
+          "posting_id": "ab7e3425-81d5-4705-a7b5-cd60c8a45cdb",
+          "title": "Backend Software Engineer - Application Development",
+          "url": "https://jobs.lever.co/palantir/ab7e3425-81d5-4705-a7b5-cd60c8a45cdb",
+          "description_sha256": "9b0f7df4ec9f1d1854977aef7540ba0f7122f086e206d9375cac43936c3b797f",
+          "application_url": "https://jobs.lever.co/palantir/ab7e3425-81d5-4705-a7b5-cd60c8a45cdb/apply"
+        },
+        {
+          "source": "lever",
+          "posting_id": "1345438c-ebfc-4fa5-b545-30c1414f317c",
+          "title": "Backend Software Engineer - Defense",
+          "url": "https://jobs.lever.co/palantir/1345438c-ebfc-4fa5-b545-30c1414f317c",
+          "description_sha256": "b934cea9c1e364aabe23159a2178dff24df1467c5755967d32c2401c5157ed24",
+          "application_url": "https://jobs.lever.co/palantir/1345438c-ebfc-4fa5-b545-30c1414f317c/apply"
+        },
+        {
+          "source": "lever",
+          "posting_id": "a8174f9c-6f46-46b4-8e15-d1ff9e37c9eb",
+          "title": "Backend Software Engineer - Defense",
+          "url": "https://jobs.lever.co/palantir/a8174f9c-6f46-46b4-8e15-d1ff9e37c9eb",
+          "description_sha256": "b934cea9c1e364aabe23159a2178dff24df1467c5755967d32c2401c5157ed24",
+          "application_url": "https://jobs.lever.co/palantir/a8174f9c-6f46-46b4-8e15-d1ff9e37c9eb/apply"
+        },
+        {
+          "source": "lever",
+          "posting_id": "d33e0c31-ac7e-4f57-ba74-36f2df6ae2f5",
+          "title": "Backend Software Engineer - Defense",
+          "url": "https://jobs.lever.co/palantir/d33e0c31-ac7e-4f57-ba74-36f2df6ae2f5",
+          "description_sha256": "b934cea9c1e364aabe23159a2178dff24df1467c5755967d32c2401c5157ed24",
+          "application_url": "https://jobs.lever.co/palantir/d33e0c31-ac7e-4f57-ba74-36f2df6ae2f5/apply"
+        }
+      ]
+    },
+    {
+      "name": "Postman",
+      "provider": "lever",
+      "slug": "postman",
+      "observed_at": "2026-10-28T02:11:00.792222+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Scale AI",
+      "provider": "lever",
+      "slug": "scaleai",
+      "observed_at": "2026-10-28T02:11:01.038946+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Sentry",
+      "provider": "lever",
+      "slug": "sentry",
+      "observed_at": "2026-10-28T02:11:01.042883+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Sourcegraph",
+      "provider": "lever",
+      "slug": "sourcegraph",
+      "observed_at": "2026-10-28T02:11:01.094907+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Zapier",
+      "provider": "lever",
+      "slug": "zapier",
+      "observed_at": "2026-10-28T02:11:01.146968+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "OpenAI",
+      "provider": "ashby",
+      "slug": "openai",
+      "observed_at": "2026-10-28T02:11:01.243623+00:00",
+      "status": "observed",
+      "posting_count": 801,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "240d459b-696d-43eb-8497-fab3e56ecd9b",
+          "title": "Research Engineer",
+          "url": "https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b",
+          "description_sha256": "c61adb5077cee1e3da63c3a8e4c694005ec81e9038f5cae672a3a0066112ab90",
+          "application_url": "https://jobs.ashbyhq.com/openai/240d459b-696d-43eb-8497-fab3e56ecd9b/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "7322d344-9325-4a92-8445-0a2c4e9272f8",
+          "title": "Research Engineer, Retrieval & Search, Applied Engineering",
+          "url": "https://jobs.ashbyhq.com/openai/7322d344-9325-4a92-8445-0a2c4e9272f8",
+          "description_sha256": "b4601eebecc397a39a62383969511c5247b8f61098f0418e3b7315b9d678c131",
+          "application_url": "https://jobs.ashbyhq.com/openai/7322d344-9325-4a92-8445-0a2c4e9272f8/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "2560ed50-5535-42b8-b069-9ebc28ce7493",
+          "title": "Researcher, Safety Training",
+          "url": "https://jobs.ashbyhq.com/openai/2560ed50-5535-42b8-b069-9ebc28ce7493",
+          "description_sha256": "a34af10db968f7fb15e6e2e099a7c4004e8a4d84563bed2e34e7de562deac8b6",
+          "application_url": "https://jobs.ashbyhq.com/openai/2560ed50-5535-42b8-b069-9ebc28ce7493/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "3c67f712-697d-48d8-b05c-01be896e61da",
+          "title": "Software Engineer, Scaled Abuse",
+          "url": "https://jobs.ashbyhq.com/openai/3c67f712-697d-48d8-b05c-01be896e61da",
+          "description_sha256": "292c13983a48a3a526af6879f10e364d7c5fe0665399f888e51b63c9f511c377",
+          "application_url": "https://jobs.ashbyhq.com/openai/3c67f712-697d-48d8-b05c-01be896e61da/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "f763c6b3-5167-4a67-b691-4c3fa2c44156",
+          "title": "Software Engineer, Data Infrastructure",
+          "url": "https://jobs.ashbyhq.com/openai/f763c6b3-5167-4a67-b691-4c3fa2c44156",
+          "description_sha256": "0d5d8267bf9a71b5577a42758a4d68856b90947c7d7663549c639369eea2370f",
+          "application_url": "https://jobs.ashbyhq.com/openai/f763c6b3-5167-4a67-b691-4c3fa2c44156/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "d8794980-1d3f-4d82-8b48-811449b6c492",
+          "title": "Training: ML Framework Engineer",
+          "url": "https://jobs.ashbyhq.com/openai/d8794980-1d3f-4d82-8b48-811449b6c492",
+          "description_sha256": "a4bd65fbb5433e666c894c671517439bfc319e79de38a5412de0740ea1a3841a",
+          "application_url": "https://jobs.ashbyhq.com/openai/d8794980-1d3f-4d82-8b48-811449b6c492/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "2cba0d45-7a4f-4f38-ac73-3f8633bf0349",
+          "title": "Software Engineer, Developer Productivity",
+          "url": "https://jobs.ashbyhq.com/openai/2cba0d45-7a4f-4f38-ac73-3f8633bf0349",
+          "description_sha256": "0e3ca5c922eeac10209ef44588f1cf5c14de80e38861e29f21c8c2b80335a964",
+          "application_url": "https://jobs.ashbyhq.com/openai/2cba0d45-7a4f-4f38-ac73-3f8633bf0349/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "fc5bbc77-a30c-4e7a-9acc-8a2e748545b4",
+          "title": "Data Engineer",
+          "url": "https://jobs.ashbyhq.com/openai/fc5bbc77-a30c-4e7a-9acc-8a2e748545b4",
+          "description_sha256": "0dac07cc82a9cf4ae48dbac4bfe586e0aa04f7aa36c4642838870ce50f04ecbd",
+          "application_url": "https://jobs.ashbyhq.com/openai/fc5bbc77-a30c-4e7a-9acc-8a2e748545b4/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "5f0c6579-0bfb-4a06-8a43-1dd371499e10",
+          "title": "Research Scientist",
+          "url": "https://jobs.ashbyhq.com/openai/5f0c6579-0bfb-4a06-8a43-1dd371499e10",
+          "description_sha256": "10948a077e5836be4296ffa189efab1fd51edc58765619832759eac63da85b23",
+          "application_url": "https://jobs.ashbyhq.com/openai/5f0c6579-0bfb-4a06-8a43-1dd371499e10/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "d4dcd344-40cf-44d6-a7dd-172118eb0842",
+          "title": "Software Engineer, Observability",
+          "url": "https://jobs.ashbyhq.com/openai/d4dcd344-40cf-44d6-a7dd-172118eb0842",
+          "description_sha256": "b369e3e0e09b27208dfc729a5c55d6ad524bbda90e6be283c2ed44b5ddf37954",
+          "application_url": "https://jobs.ashbyhq.com/openai/d4dcd344-40cf-44d6-a7dd-172118eb0842/application"
+        }
+      ]
+    },
+    {
+      "name": "Ramp",
+      "provider": "ashby",
+      "slug": "ramp",
+      "observed_at": "2026-10-28T02:11:01.249996+00:00",
+      "status": "observed",
+      "posting_count": 172,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "34413f8d-26bf-4bbc-8ade-eb309a0e2245",
+          "title": "Security Engineer, Cloud",
+          "url": "https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245",
+          "description_sha256": "11a99c70aa96e03372b2b87d6f6ab657718585a9cdeedc0b99f5800614aa894c",
+          "application_url": "https://jobs.ashbyhq.com/ramp/34413f8d-26bf-4bbc-8ade-eb309a0e2245/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "f564dcf9-9390-4a3f-896f-8047a5086040",
+          "title": "Mobile Engineer, Android",
+          "url": "https://jobs.ashbyhq.com/ramp/f564dcf9-9390-4a3f-896f-8047a5086040",
+          "description_sha256": "1ddc8a0ac62c97a05a818ddea259f7880a3bb2e07cda608690bd3d37e2a15e59",
+          "application_url": "https://jobs.ashbyhq.com/ramp/f564dcf9-9390-4a3f-896f-8047a5086040/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "4e64ab86-4e30-403b-b1b9-41dc052570ce",
+          "title": "Software Engineer, Frontend",
+          "url": "https://jobs.ashbyhq.com/ramp/4e64ab86-4e30-403b-b1b9-41dc052570ce",
+          "description_sha256": "36fb437ef1cb789d93cf80559161de555f65b1142f9a60d0a04acde15f4b0fe8",
+          "application_url": "https://jobs.ashbyhq.com/ramp/4e64ab86-4e30-403b-b1b9-41dc052570ce/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "4745807e-82f4-4b1a-857c-dc8dadc73076",
+          "title": "Credit Risk Associate",
+          "url": "https://jobs.ashbyhq.com/ramp/4745807e-82f4-4b1a-857c-dc8dadc73076",
+          "description_sha256": "d5f1ece5944527c48fcd5736acec723676c0a08a2b58a8a3c8c450923282ae4a",
+          "application_url": "https://jobs.ashbyhq.com/ramp/4745807e-82f4-4b1a-857c-dc8dadc73076/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "707d5f91-bcf7-42b2-a0e6-8130bf13e56b",
+          "title": "Account Executive | Strategic",
+          "url": "https://jobs.ashbyhq.com/ramp/707d5f91-bcf7-42b2-a0e6-8130bf13e56b",
+          "description_sha256": "b572e22ee64f6f6715b1c8abc47a915283805b465de2a763de0f2c62219a3c8e",
+          "application_url": "https://jobs.ashbyhq.com/ramp/707d5f91-bcf7-42b2-a0e6-8130bf13e56b/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "4859cd5e-f2a9-44d7-81f7-8bfc0e62369f",
+          "title": "Mobile Engineer, iOS",
+          "url": "https://jobs.ashbyhq.com/ramp/4859cd5e-f2a9-44d7-81f7-8bfc0e62369f",
+          "description_sha256": "b35776772aa94f6d1d3217f90609564a21af385c748a18887ef63559a568a25c",
+          "application_url": "https://jobs.ashbyhq.com/ramp/4859cd5e-f2a9-44d7-81f7-8bfc0e62369f/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "b55447c0-4adc-42eb-9ca2-f88fd44e0e5b",
+          "title": "Partner Development Representative | Accounting",
+          "url": "https://jobs.ashbyhq.com/ramp/b55447c0-4adc-42eb-9ca2-f88fd44e0e5b",
+          "description_sha256": "17c6d3cda398f88df80adec96d6082757d1103a91cc1b37368fc7633ddcef129",
+          "application_url": "https://jobs.ashbyhq.com/ramp/b55447c0-4adc-42eb-9ca2-f88fd44e0e5b/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "60ed4fac-3833-4495-9b0f-75e6dfe4b36c",
+          "title": "Senior Manager, Account Executive | Mid-Market",
+          "url": "https://jobs.ashbyhq.com/ramp/60ed4fac-3833-4495-9b0f-75e6dfe4b36c",
+          "description_sha256": "43b62fb782351f5b89ba80c4e171ef8c3b63823cbc23ba0ec74d7fea14888046",
+          "application_url": "https://jobs.ashbyhq.com/ramp/60ed4fac-3833-4495-9b0f-75e6dfe4b36c/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "b9568fb8-a47e-4738-87fb-a6d88c3a505f",
+          "title": "Account Manager | Commercial",
+          "url": "https://jobs.ashbyhq.com/ramp/b9568fb8-a47e-4738-87fb-a6d88c3a505f",
+          "description_sha256": "a014139fe43f16185f2ca1d0dfc761efeba4813a1f0f6eef1f71283e725fe194",
+          "application_url": "https://jobs.ashbyhq.com/ramp/b9568fb8-a47e-4738-87fb-a6d88c3a505f/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "eca54d0e-232a-4c3e-bfcc-d6c6add393f5",
+          "title": "Product Designer",
+          "url": "https://jobs.ashbyhq.com/ramp/eca54d0e-232a-4c3e-bfcc-d6c6add393f5",
+          "description_sha256": "5c7dda799ceda3b55fd0f92bcb2ae51abeafacbf4076cd0b77791bb0da7f7ade",
+          "application_url": "https://jobs.ashbyhq.com/ramp/eca54d0e-232a-4c3e-bfcc-d6c6add393f5/application"
+        }
+      ]
+    },
+    {
+      "name": "Linear",
+      "provider": "ashby",
+      "slug": "linear",
+      "observed_at": "2026-10-28T02:11:01.273878+00:00",
+      "status": "observed",
+      "posting_count": 32,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "d3bc1ced-3ce4-4086-a050-555055dbb1ff",
+          "title": "Senior / Staff Fullstack Engineer",
+          "url": "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff",
+          "description_sha256": "a186631577d887f2ee6116efb42e91585047e509b4fca83b0ece5ed549fe104b",
+          "application_url": "https://jobs.ashbyhq.com/linear/d3bc1ced-3ce4-4086-a050-555055dbb1ff/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "cd5ae036-0223-427a-b038-ba16ef9dcb32",
+          "title": "Senior / Staff Fullstack Engineer",
+          "url": "https://jobs.ashbyhq.com/linear/cd5ae036-0223-427a-b038-ba16ef9dcb32",
+          "description_sha256": "04e233561d759d7a3113553cc80080138916d5258f98e625c31ce4656eade547",
+          "application_url": "https://jobs.ashbyhq.com/linear/cd5ae036-0223-427a-b038-ba16ef9dcb32/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "069c4628-88d7-4e4d-b393-c996fc7f3076",
+          "title": "Senior / Staff Product Engineer",
+          "url": "https://jobs.ashbyhq.com/linear/069c4628-88d7-4e4d-b393-c996fc7f3076",
+          "description_sha256": "71f49d9921e6231cd84ea9494cadb6dae15535a88dc9c14c7eab7d0bbf8ad34e",
+          "application_url": "https://jobs.ashbyhq.com/linear/069c4628-88d7-4e4d-b393-c996fc7f3076/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "12f8f208-0b9c-4569-bb3d-41c8a197029e",
+          "title": "Senior / Staff Product Engineer",
+          "url": "https://jobs.ashbyhq.com/linear/12f8f208-0b9c-4569-bb3d-41c8a197029e",
+          "description_sha256": "71f49d9921e6231cd84ea9494cadb6dae15535a88dc9c14c7eab7d0bbf8ad34e",
+          "application_url": "https://jobs.ashbyhq.com/linear/12f8f208-0b9c-4569-bb3d-41c8a197029e/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "0c7c2e26-0a98-42cf-a47c-9a3999fb513b",
+          "title": "Product Engineer",
+          "url": "https://jobs.ashbyhq.com/linear/0c7c2e26-0a98-42cf-a47c-9a3999fb513b",
+          "description_sha256": "0589ed5204c77e7b831ffe3118b125ef946c68e52979286e0d38b335ef958203",
+          "application_url": "https://jobs.ashbyhq.com/linear/0c7c2e26-0a98-42cf-a47c-9a3999fb513b/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "b7669c4b-eeca-421d-ba9a-d90203f6fcb2",
+          "title": "Product Manager",
+          "url": "https://jobs.ashbyhq.com/linear/b7669c4b-eeca-421d-ba9a-d90203f6fcb2",
+          "description_sha256": "b8f93b5ca8df252afc971cd047b9baba73c77c96cadf8c2967cdb975c9c28715",
+          "application_url": "https://jobs.ashbyhq.com/linear/b7669c4b-eeca-421d-ba9a-d90203f6fcb2/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "86abcce0-04b2-405c-9a8e-e0ca84813914",
+          "title": "Product Manager",
+          "url": "https://jobs.ashbyhq.com/linear/86abcce0-04b2-405c-9a8e-e0ca84813914",
+          "description_sha256": "cd69e232b83c55e53eebcfdcb4315ead4d96c4c3a8e8754765eaee3ecee2a690",
+          "application_url": "https://jobs.ashbyhq.com/linear/86abcce0-04b2-405c-9a8e-e0ca84813914/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "d062065e-05bb-42ce-a430-ec205695cc2e",
+          "title": "Product Support Specialist, Pacific/Mountain Time",
+          "url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e",
+          "description_sha256": "55c27580d28ae54b8c0fd0b6c927b56897fdf4a2acef44aac8cf3a897a15fc8c",
+          "application_url": "https://jobs.ashbyhq.com/linear/d062065e-05bb-42ce-a430-ec205695cc2e/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "c21af93e-210f-4969-8eaa-90fb16a5b720",
+          "title": "Account Executive, Startups",
+          "url": "https://jobs.ashbyhq.com/linear/c21af93e-210f-4969-8eaa-90fb16a5b720",
+          "description_sha256": "d8a0ff8c0a8c058343a7a2af6ed608119df30e90ea80b865e4c0db2d68652f17",
+          "application_url": "https://jobs.ashbyhq.com/linear/c21af93e-210f-4969-8eaa-90fb16a5b720/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "b4a7764e-c680-4bdf-9956-dc78f2ca94d5",
+          "title": "Senior / Staff Product Engineer, Applied AI",
+          "url": "https://jobs.ashbyhq.com/linear/b4a7764e-c680-4bdf-9956-dc78f2ca94d5",
+          "description_sha256": "e19cd507deaa8f03bfd9dd9d8e181dc68c159a6b8dd4c2d830411eed6fc5c274",
+          "application_url": "https://jobs.ashbyhq.com/linear/b4a7764e-c680-4bdf-9956-dc78f2ca94d5/application"
+        }
+      ]
+    },
+    {
+      "name": "Deel",
+      "provider": "ashby",
+      "slug": "deel",
+      "observed_at": "2026-10-28T02:11:01.415232+00:00",
+      "status": "observed",
+      "posting_count": 0,
+      "sample": []
+    },
+    {
+      "name": "Quora",
+      "provider": "ashby",
+      "slug": "quora",
+      "observed_at": "2026-10-28T02:11:01.424079+00:00",
+      "status": "observed",
+      "posting_count": 9,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "b2462dc7-08d7-4060-8ceb-9a1fa16615fb",
+          "title": "Detection & CorpSec Engineer (Remote)",
+          "url": "https://jobs.ashbyhq.com/quora/b2462dc7-08d7-4060-8ceb-9a1fa16615fb",
+          "description_sha256": "429d4ee5d5cc78b30af7ded688ea1064584c166c89ac3d80f98028a394e0665d",
+          "application_url": "https://jobs.ashbyhq.com/quora/b2462dc7-08d7-4060-8ceb-9a1fa16615fb/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "dce88e1a-d30f-44e6-a471-cf810fc9a449",
+          "title": "Senior Software Engineer - Infrastructure Security (Remote)",
+          "url": "https://jobs.ashbyhq.com/quora/dce88e1a-d30f-44e6-a471-cf810fc9a449",
+          "description_sha256": "8dd39de6988d1f155e42db63f8b9ee3bb970d3ad612b07a92c46f9463d416d40",
+          "application_url": "https://jobs.ashbyhq.com/quora/dce88e1a-d30f-44e6-a471-cf810fc9a449/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "0cf73c29-e74b-4eaf-8dd4-e864d88bcc35",
+          "title": "Senior Machine Learning Engineer, Ads - Quora (Remote)",
+          "url": "https://jobs.ashbyhq.com/quora/0cf73c29-e74b-4eaf-8dd4-e864d88bcc35",
+          "description_sha256": "8b95bca711cf5730764238b627a969504d0a65a80d695940d86d7bf59d650ff2",
+          "application_url": "https://jobs.ashbyhq.com/quora/0cf73c29-e74b-4eaf-8dd4-e864d88bcc35/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "cf34f80e-fe5c-454d-bc9a-4c59993ffda0",
+          "title": "Software Engineer New Grad, Machine Learning Platform - Quora (Remote)",
+          "url": "https://jobs.ashbyhq.com/quora/cf34f80e-fe5c-454d-bc9a-4c59993ffda0",
+          "description_sha256": "80958f8ee4a045c6693235d90ed159adf5fad2b32f01b563f24b63d5bcb1cf0d",
+          "application_url": "https://jobs.ashbyhq.com/quora/cf34f80e-fe5c-454d-bc9a-4c59993ffda0/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "5494e6a1-a973-46af-b9f3-57208eb91b52",
+          "title": "Full Stack Software Engineer, New Grad - Quora (Remote)",
+          "url": "https://jobs.ashbyhq.com/quora/5494e6a1-a973-46af-b9f3-57208eb91b52",
+          "description_sha256": "4f1854af9062d1f81266ce5494aba1c3c9c903459a9576311ca1770aa5e161d7",
+          "application_url": "https://jobs.ashbyhq.com/quora/5494e6a1-a973-46af-b9f3-57208eb91b52/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "b9b477ad-4c43-49f0-b1fb-e7ee218686a7",
+          "title": "Senior Machine Learning Engineer, Ranking - Quora (Remote)",
+          "url": "https://jobs.ashbyhq.com/quora/b9b477ad-4c43-49f0-b1fb-e7ee218686a7",
+          "description_sha256": "bb781659d84d2b8b04b851a9f7a9628bd7121357cc2c2e0812a8a864e12e6a5a",
+          "application_url": "https://jobs.ashbyhq.com/quora/b9b477ad-4c43-49f0-b1fb-e7ee218686a7/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "b0a4e9ff-5d89-41c0-a14e-e66267cfbcac",
+          "title": "Lead Product Manager - Growth, Quora (Remote)",
+          "url": "https://jobs.ashbyhq.com/quora/b0a4e9ff-5d89-41c0-a14e-e66267cfbcac",
+          "description_sha256": "8c3cd61dde166ae04edbc952f10b9caa77087c20c15152fa2408e7404a16f081",
+          "application_url": "https://jobs.ashbyhq.com/quora/b0a4e9ff-5d89-41c0-a14e-e66267cfbcac/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "40659fe7-545e-4b08-b6d7-2567b18b9ed3",
+          "title": "Machine Learning Engineer, New Grad - Quora (Remote)",
+          "url": "https://jobs.ashbyhq.com/quora/40659fe7-545e-4b08-b6d7-2567b18b9ed3",
+          "description_sha256": "368e68f4e667816faedd4e718975b128f35bb4660fde104c06bc36ff5afa7e2c",
+          "application_url": "https://jobs.ashbyhq.com/quora/40659fe7-545e-4b08-b6d7-2567b18b9ed3/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "1027c20b-ae70-4455-91be-73aac13610b6",
+          "title": "Staff Machine Learning Engineer, Recommendation Systems - Quora (Remote)",
+          "url": "https://jobs.ashbyhq.com/quora/1027c20b-ae70-4455-91be-73aac13610b6",
+          "description_sha256": "85914c7d24fa09b7bd229d73c6844eb0a464966cc48536561f9678acc59d0144",
+          "application_url": "https://jobs.ashbyhq.com/quora/1027c20b-ae70-4455-91be-73aac13610b6/application"
+        }
+      ]
+    },
+    {
+      "name": "Cohere",
+      "provider": "ashby",
+      "slug": "cohere",
+      "observed_at": "2026-10-28T02:11:01.539733+00:00",
+      "status": "observed",
+      "posting_count": 117,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "7133d205-5421-4336-a8e2-6037b5f55073",
+          "title": "Senior Full-Stack Engineer, Internal Applications",
+          "url": "https://jobs.ashbyhq.com/cohere/7133d205-5421-4336-a8e2-6037b5f55073",
+          "description_sha256": "a8671a8c71e9b357ffdacdf71adc43424dfb19b00c9c1c7c4b4c6b19a52face8",
+          "application_url": "https://jobs.ashbyhq.com/cohere/7133d205-5421-4336-a8e2-6037b5f55073/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "3136a5a5-06fd-4c82-8b72-a43467e6b128",
+          "title": "Member of Technical Staff, Modeling",
+          "url": "https://jobs.ashbyhq.com/cohere/3136a5a5-06fd-4c82-8b72-a43467e6b128",
+          "description_sha256": "1e173e189cb619064edc6f73868588a41811ffd9fb9a47512a4afd26f477fe84",
+          "application_url": "https://jobs.ashbyhq.com/cohere/3136a5a5-06fd-4c82-8b72-a43467e6b128/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "595a2d50-46a5-4ff9-af1c-d58cea9d8e68",
+          "title": "Revenue Enablement Manager - EMEA",
+          "url": "https://jobs.ashbyhq.com/cohere/595a2d50-46a5-4ff9-af1c-d58cea9d8e68",
+          "description_sha256": "a2794984e3bf124bd15ce0cee8f4d24616fa0d024ece2a735a0be7d9e67a318b",
+          "application_url": "https://jobs.ashbyhq.com/cohere/595a2d50-46a5-4ff9-af1c-d58cea9d8e68/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "443368a3-6276-4b90-9671-27fed40fd6d2",
+          "title": "Senior Member of Technical Staff, Multimodal AI",
+          "url": "https://jobs.ashbyhq.com/cohere/443368a3-6276-4b90-9671-27fed40fd6d2",
+          "description_sha256": "3435f4b922d61d682cb12415dc753235cd8a5d56000308366d987b9abfd6e288",
+          "application_url": "https://jobs.ashbyhq.com/cohere/443368a3-6276-4b90-9671-27fed40fd6d2/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "acec6038-117b-400b-92e3-0745fbb4cf53",
+          "title": "Data Annotation Specialist - German Writer/Translator",
+          "url": "https://jobs.ashbyhq.com/cohere/acec6038-117b-400b-92e3-0745fbb4cf53",
+          "description_sha256": "8ac5dd080fc36458c31cf577dfeb3f04619d3d3e57aa021da5b19d562dee5332",
+          "application_url": "https://jobs.ashbyhq.com/cohere/acec6038-117b-400b-92e3-0745fbb4cf53/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "d42f5fd4-1ffc-45b9-957c-f09862db6af6",
+          "title": "Member of Technical Staff, Training Performance Engineer",
+          "url": "https://jobs.ashbyhq.com/cohere/d42f5fd4-1ffc-45b9-957c-f09862db6af6",
+          "description_sha256": "9a90f01ab626599f6045e92cbb0e1993fb0108afe749f423c71a9f0c7439dc58",
+          "application_url": "https://jobs.ashbyhq.com/cohere/d42f5fd4-1ffc-45b9-957c-f09862db6af6/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "a13207e7-dc82-473f-8ca4-e832452fe8c3",
+          "title": "Member of Technical Staff, Training Infra Engineer",
+          "url": "https://jobs.ashbyhq.com/cohere/a13207e7-dc82-473f-8ca4-e832452fe8c3",
+          "description_sha256": "765fe7eb1a30b405216c3e17faf603f6f99566c8055bc084beb636e7fe081094",
+          "application_url": "https://jobs.ashbyhq.com/cohere/a13207e7-dc82-473f-8ca4-e832452fe8c3/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "291e5dee-dcda-49e6-a1b6-dae0d48f80af",
+          "title": "Forward Deployed Engineer, Infrastructure Specialist (Middle East)",
+          "url": "https://jobs.ashbyhq.com/cohere/291e5dee-dcda-49e6-a1b6-dae0d48f80af",
+          "description_sha256": "abb9b6a42ceadc9e3b337b6f895b7bdb61bcb38de5e042f2ca3b0384a922eccf",
+          "application_url": "https://jobs.ashbyhq.com/cohere/291e5dee-dcda-49e6-a1b6-dae0d48f80af/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "6d0f0753-ff22-46fd-90e9-08998914a8e7",
+          "title": "Solutions Architect - Public Sector",
+          "url": "https://jobs.ashbyhq.com/cohere/6d0f0753-ff22-46fd-90e9-08998914a8e7",
+          "description_sha256": "561aec34ad238f110cf3095dbae739d3341347e1c64ed6b33aca2ee04aceeee2",
+          "application_url": "https://jobs.ashbyhq.com/cohere/6d0f0753-ff22-46fd-90e9-08998914a8e7/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "554a9380-ab50-4338-88a9-c6b8ab19d92e",
+          "title": "Member of Technical Staff, Post-Training",
+          "url": "https://jobs.ashbyhq.com/cohere/554a9380-ab50-4338-88a9-c6b8ab19d92e",
+          "description_sha256": "c742fd12e993f32314045294030fa314c6026fa72b21293d479cd1be743d97c1",
+          "application_url": "https://jobs.ashbyhq.com/cohere/554a9380-ab50-4338-88a9-c6b8ab19d92e/application"
+        }
+      ]
+    },
+    {
+      "name": "Perplexity",
+      "provider": "ashby",
+      "slug": "perplexity",
+      "observed_at": "2026-10-28T02:11:01.819342+00:00",
+      "status": "observed",
+      "posting_count": 132,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "d5bc2302-202f-4596-9c4d-8720d1e79064",
+          "title": "Product Marketing Manager, Partnerships",
+          "url": "https://jobs.ashbyhq.com/perplexity/d5bc2302-202f-4596-9c4d-8720d1e79064",
+          "description_sha256": "b8c64eb1ee791b68cfb752208e4e406b18feb5f0f173af91ddb6a86a5b9fc419",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/d5bc2302-202f-4596-9c4d-8720d1e79064/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "043d6a58-87a1-4e3c-bf47-4dc351b94cf4",
+          "title": "Member of Technical Staff (Software Engineer, Monetization)",
+          "url": "https://jobs.ashbyhq.com/perplexity/043d6a58-87a1-4e3c-bf47-4dc351b94cf4",
+          "description_sha256": "f6e428baf02f55182eb0e7fae5dd3f9aad07600f2d0bd7842ce5ddccd477ddc1",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/043d6a58-87a1-4e3c-bf47-4dc351b94cf4/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "08f1a218-bdff-4cdd-aefe-0d55529b1ece",
+          "title": "Associate Product Marketing Manager",
+          "url": "https://jobs.ashbyhq.com/perplexity/08f1a218-bdff-4cdd-aefe-0d55529b1ece",
+          "description_sha256": "f387f1ed7f4d55b4a8517f61712764fd8cdc7a4ccf7a0cfe91e71287db5f45d4",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/08f1a218-bdff-4cdd-aefe-0d55529b1ece/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "8a976851-9bef-4b07-8d36-567fa9540aef",
+          "title": "Member of Technical Staff (AI Inference Engineer)",
+          "url": "https://jobs.ashbyhq.com/perplexity/8a976851-9bef-4b07-8d36-567fa9540aef",
+          "description_sha256": "e9a294536e9c963a8316455086c3759dddae2f9ea5cccc11de27add80c82a94c",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/8a976851-9bef-4b07-8d36-567fa9540aef/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "598e1f7d-b802-4de2-99ac-90eb2bc33315",
+          "title": "Member of Technical Staff (AI Infrastructure Engineer)",
+          "url": "https://jobs.ashbyhq.com/perplexity/598e1f7d-b802-4de2-99ac-90eb2bc33315",
+          "description_sha256": "e69363afcad8806f042a4a1e881a368bf307eb46e70db0c5e8dd4c184f3cc426",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/598e1f7d-b802-4de2-99ac-90eb2bc33315/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "dd80ab52-34bd-42af-aa5e-6283b7e6c194",
+          "title": "Member of Technical Staff (Backend/Infrastructure Engineer, Search)",
+          "url": "https://jobs.ashbyhq.com/perplexity/dd80ab52-34bd-42af-aa5e-6283b7e6c194",
+          "description_sha256": "1538779f741d8176c2757742686a9108a07459b86d210fd86f23ca25cfeca9b4",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/dd80ab52-34bd-42af-aa5e-6283b7e6c194/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "0190699f-010b-44f2-8399-278899fef018",
+          "title": "Member of Technical Staff (Machine Learning Engineer, Search)",
+          "url": "https://jobs.ashbyhq.com/perplexity/0190699f-010b-44f2-8399-278899fef018",
+          "description_sha256": "5b72b5c4daa60247205995951cf2a4290fc51295ff20bb4ec94978db21ae106a",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/0190699f-010b-44f2-8399-278899fef018/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "27aa1a14-bc59-4613-a65a-38598695076f",
+          "title": "Member of Technical Staff (Search Engine Developer, Search Core)",
+          "url": "https://jobs.ashbyhq.com/perplexity/27aa1a14-bc59-4613-a65a-38598695076f",
+          "description_sha256": "d33779e7029886f13ee5c10e67d317a39cbeeb8c0e2710fc4ef29b8cd63443d0",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/27aa1a14-bc59-4613-a65a-38598695076f/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "94ccf41e-d3e1-41aa-9569-c3bcbffc4184",
+          "title": "Member of Technical Staff (Backend Software Engineer, Search Crawler)",
+          "url": "https://jobs.ashbyhq.com/perplexity/94ccf41e-d3e1-41aa-9569-c3bcbffc4184",
+          "description_sha256": "a7c5efb95f37b1d63bbb6c6e1762835622dd1f5faa918a02a51a007baf83a25d",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/94ccf41e-d3e1-41aa-9569-c3bcbffc4184/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "8fe61c73-0daf-4432-a47d-44714c1ef764",
+          "title": "Member of Technical Staff (AI Researcher)",
+          "url": "https://jobs.ashbyhq.com/perplexity/8fe61c73-0daf-4432-a47d-44714c1ef764",
+          "description_sha256": "c6065d68a3cf89135f72d97fab730f2ccc1effe4d4e6a8eaf9b7f58b8fa6ebf9",
+          "application_url": "https://jobs.ashbyhq.com/perplexity/8fe61c73-0daf-4432-a47d-44714c1ef764/application"
+        }
+      ]
+    },
+    {
+      "name": "Replit",
+      "provider": "ashby",
+      "slug": "replit",
+      "observed_at": "2026-10-28T02:11:01.827174+00:00",
+      "status": "observed",
+      "posting_count": 35,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "659a8e1e-69ba-44c0-a632-96665051a3e8",
+          "title": "Senior Software Engineer, Compute Platform",
+          "url": "https://jobs.ashbyhq.com/replit/659a8e1e-69ba-44c0-a632-96665051a3e8",
+          "description_sha256": "26298a201901857730e0cbd2dec462d8187cff7a0bad4cc1e47cd4db0f9963ab",
+          "application_url": "https://jobs.ashbyhq.com/replit/659a8e1e-69ba-44c0-a632-96665051a3e8/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "22e99380-e48c-4bc3-a870-721411b22957",
+          "title": "Staff Software Engineer, Agentic Commerce & Payments",
+          "url": "https://jobs.ashbyhq.com/replit/22e99380-e48c-4bc3-a870-721411b22957",
+          "description_sha256": "92657511800505625804f13f9b744f6019b4d387295ec5a8789cce8d6959a025",
+          "application_url": "https://jobs.ashbyhq.com/replit/22e99380-e48c-4bc3-a870-721411b22957/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "0170f630-f7c9-4471-8d2f-8c55fb184206",
+          "title": "Engineering Manager, Mobile",
+          "url": "https://jobs.ashbyhq.com/replit/0170f630-f7c9-4471-8d2f-8c55fb184206",
+          "description_sha256": "1ee729de48c1be3dfd752d6624bb14d96c05fbf78e273ad279dde79af1d854c4",
+          "application_url": "https://jobs.ashbyhq.com/replit/0170f630-f7c9-4471-8d2f-8c55fb184206/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "234c9a82-2857-4691-af83-308100806df3",
+          "title": "Senior/Product Marketing Manager",
+          "url": "https://jobs.ashbyhq.com/replit/234c9a82-2857-4691-af83-308100806df3",
+          "description_sha256": "fcafd483814cf7ff6e69b5c4fa7f424c8012ce39f544fbe30ad4ddbbac01b2dd",
+          "application_url": "https://jobs.ashbyhq.com/replit/234c9a82-2857-4691-af83-308100806df3/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "14b3aef3-f926-4db9-8c31-af8ba848fbd8",
+          "title": "Staff Software Engineer, Money",
+          "url": "https://jobs.ashbyhq.com/replit/14b3aef3-f926-4db9-8c31-af8ba848fbd8",
+          "description_sha256": "716e0e0a3d924e33ee6a944ad6338ad4aee159b17ae0d25bf123c2f985f2a5c8",
+          "application_url": "https://jobs.ashbyhq.com/replit/14b3aef3-f926-4db9-8c31-af8ba848fbd8/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "8027a0f4-4837-4e49-a4dd-8ad1bde23277",
+          "title": "Cloud Security Lead",
+          "url": "https://jobs.ashbyhq.com/replit/8027a0f4-4837-4e49-a4dd-8ad1bde23277",
+          "description_sha256": "d62ff13f8e1179374432311b545d574b4abca3dc4d869454fc3452d129de0279",
+          "application_url": "https://jobs.ashbyhq.com/replit/8027a0f4-4837-4e49-a4dd-8ad1bde23277/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "2b5f50b9-0c83-46de-b795-aa71a50f85ae",
+          "title": "Mid-Market Account Manager",
+          "url": "https://jobs.ashbyhq.com/replit/2b5f50b9-0c83-46de-b795-aa71a50f85ae",
+          "description_sha256": "446275c4ae9e21414b03103988ba19a9b0133b5ed2ff969afe625e69dfd412a1",
+          "application_url": "https://jobs.ashbyhq.com/replit/2b5f50b9-0c83-46de-b795-aa71a50f85ae/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "b7f12834-78d2-424d-bf83-0c942815fbf7",
+          "title": "Software Engineer, Enterprise",
+          "url": "https://jobs.ashbyhq.com/replit/b7f12834-78d2-424d-bf83-0c942815fbf7",
+          "description_sha256": "ee275fd2cf94274a54ea2941cc7bd7c0927434fb14a27670572f3daef6cce7f0",
+          "application_url": "https://jobs.ashbyhq.com/replit/b7f12834-78d2-424d-bf83-0c942815fbf7/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "f98605a1-36d2-4b2f-b9be-f66064a02645",
+          "title": "Staff Software Engineer, Replit Cloud",
+          "url": "https://jobs.ashbyhq.com/replit/f98605a1-36d2-4b2f-b9be-f66064a02645",
+          "description_sha256": "b2833ccbc9de2d4a20387f76573d8be3ffc5764aae46230dd44ec8fc073cdec0",
+          "application_url": "https://jobs.ashbyhq.com/replit/f98605a1-36d2-4b2f-b9be-f66064a02645/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "7fa1826e-d7fd-4837-8485-97de895ba7fc",
+          "title": "Senior Software Engineer, Replit Cloud",
+          "url": "https://jobs.ashbyhq.com/replit/7fa1826e-d7fd-4837-8485-97de895ba7fc",
+          "description_sha256": "8c2d08863e3a8e93f28268187b4a496a1a746269fba3b854e5ba5cd39f8dee97",
+          "application_url": "https://jobs.ashbyhq.com/replit/7fa1826e-d7fd-4837-8485-97de895ba7fc/application"
+        }
+      ]
+    },
+    {
+      "name": "Cursor",
+      "provider": "ashby",
+      "slug": "cursor",
+      "observed_at": "2026-10-28T02:11:01.914778+00:00",
+      "status": "observed",
+      "posting_count": 122,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "0ec39ed7-a5dc-4551-bb26-b7f4f9fb4a74",
+          "title": "Software Engineer, Growth",
+          "url": "https://jobs.ashbyhq.com/cursor/0ec39ed7-a5dc-4551-bb26-b7f4f9fb4a74",
+          "description_sha256": "b7fbe259c6e0700a7aae0edac515da66e780d677e0037b1796eb8ed81932e683",
+          "application_url": "https://jobs.ashbyhq.com/cursor/0ec39ed7-a5dc-4551-bb26-b7f4f9fb4a74/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "aef8f0e7-37cd-4d6e-96c9-3af72f588bae",
+          "title": "Software Engineer, RL Data",
+          "url": "https://jobs.ashbyhq.com/cursor/aef8f0e7-37cd-4d6e-96c9-3af72f588bae",
+          "description_sha256": "11217eaaf5556a9f829fbd4b82857d498f60662a051f88ae371d80d86dba5b3c",
+          "application_url": "https://jobs.ashbyhq.com/cursor/aef8f0e7-37cd-4d6e-96c9-3af72f588bae/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "6d576a09-f30d-4e5e-bb58-5d7ef56cb511",
+          "title": "Software Engineer, Infrastructure",
+          "url": "https://jobs.ashbyhq.com/cursor/6d576a09-f30d-4e5e-bb58-5d7ef56cb511",
+          "description_sha256": "8050cc63082e29d030aefaef76acaa48c8d94b7319b04a981dcd43f29c1ee081",
+          "application_url": "https://jobs.ashbyhq.com/cursor/6d576a09-f30d-4e5e-bb58-5d7ef56cb511/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "77bf35db-119c-4533-8187-1e8d5ae08c45",
+          "title": "Software Engineer, Core Services",
+          "url": "https://jobs.ashbyhq.com/cursor/77bf35db-119c-4533-8187-1e8d5ae08c45",
+          "description_sha256": "4ecd36597808c1e490bc30bfb84b00ca0a21bd5b976be9573ded8a9402b2c165",
+          "application_url": "https://jobs.ashbyhq.com/cursor/77bf35db-119c-4533-8187-1e8d5ae08c45/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "e08262e8-c089-488d-9b59-9e21f7702b64",
+          "title": "Software Engineer, Client Infrastructure",
+          "url": "https://jobs.ashbyhq.com/cursor/e08262e8-c089-488d-9b59-9e21f7702b64",
+          "description_sha256": "8772f53a4034e3d99dc2b75bc923567bb2825256e6a73f33cc390b925df4dae7",
+          "application_url": "https://jobs.ashbyhq.com/cursor/e08262e8-c089-488d-9b59-9e21f7702b64/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "03b454f2-c586-48cb-a19c-5fc57be55f43",
+          "title": "Account Executive, Geo Enterprise",
+          "url": "https://jobs.ashbyhq.com/cursor/03b454f2-c586-48cb-a19c-5fc57be55f43",
+          "description_sha256": "5e879411d37c082d673c7f2a5c8e02aafa52ed724fbb9b9b9c60ca76a99543ab",
+          "application_url": "https://jobs.ashbyhq.com/cursor/03b454f2-c586-48cb-a19c-5fc57be55f43/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "36e69353-0452-4bf6-9f35-b1e7307959a7",
+          "title": "Software Engineer, Generalist",
+          "url": "https://jobs.ashbyhq.com/cursor/36e69353-0452-4bf6-9f35-b1e7307959a7",
+          "description_sha256": "63b4bd215024bb72b65af9893eec31007e0984343c5def7a5ab8a140e4851e3b",
+          "application_url": "https://jobs.ashbyhq.com/cursor/36e69353-0452-4bf6-9f35-b1e7307959a7/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "54a9cfcd-570a-4e9c-b52c-bd2336c60991",
+          "title": "Software Engineer, Enterprise",
+          "url": "https://jobs.ashbyhq.com/cursor/54a9cfcd-570a-4e9c-b52c-bd2336c60991",
+          "description_sha256": "c2db920af57ffe8c28e03e7117786362ff0af595f67609d37c01f23238637497",
+          "application_url": "https://jobs.ashbyhq.com/cursor/54a9cfcd-570a-4e9c-b52c-bd2336c60991/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "0aa0650b-f93c-416e-9e2f-4fdf1556fd14",
+          "title": "Software Engineer, ML Research",
+          "url": "https://jobs.ashbyhq.com/cursor/0aa0650b-f93c-416e-9e2f-4fdf1556fd14",
+          "description_sha256": "98dc4fca378bdf8ab1e8d14d9dac9825f4ca7cf0a2e5a8b93968513c8606b125",
+          "application_url": "https://jobs.ashbyhq.com/cursor/0aa0650b-f93c-416e-9e2f-4fdf1556fd14/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "61e4677d-cf3d-458a-bf6c-02287d5d2c39",
+          "title": "Account Executive, Geo Enterprise - San Francisco",
+          "url": "https://jobs.ashbyhq.com/cursor/61e4677d-cf3d-458a-bf6c-02287d5d2c39",
+          "description_sha256": "5e879411d37c082d673c7f2a5c8e02aafa52ed724fbb9b9b9c60ca76a99543ab",
+          "application_url": "https://jobs.ashbyhq.com/cursor/61e4677d-cf3d-458a-bf6c-02287d5d2c39/application"
+        }
+      ]
+    },
+    {
+      "name": "Harvey",
+      "provider": "ashby",
+      "slug": "harvey",
+      "observed_at": "2026-10-28T02:11:01.924609+00:00",
+      "status": "observed",
+      "posting_count": 367,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "977e6184-2dc4-422b-8ab3-bc26bb73f778",
+          "title": "Legal Engineering Manager (Law Firm, Litigation/Regulatory)",
+          "url": "https://jobs.ashbyhq.com/harvey/977e6184-2dc4-422b-8ab3-bc26bb73f778",
+          "description_sha256": "da35c60243c73bb718d198c7fbc7df8814fd16b6dce26bf2b42fd7de81caa9c6",
+          "application_url": "https://jobs.ashbyhq.com/harvey/977e6184-2dc4-422b-8ab3-bc26bb73f778/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "e04146f6-f79a-4023-9523-fe691038b330",
+          "title": "Customer Success Manager, Mid Market, EMEA",
+          "url": "https://jobs.ashbyhq.com/harvey/e04146f6-f79a-4023-9523-fe691038b330",
+          "description_sha256": "69968c6018a5aac43518ec6151139bd5e58224f0b2b9ed2f8c43feda1ffe7056",
+          "application_url": "https://jobs.ashbyhq.com/harvey/e04146f6-f79a-4023-9523-fe691038b330/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "0d750bf9-d3f2-4816-9e28-23d12a0ef2e2",
+          "title": "Enterprise Customer Success Manager",
+          "url": "https://jobs.ashbyhq.com/harvey/0d750bf9-d3f2-4816-9e28-23d12a0ef2e2",
+          "description_sha256": "ac5ede7db52b928ccb44bd101d387fa2b307e5c2ae0e03a84ceb939606830c83",
+          "application_url": "https://jobs.ashbyhq.com/harvey/0d750bf9-d3f2-4816-9e28-23d12a0ef2e2/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "04e17f81-d0a7-4f83-8526-ec4c9532ddcc",
+          "title": "Senior Software Engineer, Frontend",
+          "url": "https://jobs.ashbyhq.com/harvey/04e17f81-d0a7-4f83-8526-ec4c9532ddcc",
+          "description_sha256": "08f40f8ceb98727bbd452bf1ddf2bff2d9b08a42cff880fd368edfb9d0727e99",
+          "application_url": "https://jobs.ashbyhq.com/harvey/04e17f81-d0a7-4f83-8526-ec4c9532ddcc/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "a35efd1c-e5ad-4556-bfa4-d2e13f8b7f1c",
+          "title": "Legal Product Architect",
+          "url": "https://jobs.ashbyhq.com/harvey/a35efd1c-e5ad-4556-bfa4-d2e13f8b7f1c",
+          "description_sha256": "3fe01733adbcbc0a072313300a22f061229fb2ae4e8a3ad586b475826fd6e235",
+          "application_url": "https://jobs.ashbyhq.com/harvey/a35efd1c-e5ad-4556-bfa4-d2e13f8b7f1c/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "787fe815-2f6d-4a9a-8c1e-6205bd105389",
+          "title": "Account Executive, Enterprise, EMEA",
+          "url": "https://jobs.ashbyhq.com/harvey/787fe815-2f6d-4a9a-8c1e-6205bd105389",
+          "description_sha256": "8442bf0d09f1d909ada647d8eb25122358234d0163740d2d98d2572d31ce9b3e",
+          "application_url": "https://jobs.ashbyhq.com/harvey/787fe815-2f6d-4a9a-8c1e-6205bd105389/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "50a8df2a-c50e-4326-ae90-0c9f8ee0cf1d",
+          "title": "Senior Product Security Engineer",
+          "url": "https://jobs.ashbyhq.com/harvey/50a8df2a-c50e-4326-ae90-0c9f8ee0cf1d",
+          "description_sha256": "e105ce39d68d4b1a544daf4f766eae2c869f1a5298b4c232ce1cf754e34ca2f4",
+          "application_url": "https://jobs.ashbyhq.com/harvey/50a8df2a-c50e-4326-ae90-0c9f8ee0cf1d/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "1207bcdf-6186-4f54-ac4d-d0575ed6459a",
+          "title": "Account Executive, Mid Market, EMEA",
+          "url": "https://jobs.ashbyhq.com/harvey/1207bcdf-6186-4f54-ac4d-d0575ed6459a",
+          "description_sha256": "1148ab53fc6df05150a9b6e1a7349be5b76d5159cbca789d9debaeb46a6920ab",
+          "application_url": "https://jobs.ashbyhq.com/harvey/1207bcdf-6186-4f54-ac4d-d0575ed6459a/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "be87aefc-9e03-4294-a86f-a4c5e9fddb44",
+          "title": "Senior Product Operations Manager",
+          "url": "https://jobs.ashbyhq.com/harvey/be87aefc-9e03-4294-a86f-a4c5e9fddb44",
+          "description_sha256": "1bd53a126a6c6aed14370d0eb89dc51463baf9875ad5bfb15030c99334451bc9",
+          "application_url": "https://jobs.ashbyhq.com/harvey/be87aefc-9e03-4294-a86f-a4c5e9fddb44/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "e25c329d-178a-47fa-9278-becd45d9fba3",
+          "title": "Account Executive, Mid-Market",
+          "url": "https://jobs.ashbyhq.com/harvey/e25c329d-178a-47fa-9278-becd45d9fba3",
+          "description_sha256": "4eb6a88005846fc00dc6251e377074f9c93b41f144ac25bcdbde0d59911c7714",
+          "application_url": "https://jobs.ashbyhq.com/harvey/e25c329d-178a-47fa-9278-becd45d9fba3/application"
+        }
+      ]
+    },
+    {
+      "name": "Retool",
+      "provider": "ashby",
+      "slug": "retool",
+      "observed_at": "2026-10-28T02:11:01.965333+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    },
+    {
+      "name": "Supabase",
+      "provider": "ashby",
+      "slug": "supabase",
+      "observed_at": "2026-10-28T02:11:02.112531+00:00",
+      "status": "observed",
+      "posting_count": 64,
+      "sample": [
+        {
+          "source": "ashby",
+          "posting_id": "3b5d54ca-741b-45ac-bd3f-31605a0d3541",
+          "title": "AI Platform Engineer",
+          "url": "https://jobs.ashbyhq.com/supabase/3b5d54ca-741b-45ac-bd3f-31605a0d3541",
+          "description_sha256": "74a2daa505789029732780349dedd6d2fef02b97ba6e05fa33688fd35420747d",
+          "application_url": "https://jobs.ashbyhq.com/supabase/3b5d54ca-741b-45ac-bd3f-31605a0d3541/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "d5573afa-636c-4219-832f-386f498243bf",
+          "title": "Customer Solution Architect (AMER)",
+          "url": "https://jobs.ashbyhq.com/supabase/d5573afa-636c-4219-832f-386f498243bf",
+          "description_sha256": "6fbddef3cfaf4f0ee64a76af46fa68a6080df44e648d06a7c0654b43ae311840",
+          "application_url": "https://jobs.ashbyhq.com/supabase/d5573afa-636c-4219-832f-386f498243bf/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "c01f7436-1fdd-4a3e-8b96-8cadc33b006e",
+          "title": "Support Engineer (EMEA)",
+          "url": "https://jobs.ashbyhq.com/supabase/c01f7436-1fdd-4a3e-8b96-8cadc33b006e",
+          "description_sha256": "4347ac1119691d2988eea9b7a54db7522295f01f158f032afae42af5596c5fe1",
+          "application_url": "https://jobs.ashbyhq.com/supabase/c01f7436-1fdd-4a3e-8b96-8cadc33b006e/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "e4e3ccb7-7b7d-42a2-be0f-26cbb5ae4abd",
+          "title": "Support Engineer (AMER)",
+          "url": "https://jobs.ashbyhq.com/supabase/e4e3ccb7-7b7d-42a2-be0f-26cbb5ae4abd",
+          "description_sha256": "71294115dd4a9e8d5b94fa96a69bb250ce03032d320bba19203e7a2924622827",
+          "application_url": "https://jobs.ashbyhq.com/supabase/e4e3ccb7-7b7d-42a2-be0f-26cbb5ae4abd/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "142135ae-a15f-4ec7-90bb-cb4e7968bc09",
+          "title": "Support Engineer (APAC)",
+          "url": "https://jobs.ashbyhq.com/supabase/142135ae-a15f-4ec7-90bb-cb4e7968bc09",
+          "description_sha256": "28cd4d13c601f39c2957c45dc7e6b5415ac07baac94afc1d6b577a6c36e58db4",
+          "application_url": "https://jobs.ashbyhq.com/supabase/142135ae-a15f-4ec7-90bb-cb4e7968bc09/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "4857bb69-da99-4027-87f1-a6a4d03699b3",
+          "title": "Support Engineer (APAC - Weekends)",
+          "url": "https://jobs.ashbyhq.com/supabase/4857bb69-da99-4027-87f1-a6a4d03699b3",
+          "description_sha256": "a4fe501d8aa1be96fbb1055bedf6f12a2d56e6edb4828f30c95a97c48eb9ef60",
+          "application_url": "https://jobs.ashbyhq.com/supabase/4857bb69-da99-4027-87f1-a6a4d03699b3/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "2e718684-4f75-4a99-8d6b-3b6bd44e4228",
+          "title": "Multigres Engineer",
+          "url": "https://jobs.ashbyhq.com/supabase/2e718684-4f75-4a99-8d6b-3b6bd44e4228",
+          "description_sha256": "a2f02dd52ca078c8177577aabb318cb6315bd796fda50cb8bab1d8dd9bb88843",
+          "application_url": "https://jobs.ashbyhq.com/supabase/2e718684-4f75-4a99-8d6b-3b6bd44e4228/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "a1320bbf-bfae-49a8-a1b7-12eeccaf39ca",
+          "title": "Developer Relations Engineer",
+          "url": "https://jobs.ashbyhq.com/supabase/a1320bbf-bfae-49a8-a1b7-12eeccaf39ca",
+          "description_sha256": "d6f947c53ec17417956c966f592ee4f19d48c6b43e9ef3ad2f895953b0927d43",
+          "application_url": "https://jobs.ashbyhq.com/supabase/a1320bbf-bfae-49a8-a1b7-12eeccaf39ca/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "dcf09dfe-55bc-44ba-b5db-1a2de7f33216",
+          "title": "Support Engineer (AMER - Weekends)",
+          "url": "https://jobs.ashbyhq.com/supabase/dcf09dfe-55bc-44ba-b5db-1a2de7f33216",
+          "description_sha256": "72286dbaa69f618f5e5f619756cbb1e68459be1f2c6a7ccc8ae29e49b5d96f82",
+          "application_url": "https://jobs.ashbyhq.com/supabase/dcf09dfe-55bc-44ba-b5db-1a2de7f33216/application"
+        },
+        {
+          "source": "ashby",
+          "posting_id": "590a0742-97f1-47f4-81a2-567efc939ae2",
+          "title": "Support Engineer (EMEA - Weekends)",
+          "url": "https://jobs.ashbyhq.com/supabase/590a0742-97f1-47f4-81a2-567efc939ae2",
+          "description_sha256": "28a319cc0aa6263ac57b88d60a4d67bdd7817d4be8fedc17a74410c9bf6e428c",
+          "application_url": "https://jobs.ashbyhq.com/supabase/590a0742-97f1-47f4-81a2-567efc939ae2/application"
+        }
+      ]
+    },
+    {
+      "name": "Mercury",
+      "provider": "ashby",
+      "slug": "mercury",
+      "observed_at": "2026-10-28T02:11:02.196608+00:00",
+      "status": "observed",
+      "posting_count": 0,
+      "sample": []
+    },
+    {
+      "name": "Rippling",
+      "provider": "ashby",
+      "slug": "rippling",
+      "observed_at": "2026-10-28T02:11:02.218184+00:00",
+      "status": "failed",
+      "posting_count": null,
+      "failure_type": "HTTPError",
+      "http_status": 404
+    }
+  ],
+  "method": "anonymous GET only; unavailable sources remain failures, never zero observations"
+}
