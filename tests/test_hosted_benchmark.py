@@ -154,6 +154,44 @@ def test_guard_marks_same_frame_document_replacement_incomplete(browser) -> None
     context.close()
 
 
+def test_native_preflight_transition_settles_before_counter_window(browser) -> None:
+    context = browser.new_context()
+    context.add_init_script(run_hosted.GUARD_SCRIPT)
+    page = context.new_page()
+    page.set_content('<iframe srcdoc="<form id=first></form>"></iframe>')
+    diagnostics: list[dict[str, object]] = []
+    page.on("framenavigated", lambda frame: diagnostics.append(
+        {"event": "navigated", "origin_path": run_hosted.origin_path(frame.url)}))
+    page.locator("iframe").evaluate("element => element.srcdoc = '<form id=stable></form>'")
+    page.frames[1].locator("#stable").wait_for(state="attached")
+
+    readiness = run_hosted.await_preflight_readiness(page, diagnostics, timeout_ms=2_000, stable_ms=250)
+
+    assert readiness["ready"] is True
+    assert readiness["diagnostics"]
+    assert all(all(value == 0 for value in frame["counters"].values()) for frame in readiness["baseline"])
+    context.close()
+
+
+def test_transition_after_preflight_baseline_remains_incomplete(browser) -> None:
+    context = browser.new_context()
+    context.add_init_script(run_hosted.GUARD_SCRIPT)
+    page = context.new_page()
+    page.set_content('<iframe srcdoc="<form id=stable></form>"></iframe>')
+    readiness = run_hosted.await_preflight_readiness(page, [], timeout_ms=2_000, stable_ms=250)
+    assert readiness["ready"] is True
+    navigated: list[str] = []
+    page.on("framenavigated", lambda frame: run_hosted.record_navigated_frame(frame, True, navigated))
+
+    page.locator("iframe").evaluate("element => element.srcdoc = '<form id=later></form>'")
+    page.frames[1].locator("#later").wait_for(state="attached")
+    run_hosted.ensure_guard_frames(page)
+
+    snapshot = run_hosted.guard_snapshot(page, [], navigated)
+    assert navigated and snapshot["complete"] is False and snapshot["attempts"] is None
+    context.close()
+
+
 def test_unknown_local_certificate_is_rejected_by_strict_chromium(browser, tmp_path: Path) -> None:
     key = tmp_path / "unknown.key"
     cert = tmp_path / "unknown.crt"

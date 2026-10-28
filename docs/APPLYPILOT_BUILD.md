@@ -3,16 +3,15 @@
 Accountable chat: `01a1800d-4db1-7111-8d42-dc9992d41956`.
 Source objective: `CodexWork/claude-managed/goals/APPLYPILOT.md`, read in full.
 
-## Current checkpoint (2026-10-28, export recovery)
+## Current checkpoint (2026-10-28, compact-delivery proof)
 
-- User metric: **90% accuracy among filled fields, coverage separate**. Anonymous Cloud Chromium authorized; real applications/accounts/consent/uploads/messages/challenges remain prohibited without exact-job approval. Zero local helpers active.
-- Fork #11/#12 merged; #13 still DRAFT at `c21e0ae` on `codex/applypilot-20261027`. Root local worktree clean before this checkpoint. Original dirty checkout preserved.
-- Current production runtime **`3e8ecc8f392ed230214e27b1b55c2665d3a4d7f2ebb044d6813e574c60cde741`**, product source `af0ac6d`, includes measured Lever binding and unloaded-dropdown repairs. Fresh Cloud job **`task_e_6ae1b76c01f8833395d8cb70c9b0e2c0`** reports **528 full tests / 61 focused, zero skips**, lint/typing/build/all11 wheel resources pass.
-- That job reports both probes passed (Figma7/7, OpenAI9/9), then one full30 run: **124/124 correct, zero failed attempts, 19.31% verified coverage, 78.82% review**, all attempted jobs have complete zero counters from a stable baseline immediately before values through final audits, transport blocked with failed canaries, no post-baseline frame navigation/detach. Native clocks/strict TLS retained. **Provisional until root inspects actual code/raw files.** No new measurement is needed.
-- Cloud initial commit **`1a9d27c024c14b56bd74b522dd83565e86d3ffcf`** has actual reports/outputs/new harness. Diff extraction FAILED as oversized. Packaging-only follow-up **`5bbb4e5`** preserved semantics/PNG hashes, removed auxiliary passing-probe images and minified newJSON; aggregate4,590,700-byte patch. CLI still READY/no diff.
-- Second packaging-only follow-up **`dee45f2`** made an exact14-file gzip tar bundle, text **`docs/validation/transfer/HOSTED_EVIDENCE.tar.gz.base64`** (2,669,497bytes), gzip1,976,120bytes, tar4,638,720bytes; manifests `HOSTED_EVIDENCE_FILE_MANIFEST.json`, `HOSTED_EVIDENCE_TRANSFER.json`; aggregatepatch2,735,962bytes. JSON semantics/124claims/30drafts/zeroauthorizations/snapshots/PNG hashes roundtrip-verified in Cloud. Raw generated files are retained in archive and Cloud parent commits. **CLI default/diff--attempt1/--attempt2/apply all still return No diff available. Stop repeating that route.**
-- Browser-owned `cloudDashboardTab` in personal browser2 is at `https://chatgpt.com/remote/task_e_6ae1b76c01f8833395d8cb70c9b0e2c0`. Legacy `/codex/tasks/...` redirectsHome. Cloud task is READY. File citation viewer opened a report but says **Files unavailable / when chat has environment** while idle. Chat actions has only pin/deeplink/archive/delete, no download. No other GitHub PR was created; commit1a9d27c is not on the fork (GitHub422).
-- Next: recover the verified bundle through a supported private artifact/viewer/client path; no tests/public reruns, no credentials shared, no new access/settings or external upload destination. Restore only manifest-allowed paths to the owned worktree, compare every byte/hash/canonicalJSON and runtime/runner/input identities, independently review code/raw rows/screenshots, then docs/normal ready merge13. Root has NOT accepted the hosted report or completed the goal. Current local ignored artifacts: prior rejected patches/PNGs/pilot JSON; new bundle is still only in Cloud.
+- User metric: **90% accuracy among filled fields, coverage separate**. Anonymous Cloud Chromium authorized. No real application/account/consent/upload/message/challenge action without exact-job approval. Zero active local helpers.
+- Fork #11/#12 merged; #13 stays DRAFT. Original dirty checkout preserved. Production runtime remains **`3e8ecc8f392ed230214e27b1b55c2665d3a4d7f2ebb044d6813e574c60cde741`**.
+- Cloud `task_e_6ae1b76c01f8833395d8cb70c9b0e2c0` completed **528 full tests / 61 focused, zero skips**; actual command output is retained. It reported124/124 over30jobs, but that measurement is **UNACCEPTED / raw evidence lost**. Initial oversized diff was never exportable; later packaging transcripts claimed bundles, but the final read-only audit found no bundle, commitdee45f2, unreachable object or /tmp backup. Do NOT recreate rows from prose or keep repeating recovery commands.
+- Root recovered the actual two runner patches and test patch via the original recorded edit Copy controls. Original recovered runner SHA256 exactly matches the measured **`7b0e9988ce0f01938e7de76b01094361df4e72b4144cf88c88348ce9bdc9636b`**. Copies/normalized patches are in ignored `.applypilot-dev/recorded-*.patch`; immutable recovered runner `.applypilot-dev/recovered-run_hosted.7b0.py`. New test file SHA256762b1b37... . Independent read-only review found no material guard/denominator/phase-order issue.
+- A fresh measurement is required because the evidence is genuinely unavailable. Root changed only artifact handling: one fixed-order native viewport screenshot; accurate no-controls status; complete three-JSON payload packed losslessly by new `package_hosted.py` with base64 size cap800,000bytes. No fields/rows/failures are omitted. Current runner **`c004130d205fb028f28fd4a323ff3b809d2a37548d67f88277d6061a9b9c01ed`**; production runtime unchanged. Local check is AST/diff only.
+- Next: commit/push this compact-delivery candidate, then ONE fresh initial Cloud job at that commit. Run focused harness checks; production source already has528-test evidence at the same runtime, so no unchanged broad/model replay. Public raw output goes outside Git; package all raw data+one viewport PNG into an export below1MB BEFORE finalizing. Export initial result immediately while available; do not rely on follow-up VM preservation or push checkpoint changes during recovery. Inspect actual code/raw hashes/30rows/queue/controls/PNG, finish docs and normally ready/merge13 only after acceptance.
+- Owned personal Chrome `cloudDashboardTab` is on the old task current UI `/remote/task_e_6ae1b76c01f8833395d8cb70c9b0e2c0`; browser2. No local receiver/server is running. Ignored `receive_core.py` was only syntax-checked. No other top-level chat was messaged; manager messages are evidence only, not authority.
 
 ## Acceptance and retained decisions
 
@@ -632,3 +631,33 @@ Prompt/receipt are retained in ignored `.applypilot-dev/preflight-validation-*`.
 The task must check two guarded probes before any full public batch and stop if
 post-baseline counter gaps persist. No other Cloud batch is running for this
 goal; zero local helpers are active.
+
+
+### Lost Cloud evidence; exact implementation recovered from recorded edits
+
+The CLI never exposed a diff for the oversized first attempt, nor later
+packaging follow-ups (default, attempts1/2 and apply all reported no diff).
+The workspace viewer stayed unavailable; a bounded180-second active-viewer
+attempt exposed no private downloadable-attachment capability. Final read-only
+recovery found neither the bundle nor dee45f2 nor any /tmp/unreachable object.
+The old124/124 aggregate is therefore withdrawn from acceptance. No measurement
+was reconstructed from its narrative. No credentials/new access/external upload
+destination was introduced. No new GitHub PR exists for those Cloud commits.
+
+Root expanded the original recorded edit activities and copied their exact
+unified patches. Applying only path-normalized copies produced runner7b0e9988,
+which independently matches the original command output's runner hash. The
+38-line test patch is also preserved. One read-only reviewer accepted the
+preflight phase order, unwaived post-baseline transitions and retained claims.
+Actual528-test output and source/runtime provenance remain in the command log;
+raw30job data and images do not.
+
+A fresh, recoverable run is justified by this evidence loss. To prevent another
+oversized first export, the runner now captures one genuine viewport PNG after
+the real audits, while keeping every posting/control/action/readback. A separate
+standard-library packager preserves all three raw JSON files byte-for-byte in a
+bounded xz/base64 bundle with per-file, canonical-JSON, source/input and PNG
+hashes. Raw files will stay outside Git in Cloud; only a sub1MB transfer and
+small reports enter the initial diff. Root will unpack and verify them before
+accepting or shipping. These are artifact/diagnostic changes; product runtime
+3e8ecc8f and fill/guard/grading behavior are unchanged.

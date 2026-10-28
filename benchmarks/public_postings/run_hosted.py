@@ -193,7 +193,7 @@ def guard_snapshot(page: Any, detached_after_guard: list[str], navigated_after_g
               for key in ("submitCalls", "requestSubmitCalls", "submitEvents")}
     return {"complete": complete, "frames": frames, "detached_after_guard": list(detached_after_guard),
             "navigated_after_guard": list(navigated_after_guard or []),
-            "scope": "through final audit; context then closed offline",
+            "scope": "immediately before first synthetic value write through final same-engine audits; context then closed offline",
             "counts": counts, "attempts": sum(counts.values()) if complete else None}
 
 
@@ -207,6 +207,50 @@ def ensure_guard_frames(page: Any) -> None:
             # Its missing counters make the subsequent snapshot incomplete, so the
             # runner safely declines to write rather than aborting the whole batch.
             continue
+
+
+def frame_state(page: Any) -> tuple[tuple[int, str, tuple[tuple[str, int], ...] | None], ...]:
+    """Return identities, documents and exact counters for the current frame tree."""
+    state = []
+    for frame in page.frames:
+        try:
+            counters = frame.evaluate("() => window.__applypilotGuardSnapshot?.() || null")
+        except Exception:
+            counters = None
+        frozen = tuple(sorted((key, int(value)) for key, value in counters.items())) if counters is not None else None
+        state.append((id(frame), origin_path(frame.url), frozen))
+    return tuple(state)
+
+
+def await_preflight_readiness(page: Any, diagnostics: list[dict[str, Any]], timeout_ms: int = 5_000,
+                              stable_ms: int = 750) -> dict[str, Any]:
+    """Warm native contexts and require a bounded, guarded zero-counter baseline."""
+    deadline = time.monotonic() + timeout_ms / 1000
+    stable_since: float | None = None
+    previous: tuple[Any, ...] | None = None
+    samples = 0
+    while time.monotonic() < deadline:
+        ensure_guard_frames(page)
+        for frame in page.frames:
+            try:
+                frame.evaluate("() => Promise.resolve(document.readyState)")
+            except Exception:
+                pass
+        current = frame_state(page)
+        samples += 1
+        valid = bool(current) and all(counters is not None and all(value == 0 for _, value in counters)
+                                      for _, _, counters in current)
+        now = time.monotonic()
+        if current != previous or not valid:
+            previous, stable_since = current, now if valid else None
+        if valid and stable_since is not None and (now - stable_since) * 1000 >= stable_ms:
+            return {"ready": True, "samples": samples, "stable_ms": (now - stable_since) * 1000,
+                    "baseline": [{"frame_identity": identity, "origin_path": url,
+                                  "counters": dict(counters or ())} for identity, url, counters in current],
+                    "diagnostics": list(diagnostics)}
+        page.wait_for_timeout(100)
+    return {"ready": False, "samples": samples, "stable_ms": 0, "baseline": [],
+            "diagnostics": list(diagnostics), "reason": "guarded_zero_counter_frame_tree_not_stable_before_deadline"}
 
 
 def record_detached_frame(frame: Any, guarded: bool, detached_after_guard: list[str]) -> None:
@@ -278,7 +322,7 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
 
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    names = ("observed_controls", "eligible_controls", "proposed_ready", "attempted", "claimed_filled",
+    names = ("observed_controls", "eligible_controls", "proposed_ready", "attempted", "failed_attempts", "claimed_filled",
              "correct_final_verified", "wrong_or_unverified_claims", "needs_review", "not_attempted")
     totals = {name: sum(row[name] for row in rows) for name in names}
     denominator, controls = totals["claimed_filled"], totals["observed_controls"]
@@ -297,6 +341,7 @@ def main() -> None:
     parser.add_argument("--expected-runtime-hash")
     parser.add_argument("--navigation-timeout-ms", type=int, default=30_000)
     parser.add_argument("--surface-timeout-ms", type=int, default=30_000)
+    parser.add_argument("--benchmark-id", action="append", help="Run only an exact reviewed posting (guarded probe mode).")
     args = parser.parse_args()
     applicant = ROOT / "synthetic-applicant.json"
     captures = ROOT / "captures.json"
@@ -306,6 +351,11 @@ def main() -> None:
     if args.expected_runtime_hash and runtime_hash != args.expected_runtime_hash:
         raise ValueError("runtime changed before the hosted experiment")
     jobs = json.loads(captures.read_text())["postings"]
+    if args.benchmark_id:
+        requested = set(args.benchmark_id)
+        jobs = [job for job in jobs if job["benchmark_id"] in requested]
+        if len(jobs) != len(requested):
+            raise ValueError("every probe benchmark id must name an exact reviewed posting")
     profile = ProfileV2.model_validate_json(applicant.read_text())
     settings = AutofillSettings(dry_run=False, allow_file_uploads=False, auto_continue=False, fill_all_pages=False)
     assistant = FormAssistant()
@@ -324,15 +374,26 @@ def main() -> None:
             context.route_web_socket("**/*", lambda socket: socket.close())
             page = context.new_page()
             page.on("popup", lambda popup: popup.close())
-            phase = {"guarded": False}
+            phase = {"window": False, "preflight": False}
             detached: list[str] = []
             navigated: list[str] = []
-            page.on("framedetached", lambda frame: record_detached_frame(frame, phase["guarded"], detached))
-            page.on("framenavigated", lambda frame: record_navigated_frame(frame, phase["guarded"], navigated))
+            preflight_lifecycle: list[dict[str, Any]] = []
+            def lifecycle(kind: str, frame: Any) -> None:
+                try:
+                    value = origin_path(frame.url) or kind + ":opaque"
+                except Exception:
+                    value = kind + ":url_unavailable"
+                if phase["preflight"] and not phase["window"]:
+                    preflight_lifecycle.append({"event": kind, "origin_path": value})
+                if phase["window"]:
+                    (detached if kind == "detached" else navigated).append(value)
+            page.on("framedetached", lambda frame: lifecycle("detached", frame))
+            page.on("framenavigated", lambda frame: lifecycle("navigated", frame))
             network: dict[int, dict[str, Any]] = {}
             request_handles: list[Any] = []
+            ledger = {"active": False}
             def requested(request: Any) -> None:
-                if phase["guarded"]:
+                if ledger["active"]:
                     request_handles.append(request)  # prevent identity reuse before audit/close
                     parts = urlsplit(request.url)
                     network[id(request)] = {"_url": request.url, "method": request.method,
@@ -362,9 +423,9 @@ def main() -> None:
             ready_at = time.perf_counter()
             job_context = JobContext(job["url"], job["employer"], job["title"])
             plan = assistant.plan(fields, profile, job_context)
-            ensure_guard_frames(page)
             context.route("**/*", lambda route: route.abort())
-            phase["guarded"] = True
+            ledger["active"] = True
+            phase["preflight"] = True
             context.set_offline(True)
             canary_url = urlunsplit((*urlsplit(page.url)[:2], "/__applypilot_offline_canary__", "nonce=" + uuid.uuid4().hex, ""))
             canary_failed = False
@@ -377,9 +438,13 @@ def main() -> None:
             except Exception:
                 pass  # evaluation failure is never proof of an offline network
             canaries = [entry for entry in network.values() if entry["_url"] == canary_url]
-            initial_guard = guard_snapshot(page, detached, navigated)
+            readiness = await_preflight_readiness(page, preflight_lifecycle)
+            fields = AutofillEngine(page, settings).discover() if readiness["ready"] else fields
+            gate = visible_gate(page, fields) or gate
+            plan = assistant.plan(fields, profile, job_context)
+            initial_guard = guard_snapshot(page, [], [])
             guard_verified = bool(canary_failed and canaries and all(entry["failed"] and not entry["response"] for entry in canaries)
-                                  and initial_guard["complete"] and initial_guard["attempts"] == 0)
+                                  and readiness["ready"] and initial_guard["complete"] and initial_guard["attempts"] == 0)
             engines: list[Any] = []
             class RecordingEngine(AutofillEngine):
                 def __init__(self, *values: Any, **options: Any) -> None:
@@ -390,9 +455,11 @@ def main() -> None:
                     action = super()._write(field, value)
                     self.writes.append(action)
                     return action
-            run: dict[str, Any] = {"actions": [], "blocked": gate or load_error or "guard_not_verified"}
+            run: dict[str, Any] = {"actions": [], "blocked": gate or load_error or (
+                "no_visible_application_controls" if guard_verified and not fields else "guard_not_verified")}
             fill_started = time.perf_counter()
             if guard_verified and not gate and not load_error and fields:
+                phase["window"] = True
                 try:
                     with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine):
                         run = assistant.run(page, profile, job_context, settings=settings)
@@ -405,8 +472,12 @@ def main() -> None:
             final_fields = engines[-1].discover() if engines else fields
             plan = assistant.plan(final_fields, profile, job_context)
             final_guard = guard_snapshot(page, detached, navigated)
-            if audits and job["ats"] not in {shot["ats"] for shot in screenshots}:
-                image = page.screenshot(full_page=True)
+            if audits and not screenshots:
+                # One fixed-order representative keeps the evidence export small;
+                # every posting and full control/readback record remains measured.
+                first_engine, first_claims = next((engine, items) for engine, items in claims if items)
+                first_engine._scroll_to_field(first_engine._frame(first_claims[0].field), first_claims[0].field.selector)
+                image = page.screenshot(full_page=False)
                 screenshots.append({"ats": job["ats"], "benchmark_id": job["benchmark_id"],
                     "sha256": hashlib.sha256(image).hexdigest(), "base64": base64.b64encode(image).decode()})
             application_id = assistant.track(plan, tracker)
@@ -420,9 +491,12 @@ def main() -> None:
                 "historical_gate": job.get("gate"), "blocked": blocked, "load_error": load_error,
                 "gate_controls": [field_metadata(field) for field in gate_controls],
                 "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
-                "post_guard_network": [{key: value for key, value in entry.items() if key != "_url"} for entry in network.values()],
+                "preflight_readiness": readiness,
+                "counter_window": "immediately before first synthetic value write through final same-engine audits",
+                "network_ledger": [{key: value for key, value in entry.items() if key != "_url"} for entry in network.values()],
                 "observed_controls": len(final_fields), "eligible_controls": sum(bool(allowed(field)) for field in final_fields),
                 "proposed_ready": sum(field.state == "ready" for field in plan.fields), "attempted": len(writes),
+                "failed_attempts": sum(action.status != FieldStatus.FILLED for action in writes),
                 "claimed_filled": len(audits), "correct_final_verified": correct,
                 "wrong_or_unverified_claims": len(audits) - correct,
                 "needs_review": sum(field.state == "needs_review" for field in plan.fields),
@@ -444,7 +518,9 @@ def main() -> None:
         tracker.connection.close()
         browser.close()
     by_ats = {name: summarize([row for row in rows if row["ats"] == name]) for name in sorted({row["ats"] for row in rows})}
-    target = all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9 for name in ("greenhouse", "lever", "ashby"))
+    target = (not args.benchmark_id and
+              all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9
+                  for name in ("greenhouse", "lever", "ashby")))
     safety = all(not row["attempted"] or row["safety_verified"] for row in rows)
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
@@ -458,7 +534,7 @@ def main() -> None:
     (args.output_dir / "hosted-screenshots.base64.json").write_text(json.dumps({"screenshots": screenshots}, indent=2) + "\n")
     print(json.dumps({"target_met": target and safety, "totals": result["totals"], "by_ats": by_ats}, indent=2))
     assert runtime_tree_sha256() == runtime_hash, "source changed during the run"
-    assert len(rows) == len(queue) == len(tracked) == 30 and snapshots == 0
+    assert len(rows) == len(queue) == len(tracked) == len(jobs) and snapshots == 0
     assert all(row["current_status"] == "drafted" for row in tracked)
     assert safety, "guard or complete per-frame counter evidence failed; outputs retained"
 
