@@ -95,3 +95,29 @@ def test_linter_reports_dangling_controls_and_missing_capabilities() -> None:
     assert "actions[0] references unknown control" in errors
     assert any(error.startswith("missing required operations:") for error in errors)
     assert any(error.startswith("missing repeated groups:") for error in errors)
+
+
+def test_recipe_executor_fills_full_name_and_repeated_groups_without_submission():
+    from playwright.sync_api import sync_playwright
+    from applypilot.autofill import AutofillSettings
+    from applypilot.recipes import RecipeExecutor
+    url = 'https://jobs.lever.co/example/11111111-1111-1111-1111-111111111111/apply'
+    markup = '''<form onsubmit="window.submitted=true;return false">
+    <label>Name<input name="name"></label><label>Email<input name="email" type="email"></label>
+    <fieldset><legend>Education</legend><label>School<input name="school"></label><label>Degree<input name="degree"></label></fieldset>
+    <button type="button" onclick="const f=document.querySelector('fieldset').cloneNode(true);f.querySelectorAll('input').forEach(x=>x.value='');this.before(f)">Add Education</button>
+    <button type="submit">Submit application</button></form>'''
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route('**/*', lambda route: route.fulfill(body=markup, content_type='text/html'))
+        page.goto(url)
+        executor = RecipeExecutor(page, load_recipe('lever'), settings=AutofillSettings(dry_run=False))
+        result = executor.execute({'contact': {'full_name':'Example Candidate','email':'example@example.test'},
+                                   'education':[{'institution':'Example University','degree':'BS'}, {'institution':'Second School','degree':'MS'}]})
+        assert page.locator('[name=name]').input_value() == 'Example Candidate'
+        assert page.locator('fieldset').count() == 2
+        assert page.locator('fieldset').nth(1).get_by_label('School', exact=True).input_value() == 'Second School'
+        assert any(item.target=='education.1.institution' and item.state=='filled' for item in result)
+        assert page.evaluate('() => window.submitted === true') is False
+        browser.close()

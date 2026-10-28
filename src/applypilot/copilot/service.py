@@ -6,11 +6,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from dataclasses import asdict, dataclass, field as dataclass_field
+from dataclasses import asdict, dataclass, replace, field as dataclass_field
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
-from applypilot.answers import AnswerBank
+from applypilot.answers import AnswerBank, AnswerService, Question, QuestionKind
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
@@ -43,6 +43,7 @@ class FieldProposal:
     value: Any = None
     confidence: float = 0.0
     options: tuple[str, ...] = ()
+    suggested_value: Any = None
 
 
 @dataclass(frozen=True)
@@ -195,11 +196,28 @@ class FormAssistant:
         return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings)
 
     def run(self, page: Any, profile: ProfileV2, job: JobContext, *, settings: AutofillSettings | None = None) -> dict[str, Any]:
+        if page.locator("input[type='password']").count():
+            return {"blocked": "account_gate_requires_specific_job_review", "actions": [], "submission_authorized": False}
         engine = AutofillEngine(page, settings or AutofillSettings())
         plan = self.plan(engine.discover(), profile, job)
         values = {field.field_id: field.value for field in plan.fields if field.state == "ready"}
         actions = engine.run(values)
         return {"plan": plan.to_dict(), "actions": [asdict(action) for action in actions], "discovery_errors": engine.discovery_errors}
+
+    @staticmethod
+    def suggest(plan: FormPlan, service: AnswerService) -> FormPlan:
+        """Explicitly requested suggestions stay in review and are never fill values."""
+        questions = [Question(
+            field.field_id, field.label,
+            QuestionKind.SINGLE_CHOICE if field.options else QuestionKind.TEXT,
+            field.options,
+            requires_applicant_fact=field.slot != "unknown",
+            context_key=canonicalize_url(plan.job.url),
+        ) for field in plan.fields if field.state == "needs_review" and not _LEGAL.search(field.label)]
+        answers = service.answer(questions, job_description=plan.job.description,
+                                 form_context=json.dumps({"url": plan.job.url, "employer": plan.job.employer, "role": plan.job.title}))
+        proposed = {answer.question_id: answer.value for answer in answers}
+        return replace(plan, fields=tuple(replace(field, suggested_value=proposed.get(field.field_id)) for field in plan.fields))
 
     @staticmethod
     def track(plan: FormPlan, tracker: ApplicationTracker) -> str:

@@ -44,11 +44,14 @@ def test_saved_answer_normalizes_and_reuses_only_after_approval(tmp_path) -> Non
     assert AnswerBank(tmp_path / "answers.json").lookup("later", question.text) is None
 
     service.approve(proposed)
-    saved = AnswerBank(tmp_path / "answers.json").lookup("later", "  WHY are you interested in this role  ")
+    saved = AnswerBank(tmp_path / "answers.json").lookup(
+        "later", "  WHY are you interested in this role  ", context_key=proposed.context_key,
+    )
     assert saved is not None
     assert saved.status == AnswerStatus.APPROVED
     assert saved.source == AnswerSource.SAVED
     assert saved.value == "Concise synthetic answer."
+    assert AnswerBank(tmp_path / "answers.json").lookup("later", question.text, context_key="different-job") is None
     assert (tmp_path / "answers.json").stat().st_mode & 0o777 == 0o600
 
 

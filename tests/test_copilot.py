@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Integration and negative cases for the assembled form-assistance boundary."""
+from pathlib import Path
+
 import pytest
 
 from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus, AnswerService, Question, QuestionKind
@@ -124,3 +126,43 @@ def test_confirmation_adapter_excludes_rejected_values():
 def test_engine_has_no_automatic_submission_switch():
     with pytest.raises(ValueError, match="cannot submit"):
         AutofillSettings(auto_submit=True, dry_run=False)
+
+
+def test_copilot_run_connects_mock_discovery_to_canonical_snapshot_and_run(tmp_path, monkeypatch):
+    import json
+    from datetime import datetime, timezone
+    from applypilot import config
+    from applypilot import cli
+    from applypilot.aggregation.models import RawJob, SourceKind, SourceCapability
+    from applypilot.copilot.runner import start_or_resume
+    from applypilot.workflow import WorkflowStore
+
+    class Source:
+        kind = SourceKind.DIRECT_ATS
+        capability = SourceCapability.AUTOMATIC_PUBLIC
+        async def search(self, request):
+            assert request.query_terms == ('product intern',)
+            yield RawJob(source=self.kind, source_job_id='fixture-1', title='Product Intern', company='Example',
+                         location='Austin, TX', official_url='https://jobs.lever.co/example/fixture-1',
+                         discovery_url='https://jobs.lever.co/example/fixture-1', description='Paid Summer 2027 product internship.',
+                         observed_at=datetime.now(timezone.utc))
+
+    app_dir = tmp_path / 'app'
+    monkeypatch.setattr(config, 'APP_DIR', app_dir)
+    resume = tmp_path / 'resume.txt'
+    resume.write_text('Example Candidate\nReviewed Python and SQL experience.\n')
+    monkeypatch.setattr(config, 'RESUME_PATH', resume)
+    monkeypatch.setattr(config, 'load_profile', lambda: {'personal': {'full_name':'Example Candidate', 'email':'example@example.test'}})
+    monkeypatch.setattr(cli, '_aggregation_data_paths', lambda: (app_dir/'aggregation.sqlite3', app_dir/'aggregation-runs', app_dir/'cache.sqlite3'))
+    monkeypatch.setattr(cli, '_build_aggregation_sources', lambda **kwargs: [Source()])
+    result = start_or_resume(query='product internships in Austin', terms=['product intern'], locations=['Austin, TX'],
+                             run_id=None, response=None, snapshot=None)
+    assert result['submission_authorized'] is False
+    assert result['snapshot'].endswith('@1')
+    run_dir = Path(result['run_dir'])
+    payload = json.loads((run_dir/'aggregation_snapshot.json').read_text())
+    assert payload['candidate_count'] == 1
+    with WorkflowStore(app_dir/'workflow.sqlite3') as store:
+        assert store.run_query(result['run_id']) == 'product internships in Austin'
+        assert store.connection.execute('SELECT COUNT(*) FROM workflow_approvals').fetchone()[0] == 0
+    assert not list(run_dir.rglob('submit.*.request.json'))

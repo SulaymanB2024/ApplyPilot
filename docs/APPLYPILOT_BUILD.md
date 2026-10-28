@@ -61,6 +61,38 @@ submission completion rule is superseded for this goal by dry-run-only proof.
 
 ## Remaining work and next action
 
+### Integration checkpoint (same chat, October 27 evening)
+
+All nine actual patches were exported and imported in `ab4e2bc`; J1's first export
+timed out, its explicit-attempt retry succeeded. J3's extra parent `decide/__init__`
+was excluded so the J2 public API remains intact and `decide.forms` is directly
+importable. Cloud validation task `task_e_6ae150315654833393e56671e1f06238`
+reported 73 focused and 463 total tests passing, zero skips, including installed
+Chromium, plus Ruff and strict mypy on the configured three files. Its reviewed
+report is `docs/validation/APPLYPILOT_IMPORT_VALIDATION.md`. That evidence covers
+`ab4e2bc`, not later changes.
+
+One independent read-only helper completed review; zero helpers remain active.
+Root repaired job/choice-scoped saved answers (including C++/C# key collisions),
+screening polarity/country/future-sponsorship scope and ProfileV2 paths, tracker
+identity and immutable sent snapshots, decision evidence contamination and
+sensitive wording gaps, shadow/iframe/dynamic-field discovery, deferred readback,
+and the unconditional autofill Submit switch. Root added a `copilot` composition
+layer and per-job CLI queue, with plan digests checked by canonical approval and
+execution. Candidate `64cf345` is pushed to the fork; a cloud-only validation
+task is recorded in `.applypilot-dev/integration-validation-receipt.json`.
+Newer working edits add recipe execution and optional review-only LLM proposals;
+they are not yet validated or shipped. The original checkout remains untouched.
+
+Next: import the 64cf345 validation report and fix actual failures; finish and
+test recipe execution and CLI composition; replace the unmeasured J2 baseline
+claim with real train/calibration/test measurements and genuinely attempted open
+candidates; collect and dry-run 30 complete hosted forms across all five named
+ATSs in personal Chrome; repair measured failures; finish README/quick-start,
+review diff, and deliver through the normal fork PR path. No live application,
+account, employer message, or real-profile upload has occurred. Do not invoke
+submission/approval commands on the user's data during this goal.
+
 Review exported patches and actual cloud evidence; integrate compatible code,
 repair material gaps, wire CLI and exact approval handling, run cloud checks,
 measure public-posting dry runs, and deliver README/quick-start/report through

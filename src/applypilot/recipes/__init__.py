@@ -7,12 +7,15 @@ needs-review state.
 
 from .loader import RecipeError, available_recipes, load_recipe, match_recipe
 from .models import Action, AtsRecipe, Control, Selector, SiteMatch, SuccessDetection
+from .executor import RecipeExecutor, RecipeOutcome
 
 __all__ = [
     "Action",
     "AtsRecipe",
     "Control",
     "RecipeError",
+    "RecipeExecutor",
+    "RecipeOutcome",
     "Selector",
     "SiteMatch",
     "SuccessDetection",

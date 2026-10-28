@@ -9,7 +9,7 @@ from typing import Optional
 
 import typer
 
-from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus
+from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus, AnswerService
 from applypilot.autofill import FieldState
 from applypilot.copilot.service import FormAssistant, JobContext, checked_plan, confirmed_profile, load_profile, ranked_profile_skills, write_private_json
 from applypilot.tracker import ApplicationTracker
@@ -48,6 +48,7 @@ def fields(
     run_id: str = typer.Option(..., "--run-id"),
     candidate: str = typer.Option(..., "--candidate"),
     snapshot: Path = typer.Option(..., "--snapshot", exists=True, dir_okay=False),
+    suggest_answers: bool = typer.Option(False, "--suggest-answers", help="Use your configured LLM for proposals; all generated answers require review."),
 ) -> None:
     """Plan captured browser controls using the run's confirmed local facts."""
     _bootstrap()
@@ -61,6 +62,8 @@ def fields(
             raise typer.BadParameter("candidate is not in this run's reviewed shortlist")
         row = matches[0]
         data = json.loads(snapshot.read_text(encoding="utf-8"))
+        if data.get("gate") in {"login", "captcha", "account_creation"}:
+            raise typer.BadParameter("observed account/challenge gate requires review; no form fill is authorized")
         if canonicalize_url(str(data.get("url", ""))) != canonicalize_url(row["official_url"]):
             raise typer.BadParameter("browser snapshot belongs to a different job URL")
         fact_digest, raw_profile = _confirmed_form_fact_snapshot(store, run_id)
@@ -81,6 +84,8 @@ def fields(
             row["official_url"], row["company"], row["title"], str(row.get("requisition_id") or ""),
             str(data.get("job_description") or ""),
         ), source_fact_digest=fact_digest, documents=documents)
+        if suggest_answers:
+            plan = assistant.suggest(plan, AnswerService(assistant.answer_bank))
         payload = plan.to_dict()
         path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
         write_private_json(path, payload)

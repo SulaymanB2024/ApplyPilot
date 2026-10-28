@@ -72,9 +72,10 @@ review behavior but may not exercise live Continue or Submit controls.
 `pyproject.toml` is the package source of truth and Hatch builds `src/applypilot`, including the
 shipped YAML configuration. The development extra previously omitted a type checker. Packaging
 checks should eventually verify sdist and wheel contents and install each artifact in a clean
-environment. The first slice adds one least-privilege GitHub Actions job for Ruff, strict mypy,
-and the complete pytest suite on Python 3.11, matching the minimum supported runtime. A later
-matrix can add 3.12 and 3.13 after the minimum-runtime gate is stable.
+environment. Integration extends the existing least-privilege CI workflow with configured
+strict mypy and Chromium installation for executable offline form fixtures. The existing
+Python 3.11, 3.12, and 3.13 matrix is retained; the duplicate candidate Quality workflow was
+folded into it. Cloud execution evidence and GitHub billing availability remain separate.
 
 ## Target module layout
 

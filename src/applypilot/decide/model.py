@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import math
 import re
+import json
+from pathlib import Path
+from functools import lru_cache
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from enum import StrEnum
@@ -90,19 +93,39 @@ def _description(label: str, context: Any) -> str:
     return " ".join((label, *sorted(aliases)))
 
 
-def _score(query: str, label: str, description: str) -> float:
+def _features(query: str, label: str, description: str) -> list[float]:
     query_tokens = _tokens(query)
     label_tokens = _tokens(description)
     overlap = len(query_tokens & label_tokens)
     union = len(query_tokens | label_tokens) or 1
-    score = 3.2 * overlap / union
     normalized_query = " ".join(_TOKEN.findall(query.casefold()))
-    for phrase in _ALIASES.get(label.casefold(), set()):
-        if phrase in normalized_query:
-            score += 2.8
-    if label.casefold() in normalized_query:
-        score += 1.5
-    return score
+    alias = any(
+        re.search(r"(?<!\w)" + re.escape(" ".join(_TOKEN.findall(phrase.casefold()))) + r"(?!\w)", normalized_query)
+        for phrase in _ALIASES.get(label.casefold(), set())
+    )
+    label_phrase = " ".join(_TOKEN.findall(label.casefold()))
+    exact = bool(label_phrase and re.search(r"(?<!\w)" + re.escape(label_phrase) + r"(?!\w)", normalized_query))
+    return [overlap / union, overlap / max(1, len(label_tokens)), float(alias), float(exact)]
+
+
+@lru_cache(maxsize=1)
+def _parameters() -> dict[str, Any]:
+    path = Path(__file__).with_name("baseline.json")
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1:
+        raise ValueError("unsupported decision parameter schema")
+    for values in data["parameters"].values():
+        if len(values["weights"]) != 4 or not all(math.isfinite(x) for x in values["weights"]):
+            raise ValueError("decision weights must be finite")
+        if not math.isfinite(values["temperature"]) or values["temperature"] <= 0:
+            raise ValueError("decision temperature must be positive and finite")
+    return data["parameters"]
+
+
+def _score(query: str, label: str, description: str, *, weights: Sequence[float] = (3.2, 0.0, 2.8, 1.5)) -> float:
+    return sum(weight * feature for weight, feature in zip(weights, _features(query, label, description), strict=True))
 
 
 def _softmax(scores: list[float], temperature: float) -> list[float]:
@@ -138,6 +161,7 @@ def decide(
 
     # Category descriptions define labels; they are not evidence for the query.
     query = _text({key: value for key, value in context.items() if key != "label_descriptions"}) if isinstance(context, Mapping) else context
+    parameters = _parameters().get(decision_kind.value, {})
     review_label = next(
         (label for label in categories if label.casefold() in {"needs_review", "unknown"}),
         None,
@@ -147,9 +171,9 @@ def decide(
             raise ValueError("sensitive or authorization decisions require a needs_review label")
         scores = [8.0 if label == review_label else 0.0 for label in categories]
     else:
-        scores = [_score(query, label, _description(label, context)) for label in categories]
+        scores = [_score(query, label, _description(label, context), weights=parameters.get("weights", (3.2, 0.0, 2.8, 1.5))) for label in categories]
 
-    probabilities = _softmax(scores, _TEMPERATURE[decision_kind])
+    probabilities = _softmax(scores, parameters.get("temperature", _TEMPERATURE[decision_kind]))
     ranked = sorted(zip(categories, probabilities, strict=True), key=lambda item: (-item[1], item[0]))
     winner, probability = ranked[0]
     result = Decision(
