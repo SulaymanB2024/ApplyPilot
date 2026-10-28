@@ -1,6 +1,7 @@
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
 from pathlib import Path
+import pytest
 
 from playwright.sync_api import sync_playwright
 
@@ -66,3 +67,57 @@ def test_phone_country_requires_one_prefix_match():
     profile = ProfileV2.model_validate({"contact": {"country": "United States"}})
     plan = assistant.plan([field], profile, JobContext(field.frame_url, "Example", "Engineer"))
     assert plan.fields[0].value == "United States +1"
+
+
+@pytest.mark.parametrize(("label", "dry_run"), [
+    ("I consent to privacy terms", False),
+    ("Are you a US citizen?", False),
+    ("Confirm you are not a bot auto-applying", False),
+    ("School", True),
+])
+def test_active_discovery_leaves_held_sensitive_challenge_and_dry_run_controls_untouched(label, dry_run):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.abort())
+        page.set_content('<label for="choice">' + label + '</label>'
+            '<input id="choice" role="combobox" aria-controls="choices" aria-expanded="false">'
+            '<script>window.touches=0; for (const event of ["focus","keydown","click"]) '
+            'document.querySelector("#choice").addEventListener(event,()=>{'
+            'window.touches++; document.querySelector("#choice").value="UNREVIEWED";});</script>')
+        result = FormAssistant().run(page, ProfileV2(), JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
+            settings=AutofillSettings(dry_run=dry_run, auto_continue=False, fill_all_pages=False))
+        assert page.evaluate("window.touches") == 0
+        assert page.locator("#choice").input_value() == ""
+        assert not result["filled_claims"] and result["submission_authorized"] is False
+        if "auto-applying" in label:
+            assert result["blocked"] == "applicant_challenge_requires_user_action"
+        browser.close()
+
+
+def test_later_challenge_prevents_earlier_ordinary_combobox_interaction():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('<label for="school">School</label><input id="school" role="combobox">'
+            '<label for="challenge">Confirm you are not a bot auto-applying</label><input id="challenge">'
+            '<script>window.touches=0; document.querySelector("#school").addEventListener("focus",()=>window.touches++);</script>')
+        result = FormAssistant().run(page, ProfileV2(), JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
+            settings=AutofillSettings(dry_run=False))
+        assert page.evaluate("window.touches") == 0
+        assert result["blocked"] == "applicant_challenge_requires_user_action"
+        browser.close()
+
+
+def test_assistant_still_enumerates_and_fills_an_ordinary_confirmed_combobox():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.abort())
+        page.goto(FIXTURE.as_uri())
+        result = FormAssistant().run(page, ProfileV2(contact={"country": "United States"}),
+            JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
+            settings=AutofillSettings(dry_run=False, auto_continue=False, fill_all_pages=False))
+        assert any(action["field"]["control_id"] == "residence" for action in result["filled_claims"]), result
+        assert page.locator("#residence").evaluate("el => el.parentElement.querySelector('[data-single-value]').textContent") == "United States"
+        browser.close()

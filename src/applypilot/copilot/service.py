@@ -402,10 +402,19 @@ class FormAssistant:
                 if not fields:
                     blocked = "no_application_fields_observed"
                     break
-                fields = engine.enumerate_options(fields)
-                if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):
+                def context_text(field):
+                    return " ".join((field.label, field.section_heading, field.nearby_text))
+                if any(re.search(r"not a bot auto-applying|figure out the correct secret", context_text(field), re.I) for field in fields):
                     blocked = "applicant_challenge_requires_user_action"
                     break
+                if not options.dry_run:
+                    # Opening a combobox can itself commit a highlighted value.
+                    # Leave held/sensitive controls untouched during discovery.
+                    eligible = [field for field in fields if not (
+                        _LEGAL.search(context_text(field)) or _SENSITIVE.search(context_text(field))
+                    )]
+                    enriched = {(field.frame_index, field.field_id): field for field in engine.enumerate_options(eligible)}
+                    fields = [enriched.get((field.frame_index, field.field_id), field) for field in fields]
                 plan = self.plan(fields, profile, job, documents=document_variants, source_fact_digest=source_fact_digest)
                 if application_binding:
                     plan = replace(plan, application_binding=dict(application_binding))
