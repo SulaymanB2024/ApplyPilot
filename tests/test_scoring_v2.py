@@ -127,3 +127,44 @@ def test_file_name_expectation_matches_readback() -> None:
 
     assert _one_control_score(expectation, "morgan-example-resume.pdf") == "correct"
     assert _one_control_score(expectation, "different-resume.pdf") == "missed"
+
+
+def _radio(identifier: str, label: str) -> dict:
+    field = control(identifier, label, "Are you authorized?", "radio")
+    field.update({"stable_key_sha256": "key-" + identifier, "frame_index": 0})
+    return field
+
+
+RADIO_EXPECTATIONS = {("tiny-1", "are you authorized?"): {
+    "category": "expected", "answer": ["Yes"], "members": {"yes": "selected", "no": "unselected"}}}
+
+
+def test_unwritten_unselected_option_counts_only_when_the_answer_is_verified() -> None:
+    yes, no = _radio("yes", "Yes"), _radio("no", "No")
+    answered = {"postings": [{
+        "benchmark_id": "tiny-1", "ats": "lever", "controls": [yes, no],
+        "audits": [{"field": yes, "final_verified": True, "final_readback": {"found": True, "value": True}}],
+        "member_readbacks": [{"field": no, "checked": False}],
+    }]}
+    assert [row["category"] for row in score_results(answered, RADIO_EXPECTATIONS)["controls"]] == [
+        "correct", "correct_unselected"]
+
+    unanswered = {"postings": [{
+        "benchmark_id": "tiny-1", "ats": "lever", "controls": [yes, no], "audits": [],
+        "member_readbacks": [{"field": yes, "checked": False}, {"field": no, "checked": False}],
+    }]}
+    assert [row["category"] for row in score_results(unanswered, RADIO_EXPECTATIONS)["controls"]] == [
+        "missed", "missed"]
+
+
+def test_claims_join_by_selector_identity_when_the_label_changes() -> None:
+    claimed = {"field_id_sha256": "label-before", "stable_key_sha256": "resume-input", "frame_index": 0,
+               "label": "Resume/CV", "section_heading": "Resume/CV", "control_type": "file"}
+    final = dict(claimed, field_id_sha256="label-after", label="Resume/CV morgan-example-resume.pdf")
+    data = {"postings": [{
+        "benchmark_id": "tiny-1", "ats": "lever", "controls": [final],
+        "audits": [{"field": claimed, "final_verified": True,
+                    "final_readback": {"found": True, "files": ["morgan-example-resume.pdf"]}}],
+    }]}
+    expectations = {("tiny-1", "resume/cv"): {"category": "expected", "answer": "morgan-example-resume.pdf"}}
+    assert score_results(data, expectations)["controls"][0]["category"] == "correct"

@@ -97,9 +97,12 @@ def field_key(field: FieldState) -> tuple[int, str]:
 
 def semantics(field: FieldState) -> tuple[Any, ...]:
     # Combobox options come from opening the control, not passive discovery, so
-    # a passive rediscovery cannot be compared with them.
-    options = () if field.control_type == "custom-dropdown" else field.options
-    return (field.control_type, field.label, field.section_heading, options,
+    # a passive rediscovery cannot be compared with them. A committed combobox
+    # value or an uploaded file name is rendered into the label and nearby text,
+    # so for those controls identity rests on the selector, type and heading.
+    if field.control_type in {"custom-dropdown", "file"}:
+        return (field.control_type, field.section_heading, field.required, field.group_required)
+    return (field.control_type, field.label, field.section_heading, field.options,
             field.required, field.group_required, " ".join(field.nearby_text.split()))
 
 
@@ -510,6 +513,20 @@ def main() -> None:
             claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
             audits = [audit for engine, items in claims for audit in audit_claims(engine, items)]
             final_fields = engines[-1].discover() if engines else fields
+            # Final checked state of every radio/checkbox ApplyPilot did not
+            # write, so an unselected option of an answered question can be
+            # verified rather than assumed.
+            member_readbacks = []
+            for field in final_fields if engines else []:
+                if field.control_type not in {"radio", "checkbox"} or field_key(field) in attempted_keys:
+                    continue
+                try:
+                    detail = engines[-1]._frame(field).evaluate(_READ_SCRIPT, [field.selector])
+                except Exception:
+                    continue
+                if detail.get("found") and isinstance(detail.get("value"), bool):
+                    member_readbacks.append({"field": field_metadata(field, gate == "applicant_challenge"),
+                                             "checked": detail["value"]})
             plan = assistant.plan(final_fields, profile, job_context, documents=documents)
             final_guard = guard_snapshot(page, detached, navigated)
             if audits and not screenshots:
@@ -545,6 +562,7 @@ def main() -> None:
                 "wrong_or_unverified_claims": len(audits) - correct,
                 "needs_review": sum(field.state == "needs_review" for field in plan.fields),
                 "not_attempted": sum(field_key(field) not in attempted_keys for field in final_fields), "audits": audits,
+                "member_readbacks": member_readbacks,
                 # The plan FormAssistant.run actually executed (options enumerated
                 # under the guard), so every unattempted control has a reason.
                 "plan_states": {hashlib.sha256(str(item.get("field_id", "")).encode()).hexdigest(): [item.get("state"), item.get("reason")]

@@ -530,9 +530,12 @@ class FormAssistant:
                 page_plans.append(plan)
             if not options.dry_run and claims:
                 def semantics(field):
-                    # Enumerated combobox options are absent from passive rediscovery.
-                    options = () if field.control_type == "custom-dropdown" else field.options
-                    return (field.control_type, field.label, field.section_heading, options,
+                    # Enumerated combobox options are absent from passive
+                    # rediscovery, and a committed combobox value or uploaded
+                    # file name renders into the label and nearby text.
+                    if field.control_type in {"custom-dropdown", "file"}:
+                        return (field.control_type, field.section_heading, field.required, field.group_required)
+                    return (field.control_type, field.label, field.section_heading, field.options,
                             field.required, field.group_required, " ".join(field.nearby_text.split()))
                 current_fields = engine.discover()
                 current_by_key = {(item.frame_index, item.stable_key or item.field_id): item for item in current_fields}
