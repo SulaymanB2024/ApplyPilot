@@ -11,6 +11,7 @@ from applypilot.profile_v2 import ProfileV2
 
 
 FIXTURE = Path(__file__).parent / "fixtures/forms/greenhouse_react_select.html"
+LIVE_FIXTURE = Path(__file__).parent / "fixtures/forms/greenhouse_react_select_live.html"
 
 
 def _field(engine, control_id):
@@ -66,3 +67,20 @@ def test_phone_country_requires_one_prefix_match():
     profile = ProfileV2.model_validate({"contact": {"country": "United States"}})
     plan = assistant.plan([field], profile, JobContext(field.frame_url, "Example", "Engineer"))
     assert plan.fields[0].value == "United States +1"
+
+
+def test_portalled_options_are_enumerated_once_and_read_from_single_value():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.goto(LIVE_FIXTURE.as_uri())
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+
+        first = engine.enumerate_options(engine.discover())
+        second = engine.enumerate_options(engine.discover())
+        assert first[0].options == second[0].options == ("Canada +1", "United States +1")
+        assert page.locator("#opens").text_content() == "1"
+        assert select_option(page.main_frame, second[0], "United States +1") == "United States +1"
+        assert engine.verify(second[0], "United States +1").status == "filled"
+        assert page.locator("#submits").text_content() == "0"
+        browser.close()

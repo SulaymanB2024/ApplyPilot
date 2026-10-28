@@ -450,8 +450,16 @@ class FormAssistant:
                         review_after_attempt[field.field_id] = action.reason
                         continue
                     if action.status != FieldStatus.FILLED:
-                        blocked = "write_verification_requires_review"
-                        break
+                        review_after_attempt[field.field_id] = action.reason
+                        # A rejected value is local to that field.  A detached
+                        # or navigated browsing context invalidates every
+                        # discovered control and remains a page-level hazard.
+                        try:
+                            engine._frame(field)
+                        except Exception:
+                            blocked = "write_verification_requires_review"
+                            break
+                        continue
                     claims.append((field, value))
                     filled_claims.append(asdict(action))
             else:

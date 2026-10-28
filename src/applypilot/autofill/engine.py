@@ -18,6 +18,7 @@ from typing import Any
 from .labels import LABEL_RESOLVER_JS
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
 from .adapters import adapter_for_url
+from .combobox import committed_value as committed_combobox_value
 from .combobox import enumerate_options as enumerate_combobox_options, select_option
 
 _DISCOVER_SCRIPT = r"""
@@ -211,7 +212,7 @@ class AutofillEngine:
         self.actions: list[FieldAction] = []
         self.discovery_errors: list[str] = []
         self._location_bindings: dict[tuple[int, str], tuple[str, str]] = {}
-        self._combobox_options: dict[tuple[int, str], tuple[str, ...]] = {}
+        self._combobox_options: dict[tuple[int, str, str], tuple[str, ...]] = {}
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -242,7 +243,10 @@ class AutofillEngine:
             if field.control_type != "custom-dropdown" or field.options:
                 enriched.append(field)
                 continue
-            key = (field.frame_index, field.stable_key or field.field_id)
+            # Labels disambiguate controls on hosts that reuse generated ids.
+            # This cache lives for the page run, so rediscovery after a write
+            # opens only genuinely new comboboxes.
+            key = (field.frame_index, field.stable_key or field.field_id, field.label)
             if key not in self._combobox_options:
                 try:
                     self._combobox_options[key] = enumerate_combobox_options(self._frame(field), field)
@@ -454,9 +458,7 @@ class AutofillEngine:
                 observed = result.get("value")
                 ok = result.get("found") and (self._equal(field, expected, observed) or self._equal(field, expected, result.get("selected_label")))
                 if field.control_type == "custom-dropdown":
-                    observed = self._locator(frame, field.selector).evaluate(
-                        "el => (el.value || el.closest('[class*=control], [class*=Control], [data-combobox]')?.querySelector('[class*=singleValue], [data-single-value]')?.textContent || '').trim()"
-                    )
+                    observed = committed_combobox_value(frame, field)
                     ok = self._equal(field, expected, observed)
                 if field.control_type == "location-autocomplete":
                     binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))

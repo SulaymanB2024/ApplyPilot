@@ -277,6 +277,30 @@ def test_blocked_write_still_audits_every_prior_filled_claim():
         browser.close()
 
 
+def test_failed_write_needs_review_but_later_field_fills_and_claims_are_audited():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<label for="name">Full name</label><input id="name">
+        <label for="email">Email</label><input id="email">
+        <label for="phone">Phone</label><input id="phone" type="tel">
+        <script>email.addEventListener('input', () => { email.value = ''; });</script>''')
+        profile = ProfileV2(contact={"full_name": "Morgan Example", "email": "morgan@example.test", "phone": "+14155550139"})
+        result = FormAssistant().run(page, profile, JobContext('https://jobs.example.test/a', 'Example', 'Engineer'),
+                                     settings=AutofillSettings(dry_run=False))
+
+        assert page.locator('#phone').input_value() == '+14155550139'
+        assert [item['status'] for item in result['final_audits']] == ['filled', 'filled']
+        email_plan = next(field for field in result['plan']['fields'] if field['label'] == 'Email')
+        assert email_plan['state'] == 'needs_review'
+        assert email_plan['reason'] == 'write_rejected'
+        assert result.get('blocked') is None
+        browser.close()
+
+
 def test_lever_required_multiple_select_is_one_obligation_not_every_language():
     from playwright.sync_api import sync_playwright
     with sync_playwright() as playwright:
