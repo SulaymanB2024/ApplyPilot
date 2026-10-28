@@ -28,6 +28,7 @@ import uuid
 
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
 from applypilot.autofill.engine import _READ_SCRIPT
+from applypilot.autofill.entry import open_embedded_entry
 from applypilot.copilot import FormAssistant, JobContext
 from applypilot.profile_v2 import ProfileV2
 from applypilot.tracker import ApplicationTracker
@@ -143,6 +144,8 @@ def visible_gate(page: Any, fields: list[FieldState]) -> str | None:
 
 def open_observed_entry(page: Any) -> bool:
     """Only expose an observed public application tab; never use a submit button."""
+    if open_embedded_entry(page) is not None:
+        return True
     for name in ("Switch to application form", "Apply Manually", "Apply for this job", "Apply now"):
         for role in ("button", "link"):
             locator = page.get_by_role(role, name=re.compile("^" + re.escape(name) + "$", re.I))
