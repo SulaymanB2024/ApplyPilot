@@ -5,13 +5,15 @@ Source objective: `CodexWork/claude-managed/goals/APPLYPILOT.md`, read in full.
 
 ## Current checkpoint (2026-10-28)
 
-- Goal **active**. User metric: **90% accuracy among filled fields, coverage separate**.
+- Work resumed under the user's anonymous Cloud Chromium authorization. User metric: **90% accuracy among filled fields, coverage separate**.
 - Nine modules/queue are merged in fork PRs #11/#12; later repairs are on `codex/applypilot-20261027`.
 - Valid local hosted evidence: one Lever job, **9/9** attempts verified/cleared, synthetic data only. Original thirty-posting offline replay is separate.
 - Preliminary Cloud 73/73 is **rejected**, retained under `hosted-preliminary/`; no acceptance claim derives from it.
-- Product correction task `task_e_6ae1958adab48333863355b0319893d7` passed **513 tests** at runtime `44de9e06...`; root imported/reviewed it and added a bounded-host/final-render/literal-phone follow-up. Current runtime `10f032f40d5ace06be527f33435d301bd19103552560d5e27ee98a3e81ab01ba` still needs Cloud validation.
+- Product correction task `task_e_6ae1958adab48333863355b0319893d7` passed **513 tests** at runtime `44de9e06...`; root imported/reviewed it and added a bounded-host/final-render/literal-phone follow-up. Current runtime `10f032f40d5ace06be527f33435d301bd19103552560d5e27ee98a3e81ab01ba` still needs passing combined Cloud validation.
 - Harness task `task_e_6ae19dbd72f48333b06341fa93dca04b` passed its five browser/TLS/audit checks. Root imported it and added safe-entry/TLS-test refinements; combined validation is pending in the final run.
-- Next: review/import harness patch; validate the combined source and perform one final strict-TLS, unmodified-clock, fresh-readback 30-posting Cloud run; review actual metrics/queue, then normally merge the follow-up PR. No real application/profile/account/consent/upload/message is authorized.
+- Final attempt `task_e_6ae1a76e86ac83338fd3376aae2b90cd` did not launch hosted checks: browser dependencies were missing at full-suite start; after setup one new freeze test failed because Chromium still rendered. The worker also treated a previous VM's ephemeral CA fingerprint as a fixed trust authorization. Blocked receipts are preserved as `APPLYPILOT_{FINAL,HOSTED}_BLOCKED_20261028.md`.
+- Root replaced the unsupported freeze assumption with a deterministic stalled-callback test that still requires a host timeout and failed verification. Mirroring the current VM's already OS-trusted provider root into disposable NSS is within the existing scope; repeat positive provenance/OS-trust checks and record its actual fingerprint, without a fixed cross-VM pin or TLS bypass.
+- Next: install Cloud browser prerequisites first; validate current source, then execute the corrected strict-TLS, unmodified-clock, fresh-readback 30-posting run. Review metrics/queue and normally merge PR #13. No real application/profile/account/consent/upload/message is authorized.
 
 ## Acceptance and retained decisions
 
@@ -500,3 +502,29 @@ preliminary or local-one-posting metric may substitute for those results.
 Root will review the actual patch/report/queue, fix only a material remaining
 defect, and use the normal ready fork PR merge path without billing/protection
 changes. The goal is still active; no actual application has been submitted.
+
+
+### Final-attempt failure classified and corrected
+
+The current-source attempt returned only blocked receipts, now preserved under
+`docs/validation/APPLYPILOT_FINAL_BLOCKED_20261028.md` and
+`APPLYPILOT_HOSTED_BLOCKED_20261028.md`. The full suite started before Chromium
+and system libraries were installed; after those environmental repairs, 62
+affected tests passed and the added freeze assertion failed. Chromium 156
+continued native frames after the CDP lifecycle command, so that command was not
+a valid stalled-render precondition. Root replaced it with a deterministic
+synthetic test that stalls both callback sources and requires the host deadline
+and fail-closed audit. Hosted-page clocks remain untouched.
+
+The VM provider root rotated between disposable environments. A fixed fingerprint
+from another VM is not the trust criterion: the current provider root must be
+CA:TRUE, self-signed with the expected provider identity, and already trusted by
+the current OS before mirroring that same public root into disposable NSS. Its
+actual fingerprint must be recorded, and unknown local certificates must still
+fail. This does not change the Mac, Cloud account, provider trust store or TLS
+verification policy. No public form was filled during the blocked attempt.
+
+GitHub Actions on PR #13 still could not start due to account payments/spending;
+required checks/protections and billing are unchanged. A new Cloud run must
+install prerequisites before the full suite, then produce genuine current-source
+hosted outputs. Production runtime hash is unchanged at `10f032f4...`.
