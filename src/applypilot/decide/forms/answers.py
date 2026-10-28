@@ -53,6 +53,14 @@ def _country(text: str) -> str | None:
     return None
 
 
+def screening_wording_requires_review(question: str) -> bool:
+    """Shared polarity/subject boundary for individual and grouped answers."""
+    return bool(re.search(
+        r"\b(not|cannot|without|unless|except|neither|unable|ineligible|unauthori[sz]ed|never|if|spouses?|partners?|parents?|children|depend[ae]nts?|husbands?|wives)\b|n['’]t\b",
+        question, re.I,
+    ))
+
+
 def answer_screening_question(
     control: FieldControl,
     profile: Mapping[str, Any],
@@ -75,8 +83,8 @@ def answer_screening_question(
     def review(reason: str) -> AnswerDecision:
         return AnswerDecision(AnswerState.NEEDS_REVIEW, slot, None, prediction.confidence, reason)
 
-    if re.search(r"\b(not|without|unless|except|neither|unable|ineligible)\b|n't\b", label):
-        return review("negated or conditional screening wording requires review")
+    if screening_wording_requires_review(label):
+        return review("negated, conditional or third-party screening wording requires review")
     if re.search(r"\b(and|or)\b", label) and slot != "screening.sponsorship":
         return review("compound screening wording requires review")
 

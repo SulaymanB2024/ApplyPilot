@@ -117,8 +117,11 @@ def consent_choice_values(plan: Mapping[str, Any], choices: Mapping[str, Any]) -
             raise ValueError("required consent control is unresolved by the approved choice")
         values[identifier] = choice
     for identifiers in groups.values():
-        members = [fields[identifier] for identifier in identifiers]
-        checked = sum(values[identifier] is True for identifier in identifiers)
+        members = [fields[identifier] for identifier in identifiers
+                   if fields[identifier].get("control_type") in {"checkbox", "radio"}]
+        if not members:
+            continue  # Exact offered string choices were validated above.
+        checked = sum(values[str(member["field_id"])] is True for member in members)
         if any(member.get("control_type") == "radio" for member in members) and checked > 1:
             raise ValueError("a consent radio group may have only one selected choice")
         if any(member.get("required") or member.get("group_required") for member in members) and not checked:

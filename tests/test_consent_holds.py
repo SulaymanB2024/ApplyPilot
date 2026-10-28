@@ -130,3 +130,12 @@ def test_browser_uses_the_same_fact_bound_plan_for_explicit_consent_choices():
         assert page.locator("#sms").input_value() == "No"
         assert result["submission_authorized"] is False
         browser.close()
+
+
+@pytest.mark.parametrize("control_type", ["select", "button-choice"])
+def test_exact_string_consent_choice_does_not_become_a_boolean_group(control_type):
+    from applypilot.copilot.consents import consent_choice_values
+    payload = {"holds": [{"field_id": "policy", "options": ["Yes", "No"]}],
+               "fields": [{"field_id": "policy", "state": "held_for_approval", "control_type": control_type,
+                           "group_id": "custom-descriptor", "required": True}]}
+    assert consent_choice_values(payload, {"policy": "No"}) == {"policy": "No"}

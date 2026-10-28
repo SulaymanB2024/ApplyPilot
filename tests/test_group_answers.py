@@ -108,3 +108,17 @@ def test_language_level_and_unrelated_source_questions_cannot_borrow_generic_fac
     ]:
         plan = FormAssistant().plan(_fields(heading, labels), generic, JOB)
         assert all(field.state != "ready" for field in plan.fields), (heading, plan)
+
+
+@pytest.mark.parametrize(("question", "labels"), [
+    ("Countries where you are NOT authorized to work", ["US", "Canada"]),
+    ("Countries where you cannot legally work", ["US", "Canada"]),
+    ("Countries where you were previously authorized to work", ["US", "Canada"]),
+    ("Languages you do NOT speak", ["English", "French"]),
+    ("Countries where your spouse is authorized to work", ["US", "Canada"]),
+    ("If you obtain authorization, which countries will you work in?", ["US", "Canada"]),
+])
+def test_group_answers_cannot_override_polarity_or_subject_abstention(question, labels):
+    profile = ProfileV2(work_authorization={"authorized": True, "countries": ["US"]}, screening={"languages": ["English"]})
+    assert all(field.state == "needs_review" and field.value is None
+               for field in FormAssistant().plan(_fields(question, labels), profile, JOB).fields)

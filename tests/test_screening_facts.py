@@ -92,6 +92,8 @@ def test_negated_compound_and_job_relative_questions_never_borrow_generic_facts(
         "Have you ever worked for Figma before, as an employee or a contractor/consultant?",
         "Are you currently bound by any agreements with a current or former employer that may restrict your ability to work?",
         "Have you currently worked for Example Labs?",
+        "Is your spouse a US citizen?", "Are you married to a US citizen?",
+        "Will you become a US citizen?", "Are you a former US citizen?",
     ]
     profile = _profile().model_dump(mode="json")
     profile["screening"]["holds_security_clearance"] = True

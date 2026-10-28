@@ -1713,12 +1713,22 @@ def test_canonical_consent_choices_survive_handoff_and_reject_unapproved_grants(
 def test_cli_exact_consent_choice_is_required_before_canonical_approval(tmp_path: Path, monkeypatch):
     from typer.testing import CliRunner
     from applypilot import config, cli
-    from applypilot.autofill import FieldState
+    from applypilot.autofill import AutofillEngine, AutofillSettings
+    from playwright.sync_api import sync_playwright
     from applypilot.copilot import FormAssistant, JobContext
     from applypilot.profile_v2 import ProfileV2
     store, run_dir = prepared_store(tmp_path)
     row = store.shortlist(RUN_ID)[0]
-    field = FieldState("certify", row["official_url"], "#certify", "input", "checkbox", "I certify this information is true", True)
+    with sync_playwright() as runtime:
+        browser = runtime.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=
+            '<label for="certify">I certify this information is true</label><input id="certify" type="checkbox" required>'))
+        query_url = row["official_url"] + ("&" if "?" in row["official_url"] else "?") + "for=example"
+        page.goto(query_url)
+        field = AutofillEngine(page, AutofillSettings(dry_run=False)).discover()[0]
+        browser.close()
+    assert "for=example" in field.field_id
     plan = FormAssistant().plan([field], ProfileV2(), JobContext(row["official_url"], row["company"], row["title"]), source_fact_digest=FORM_FACT_DIGEST)
     store.save_copilot_plan(RUN_ID, CANDIDATE_ID, plan.to_dict())
     dry_run_candidate(store, run_dir, tmp_path)
@@ -1731,10 +1741,10 @@ def test_cli_exact_consent_choice_is_required_before_canonical_approval(tmp_path
     missing = runner.invoke(cli.app, args)
     assert missing.exit_code != 0 and "every held field id" in missing.output
     assert store.connection.execute("SELECT COUNT(*) FROM workflow_approvals").fetchone()[0] == 0
-    result = runner.invoke(cli.app, [*args, "--consent-choice", "certify=true"])
+    result = runner.invoke(cli.app, [*args, "--consent-choice", field.field_id + "=true"])
     assert result.exit_code == 0, result.output
     approval = json.loads(result.stdout)
-    assert approval["bindings"][CANDIDATE_ID]["consent_holds"] == {"certify": True}
+    assert approval["bindings"][CANDIDATE_ID]["consent_holds"] == {field.field_id: True}
     assert approval["tracker_projection"]["pending"] is False
     assert not list(run_dir.rglob("submit.*.request.json"))
     store.close()

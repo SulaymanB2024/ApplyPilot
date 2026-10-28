@@ -99,9 +99,13 @@ def test_final_verification_requires_rendering_when_page_callbacks_stall():
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page()
         page.set_content('<label for="name">Full name</label><input id="name">')
-        engine = AutofillEngine(page, AutofillSettings(dry_run=False, render_timeout_ms=200))
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
         field = engine.discover()[0]
-        assert engine._write(field, 'Morgan Example').status == FieldStatus.FILLED
+        action = engine._write(field, 'Morgan Example')
+        assert action.status == FieldStatus.FILLED, action
+        # Use the production render budget for setup. The intentionally stalled
+        # callbacks below must still fail within the original short host budget.
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False, render_timeout_ms=200))
         # A lifecycle "frozen" command does not suppress rendering in every
         # Chromium build. Deliberately stall both callback sources in this
         # synthetic test, so only the host deadline can end the render wait.

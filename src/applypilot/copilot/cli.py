@@ -314,10 +314,13 @@ def approve(
         if plan["sha256"] != plan_digest:
             raise typer.BadParameter("reviewed plan digest does not match the current plan")
         choices: dict[str, object] = {}
+        held_ids = {str(hold["field_id"]) for hold in plan.get("holds", [])}
         for item in consent_choice or []:
-            identifier, separator, raw = item.partition("=")
-            if not separator or not identifier or identifier in choices:
-                raise typer.BadParameter("consent choices require distinct FIELD_ID=JSON_VALUE entries")
+            matches = [identifier for identifier in held_ids if item.startswith(identifier + "=")]
+            if len(matches) != 1 or matches[0] in choices:
+                raise typer.BadParameter("consent choices require distinct, exact held FIELD_ID=JSON_VALUE entries")
+            identifier = matches[0]
+            raw = item[len(identifier) + 1:]
             try:
                 choices[identifier] = json.loads(raw)
             except json.JSONDecodeError:

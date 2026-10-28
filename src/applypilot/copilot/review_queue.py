@@ -23,7 +23,10 @@ from applypilot.identity import canonical_posting_url
 
 def _deadline(value: object) -> Deadline:
     if isinstance(value, Mapping):
-        return Deadline.from_dict(value)
+        try:
+            return Deadline.from_dict(value)
+        except (ValueError, TypeError, KeyError):
+            return Deadline()
     if isinstance(value, str) and value.strip():
         # Legacy strings retain unknown certainty; they never create a midnight
         # cutoff or silently expire a job.
@@ -37,6 +40,11 @@ def _deadline(value: object) -> Deadline:
 def _first_deadline(row: Mapping[str, Any], plan: Mapping[str, Any]) -> Deadline:
     metadata = row.get("metadata") if isinstance(row.get("metadata"), Mapping) else {}
     job = plan.get("job") if isinstance(plan.get("job"), Mapping) else {}
+    # A corrected canonical unknown deadline must not resurrect an old date
+    # from a saved proposal. Presence, including UNKNOWN, is authoritative.
+    for source in (row, metadata):
+        if "deadline" in source:
+            return _deadline(source["deadline"])
     for source in (row, metadata, plan, job):
         for key in ("deadline", "application_deadline", "closes_at", "close_date"):
             parsed = _deadline(source.get(key))

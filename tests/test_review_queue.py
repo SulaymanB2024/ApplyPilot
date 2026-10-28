@@ -77,3 +77,12 @@ def test_untyped_legacy_dates_are_not_promoted_to_confirmed_expiry():
     plan["deadline"] = "2020-01-01"
     queue = build_review_queue([{"candidate_id": "legacy"}], {"legacy": plan}, run_id="run-1", now=NOW)
     assert len(queue["jobs"]) == 1 and queue["jobs"][0]["deadline"]["certainty"] == "unknown"
+
+
+def test_canonical_unknown_or_invalid_deadline_does_not_revive_an_expired_plan_date():
+    plan = _plan("corrected", "2020-01-01")
+    for timing in ({"kind": "UNKNOWN", "certainty": "unknown"}, {"kind": "invalid"}, None):
+        row = {"candidate_id": "corrected", "deadline": timing}
+        queue = build_review_queue([row], {"corrected": plan}, run_id="run-1", now=NOW)
+        assert len(queue["jobs"]) == 1
+        assert queue["jobs"][0]["closes"] == "Deadline unknown"

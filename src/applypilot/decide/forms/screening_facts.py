@@ -75,6 +75,12 @@ def resolve_screening_fact(
     elif re.search(r"\bcitizen(?:ship)?\b", lower):
         residence_kind = "citizenships"
     if residence_kind:
+        country_words = "|".join(re.escape(alias) for code, aliases in _COUNTRIES.items()
+                                 for alias in (*aliases, code.casefold()))
+        status = "citizen" if residence_kind == "citizenships" else "permanent resident"
+        subject = rf"are you (?:currently )?(?:an? )?(?:(?:the )?(?:{country_words}) {status}|{status} (?:of|in) (?:the )?(?:{country_words}))[?*. ]*"
+        if not re.fullmatch(subject, lower):
+            return ScreeningFactResolution(True, f"screening.{residence_kind}", reason="citizenship or residency subject/status requires separately scoped facts")
         country = _country(text)
         values = _fact(profile, residence_kind)
         slot = f"screening.{residence_kind}"
@@ -102,7 +108,7 @@ def resolve_screening_fact(
         asked = words.get(office.group(1), int(office.group(1)) if office.group(1).isdigit() else 0)
         maximum = _fact(profile, "max_in_office_days_per_week")
         prefix = lower[:office.start()].strip()
-        if not re.fullmatch(r"are you (?:able|willing|available) to work (?:from|in|at) (?:our |the |an? )?(?:office|hq|headquarters)", prefix):
+        if not re.fullmatch(r"are you (?:able|willing|available) to (?:work (?:from|in|at)|come into) (?:our |the |an? )?(?:office|hq|headquarters)", prefix) or lower[office.end():].strip("?*. "):
             return ScreeningFactResolution(True, "screening.max_in_office_days_per_week", reason="office location or conditions need job-specific review")
         return _boolean("screening.max_in_office_days_per_week", maximum >= asked if isinstance(maximum, int) and not isinstance(maximum, bool) else None, options)
 

@@ -9,6 +9,7 @@ from typing import Iterable
 
 from applypilot.autofill import FieldState
 from applypilot.profile_v2 import ProfileV2
+from applypilot.decide.forms.answers import screening_wording_requires_review
 
 
 @dataclass(frozen=True)
@@ -59,6 +60,8 @@ def _question(field: FieldState) -> str:
 
 
 def _kind(question: str) -> str | None:
+    if screening_wording_requires_review(question):
+        return None
     if _EEO.search(question) or _CONSENT.search(question):
         return None
     if _LANGUAGE.search(question):
@@ -76,6 +79,8 @@ def _wanted(profile: ProfileV2, kind: str, question: str) -> list[str]:
             "fluent_languages" if re.search(r"fluent(?:ly)?", question, re.I) else "languages")
         values, paths = list(getattr(profile.screening, name)), ("screening." + name,)
     elif kind == "country":
+        if re.search(r"\b(formerly|previously|past|former)\b", question, re.I):
+            return []  # Present authorization/preferences do not establish history.
         if re.search(r"authorized|authorised|legally|right to work", question, re.I):
             values = list(profile.work_authorization.countries) if profile.work_authorization.authorized is True else []
             paths = ("work_authorization",)
