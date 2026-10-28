@@ -60,7 +60,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('public-01', 'additional
  ('public-02', 'would you like to include your linkedin profile, personal website or blog?'): {'answer': ['https://www.linkedin.com/in/example-candidate/',
                                                                                                           'https://example.test/'],
                                                                                                'category': 'expected'},
- ('public-03', 'are you currently bound by any agreements with a current or former employer that may restrict your ability to work for scale ai or perform the duties of the position for which you are applying? this includes, but is not limited to, non-compete agreements, non-solicitation agreements, confidentiality or non-disclosure agreements, or any other contractual obligations that could limit your employment activities.'): {'category': 'held_for_approval'},
+ ('public-03', 'are you currently bound by any agreements with a current or former employer that may restrict your ability to work for scale ai or perform the duties of the position for which you are applying? this includes, but is not limited to, non-compete agreements, non-solicitation agreements, confidentiality or non-disclosure agreements, or any other contractual obligations that could limit your employment activities.'): {'answer': 'No', 'category': 'expected'},
  ('public-03', 'are you hispanic/latino?'): {'category': 'expected', 'decline': True},
  ('public-03', 'are you legally authorized to work in the country where the job is located?'): {'answer': 'Yes',
                                                                                                 'category': 'expected'},

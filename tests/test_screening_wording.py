@@ -16,6 +16,7 @@ PROFILE = {
         "timezone": "America/Los_Angeles",
         "years_relevant_experience": 2.8,
         "previous_employers": ["Example Labs"],
+        "bound_by_restrictive_agreement": False,
     },
 }
 YES_NO = ("Yes", "No")
@@ -29,6 +30,8 @@ def _answer(label: str, options: tuple[str, ...] = YES_NO, control_type: str = "
     ("Are you based in a EU or equivalent timezone?", "No"),
     ("Have you ever worked for Figma before, as an employee or a contractor/consultant?", "No"),
     ("Are you open to working in person in our San Francisco or New York office 3 times a week?", "Yes"),
+    ("Are you currently bound by any agreements with a current or former employer that may restrict your "
+     "ability to work for Scale AI or perform the duties of the position?", "No"),
 ])
 def test_benign_alternatives_do_not_block_an_explicit_fact(label: str, expected: str) -> None:
     assert _answer(label).value == expected

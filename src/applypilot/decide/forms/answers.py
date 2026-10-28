@@ -58,7 +58,7 @@ def _country(text: str) -> str | None:
 # you ever worked for", "now or in the future", "our San Francisco or New York
 # office". Anything else joined by and/or still needs review.
 _BENIGN_ALTERNATIVES = re.compile(
-    r"\bor equivalent\b|\b(?:an )?employee or (?:an? )?(?:contractor|consultant|intern)\b|"
+    r"\bor equivalent\b|\bcurrent or former\b|\b(?:an )?employee or (?:an? )?(?:contractor|consultant|intern)\b|"
     r"\b(?:currently|now) or (?:have you ever|will you (?:\w+ )?in the future|in the future)\b|"
     r"\b(?:in|at) our [a-z .]{2,40} or [a-z .]{2,40} offices?\b"
 )
@@ -92,7 +92,10 @@ def answer_screening_question(
 
     if re.search(r"\b(not|without|unless|except|neither|unable|ineligible)\b|n't\b", label):
         return review("negated or conditional screening wording requires review")
-    if re.search(r"\b(and|or)\b", _without_benign_alternatives(label)) and slot != "screening.sponsorship":
+    # Sponsorship and restrictive-agreement questions are single facts whose
+    # standard legal wording always contains alternatives.
+    single_fact = slot == "screening.sponsorship" or bool(re.search(r"\bbound by any agreements?\b|\brestrictive agreements?\b", label))
+    if re.search(r"\b(and|or)\b", _without_benign_alternatives(label)) and not single_fact:
         return review("compound screening wording requires review")
 
     fact = resolve_screening_fact(control.label, control.options, profile)

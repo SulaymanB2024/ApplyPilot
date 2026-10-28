@@ -68,13 +68,14 @@ def test_misspelled_sponorship_uses_explicit_profile_fact() -> None:
     assert answer_screening_question(
         FieldControl(label="Are you based in a EU or equivalent timezone?", options=("Yes", "No")), profile,
     ).value == "No"
+    # A single restrictive-agreement fact, answered from the explicit profile value.
     assert answer_screening_question(
         FieldControl(
             label="Are you currently bound by any agreements with a current or former employer that may restrict your ability to work?",
             options=("Yes", "No"),
         ),
         profile,
-    ).state == "needs_review"
+    ).value == "No"
     # previous_employers lists every organization worked for, contracts included.
     assert answer_screening_question(
         FieldControl(
