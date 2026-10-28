@@ -29,7 +29,7 @@ stable test input.
 
 The candidate is a dependency-free multinomial logistic regression over hashed binary
 word and character-trigram features (`FieldClassifier`). It trains deterministically at
-construction from 60 generic synthetic examples in the source builder. It stores no
+construction from 78 generic synthetic examples in the source builder. It stores no
 weights on disk and uses no downloaded corpus, embedding API, applicant information,
 or paid provider. A lexical out-of-distribution check and a 0.45 probability threshold
 map weak/new questions to `unknown`.
@@ -66,3 +66,13 @@ python -m pytest -q tests/test_form_decisions.py
 
 The test reads only the committed JSON fixture. Re-fetching source URLs is optional
 read-only research, is not part of the test, and must never be changed to POST.
+
+## Integrated use
+
+This remains the thirty one-field Greenhouse API smoke evaluation. The integrated
+planner uses classifier scores as review advice; semantic rules and exact-context
+human answers authorize values. The separate public DOM corpus contains 744
+controls across thirty postings/five ATS families and retains account/challenge
+gates. Its source-specific reports under `docs/validation/` supply broader
+proposal, coverage and isolated readback measurements. Those layers do not turn
+this small smoke score into a general live-fill claim.

@@ -236,3 +236,48 @@ PR, update README/quick-start/board with final evidence and goal boundaries.
 At most one local independent helper has been reused; it is complete (0 live).
 No live ATS value entry, uploads, account creation, employer messages or real
 applications occurred. Thirty synthetic tracker drafts are not applications.
+
+Draft fork PR **#11** is created and attached to this chat:
+`https://github.com/SulaymanB2024/ApplyPilot/pull/11`. Do not create a duplicate.
+Consolidated acceptance task is **`task_e_6ae178fb867483338111f8cea12f93f5`**
+for source **`a24bce4`**; receipt is in ignored
+`.applypilot-dev/acceptance-receipt.json`. It must finish and be reviewed before
+ready/merge. Only documentation is being prepared while that exact source runs.
+Product decision reports were stale from the pre-J1 task checkout; their working
+updates now route to actual measured v2/embedding evidence and will receive v3
+results after acceptance. The metric-interpretation question to the user is
+optional and pending; report correctness and observed-control coverage separately
+in every case. No interpretation grants application/account authorization.
+
+### Consolidated acceptance verified by root
+
+Cloud `task_e_6ae178fb867483338111f8cea12f93f5` is READY. Its actual patch adds
+five report/result files and **no product-code change**. Root read the acceptance
+and model reports, applied the patch, and independently verified current runtime
+source-tree SHA-256 **186ef67ea65699b17a3f0115d73866bf139264fa57d209a3024eb0f4e9b2dd02**
+against the replay. Corpus, corrected expectations, synthetic applicant and the
+retained full raw capture hashes also match. All 30 rows have empty wrong-proposal
+and eligible-miss arrays.
+
+Final evidence: **507 full tests passed, zero skips** (89 focused passed), lint,
+configured strict mypy on 3 files, all seven CLI subcommand helps, sdist/wheel,
+and byte-identical ten recipes plus model artifact. Source was exact `a24bce4`.
+The final model fit retained identical schema-v2 artifact bytes; profile 35/41,
+options 8/8, evidence 9/9, every p95 <1.6 ms. Current documentation updates are
+source-neutral and receive diff/link checks rather than another full test run.
+
+Final public dry-run: **204/204** correct known-fact proposals and **185/185**
+semantically correct offline writes with final readback, zero transport failures.
+Ready coverage **27.42%** of **744 observed controls**, review rate **71.51%**;
+**30** synthetic drafts, **0** submission snapshots. Seven gates are retained
+(6 Workday accounts; Ramp challenge); SmartRecruiters remains first-page-only.
+Nineteen ready values are not proved writable by the projection. No live ATS
+values/uploads/accounts/messages/applications occurred. These figures do not
+prove 90% of all live controls filled, production reliability or Simplify parity.
+
+PR #11 may now be updated with final evidence, marked ready and normally merged
+into `claude/base-20261027`, matching the reviewed head and without admin/bypass
+flags. Reverify the actual merge receipt and preserve original-checkout dirt.
+The optional target-definition question remains pending; correctness and coverage
+are explicitly separate regardless of the answer. The strict hosted/live proof
+boundary remains visible in the acceptance report.

@@ -40,24 +40,28 @@ confirmed facts, resumability and submission outcomes.
 Recipe definitions are candidates for vendor-specific behavior, not proof that
 every current vendor flow works. Local model outputs do not authorize applicant
 facts or submissions. Model research and failures are recorded under
-[`ml/decision`](ml/decision/REPORT-v2.md).
+[`ml/decision`](ml/decision/REPORT-v3.md).
 
 ## Verification and current limits
 
 The latest full code report is
-[495 passing tests, zero skips](docs/validation/APPLYPILOT_PUBLIC_CODE_VALIDATION.md)
+[507 passing tests, zero skips](docs/validation/APPLYPILOT_ACCEPTANCE.md)
 at its named source snapshot. Later changes require the report associated with
 their own commit. Focused browser tests cover controlled rerenders, dependent
 fields, duplicate IDs in Shadow DOM, multiple iframes, native choices, safe
 recipe actions and approval invalidation.
 
-[Thirty real public postings](benchmarks/public_postings/README.md) were
-inspected in personal Chrome, six per ATS. Hosted inspection, local proposal
-scoring and isolated control replay are different evidence. Six Workday jobs
-require accounts, SmartRecruiters later pages were not traversed, and Ramp has
-an applicant challenge. No live ATS values, uploads, accounts or applications
-were sent during this build. A 90% live-fill or Simplify-parity claim is not
-established by these tests.
+[Thirty real public postings](docs/validation/APPLYPILOT_ACCEPTANCE.md) were
+inspected in personal Chrome, six per ATS. The final dry-run produced 204/204
+correct proposals for known facts and 185/185 correct offline writes with final
+readback. Ready coverage was 27.42% of 744 observed controls; 71.51% remained for
+review. Seven postings were gated. Hosted inspection, local proposals and
+isolated control replay are separate evidence.
+
+Six Workday jobs require accounts, SmartRecruiters later pages were not traversed,
+and Ramp has an applicant challenge. No live ATS values, uploads, accounts or
+applications were sent during this build. The report does not establish 90%
+live-fill coverage or Simplify parity.
 
 Real profiles and resumes stay local and outside Git. Optional remote answer
 providers receive only explicitly requested context. Consult the quick-start

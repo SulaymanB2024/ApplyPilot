@@ -55,3 +55,9 @@ has only a generic placeholder. Consent radios never inherit a Phone value.
 The synthetic applicant explicitly supplies US residence and US work rights.
 Earlier incorrect expectations and scores remain available at their recorded
 source commit; later results retain their own expectation/input hashes.
+
+The final [acceptance report](../../docs/validation/APPLYPILOT_ACCEPTANCE.md)
+records 507 passing tests with zero skips, 204/204 correct proposals and 185/185
+semantically correct offline writes with final readback. Observed-control ready
+coverage is 27.42%; seven postings remain gated. This is a development sample,
+with no live ATS field writes or application submissions.

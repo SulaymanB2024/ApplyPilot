@@ -1,0 +1,107 @@
+{
+  "dataset_sha256": "05978a6c924c84a1198248a6e9e4653fb3ffaf2078adbf388aaad04f16fd1918",
+  "dataset_counts": {
+    "profile_slot:test": 41,
+    "profile_slot:train": 137,
+    "profile_slot:calibration": 22,
+    "evidence:calibration": 11,
+    "evidence:test": 9,
+    "evidence:train": 30,
+    "option:train": 36,
+    "option:test": 8,
+    "option:calibration": 4
+  },
+  "group_counts": {
+    "train": 46,
+    "calibration": 13,
+    "test": 13
+  },
+  "runtime": {
+    "python": "3.12.13",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "packages": {
+      "torch": null,
+      "transformers": null,
+      "laya": null,
+      "zesyde": null,
+      "onnxruntime": null
+    }
+  },
+  "fitted_baseline": {
+    "profile_slot": {
+      "weights": [
+        8.265222624569438,
+        5.4970436370354,
+        2.8,
+        5.063943809508237,
+        3.7810113051705354
+      ],
+      "temperature": 0.8500000000000001,
+      "train_count": 137,
+      "calibration_count": 22
+    },
+    "option": {
+      "weights": [
+        3.4706831909737663,
+        1.9779610589754777,
+        2.8,
+        3.4779610589754744,
+        0.0
+      ],
+      "temperature": 0.25,
+      "train_count": 36,
+      "calibration_count": 4
+    },
+    "evidence": {
+      "weights": [
+        3.209559008963155,
+        2.2114483965586444,
+        2.8,
+        4.0132230266942,
+        0.0
+      ],
+      "temperature": 0.25,
+      "train_count": 30,
+      "calibration_count": 11
+    }
+  },
+  "candidates": {
+    "baseline": {
+      "source": {
+        "license": "AGPL-3.0-only",
+        "source": "src/applypilot/decide/model.py"
+      },
+      "metrics": {
+        "profile_slot": {
+          "count": 41,
+          "accuracy": 0.8536585365853658,
+          "ece_10_bins": 0.17172020107408806,
+          "top1_brier": 0.11688343690544298,
+          "confidence_count": 41,
+          "median_ms": 0.19487500000536784,
+          "p95_ms": 0.3982409999991887
+        },
+        "option": {
+          "count": 8,
+          "accuracy": 1.0,
+          "ece_10_bins": 1.0460599053629949e-10,
+          "top1_brier": 1.2376731244487058e-20,
+          "confidence_count": 8,
+          "median_ms": 0.0660975000101871,
+          "p95_ms": 0.10271099998249156
+        },
+        "evidence": {
+          "count": 9,
+          "accuracy": 1.0,
+          "ece_10_bins": 1.0388144788819886e-09,
+          "top1_brier": 4.364558417105785e-18,
+          "confidence_count": 9,
+          "median_ms": 1.5242080000064107,
+          "p95_ms": 1.564696000002641
+        }
+      },
+      "status": "measured"
+    }
+  }
+}
