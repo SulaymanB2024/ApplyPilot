@@ -87,8 +87,7 @@ def fields(
         if suggest_answers:
             plan = assistant.suggest(plan, AnswerService(assistant.answer_bank))
         payload = plan.to_dict()
-        path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
-        write_private_json(path, payload)
+        path = store.save_copilot_plan(run_id, candidate, payload)
         assistant.track(plan, ApplicationTracker(config.DB_PATH))
         from rich.console import Console
         Console().print_json(data={
@@ -119,15 +118,16 @@ def approve_answer(
     run_id: str = typer.Option(..., "--run-id"),
     candidate: str = typer.Option(..., "--candidate"),
     field_id: str = typer.Option(..., "--field-id"),
-    value: str = typer.Option(..., "--value", help="Your reviewed answer for this exact job and question."),
+    value: Optional[list[str]] = typer.Option(None, "--value", help="Your reviewed answer; repeat for checkbox choices."),
+    clear_choices: bool = typer.Option(False, "--clear-choices", help="Explicitly leave all choices in this checkbox group unchecked."),
+    check: bool = typer.Option(False, "--check", help="Explicitly check a standalone checkbox after reviewing its statement."),
 ) -> None:
     """Save one user-reviewed answer; regenerate the field plan afterward."""
     _bootstrap()
     from applypilot import config
     from applypilot.workflow import WorkflowStore
-    from applypilot.tracker.store import canonicalize_url
     with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
-        row = store.candidate_status(run_id, candidate)
+        store.candidate_status(run_id, candidate)
         path = store.source_run_dir(run_id) / "copilot" / f"{candidate}.plan.json"
         data = json.loads(path.read_text())
         matches = [f for f in data["fields"] if f["field_id"] == field_id]
@@ -135,15 +135,28 @@ def approve_answer(
             raise typer.BadParameter("field is not uniquely present in the current plan")
         field = matches[0]
         choices = tuple(field.get("options") or ())
-        if choices and value not in choices:
+        values = value or []
+        if check:
+            if values or clear_choices or field.get("control_type") != "checkbox" or len(choices) != 1:
+                raise typer.BadParameter("--check selects one standalone checkbox without other values")
+            values = [choices[0]]
+        if clear_choices and (values or field.get("control_type") != "checkbox"):
+            raise typer.BadParameter("--clear-choices applies only to an otherwise empty checkbox selection")
+        if not values and not clear_choices:
+            raise typer.BadParameter("supply an explicit --value or --clear-choices")
+        if choices and any(item not in choices for item in values):
             raise typer.BadParameter("answer is not one of this field's exact choices")
+        if len(values) > 1 and field.get("control_type") != "checkbox":
+            raise typer.BadParameter("multiple values apply only to a checkbox group")
+        approved_value = tuple(values) if field.get("control_type") == "checkbox" else values[0]
+        store.invalidate_form_review(run_id=run_id, candidate_id=candidate, reason="user_reviewed_answer_changed")
         AnswerBank(config.APP_DIR / "answers.json").approve(Answer(
-            field_id, field["label"], value, AnswerSource.SAVED, AnswerStatus.APPROVED,
-            context_key=canonicalize_url(row["official_url"]), choices=choices,
+            field_id, field["label"], approved_value, AnswerSource.SAVED, AnswerStatus.APPROVED,
+            context_key=str(field["answer_context_key"]), choices=choices,
         ))
         # This file is no longer the current proposal. Existing approval bindings
         # fail closed until a new snapshot is planned and reviewed.
-        data["required_unresolved"] = [field_id]
+        data["required_unresolved"] = sorted(set(data.get("required_unresolved") or []) | {field_id})
         data.pop("sha256", None)
         write_private_json(path, data)
         typer.echo("Answer saved for this job. Regenerate the plan and repeat the visible dry-run before approval.")

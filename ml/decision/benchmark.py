@@ -93,7 +93,7 @@ def fit(rows):
     for kind in ('profile_slot', 'option', 'evidence'):
         train = [r for r in rows if r['kind'] == kind and split(r) == 'train']
         calibration = [r for r in rows if r['kind'] == kind and split(r) == 'calibration']
-        weights = [3.2, 0.0, 2.8, 1.5]
+        weights = [3.2, 0.0, 2.8, 1.5, 0.0]
         for epoch in range(80):
             for row in train:
                 logits, features, protected = scores(row, weights)
@@ -147,7 +147,7 @@ def adapter(name, revision):
         return predict
     if name == 'zesyde':
         from zesyde.router import ZesydeRouter
-        router = ZesydeRouter.from_pretrained(precision='int8')
+        router = ZesydeRouter.from_pretrained(SOURCES[name]['repo'], max_length=512, prefer_fp32=False)
         def predict(row):
             context = row['context'] if isinstance(row['context'], str) else {k:v for k,v in row['context'].items() if k != 'label_descriptions'}
             descriptions = row['context'].get('label_descriptions', {}) if isinstance(row['context'], dict) else {}
@@ -165,6 +165,13 @@ def main():
     parser.add_argument('--per-kind-limit', type=int, default=20)
     parser.add_argument('--artifact', type=Path)
     args = parser.parse_args()
+    if any(name != 'baseline' for name in args.models):
+        try:
+            import torch
+            torch.set_num_threads(1)
+            torch.set_num_interop_threads(1)
+        except ImportError:
+            pass
     rows = examples()
     fitted = fit(rows)
     report = {'dataset_sha256': hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest(),
@@ -180,7 +187,7 @@ def main():
             report['runtime']['packages'][package] = None
     if args.artifact:
         args.artifact.parent.mkdir(parents=True, exist_ok=True)
-        args.artifact.write_text(json.dumps({'schema_version': 1, 'dataset_sha256': report['dataset_sha256'], 'parameters': fitted}, indent=2)+'\n')
+        args.artifact.write_text(json.dumps({'schema_version': 2, 'dataset_sha256': report['dataset_sha256'], 'parameters': fitted}, indent=2)+'\n')
     groups = {s: {r['group'] for r in rows if split(r)==s} for s in ['train','calibration','test']}
     assert not (groups['train'] & groups['calibration'] or groups['train'] & groups['test'] or groups['calibration'] & groups['test'])
     for name in args.models:

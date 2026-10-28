@@ -66,7 +66,7 @@ class AnswerService:
     ) -> list[Answer]:
         """Propose answers without approving or persisting any generated value."""
         binding = hashlib.sha256(json.dumps([job_description, form_context]).encode()).hexdigest()
-        questions = [replace(q, context_key=q.context_key or binding) for q in questions]
+        questions = [replace(q, context_key=q.context_key or hashlib.sha256((binding + ":" + q.question_id).encode()).hexdigest()) for q in questions]
         if len({q.question_id for q in questions}) != len(questions):
             raise ValueError("question IDs must be unique")
         resolved: dict[str, Answer] = {}

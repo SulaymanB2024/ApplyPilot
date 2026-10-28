@@ -9,6 +9,7 @@ import re
 from dataclasses import asdict, dataclass, replace, field as dataclass_field
 from pathlib import Path
 from typing import Any, Iterable, Mapping
+from urllib.parse import urlsplit
 
 from applypilot.answers import AnswerBank, AnswerService, Question, QuestionKind
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
@@ -44,6 +45,10 @@ class FieldProposal:
     confidence: float = 0.0
     options: tuple[str, ...] = ()
     suggested_value: Any = None
+    control_type: str = ""
+    group_id: str = ""
+    group_required: bool = False
+    answer_context_key: str = ""
 
 
 @dataclass(frozen=True)
@@ -59,7 +64,15 @@ class FormPlan:
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["counts"] = {state: sum(f.state == state for f in self.fields) for state in ("ready", "needs_review", "skipped")}
-        data["required_unresolved"] = [f.field_id for f in self.fields if f.required and f.state != "ready" and f.reason != "another radio option is selected by the confirmed answer"]
+        unresolved = {f.field_id for f in self.fields if f.required and (
+            f.state != "ready" or (f.control_type in {"checkbox", "radio"} and f.value is not True)
+        )}
+        groups = {f.group_id for f in self.fields if f.group_id and f.group_required}
+        for group in groups:
+            members = [f for f in self.fields if f.group_id == group]
+            if not any(f.state == "ready" and f.value is True for f in members):
+                unresolved.add(members[0].field_id)
+        data["required_unresolved"] = sorted(unresolved)
         data["submission_authorized"] = False
         data["sha256"] = digest(data)
         return data
@@ -85,6 +98,12 @@ def confirmed_profile(value: dict[str, Any], ledger: dict[str, Any]) -> dict[str
     return visit(value, "")
 
 
+def answer_context(job_url: str, field: FieldState) -> str:
+    """Bind approvals to one field or an explicitly discovered choice group."""
+    identity = field.group_id or field.field_id
+    return digest([canonicalize_url(job_url), field.frame_url, identity, field.section_heading])
+
+
 def _review_pending(profile: ProfileV2, path: str) -> bool:
     return any(path == p or path.startswith(p + ".") or p.startswith(path + ".") for p in profile.review_required)
 
@@ -98,6 +117,14 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
         return getattr(profile.contact, key, None)
     if slot.startswith("links."):
         label = slot.split(".", 1)[1]
+        if label == "github_username":
+            value = _profile_value(profile, "links.github")
+            if value:
+                parsed = urlsplit(value)
+                parts = parsed.path.strip("/").split("/")
+                if parsed.hostname == "github.com" and len(parts) == 1 and parts[0]:
+                    return parts[0]
+            return None
         links = [str(link.url) for link in profile.links if link.label.casefold() == label]
         if label == "website" and not links:
             links = [str(link.url) for link in profile.links if link.label.casefold() in {"portfolio", "website"}]
@@ -112,7 +139,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
 
 
 _LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|privacy|terms|signature|ssn|social security|password)\b", re.I)
-_SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth)\b", re.I)
+_SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
 
 
 class FormAssistant:
@@ -131,10 +158,18 @@ class FormAssistant:
         *, source_fact_digest: str = "", documents: Iterable[DocumentVariant] = (),
     ) -> FormPlan:
         recipe = match_recipe(job.url)
+        fields = list(fields)
+        if recipe is None:
+            embedded = [match_recipe(field.frame_url) for field in fields]
+            matches = {item.name: item for item in embedded if item is not None}
+            recipe = next(iter(matches.values())) if len(matches) == 1 else None
         results: list[FieldProposal] = []
         profile_data = profile.model_dump(mode="json")
         variants = list(documents)
-        selection = select_documents(JobDocumentContext(job_id=job.url, title=job.title), variants)
+        selection = select_documents(
+            JobDocumentContext(job_id=job.url, title=job.title), variants,
+            decision_model=lambda _job, labels: _rank_labels(job.description or job.title, labels),
+        )
         selected = {variant.kind.value: variant for variant in variants if variant.document_id in {selection.resume_id, selection.cover_letter_id}}
         document_bindings = {}
         for kind, variant in selected.items():
@@ -142,11 +177,16 @@ class FormAssistant:
             if path.is_file():
                 document_bindings[kind] = {"document_id": variant.document_id, "path": str(path.resolve()), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         for field in fields:
-            question = field.section_heading if field.control_type in {"radio", "checkbox"} and field.section_heading else field.label
+            grouped = field.control_type in {"radio", "checkbox"} and bool(field.group_id)
+            question = field.section_heading if grouped and field.section_heading else field.label
+            if not grouped and field.section_heading and field.section_heading.casefold() not in question.casefold():
+                question = field.section_heading + ": " + question
+            choices = field.options or ((field.label,) if field.control_type == "checkbox" else ())
+            answer_binding = answer_context(job.url, field)
             control = FieldControl(
                 label=question, name=field.name, control_id=field.control_id,
                 placeholder=field.placeholder, control_type=field.control_type,
-                options=field.options, section_heading=field.section_heading,
+                options=choices, section_heading=field.section_heading,
             )
             rule = rules_baseline(control)
             model = self.classifier.classify(control)
@@ -161,18 +201,23 @@ class FormAssistant:
                 answer = answer_screening_question(control, profile_data, classifier=self.classifier)
                 value, reason = answer.value, answer.reason
                 state = "ready" if answer.state == "filled" else "needs_review"
+            elif re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share)\b|\b(referral|referred|referrer|previously applied)\b", question, re.I):
+                reason = "narrative or third-party context requires an explicit answer"
             elif slot.startswith("documents.") or field.control_type == "file":
                 reason = "document upload requires a reviewed job-bound document and explicit permission"
                 kind = "cover_letter" if slot == "documents.cover_letter" else "resume" if slot == "documents.resume" else ""
-                if kind in document_bindings:
+                if field.control_type == "file" and kind in document_bindings:
                     value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
             elif rule.slot != "unknown" or model.confidence >= 0.9:
                 value = _profile_value(profile, slot)
                 if value is not None and str(value).strip() and not str(value).startswith("YOUR_"):
                     state, reason = "ready", "explicit reviewed profile value"
-            if state != "ready" and not (_LEGAL.search(question) or _SENSITIVE.search(question)):
+            # Only a human-approved, exact-context answer can resolve these
+            # questions. Similarity and generated proposals never can.
+            hard_blocked = bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
+            if state != "ready" and not hard_blocked:
                 saved = self.answer_bank.lookup(
-                    field.field_id, question, context_key=canonicalize_url(job.url), choices=field.options,
+                    field.field_id, question, context_key=answer_binding, choices=choices,
                 )
                 if saved is not None:
                     value, state, reason = saved.value, "ready", "exact-context user-approved answer"
@@ -188,10 +233,16 @@ class FormAssistant:
                 else:
                     value, state, reason = None, "skipped", "another radio option is selected by the confirmed answer"
             if state == "ready" and field.control_type == "checkbox" and not isinstance(value, bool):
-                value, state, reason = None, "needs_review", "checkbox requires an explicit boolean or group selection"
+                if reason == "exact-context user-approved answer" and choices:
+                    selected = (value,) if isinstance(value, str) else tuple(value)
+                    value = field.label in selected or field.option_value in selected
+                else:
+                    value, state, reason = None, "needs_review", "checkbox requires an explicit boolean or group selection"
             results.append(FieldProposal(
                 field.field_id, question, field.selector, field.frame_url, slot, state, reason,
-                field.required, value if state == "ready" else None, confidence, field.options,
+                field.required, value if state == "ready" else None, confidence, choices,
+                control_type=field.control_type, group_id=field.group_id,
+                group_required=field.group_required, answer_context_key=answer_binding,
             ))
         return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings)
 
@@ -212,7 +263,7 @@ class FormAssistant:
             QuestionKind.SINGLE_CHOICE if field.options else QuestionKind.TEXT,
             field.options,
             requires_applicant_fact=field.slot != "unknown",
-            context_key=canonicalize_url(plan.job.url),
+            context_key=field.answer_context_key,
         ) for field in plan.fields if field.state == "needs_review" and not _LEGAL.search(field.label)]
         answers = service.answer(questions, job_description=plan.job.description,
                                  form_context=json.dumps({"url": plan.job.url, "employer": plan.job.employer, "role": plan.job.title}))
@@ -234,10 +285,15 @@ class FormAssistant:
 
 def ranked_profile_skills(profile: ProfileV2, job_description: str) -> list[str]:
     """Rank only skill names the applicant supplied, retaining original wording."""
-    remaining = list(dict.fromkeys(skill.name for skill in profile.skills))
+    labels = [skill.name for index, skill in enumerate(profile.skills) if not _review_pending(profile, f"skills.{index}")]
+    return _rank_labels(job_description, labels)
+
+
+def _rank_labels(context: str, labels: Iterable[str]) -> list[str]:
+    remaining = list(dict.fromkeys(labels))
     ranked: list[str] = []
     while remaining:
-        result = decide("evidence", job_description, remaining)
+        result = decide("evidence", context, remaining)
         ranked.append(result["label"])
         remaining.remove(result["label"])
     return ranked

@@ -8,7 +8,7 @@ from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus, A
 from applypilot.answers.bank import normalize_question
 from applypilot.autofill import AutofillSettings, FieldState
 from applypilot.copilot import FormAssistant, JobContext
-from applypilot.copilot.service import checked_plan, confirmed_profile, write_private_json
+from applypilot.copilot.service import answer_context, checked_plan, confirmed_profile, write_private_json
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldControl, answer_screening_question
 from applypilot.profile_v2 import ProfileV2
@@ -166,3 +166,88 @@ def test_copilot_run_connects_mock_discovery_to_canonical_snapshot_and_run(tmp_p
         assert store.run_query(result['run_id']) == 'product internships in Austin'
         assert store.connection.execute('SELECT COUNT(*) FROM workflow_approvals').fetchone()[0] == 0
     assert not list(run_dir.rglob('submit.*.request.json'))
+
+
+def test_hosted_greenhouse_preferred_name_and_permanent_authorization_are_distinct():
+    from applypilot.decide.forms import rules_baseline
+    assert rules_baseline(FieldControl(label='Preferred First Name*', control_id='preferred_name')).slot == 'contact.preferred_name'
+    profile = {'work_authorization': {'authorized': True, 'countries': ['US']}}
+    assert answer_screening_question(FieldControl(label='Are you permanently authorized to work in the U.S.?'), profile).state == 'needs_review'
+    assert Question('eeo', 'Are you Hispanic/Latino?').needs_explicit_fact
+
+
+def test_human_answer_can_resolve_exact_job_review_without_becoming_a_global_fact():
+    bank = AnswerBank()
+    job = JobContext('https://jobs.lever.co/example/a/apply', 'Example', 'Intern')
+    question = 'Are you Hispanic/Latino?'
+    field = FieldState('eeo', job.url, '#eeo', 'input', 'text', question)
+    bank.approve(Answer('eeo', question, 'Decline to self-identify', AnswerSource.SAVED, AnswerStatus.APPROVED,
+                        context_key=answer_context(job.url, field)))
+    assistant = FormAssistant(answer_bank=bank)
+    assert assistant.plan([field], ProfileV2(), job).fields[0].state == 'ready'
+    other = JobContext('https://jobs.lever.co/example/b/apply', 'Example', 'Intern')
+    assert assistant.plan([field], ProfileV2(), other).fields[0].state == 'needs_review'
+
+
+def test_explicit_checkbox_selection_resolves_the_group_and_empty_required_group_stays_blocked():
+    job = JobContext('https://jobs.lever.co/example/languages/apply', 'Example', 'Engineer')
+    bank = AnswerBank()
+    question = 'Language skills (check all that apply)'
+    options = ('English', 'French')
+    fields = [FieldState(label, job.url, '#'+label, 'input', 'checkbox', label, False, options,
+                         section_heading=question, option_value=label, group_id='languages', group_required=True) for label in options]
+    context = answer_context(job.url, fields[0])
+    bank.approve(Answer('languages', question, ('English',), AnswerSource.SAVED, AnswerStatus.APPROVED,
+                        context_key=context, choices=options))
+    assistant = FormAssistant(answer_bank=bank)
+    plan = assistant.plan(fields, ProfileV2(), job)
+    assert [(f.state, f.value) for f in plan.fields] == [('ready', True), ('ready', False)]
+    assert plan.to_dict()['required_unresolved'] == []
+    bank.approve(Answer('languages', question, (), AnswerSource.SAVED, AnswerStatus.APPROVED,
+                        context_key=context, choices=options))
+    assert assistant.plan(fields, ProfileV2(), job).to_dict()['required_unresolved']
+    assert Question('languages', question).needs_explicit_fact
+
+
+def test_individual_required_checkboxes_do_not_share_obligations_or_approvals():
+    job = JobContext('https://jobs.lever.co/example/legal/apply', 'Example', 'Engineer')
+    fields = [FieldState(str(i), job.url, '#c'+str(i), 'input', 'checkbox', 'I certify this statement', True,
+                         section_heading='Certifications') for i in range(2)]
+    bank = AnswerBank()
+    plan = FormAssistant(answer_bank=bank).plan(fields, ProfileV2(), job)
+    first = plan.fields[0]
+    bank.approve(Answer(first.field_id, first.label, (fields[0].label,), AnswerSource.SAVED, AnswerStatus.APPROVED,
+                        context_key=first.answer_context_key, choices=first.options))
+    updated = FormAssistant(answer_bank=bank).plan(fields, ProfileV2(), job)
+    assert updated.fields[0].state == 'ready' and updated.fields[0].value is True
+    assert updated.fields[1].state == 'needs_review'
+    assert updated.to_dict()['required_unresolved'] == ['1']
+
+
+def test_duplicate_text_prompts_keep_section_and_field_identity():
+    job = JobContext('https://jobs.lever.co/example/scope/apply', 'Example', 'Engineer')
+    fields = [FieldState('a', job.url, '#a', 'textarea', 'textarea', 'Please explain', section_heading='Authorization'),
+              FieldState('b', job.url, '#b', 'textarea', 'textarea', 'Please explain', section_heading='Relocation')]
+    bank = AnswerBank()
+    original = FormAssistant(answer_bank=bank).plan(fields, ProfileV2(), job)
+    first = original.fields[0]
+    bank.approve(Answer(first.field_id, first.label, 'Explicitly reviewed explanation', AnswerSource.SAVED,
+                        AnswerStatus.APPROVED, context_key=first.answer_context_key))
+    updated = FormAssistant(answer_bank=bank).plan(fields, ProfileV2(), job)
+    assert updated.fields[0].state == 'ready'
+    assert updated.fields[1].state == 'needs_review'
+
+
+def test_hosted_username_phone_country_and_narrative_context_are_not_flat_profile_values():
+    from applypilot.decide.forms import rules_baseline
+    assert rules_baseline(FieldControl(label='Github — Please provide your username, NOT a link.')).slot == 'links.github_username'
+    assert rules_baseline(FieldControl(label='Country', control_id='country', control_type='custom-dropdown')).slot == 'contact.phone_country_code'
+    profile = ProfileV2.model_validate({'links':[{'label':'github','url':'https://github.com/example-candidate'}],
+        'contact':{'country':'Canada'}, 'experience':[{'organization':'Example Co','title':'Engineer','current':True}]})
+    job = JobContext('https://jobs.ashbyhq.com/example/a/application','Example','Engineer')
+    fields = [FieldState('github',job.url,'#github','input','text','Github — Please provide your username, NOT a link.'),
+        FieldState('country',job.url,'#country','input','custom-dropdown','Country',control_id='country'),
+        FieldState('why',job.url,'#why','textarea','textarea','Why do you want to work for our company?')]
+    plan = FormAssistant().plan(fields,profile,job)
+    assert plan.fields[0].value == 'example-candidate'
+    assert plan.fields[1].state == plan.fields[2].state == 'needs_review'

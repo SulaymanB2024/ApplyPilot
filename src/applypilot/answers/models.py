@@ -51,6 +51,8 @@ class Question:
         """Sensitive screening facts never enter generative answering."""
         return self.requires_applicant_fact or bool(re.search(
             r"\b(sponsor\w*|authori[sz]\w*|visa|citizen\w*|gender|race|ethnic\w*|"
+            r"hispanic|latin[oa]x?|indigenous|pronouns?|marital|pregnan\w*|"
+            r"languages?|fluent\w*|speak|graduat\w*|education|degrees?|"
             r"veteran|disabil\w*|religion|salary|compensation|relocat\w*|criminal|ssn)\b",
             self.text, re.IGNORECASE,
         ))

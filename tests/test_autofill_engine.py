@@ -101,3 +101,49 @@ def test_shadow_frames_dynamic_fields_and_controlled_readback():
         engine = AutofillEngine(page, AutofillSettings(dry_run=False))
         assert engine.fill({'controlled':'temporary'})[0].status == FieldStatus.FAILED
         browser.close()
+
+
+def test_ashby_visible_yes_no_is_one_logical_choice_and_never_submits():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('''<div class="ashby-application-form-field-entry">
+        <label class="ashby-application-form-question-title _required_example" for="timezone">Based in the EU?</label>
+        <div class="ashby-application-form-input-yesno" id="choice">
+        <button aria-pressed="false" data-option="yes">Yes</button>
+        <button aria-pressed="false" data-option="no">No</button>
+        <input type="checkbox" name="timezone" style="display:none"></div></div>
+        <script>document.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+        document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b===button)));
+        });</script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        fields = engine.discover()
+        assert len(fields) == 1
+        assert fields[0].required and fields[0].options == ('Yes', 'No')
+        assert fields[0].control_type == 'button-choice'
+        action = engine.fill({fields[0].field_id: 'No'})[0]
+        assert action.status == FieldStatus.FILLED and action.observed == 'No'
+        # The same markup inside a form has unsafe implicit-submit buttons.
+        page.evaluate("() => document.querySelector('.ashby-application-form-field-entry').outerHTML = '<form>' + document.querySelector('.ashby-application-form-field-entry').outerHTML + '</form>'")
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field = engine.discover()[0]
+        action = engine.fill({field.field_id: 'Yes'})[0]
+        assert action.status == FieldStatus.NEEDS_REVIEW
+        assert action.reason == 'choice_button_could_submit_or_is_ambiguous'
+        browser.close()
+
+
+def test_required_radio_without_a_recognized_group_keeps_approval_blocked():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content('<div>Do you consent?<label><input type="radio" name="consent" required>Yes</label><label><input type="radio" name="consent" required>No</label></div>')
+        fields = AutofillEngine(page).discover()
+        assert all(field.required and not field.group_id for field in fields)
+        plan = FormAssistant().plan(fields, ProfileV2(), JobContext('https://jobs.example.test/radio','Example','Engineer'))
+        assert len(plan.to_dict()['required_unresolved']) == 2
+        browser.close()

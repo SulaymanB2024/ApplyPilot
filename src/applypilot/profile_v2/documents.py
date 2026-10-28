@@ -59,7 +59,7 @@ def select_documents(
     """Choose reviewed variants, using a supplied decision model only for skill order."""
 
     candidates = sorted({skill for variant in variants for skill in variant.skills})
-    if decision_model is not None and job.required_skills and candidates:
+    if decision_model is not None and candidates:
         ranked = decision_model(job, candidates)
         if set(ranked) != set(candidates) or len(ranked) != len(candidates):
             raise ValueError("decision model must return each candidate skill exactly once")

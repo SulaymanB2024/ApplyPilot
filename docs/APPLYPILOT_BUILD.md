@@ -98,3 +98,43 @@ repair material gaps, wire CLI and exact approval handling, run cloud checks,
 measure public-posting dry runs, and deliver README/quick-start/report through
 the normal reviewed fork merge path. This record is the sole continuation route
 for this build. READY and launch receipts do not establish completion.
+
+### Hosted-form and approval checkpoint (October 28 UTC)
+
+`121ce38` adds safe recipe execution and a source-bound calibration harness.
+Cloud task `task_e_6ae158c555888333907b3d1fa8f18741` executed 116 focused tests,
+zero skips, plus lint/typing/CLI and wheel recipe-resource checks; report is
+`docs/validation/APPLYPILOT_RECIPE_VALIDATION.md`. The earlier 64cf345 full check
+had one stale context-free answer expectation (475 pass); it was repaired before
+121ce38. Current edits require fresh cloud checks, especially the canonical
+workflow changes.
+
+Initial model/public-collector task `task_e_6ae158ca93108333b2fd5a310fedad5d`
+produced `ml/decision/{REPORT.md,results.json}` and the collection manifest.
+Only 30/50 registered boards returned usable public responses; 20 failures are
+retained. Its four-feature fitted artifact was rejected: profile-slot accuracy
+was 45% on the limited held-out sample. Laya ran; DeBERTa exceeded its CPU bound;
+Zesyde hit an SDK signature mismatch. No claim of parity or successful external
+model calibration is established. Five-feature schema-v2 fitting, corrected SDK
+arguments and bounded single-thread CPU evaluation are pending cloud evidence.
+
+Personal Chrome hosted read-only captures currently cover six Greenhouse and
+six Lever jobs, plus Ashby in progress (one Airtable pilot is excluded from the
+30 target). Live forms exposed preferred-name, phone-country, GitHub username,
+Ashby Yes/No and Lever group semantics. Root added corresponding fixes and
+regressions. No values, documents, accounts or submissions were sent to an ATS.
+The attempted browser network override was refused; its tab was closed. Do not
+claim a live-fill test or enforced isolation from this hosted-read evidence.
+
+Independent helper reviewed approval bindings; root added field/group-scoped
+answer keys, individual-vs-group required state, plan hashes in dry-run request
+identity and response attestation, and current-plan checks at submission import.
+A final review found ungrouped required radios were dropping their requirement;
+root preserved that blocking requirement and added a real-browser regression.
+The helper is complete (zero live). Original checkout remains untouched.
+
+Next: commit this checkpoint and cloud-validate it; finish the 30 real postings,
+persist sanitized metadata, run the reproducible offline filling/readback replay
+and separate hosted plan grading, repair measured failures; finish documentation
+and the normal fork PR path. GitHub Actions currently cannot start due account
+billing/spending enforcement; no billing change or protection bypass is allowed.

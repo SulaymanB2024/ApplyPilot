@@ -65,7 +65,7 @@ _TEMPERATURE = {
 }
 _SENSITIVE = re.compile(
     r"\b(race|ethnic\w*|gender|sex|disabil\w*|veteran\w*|religion|sponsor\w*|"
-    r"authori[sz]\w*|citizen\w*|visa|eeo)\b",
+    r"authori[sz]\w*|citizen\w*|hispanic|latin[oa]x?|indigenous|pronouns?|visa|eeo)\b",
     re.IGNORECASE,
 )
 
@@ -105,7 +105,8 @@ def _features(query: str, label: str, description: str) -> list[float]:
     )
     label_phrase = " ".join(_TOKEN.findall(label.casefold()))
     exact = bool(label_phrase and re.search(r"(?<!\w)" + re.escape(label_phrase) + r"(?!\w)", normalized_query))
-    return [overlap / union, overlap / max(1, len(label_tokens)), float(alias), float(exact)]
+    return [overlap / union, overlap / max(1, len(label_tokens)), float(alias), float(exact),
+            float(label.casefold() in {"needs_review", "unknown"})]
 
 
 @lru_cache(maxsize=1)
@@ -114,17 +115,17 @@ def _parameters() -> dict[str, Any]:
     if not path.exists():
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("schema_version") != 1:
+    if data.get("schema_version") != 2:
         raise ValueError("unsupported decision parameter schema")
     for values in data["parameters"].values():
-        if len(values["weights"]) != 4 or not all(math.isfinite(x) for x in values["weights"]):
+        if len(values["weights"]) != 5 or not all(math.isfinite(x) for x in values["weights"]):
             raise ValueError("decision weights must be finite")
         if not math.isfinite(values["temperature"]) or values["temperature"] <= 0:
             raise ValueError("decision temperature must be positive and finite")
     return data["parameters"]
 
 
-def _score(query: str, label: str, description: str, *, weights: Sequence[float] = (3.2, 0.0, 2.8, 1.5)) -> float:
+def _score(query: str, label: str, description: str, *, weights: Sequence[float] = (3.2, 0.0, 2.8, 1.5, 1.0)) -> float:
     return sum(weight * feature for weight, feature in zip(weights, _features(query, label, description), strict=True))
 
 
@@ -171,7 +172,7 @@ def decide(
             raise ValueError("sensitive or authorization decisions require a needs_review label")
         scores = [8.0 if label == review_label else 0.0 for label in categories]
     else:
-        scores = [_score(query, label, _description(label, context), weights=parameters.get("weights", (3.2, 0.0, 2.8, 1.5))) for label in categories]
+        scores = [_score(query, label, _description(label, context), weights=parameters.get("weights", (3.2, 0.0, 2.8, 1.5, 1.0))) for label in categories]
 
     probabilities = _softmax(scores, parameters.get("temperature", _TEMPERATURE[decision_kind]))
     ranked = sorted(zip(categories, probabilities, strict=True), key=lambda item: (-item[1], item[0]))

@@ -42,8 +42,11 @@ _DISCOVER_SCRIPT = r"""
     const labelled = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
       .map(id => text(root.getElementById ? root.getElementById(id) : document.getElementById(id))).join(' ');
     const explicit = el.id && root.querySelector ? root.querySelector('label[for="' + cssEscape(el.id) + '"]') : null;
-    return labelled || text(explicit) || text(el.closest && el.closest('label')) ||
-      el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('name') || '';
+    const upload = el.type === 'file' && el.id && root.getElementById ? root.getElementById('upload-label-' + el.id) : null;
+    const ashby = el.matches('.ashby-application-form-input-yesno')
+      ? el.closest('.ashby-application-form-field-entry')?.querySelector('label.ashby-application-form-question-title') : null;
+    return text(upload) || labelled || text(explicit) || text(ashby) || text(el.closest && el.closest('label')) ||
+      el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('name') || el.id || '';
   };
   while (roots.length) {
     const entry = roots.shift();
@@ -53,21 +56,31 @@ _DISCOVER_SCRIPT = r"""
     root.querySelectorAll('*').forEach(el => {
       if (el.shadowRoot) roots.push({root: el.shadowRoot, prefix: selectorFor(el, entry.prefix)});
     });
-    root.querySelectorAll('input, textarea, select, [role="combobox"], [contenteditable="true"]').forEach((el, index) => {
+    root.querySelectorAll('input, textarea, select, [role="combobox"], [contenteditable="true"], .ashby-application-form-input-yesno').forEach((el, index) => {
       if (el.disabled || el.readOnly || ['password', 'hidden', 'submit', 'reset', 'button', 'image'].includes(el.type) || el.getAttribute('aria-hidden') === 'true') return;
       if (el.type !== 'file' && (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden')) return;
       const selector = selectorFor(el, entry.prefix);
       const label = labelFor(el, root);
-      const type = el.getAttribute('role') === 'combobox' && !['INPUT', 'SELECT'].includes(el.tagName)
+      const group = el.closest('fieldset, [role="group"], .application-question');
+      const groupLabel = text(group && group.querySelector('legend, .application-label'));
+      const peers = group && ['radio', 'checkbox'].includes(el.type)
+        ? Array.from(group.querySelectorAll('input')).filter(peer => peer.type === el.type && peer.name === el.name) : ['radio','checkbox'].includes(el.type) ? [el] : [];
+      const yesno = el.matches('.ashby-application-form-input-yesno');
+      const ashbyLabel = el.closest('.ashby-application-form-field-entry')?.querySelector('label.ashby-application-form-question-title');
+      const type = yesno ? 'button-choice' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
         ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,
         tag: el.tagName.toLowerCase(), control_type: type, label,
-        required: Boolean(el.required || el.getAttribute('aria-required') === 'true'),
-        options: el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : [],
+        required: Boolean(!(el.type === 'radio' && peers.length > 1 && group) && (el.required || el.getAttribute('aria-required') === 'true' || /\*\s*$/.test(label) ||
+          (ashbyLabel && /_required_/.test(ashbyLabel.className)))),
+        group_id: peers.length > 1 && group ? selectorFor(group, entry.prefix) + '|' + el.name + '|' + el.type : '',
+        group_required: Boolean(peers.length > 1 && (el.closest('.required-field') ||
+          /[*✱]\s*$/.test(groupLabel) || (el.type === 'radio' && peers.some(peer => peer.required)))),
+        options: yesno ? Array.from(el.querySelectorAll('button[data-option]')).map(text) : el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : peers.map(peer => labelFor(peer, root)),
         name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
         option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
-        section_heading: text(el.closest('fieldset')?.querySelector('legend'))
+        section_heading: groupLabel
       });
     });
   }
@@ -121,6 +134,10 @@ _READ_SCRIPT = r"""
     current = found.shadowRoot || found;
   }
   const el = current;
+  if (el.matches('.ashby-application-form-input-yesno')) {
+    const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
+    return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
+  }
   return {found: true, value: (el.type === 'checkbox' || el.type === 'radio') ? el.checked : (el.value ?? el.textContent ?? ''),
     selected_label: el.tagName === 'SELECT' ? Array.from(el.selectedOptions).map(o => o.text.trim()).join(', ') : null};
 }
@@ -213,6 +230,15 @@ class AutofillEngine:
                 frame.locator(field.selector).set_input_files(str(path))
                 observed = frame.locator(field.selector).evaluate("el => el.files ? el.files.length : 0")
                 ok = observed == 1
+            elif field.control_type == "button-choice":
+                control = frame.locator(field.selector)
+                button = control.get_by_role("button", name=str(value), exact=True)
+                if button.count() != 1 or not button.evaluate("el => !el.form || el.getAttribute('type') === 'button'"):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "choice_button_could_submit_or_is_ambiguous")
+                button.click()
+                frame.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                result = frame.evaluate(_READ_SCRIPT, [field.selector])
+                observed, ok = result.get("value"), result.get("found") and self._equal(value, result.get("value"))
             elif field.control_type == "custom-dropdown":
                 control = frame.locator(field.selector)
                 control.click()
@@ -258,7 +284,7 @@ class AutofillEngine:
 
     @staticmethod
     def _requires_review(field: FieldState) -> bool:
-        label = field.label.casefold()
+        label = (field.section_heading + " " + field.label).casefold()
         return any(term in label for term in _REVIEW_TERMS)
 
     @staticmethod

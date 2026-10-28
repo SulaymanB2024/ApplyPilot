@@ -81,6 +81,10 @@ def answer_screening_question(
     value: Any = None
     source_paths: tuple[str, ...] = ()
     if slot == "screening.work_authorization":
+        if re.search(r"\b(permanent|unrestricted|indefinite)\b", label):
+            return review("permanent or unrestricted authorization requires a separately scoped fact")
+        if re.search(r"country.*(?:job|role|position|based)|country where|country in which|full[- ]time", label):
+            return review("job-relative country or full-time authorization requires a separately scoped fact")
         if not re.search(r"(?:authorized|authorised|right|eligible|legally).{0,45}(?:work|employment)", label):
             return review("unsupported authorization wording")
         source_paths = ("work_authorization.authorized", "work_authorization.legally_authorized_to_work", "authorization.work_authorized")
