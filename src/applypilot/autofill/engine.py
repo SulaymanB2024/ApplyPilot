@@ -268,13 +268,20 @@ class AutofillEngine:
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
                 if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_choice_could_navigate_or_submit", expected=value)
+                location_key = (field.frame_index, field.stable_key or field.selector)
+                before = frame.evaluate(_READ_SCRIPT, [field.selector])
                 choice.click()
                 frame.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed = result.get("value")
-                ok = result.get("found") and result.get("selection_confirmed") and self._equal(value, observed)
+                selection = (str(value), result.get("selection_token", ""))
+                committed = result.get("selection_token") != before.get("selection_token") or self._location_bindings.get(location_key) == selection
+                ok = result.get("found") and result.get("selection_confirmed") and self._equal(value, observed) and committed
                 if ok:
-                    self._location_bindings[(field.frame_index, field.stable_key or field.selector)] = (str(value), result["selection_token"])
+                    self._location_bindings[location_key] = selection
+                else:
+                    self._location_bindings.pop(location_key, None)
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_selection_not_committed", expected=value, observed=observed)
             elif field.control_type == "button-choice":
                 control = frame.locator(field.selector)
                 button = control.get_by_role("button", name=str(value), exact=True)
