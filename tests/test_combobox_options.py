@@ -69,13 +69,14 @@ def test_phone_country_requires_one_prefix_match():
     assert plan.fields[0].value == "United States +1"
 
 
-@pytest.mark.parametrize(("label", "dry_run"), [
-    ("I consent to privacy terms", False),
-    ("Are you a US citizen?", False),
-    ("Confirm you are not a bot auto-applying", False),
-    ("School", True),
+@pytest.mark.parametrize(("label", "dry_run", "excluded"), [
+    ("I consent to privacy terms", False, False),
+    ("Are you a US citizen?", False, False),
+    ("Confirm you are not a bot auto-applying", False, False),
+    ("School", True, False),
+    ("Country where you currently reside", False, True),
 ])
-def test_active_discovery_leaves_held_sensitive_challenge_and_dry_run_controls_untouched(label, dry_run):
+def test_active_discovery_leaves_held_sensitive_challenge_and_dry_run_controls_untouched(label, dry_run, excluded):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page()
@@ -85,7 +86,9 @@ def test_active_discovery_leaves_held_sensitive_challenge_and_dry_run_controls_u
             '<script>window.touches=0; for (const event of ["focus","keydown","click"]) '
             'document.querySelector("#choice").addEventListener(event,()=>{'
             'window.touches++; document.querySelector("#choice").value="UNREVIEWED";});</script>')
-        result = FormAssistant().run(page, ProfileV2(), JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
+        from applypilot.copilot.settings import CopilotSettings
+        assistant = FormAssistant(settings=CopilotSettings(excluded_categories=["contact"]) if excluded else None)
+        result = assistant.run(page, ProfileV2(contact={"country": "United States"}), JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
             settings=AutofillSettings(dry_run=dry_run, auto_continue=False, fill_all_pages=False))
         assert page.evaluate("window.touches") == 0
         assert page.locator("#choice").input_value() == ""

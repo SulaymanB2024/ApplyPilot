@@ -1,0 +1,25 @@
+{
+  "recipe": "breezy",
+  "url": "https://acme.breezy.hr/p/abc123-engineer",
+  "primary_selectors": {
+    "first_name": "#bz-first-name",
+    "last_name": "#bz-last-name",
+    "email": "#bz-email",
+    "phone": "#bz-phone",
+    "linkedin": "#bz-linkedin",
+    "website": "#bz-website",
+    "resume": "#bz-resume",
+    "cover_letter": "#bz-cover-letter",
+    "school": "#bz-school",
+    "degree": "#bz-degree",
+    "employer": "#bz-employer",
+    "job_title": "#bz-job-title",
+    "work_authorized": "#bz-authorized",
+    "sponsorship": "#bz-sponsorship",
+    "gender": "#bz-gender",
+    "race_ethnicity": "#bz-race",
+    "veteran_status": "#bz-veteran",
+    "disability_status": "#bz-disability",
+    "custom_question": "#bz-custom-question"
+  }
+}

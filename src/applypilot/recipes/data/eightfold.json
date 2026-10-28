@@ -1,0 +1,239 @@
+{
+  "spdx_license": "AGPL-3.0-only",
+  "schema_version": 1,
+  "name": "eightfold",
+  "site_match": {
+    "hosts": [
+      "eightfold.ai"
+    ],
+    "path_patterns": [
+      "/careers/job/[^/]+",
+      "/careers/apply/[^/]+"
+    ]
+  },
+  "controls": [
+    {
+      "name": "first_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[name='first_name']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "input[autocomplete='given-name']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ],
+      "profile_path": "contact.first_name"
+    },
+    {
+      "name": "last_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[name='last_name']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "input[autocomplete='family-name']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ],
+      "profile_path": "contact.last_name"
+    },
+    {
+      "name": "email",
+      "kind": "email",
+      "selectors": [
+        {
+          "css": "input[name='email']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "input[type='email']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ],
+      "profile_path": "contact.email"
+    },
+    {
+      "name": "phone",
+      "kind": "tel",
+      "selectors": [
+        {
+          "css": "input[name='phone']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "input[type='tel']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ],
+      "profile_path": "contact.phone"
+    },
+    {
+      "name": "linkedin",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[name='linkedin']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "input[type='url'][data-kind='linkedin']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ],
+      "profile_path": "contact.linkedin_url"
+    },
+    {
+      "name": "resume",
+      "kind": "file",
+      "selectors": [
+        {
+          "css": "input[name='resume']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "input[type='file'][data-kind='resume']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ],
+      "profile_path": "documents.resume"
+    },
+    {
+      "name": "work_authorization",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "select[name='work_authorization']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "select[data-question='work-authorization']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ],
+      "profile_path": "screening.work_authorization"
+    },
+    {
+      "name": "gender",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "select[name='gender']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "select[data-eeo='gender']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ],
+      "profile_path": "eeo.gender",
+      "sensitive": true
+    },
+    {
+      "name": "veteran",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "select[name='veteran']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "select[data-eeo='veteran']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ],
+      "profile_path": "eeo.veteran_status",
+      "sensitive": true
+    },
+    {
+      "name": "custom_question",
+      "kind": "textarea",
+      "selectors": [
+        {
+          "css": "textarea[name='custom_question']",
+          "note": "Observed stable application-form attribute on public career pages."
+        },
+        {
+          "css": "textarea[data-question='custom']",
+          "note": "Semantic fallback; open Shadow DOM is traversed and embedded forms are discovered per accessible frame."
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "operation": "fill",
+      "control": "first_name"
+    },
+    {
+      "operation": "fill",
+      "control": "last_name"
+    },
+    {
+      "operation": "fill",
+      "control": "email"
+    },
+    {
+      "operation": "fill",
+      "control": "phone"
+    },
+    {
+      "operation": "fill",
+      "control": "linkedin"
+    },
+    {
+      "operation": "dropdown_search",
+      "control": "work_authorization"
+    },
+    {
+      "operation": "upload",
+      "control": "resume"
+    },
+    {
+      "operation": "repeat_group",
+      "group": "education"
+    },
+    {
+      "operation": "rediscover"
+    },
+    {
+      "operation": "repeat_group",
+      "group": "experience"
+    },
+    {
+      "operation": "rediscover"
+    },
+    {
+      "operation": "wait",
+      "wait_ms": 250
+    },
+    {
+      "operation": "exception",
+      "exception": "Account and identity gates require applicant hand-off; never infer credentials or submit."
+    },
+    {
+      "operation": "verify"
+    }
+  ],
+  "success": {
+    "any_selectors": [
+      "[data-step=\"review\"]",
+      "[data-application-step]"
+    ],
+    "url_patterns": [
+      "/apply(?:/|$)",
+      "/applications/new(?:/|$)"
+    ],
+    "text_patterns": [
+      "Review application",
+      "Next step"
+    ]
+  },
+  "provenance": [
+    "https://eightfold.ai/products/talent-acquisition/"
+  ]
+}

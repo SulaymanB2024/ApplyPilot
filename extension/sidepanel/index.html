@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only -->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><title>ApplyPilot</title></head>
+<body><header><h1>ApplyPilot</h1><p>Review-first filling. ApplyPilot never submits.</p></header>
+<section><label for="token">Companion token</label><div class="row"><input id="token" type="password" autocomplete="off"><button id="connect">Connect</button></div><output id="connection"></output></section>
+<section class="row"><button id="scan">Scan page</button><button id="fill" class="primary">Fill page</button></section>
+<section><h2>Fields</h2><div id="account" class="notice" hidden>Sign in yourself, then press Scan</div><ul id="fields"></ul></section>
+<section><h2>Settings</h2><label><input id="continuous" type="checkbox"> Continuous fill across pages</label><label><input id="continue" type="checkbox"> Auto-continue (Continue/Next only)</label><label><input id="drafts" type="checkbox"> Hide drafts</label></section>
+<script src="panel.js"></script></body></html>

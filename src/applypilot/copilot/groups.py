@@ -59,8 +59,8 @@ def _question(field: FieldState) -> str:
     return " ".join((field.section_heading, field.label, field.nearby_text))
 
 
-def _kind(question: str) -> str | None:
-    if screening_wording_requires_review(question):
+def _kind(question: str, prompt: str) -> str | None:
+    if screening_wording_requires_review(prompt):
         return None
     if _EEO.search(question) or _CONSENT.search(question):
         return None
@@ -139,11 +139,14 @@ def answer_groups(fields: Iterable[FieldState], profile: ProfileV2) -> dict[str,
         if len(members) < 2:
             continue
         question = " ".join(_question(member) for member in members)
-        kind = _kind(question)
+        prompt = members[0].section_heading
+        if not prompt:
+            continue  # Choice labels alone do not establish the group question.
+        kind = _kind(question, prompt)
         if kind is None:
             continue
         labels = [member.option_value or member.label for member in members]
-        selected, reason = _resolve(labels, _wanted(profile, kind, question), kind)
+        selected, reason = _resolve(labels, _wanted(profile, kind, prompt), kind)
         ready = selected is not None
         values = {member.field_id: (labels[index] in selected) for index, member in enumerate(members)} if ready else {}
         decision = GroupAnswer(ready, values, reason)
@@ -153,10 +156,11 @@ def answer_groups(fields: Iterable[FieldState], profile: ProfileV2) -> dict[str,
         if field.control_type not in _MULTI_CONTROL_TYPES or not field.options:
             continue
         question = _question(field)
-        kind = _kind(question)
+        prompt = " ".join((field.section_heading, field.label))
+        kind = _kind(question, prompt)
         if kind is None:
             continue
-        selected, reason = _resolve(list(field.options), _wanted(profile, kind, question), kind)
+        selected, reason = _resolve(list(field.options), _wanted(profile, kind, prompt), kind)
         answers[field.field_id] = GroupAnswer(
             selected is not None,
             {field.field_id: selected} if selected is not None else {},

@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Copyright (C) 2026 ApplyPilot contributors -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html><head><meta charset="utf-8"></head><body class="bz-application"><main data-bz-step="application"><form>
+<fieldset><legend>Contact and links</legend>
+<label>First name<input id="bz-first-name" name="first-name" type="text"></label>
+<label>Last name<input id="bz-last-name" name="last-name" type="text"></label>
+<label>Email address<input id="bz-email" name="email" type="email"></label>
+<label>Phone number<input id="bz-phone" name="phone" type="tel"></label>
+<label>LinkedIn profile<input id="bz-linkedin" name="linkedin" type="url"></label>
+<label>Website<input id="bz-website" name="website" type="url"></label>
+</fieldset>
+<fieldset><legend>Documents</legend>
+<label>Résumé<input id="bz-resume" name="resume" type="file" accept="application/pdf"></label>
+<label>Cover letter<input id="bz-cover-letter" name="cover-letter" type="file" accept="application/pdf"></label>
+</fieldset>
+<fieldset><legend>Education</legend>
+<label>School<input id="bz-school" name="school" type="text"></label>
+<label>Degree<input id="bz-degree" name="degree" type="text"></label>
+</fieldset>
+<fieldset><legend>Experience</legend>
+<label>Employer<input id="bz-employer" name="employer" type="text"></label>
+<label>Job title<input id="bz-job-title" name="job-title" type="text"></label>
+</fieldset>
+<fieldset><legend>Eligibility</legend>
+<label><input id="bz-authorized" name="work-authorized" type="checkbox"> Authorized to work</label>
+<label><input id="bz-sponsorship" name="sponsorship" type="checkbox"> Require sponsorship</label>
+</fieldset>
+<fieldset><legend>Voluntary EEO</legend>
+<label>Gender<select id="bz-gender" name="gender" aria-label="Gender"><option value="">Select</option><option>Decline to answer</option></select></label>
+<label>Race or ethnicity<select id="bz-race" name="race" aria-label="Race or ethnicity"><option value="">Select</option><option>Decline to answer</option></select></label>
+<label>Veteran status<select id="bz-veteran" name="veteran" aria-label="Veteran status"><option value="">Select</option><option>Decline to answer</option></select></label>
+<label>Disability status<select id="bz-disability" name="disability" aria-label="Disability status"><option value="">Select</option><option>Decline to answer</option></select></label>
+</fieldset>
+<label>Why are you interested?<textarea id="bz-custom-question" name="custom-question"></textarea></label>
+<button type="button" data-bz-continue>Continue</button>
+<button type="submit">Submit application</button>
+</form></main></body></html>

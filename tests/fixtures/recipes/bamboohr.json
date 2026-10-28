@@ -1,1 +1,25 @@
-{"recipe":"bamboohr","url":"https://example.bamboohr.com/careers/123","primary_selectors":{"first_name":"input[name='firstName']","email":"input[name='email']","location":"select[name='country']","resume":"input[type='file'][name='resume']"}}
+{
+  "recipe": "bamboohr",
+  "url": "https://example.bamboohr.com/careers/123",
+  "primary_selectors": {
+    "first_name": "#bhr-first-name",
+    "last_name": "#bhr-last-name",
+    "email": "#bhr-email",
+    "phone": "#bhr-phone",
+    "linkedin": "#bhr-linkedin",
+    "website": "#bhr-website",
+    "resume": "#bhr-resume",
+    "cover_letter": "#bhr-cover-letter",
+    "school": "#bhr-school",
+    "degree": "#bhr-degree",
+    "employer": "#bhr-employer",
+    "job_title": "#bhr-job-title",
+    "work_authorized": "#bhr-authorized",
+    "sponsorship": "#bhr-sponsorship",
+    "gender": "#bhr-gender",
+    "race_ethnicity": "#bhr-race",
+    "veteran_status": "#bhr-veteran",
+    "disability_status": "#bhr-disability",
+    "custom_question": "#bhr-custom-question"
+  }
+}

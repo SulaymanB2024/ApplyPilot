@@ -1,1 +1,25 @@
-{"recipe":"jobvite","url":"https://jobs.jobvite.com/example/job/test","primary_selectors":{"first_name":"input[name='jvFirstName']","email":"input[name='jvEmail']","location":"select[name='jvCountry']","resume":"input[type='file'][name='jvResume']"}}
+{
+  "recipe": "jobvite",
+  "url": "https://jobs.jobvite.com/example/job/test",
+  "primary_selectors": {
+    "first_name": "#jv-first-name",
+    "last_name": "#jv-last-name",
+    "email": "#jv-email",
+    "phone": "#jv-phone",
+    "linkedin": "#jv-linkedin",
+    "website": "#jv-website",
+    "resume": "#jv-resume",
+    "cover_letter": "#jv-cover-letter",
+    "school": "#jv-school",
+    "degree": "#jv-degree",
+    "employer": "#jv-employer",
+    "job_title": "#jv-job-title",
+    "work_authorized": "#jv-authorized",
+    "sponsorship": "#jv-sponsorship",
+    "gender": "#jv-gender",
+    "race_ethnicity": "#jv-race",
+    "veteran_status": "#jv-veteran",
+    "disability_status": "#jv-disability",
+    "custom_question": "#jv-custom-question"
+  }
+}

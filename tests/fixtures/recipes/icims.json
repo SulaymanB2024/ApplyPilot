@@ -1,1 +1,19 @@
-{"recipe":"icims","url":"https://careers-example.icims.com/jobs/123/test/job","primary_selectors":{"first_name":"input[id*='firstName']","email":"input[id*='email']","location":"select[id*='country']","resume":"input[type='file'][id*='resume']"}}
+{
+  "recipe": "icims",
+  "url": "https://careers-example.icims.com/jobs/123/test/job",
+  "primary_selectors": {
+    "first_name": "input[data-qa='first-name']",
+    "last_name": "input[data-qa='last-name']",
+    "email": "input[data-qa='email']",
+    "phone": "input[data-qa='phone']",
+    "linkedin": "input[data-qa='linkedin']",
+    "education_school": "input[data-qa='education-school']",
+    "education_degree": "input[data-qa='education-degree']",
+    "experience_company": "input[data-qa='experience-company']",
+    "experience_title": "input[data-qa='experience-title']",
+    "work_authorization": "select[data-qa='work-authorization']",
+    "eeo_gender": "select[data-qa='eeo-gender']",
+    "resume": "input[data-qa='resume']",
+    "cover_letter": "input[data-qa='cover-letter']"
+  }
+}

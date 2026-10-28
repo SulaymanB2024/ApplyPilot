@@ -120,7 +120,18 @@ def build_review_queue(
         )]
         drafted = [field for field in fields if str(field.get("state")) == "drafted" or field.get("drafted_value") is not None]
         gates = list(plan.get("gates") or [])
-        if plan.get("gate"):
+        account_gate = plan.get("account_gate")
+        if not isinstance(account_gate, Mapping) and isinstance(plan.get("gate"), Mapping):
+            account_gate = plan.get("gate")
+        if not isinstance(account_gate, Mapping) and plan.get("gate") in {"sign_in", "create_account", "verify_email", "mfa"}:
+            account_gate = {"gate": plan["gate"], "host": plan.get("host"),
+                            "guest_option": plan.get("guest_option", False),
+                            "resume_hint": plan.get("resume_hint", "")}
+        if isinstance(account_gate, Mapping):
+            host = str(account_gate.get("host") or "unknown host")
+            guest = bool(account_gate.get("guest_option"))
+            gates.append(f"account required at {host}" + ("; guest option available (open it yourself)" if guest else ""))
+        elif plan.get("gate"):
             gates.append(plan["gate"])
         gates.extend(field.get("reason") for field in fields if any(
             word in str(field.get("reason") or "").casefold() for word in ("account required", "account_gate", "challenge")
@@ -147,6 +158,7 @@ def build_review_queue(
             "drafted_answers": [{"question": str(field.get("label") or field.get("field_id") or ""),
                                   "answer": field.get("drafted_value", field.get("suggested_value"))} for field in drafted],
             "gates": list(dict.fromkeys(str(gate) for gate in gates if gate)),
+            "account_gate": dict(account_gate) if isinstance(account_gate, Mapping) else None,
             "approve_command": command,
         })
     jobs.sort(key=lambda item: (Deadline.from_dict(item["deadline"]).sort_key(), item["employer"].casefold(), item["candidate_id"]))

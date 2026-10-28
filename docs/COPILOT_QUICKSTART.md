@@ -218,3 +218,5 @@ ones the applicant has confirmed in the typed profile; missing facts are not
 filled from adjacent fields. Generic experience years do not establish years
 with a particular skill, and an authorization country is not the job country.
 This development work never approves or submits a real application.
+
+AI answers remain proposals even when a compatibility best-effort setting is enabled. Save each exact reviewed answer, regenerate the plan and complete the canonical review/approval path. A caller-supplied job flag cannot confirm a model guess. Protected or excluded dropdowns are not actively opened during discovery; inspect those choices yourself.

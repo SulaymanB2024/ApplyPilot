@@ -11,10 +11,12 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 from urllib.parse import urlsplit
 
-from applypilot.answers import AnswerBank, AnswerService, Question, QuestionKind
+from applypilot.answers import AnswerBank, AnswerService
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
+from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
 from applypilot.decide.forms.eeo import choose_eeo_option
@@ -24,6 +26,7 @@ from applypilot.tracker import ApplicationRecord, ApplicationTracker, CapturedAn
 from applypilot.tracker import FieldState as TrackedField
 from applypilot.tracker.store import canonicalize_url
 from .consents import ConsentHold, classify_consent
+from .settings import CopilotSettings
 
 
 @dataclass(frozen=True)
@@ -209,6 +212,31 @@ _LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
 
 
+def _field_category(slot: str, text: str, control_type: str) -> str:
+    """Map a classified field to the stable applicant-facing exclusion groups."""
+    if _LEGAL.search(text):
+        return "consent"
+    if re.search(r"\b(gender|race|ethnic\w*|hispanic|veteran\w*|disabil\w*)\b", text, re.I):
+        return "eeo"
+    if slot.startswith("contact."):
+        return "contact"
+    if slot.startswith("links."):
+        return "links"
+    if slot.startswith("education."):
+        return "education"
+    if slot.startswith("employment.") or slot.startswith("experience."):
+        return "experience"
+    if slot.startswith("documents.") or control_type == "file":
+        return "documents"
+    if slot in {"screening.work_authorization", "screening.sponsorship", "screening.citizenships", "screening.permanent_residencies"} or re.search(
+        r"\b(work authori[sz]\w*|authori[sz]\w* to work|sponsor\w*|citizen\w*|visas?)\b", text, re.I,
+    ):
+        return "work_authorization"
+    if control_type == "textarea" or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b", text, re.I):
+        return "narrative"
+    return "screening"
+
+
 class FormAssistant:
     """Connect field understanding, profile facts, saved answers, and tracking.
 
@@ -216,8 +244,9 @@ class FormAssistant:
     browser engine's read-back results can be called filled. No submission or
     account-creation operation exists in this service.
     """
-    def __init__(self, *, answer_bank: AnswerBank | None = None) -> None:
+    def __init__(self, *, answer_bank: AnswerBank | None = None, settings: CopilotSettings | None = None) -> None:
         self.answer_bank = answer_bank or AnswerBank()
+        self.settings = settings or CopilotSettings()
         self.classifier = FieldClassifier()
 
     def plan(
@@ -225,7 +254,9 @@ class FormAssistant:
         *, source_fact_digest: str = "", documents: Iterable[DocumentVariant] = (),
     ) -> FormPlan:
         recipe = match_recipe(job.url)
-        fields = list(fields)
+        # Authentication responses are applicant-only and must not enter plans,
+        # answer-bank lookups, tracker records, or logs.
+        fields = [field for field in fields if not is_secret_field(field)]
         if recipe is None:
             embedded = [match_recipe(field.frame_url) for field in fields]
             matches = {item.name: item for item in embedded if item is not None}
@@ -247,7 +278,7 @@ class FormAssistant:
                 document_bindings[kind] = {"document_id": variant.document_id, "path": str(path.resolve()), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         for field in fields:
             grouped = field.control_type in {"radio", "checkbox"} and bool(field.group_id)
-            question = field.section_heading if grouped and field.section_heading else field.label
+            question = field.section_heading if (grouped or not field.label.strip()) and field.section_heading else field.label
             if not grouped and field.section_heading and field.section_heading.casefold() not in question.casefold():
                 question = field.section_heading + ": " + question
             choices = field.options or ((field.label,) if field.control_type == "checkbox" else ())
@@ -304,6 +335,8 @@ class FormAssistant:
             # A model score can prioritize review; it cannot establish a fact.
             elif rule.slot != "unknown":
                 value = _profile_value(profile, slot)
+                if slot == "contact.email" and self.settings.use_application_email and self.settings.application_email.strip():
+                    value = self.settings.application_email.strip()
                 if value is not None and str(value).strip() and not str(value).startswith("YOUR_"):
                     state, reason = "ready", "explicit reviewed profile value"
             # Only a human-approved, exact-context answer can resolve these
@@ -346,6 +379,12 @@ class FormAssistant:
                     value, state, reason = group_answer.values[field.field_id], "ready", group_answer.reason
                 elif state != "ready":
                     value, state, reason = None, "needs_review", group_answer.reason
+            category = _field_category(slot, reviewed_text, field.control_type)
+            question_key = field.stable_key or field.field_id
+            exact_keys = {field.field_id, question_key, answer_binding}
+            if category in self.settings.excluded_categories or exact_keys.intersection(self.settings.excluded_fields):
+                value, state, reason = None, "skipped", "excluded_by_settings"
+                holds = [hold for hold in holds if hold.field_id != field.field_id]
             results.append(FieldProposal(
                 field.field_id, question, field.selector, field.frame_url, slot, state, reason,
                 field.required, value if state == "ready" else None, confidence, choices,
@@ -374,6 +413,7 @@ class FormAssistant:
         page_plans = []
         approved_consent_fields: set[str] = set()
         blocked = None
+        gate = None
         for page_number in range(options.max_pages):
             attempted = set()
             review_after_attempt: dict[str, str] = {}
@@ -382,21 +422,8 @@ class FormAssistant:
             approved_for_plan: set[str] = set()
             plan = None
             for _ in range(500):
-                account_gate = False
-                for frame in page.frames:
-                    try:
-                        if not engine._frame_chain_visible(frame):
-                            continue
-                        passwords = frame.locator("input[type='password']").all()
-                        headings = frame.get_by_role("heading", name=re.compile(r"^(?:sign in|create (?:an? )?account)$", re.I)).all()
-                        if any(item.is_visible() for item in passwords + headings):
-                            account_gate = True
-                            break
-                    except Exception:
-                        # A detached frame is handled by fresh discovery/audits.
-                        continue
-                if account_gate:
-                    blocked = "account_gate_requires_specific_job_review"
+                gate = detect_account_gate(page)
+                if gate is not None:
                     break
                 fields = engine.discover()
                 if not fields:
@@ -410,7 +437,11 @@ class FormAssistant:
                 if not options.dry_run:
                     # Opening a combobox can itself commit a highlighted value.
                     # Leave held/sensitive controls untouched during discovery.
-                    eligible = [field for field in fields if not (
+                    excluded = set()
+                    if self.settings.excluded_categories or self.settings.excluded_fields:
+                        passive = self.plan(fields, profile, job, documents=document_variants, source_fact_digest=source_fact_digest)
+                        excluded = {field.field_id for field in passive.fields if field.reason == "excluded_by_settings"}
+                    eligible = [field for field in fields if field.field_id not in excluded and not (
                         _LEGAL.search(context_text(field)) or _SENSITIVE.search(context_text(field))
                     )]
                     enriched = {(field.frame_index, field.field_id): field for field in engine.enumerate_options(eligible)}
@@ -482,7 +513,7 @@ class FormAssistant:
                     if audit.status != FieldStatus.FILLED:
                         actions.append(audit)
                         blocked = blocked or "write_verification_requires_review"
-            if blocked:
+            if blocked or gate:
                 break
             if not options.fill_all_pages or not options.auto_continue or options.dry_run:
                 break
@@ -509,11 +540,24 @@ class FormAssistant:
             output["plan"] = replace(page_plans[-1], fields=tuple(combined.values())).to_dict()
         if blocked:
             output["blocked"] = blocked
+        if gate:
+            output.update(gate)
+            output["blocked"] = "account_gate_requires_specific_job_review"
         return output
 
     @staticmethod
-    def suggest(plan: FormPlan, service: AnswerService, profile: ProfileV2 | None = None) -> FormPlan:
-        """Attach review-only proposals; narrative drafts can never make a field ready."""
+    def suggest(
+        plan: FormPlan, service: AnswerService, profile: ProfileV2 | None = None, *,
+        best_effort_ai_answers: bool = False,
+        approval_binding: Mapping[str, Any] | None = None,
+        dry_run: bool = True,
+    ) -> FormPlan:
+        """Attach review-only proposals; legacy opt-in flags never confirm facts.
+
+        Save exact values through the reviewed-answer path and regenerate the
+        plan before canonical approval. A caller-supplied job flag cannot grant
+        permission to promote a new model guess into a confirmed answer.
+        """
         narrative = {
             field.field_id: build_narrative_draft(
                 question=field.label, field_id=field.field_id,
@@ -527,20 +571,25 @@ class FormAssistant:
             and field.reason == "narrative or third-party context requires an explicit answer"
             and not is_optional_additional_information(field.label, required=field.required)
         }
-        questions = [Question(
-            field.field_id, field.label,
-            QuestionKind.SINGLE_CHOICE if field.options else QuestionKind.TEXT,
-            field.options,
-            requires_applicant_fact=field.slot != "unknown",
-            context_key=field.answer_context_key,
-        ) for field in plan.fields if field.state == "needs_review"
-            and field.field_id not in narrative and not _LEGAL.search(field.label)
+        candidates = [field for field in plan.fields if field.state == "needs_review"
+            and field.field_id not in narrative
+            and not _LEGAL.search(field.label)
             and not is_optional_additional_information(field.label, required=field.required)]
-        answers = service.answer(questions, job_description=plan.job.description,
-                                 form_context=json.dumps({"url": plan.job.url, "employer": plan.job.employer, "role": plan.job.title}))
-        proposed: dict[str, Any] = {answer.question_id: answer.value for answer in answers}
+        ai_questions = [UnresolvedQuestion(
+            field.field_id, field.label, field.options,
+            section=field.label.split(":", 1)[0] if ":" in field.label else "",
+            form_context=field.context_text,
+        ) for field in candidates]
+        ai_answers = suggest_answers(
+            ai_questions, employer=plan.job.employer, title=plan.job.title,
+            description=plan.job.description, llm_client=service._llm_client,
+        ) if ai_questions else []
+        proposed: dict[str, Any] = {answer.question_id: answer.to_dict() for answer in ai_answers}
         proposed.update(narrative)
-        return replace(plan, fields=tuple(replace(field, suggested_value=proposed.get(field.field_id)) for field in plan.fields))
+        def attach(field: FieldProposal) -> FieldProposal:
+            suggestion = proposed.get(field.field_id)
+            return replace(field, suggested_value=suggestion)
+        return replace(plan, fields=tuple(attach(field) for field in plan.fields))
 
     @staticmethod
     def track(plan: FormPlan, tracker: ApplicationTracker) -> str:
