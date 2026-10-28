@@ -25,8 +25,8 @@ Category = Literal[
 class CopilotSettings(BaseModel):
     """Typed preferences saved in ``<APP_DIR>/copilot-settings.json``.
 
-    Unknown keys are rejected so a misleading ``auto_submit`` (or any future
-    submission-like switch) can never be silently accepted.
+    Unknown keys are rejected. Submission settings are conservative: enabling
+    them does not bypass the exact-job approval gate.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -40,6 +40,8 @@ class CopilotSettings(BaseModel):
     resume_filename_style: Literal["profile", "original"] = "profile"
     excluded_categories: frozenset[Category] = Field(default_factory=frozenset)
     excluded_fields: frozenset[str] = Field(default_factory=frozenset)
+    auto_submit: bool = False
+    daily_submit_cap: int = Field(default=0, ge=0)
 
     @classmethod
     def load(cls, app_dir: Path) -> "CopilotSettings":

@@ -72,11 +72,13 @@ def test_application_email_override_is_explicit():
     assert FormAssistant(settings=settings).plan([field], profile, job).fields[0].value == "jobs@morgan.example.test"
 
 
-def test_no_settings_key_can_enable_submission(tmp_path):
-    for key in ("auto_submit", "submit", "submission_authorized"):
+def test_only_explicit_settings_key_can_enable_guarded_submission(tmp_path):
+    assert CopilotSettings(auto_submit=True, daily_submit_cap=1).auto_submit is True
+    for key in ("submit", "submission_authorized"):
         with pytest.raises(ValidationError):
             CopilotSettings.model_validate({key: True})
         (tmp_path / "copilot-settings.json").write_text(json.dumps({key: True}), encoding="utf-8")
         with pytest.raises(ValidationError):
             CopilotSettings.load(tmp_path)
-    assert all("submit" not in key for key in CopilotSettings.model_fields)
+    assert CopilotSettings().auto_submit is False
+    assert CopilotSettings().daily_submit_cap == 0

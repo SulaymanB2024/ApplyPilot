@@ -21,6 +21,7 @@ from applypilot.tracker.cli import tracker_app
 from applypilot.copilot.cli import copilot_app
 from applypilot.aggregation.inbox_cli import inbox_app
 from applypilot.accounts.cli import accounts_app
+from applypilot.autopilot.cli import autopilot_app
 
 if TYPE_CHECKING:
     from applypilot.workflow import WorkflowStore
@@ -70,6 +71,7 @@ app.add_typer(tracker_app, name="tracker")
 app.add_typer(copilot_app, name="copilot")
 app.add_typer(inbox_app, name="inbox")
 app.add_typer(accounts_app, name="accounts")
+app.add_typer(autopilot_app, name="autopilot")
 console = Console()
 log = logging.getLogger(__name__)
 
