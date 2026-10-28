@@ -72,7 +72,10 @@ def capture_job(*, url: str, text: str = "", html: str = "", title: str = "", co
     if not title or not company:
         raise ValueError("capture needs reviewed title and employer; manual correction is supported")
     description = str(structured.get("description") or text)
-    description = BeautifulSoup(description, "html.parser").get_text(" ", strip=True)[:20_000]
+    description_soup = BeautifulSoup(description, "html.parser")
+    for tag in description_soup.select("script,style,form,input,textarea,button,select,[contenteditable]"):
+        tag.decompose()
+    description = description_soup.get_text(" ", strip=True)[:20_000]
     deadline_supplied = deadline is not None or bool(structured.get("validThrough"))
     if deadline is None and structured.get("validThrough"):
         raw_deadline = str(structured["validThrough"])

@@ -117,14 +117,14 @@ def fields(
 
 
 @copilot_app.command("queue")
-def queue(run_id: str = typer.Option(..., "--run-id")) -> None:
+def queue(run_id: str = typer.Option(..., "--run-id"), history: bool = typer.Option(False, "--history")) -> None:
     """Show exact URLs, materials, form evidence, and unresolved fields."""
     _bootstrap()
     from applypilot import config
     from applypilot.workflow import WorkflowStore
     from rich.console import Console
     with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
-        rows = store.shortlist(run_id, limit=100)
+        rows = store.queue(run_id, history=history)
         for row in rows:
             path = store.source_run_dir(run_id) / "copilot" / f"{row['candidate_id']}.plan.json"
             row["copilot_plan_path"] = str(path) if path.exists() else None

@@ -87,6 +87,8 @@ class TrustedInbox:
                             continue
                         old_req = old["metadata"].get("requisition_id")
                         new_req = observation.metadata.get("requisition_id")
+                        if not old_req and new_req:
+                            raise ValueError("posting requisition enrichment needs identity reconciliation before import; previous inbox remains usable")
                         if (old["company"].casefold() != observation.company.casefold()
                             or old["title"].casefold() != observation.title.casefold()
                             or (old_req and new_req and old_req != new_req)):
@@ -145,7 +147,7 @@ class TrustedInbox:
                 continue
             item["eligibility_needs_review"] = bool((cohorts and not years) or (tracks and not offered_tracks))
             item["deadline_label"] = deadline.label()
-            expired_release = any(latest.get(key) and instant(str(latest[key])) <= now for key in ("release_expires_at", "publication_permission_expires_at"))
+            expired_release = any(latest.get(key) and instant(str(latest[key])) <= now for key in ("release_expires_at", "publication_permission_expires_at", "source_fresh_until"))
             item["actionable"] = bool(item["advanceable"] and not closed and not expired_release)
             if closed:
                 item["next_action"] = "retain_closed_history"

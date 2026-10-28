@@ -220,4 +220,35 @@ def test_actual_cli_import_snapshot_copilot_resume_and_history(tmp_path, monkeyp
     assert json.loads(history.stdout)["metadata"]["deadline"]["kind"] == "DATE"
     queue = runner.invoke(app, ["copilot", "queue", "--run-id", run_id])
     assert queue.exit_code == 0 and json.loads(queue.stdout)["tracker_projection"]["pending"] is False, queue.output
+    assert len(json.loads(queue.stdout)["jobs"]) == 1
     assert not list(config.APP_DIR.rglob("submit.*.request.json"))
+
+
+def test_first_requisition_enrichment_is_reviewed_before_publishing_a_broken_binding(tmp_path):
+    store = AggregationStore(tmp_path / "aggregation.sqlite3")
+    inbox = TrustedInbox(store)
+    url = "https://jobs.example.com/careers/product-intern"
+    first = load_release(release_file(tmp_path, [row(official_url=url, application_url=url)]))
+    inbox.save(first.jobs, source=SourceKind.INTERNSHIPDEADLINES, import_key=first.release_id, content_sha256=first.sha256, sequence=1)
+    before = inbox.snapshot()["sha256"]
+    enriched = load_release(release_file(tmp_path, [row(official_url=url, application_url=url, requisition_id="REQ-100")], sequence=2, release_id="enriched"))
+    with pytest.raises(ValueError, match="identity reconciliation"):
+        inbox.save(enriched.jobs, source=SourceKind.INTERNSHIPDEADLINES, import_key=enriched.release_id, content_sha256=enriched.sha256, sequence=2)
+    assert inbox.snapshot()["sha256"] == before
+    assert len(inbox.view()["jobs"]) == 1
+    store.close()
+
+
+def test_expired_listing_verification_lease_stays_in_history_and_requires_refresh(tmp_path):
+    now = datetime.now(UTC)
+    loaded = load_release(release_file(tmp_path, [row(observed_at=(now-timedelta(hours=2)).isoformat(),
+        source_fresh_until=(now-timedelta(minutes=1)).isoformat())]))
+    assert loaded.jobs[0].metadata["source_fresh_until"]
+    store = AggregationStore(tmp_path / "aggregation.sqlite3")
+    inbox = TrustedInbox(store)
+    saved = inbox.save(loaded.jobs, source=SourceKind.INTERNSHIPDEADLINES, import_key=loaded.release_id, content_sha256=loaded.sha256, sequence=1)
+    job = inbox.view()["jobs"][0]
+    assert job["availability"] == "open" and job["next_action"] == "refresh_release" and not job["actionable"]
+    path, payload = store.get_snapshot("job-inbox", saved["revision"])
+    assert not SnapshotDiscovery(path, expected_query=payload["query"]).find_roles(pack=None, query=payload["query"], limit=1)
+    store.close()

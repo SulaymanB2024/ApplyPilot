@@ -1650,6 +1650,9 @@ def test_expired_confirmed_deadline_blocks_new_actions_but_retains_receipt(tmp_p
     # An existing exact request may still produce a receipt after its deadline.
     assert store.import_browser_response(request_path=request, input_path=response)["state"] == "submitted_confirmed"
     assert store.candidate_history(RUN_ID, CANDIDATE_ID)["stage"] == "ats_confirmed"
+    assert store.queue(RUN_ID) == []
+    history = store.queue(RUN_ID, history=True)
+    assert history[0]["stage"] == "ats_confirmed" and history[0]["attempts"]
     store.close()
 
 

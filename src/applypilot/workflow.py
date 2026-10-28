@@ -1081,6 +1081,30 @@ class WorkflowStore:
                 )
         return self.status(run_id)
 
+    def queue(self, run_id: str, *, history: bool = False) -> list[dict[str, Any]]:
+        """Expose saved/reviewing jobs as well as the material-ready shortlist.
+
+        Displaying a job grants no fill or final-action permission. The narrower
+        shortlist and canonical action gates still control those operations.
+        """
+        self.source_run_dir(run_id)
+        from applypilot.aggregation.timing import Deadline
+        jobs = []
+        for row in self.connection.execute(
+            "SELECT * FROM workflow_candidates WHERE run_id=? ORDER BY candidate_id", (run_id,),
+        ):
+            status = self.candidate_status(run_id, row["candidate_id"])
+            if not history and (row["state"] in TERMINAL_STATES or status["next_action"] in {"retain_closed_history", "retain_expired_history"}):
+                continue
+            jobs.append({
+                **status, "company": row["company"], "title": row["title"], "location": row["location"],
+                "requisition_id": row["requisition_id"], "fit_score": row["fit_score"],
+                "material_paths": json.loads(row["material_paths_json"]),
+                "form_review": json.loads(row["form_review_json"]),
+            })
+        jobs.sort(key=lambda job: (Deadline.from_dict(job["deadline"]).sort_key(), -(job["fit_score"] or 0), job["candidate_id"]))
+        return jobs
+
     def shortlist(self, run_id: str, *, limit: int = 10) -> list[dict[str, Any]]:
         rows = self.connection.execute(
             """
@@ -1143,6 +1167,8 @@ class WorkflowStore:
         elif metadata.get("release_expires_at") and instant(metadata["release_expires_at"]) <= datetime.now(timezone.utc):
             next_action = "refresh_release"
         elif metadata.get("publication_permission_expires_at") and instant(metadata["publication_permission_expires_at"]) <= datetime.now(timezone.utc):
+            next_action = "refresh_release"
+        elif metadata.get("source_fresh_until") and instant(metadata["source_fresh_until"]) <= datetime.now(timezone.utc):
             next_action = "refresh_release"
         actionable = next_action not in {
             "retain_closed_history", "retain_expired_history", "refresh_release", "review_application_destination",

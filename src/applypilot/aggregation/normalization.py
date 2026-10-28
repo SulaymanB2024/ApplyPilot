@@ -186,7 +186,7 @@ def merge_observations(observations: Iterable[JobObservation]) -> CanonicalJob:
         advanceable, next_action = False, "retain_closed_history"
     elif deadline.expired():
         advanceable, next_action = False, "retain_expired_history"
-    elif any(qualification.get(key) and instant(str(qualification[key])) <= datetime.now(UTC) for key in ("release_expires_at", "publication_permission_expires_at")):
+    elif any(qualification.get(key) and instant(str(qualification[key])) <= datetime.now(UTC) for key in ("release_expires_at", "publication_permission_expires_at", "source_fresh_until")):
         advanceable, next_action = False, "refresh_release"
     elif qualification.get("application_available") is False:
         advanceable, next_action = False, "review_application_destination"

@@ -77,7 +77,7 @@ class SnapshotDiscovery:
             metadata_rows = [row.get("metadata") or {} for row in item.get("observations", []) if isinstance(row, dict)]
             from applypilot.aggregation.normalization import current_qualification
             release = current_qualification(metadata_rows)
-            if any(release.get(key) and instant(str(release[key])) <= datetime.now(UTC) for key in ("release_expires_at", "publication_permission_expires_at")):
+            if any(release.get(key) and instant(str(release[key])) <= datetime.now(UTC) for key in ("release_expires_at", "publication_permission_expires_at", "source_fresh_until")):
                 continue
             official_url = str(item.get("official_url") or "")
             if not official_url.startswith(("https://", "http://")):
@@ -123,6 +123,7 @@ class SnapshotDiscovery:
                         "posting_identity_anchor": next((json.loads(str(row["posting_identity_anchor"])) for row in metadata_rows if row.get("posting_identity_anchor")), None),
                         "posting_url_aliases": [str(obs["official_url"]) for obs in item.get("observations", []) if obs.get("official_url")],
                         "publication_permission_expires_at": str(release.get("publication_permission_expires_at") or ""),
+                        "source_fresh_until": str(release.get("source_fresh_until") or ""),
                         "source_url": str((item.get("observations") or [{}])[-1].get("discovery_url") or official_url),
                         "source_observed_at": str(release.get("source_observed_at") or (item.get("observations") or [{}])[-1].get("observed_at") or ""),
                         "application_url": str(item.get("application_url") or ""),

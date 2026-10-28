@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from applypilot.aggregation.models import AggregationRequest, RawJob, SourceCapability, SourceKind
@@ -56,6 +57,11 @@ def required(row: dict[str, Any], name: str, limit: int = 4096) -> str:
 
 
 def _public_url(value: str) -> str:
+    parts = urlsplit(value)
+    host = (parts.hostname or "").lower().rstrip(".")
+    if (parts.fragment or parts.port not in {None, 443} or "." not in host or ":" in host
+        or re.fullmatch(r"[\d.]+", host) or host.endswith((".localhost", ".local", ".internal", ".home", ".lan"))):
+        raise ValueError("internship release URLs must use a public HTTPS hostname")
     result = canonicalize_url(value)
     if not result.startswith("https://"):
         raise ValueError("internship release URLs must use public HTTPS")
@@ -84,6 +90,8 @@ def _native_archive(payload: dict[str, Any], now: datetime) -> tuple[dict[str, A
     if manifest.get("scope") != "US_INTERNSHIPS":
         raise ValueError("unexpected producer release scope")
     strict(manifest, "schemaVersion id sequence sourceRunId sourceSnapshotSha256 generatedAt expiresAt scope enumeration totalItems eligibleActiveCount chunkHashes contentSha256".split())
+    if any(isinstance(manifest[key], bool) or not isinstance(manifest[key], int) or not 0 <= manifest[key] <= MAX_ROWS for key in ("totalItems", "eligibleActiveCount")):
+        raise ValueError("invalid native population types/bounds")
     generated = instant(required(manifest, "generatedAt"))
     expires = instant(required(manifest, "expiresAt"))
     required(manifest, "sourceRunId")
@@ -178,6 +186,7 @@ def _native_archive(payload: dict[str, Any], now: datetime) -> tuple[dict[str, A
                 "official_url": source_url, "application_url": application or "", "source_url": source_url,
                 "description": listing.get("description") or listing.get("summary") or "", "salary": salary,
                 "observed_at": observed, "posted_at": listing.get("postedOn") or "",
+                "source_fresh_until": listing["freshUntil"],
                 "deadline_kind": deadline.get("kind"), "deadline_value": deadline.get("at") or deadline.get("date") or "",
                 "deadline_timezone": deadline.get("timeZone") or "",
                 "deadline_certainty": "unknown" if deadline.get("kind") == "UNKNOWN" else "confirmed",
@@ -237,7 +246,7 @@ def load_release(path: Path, manifest_path: Path | None = None, *, now: datetime
     allowed = {"id", "id_aliases", "company", "title", "location", "official_url", "application_url", "source_url",
                "description", "salary", "observed_at", "posted_at", "deadline_kind", "deadline_value", "deadline_timezone",
                "deadline_certainty", "availability", "application_available", "track", "season", "cohort_years",
-               "requisition_id", "publication_permission_expires_at"}
+               "requisition_id", "publication_permission_expires_at", "source_fresh_until"}
     for row in rows:
         if not isinstance(row, dict) or set(row) - allowed:
             raise ValueError("release row contains unsupported/private fields")
@@ -293,6 +302,11 @@ def load_release(path: Path, manifest_path: Path | None = None, *, now: datetime
             if permission <= now:
                 raise ValueError("publication permission expired")
             metadata["publication_permission_expires_at"] = permission.isoformat()
+        if row.get("source_fresh_until"):
+            fresh_until = instant(str(row["source_fresh_until"]))
+            if not instant(observed) < fresh_until <= instant(observed) + timedelta(days=1):
+                raise ValueError("invalid per-listing verification lease")
+            metadata["source_fresh_until"] = fresh_until.isoformat()
         jobs.append(RawJob(source=SourceKind.INTERNSHIPDEADLINES,
                            source_job_id=hashlib.sha256(f"{identifier}:{file_hash}".encode()).hexdigest(),
                            title=required(row, "title", 300), company=required(row, "company", 300),

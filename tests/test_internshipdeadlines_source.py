@@ -50,7 +50,7 @@ def test_release_keeps_publisher_identity_provenance_and_original_time(tmp_path)
     assert job.salary == ""
 
 
-@pytest.mark.parametrize("mutation", ["partial", "hash", "private", "duplicate", "missing_employer"])
+@pytest.mark.parametrize("mutation", ["partial", "hash", "private", "duplicate", "missing_employer", "internal_url"])
 def test_release_rejects_whole_invalid_batch(tmp_path, mutation):
     rows = [row(), row(id="second")]
     path = release_file(tmp_path, rows)
@@ -64,6 +64,8 @@ def test_release_rejects_whole_invalid_batch(tmp_path, mutation):
             payload["postings"][1]["applicant_email"] = "private@example.test"
         elif mutation == "duplicate":
             payload["postings"][1]["id"] = payload["postings"][0]["id"]
+        elif mutation == "internal_url":
+            payload["postings"][1]["official_url"] = "https://metadata.google.internal/"
         else:
             payload["postings"][1].pop("company")
         payload["manifest"]["content_sha256"] = content_hash(payload["postings"])

@@ -29,7 +29,7 @@ Each row requires `id`, `company`, `title`, `official_url`, `observed_at`.
 Optional public fields are `id_aliases`, `application_url`, `source_url`,
 `description`, `location`, `salary`, `posted_at`, `requisition_id`, `track`,
 `season`, `cohort_years`, `availability`, `application_available`,
-`publication_permission_expires_at` and four flat deadline fields:
+`publication_permission_expires_at`, `source_fresh_until` and four flat deadline fields:
 `deadline_kind` (`DATE`, `INSTANT`, `ROLLING`, `UNKNOWN`), `deadline_value`,
 `deadline_timezone`, `deadline_certainty` (`confirmed`, `estimated`, `unknown`).
 URLs must be public HTTPS; application availability needs an explicit destination.
@@ -60,13 +60,15 @@ Posting identity v1 binds normalized employer, role, canonical ATS URL and an
 explicit requisition when available. Attempt identity independently binds run,
 candidate and exact approval. Producer aliases preserve the first posting anchor
 across corrected URLs; conflicting employer/role/requisitions require explicit
-reconciliation. Existing URL grouping keys and tracker IDs remain aliases.
+reconciliation. First requisition enrichment against an unknown legacy anchor
+is held before publication for reconciliation; the previous snapshot remains
+usable. Existing URL grouping keys and tracker IDs remain aliases.
 
 Exact confirmed deadlines sort the actionable queue. Date-only values stay
 dates and use the publisher's civil timezone; an unknown timezone uses the last
 civil timezone for conservative expiry. Estimated/unknown dates never auto-close
 a job. Explicit withdrawal or confirmed expiry leaves history intact. Expired
-source/permission leases ask for refresh rather than infer employer closure.
+source/permission/verification leases ask for refresh rather than infer employer closure.
 A newer reviewed capture that explicitly reconfirms open status and timing may
 provide fresh qualification independently of an old release.
 
