@@ -48,6 +48,7 @@ def test_header_text_resolves_one_country_or_nothing() -> None:
     assert location_from_text("London, United Kingdom") == "London, United Kingdom"
     assert location_from_text("New York, NY / Washington, DC") == "New York, NY / Washington, DC, United States"
     assert location_from_text("New York, NY / London, United Kingdom") is None
+    assert location_from_text("New York, NY / Washington, D.C.") == "New York, NY / Washington, D.C., United States"
     assert location_from_text("Remote") is None
 
 

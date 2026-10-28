@@ -28,6 +28,7 @@ import uuid
 
 from applypilot.answers import Answer, AnswerBank, AnswerService, AnswerSource, AnswerStatus
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
+from applypilot.autofill.combobox import committed_value as committed_combobox_value
 from applypilot.autofill.engine import _READ_SCRIPT
 from applypilot.autofill.entry import open_embedded_entry
 from applypilot.copilot import FormAssistant, JobContext
@@ -363,6 +364,11 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
                 raise render_error
             observed = engine.verify(field, claim.expected, await_render=False)
             detail = frame.evaluate(_READ_SCRIPT, [field.selector])
+            if field.control_type == "custom-dropdown" and detail.get("found"):
+                # A react-select style input keeps an empty value; the committed
+                # choice is the single-value display the engine verifies.
+                committed = committed_combobox_value(frame, field)
+                detail = {**detail, "value": committed, "selected_label": committed}
             row["final_readback"] = {key: detail.get(key) for key in ("found", "value", "selected_label", "selection_confirmed", "files") if key in detail}
             current_value = detail.get("files") if field.control_type == "file" else detail.get("value")
             row["final_verified"] = observed.status == FieldStatus.FILLED and observed.observed == current_value

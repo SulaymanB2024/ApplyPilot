@@ -93,7 +93,7 @@ def location_from_text(text: str) -> str | None:
     countries = set()
     for part in parts:
         state = re.search(r",\s*([A-Z]{2})\s*$", part)
-        if state and state.group(1) in _US_STATES:
+        if (state and state.group(1) in _US_STATES) or re.search(r"\bWashington,?\s*D\.?C\.?$", part):
             countries.add("United States")
             continue
         named = [name for key, name in _COUNTRY_NAMES.items()
