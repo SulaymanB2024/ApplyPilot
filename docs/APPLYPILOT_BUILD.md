@@ -462,3 +462,26 @@ frames so earlier claims still reach audit. A real frozen-page regression was
 added; this follow-up is only syntax-checked locally and needs Cloud execution.
 The new harness task is `task_e_6ae19dbd72f48333b06341fa93dca04b`; its scope is
 separate from product files, with strict TLS and a negative unknown-cert test.
+
+
+### Harness reviewed; combined current-source rerun is next
+
+Harness task `task_e_6ae19dbd72f48333b06341fa93dca04b` passed five executed
+Chromium guard/TLS/audit tests. The actual patch was reviewed and imported with
+its original runner hash matched. Strict public Figma GET initially rejected the
+proxy certificate. After proving the environment-provided OpenAI egress root is
+self-signed, CA:TRUE and ALREADY OS-trusted, the worker mirrored only that root
+into the disposable Cloud Chromium NSS DB. Strict GET then returned 200; the
+unknown localhost authority still failed with ERR_CERT_AUTHORITY_INVALID. No
+certificate warning was bypassed and no user browser/profile was copied.
+The repeatable command and public fingerprint are retained in
+`APPLYPILOT_HOSTED_HARNESS.md`.
+
+Root then excluded form-associated Apply controls, made observed entry labels
+case-insensitive, replaced a racy TLS-test port reservation with one bound
+server, and separated login controls from application coverage. These additions
+are syntax-checked only and will be executed with the combined source. The
+final task must first run current tests/lint/build and strict TLS preflight,
+then run all thirty actual public URLs with unchanged native clocks and genuine
+same-engine final audits. Candidate/runtime hashes and rejected measurements
+remain distinct. No real submissions or user profile use are authorized.

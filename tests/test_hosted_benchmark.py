@@ -1,0 +1,148 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Executed browser regressions for the non-submitting hosted benchmark boundary."""
+from __future__ import annotations
+
+from copy import deepcopy
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import importlib.util
+from pathlib import Path
+import ssl
+import subprocess
+import sys
+import threading
+
+import pytest
+from playwright.sync_api import Error, sync_playwright
+
+ROOT = Path(__file__).parents[1]
+BENCHMARK = ROOT / "benchmarks/public_postings"
+sys.path.insert(0, str(BENCHMARK))
+SPEC = importlib.util.spec_from_file_location("run_hosted", BENCHMARK / "run_hosted.py")
+assert SPEC and SPEC.loader
+run_hosted = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(run_hosted)
+
+
+@pytest.fixture
+def browser():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        yield browser
+        browser.close()
+
+
+def test_audit_reads_current_dom_with_same_engine(browser) -> None:
+    context = browser.new_context()
+    page = context.new_page()
+    page.set_content('<label for="phone">Phone</label><input id="phone" type="tel">')
+    engine = run_hosted.AutofillEngine(page, run_hosted.AutofillSettings(dry_run=False))
+    field = engine.discover()[0]
+    claim = engine._write(field, "+14155550139")
+    assert claim.status == run_hosted.FieldStatus.FILLED
+
+    page.locator("#phone").fill("")
+    audit = run_hosted.audit_claims(engine, [claim])[0]
+
+    assert audit["initial_observed"] == "+14155550139"
+    assert audit["final_readback"]["value"] == ""
+    assert audit["final_verified"] is False
+    assert audit["correct"] is False
+    context.close()
+
+
+def test_guard_aggregates_child_frame_and_marks_detach_incomplete(browser) -> None:
+    context = browser.new_context()
+    context.add_init_script(run_hosted.GUARD_SCRIPT)
+    page = context.new_page()
+    page.set_content('<form id="top"></form><iframe srcdoc="<form id=child></form>"></iframe>')
+    child = page.frames[1]
+    run_hosted.ensure_guard_frames(page)
+    page.eval_on_selector("#top", "f => { f.submit(); f.requestSubmit(); }")
+    child.eval_on_selector("#child", "f => { f.submit(); f.requestSubmit(); f.dispatchEvent(new Event('submit', {bubbles:true,cancelable:true})); }")
+
+    detached: list[str] = []
+    snapshot = run_hosted.guard_snapshot(page, detached)
+    assert snapshot["complete"] is True
+    assert snapshot["counts"] == {"submitCalls": 2, "requestSubmitCalls": 2, "submitEvents": 1}
+    assert snapshot["attempts"] == 5
+
+    stored = deepcopy(snapshot)
+    page.locator("iframe").evaluate("element => element.remove()")
+    run_hosted.record_detached_frame(child, True, detached)
+    assert run_hosted.guard_snapshot(page, detached)["complete"] is False
+    context.close()
+    assert stored["complete"] is True and stored["attempts"] == 5
+
+
+def test_offline_canary_requires_observed_failed_request(browser) -> None:
+    context = browser.new_context(service_workers="block")
+    context.route_web_socket("**/*", lambda socket: socket.close())
+    page = context.new_page()
+    page.set_content("<p>offline fixture</p>")
+    failures: list[str] = []
+    context.on("requestfailed", lambda request: failures.append(request.url))
+    context.route("**/*", lambda route: route.abort())
+    context.set_offline(True)
+    url = "http://127.0.0.1:9/__applypilot_offline_canary__?secret=not-retained"
+
+    with page.expect_event("requestfailed", predicate=lambda request: request.url == url):
+        evaluated_failure = page.evaluate(
+            "async url => { try { await fetch(url); return false; } catch (error) { return error instanceof TypeError; } }",
+            url,
+        )
+
+    assert evaluated_failure is True
+    assert failures == [url]
+    sanitized = {"origin_path": run_hosted.origin_path(url)}
+    context.close()
+    assert sanitized == {"origin_path": "http://127.0.0.1:9/__applypilot_offline_canary__"}
+
+
+def test_unknown_local_certificate_is_rejected_by_strict_chromium(browser, tmp_path: Path) -> None:
+    key = tmp_path / "unknown.key"
+    cert = tmp_path / "unknown.crt"
+    subprocess.run(
+        ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost",
+         "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1", "-keyout", str(key), "-out", str(cert)],
+        check=True, capture_output=True,
+    )
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.end_headers()
+        def log_message(self, *args) -> None:
+            pass
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls.load_cert_chain(cert, key)
+    server.socket = tls.wrap_socket(server.socket, server_side=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    context = browser.new_context(ignore_https_errors=False)
+    try:
+        page = context.new_page()
+        with pytest.raises(Error, match="ERR_CERT_AUTHORITY_INVALID"):
+            page.goto(f"https://127.0.0.1:{server.server_port}/", wait_until="domcontentloaded")
+    finally:
+        context.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_visible_gate_ignores_generic_footer_sign_in(browser) -> None:
+    page = browser.new_page()
+    page.set_content('<input aria-label="Name"><footer>Sign in for updates</footer>')
+    fields = run_hosted.AutofillEngine(page).discover()
+    assert run_hosted.visible_gate(page, fields) is None
+
+
+def test_entry_navigation_never_clicks_form_associated_apply_controls(browser) -> None:
+    page = browser.new_page()
+    page.set_content('<form><button type="button" onclick="window.clicked=true">Apply Now</button></form>')
+    assert run_hosted.open_observed_entry(page) is False
+    assert page.evaluate('window.clicked === true') is False
+    page.set_content('<button type="button" onclick="window.clicked=true">APPLY NOW</button>')
+    assert run_hosted.open_observed_entry(page) is True
+    assert page.evaluate('window.clicked === true') is True

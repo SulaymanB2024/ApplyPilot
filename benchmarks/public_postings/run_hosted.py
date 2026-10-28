@@ -38,21 +38,28 @@ SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665
 CAPTURES_SHA256 = "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041"
 GUARD_SCRIPT = r"""
 (() => {
-  if (typeof window.__applypilotGuardSnapshot === 'function') return;
-  const counts = {submitCalls: 0, requestSubmitCalls: 0, submitEvents: 0};
+  const counts = window.__applypilotGuardCounts || {submitCalls: 0, requestSubmitCalls: 0, submitEvents: 0};
+  if (!window.__applypilotGuardCounts) {
+    Object.defineProperty(window, '__applypilotGuardCounts', {value: counts});
+  }
   const snapshot = () => ({...counts});
-  Object.defineProperty(window, '__applypilotGuardSnapshot', {value: snapshot});
-  Object.defineProperty(HTMLFormElement.prototype, 'submit', {
-    value: function () { counts.submitCalls += 1; }, configurable: false, writable: false
-  });
-  Object.defineProperty(HTMLFormElement.prototype, 'requestSubmit', {
-    value: function () { counts.requestSubmitCalls += 1; }, configurable: false, writable: false
-  });
-  addEventListener('submit', event => {
-    counts.submitEvents += 1;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }, true);
+  if (typeof window.__applypilotGuardSnapshot !== 'function') {
+    Object.defineProperty(window, '__applypilotGuardSnapshot', {value: snapshot});
+    Object.defineProperty(HTMLFormElement.prototype, 'submit', {
+      value: function () { counts.submitCalls += 1; }, configurable: false, writable: false
+    });
+    Object.defineProperty(HTMLFormElement.prototype, 'requestSubmit', {
+      value: function () { counts.requestSubmitCalls += 1; }, configurable: false, writable: false
+    });
+  }
+  if (!document.__applypilotSubmitGuarded) {
+    Object.defineProperty(document, '__applypilotSubmitGuarded', {value: true});
+    addEventListener('submit', event => {
+      counts.submitEvents += 1;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+  }
 })();
 """
 
@@ -137,12 +144,12 @@ def open_observed_entry(page: Any) -> bool:
     """Only expose an observed public application tab; never use a submit button."""
     for name in ("Switch to application form", "Apply Manually", "Apply for this job", "Apply now"):
         for role in ("button", "link"):
-            locator = page.get_by_role(role, name=name, exact=True)
+            locator = page.get_by_role(role, name=re.compile("^" + re.escape(name) + "$", re.I))
             if locator.count() != 1 or not locator.is_visible():
                 continue
-            safe = locator.evaluate(r"""el => el.tagName === 'BUTTON'
-              ? el.getAttribute('type') === 'button'
-              : el.tagName === 'A' && /^https?:|^#|^\//.test(el.getAttribute('href') || '')""")
+            safe = locator.evaluate(r"""el => !el.closest('form') && (el.tagName === 'BUTTON'
+              ? el.getAttribute('type') === 'button' && !el.form
+              : el.tagName === 'A' && /^https?:|^#|^\//.test(el.getAttribute('href') || ''))""")
             if safe:
                 locator.click(timeout=5_000)
                 return True
@@ -154,7 +161,7 @@ def wait_for_surface(page: Any, settings: AutofillSettings, timeout_ms: int) -> 
     deadline = time.monotonic() + timeout_ms / 1000
     previous: tuple[Any, ...] | None = None
     stable_since = time.monotonic()
-    entered = False
+    entered = open_observed_entry(page)
     fields: list[FieldState] = []
     while time.monotonic() < deadline:
         fields = AutofillEngine(page, settings).discover()
@@ -186,6 +193,22 @@ def guard_snapshot(page: Any, detached_after_guard: list[str]) -> dict[str, Any]
     return {"complete": complete, "frames": frames, "detached_after_guard": list(detached_after_guard),
             "scope": "through final audit; context then closed offline",
             "counts": counts, "attempts": sum(counts.values()) if complete else None}
+
+
+def ensure_guard_frames(page: Any) -> None:
+    """Re-arm the guard on each currently observed document, including srcdoc frames."""
+    for frame in page.frames:
+        frame.evaluate(GUARD_SCRIPT)
+
+
+def record_detached_frame(frame: Any, guarded: bool, detached_after_guard: list[str]) -> None:
+    """Retain evidence of every guarded-phase detach, even if its URL is already unavailable."""
+    if not guarded:
+        return
+    try:
+        detached_after_guard.append(origin_path(frame.url) or "detached:opaque")
+    except Exception:
+        detached_after_guard.append("detached:url_unavailable")
 
 
 def independent_readback_allowed(field: FieldState, expected: Any, readback: dict[str, Any]) -> bool:
@@ -281,7 +304,7 @@ def main() -> None:
             page.on("popup", lambda popup: popup.close())
             phase = {"guarded": False}
             detached: list[str] = []
-            page.on("framedetached", lambda frame: detached.append(origin_path(frame.url)) if phase["guarded"] else None)
+            page.on("framedetached", lambda frame: record_detached_frame(frame, phase["guarded"], detached))
             network: dict[int, dict[str, Any]] = {}
             request_handles: list[Any] = []
             def requested(request: Any) -> None:
@@ -309,9 +332,13 @@ def main() -> None:
             except Exception as exc:
                 code = re.search(r"net::ERR_[A-Z0-9_]+", str(exc))
                 load_error = type(exc).__name__ + (":" + code.group() if code else "")
+            gate_controls = fields if gate == "account_required" else []
+            if gate == "account_required":
+                fields = []  # login controls are not application-fill coverage
             ready_at = time.perf_counter()
             job_context = JobContext(job["url"], job["employer"], job["title"])
             plan = assistant.plan(fields, profile, job_context)
+            ensure_guard_frames(page)
             context.route("**/*", lambda route: route.abort())
             phase["guarded"] = True
             context.set_offline(True)
@@ -366,6 +393,7 @@ def main() -> None:
             row = {"benchmark_id": job["benchmark_id"], "ats": job["ats"], "employer": job["employer"], "title": job["title"],
                 "url": job["url"], "observed_utc": datetime.now(timezone.utc).isoformat(), "gate": gate,
                 "historical_gate": job.get("gate"), "blocked": blocked, "load_error": load_error,
+                "gate_controls": [field_metadata(field) for field in gate_controls],
                 "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
                 "post_guard_network": [{key: value for key, value in entry.items() if key != "_url"} for entry in network.values()],
                 "observed_controls": len(final_fields), "eligible_controls": sum(bool(allowed(field)) for field in final_fields),
