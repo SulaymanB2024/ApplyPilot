@@ -83,10 +83,20 @@ def select_option(frame: Any, field: FieldState, label: str) -> str:
         control.press("Escape")
         raise ValueError("combobox option could navigate or submit")
     option.click()
+    return committed_value(frame, field)
+
+
+def committed_value(frame: Any, field: FieldState) -> str:
+    """Return only the committed, single-value display for a combobox."""
+    control = _control(frame, field)
     return control.evaluate(
         """el => {
-          const value = (el.value || '').trim();
-          if (value) return value;
+          // react-select portals its menu under document.body, while the
+          // committed value remains beside the input in the control.  Its
+          // generated ids are the most precise relationship available.
+          const id = el.id && el.id.endsWith('-input') ? el.id.slice(0, -6) + '-single-value' : '';
+          const byId = id && document.getElementById(id);
+          if (byId) return (byId.innerText || byId.textContent || '').trim();
           const owner = el.closest('[class*="control"], [class*="Control"], [data-combobox]') || el.parentElement;
           const single = owner && owner.querySelector('[class*="singleValue"], [data-single-value]');
           return single ? (single.innerText || single.textContent || '').trim() : '';

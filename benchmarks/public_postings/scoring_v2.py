@@ -27,6 +27,11 @@ DECLINE_PHRASES = (
     "Choose not to disclose",
     "I decline to self-identify for protected veteran status",
     "Decline to answer",
+    "I do not want to answer",
+    "I don't want to answer",
+    "Prefer not to answer",
+    "I prefer not to answer",
+    "Decline to state",
 )
 
 
@@ -74,18 +79,38 @@ def _observed_options(control: Mapping[str, Any]) -> list[Any]:
     return list(options) if isinstance(options, list) else []
 
 
+def _identity(field: Mapping[str, Any]) -> str:
+    """Join a control to its claim by frame and selector identity.
+
+    ``field_id`` includes the label, which a committed combobox value or an
+    uploaded file name can change after the write; the selector does not.
+    """
+    if field.get("stable_key_sha256"):
+        return f"{field.get('frame_index', 0)}|{field['stable_key_sha256']}"
+    return str(field.get("field_id_sha256") or "")
+
+
+def _member_states(posting: Mapping[str, Any]) -> dict[str, bool]:
+    """Final checked state of radio/checkbox controls ApplyPilot did not write."""
+    return {_identity(item.get("field", {})): item["checked"] for item in posting.get("member_readbacks", [])
+            if isinstance(item.get("checked"), bool)}
+
+
 def _readbacks(posting: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
     rows: dict[str, Mapping[str, Any]] = {}
     for audit in posting.get("audits", []):
-        identifier = audit.get("field", {}).get("field_id_sha256")
+        identifier = _identity(audit.get("field", {}))
         readback = audit.get("final_readback")
-        if identifier and isinstance(readback, Mapping):
+        # Only a claim that passed the runner's final verification has a usable
+        # readback; a stale display value is never credited.
+        if identifier and isinstance(readback, Mapping) and audit.get("final_verified") is True:
             rows[str(identifier)] = readback
     return rows
 
 
 def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapping[str, Any] | None,
-                   expectations: Mapping[tuple[str, str], Mapping[str, Any]]) -> str:
+                   expectations: Mapping[tuple[str, str], Mapping[str, Any]],
+                   member_checked: bool | None = None) -> str:
     question = _question(control)
     expectation = expectations.get((benchmark_id, question))
     if expectation is None:
@@ -95,12 +120,23 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         if alias == question:
             alias = question.replace("sponsorship", "sponorship")
         expectation = expectations.get((benchmark_id, alias), {"category": "no_expectation"})
+    override = expectation.get("by_label", {}).get(normalize_question(str(control.get("label") or "")))
+    if override is not None:
+        expectation = override
     category = expectation["category"]
     if category in {"held_for_approval", "drafted", "gated"}:
         return str(category)
+    if normalize_question(str(control.get("label") or "")) in expectation.get("held_members", ()):
+        return "held_for_approval"
+    members = expectation.get("members")
+    if category == "expected" and (not readback or not readback.get("found")) and isinstance(members, Mapping):
+        # An option ApplyPilot did not write but read back as unchecked. It is
+        # credited only if the question's selected answer is verified correct
+        # (resolved per question in score_results).
+        if members.get(normalize_question(str(control.get("label") or ""))) == "unselected" and member_checked is False:
+            return "pending_unselected"
     if category != "expected" or not readback or not readback.get("found"):
         return "missed"
-    members = expectation.get("members")
     if isinstance(members, Mapping):
         state = members.get(normalize_question(str(control.get("label") or "")))
         if state not in {"selected", "unselected"}:
@@ -111,6 +147,10 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         if isinstance(checked, bool) and checked == (state == "selected"):
             return "correct" if checked else "correct_unselected"
         return "missed"
+    if control.get("control_type") == "file":
+        files = readback.get("files")
+        answer = expectation.get("answer")
+        return "correct" if isinstance(files, list) and files == [answer] else "missed"
     actual = readback.get("selected_label")
     if actual is None:
         actual = readback.get("value")
@@ -118,7 +158,14 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         observed = _observed_options(control)
         is_observed = any(_same(actual, option) for option in observed)
         is_decline = any(_same(actual, phrase) for phrase in DECLINE_PHRASES)
+        # Combobox options appear only while the control is open, so a passive
+        # rediscovery records none; a verified committed decline value can only
+        # have come from one of them.
+        if not observed and control.get("control_type") == "custom-dropdown":
+            is_observed = True
         return "correct" if is_observed and is_decline else "missed"
+    if "answer_prefix" in expectation:
+        return "correct" if str(actual or "").strip().startswith(expectation["answer_prefix"]) else "missed"
     if "numeric_range" in expectation:
         return "correct" if _range_contains(actual, expectation["numeric_range"]) else "missed"
     answer = expectation.get("answer")
@@ -137,22 +184,30 @@ def score_results(data: Mapping[str, Any],
     for posting in data.get("postings", []):
         benchmark_id, ats = str(posting["benchmark_id"]), str(posting["ats"])
         readbacks = _readbacks(posting)
+        member_states = _member_states(posting)
         needs_review += int(posting.get("needs_review", 0))
         total_ms = posting.get("timing_ms", {}).get("total")
         if isinstance(total_ms, (int, float)):
             timings.append(float(total_ms))
+        posting_rows: list[dict[str, Any]] = []
         for control in posting.get("controls", []):
             identifier = str(control.get("field_id_sha256") or "")
+            joined = _identity(control)
             question = _question(control)
             # Challenge labels are deliberately hashed by the hosted runner. The
             # posting-level observed gate is therefore the only reviewable key.
             category = ("gated" if posting.get("gate") == "applicant_challenge" else
-                        _score_control(benchmark_id, control, readbacks.get(identifier), expectations))
-            row = {"benchmark_id": benchmark_id, "ats": ats, "question": question,
-                   "field_id_sha256": identifier, "category": category}
+                        _score_control(benchmark_id, control, readbacks.get(joined), expectations,
+                                       member_states.get(joined)))
+            posting_rows.append({"benchmark_id": benchmark_id, "ats": ats, "question": question,
+                                 "field_id_sha256": identifier, "category": category})
+        answered = {row["question"] for row in posting_rows if row["category"] == "correct"}
+        for row in posting_rows:
+            if row["category"] == "pending_unselected":
+                row["category"] = "correct_unselected" if row["question"] in answered else "missed"
             controls_out.append(row)
-            question_groups[(benchmark_id, question)].append(category)
-            by_ats[ats][category] += 1
+            question_groups[(benchmark_id, row["question"])].append(row["category"])
+            by_ats[ats][row["category"]] += 1
     questions_out = []
     question_totals: Counter[str] = Counter()
     for (benchmark_id, question), categories in sorted(question_groups.items()):

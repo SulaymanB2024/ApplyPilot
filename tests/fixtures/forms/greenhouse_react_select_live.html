@@ -1,0 +1,39 @@
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html><body>
+<form>
+  <label for="react-select-2-input">Phone Country</label>
+  <div class="select__control"><div class="select__value-container">
+    <div id="react-select-2-placeholder">Select…</div>
+    <input id="react-select-2-input" role="combobox" aria-controls="react-select-2-listbox">
+  </div></div>
+  <button type="submit">Submit application</button>
+</form>
+<output id="opens">0</output><output id="submits">0</output>
+<script>
+// Clean-room reproduction of an ARIA combobox whose menu is portalled.
+let openCount = 0;
+document.querySelector('form').onsubmit = event => { event.preventDefault(); submits.textContent = '1'; };
+const input = document.querySelector('[role=combobox]');
+function close() { document.querySelector('[role=listbox]')?.remove(); }
+function open() {
+  if (document.querySelector('[role=listbox]')) return;
+  opens.textContent = String(++openCount);
+  const list = document.createElement('div');
+  list.id = 'react-select-2-listbox'; list.setAttribute('role', 'listbox');
+  for (const label of ['Canada +1', 'United States +1']) {
+    const option = document.createElement('div'); option.setAttribute('role', 'option'); option.textContent = label;
+    option.onclick = () => {
+      document.querySelector('#react-select-2-placeholder')?.remove();
+      let single = document.querySelector('#react-select-2-single-value');
+      if (!single) { single = document.createElement('div'); single.id = 'react-select-2-single-value'; input.before(single); }
+      single.textContent = label; close();
+    };
+    list.append(option);
+  }
+  document.body.append(list);
+}
+input.onkeydown = event => { if (event.key === 'ArrowDown') open(); if (event.key === 'Escape') close(); };
+input.onclick = open;
+</script>
+</body></html>

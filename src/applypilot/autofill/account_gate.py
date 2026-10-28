@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 
 _GATE_SCRIPT = r"""
-() => {
+(applicationSelectors) => {
   const visible = el => Boolean(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
   const text = el => (el.innerText || el.textContent || '').trim();
   const headings = Array.from(document.querySelectorAll('h1,h2,h3,[role="heading"]')).filter(visible).map(text);
@@ -19,7 +19,18 @@ _GATE_SCRIPT = r"""
     type: (el.type || '').toLowerCase(),
     words: [el.name, el.id, el.placeholder, el.getAttribute('aria-label'), el.autocomplete].filter(Boolean).join(' ')
   }));
-  return {headings, controls, inputs};
+  const applicationControls = applicationSelectors.map(selector => {
+    try { return document.querySelector(selector); } catch (_) { return null; }
+  }).filter(Boolean);
+  const authNodes = [
+    ...Array.from(document.querySelectorAll('input[type="password"]')).filter(visible),
+    ...Array.from(document.querySelectorAll('h1,h2,h3,[role="heading"]')).filter(el => visible(el) && /^(sign in|create (?:an? )?account)$/i.test(text(el)))
+  ];
+  const authSurfaces = authNodes.map(auth => auth.closest('form,[role="dialog"],[data-automation-id$="Page"]')).filter(Boolean);
+  const nonAuthApplicationControls = applicationControls.filter(control =>
+    !authSurfaces.some(surface => surface.contains(control)));
+  return {headings, controls, inputs,
+          hasNonAuthApplicationControls: Boolean(nonAuthApplicationControls.length)};
 }
 """
 
@@ -58,7 +69,7 @@ def _classify(headings: Iterable[str], controls: Iterable[str], inputs: Iterable
     return None, guest
 
 
-def detect_account_gate(page_or_fields: Any) -> dict[str, Any] | None:
+def detect_account_gate(page_or_fields: Any, application_fields: Iterable[Any] = ()) -> dict[str, Any] | None:
     """Classify a visible auth gate from a Playwright page or field descriptors.
 
     Only labels and input metadata are inspected; values are never read or returned.
@@ -68,15 +79,25 @@ def detect_account_gate(page_or_fields: Any) -> dict[str, Any] | None:
         headings: list[str] = []
         controls: list[str] = []
         inputs: list[dict[str, str]] = []
-        for frame in page.frames:
+        fields = tuple(application_fields)
+        has_non_auth_application_controls = False
+        for frame_index, frame in enumerate(page.frames):
             try:
-                observed = frame.evaluate(_GATE_SCRIPT)
+                selectors = [str(getattr(field, "selector", "")) for field in fields
+                             if getattr(field, "frame_index", -1) == frame_index]
+                observed = frame.evaluate(_GATE_SCRIPT, selectors)
             except Exception:
                 continue
             headings.extend(str(item) for item in observed.get("headings", ()))
             controls.extend(str(item) for item in observed.get("controls", ()))
             inputs.extend(observed.get("inputs", ()))
+            has_non_auth_application_controls = has_non_auth_application_controls or bool(observed.get("hasNonAuthApplicationControls"))
         kind, guest = _classify(headings, controls, inputs)
+        # A careers-site header/login widget must not hide an already observed
+        # application.  Retain fail-closed Workday behavior when every
+        # discovered control belongs to the authentication surface.
+        if has_non_auth_application_controls:
+            kind = None
         host = urlsplit(str(getattr(page, "url", ""))).hostname or ""
     else:
         fields = tuple(page_or_fields)

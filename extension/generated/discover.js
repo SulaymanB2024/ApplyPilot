@@ -5,7 +5,16 @@ globalThis.ApplyPilotDiscover = () => {
   const roots = [{root: document, prefix: ''}];
   const seen = new Set();
   const cssEscape = (window.CSS && CSS.escape) ? CSS.escape : (s) => String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&');
-  const text = (node) => node ? (node.innerText || node.textContent || '').trim() : '';
+  const text = (node) => {
+    if (!node) return '';
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll('[data-single-value],[class*="singleValue"]').forEach(value => {
+      const owner = value.closest('[data-combobox],[class*="control"],[class*="Control"]');
+      if (owner && owner.querySelector('[role="combobox"]')) value.remove();
+    });
+    copy.querySelectorAll('input,select,textarea,[role="combobox"],[role="listbox"],[data-file-name]').forEach(value => value.remove());
+    return String(copy.textContent || '').replace(/\s+/g, ' ').trim();
+  };
   const selectorFor = (el, prefix) => {
     if (el.id) return (prefix ? prefix + ' >>> ' : '') + '#' + cssEscape(el.id);
     const root = el.getRootNode();
@@ -29,7 +38,19 @@ globalThis.ApplyPilotDiscover = () => {
   };
   const resolveLabel = (el, root) => {
   const clean = (value) => String(value || '').replace(/\s+/g, ' ').trim();
-  const text = (node) => clean(node && (node.innerText || node.textContent));
+  const text = (node) => {
+    if (!node) return '';
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll('[data-single-value],[class*="singleValue"]').forEach(value => {
+      const owner = value.closest('[data-combobox],[class*="control"],[class*="Control"]');
+      if (owner && owner.querySelector('[role="combobox"]')) value.remove();
+    });
+    copy.querySelectorAll('input,select,textarea,[role="combobox"],[role="listbox"],[data-file-name]').forEach(value => value.remove());
+    return String(copy.textContent || '').replace(/\s+/g, ' ').trim();
+  };
+  // A wrapping label's innerText includes the select's option text.  Walk its
+  // text nodes instead so the control cannot accidentally become its label.
+  const textWithoutControl = (node, control) => text(node);
   const identifier = /cards\s*\[|sha256\s*:|\b[0-9a-f]{8}-[0-9a-f-]{27,}\b/i;
   const usable = (value) => {
     value = clean(value);
@@ -42,7 +63,7 @@ globalThis.ApplyPilotDiscover = () => {
     .map(id => text(byId(id))).filter(Boolean).join(' ');
   const wrapping = el.closest && el.closest('label');
   const container = el.closest && el.closest(
-    '.application-question, .application-field, [data-field-path], [role="group"], fieldset, [class*="card"]'
+    '.application-question, .application-field, [data-field-path], [role="group"], fieldset, [class*="card"], .field'
   );
   let preceding = '';
   if (container) {
@@ -50,14 +71,27 @@ globalThis.ApplyPilotDiscover = () => {
       'legend, .application-label, .ashby-application-form-question-title, [data-qa*="question"], [class*="question-title"], [class*="questionTitle"], h1, h2, h3, h4, p'
     ));
     for (const candidate of candidates) {
-      if (candidate === el || candidate.contains(el)) continue;
+      if (candidate === el) continue;
       if (candidate.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) {
-        const value = usable(text(candidate));
+        const value = usable(textWithoutControl(candidate, el));
         if (value) preceding = value;
       }
     }
   }
-  const label = [text(explicit), labelled, el.getAttribute('aria-label'), text(wrapping), preceding]
+  // Greenhouse and Lever put a visually styled "Attach" label around (or
+  // explicitly associate it with) the native file input.  That is a button
+  // caption, not the question.  Prefer the enclosing field's title for files.
+  const direct = usable(textWithoutControl(explicit, el));
+  let fileGroupLabel = '';
+  if (el.type === 'file' && container && /^attach(?: file)?$/i.test(direct)) {
+    const title = container.querySelector(
+      ':scope > label, :scope > legend, :scope > .label, :scope > .application-label, :scope > [class*="question-title"], :scope > [class*="questionTitle"]'
+    );
+    fileGroupLabel = usable(textWithoutControl(title, el));
+    if (/^attach(?: file)?$/i.test(fileGroupLabel)) fileGroupLabel = '';
+  }
+  const label = [fileGroupLabel, /^attach(?: file)?$/i.test(direct) ? '' : direct, labelled, el.getAttribute('aria-label'),
+    textWithoutControl(wrapping, el), preceding]
     .map(usable).find(Boolean) || '';
   const context = clean([
     el.getAttribute('data-testid'), el.getAttribute('data-qa'), el.getAttribute('name'),
@@ -104,10 +138,18 @@ globalThis.ApplyPilotDiscover = () => {
       const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
       const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
+      const providerQuestion = label + ' ' + groupLabel;
+      // A Greenhouse yes/no question can happen to contain the words
+      // "remote location" while using the same combobox-shaped markup.  It
+      // is a choice question, not a provider-backed place lookup.
+      const remoteWorkQuestion = /\b(?:do you plan|would you|will you|are you)\b[^?]*\bwork remotely\b/i.test(providerQuestion);
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
-        /\b(location|city|school)\b/i.test(label + ' ' + groupLabel);
+        !remoteWorkQuestion && /\b(location|city|school)\b/i.test(providerQuestion);
+      const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
+        (el.getAttribute('aria-multiselectable') === 'true' || el.closest('[aria-multiselectable="true"]') ||
+         el.closest('[class*="control"], [class*="Control"], [data-combobox]')?.querySelector('[class*="multiValue"], [data-multi-value]'));
       const type = yesno ? 'button-choice' : (locationBinding || providerTypeahead) ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
-        ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
+        ? (multiCombobox ? 'multi-select' : 'custom-dropdown') : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,
         tag: el.tagName.toLowerCase(), control_type: type, label,

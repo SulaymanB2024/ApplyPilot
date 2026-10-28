@@ -1,0 +1,13 @@
+{
+  "kind": "synthetic_gold_inventory",
+  "public_later_page_observations": 0,
+  "information": {"controls": 10, "profile_eligible": 10},
+  "education": {"records": 2, "controls_per_record": 5, "profile_eligible": 10},
+  "experience": {"records": 2, "controls_per_record": 8, "profile_eligible": 16},
+  "resume": {"controls": 1, "profile_eligible": 0},
+  "application_questions": {"controls": 2, "profile_eligible": 0},
+  "disclosures": {"controls": 2, "profile_eligible": 0},
+  "total_controls": 41,
+  "profile_eligible_controls": 36,
+  "note": "The same two-record gold flow is used for before/after rates. Review and navigation buttons are inventoried in the HTML and excluded from the fill denominator. Resume requires separate explicit permission. No public Workday fill rate can be inferred."
+}

@@ -172,6 +172,7 @@ class ScreeningFacts(ProfileModel):
     max_in_office_days_per_week: int | None = Field(default=None, ge=0, le=7, strict=True)
     timezone: str | None = None
     years_relevant_experience: float | None = Field(default=None, ge=0, strict=True)
+    # All organizations the applicant has worked for, including internships and contracts.
     previous_employers: list[str] = Field(default_factory=list)
     bound_by_restrictive_agreement: bool | None = None
     preferred_programming_language: str | None = None

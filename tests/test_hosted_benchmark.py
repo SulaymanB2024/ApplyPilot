@@ -16,6 +16,7 @@ import pytest
 from playwright.sync_api import Error, sync_playwright
 
 ROOT = Path(__file__).parents[1]
+STOPPED_SCHEDULER = ROOT / "tests" / "fixtures" / "forms" / "replaced_animation_scheduler.html"
 BENCHMARK = ROOT / "benchmarks/public_postings"
 sys.path.insert(0, str(BENCHMARK))
 SPEC = importlib.util.spec_from_file_location("run_hosted", BENCHMARK / "run_hosted.py")
@@ -48,6 +49,31 @@ def test_audit_reads_current_dom_with_same_engine(browser) -> None:
     assert audit["final_readback"]["value"] == ""
     assert audit["final_verified"] is False
     assert audit["correct"] is False
+    context.close()
+
+
+def test_audit_uses_guarded_native_render_once_when_application_scheduler_stops(browser) -> None:
+    context = browser.new_context()
+    context.add_init_script(run_hosted.GUARD_SCRIPT)
+    page = context.new_page()
+    page.goto(STOPPED_SCHEDULER.as_uri())
+    engine = run_hosted.AutofillEngine(page, run_hosted.AutofillSettings(dry_run=False))
+    field = engine.discover()[0]
+    claim = engine._write(field, "Morgan Example")
+    assert claim.status == run_hosted.FieldStatus.FILLED
+    calls = 0
+    original = engine._await_native_render
+
+    def counted(frame):
+        nonlocal calls
+        calls += 1
+        return original(frame)
+
+    engine._await_native_render = counted
+    audits = run_hosted.audit_claims(engine, [claim, claim])
+
+    assert calls == 1
+    assert all(audit["correct"] and audit["final_verified"] for audit in audits)
     context.close()
 
 
@@ -86,8 +112,8 @@ def test_audit_rechecks_location_binding_in_final_readback(browser, replacement:
         document.querySelector('[name=selectedLocation]').value='synthetic-city';
       };</script>''')
     class BindingDriftEngine(run_hosted.AutofillEngine):
-        def verify(self, field, expected):
-            result = super().verify(field, expected)
+        def verify(self, field, expected, **kwargs):
+            result = super().verify(field, expected, **kwargs)
             page.locator('[name=selectedLocation]').evaluate('(element, value) => element.value = value', replacement)
             return result
     engine = BindingDriftEngine(page, run_hosted.AutofillSettings(dry_run=False))
@@ -239,3 +265,81 @@ def test_entry_navigation_never_clicks_form_associated_apply_controls(browser) -
     page.set_content('<button type="button" onclick="window.clicked=true">APPLY NOW</button>')
     assert run_hosted.open_observed_entry(page) is True
     assert page.evaluate('window.clicked === true') is True
+
+
+def _combo_claim(page):
+    markup = (ROOT / "tests/fixtures/forms/greenhouse_react_select.html").read_text()
+    page.set_content(markup.replace("Are you authorized to work in the United States?", "Are you authorized to work lawfully in the US?"))
+    engine = run_hosted.AutofillEngine(page, run_hosted.AutofillSettings(dry_run=False))
+    field = next(field for field in engine.enumerate_options(engine.discover()) if field.control_id == "authorization")
+    claim = engine._write(field, "Yes")
+    assert claim.status == run_hosted.FieldStatus.FILLED
+    return engine, claim
+
+
+def test_dropdown_audit_refreshes_choices_and_reads_committed_display_after_render(browser):
+    page = browser.new_page()
+    engine, claim = _combo_claim(page)
+    audit = run_hosted.audit_claims(engine, [claim])[0]
+    assert audit["final_verified"] is True and audit["correct"] is True, audit
+    assert audit["final_readback"]["search_text"] == ""
+    assert audit["final_readback"]["value"] == "Yes"
+    assert engine.final_audit_fields[0].options == ("Yes", "No")
+    page.close()
+
+
+@pytest.mark.parametrize("drift", ["question", "options", "nearby", "render", "scroll"])
+def test_dropdown_audit_never_waives_question_choice_or_context_drift(browser, drift):
+    page = browser.new_page()
+    engine, claim = _combo_claim(page)
+    change = "document.querySelector('label[for=authorization]').textContent='Do you consent to privacy terms?'"
+    if drift == "question":
+        page.evaluate(change)
+    elif drift == "options":
+        page.evaluate("choices.authorization=['Yes','Maybe']")
+    elif drift == "nearby":
+        page.evaluate("document.querySelector('#authorization').setAttribute('aria-describedby','terms'); document.body.insertAdjacentHTML('beforeend','<p id=terms>I consent to promotional messages</p>')")
+    else:
+        method = "_await_native_render" if drift == "render" else "_scroll_to_field"
+        original = getattr(engine, method)
+        armed = [True]
+        def mutate_after_preparation(*args, **kwargs):
+            result = original(*args, **kwargs)
+            if armed[0]:
+                armed[0] = False
+                page.evaluate(change)
+            return result
+        setattr(engine, method, mutate_after_preparation)
+    audit = run_hosted.audit_claims(engine, [claim])[0]
+    assert audit["final_verified"] is False and audit["correct"] is False, audit
+    assert audit["expected"] == "Yes"  # The original claim is retained.
+    page.close()
+
+
+def test_later_option_inspection_invalidates_an_earlier_changed_domain(browser):
+    page = browser.new_page()
+    engine, first = _combo_claim(page)
+    residence = next(field for field in engine.enumerate_options(engine.discover()) if field.control_id == "residence")
+    second = engine._write(residence, "United States")
+    assert second.status == run_hosted.FieldStatus.FILLED
+    page.evaluate("document.querySelector('#residence').addEventListener('keydown',e=>{if(e.key==='ArrowDown')choices.authorization=['Yes','Maybe']})")
+    audits = run_hosted.audit_claims(engine, [first, second])
+    assert audits[0]["final_verified"] is False
+    assert audits[0]["reason"] == "option_domain_changed_during_audit"
+    assert audits[0]["option_domain_observations"] == [("Yes", "No"), ("Yes", "Maybe")]
+    page.close()
+
+
+def test_failed_render_preparation_cannot_credit_a_correct_raw_value(browser):
+    page = browser.new_page()
+    page.set_content('<label for="phone">Phone</label><input id="phone" type="tel">')
+    engine = run_hosted.AutofillEngine(page, run_hosted.AutofillSettings(dry_run=False))
+    claim = engine._write(engine.discover()[0], "+14155550139")
+    assert claim.status == run_hosted.FieldStatus.FILLED
+    def fail_render(_frame):
+        raise RuntimeError("synthetic stalled render")
+    engine._await_native_render = fail_render
+    audit = run_hosted.audit_claims(engine, [claim])[0]
+    assert audit["final_verified"] is False and audit["correct"] is False
+    assert "render" in audit["reason"]
+    page.close()

@@ -86,3 +86,18 @@ def test_canonical_unknown_or_invalid_deadline_does_not_revive_an_expired_plan_d
         queue = build_review_queue([row], {"corrected": plan}, run_id="run-1", now=NOW)
         assert len(queue["jobs"]) == 1
         assert queue["jobs"][0]["closes"] == "Deadline unknown"
+
+
+def test_nested_suggested_draft_is_listed_while_field_stays_pending_review() -> None:
+    plan = _plan("soon", "2026-10-30")
+    plan["fields"][-1] = {
+        "field_id": "draft", "label": "Why us?", "state": "needs_review",
+        "suggested_value": {"state": "drafted", "value": "A thoughtful draft"},
+    }
+    queue = build_review_queue(
+        [{"candidate_id": "soon"}], {"soon": plan}, run_id="run-1", now=NOW,
+    )
+    job = queue["jobs"][0]
+    assert job["counts"]["drafted"] == 1
+    assert job["counts"]["needs_review"] == 2
+    assert job["drafted_answers"] == [{"question": "Why us?", "answer": "A thoughtful draft"}]

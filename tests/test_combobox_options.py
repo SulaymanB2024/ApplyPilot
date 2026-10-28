@@ -12,6 +12,7 @@ from applypilot.profile_v2 import ProfileV2
 
 
 FIXTURE = Path(__file__).parent / "fixtures/forms/greenhouse_react_select.html"
+LIVE_FIXTURE = Path(__file__).parent / "fixtures/forms/greenhouse_react_select_live.html"
 
 
 def _field(engine, control_id):
@@ -57,14 +58,26 @@ def test_engine_enrichment_and_async_review():
         browser.close()
 
 
-def test_phone_country_requires_one_prefix_match():
+def test_phone_country_uses_calling_code_then_residence_to_break_ties():
     assistant = FormAssistant()
     field = FieldState(
         "country", "https://job-boards.greenhouse.io/example/jobs/1", "#country", "input",
         "custom-dropdown", "Country", options=("Canada +1", "United States +1"), control_id="country",
         section_heading="Phone",
     )
-    profile = ProfileV2.model_validate({"contact": {"country": "United States"}})
+    profile = ProfileV2.model_validate({"contact": {"country": "United States", "phone": "+44 20 7946 0958"}})
+    plan = assistant.plan([field], profile, JobContext(field.frame_url, "Example", "Engineer"))
+    assert plan.fields[0].state == "needs_review"
+
+    field = FieldState(
+        "country", field.frame_url, "#country", "input", "custom-dropdown", "Country",
+        options=("Canada +1", "United States +1", "United Kingdom +44"), control_id="country",
+        section_heading="Phone",
+    )
+    plan = assistant.plan([field], profile, JobContext(field.frame_url, "Example", "Engineer"))
+    assert plan.fields[0].value == "United Kingdom +44"
+
+    profile.contact.phone = "+1 415 555 0100"
     plan = assistant.plan([field], profile, JobContext(field.frame_url, "Example", "Engineer"))
     assert plan.fields[0].value == "United States +1"
 
@@ -72,6 +85,9 @@ def test_phone_country_requires_one_prefix_match():
 @pytest.mark.parametrize(("label", "dry_run", "excluded"), [
     ("I consent to privacy terms", False, False),
     ("Are you a US citizen?", False, False),
+    ("What is your religion?", False, False),
+    ("I acknowledge these terms", False, False),
+    ("Applicant signature", False, False),
     ("Confirm you are not a bot auto-applying", False, False),
     ("School", True, False),
     ("Country where you currently reside", False, True),
@@ -90,6 +106,9 @@ def test_active_discovery_leaves_held_sensitive_challenge_and_dry_run_controls_u
         assistant = FormAssistant(settings=CopilotSettings(excluded_categories=["contact"]) if excluded else None)
         result = assistant.run(page, ProfileV2(contact={"country": "United States"}), JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
             settings=AutofillSettings(dry_run=dry_run, auto_continue=False, fill_all_pages=False))
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        if not dry_run and not excluded:
+            engine.prepare_final_fields(engine.discover())
         assert page.evaluate("window.touches") == 0
         assert page.locator("#choice").input_value() == ""
         assert not result["filled_claims"] and result["submission_authorized"] is False
@@ -123,4 +142,38 @@ def test_assistant_still_enumerates_and_fills_an_ordinary_confirmed_combobox():
             settings=AutofillSettings(dry_run=False, auto_continue=False, fill_all_pages=False))
         assert any(action["field"]["control_id"] == "residence" for action in result["filled_claims"]), result
         assert page.locator("#residence").evaluate("el => el.parentElement.querySelector('[data-single-value]').textContent") == "United States"
+        browser.close()
+
+
+def test_portalled_options_are_enumerated_once_and_read_from_single_value():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.goto(LIVE_FIXTURE.as_uri())
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+
+        first = engine.enumerate_options(engine.discover())
+        second = engine.enumerate_options(engine.discover())
+        assert first[0].options == second[0].options == ("Canada +1", "United States +1")
+        assert page.locator("#opens").text_content() == "1"
+        assert select_option(page.main_frame, second[0], "United States +1") == "United States +1"
+        assert engine.verify(second[0], "United States +1").status == "filled"
+        assert page.locator("#submits").text_content() == "0"
+        browser.close()
+
+
+def test_custom_dropdown_rejects_a_list_instead_of_stringifying_it():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.goto(FIXTURE.as_uri())
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field = _field(engine, "authorization")
+
+        action = engine._write(field, ["Yes"])
+
+        assert action.status == "needs_review"
+        assert action.reason == "single_select_requires_scalar"
+        assert page.locator("[data-single-value]").first.inner_text() == ""
+        assert page.locator("#submits").text_content() == "0"
         browser.close()

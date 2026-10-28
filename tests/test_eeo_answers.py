@@ -45,6 +45,19 @@ def test_needs_review_and_unsupported_sensitive_questions_stay_blocked():
     assert eeo_category("Citizenship") is None
 
 
+def test_review_required_overrides_explicit_eeo_preference():
+    profile = ProfileV2(
+        eeo={"gender": {"preference": "decline_to_answer"}},
+        review_required=["eeo.gender"],
+    )
+    field = FieldState(
+        "gender", "https://example.test", "#gender", "select", "select-one", "Gender",
+        options=("Woman", "Prefer not to say"),
+    )
+    plan = FormAssistant().plan([field], profile, JobContext("https://example.test", "Example", "Engineer"))
+    assert plan.fields[0].state == "needs_review"
+
+
 def test_category_mapping():
     assert eeo_category("Are you Hispanic/Latino?") == "race_ethnicity"
     assert eeo_category("Race and ethnicity") == "race_ethnicity"

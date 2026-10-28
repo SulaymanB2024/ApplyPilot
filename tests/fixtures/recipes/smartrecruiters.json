@@ -1,1 +1,17 @@
-{"recipe":"smartrecruiters","url":"https://jobs.smartrecruiters.com/example/123-test","primary_selectors":{"first_name":"input[name='firstName']","email":"input[name='email']","location":"button[aria-haspopup='listbox']","resume":"input[name='resume']"}}
+{
+  "recipe": "smartrecruiters",
+  "url": "https://jobs.smartrecruiters.com/example/123-test",
+  "primary_selectors": {
+    "first_name": "input#first-name-input",
+    "last_name": "input#last-name-input",
+    "email": "input#email-input",
+    "confirm_email": "input#confirm-email-input",
+    "phone": "input[type='tel']",
+    "linkedin": "input#linkedin-input",
+    "website": "input#website-input",
+    "facebook": "input#facebook-input",
+    "x": "input#twitter-input",
+    "location": "oc-location-field [role=\"combobox\"]",
+    "resume": "oc-resume-upload input[type=\"file\"]"
+  }
+}

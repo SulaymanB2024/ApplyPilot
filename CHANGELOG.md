@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   projection, explicit attempt acknowledgment, legacy identity migration and replay/backup conflict checks.
 - **Trusted local job inbox** - Validated InternshipDeadlines JSON/CSV/archive imports,
   reviewed URL/text/page capture, immutable source revisions, typed deadlines and exact-snapshot Copilot entry.
+- **Workday and SmartRecruiters adapters** - Added six provenance-bound public
+  fixtures per ATS, shadow-aware controls, verified exact widget selections and
+  bounded opt-in multipage/repeated-history filling. Offline coverage separates
+  SmartRecruiters public metadata replays from synthetic Workday later pages;
+  public Workday account gates remain unqualified for filling. No submission action.
 - **Tool-first ChatGPT Web autonomy** - Added a natural-language discovery adapter with
   strict evidence-bound material artifacts, first-party role verification, compact fact packs,
   review-only form inspection, and the `applypilot autonomy` plan, advance,

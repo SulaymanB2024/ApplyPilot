@@ -139,3 +139,32 @@ def test_exact_string_consent_choice_does_not_become_a_boolean_group(control_typ
                "fields": [{"field_id": "policy", "state": "held_for_approval", "control_type": control_type,
                            "group_id": "custom-descriptor", "required": True}]}
     assert consent_choice_values(payload, {"policy": "No"}) == {"policy": "No"}
+
+
+def test_approved_radio_choice_selects_only_its_exact_bound_field_id():
+    fields = [FieldState(option.casefold(), "https://jobs.example.test/apply", "#"+option.casefold(), "input",
+        "radio", "I acknowledge the recruiting communications consent", True, ("Yes", "No"),
+        group_id="communications", option_value=option) for option in ("Yes", "No")]
+    plan = FormAssistant().plan(fields, ProfileV2(), JobContext("https://jobs.example.test/apply", "Example", "Engineer"),
+                                source_fact_digest="f"*64)
+    choices = {"yes": True, "no": False}
+    assert plan.approved_hold_values(_approval(plan, choices)) == choices
+    with pytest.raises(ValueError, match="only one"):
+        plan.approved_hold_values(_approval(plan, {"yes": True, "no": True}))
+
+
+def test_confirm_email_is_contact_data_not_an_attestation_hold():
+    profile = ProfileV2(contact={"email": "morgan@example.test"})
+    field = FieldState("email-confirm", "https://jobs.smartrecruiters.com/example", "#email-confirm", "input",
+                       "email", "Confirm your e-mail address", True)
+    proposal = FormAssistant().plan([field], profile,
+        JobContext("https://jobs.smartrecruiters.com/example", "Example", "Engineer")).fields[0]
+    assert proposal.state == "ready" and proposal.slot == "contact.email" and proposal.value == "morgan@example.test"
+
+
+def test_confirming_truth_stays_a_held_attestation_while_email_confirmation_is_contact():
+    field = FieldState("truth", "https://jobs.example.test/apply", "#truth", "input", "checkbox",
+                       "Confirm this information is accurate", True)
+    plan = FormAssistant().plan([field], ProfileV2(), JobContext(field.frame_url, "Example", "Engineer"))
+    assert plan.fields[0].state == "held_for_approval"
+    assert plan.to_dict()["required_unresolved"] == ["truth"]

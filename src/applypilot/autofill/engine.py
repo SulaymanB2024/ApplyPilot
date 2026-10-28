@@ -16,7 +16,10 @@ import re
 from typing import Any
 
 from .labels import LABEL_RESOLVER_JS
+from .protection import protected_option_field
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
+from .adapters import adapter_for_url
+from .combobox import committed_value as committed_combobox_value
 from .combobox import enumerate_options as enumerate_combobox_options, select_option
 
 _DISCOVER_SCRIPT = r"""
@@ -25,7 +28,16 @@ _DISCOVER_SCRIPT = r"""
   const roots = [{root: document, prefix: ''}];
   const seen = new Set();
   const cssEscape = (window.CSS && CSS.escape) ? CSS.escape : (s) => String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&');
-  const text = (node) => node ? (node.innerText || node.textContent || '').trim() : '';
+  const text = (node) => {
+    if (!node) return '';
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll('[data-single-value],[class*="singleValue"]').forEach(value => {
+      const owner = value.closest('[data-combobox],[class*="control"],[class*="Control"]');
+      if (owner && owner.querySelector('[role="combobox"]')) value.remove();
+    });
+    copy.querySelectorAll('input,select,textarea,[role="combobox"],[role="listbox"],[data-file-name]').forEach(value => value.remove());
+    return String(copy.textContent || '').replace(/\s+/g, ' ').trim();
+  };
   const selectorFor = (el, prefix) => {
     if (el.id) return (prefix ? prefix + ' >>> ' : '') + '#' + cssEscape(el.id);
     const root = el.getRootNode();
@@ -85,10 +97,18 @@ _DISCOVER_SCRIPT = r"""
       const ashbyRequired = primary && ashbyLabel && /_required_/.test(ashbyLabel.className);
       const groupKey = ashbyPath ? 'ashby:' + ashbyPath + '|' + (logicalMultiple ? 'multiple' : namedKey) : group ? selectorFor(group, entry.prefix) + '|' + el.name : '';
       const stableKey = ashbyPath ? groupKey + '|' + el.type + '|' + (['radio','checkbox'].includes(el.type) ? label : '') : selector;
+      const providerQuestion = label + ' ' + groupLabel;
+      // A Greenhouse yes/no question can happen to contain the words
+      // "remote location" while using the same combobox-shaped markup.  It
+      // is a choice question, not a provider-backed place lookup.
+      const remoteWorkQuestion = /\b(?:do you plan|would you|will you|are you)\b[^?]*\bwork remotely\b/i.test(providerQuestion);
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
-        /\b(location|city|school)\b/i.test(label + ' ' + groupLabel);
+        !remoteWorkQuestion && /\b(location|city|school)\b/i.test(providerQuestion);
+      const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
+        (el.getAttribute('aria-multiselectable') === 'true' || el.closest('[aria-multiselectable="true"]') ||
+         el.closest('[class*="control"], [class*="Control"], [data-combobox]')?.querySelector('[class*="multiValue"], [data-multi-value]'));
       const type = yesno ? 'button-choice' : (locationBinding || providerTypeahead) ? 'location-autocomplete' : el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT'
-        ? 'custom-dropdown' : (el.type || el.tagName.toLowerCase());
+        ? (multiCombobox ? 'multi-select' : 'custom-dropdown') : (el.type || el.tagName.toLowerCase());
       results.push({
         field_id: [location.href, selector, label].join('|'), selector,
         tag: el.tagName.toLowerCase(), control_type: type, label,
@@ -160,14 +180,17 @@ _WRITE_SCRIPT = r"""
 
 _NATIVE_RENDER_SCRIPT = r"""
 timeout => new Promise((resolve, reject) => {
+  // The hosted guard captures Chromium's primitive before application code can
+  // replace requestAnimationFrame with an application scheduler.
+  const animationFrame = window.__applypilotNativeRequestAnimationFrame || requestAnimationFrame.bind(window);
   let count = 0;
   const timer = setTimeout(() => reject(new Error('native_render_timeout')), timeout);
   const rendered = () => {
     count += 1;
     if (count === 2) { clearTimeout(timer); resolve(true); }
-    else requestAnimationFrame(rendered);
+    else animationFrame(rendered);
   };
-  requestAnimationFrame(rendered);
+  animationFrame(rendered);
 })
 """
 
@@ -210,7 +233,7 @@ class AutofillEngine:
         self.actions: list[FieldAction] = []
         self.discovery_errors: list[str] = []
         self._location_bindings: dict[tuple[int, str], tuple[str, str]] = {}
-        self._combobox_options: dict[tuple[int, str], tuple[str, ...]] = {}
+        self._combobox_options: dict[tuple[int, str, str], tuple[str, ...]] = {}
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -221,21 +244,31 @@ class AutofillEngine:
                 if not self._frame_chain_visible(frame):
                     continue
                 raw_fields = frame.evaluate(_DISCOVER_SCRIPT)
+                adapter = adapter_for_url(frame.url)
+                if adapter is not None:
+                    gate = adapter.gate(frame)
+                    if gate:
+                        self.discovery_errors.append(adapter.describe_gate(frame.url, gate).message)
+                        continue
+                    raw_fields = adapter.discover(frame, raw_fields)
             except Exception:  # inaccessible or detached cross-origin frame
                 self.discovery_errors.append(f"frame_{index}_unavailable")
                 continue
             fields.extend(FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields)
         return fields
 
-    def enumerate_options(self, fields: Sequence[FieldState]) -> list[FieldState]:
+    def enumerate_options(self, fields: Sequence[FieldState], *, refresh: bool = False) -> list[FieldState]:
         """Actively expose options for custom dropdowns after passive discovery."""
         enriched = []
         for field in fields:
-            if field.control_type != "custom-dropdown" or field.options:
+            if field.control_type != "custom-dropdown" or (field.options and not refresh):
                 enriched.append(field)
                 continue
-            key = (field.frame_index, field.stable_key or field.field_id)
-            if key not in self._combobox_options:
+            # Labels disambiguate controls on hosts that reuse generated ids.
+            # This cache lives for the page run, so rediscovery after a write
+            # opens only genuinely new comboboxes.
+            key = (field.frame_index, field.stable_key or field.field_id, field.label)
+            if refresh or key not in self._combobox_options:
                 try:
                     self._combobox_options[key] = enumerate_combobox_options(self._frame(field), field)
                 except Exception:
@@ -243,6 +276,78 @@ class AutofillEngine:
             options = self._combobox_options[key]
             enriched.append(replace(field, options=options))
         return enriched
+
+    @staticmethod
+    def field_semantics(field: FieldState, *, options: bool = True) -> tuple[Any, ...]:
+        return (field.control_type, field.label, field.section_heading,
+                field.options if options else (), field.required, field.group_required,
+                " ".join(field.nearby_text.split()))
+
+    def prepare_final_fields(self, claimed: Sequence[FieldState]) -> list[FieldState]:
+        """Finish audit interactions before taking the final semantic snapshot.
+
+        Option domains are observed again after all value writes. Cached choices
+        are never presented as fresh audit evidence. Unobservable/protected
+        domains remain empty and fail the strict old/new comparison.
+        """
+        def key(field):
+            return field.frame_index, field.stable_key or field.field_id
+        self.final_audit_errors = {}
+        inspected: dict[tuple[int, str], tuple[FieldState, tuple[str, ...]]] = {}
+        for old in claimed:
+            try:
+                frame = self._frame(old)
+                if old.control_type != "file":
+                    self._scroll_to_field(frame, old.selector)
+                self._await_native_render(frame)
+            except Exception:
+                self.final_audit_errors[key(old)] = "final_render_or_scroll_unavailable"
+                self.discovery_errors.append("final_render_or_scroll_unavailable")
+        self.final_audit_domains = {}
+        # A second complete pass detects domains changed by subsequent audit
+        # interactions. Drift is reviewable; never loop until a desired result.
+        for pass_number in range(2):
+            for old in claimed:
+                current = next((field for field in self.discover() if key(field) == key(old)), None)
+                if current is None or current.control_type != "custom-dropdown":
+                    continue
+                if self.field_semantics(old, options=False) != self.field_semantics(current, options=False):
+                    self.final_audit_errors[key(old)] = "question_changed_during_option_inspection"
+                    continue
+                if protected_option_field(current):
+                    self.final_audit_errors[key(current)] = "protected_option_domain_requires_visible_review"
+                    continue
+                observed = self.enumerate_options([current], refresh=True)[0]
+                domains = self.final_audit_domains.setdefault(key(current), [])
+                domains.append(observed.options)
+                if not observed.options:
+                    self.final_audit_errors[key(current)] = "fresh_option_domain_unavailable"
+                if pass_number and domains[0] != observed.options:
+                    self.final_audit_errors[key(current)] = "option_domain_changed_during_audit"
+                inspected[key(current)] = (current, observed.options)
+        # Every scroll/menu/render operation is finished before rediscovery and
+        # value reads, including mutations triggered by scrolling another field.
+        for frame in self.page.frames:
+            try:
+                if self._frame_chain_visible(frame):
+                    self._await_native_render(frame)
+            except Exception:
+                for old in claimed:
+                    try:
+                        if self._frame(old) == frame:
+                            self.final_audit_errors[key(old)] = "final_render_unavailable"
+                    except Exception:
+                        self.final_audit_errors[key(old)] = "final_frame_unavailable"
+                self.discovery_errors.append("final_render_unavailable")
+        fields = self.discover()
+        final = []
+        for field in fields:
+            snapshot = inspected.get(key(field))
+            if snapshot and self.field_semantics(snapshot[0], options=False) == self.field_semantics(field, options=False):
+                field = replace(field, options=snapshot[1])
+            final.append(field)
+        self.final_audit_fields = final
+        return final
 
     @staticmethod
     def _frame_chain_visible(frame: Any) -> bool:
@@ -304,6 +409,9 @@ class AutofillEngine:
 
     def run(self, values: Mapping[str, Any]) -> list[FieldAction]:
         """Fill one or more pages without conflating navigation with submission."""
+        adapter = adapter_for_url(self.page.url)
+        if adapter is not None:
+            return adapter.run(self, values)
         for _page_number in range(self.settings.max_pages):
             self.fill(values)
             if not self.settings.fill_all_pages or not self.settings.auto_continue:
@@ -330,6 +438,13 @@ class AutofillEngine:
     def _write(self, field: FieldState, value: Any) -> FieldAction:
         try:
             frame = self._frame(field)
+            adapter = adapter_for_url(frame.url)
+            if adapter is not None:
+                if adapter.gate(frame):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "account_or_challenge_gate", value)
+                action = adapter.write(self, field, value)
+                if action is not None:
+                    return action
             if field.control_type == "file":
                 if self._is_resume_parse_input(field):
                     return FieldAction(field, FieldStatus.SKIPPED, "resume_parse_input", expected=value)
@@ -352,15 +467,16 @@ class AutofillEngine:
                 try:
                     candidates.first.wait_for(state="visible", timeout=self.settings.render_timeout_ms)
                 except Exception:
-                    control.fill("")
+                    self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW,
                                        "location_requires_one_observed_provider_option", expected=value)
                 wanted = self._matching_typeahead_indexes(candidates.all_text_contents(), expected, is_school)
                 if len(wanted) != 1:
-                    control.fill("")
+                    self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
                 choice = candidates.nth(wanted[0])
                 if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
+                    self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_choice_could_navigate_or_submit", expected=value)
                 location_key = (field.frame_index, field.stable_key or field.selector)
                 before = frame.evaluate(_READ_SCRIPT, [field.selector])
@@ -370,11 +486,13 @@ class AutofillEngine:
                 observed = result.get("value")
                 selection = (str(value), result.get("selection_token", ""))
                 committed = result.get("selection_token") != before.get("selection_token") or self._location_bindings.get(location_key) == selection
-                ok = result.get("found") and result.get("selection_confirmed") and self._equal(field, value, observed) and committed
+                matches_location = bool(self._matching_typeahead_indexes([str(observed or "")], expected, is_school))
+                ok = result.get("found") and result.get("selection_confirmed") and matches_location and committed
                 if ok:
                     self._location_bindings[location_key] = selection
                 else:
                     self._location_bindings.pop(location_key, None)
+                    self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_selection_not_committed", expected=value, observed=observed)
             elif field.control_type == "button-choice":
                 self._scroll_to_field(frame, field.selector)
@@ -387,10 +505,24 @@ class AutofillEngine:
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed, ok = result.get("value"), result.get("found") and self._equal(field, value, result.get("value"))
             elif field.control_type == "custom-dropdown":
+                if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "single_select_requires_scalar", expected=value)
                 self._scroll_to_field(frame, field.selector)
                 observed = select_option(frame, field, str(value))
                 self._await_native_render(frame)
                 ok = self._equal(field, value, observed)
+            elif field.control_type == "multi-select":
+                if not isinstance(value, Sequence) or isinstance(value, (str, bytes)):
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "multi_select_requires_values", expected=value)
+                self._scroll_to_field(frame, field.selector)
+                for option in value:
+                    select_option(frame, field, str(option))
+                    self._await_native_render(frame)
+                observed = self._locator(frame, field.selector).evaluate(
+                    """el => Array.from((el.closest('[class*=control], [class*=Control], [data-combobox], [aria-multiselectable=true]') || el.parentElement)
+                      .querySelectorAll('[class*=multiValue], [data-multi-value]')).map(node => (node.innerText || node.textContent || '').trim())"""
+                )
+                ok = len(observed) == len(value) and all(str(option) in observed for option in value)
             else:
                 self._scroll_to_field(frame, field.selector)
                 if field.control_type in {"checkbox", "radio"} and not isinstance(value, bool):
@@ -413,15 +545,30 @@ class AutofillEngine:
             reason = "verified_readback" if ok else "readback_mismatch"
             return FieldAction(field, status, reason, value, observed)
         except Exception as exc:
+            if field.control_type == "location-autocomplete":
+                # Fail closed even when a provider widget detaches or throws
+                # between typing and selection.  Best effort is appropriate
+                # only for cleanup; the reported outcome remains a failure.
+                try:
+                    self._clear_location(self._locator(self._frame(field), field.selector))
+                except Exception:
+                    pass
             return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", value)
 
-    def verify(self, field: FieldState, expected: Any) -> FieldAction:
+    def verify(self, field: FieldState, expected: Any, *, await_render: bool = True, prepare: bool = True) -> FieldAction:
         """Recheck a current control after other fields or frameworks changed it."""
         try:
             frame = self._frame(field)
-            if field.control_type != "file":
+            adapter = adapter_for_url(frame.url)
+            if adapter is not None:
+                if adapter.gate(frame):
+                    return FieldAction(field, FieldStatus.FAILED, "account_or_challenge_gate", expected)
+                if field.control_type.startswith("ats-") or field.control_type == "select-multiple":
+                    return adapter.verify(self, field, expected)
+            if prepare and field.control_type != "file":
                 self._scroll_to_field(frame, field.selector)
-                self._await_native_render(frame)
+                if await_render:
+                    self._await_native_render(frame)
             result = frame.evaluate(_READ_SCRIPT, [field.selector])
             if field.control_type == "file":
                 observed = result.get("files", [])
@@ -430,21 +577,26 @@ class AutofillEngine:
                 observed = result.get("value")
                 ok = result.get("found") and (self._equal(field, expected, observed) or self._equal(field, expected, result.get("selected_label")))
                 if field.control_type == "custom-dropdown":
-                    observed = self._locator(frame, field.selector).evaluate(
-                        "el => (el.value || el.closest('[class*=control], [class*=Control], [data-combobox]')?.querySelector('[class*=singleValue], [data-single-value]')?.textContent || '').trim()"
-                    )
+                    observed = committed_combobox_value(frame, field)
                     ok = self._equal(field, expected, observed)
                 if field.control_type == "location-autocomplete":
                     binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))
-                    ok = ok and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
+                    is_school = "school" in (field.label + " " + field.section_heading).casefold()
+                    matches = bool(self._matching_typeahead_indexes([str(observed or "")], str(expected), is_school))
+                    ok = matches and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
             return FieldAction(field, FieldStatus.FILLED if ok else FieldStatus.FAILED,
                                "verified_current_readback" if ok else "readback_changed_after_other_writes", expected, observed)
         except Exception as exc:
             return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", expected)
 
     def _click_named_button(self, names: tuple[str, ...]) -> bool:
+        if any(name not in {"continue", "next"} for name in names):
+            raise ValueError("autofill navigation cannot invoke a submission control")
         if self.settings.dry_run:
             return False
+        adapter = adapter_for_url(self.page.url)
+        if adapter is not None:
+            return adapter.advance(self)
         for name in names:
             if name not in {"continue", "next"}:
                 raise ValueError("autofill navigation cannot invoke a submission control")
@@ -478,9 +630,24 @@ class AutofillEngine:
         target = normalize(expected)
         if is_school:
             return [index for index, option in enumerate(options) if normalize(option) == target]
-        components = [normalize(part) for part in expected.split(",") if normalize(part)]
+        # Providers disagree on whether the country is displayed, but city and
+        # region identify the requested profile location.  Never accept only a
+        # city when a region was supplied.
+        components = [normalize(part) for part in expected.split(",") if normalize(part)][:2]
         return [index for index, option in enumerate(options)
                 if all(re.search(r"(?:^| )" + re.escape(part) + r"(?: |$)", normalize(option)) for part in components)]
+
+    @staticmethod
+    def _clear_location(control: Any) -> None:
+        """Remove both typed text and any opaque provider selection token."""
+        control.fill("")
+        control.evaluate("""el => {
+          const binding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]');
+          if (binding) binding.value = '';
+          delete el.dataset.selectedValue;
+          el.dispatchEvent(new Event('change', {bubbles: true, composed: true}));
+          el.dispatchEvent(new Event('blur', {bubbles: true, composed: true}));
+        }""")
 
     @staticmethod
     def _equal(field: FieldState, expected: Any, observed: Any) -> bool:

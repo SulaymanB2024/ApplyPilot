@@ -16,10 +16,12 @@ from applypilot.answers.drafts import build_narrative_draft, is_optional_additio
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.autofill.job_context import page_job_location
+from applypilot.autofill.protection import protected_option_field
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
-from applypilot.decide.forms.eeo import choose_eeo_option
+from applypilot.decide.forms.eeo import choose_eeo_option, eeo_category
 from applypilot.profile_v2 import ProfileV2, DocumentVariant, JobDocumentContext, migrate_legacy_profile, select_documents
 from applypilot.recipes import match_recipe
 from applypilot.tracker import ApplicationRecord, ApplicationTracker, CapturedAnswer
@@ -36,6 +38,7 @@ class JobContext:
     title: str
     requisition_id: str = ""
     description: str = ""
+    location: str | None = None
 
 
 @dataclass(frozen=True)
@@ -57,6 +60,8 @@ class FieldProposal:
     group_required: bool = False
     answer_context_key: str = ""
     context_text: str = ""
+    option_label: str = ""
+    option_value: str = ""
 
 
 @dataclass(frozen=True)
@@ -174,7 +179,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
     if slot.startswith("contact."):
         key = slot.split(".", 1)[1]
         if key == "phone_country_code":
-            key = "country"
+            key = "phone"
         if key in {"city_region", "location"}:
             keys = ("city", "region") if key == "city_region" else ("city", "region", "country")
             if all(not _review_pending(profile, "contact." + item) and getattr(profile.contact, item) for item in keys):
@@ -208,8 +213,12 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
     return None
 
 
-_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|confirm|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
+_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|confirm|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
+_JOB_SPECIFIC_SUBMISSION = re.compile(
+    r"\b(submission|exercise|assignment|take[ -]?home|work sample|writing sample|case stud(?:y|ies))\b",
+    re.I,
+)
 
 
 def _field_category(slot: str, text: str, control_type: str) -> str:
@@ -263,6 +272,11 @@ class FormAssistant:
             recipe = next(iter(matches.values())) if len(matches) == 1 else None
         results: list[FieldProposal] = []
         group_answers = answer_groups(fields, profile)
+        held_group_ids = {
+            field.group_id for field in fields if field.group_id and _LEGAL.search(
+                " ".join((field.section_heading, field.label, field.nearby_text))
+            )
+        }
         holds: list[ConsentHold] = []
         profile_data = profile.model_dump(mode="json")
         variants = list(documents)
@@ -297,9 +311,29 @@ class FormAssistant:
             reason = "no confirmed profile mapping"
             state = "needs_review"
             reviewed_text = question + (" " + field.nearby_text if grouped else "")
-            screening_answer = answer_screening_question(control, profile_data, classifier=self.classifier)
+            job_specific_submission = bool(
+                field.control_type in {"text", "url"} and _JOB_SPECIFIC_SUBMISSION.search(reviewed_text)
+            )
+            screening_answer = answer_screening_question(
+                control, profile_data, classifier=self.classifier, job_location=job.location,
+            )
+            # Provider suggestions do not exist during planning.  A complete,
+            # reviewed profile location authorizes typing only; the engine must
+            # still observe and commit exactly one city/region suggestion.
+            plain_location = (
+                field.control_type in {"location-autocomplete", "custom-dropdown"}
+                and field.label.strip().casefold().rstrip(" *:") == "location"
+            )
+            if field.control_type == "location-autocomplete" or plain_location:
+                slot, confidence = "contact.location", 0.99
             # Attestations and consents never take a screening answer.
-            if _LEGAL.search(reviewed_text):
+            confirm_email = field.control_type in {"email", "text"} and bool(re.fullmatch(
+                r"(?:please )?(?:confirm|re[- ]?enter|repeat)(?: your)? e[- ]?mail(?: address)?[?*. :]*",
+                field.label.strip(), re.I,
+            ))
+            legal_match = bool(_LEGAL.search(reviewed_text)) and not confirm_email
+            group_consent_hold = field.group_id in held_group_ids
+            if legal_match or group_consent_hold:
                 hold = classify_consent(
                     field.field_id, reviewed_text, required=field.required,
                     options=choices, control_type=field.control_type,
@@ -308,14 +342,25 @@ class FormAssistant:
                     state = "held_for_approval"
                     reason = "consent choice requires exact-job approval"
                     holds.append(hold)
+                elif group_consent_hold:
+                    state = "held_for_approval"
+                    reason = "group contains a consent choice requiring exact-job approval"
                 else:
                     reason = "applicant must review this question explicitly"
+            elif field.control_type == "location-autocomplete" or plain_location:
+                value = _profile_value(profile, "contact.location")
+                if value:
+                    state, reason = "ready", "explicit reviewed profile location"
             elif screening_answer.state == "filled":
                 slot, confidence = screening_answer.slot, screening_answer.confidence
                 value, reason, state = screening_answer.value, screening_answer.reason, "ready"
             elif _SENSITIVE.search(reviewed_text):
                 reason = "applicant must review this question explicitly"
-                eeo_option = choose_eeo_option(question, choices, profile.eeo)
+                category = eeo_category(question)
+                eeo_option = (
+                    None if category is None or _review_pending(profile, f"eeo.{category}")
+                    else choose_eeo_option(question, choices, profile.eeo)
+                )
                 if eeo_option is not None:
                     value = (field.label.strip().casefold() == eeo_option.strip().casefold() or
                              field.option_value.strip().casefold() == eeo_option.strip().casefold()) \
@@ -333,7 +378,7 @@ class FormAssistant:
                 if field.control_type == "file" and kind in document_bindings:
                     value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
             # A model score can prioritize review; it cannot establish a fact.
-            elif rule.slot != "unknown":
+            elif rule.slot != "unknown" or slot == "contact.email":
                 value = _profile_value(profile, slot)
                 if slot == "contact.email" and self.settings.use_application_email and self.settings.application_email.strip():
                     value = self.settings.application_email.strip()
@@ -341,7 +386,7 @@ class FormAssistant:
                     state, reason = "ready", "explicit reviewed profile value"
             # Only a human-approved, exact-context answer can resolve these
             # questions. Similarity and generated proposals never can.
-            hard_blocked = bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
+            hard_blocked = job_specific_submission or bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
             if state not in {"ready", "held_for_approval"} and not hard_blocked:
                 saved = self.answer_bank.lookup(
                     field.field_id, question, context_key=answer_binding, choices=choices,
@@ -350,8 +395,16 @@ class FormAssistant:
                     value, state, reason = saved.value, "ready", "exact-context user-approved answer"
             if state == "ready" and field.options and field.control_type not in {"radio", "checkbox"}:
                 if slot == "contact.phone_country_code":
-                    prefix = str(value).strip().casefold()
-                    matches = [option for option in field.options if option.strip().casefold().startswith(prefix + " ")]
+                    phone = re.match(r"^\s*\+(\d+)", str(value))
+                    offered = [(option, match.group(1)) for option in field.options
+                               if (match := re.search(r"\+(\d{1,3})\b", option))]
+                    codes = {code for _, code in offered if phone and phone.group(1).startswith(code)}
+                    code = max(codes, key=len) if codes else None
+                    matches = [option for option, offered_code in offered if offered_code == code]
+                    if len(matches) > 1 and profile.contact.country:
+                        country = profile.contact.country.strip().casefold()
+                        preferred = [option for option in matches if option.strip().casefold().startswith(country + " ")]
+                        matches = preferred if len(preferred) == 1 else matches
                 else:
                     matches = [option for option in field.options if option.strip().casefold() == str(value).strip().casefold()]
                 if len(matches) == 1:
@@ -374,12 +427,16 @@ class FormAssistant:
             # A supported multi-select decision is all-or-nothing and takes
             # precedence over per-control classification and saved answers.
             group_answer = group_answers.get(field.field_id)
-            if group_answer is not None and not (_LEGAL.search(reviewed_text) or _SENSITIVE.search(reviewed_text)):
+            if group_answer is not None and state != "held_for_approval" and not legal_match and not group_consent_hold:
                 if group_answer.ready:
                     value, state, reason = group_answer.values[field.field_id], "ready", group_answer.reason
                 elif state != "ready":
                     value, state, reason = None, "needs_review", group_answer.reason
-            category = _field_category(slot, reviewed_text, field.control_type)
+            # Deliverables are job-specific narrative work, not profile links.
+            # Keep them in review even if broad link classification matched.
+            if job_specific_submission:
+                value, state, reason = None, "needs_review", "job-specific submission requires an explicit answer"
+            category = "contact" if confirm_email else _field_category(slot, reviewed_text, field.control_type)
             question_key = field.stable_key or field.field_id
             exact_keys = {field.field_id, question_key, answer_binding}
             if category in self.settings.excluded_categories or exact_keys.intersection(self.settings.excluded_fields):
@@ -390,7 +447,8 @@ class FormAssistant:
                 field.required, value if state == "ready" else None, confidence, choices,
                 control_type=field.control_type, group_id=field.group_id,
                 group_required=field.group_required, answer_context_key=answer_binding,
-                context_text=field.nearby_text,
+                context_text=field.nearby_text, option_label=field.label,
+                option_value=field.option_value,
             ))
         return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings, holds=tuple(holds))
 
@@ -405,6 +463,11 @@ class FormAssistant:
         """Re-plan newly revealed controls and each explicitly enabled next page."""
         from applypilot.autofill import FieldAction, FieldStatus
         options = settings or AutofillSettings()
+        if not job.location:
+            # Job-country questions need the posting's own location.
+            located = page_job_location(page)
+            if located:
+                job = replace(job, location=located)
         document_variants = tuple(documents)
         engine = AutofillEngine(page, options)
         actions = []
@@ -422,10 +485,10 @@ class FormAssistant:
             approved_for_plan: set[str] = set()
             plan = None
             for _ in range(500):
-                gate = detect_account_gate(page)
+                fields = engine.discover()
+                gate = detect_account_gate(page, fields)
                 if gate is not None:
                     break
-                fields = engine.discover()
                 if not fields:
                     blocked = "no_application_fields_observed"
                     break
@@ -441,9 +504,7 @@ class FormAssistant:
                     if self.settings.excluded_categories or self.settings.excluded_fields:
                         passive = self.plan(fields, profile, job, documents=document_variants, source_fact_digest=source_fact_digest)
                         excluded = {field.field_id for field in passive.fields if field.reason == "excluded_by_settings"}
-                    eligible = [field for field in fields if field.field_id not in excluded and not (
-                        _LEGAL.search(context_text(field)) or _SENSITIVE.search(context_text(field))
-                    )]
+                    eligible = [field for field in fields if field.field_id not in excluded and not protected_option_field(field)]
                     enriched = {(field.frame_index, field.field_id): field for field in engine.enumerate_options(eligible)}
                     fields = [enriched.get((field.frame_index, field.field_id), field) for field in fields]
                 plan = self.plan(fields, profile, job, documents=document_variants, source_fact_digest=source_fact_digest)
@@ -479,8 +540,16 @@ class FormAssistant:
                         review_after_attempt[field.field_id] = action.reason
                         continue
                     if action.status != FieldStatus.FILLED:
-                        blocked = "write_verification_requires_review"
-                        break
+                        review_after_attempt[field.field_id] = action.reason
+                        # A rejected value is local to that field.  A detached
+                        # or navigated browsing context invalidates every
+                        # discovered control and remains a page-level hazard.
+                        try:
+                            engine._frame(field)
+                        except Exception:
+                            blocked = "write_verification_requires_review"
+                            break
+                        continue
                     claims.append((field, value))
                     filled_claims.append(asdict(action))
             else:
@@ -493,22 +562,21 @@ class FormAssistant:
                     ))
                 page_plans.append(plan)
             if not options.dry_run and (claims or consent_expected):
-                def semantics(field):
-                    return (field.control_type, field.label, field.section_heading, field.options,
-                            field.required, field.group_required, " ".join(field.nearby_text.split()))
-                current_fields = engine.discover()
-                current_by_key = {(item.frame_index, item.stable_key or item.field_id): item for item in current_fields}
                 verified_claims = list(claims)
                 claimed_keys = {(field.frame_index, field.stable_key or field.field_id) for field, _ in claims}
                 verified_claims.extend(pair for key, pair in consent_expected.items() if key not in claimed_keys)
+                current_fields = engine.prepare_final_fields([field for field, _ in verified_claims])
+                current_by_key = {(item.frame_index, item.stable_key or item.field_id): item for item in current_fields}
                 for old, expected in verified_claims:
                     current = current_by_key.get((old.frame_index, old.stable_key or old.field_id))
                     if current is None:
                         audit = FieldAction(old, FieldStatus.FAILED, "control_unavailable_after_other_writes", expected)
-                    elif semantics(old) != semantics(current):
+                    elif (old.frame_index, old.stable_key or old.field_id) in engine.final_audit_errors:
+                        audit = FieldAction(current, FieldStatus.FAILED, engine.final_audit_errors[(old.frame_index, old.stable_key or old.field_id)], expected)
+                    elif engine.field_semantics(old) != engine.field_semantics(current):
                         audit = FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected)
                     else:
-                        audit = engine.verify(current, expected)
+                        audit = engine.verify(current, expected, await_render=False, prepare=False)
                     final_audits.append(asdict(audit))
                     if audit.status != FieldStatus.FILLED:
                         actions.append(audit)

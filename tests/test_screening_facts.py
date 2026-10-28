@@ -52,6 +52,60 @@ def test_capture_questions_resolve_only_from_explicit_facts() -> None:
         assert decision.value == expected
 
 
+def test_misspelled_sponorship_uses_explicit_profile_fact() -> None:
+    profile = _profile().model_dump(mode="json")
+    decision = answer_screening_question(
+        FieldControl(
+            label="Do you now or in the future require sponorship to work here?",
+            control_type="button-choice", options=("Yes", "No"),
+        ),
+        profile,
+    )
+
+    assert decision.state == "filled"
+    assert decision.value == "No"
+
+    # "or equivalent" does not split the question; the timezone fact answers it.
+    assert answer_screening_question(
+        FieldControl(label="Are you based in a EU or equivalent timezone?", options=("Yes", "No")), profile,
+    ).value == "No"
+    # A single restrictive-agreement fact, answered from the explicit profile value.
+    assert answer_screening_question(
+        FieldControl(
+            label="Are you currently bound by any agreements with a current or former employer that may restrict your ability to work?",
+            options=("Yes", "No"),
+        ),
+        profile,
+    ).value == "No"
+    # previous_employers lists every organization worked for, contracts included.
+    assert answer_screening_question(
+        FieldControl(
+            label="Have you ever worked for Figma before, as an employee or a contractor/consultant?",
+            options=("Yes", "No"),
+        ),
+        profile,
+    ).value == "No"
+
+
+def test_job_relative_authorization_requires_the_jobs_known_country() -> None:
+    question = FieldControl(
+        label="Are you legally authorized to work in the country where the job is located?",
+        options=("Yes", "No"),
+    )
+    profile = _profile().model_dump(mode="json")
+    assert answer_screening_question(question, profile).state == "needs_review"
+    assert answer_screening_question(question, profile, job_location="Toronto, Canada").value == "No"
+    assert answer_screening_question(question, profile, job_location="Remote — United States").value == "Yes"
+
+
+def test_negated_citizenship_is_guarded_before_screening_fact_resolution() -> None:
+    decision = answer_screening_question(
+        FieldControl(label="Are you NOT a US citizen?", options=("Yes", "No")),
+        _profile().model_dump(mode="json"),
+    )
+    assert decision.state == "needs_review"
+
+
 def test_missing_or_ambiguous_facts_need_review() -> None:
     assert answer_screening_question(
         FieldControl(label="Are you a Singapore citizen?", options=("Yes", "No")), {"screening": {}}
@@ -89,8 +143,6 @@ def test_negated_compound_and_job_relative_questions_never_borrow_generic_facts(
         "Are you eligible to obtain the security clearance required for this role?",
         "Are you able to work from our San Francisco HQ 3 days per week?",
         "Are you based in a EU or equivalent timezone?",
-        "Have you ever worked for Figma before, as an employee or a contractor/consultant?",
-        "Are you currently bound by any agreements with a current or former employer that may restrict your ability to work?",
         "Have you currently worked for Example Labs?",
         "Is your spouse a US citizen?", "Are you married to a US citizen?",
         "Will you become a US citizen?", "Are you a former US citizen?",

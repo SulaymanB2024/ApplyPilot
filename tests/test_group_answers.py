@@ -39,6 +39,47 @@ def test_country_alias_and_referral_are_profile_backed():
     assert [field.value for field in FormAssistant().plan(referrals, profile, JOB).fields] == [False, False, True]
 
 
+def test_country_group_uses_visible_options_not_opaque_browser_values():
+    fields = _fields("Countries you anticipate working in", ["US", "UK"])
+    fields = [FieldState(**{**field.__dict__, "option_value": f"database-{index}"})
+              for index, field in enumerate(fields)]
+    profile = ProfileV2(screening={"anticipated_work_countries": ["US"]})
+
+    assert [field.value for field in FormAssistant().plan(fields, profile, JOB).fields] == [True, False]
+
+
+def test_citizenship_group_never_uses_work_authorization_countries():
+    fields = _fields("Which countries are you a citizen of?", ["US", "Canada", "Other"])
+    profile = ProfileV2(work_authorization={"countries": ["United States"]})
+    plan = FormAssistant().plan(fields, profile, JOB)
+    assert all(field.state == "needs_review" and field.value is None for field in plan.fields)
+
+    reviewed = ProfileV2(screening={"citizenships": ["United States"]})
+    assert [field.value for field in FormAssistant().plan(fields, reviewed, JOB).fields] == [True, False, False]
+
+
+def test_consent_language_group_stays_held_as_a_whole():
+    fields = _fields("Languages", ["English", "French"])
+    fields = [
+        FieldState(**{**field.__dict__, "nearby_text": (
+            "I consent to receive SMS messages in the selected languages" if index == 0 else ""
+        )})
+        for index, field in enumerate(fields)
+    ]
+    plan = FormAssistant().plan(fields, ProfileV2(screening={"languages": ["English"]}), JOB)
+    assert all(field.state == "held_for_approval" and field.value is None for field in plan.fields)
+
+
+def test_language_and_referral_options_reject_unreviewed_qualifiers():
+    languages = _fields("Languages", ["English - native proficiency", "French"])
+    language_plan = FormAssistant().plan(languages, ProfileV2(screening={"languages": ["English"]}), JOB)
+    assert all(field.state == "needs_review" for field in language_plan.fields)
+
+    referrals = _fields("Referral source", ["LinkedIn - recruiter outreach", "Other"])
+    referral_plan = FormAssistant().plan(referrals, ProfileV2(screening={"referral_source": "LinkedIn"}), JOB)
+    assert all(field.state == "needs_review" for field in referral_plan.fields)
+
+
 def test_empty_and_ambiguous_profile_values_hold_the_whole_group_for_review():
     fields = _fields("Languages you speak fluently", ["English", "English (ENG)", "Other"])
     for profile in (ProfileV2(), ProfileV2(screening={"languages": ["English"]})):
@@ -46,12 +87,20 @@ def test_empty_and_ambiguous_profile_values_hold_the_whole_group_for_review():
         assert all(field.state == "needs_review" and field.value is None for field in plan.fields)
 
 
-def test_multi_value_combobox_returns_selected_offered_labels():
+def test_single_value_combobox_returns_a_scalar_selected_label():
     field = FieldState("languages", JOB.url, "#languages", "div", "custom-dropdown",
                        "Languages you speak fluently", options=("English (ENG)", "French", "Other"))
     plan = FormAssistant().plan([field], ProfileV2(screening={"fluent_languages": ["English"]}), JOB)
     assert plan.fields[0].state == "ready"
-    assert plan.fields[0].value == ["English (ENG)"]
+    assert plan.fields[0].value == "English (ENG)"
+
+
+def test_detected_multi_value_combobox_returns_selected_offered_labels():
+    field = FieldState("languages", JOB.url, "#languages", "div", "multi-select",
+                       "Languages you speak fluently", options=("English (ENG)", "French", "Other"))
+    plan = FormAssistant().plan([field], ProfileV2(screening={"fluent_languages": ["English", "French"]}), JOB)
+    assert plan.fields[0].state == "ready"
+    assert plan.fields[0].value == ["English (ENG)", "French"]
 
 
 @pytest.mark.parametrize(
