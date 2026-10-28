@@ -141,17 +141,29 @@ def frame_visible(frame: Any) -> bool:
 def visible_gate(page: Any, fields: list[FieldState]) -> str | None:
     if any(re.search(r"not a bot auto-applying|correct secret", field.label, re.I) for field in fields):
         return "applicant_challenge"
-    for frame in page.frames:
+    auth_observed = False
+    non_auth_application_observed = False
+    for frame_index, frame in enumerate(page.frames):
         if not frame_visible(frame):
             continue
         try:
             passwords = frame.locator("input[type=password]").all()
             headings = frame.get_by_role("heading", name=re.compile(r"^(sign in|create (an? )?account)$", re.I)).all()
-            if any(item.is_visible() for item in passwords + headings):
-                return "account_required"
+            auth = [item for item in passwords + headings if item.is_visible()]
+            auth_observed = auth_observed or bool(auth)
+            selectors = [field.selector for field in fields if field.frame_index == frame_index]
+            non_auth_application_observed = non_auth_application_observed or frame.evaluate("""selectors => {
+              const visible = el => Boolean(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+              const auth = [...document.querySelectorAll('input[type=password]'),
+                ...document.querySelectorAll('h1,h2,h3,[role=heading]')].filter(el => visible(el) &&
+                  (el.matches('input[type=password]') || /^(sign in|create (?:an? )?account)$/i.test((el.innerText || el.textContent || '').trim())));
+              const surfaces = auth.map(el => el.closest('form,[role=dialog],[data-automation-id$=Page]')).filter(Boolean);
+              return selectors.some(selector => { let control; try { control = document.querySelector(selector); } catch (_) { return false; }
+                return control && !surfaces.some(surface => surface.contains(control)); });
+            }""", selectors)
         except Exception:
             continue
-    return None
+    return "account_required" if auth_observed and not non_auth_application_observed else None
 
 
 def open_observed_entry(page: Any) -> bool:

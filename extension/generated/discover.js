@@ -53,7 +53,7 @@ globalThis.ApplyPilotDiscover = () => {
     .map(id => text(byId(id))).filter(Boolean).join(' ');
   const wrapping = el.closest && el.closest('label');
   const container = el.closest && el.closest(
-    '.application-question, .application-field, [data-field-path], [role="group"], fieldset, [class*="card"]'
+    '.application-question, .application-field, [data-field-path], [role="group"], fieldset, [class*="card"], .field'
   );
   let preceding = '';
   if (container) {
@@ -68,7 +68,19 @@ globalThis.ApplyPilotDiscover = () => {
       }
     }
   }
-  const label = [textWithoutControl(explicit, el), labelled, el.getAttribute('aria-label'),
+  // Greenhouse and Lever put a visually styled "Attach" label around (or
+  // explicitly associate it with) the native file input.  That is a button
+  // caption, not the question.  Prefer the enclosing field's title for files.
+  const direct = usable(textWithoutControl(explicit, el));
+  let fileGroupLabel = '';
+  if (el.type === 'file' && container && /^attach(?: file)?$/i.test(direct)) {
+    const title = container.querySelector(
+      ':scope > label, :scope > legend, :scope > .label, :scope > .application-label, :scope > [class*="question-title"], :scope > [class*="questionTitle"]'
+    );
+    fileGroupLabel = usable(textWithoutControl(title, el));
+    if (/^attach(?: file)?$/i.test(fileGroupLabel)) fileGroupLabel = '';
+  }
+  const label = [fileGroupLabel, /^attach(?: file)?$/i.test(direct) ? '' : direct, labelled, el.getAttribute('aria-label'),
     textWithoutControl(wrapping, el), preceding]
     .map(usable).find(Boolean) || '';
   const context = clean([

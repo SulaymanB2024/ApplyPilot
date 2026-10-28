@@ -476,10 +476,10 @@ class FormAssistant:
             claims = []
             plan = None
             for _ in range(500):
-                gate = detect_account_gate(page)
+                fields = engine.discover()
+                gate = detect_account_gate(page, fields)
                 if gate is not None:
                     break
-                fields = engine.discover()
                 if not fields:
                     blocked = "no_application_fields_observed"
                     break

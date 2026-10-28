@@ -1,0 +1,12 @@
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html lang="en"><body><form>
+  <div class="application-question field">
+    <label>Resume/CV</label>
+    <div><input id="lever-resume" name="resume" type="file"><label for="lever-resume">Attach</label></div>
+    <span class="filename"></span>
+  </div>
+  <script>document.querySelector('input').addEventListener('change', event => {
+    document.querySelector('.filename').textContent = event.target.files[0].name;
+  });</script>
+</form></body></html>

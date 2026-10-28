@@ -79,3 +79,11 @@ def test_ashby_resume_parse_input_has_label_and_non_upload_role(browser_page) ->
     assert len(fields) == 1
     assert fields[0].label == "Autofill from résumé"
     assert fields[0].field_role == "resume_parse"
+
+
+def test_greenhouse_attach_caption_does_not_replace_file_question(browser_page) -> None:
+    browser_page.set_content((FIXTURES / "greenhouse_attach_files.html").read_text())
+
+    files = [field for field in AutofillEngine(browser_page).discover() if field.control_type == "file"]
+
+    assert [field.label for field in files] == ["Resume/CV *", "Cover Letter"]
