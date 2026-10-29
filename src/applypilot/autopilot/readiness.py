@@ -12,6 +12,12 @@ progress and the gap between them shows overfitting; neither can lift a hold.
 The sealed set uses new employers again, its answer key is validated and pinned
 before any run, nobody looks at its per-control results, and it is measured
 once per frozen release candidate. Only a sealed summary is accepted here.
+
+A sealed record names the fill-path code it measured (applypilot.fill_path).
+It counts only while the running build's fill path is the same code: a change
+to the Submit step or the rest of autopilot keeps it, and any change to
+planning, filling, the adapters or the fill guard holds that ATS again until
+a new sealed run.
 """
 from __future__ import annotations
 
@@ -21,6 +27,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 from urllib.parse import urlsplit
+
+from applypilot.fill_path import running_fill_path_sha256
 
 MIN_RATE = 0.99
 # At 100 claims a single wrong fill already fails the 99% bar.
@@ -60,13 +68,22 @@ def load(app_dir: Path) -> dict[str, Any]:
     return data.get("ats", {}) if isinstance(data, Mapping) else {}
 
 
-def state(app_dir: Path, ats: str) -> dict[str, Any]:
-    """Whether auto-submit is enabled for ``ats``, with its evidence."""
+def state(app_dir: Path, ats: str, *, fill_path: str | None = None) -> dict[str, Any]:
+    """Whether auto-submit is enabled for ``ats``, with its evidence.
+
+    ``fill_path`` is the running build's fill-path hash (default: computed).
+    """
     entry = load(app_dir).get(ats) or {}
     claimed, correct = int(entry.get("claimed") or 0), int(entry.get("correct") or 0)
     rate = correct / claimed if claimed else None
+    running = fill_path or running_fill_path_sha256()
+    measured = str(entry.get("fill_path_sha256") or "")
     if not entry:
         reason = "no sealed measurement"
+    elif not measured:
+        reason = "the sealed record does not name the fill code it measured"
+    elif measured != running:
+        reason = f"fill code changed since the sealed run (measured {measured[:12]}, running {running[:12]})"
     elif claimed < MIN_CLAIMED:
         reason = f"only {claimed} sealed claimed fills (needs {MIN_CLAIMED})"
     elif rate is None or rate < MIN_RATE:
@@ -74,7 +91,8 @@ def state(app_dir: Path, ats: str) -> dict[str, Any]:
     else:
         reason = ""
     return {"ats": ats, "enabled": not reason, "reason": reason or "sealed claimed fills meet the bar",
-            "claimed": claimed, "correct": correct, "rate": rate, "source": entry.get("source", "")}
+            "claimed": claimed, "correct": correct, "rate": rate, "source": entry.get("source", ""),
+            "fill_path_sha256": measured}
 
 
 def record(app_dir: Path, summary: Mapping[str, Any], *, source: str) -> dict[str, Any]:
@@ -86,11 +104,14 @@ def record(app_dir: Path, summary: Mapping[str, Any], *, source: str) -> dict[st
     if (capture in TUNING_CAPTURE_SHA256 or identity.get("benchmark_set") != "sealed"
             or capture not in SEALED_CAPTURE_SHA256):
         raise ValueError("only a pinned sealed-set measurement can lift an ATS hold")
+    fill_path = str(identity.get("fill_path_sha256") or "")
+    if len(fill_path) != 64:
+        raise ValueError("summary does not say which fill code it measured")
     claims = (summary.get("v2") or {}).get("claimed_filled_correctness") or {}
     if not isinstance(claims, Mapping) or not claims:
         raise ValueError("summary has no per-ATS claimed-fill correctness")
     entries = {str(ats): {"claimed": int(row["claimed"]), "correct": int(row["correct"]),
-                          "capture_sha256": capture, "source": source,
+                          "capture_sha256": capture, "fill_path_sha256": fill_path, "source": source,
                           "recorded_at": datetime.now().astimezone().isoformat()}
                for ats, row in claims.items()}
     path = Path(app_dir) / FILENAME

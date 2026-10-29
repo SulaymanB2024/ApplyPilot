@@ -64,7 +64,9 @@ def _key(text: Any) -> str:
     """normalize_question, minus the random per-load id some boards append ("email (required) 2279566d")."""
     value = normalize_question(str(text or ""))
     match = re.search(r"\s+([0-9a-f]{8})$", value)
-    if match and re.search(r"\d", match.group(1)) and re.search(r"[a-f]", match.group(1)):
+    # An id has a digit; one that happens to be all digits ("37671015", DEV 7)
+    # is still an id. Letters only ("deadbeef") is a word.
+    if match and re.search(r"\d", match.group(1)):
         value = value[:match.start()]
     return value
 

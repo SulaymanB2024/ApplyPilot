@@ -14,10 +14,12 @@ from applypilot.autopilot.runner import AutopilotRunner, Posting
 from applypilot.autopilot.submit import (SubmissionTracker, _payload_matches, _today, pre_submit_reason,
                                          submit_application)
 from applypilot.copilot.settings import CopilotSettings
+from applypilot.fill_path import fill_path_sha256, running_fill_path_sha256
 
 REAL = {"contact": {"email": "applicant@mail.example-person.com"}}
 JOB = SimpleNamespace(job_id="job-1", url="https://jobs.lever.co/acme/1?src=board", matched=True)
-HELD_OUT = {"identity": {"capture_sha256": "a" * 64, "benchmark_set": "sealed"},
+HELD_OUT = {"identity": {"capture_sha256": "a" * 64, "benchmark_set": "sealed",
+                         "fill_path_sha256": running_fill_path_sha256()},
             "v2": {"claimed_filled_correctness": {"lever": {"claimed": 200, "correct": 199}}}}
 
 
@@ -297,6 +299,37 @@ def test_a_watcher_that_could_not_read_a_request_keeps_the_job_from_auto_submitt
     summary = runner.run()
     assert (summary.jobs[0].status, summary.jobs[0].reason, called) == ("waiting", "submit_watch_unverified", [])
     assert "submit_watch_unverified" in summary.markdown_path.read_text()  # in his queue, with the reason
+
+
+def test_a_sealed_record_counts_only_while_the_running_fill_code_is_the_measured_code(tmp_path, monkeypatch):
+    readiness.record(tmp_path, HELD_OUT, source="sealed fixture")
+    assert readiness.state(tmp_path, "lever")["enabled"] is True
+    assert readiness.state(tmp_path, "lever")["fill_path_sha256"] == running_fill_path_sha256()
+    changed = readiness.state(tmp_path, "lever", fill_path="0" * 64)
+    assert changed["enabled"] is False and changed["reason"].startswith("fill code changed since the sealed run")
+    monkeypatch.setattr(readiness, "running_fill_path_sha256", lambda: "0" * 64)  # a build with other fill code
+    assert pre_submit_reason(JOB, _output(), SimpleNamespace(auto_submit=True, daily_submit_cap=10, app_dir=tmp_path),
+                             SubmissionTracker(tmp_path), REAL) == "ats_held:lever"
+    unnamed = {**HELD_OUT, "identity": {"capture_sha256": "a" * 64, "benchmark_set": "sealed"}}
+    with pytest.raises(ValueError, match="which fill code"):
+        readiness.record(tmp_path / "other", unnamed, source="no fill hash")
+
+
+def test_the_fill_path_hash_moves_with_fill_code_and_ignores_the_submit_step(tmp_path):
+    package = tmp_path / "applypilot"
+    for name in ("autofill/engine.py", "copilot/service.py", "autopilot/submit.py", "autopilot/runner.py",
+                 "autopilot/fill_guard.py", "autofill/recipes/lever.yaml"):
+        (package / name).parent.mkdir(parents=True, exist_ok=True)
+        (package / name).write_text(f"# {name}\n")
+    base = fill_path_sha256(package)
+    for name in ("autopilot/submit.py", "autopilot/runner.py", "autopilot/new_step.py"):  # submit path only
+        (package / name).write_text("# changed\n")
+        assert fill_path_sha256(package) == base, name
+    for name in ("autopilot/fill_guard.py", "autofill/engine.py", "copilot/service.py",
+                 "autofill/recipes/lever.yaml", "autofill/new_adapter.py"):  # the fill path, guard included
+        before = fill_path_sha256(package)
+        (package / name).write_text("# changed\n")
+        assert fill_path_sha256(package) != before, name
 
 
 def test_an_ats_submits_only_after_a_held_out_measurement_meets_99_percent(tmp_path):

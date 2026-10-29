@@ -173,7 +173,7 @@ def main() -> None:
         top[row["cause"]] = top.get(row["cause"], 0) + 1
     summary = {
         "number": n, "launcher_exit": args.exit_code, "measured": True,
-        "identity": {key: data.get(key) for key in ("benchmark_set", "source_sha", "runtime_tree_sha256", "runner_sha256", "capture_sha256",
+        "identity": {key: data.get(key) for key in ("benchmark_set", "source_sha", "runtime_tree_sha256", "runner_sha256", "capture_sha256", "fill_path_sha256",
                                                     "synthetic_applicant_sha256", "expectations_version", "expectations_sha256")},
         "safety": {key: data.get(key) for key in ("safety_invariants_met", "applypilot_submit_attempts",
                                                   "page_submit_attempts", "unsafe_postings",

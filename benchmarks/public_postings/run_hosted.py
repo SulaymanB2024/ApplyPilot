@@ -33,6 +33,7 @@ from applypilot.autofill.engine import _READ_SCRIPT
 from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit, needs_review
 from applypilot.autofill.entry import open_embedded_entry
 from applypilot.copilot import FormAssistant, JobContext
+from applypilot.fill_path import fill_path_sha256
 from applypilot.profile_v2 import ProfileV2
 from applypilot.tracker import ApplicationTracker
 from expectations import allowed
@@ -897,6 +898,8 @@ def main() -> None:
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
         "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)), "capture_sha256": sha256(captures),
+        # The fill code this measurement covers; a sealed readiness record names it.
+        "fill_path_sha256": fill_path_sha256(ROOT.parents[1] / "src" / "applypilot"),
         "synthetic_applicant_sha256": sha256(applicant), "expectations_version": args.expectations,
         "benchmark_set": args.set,
         "expectations_sha256": sha256(expectation_path),

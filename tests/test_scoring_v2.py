@@ -225,6 +225,7 @@ def test_a_per_load_board_id_does_not_change_the_question_key() -> None:
     from benchmarks.public_postings.scoring_v2 import _key
     assert _key("Email (required) 2279566d") == _key("Email (required) 0bf4dd5f") == "email (required)"
     assert _key("Employee ID deadbeef") == "employee id deadbeef"  # letters only: a word, not an id
+    assert _key("Cover letter 37671015") == _key("Cover Letter 2e962bcc") == "cover letter"  # all digits: still an id
     expectations = {("tiny-7", "email (required)"): {"category": "expected", "answer": "morgan@example.test"}}
     data = {"postings": [{"benchmark_id": "tiny-7", "ats": "greenhouse",
                           "controls": [{**control("e", "Email (required) 45b13f2b"), "stable_key_sha256": "k"}],
