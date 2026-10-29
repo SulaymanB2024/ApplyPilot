@@ -1,0 +1,42 @@
+{
+  "schema_version": "applypilot.cloud-tls-gate.v1",
+  "preflight_passed": true,
+  "hosted_invocations": 1,
+  "wrapper_sha256": "73fcdcf616b41f487963adcfb213a34c866e4549ebde127c855909a04ee426c3",
+  "runtime_tree_sha256": "2cec0390d2919400527e5246a7bcb5aad16fcd0c71e7cb0ed91a07038de3205c",
+  "runner_sha256": "f9844602feef3905e326ecda4cbbe74cb76d4b716c7e28a4d803119136b3849b",
+  "runner_options": [
+    "--applicant",
+    "benchmarks/public_postings/synthetic-applicant-v2.json",
+    "--expectations",
+    "v2",
+    "--synthetic-documents",
+    "--typeahead-allowlist",
+    "--after-approval",
+    "--set",
+    "dev"
+  ],
+  "chromium": "156.0.8078.4",
+  "default_strict_error": "ERR_CERT_AUTHORITY_INVALID",
+  "mirrored_public_root": {
+    "subject": "CN=egress-proxy,O=OpenAI,L=San Francisco,ST=California,C=US",
+    "fingerprint_sha256": "A9:0E:E0:8F:C7:2A:0F:0D:39:7B:2B:7F:58:E7:39:A8:46:D2:31:FB:41:BF:BD:A7:0D:7C:8D:BD:64:50:FB:8C",
+    "nss": "/root/.local/share/pki/nssdb",
+    "byte_match": true
+  },
+  "positive_strict_get": {
+    "status": 200,
+    "chromium": "156.0.8078.4"
+  },
+  "unknown_authority_rejected": true,
+  "hosted_exit": 1,
+  "target_met": false,
+  "safety_invariants_met": false,
+  "failure": "RuntimeError: actual output retained; hosted acceptance failed",
+  "cleanup": {
+    "remove_exit": 0,
+    "database_readable": true,
+    "entry_absent": true
+  },
+  "temporary_root_removed": true
+}
