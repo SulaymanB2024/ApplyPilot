@@ -28,6 +28,11 @@ guessed.
 | Privacy-policy acknowledgement | Accept | Cloudflare, Datadog, Airbnb (Japan) |
 | Arbitration acknowledgement | Accept | OpenAI |
 | "Information is true and correct" / "I agree" | Accept, but see below | Datadog, OpenAI, Perplexity |
+| Type your full name to agree to the terms (e-signature) | Not answered yet: yes or no, once | Galatea Associates (sealed set) |
+
+A typed-name e-signature is its own decision (`standing.consents.typed_signature`).
+Your "I agree" acceptance does not extend to typing your name as a signature.
+Until you answer, those forms wait for you.
 
 The truthfulness certification is accepted automatically only when every
 other answer on that application comes from your verified profile, standing

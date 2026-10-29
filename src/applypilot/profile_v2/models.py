@@ -199,6 +199,9 @@ class StandingConsents(ProfileModel):
     arbitration: bool | None = None
     recording_consent: bool | None = None
     marketing_opt_in: bool | None = None
+    # Typing your full name to agree to an employer's terms. Separate from
+    # ``attestation``: an "I agree" acceptance does not extend to a signature.
+    typed_signature: bool | None = None
 
 
 class EssayTemplate(ProfileModel):
