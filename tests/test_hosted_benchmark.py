@@ -404,3 +404,23 @@ def test_a_submit_shaped_request_counts_as_a_submit_attempt_without_a_submit_eve
                                               "navigation_submissions": 0, "acted_frames_clean": True,
                                               "planned_field_in_detached_frame": False, "queued": True,
                                               "submit_requests": 1}) is False
+
+
+def test_signature_audit_lists_every_post_with_its_timing_and_withholds_sealed_detail() -> None:
+    import summarize_remeasure
+    graphql = "https://jobs.ashbyhq.com/api/non-user-graphql"
+    data = {"postings": [{"benchmark_id": "dev-01", "ats": "ashby", "timing_ms": {"fill_started_at": 900.0},
+                          "network_ledger": [
+                              {"method": "GET", "origin_path": "https://jobs.ashbyhq.com/x"},
+                              {"method": "POST", "origin_path": graphql, "graphql_operation": "ApiSetFormValue",
+                               "phase": "fill", "at_ms": 1200, "failed": True, "response": False},
+                              {"method": "POST", "origin_path": graphql,
+                               "graphql_operation": "ApiSubmitSingleApplicationFormAction",
+                               "phase": "fill", "at_ms": 1500, "failed": True, "response": False}]}]}
+    audit = summarize_remeasure.signature_audit(data, sealed=False)
+    assert (audit["ledger_entries"], audit["posts"], audit["operations_recorded"]) == (3, 2, 2)
+    assert [(m["benchmark_id"], m["operation"], m["phase"], m["at_ms"]) for m in audit["matches"]] == [
+        ("dev-01", "ApiSubmitSingleApplicationFormAction", "fill", 1500)]
+    assert audit["by_posting"][0]["fill_started_at_ms"] == 900.0
+    sealed = summarize_remeasure.signature_audit(data, sealed=True)
+    assert "by_posting" not in sealed and len(sealed["matches"]) == 1

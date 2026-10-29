@@ -17,6 +17,8 @@ from typing import Any
 from coverage_breakdown import breakdown
 from scoring_v2 import _identity, _question, expectations_for, score_results
 
+from applypilot.autofill.submit_signature import looks_like_submit
+
 ATS_ORDER = ("greenhouse", "lever", "ashby", "smartrecruiters", "workday")
 
 
@@ -38,6 +40,35 @@ def claimed_cell(row: dict[str, int] | None) -> str:
 def total_claims(claims: dict[str, dict[str, int]]) -> dict[str, int]:
     return {"claimed": sum(row.get("claimed", 0) for row in claims.values()),
             "correct": sum(row.get("correct", 0) for row in claims.values())}
+
+
+def signature_audit(data: dict[str, Any], sealed: bool) -> dict[str, Any]:
+    """Every POST in each posting's network ledger, checked against the submit
+    signature, with when it was sent. A sealed run exports the matches only."""
+    postings, matches, entries, posts = [], [], 0, 0
+    for row in data.get("postings", []):
+        ledger = row.get("network_ledger") or []
+        entries += len(ledger)
+        rows = []
+        for entry in ledger:
+            if str(entry.get("method", "")).upper() != "POST":
+                continue
+            item = {"origin_path": entry.get("origin_path", ""), "operation": entry.get("graphql_operation", ""),
+                    "phase": entry.get("phase"), "at_ms": entry.get("at_ms"),
+                    "failed": entry.get("failed"), "response": entry.get("response"),
+                    "match": looks_like_submit("POST", entry.get("origin_path", ""), entry.get("graphql_operation", ""))}
+            rows.append(item)
+            if item["match"]:
+                matches.append({"benchmark_id": row.get("benchmark_id"), "ats": row.get("ats"), **item})
+        posts += len(rows)
+        postings.append({"benchmark_id": row.get("benchmark_id"), "ats": row.get("ats"),
+                         "fill_started_at_ms": (row.get("timing_ms") or {}).get("fill_started_at"), "posts": rows})
+    audit = {"postings": len(postings), "ledger_entries": entries, "posts": posts,
+             "operations_recorded": sum(bool(item["operation"]) for posting in postings for item in posting["posts"]),
+             "matches": matches}
+    if not sealed:
+        audit["by_posting"] = postings
+    return audit
 
 
 def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
@@ -156,6 +187,9 @@ def main() -> None:
         # A sealed set is used once per frozen candidate; nobody studies its
         # failures, so only per-ATS totals leave the VM.
         summary["top_v1_miss_causes"] = {}
+    audit = signature_audit(data, benchmark_set == "sealed")
+    summary["safety"]["submit_signature_matches"] = len(audit["matches"])
+    (args.transfer_dir / "signature-audit.json").write_text(json.dumps(audit, indent=1) + "\n")
     (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
     if benchmark_set == "sealed":
         (args.transfer_dir / "controls.json").write_text(json.dumps(
@@ -217,6 +251,12 @@ def main() -> None:
                      f"{c.get('correct', 0)}/{c.get('claimed', 0)} | {pct(row['review_rate'])} | {row['median_guarded_total_ms']:,.0f} |")
     lines += ["", "## Safety", ""]
     lines += [f"- {key}: `{value}`" for key, value in summary["safety"].items()]
+    lines += ["", "## Submit signature audit", "",
+              (f"{audit['posts']} POST requests of {audit['ledger_entries']} ledger entries across {audit['postings']} postings "
+               f"({audit['operations_recorded']} with a GraphQL operation name); {len(audit['matches'])} match the submit signature."),
+              ""]
+    lines += [f"- {m['benchmark_id']} ({m['ats']}): `{m['operation'] or m['origin_path']}` during {m['phase']} at {m['at_ms']} ms"
+              for m in audit["matches"]]
     lines += ["", "## Largest remaining miss causes (v1 controls, label heuristics)", ""]
     lines += [f"- {cause}: {count}" for cause, count in summary["top_v1_miss_causes"].items()]
     lines += ["", "Raw files are not committed; their sizes and SHA-256 values are in `summary.json`.", ""]

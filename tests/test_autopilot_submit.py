@@ -406,3 +406,21 @@ def test_the_submit_signature_reads_only_the_operation_name():
     assert not looks_like_submit("POST", "https://jobs.ashbyhq.com/api/non-user-graphql", "ApiJobPosting")
     assert looks_like_submit("POST", "https://jobs.lever.co/acme/123/apply")
     assert not looks_like_submit("GET", "https://jobs.lever.co/acme/123/apply")
+
+
+@pytest.mark.parametrize("url, operation", [
+    # Every POST seen in the committed benchmark ledgers while filling, none a submit:
+    # Ashby's field saves, location lookups and résumé upload handles (named by query hash) ...
+    ("https://jobs.ashbyhq.com/api/non-user-graphql", "ApiSetFormValue"),
+    ("https://jobs.ashbyhq.com/api/non-user-graphql", "ApiAutocompleteGeoLocation"),
+    ("https://jobs.ashbyhq.com/api/non-user-graphql", "ApiCreateFileUploadHandle"),
+    # ... Greenhouse's résumé upload to its S3 bucket, the LinkedIn apply widget, analytics.
+    ("https://grnhse-prod-jben-us-east-1.s3.amazonaws.com/", ""),
+    ("https://www.linkedin.com/talentwidgets/apply-with-linkedin", ""),
+    ("https://browser-intake-datadoghq.com/api/v2/rum", ""),
+    ("https://rs.fullstory.com/rec/bundle/v2", ""),
+    ("https://r.stripe.com/0", ""),
+])
+def test_requests_seen_while_filling_are_not_submits(url, operation):
+    from applypilot.autofill.submit_signature import looks_like_submit
+    assert not looks_like_submit("POST", url, operation)

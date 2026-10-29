@@ -565,7 +565,7 @@ def main() -> None:
             page.on("framenavigated", lambda frame: lifecycle("navigated", frame))
             network: dict[int, dict[str, Any]] = {}
             request_handles: list[Any] = []
-            ledger = {"active": False}
+            ledger = {"active": False, "started": started, "phase": "preflight"}
             def requested(request: Any) -> None:
                 if ledger["active"]:
                     request_handles.append(request)  # prevent identity reuse before audit/close
@@ -574,7 +574,10 @@ def main() -> None:
                     network[id(request)] = {"_url": request.url, "method": request.method,
                         "origin_path": origin_path(request.url), "resource_type": request.resource_type,
                         "query_sha256": hashlib.sha256(parts.query.encode()).hexdigest(), "failed": False, "response": False,
-                        "graphql_operation": graphql_operation(request)}
+                        "graphql_operation": graphql_operation(request),
+                        # When it was sent: ms since this posting began, and whether filling had started.
+                        "at_ms": round((time.perf_counter() - ledger["started"]) * 1000),
+                        "phase": ledger["phase"]}
             def failed(request: Any) -> None:
                 if id(request) in network:
                     network[id(request)]["failed"] = True
@@ -668,6 +671,7 @@ def main() -> None:
             acted = bool(guard_verified and not gate and not load_error and fields)
             if acted:
                 phase["window"] = True
+                ledger["phase"] = "fill"
                 try:
                     with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine):
                         guarded_settings = AutofillSettings(
@@ -867,6 +871,7 @@ def main() -> None:
                 "controls": [field_metadata(field, gate == "applicant_challenge") for field in final_fields],
                 "timing_ms": {"public_load_and_discovery": (ready_at - started) * 1000,
                     "guarded_fill_and_audit": (time.perf_counter() - fill_started) * 1000,
+                    "fill_started_at": (fill_started - started) * 1000,
                     "total": (time.perf_counter() - started) * 1000}}
             rows.append(row)
             queue.append({"application_id": application_id, "benchmark_id": job["benchmark_id"], "url": job["url"],
