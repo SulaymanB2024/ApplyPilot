@@ -521,6 +521,86 @@
       "retrieved_utc": "2026-10-29T02:36:54.536697Z",
       "source_api": "https://api.ashbyhq.com/posting-api/job-board/cyvl",
       "benchmark_id": "sealed-52"
+    },
+    {
+      "ats": "lever",
+      "employer": "Immuta",
+      "title": "Product Engineering Intern - Summer 2027",
+      "url": "https://jobs.lever.co/immuta/bf3c9d23-8da9-4a11-adf6-ecb7bce82ad4/apply",
+      "location": "College Park, MD",
+      "retrieved_utc": "2026-10-29T02:52:57.528918Z",
+      "source_api": "https://api.lever.co/v0/postings/immuta?mode=json",
+      "benchmark_id": "sealed-53"
+    },
+    {
+      "ats": "lever",
+      "employer": "Immuta",
+      "title": "Product Research Internship - Summer 2027",
+      "url": "https://jobs.lever.co/immuta/18aabf0a-8b27-4b7d-8a96-6995a7f8847b/apply",
+      "location": "Columbus, OH",
+      "retrieved_utc": "2026-10-29T02:54:24.257279Z",
+      "source_api": "https://api.lever.co/v0/postings/immuta?mode=json",
+      "benchmark_id": "sealed-54"
+    },
+    {
+      "ats": "lever",
+      "employer": "Simbe Robotics",
+      "title": "Computer Vision / Applied AI Intern — Summer 2027",
+      "url": "https://jobs.lever.co/SimbeRobotics/d8e862ca-212d-4a88-af74-de400b0c6bf8/apply",
+      "location": "San Francisco Bay Area",
+      "retrieved_utc": "2026-10-29T02:54:45.344757Z",
+      "source_api": "https://api.lever.co/v0/postings/SimbeRobotics?mode=json",
+      "benchmark_id": "sealed-55"
+    },
+    {
+      "ats": "lever",
+      "employer": "Simbe Robotics",
+      "title": "Data Analytics & Data Science Intern — Spring & Summer 2027",
+      "url": "https://jobs.lever.co/SimbeRobotics/96ee45fb-f094-4751-a43d-3e376f32667f/apply",
+      "location": "San Francisco Bay Area",
+      "retrieved_utc": "2026-10-29T02:55:10.978348Z",
+      "source_api": "https://api.lever.co/v0/postings/SimbeRobotics?mode=json",
+      "benchmark_id": "sealed-56"
+    },
+    {
+      "ats": "lever",
+      "employer": "Protective",
+      "title": "2027 Business Analytics Summer Internship",
+      "url": "https://jobs.lever.co/protective/40354575-2b06-42cd-93fb-f9ea82bdec7c/apply",
+      "location": "Birmingham, AL",
+      "retrieved_utc": "2026-10-29T02:55:26.190771Z",
+      "source_api": "https://api.lever.co/v0/postings/protective?mode=json",
+      "benchmark_id": "sealed-57"
+    },
+    {
+      "ats": "lever",
+      "employer": "Protective",
+      "title": "2027 Summer IT Internship Program",
+      "url": "https://jobs.lever.co/protective/32a8a257-c5d4-4b77-bf0b-d08dbb93b752/apply",
+      "location": "Birmingham, AL",
+      "retrieved_utc": "2026-10-29T02:55:44.519121Z",
+      "source_api": "https://api.lever.co/v0/postings/protective?mode=json",
+      "benchmark_id": "sealed-58"
+    },
+    {
+      "ats": "lever",
+      "employer": "AnaVation",
+      "title": "Computer Science Internship Summer 2027",
+      "url": "https://jobs.lever.co/anavationllc/4a82ae00-30f0-410c-bf3c-f1cdd18739e7/apply",
+      "location": "Chantilly, VA",
+      "retrieved_utc": "2026-10-29T02:56:01.037779Z",
+      "source_api": "https://api.lever.co/v0/postings/anavationllc?mode=json",
+      "benchmark_id": "sealed-59"
+    },
+    {
+      "ats": "lever",
+      "employer": "FUTO",
+      "title": "Software Engineer - Internship 2027",
+      "url": "https://jobs.lever.co/futo-org/7dd9877a-9009-408d-aa50-623cd5153f70/apply",
+      "location": "Austin, TX",
+      "retrieved_utc": "2026-10-29T02:56:16.214485Z",
+      "source_api": "https://api.lever.co/v0/postings/futo-org?mode=json",
+      "benchmark_id": "sealed-60"
     }
   ]
 }

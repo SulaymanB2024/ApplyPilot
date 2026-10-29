@@ -47,9 +47,9 @@ DEV_CAPTURES_SHA256 = "9bd7d464293b4cf85859eddfe9fc06b023f913892f0aca77abc548708
 # SEALED: new employers again, answer key validated and pinned before any run,
 # per-control results never exported; one run per frozen release candidate.
 # Only a sealed run can lift an ATS hold. Empty means not built yet.
-SEALED_CAPTURES_SHA256 = "6264f7f246018c965cd3814ec25fc181c8b0cdb7b02eb941349fd3079943cbb9"
+SEALED_CAPTURES_SHA256 = "8521f73fd30dbf0f786371635deeb0f32a669bdd94275380e2ff8e697cf85598"
 # The sealed answer key is pinned with its captures: it cannot change after a run.
-SEALED_KEY_SHA256 = "b3792abebcffb923d836762104b4e20d642530066587c4b090fcb59bb088c227"
+SEALED_KEY_SHA256 = "08b58d3930fe95c463dfc2560fa9c2932c4aa8ddbbb413b903f045dd6ae7412e"
 SETS = {"tuning": ("captures.json", CAPTURES_SHA256, "expectations_v2.py"),
         "dev": ("dev/captures.json", DEV_CAPTURES_SHA256, "dev/expectations.py"),
         "sealed": ("sealed/captures.json", SEALED_CAPTURES_SHA256, "sealed/expectations.py")}
