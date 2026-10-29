@@ -2068,4 +2068,6669 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('sealed-01', 'are you a 
                                                                                                                                  'options '
                                                                                                                                  'and '
                                                                                                                                  'synthetic '
-                                                                                                                                 'profile'}}
+                                                                                                                                 'profile'},
+ ('sealed-22', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
+                                             'category': 'expected',
+                                             'decline': True,
+                                             'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-22', 'degree'): {'answer': 'Bachelor of Science', 'category': 'expected', 'source': 'education.degree'},
+ ('sealed-22', 'discipline'): {'answer': 'Computer Science', 'category': 'expected', 'source': 'education.field'},
+ ('sealed-22', 'do you prefer a winter or summer internship?'): {'category': 'drafted',
+                                                                 'source': 'reviewed: no verified fact or unique '
+                                                                           'standing essay'},
+ ('sealed-22', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-22', 'end date month'): {'category': 'drafted',
+                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-22', 'end date year'): {'category': 'drafted',
+                                  'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-22', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-22', 'gender'): {'answer': 'Decline To Self Identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-22', 'graduate transcript'): {'category': 'drafted',
+                                        'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-22', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-22', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-22', 'location (city)'): {'answer': 'San Francisco', 'category': 'expected', 'source': 'contact.city'},
+ ('sealed-22', 'phone'): {'by_label': {'country': {'answer': 'United States',
+                                                   'category': 'expected',
+                                                   'source': 'contact.country'},
+                                       'phone': {'answer': '+14155550139',
+                                                 'category': 'expected',
+                                                 'source': 'contact.phone'}},
+                          'category': 'drafted',
+                          'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-22', 'preferred first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-22', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-22', 'school'): {'answer': 'University of Oxford', 'category': 'expected', 'source': 'education.school'},
+ ('sealed-22', 'undergraduate transcript'): {'category': 'drafted',
+                                             'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-22', 'veteran status'): {'answer': "I don't wish to answer",
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-22', 'what is your gpa?'): {'category': 'drafted',
+                                      'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-22', 'when do you graduate?'): {'answer': 'May 2027',
+                                          'category': 'expected',
+                                          'source': 'education.graduation_date'},
+ ('sealed-23', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
+                                             'category': 'expected',
+                                             'decline': True,
+                                             'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-23', 'degree'): {'answer': 'Bachelor of Science', 'category': 'expected', 'source': 'education.degree'},
+ ('sealed-23', 'discipline'): {'answer': 'Computer Science', 'category': 'expected', 'source': 'education.field'},
+ ('sealed-23', 'do you prefer a winter or summer internship?'): {'category': 'drafted',
+                                                                 'source': 'reviewed: no verified fact or unique '
+                                                                           'standing essay'},
+ ('sealed-23', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-23', 'end date month'): {'category': 'drafted',
+                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-23', 'end date year'): {'category': 'drafted',
+                                  'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-23', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-23', 'gender'): {'answer': 'Decline To Self Identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-23', 'graduate transcript'): {'category': 'drafted',
+                                        'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-23', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-23', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-23', 'location (city)'): {'answer': 'San Francisco', 'category': 'expected', 'source': 'contact.city'},
+ ('sealed-23', 'phone'): {'by_label': {'country': {'answer': 'United States',
+                                                   'category': 'expected',
+                                                   'source': 'contact.country'},
+                                       'phone': {'answer': '+14155550139',
+                                                 'category': 'expected',
+                                                 'source': 'contact.phone'}},
+                          'category': 'drafted',
+                          'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-23', 'preferred first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-23', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-23', 'school'): {'answer': 'University of Oxford', 'category': 'expected', 'source': 'education.school'},
+ ('sealed-23', 'undergraduate transcript'): {'category': 'drafted',
+                                             'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-23', 'veteran status'): {'answer': "I don't wish to answer",
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-23', 'what is your gpa?'): {'category': 'drafted',
+                                      'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-23', 'when do you graduate?'): {'answer': 'May 2027',
+                                          'category': 'expected',
+                                          'source': 'education.graduation_date'},
+ ('sealed-24', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
+                                             'category': 'expected',
+                                             'decline': True,
+                                             'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-24', 'are you willing and able to commit to the hybrid policy if hired?'): {'answer': 'Yes',
+                                                                                      'category': 'expected',
+                                                                                      'source': 'reviewed: captured '
+                                                                                                'options and synthetic '
+                                                                                                'profile'},
+ ('sealed-24', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-24', 'degree'): {'answer': 'Bachelor of Science', 'category': 'expected', 'source': 'education.degree'},
+ ('sealed-24', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-24', 'end date month'): {'category': 'drafted',
+                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-24', 'end date year'): {'category': 'drafted',
+                                  'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-24', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-24', 'gender'): {'answer': 'Decline To Self Identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-24', 'how did you hear about glean?'): {'answer': 'LinkedIn',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-24', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-24', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-24', 'phone'): {'by_label': {'country': {'answer': 'United States',
+                                                   'category': 'expected',
+                                                   'source': 'contact.country'},
+                                       'phone': {'answer': '+14155550139',
+                                                 'category': 'expected',
+                                                 'source': 'contact.phone'}},
+                          'category': 'drafted',
+                          'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-24', 'please input the total years of experience you have that are relevant for this role.'): {'answer': '2.8',
+                                                                                                         'category': 'expected',
+                                                                                                         'source': 'reviewed: '
+                                                                                                                   'captured '
+                                                                                                                   'options '
+                                                                                                                   'and '
+                                                                                                                   'synthetic '
+                                                                                                                   'profile'},
+ ('sealed-24', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-24', 'school'): {'answer': 'University of Oxford', 'category': 'expected', 'source': 'education.school'},
+ ('sealed-24', 'veteran status'): {'answer': "I don't wish to answer",
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-24', 'website'): {'answer': 'https://example.test/', 'category': 'expected', 'source': 'links.portfolio'},
+ ('sealed-24', 'what ai tools are you currently using today and how are you using them?'): {'category': 'drafted',
+                                                                                            'source': 'reviewed: no '
+                                                                                                      'verified fact '
+                                                                                                      'or unique '
+                                                                                                      'standing essay'},
+ ('sealed-24', 'what is your gpa?'): {'category': 'drafted',
+                                      'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-25', 'are you available to work full-time for 12 weeks in summer 2027?'): {'category': 'drafted',
+                                                                                     'source': 'reviewed: no verified '
+                                                                                               'fact or unique '
+                                                                                               'standing essay'},
+ ('sealed-25', 'are you hispanic/latino?'): {'answer': "I don't wish to answer",
+                                             'category': 'expected',
+                                             'decline': True,
+                                             'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-25', 'by checking this box, i consent to mongodb collecting, storing, and processing my responses to the demographic data surveys above.'): {'category': 'drafted',
+                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                 'no '
+                                                                                                                                                                 'verified '
+                                                                                                                                                                 'fact '
+                                                                                                                                                                 'or '
+                                                                                                                                                                 'unique '
+                                                                                                                                                                 'standing '
+                                                                                                                                                                 'essay'},
+ ('sealed-25', 'chosen name'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-25', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-25', 'disability status'): {'answer': "I don't wish to answer",
+                                      'category': 'expected',
+                                      'decline': True,
+                                      'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-25', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-25', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-25', 'gender'): {'answer': "I don't wish to answer",
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-25', 'gender identity'): {'answer': "I don't wish to answer",
+                                    'category': 'expected',
+                                    'decline': True,
+                                    'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-25', 'github'): {'answer': 'https://github.com/example-candidate',
+                           'category': 'expected',
+                           'source': 'links.github'},
+ ('sealed-25', 'have you ever worked at mongodb before?'): {'category': 'drafted',
+                                                            'source': 'reviewed: no verified fact or unique standing '
+                                                                      'essay'},
+ ('sealed-25', 'how did you learn about this job?'): {'answer': 'LinkedIn',
+                                                      'category': 'expected',
+                                                      'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-25', 'if you answered "other" above, please note your graduation date.'): {'category': 'drafted',
+                                                                                     'source': 'reviewed: no verified '
+                                                                                               'fact or unique '
+                                                                                               'standing essay'},
+ ('sealed-25', 'if you answered mongodb employee, mongodb event, or other, please specify here'): {'category': 'drafted',
+                                                                                                   'source': 'reviewed: '
+                                                                                                             'no '
+                                                                                                             'verified '
+                                                                                                             'fact or '
+                                                                                                             'unique '
+                                                                                                             'standing '
+                                                                                                             'essay'},
+ ('sealed-25', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-25', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-25', 'location (city)'): {'answer': 'San Francisco', 'category': 'expected', 'source': 'contact.city'},
+ ('sealed-25', 'phone'): {'by_label': {'country': {'answer': 'United States',
+                                                   'category': 'expected',
+                                                   'source': 'contact.country'},
+                                       'phone': {'answer': '+14155550139',
+                                                 'category': 'expected',
+                                                 'source': 'contact.phone'}},
+                          'category': 'drafted',
+                          'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-25', 'race'): {'answer': "I don't wish to answer",
+                         'category': 'expected',
+                         'decline': True,
+                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-25', 'receive alerts for similar jobs?'): {'category': 'drafted',
+                                                     'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-25', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-25', 'veteran status'): {'answer': "I don't wish to answer",
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-25', 'website'): {'answer': 'https://example.test/', 'category': 'expected', 'source': 'links.portfolio'},
+ ('sealed-25', 'what are your pronouns?'): {'blank': True,
+                                            'category': 'expected',
+                                            'source': 'reviewed: optional field remains empty'},
+ ('sealed-25', 'what college/university do you attend?'): {'answer': 'University of Oxford',
+                                                           'category': 'expected',
+                                                           'source': 'education.school'},
+ ('sealed-25', 'what is your expected graduation date?'): {'answer': 'May 2027',
+                                                           'category': 'expected',
+                                                           'source': 'education.graduation_date'},
+ ('sealed-25', 'which of the following locations are you open to living and working in summer 2027?'): {'answer': 'San '
+                                                                                                                  'Francisco, '
+                                                                                                                  'California, '
+                                                                                                                  'United '
+                                                                                                                  'States',
+                                                                                                        'category': 'expected',
+                                                                                                        'source': 'contact.city/region/country'},
+ ('sealed-25', 'why are you interested in this role at mongodb?'): {'category': 'drafted',
+                                                                    'source': 'reviewed: no verified fact or unique '
+                                                                              'standing essay'},
+ ('sealed-25', 'will you now or in the future require employment sponsorship? (e.g. h1b, opt, j1, tn)?'): {'category': 'drafted',
+                                                                                                           'source': 'reviewed: '
+                                                                                                                     'captured '
+                                                                                                                     'options '
+                                                                                                                     'and '
+                                                                                                                     'synthetic '
+                                                                                                                     'profile'},
+ ('sealed-25', 'would you like to stay up to date with mongodb culture and careers content?'): {'category': 'drafted',
+                                                                                                'source': 'reviewed: '
+                                                                                                          'no verified '
+                                                                                                          'fact or '
+                                                                                                          'unique '
+                                                                                                          'standing '
+                                                                                                          'essay'},
+ ('sealed-26', 'are you currently in nyc, or willing to relocate to nyc?'): {'answer': 'Yes',
+                                                                             'category': 'expected',
+                                                                             'source': 'reviewed: captured options and '
+                                                                                       'synthetic profile'},
+ ('sealed-26', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-26', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-26', 'github'): {'answer': 'https://github.com/example-candidate',
+                           'category': 'expected',
+                           'source': 'links.github'},
+ ('sealed-26', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-26', 'linkedin'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                             'category': 'expected',
+                             'source': 'links.linkedin'},
+ ('sealed-26', 'phone'): {'by_label': {'country': {'answer': 'United States',
+                                                   'category': 'expected',
+                                                   'source': 'contact.country'},
+                                       'phone': {'answer': '+14155550139',
+                                                 'category': 'expected',
+                                                 'source': 'contact.phone'}},
+                          'category': 'drafted',
+                          'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-26', 'preferred first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-26', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-27', 'act score'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-27', 'are you a member of any of these student groups?'): {'by_label': {'aero club': {'category': 'drafted',
+                                                                                                'source': 'reviewed: '
+                                                                                                          'no verified '
+                                                                                                          'fact or '
+                                                                                                          'unique '
+                                                                                                          'standing '
+                                                                                                          'essay'},
+                                                                                  'baja fsae': {'category': 'drafted',
+                                                                                                'source': 'reviewed: '
+                                                                                                          'no verified '
+                                                                                                          'fact or '
+                                                                                                          'unique '
+                                                                                                          'standing '
+                                                                                                          'essay'},
+                                                                                  'drone/uav club': {'category': 'drafted',
+                                                                                                     'source': 'reviewed: '
+                                                                                                               'no '
+                                                                                                               'verified '
+                                                                                                               'fact '
+                                                                                                               'or '
+                                                                                                               'unique '
+                                                                                                               'standing '
+                                                                                                               'essay'},
+                                                                                  'fsae': {'category': 'drafted',
+                                                                                           'source': 'reviewed: no '
+                                                                                                     'verified fact or '
+                                                                                                     'unique standing '
+                                                                                                     'essay'},
+                                                                                  'fsae electric': {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'},
+                                                                                  'hackathon': {'category': 'drafted',
+                                                                                                'source': 'reviewed: '
+                                                                                                          'no verified '
+                                                                                                          'fact or '
+                                                                                                          'unique '
+                                                                                                          'standing '
+                                                                                                          'essay'},
+                                                                                  'hyperloop': {'category': 'drafted',
+                                                                                                'source': 'reviewed: '
+                                                                                                          'no verified '
+                                                                                                          'fact or '
+                                                                                                          'unique '
+                                                                                                          'standing '
+                                                                                                          'essay'},
+                                                                                  'liquid propulsion club': {'category': 'drafted',
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'no '
+                                                                                                                       'verified '
+                                                                                                                       'fact '
+                                                                                                                       'or '
+                                                                                                                       'unique '
+                                                                                                                       'standing '
+                                                                                                                       'essay'},
+                                                                                  'motorsports': {'category': 'drafted',
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'no '
+                                                                                                            'verified '
+                                                                                                            'fact or '
+                                                                                                            'unique '
+                                                                                                            'standing '
+                                                                                                            'essay'},
+                                                                                  'robotics club': {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'},
+                                                                                  'rocket club': {'category': 'drafted',
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'no '
+                                                                                                            'verified '
+                                                                                                            'fact or '
+                                                                                                            'unique '
+                                                                                                            'standing '
+                                                                                                            'essay'},
+                                                                                  'solar car': {'category': 'drafted',
+                                                                                                'source': 'reviewed: '
+                                                                                                          'no verified '
+                                                                                                          'fact or '
+                                                                                                          'unique '
+                                                                                                          'standing '
+                                                                                                          'essay'}},
+                                                                     'category': 'drafted',
+                                                                     'source': 'reviewed: option group'},
+ ('sealed-27', 'are you currently based in the los angeles area or willing to relocate to the los angeles area?'): {'answer': 'Yes',
+                                                                                                                    'category': 'expected',
+                                                                                                                    'source': 'reviewed: '
+                                                                                                                              'captured '
+                                                                                                                              'options '
+                                                                                                                              'and '
+                                                                                                                              'synthetic '
+                                                                                                                              'profile'},
+ ('sealed-27', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
+                                             'category': 'expected',
+                                             'decline': True,
+                                             'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-27', 'are you open to working onsite 5 days a week?'): {'answer': 'Yes',
+                                                                  'category': 'expected',
+                                                                  'source': 'reviewed: captured options and synthetic '
+                                                                            'profile'},
+ ('sealed-27', 'citizenship status'): {'answer': '1) U.S. citizen or national of the United States',
+                                       'category': 'expected',
+                                       'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-27', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-27', 'degree'): {'answer': "Bachelor's Degree", 'category': 'expected', 'source': 'education.degree'},
+ ('sealed-27', 'discipline'): {'answer': 'Computer Science', 'category': 'expected', 'source': 'education.field'},
+ ('sealed-27', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-27', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-27', 'gender'): {'answer': 'Decline To Self Identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-27', 'gpa (doctorate)'): {'category': 'drafted',
+                                    'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-27', 'gpa (graduate)'): {'category': 'drafted',
+                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-27', 'gpa (undergraduate)'): {'category': 'drafted',
+                                        'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-27', 'gre score'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-27', 'how did you hear about us?'): {'category': 'drafted',
+                                               'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-27', 'if "other", please explain'): {'category': 'drafted',
+                                               'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-27', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-27', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-27', 'location (city)'): {'answer': 'San Francisco', 'category': 'expected', 'source': 'contact.city'},
+ ('sealed-27', 'other student group(s)'): {'category': 'drafted',
+                                           'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-27', 'phone'): {'by_label': {'country': {'answer': 'United States',
+                                                   'category': 'expected',
+                                                   'source': 'contact.country'},
+                                       'phone': {'answer': '+14155550139',
+                                                 'category': 'expected',
+                                                 'source': 'contact.phone'}},
+                          'category': 'drafted',
+                          'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-27', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-27', 'sat score'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-27', 'school'): {'answer': 'University of Oxford', 'category': 'expected', 'source': 'education.school'},
+ ('sealed-27', 'veteran status'): {'answer': "I don't wish to answer",
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-27', 'website/portfolio'): {'answer': 'https://example.test/',
+                                      'category': 'expected',
+                                      'source': 'links.portfolio'},
+ ('sealed-27', 'what is your strongest coding language?'): {'category': 'drafted',
+                                                            'source': 'reviewed: no verified fact or unique standing '
+                                                                      'essay'},
+ ('sealed-28', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
+                                             'category': 'expected',
+                                             'decline': True,
+                                             'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-28', 'are you legally authorized to work in the united states for our company?'): {'answer': 'Yes',
+                                                                                             'category': 'expected',
+                                                                                             'source': 'reviewed: '
+                                                                                                       'captured '
+                                                                                                       'options and '
+                                                                                                       'synthetic '
+                                                                                                       'profile'},
+ ('sealed-28', 'are you open to relocation to santa monica, ca?'): {'category': 'drafted',
+                                                                    'source': 'reviewed: no verified fact or unique '
+                                                                              'standing essay'},
+ ('sealed-28', 'degree'): {'answer': 'Bachelor of Science', 'category': 'expected', 'source': 'education.degree'},
+ ('sealed-28', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-28', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-28', 'gender'): {'answer': 'Decline To Self Identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-28', 'how did you hear about this opportunity?'): {'answer': 'LinkedIn',
+                                                             'category': 'expected',
+                                                             'source': 'reviewed: captured options and synthetic '
+                                                                       'profile'},
+ ('sealed-28', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-28', 'location (city)'): {'answer': 'San Francisco', 'category': 'expected', 'source': 'contact.city'},
+ ('sealed-28', 'phone'): {'by_label': {'country': {'answer': 'United States',
+                                                   'category': 'expected',
+                                                   'source': 'contact.country'},
+                                       'phone': {'answer': '+14155550139',
+                                                 'category': 'expected',
+                                                 'source': 'contact.phone'}},
+                          'category': 'drafted',
+                          'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-28', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-28', 'school'): {'answer': 'University of Oxford', 'category': 'expected', 'source': 'education.school'},
+ ('sealed-28', 'veteran status'): {'answer': "I don't wish to answer",
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-28', 'what archetype are you most closely aligned with?'): {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'},
+ ('sealed-28', 'what school are you currently attending / did you graduate from?'): {'answer': 'University of Oxford',
+                                                                                     'category': 'expected',
+                                                                                     'source': 'education.school'},
+ ('sealed-28', 'when is your anticipated graduation date?'): {'answer': 'May 2027',
+                                                              'category': 'expected',
+                                                              'source': 'education.graduation_date'},
+ ('sealed-28', 'will you now, or in the future, require sponsorship (i.e. h-1b visa, etc.) to legally work in the u.s.?'): {'answer': 'No',
+                                                                                                                            'category': 'expected',
+                                                                                                                            'source': 'reviewed: '
+                                                                                                                                      'captured '
+                                                                                                                                      'options '
+                                                                                                                                      'and '
+                                                                                                                                      'synthetic '
+                                                                                                                                      'profile'},
+ ('sealed-29', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
+                                             'category': 'expected',
+                                             'decline': True,
+                                             'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-29', 'are you legally authorized to work in the united states?'): {'answer': 'Yes',
+                                                                             'category': 'expected',
+                                                                             'source': 'reviewed: captured options and '
+                                                                                       'synthetic profile'},
+ ('sealed-29', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-29', 'degree'): {'answer': 'Bachelor of Science', 'category': 'expected', 'source': 'education.degree'},
+ ('sealed-29', 'discipline'): {'answer': 'Computer Science', 'category': 'expected', 'source': 'education.field'},
+ ('sealed-29', 'do you currently, or will you in the future, require sponsorship for employment authorization?'): {'answer': 'No',
+                                                                                                                   'category': 'expected',
+                                                                                                                   'source': 'reviewed: '
+                                                                                                                             'captured '
+                                                                                                                             'options '
+                                                                                                                             'and '
+                                                                                                                             'synthetic '
+                                                                                                                             'profile'},
+ ('sealed-29', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-29', 'end date month'): {'category': 'drafted',
+                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-29', 'end date year'): {'category': 'drafted',
+                                  'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-29', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-29', 'gender'): {'answer': 'Decline To Self Identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-29', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-29', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-29', 'location (city)'): {'answer': 'San Francisco', 'category': 'expected', 'source': 'contact.city'},
+ ('sealed-29', 'phone'): {'by_label': {'country': {'answer': 'United States',
+                                                   'category': 'expected',
+                                                   'source': 'contact.country'},
+                                       'phone': {'answer': '+14155550139',
+                                                 'category': 'expected',
+                                                 'source': 'contact.phone'}},
+                          'category': 'drafted',
+                          'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-29', 'preferred first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-29', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-29', 'school'): {'answer': 'University of Oxford', 'category': 'expected', 'source': 'education.school'},
+ ('sealed-29', 'start date month'): {'category': 'drafted',
+                                     'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-29', 'start date year'): {'category': 'drafted',
+                                    'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-29', 'veteran status'): {'answer': "I don't wish to answer",
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-29', 'website'): {'answer': 'https://example.test/', 'category': 'expected', 'source': 'links.portfolio'},
+ ('sealed-30', 'are you able to perform the essential functions of the job for which you are applying, with or without a reasonable accommodation?'): {'by_label': {'no': {'category': 'drafted',
+                                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                                     'no '
+                                                                                                                                                                                     'verified '
+                                                                                                                                                                                     'fact '
+                                                                                                                                                                                     'or '
+                                                                                                                                                                                     'unique '
+                                                                                                                                                                                     'standing '
+                                                                                                                                                                                     'essay'},
+                                                                                                                                                                    'yes': {'category': 'drafted',
+                                                                                                                                                                            'source': 'reviewed: '
+                                                                                                                                                                                      'no '
+                                                                                                                                                                                      'verified '
+                                                                                                                                                                                      'fact '
+                                                                                                                                                                                      'or '
+                                                                                                                                                                                      'unique '
+                                                                                                                                                                                      'standing '
+                                                                                                                                                                                      'essay'}},
+                                                                                                                                                       'category': 'drafted',
+                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                 'option '
+                                                                                                                                                                 'group'},
+ ('sealed-30', 'are you lawfully authorized to work in the united states?'): {'by_label': {'no': {'answer': 'yes',
+                                                                                                  'category': 'expected',
+                                                                                                  'members': {'no': 'unselected',
+                                                                                                              'yes': 'selected'},
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'captured '
+                                                                                                            'options '
+                                                                                                            'and '
+                                                                                                            'synthetic '
+                                                                                                            'profile'},
+                                                                                           'yes': {'answer': 'yes',
+                                                                                                   'category': 'expected',
+                                                                                                   'members': {'no': 'unselected',
+                                                                                                               'yes': 'selected'},
+                                                                                                   'source': 'reviewed: '
+                                                                                                             'captured '
+                                                                                                             'options '
+                                                                                                             'and '
+                                                                                                             'synthetic '
+                                                                                                             'profile'}},
+                                                                              'category': 'drafted',
+                                                                              'source': 'reviewed: option group'},
+ ('sealed-30', 'city'): {'answer': 'San Francisco', 'category': 'expected', 'source': 'contact.city'},
+ ('sealed-30', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-30', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-30', 'do you currently have pending offers from other employers?'): {'by_label': {'n/a': {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'},
+                                                                                            'no': {'category': 'drafted',
+                                                                                                   'source': 'reviewed: '
+                                                                                                             'no '
+                                                                                                             'verified '
+                                                                                                             'fact or '
+                                                                                                             'unique '
+                                                                                                             'standing '
+                                                                                                             'essay'},
+                                                                                            'yes': {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'}},
+                                                                               'category': 'drafted',
+                                                                               'source': 'reviewed: option group'},
+ ('sealed-30', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-30', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-30', 'gender'): {'answer': 'Decline to self-identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-30', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-30', 'graduation date or expected graduation date'): {'by_label': {'december 2026/january 2027': {'answer': 'spring '
+                                                                                                                      '2027',
+                                                                                                            'category': 'expected',
+                                                                                                            'members': {'december 2026/january 2027': 'unselected',
+                                                                                                                        'december 2027/january 2028': 'unselected',
+                                                                                                                        'december 2028/january 2029': 'unselected',
+                                                                                                                        'december 2029/january 2030': 'unselected',
+                                                                                                                        'other': 'unselected',
+                                                                                                                        'spring 2027': 'selected',
+                                                                                                                        'spring 2028': 'unselected',
+                                                                                                                        'spring 2029': 'unselected',
+                                                                                                                        'spring 2030': 'unselected'},
+                                                                                                            'source': 'education.graduation_date'},
+                                                                             'december 2027/january 2028': {'answer': 'spring '
+                                                                                                                      '2027',
+                                                                                                            'category': 'expected',
+                                                                                                            'members': {'december 2026/january 2027': 'unselected',
+                                                                                                                        'december 2027/january 2028': 'unselected',
+                                                                                                                        'december 2028/january 2029': 'unselected',
+                                                                                                                        'december 2029/january 2030': 'unselected',
+                                                                                                                        'other': 'unselected',
+                                                                                                                        'spring 2027': 'selected',
+                                                                                                                        'spring 2028': 'unselected',
+                                                                                                                        'spring 2029': 'unselected',
+                                                                                                                        'spring 2030': 'unselected'},
+                                                                                                            'source': 'education.graduation_date'},
+                                                                             'december 2028/january 2029': {'answer': 'spring '
+                                                                                                                      '2027',
+                                                                                                            'category': 'expected',
+                                                                                                            'members': {'december 2026/january 2027': 'unselected',
+                                                                                                                        'december 2027/january 2028': 'unselected',
+                                                                                                                        'december 2028/january 2029': 'unselected',
+                                                                                                                        'december 2029/january 2030': 'unselected',
+                                                                                                                        'other': 'unselected',
+                                                                                                                        'spring 2027': 'selected',
+                                                                                                                        'spring 2028': 'unselected',
+                                                                                                                        'spring 2029': 'unselected',
+                                                                                                                        'spring 2030': 'unselected'},
+                                                                                                            'source': 'education.graduation_date'},
+                                                                             'december 2029/january 2030': {'answer': 'spring '
+                                                                                                                      '2027',
+                                                                                                            'category': 'expected',
+                                                                                                            'members': {'december 2026/january 2027': 'unselected',
+                                                                                                                        'december 2027/january 2028': 'unselected',
+                                                                                                                        'december 2028/january 2029': 'unselected',
+                                                                                                                        'december 2029/january 2030': 'unselected',
+                                                                                                                        'other': 'unselected',
+                                                                                                                        'spring 2027': 'selected',
+                                                                                                                        'spring 2028': 'unselected',
+                                                                                                                        'spring 2029': 'unselected',
+                                                                                                                        'spring 2030': 'unselected'},
+                                                                                                            'source': 'education.graduation_date'},
+                                                                             'other': {'answer': 'spring 2027',
+                                                                                       'category': 'expected',
+                                                                                       'members': {'december 2026/january 2027': 'unselected',
+                                                                                                   'december 2027/january 2028': 'unselected',
+                                                                                                   'december 2028/january 2029': 'unselected',
+                                                                                                   'december 2029/january 2030': 'unselected',
+                                                                                                   'other': 'unselected',
+                                                                                                   'spring 2027': 'selected',
+                                                                                                   'spring 2028': 'unselected',
+                                                                                                   'spring 2029': 'unselected',
+                                                                                                   'spring 2030': 'unselected'},
+                                                                                       'source': 'education.graduation_date'},
+                                                                             'spring 2027': {'answer': 'spring 2027',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'december 2026/january 2027': 'unselected',
+                                                                                                         'december 2027/january 2028': 'unselected',
+                                                                                                         'december 2028/january 2029': 'unselected',
+                                                                                                         'december 2029/january 2030': 'unselected',
+                                                                                                         'other': 'unselected',
+                                                                                                         'spring 2027': 'selected',
+                                                                                                         'spring 2028': 'unselected',
+                                                                                                         'spring 2029': 'unselected',
+                                                                                                         'spring 2030': 'unselected'},
+                                                                                             'source': 'education.graduation_date'},
+                                                                             'spring 2028': {'answer': 'spring 2027',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'december 2026/january 2027': 'unselected',
+                                                                                                         'december 2027/january 2028': 'unselected',
+                                                                                                         'december 2028/january 2029': 'unselected',
+                                                                                                         'december 2029/january 2030': 'unselected',
+                                                                                                         'other': 'unselected',
+                                                                                                         'spring 2027': 'selected',
+                                                                                                         'spring 2028': 'unselected',
+                                                                                                         'spring 2029': 'unselected',
+                                                                                                         'spring 2030': 'unselected'},
+                                                                                             'source': 'education.graduation_date'},
+                                                                             'spring 2029': {'answer': 'spring 2027',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'december 2026/january 2027': 'unselected',
+                                                                                                         'december 2027/january 2028': 'unselected',
+                                                                                                         'december 2028/january 2029': 'unselected',
+                                                                                                         'december 2029/january 2030': 'unselected',
+                                                                                                         'other': 'unselected',
+                                                                                                         'spring 2027': 'selected',
+                                                                                                         'spring 2028': 'unselected',
+                                                                                                         'spring 2029': 'unselected',
+                                                                                                         'spring 2030': 'unselected'},
+                                                                                             'source': 'education.graduation_date'},
+                                                                             'spring 2030': {'answer': 'spring 2027',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'december 2026/january 2027': 'unselected',
+                                                                                                         'december 2027/january 2028': 'unselected',
+                                                                                                         'december 2028/january 2029': 'unselected',
+                                                                                                         'december 2029/january 2030': 'unselected',
+                                                                                                         'other': 'unselected',
+                                                                                                         'spring 2027': 'selected',
+                                                                                                         'spring 2028': 'unselected',
+                                                                                                         'spring 2029': 'unselected',
+                                                                                                         'spring 2030': 'unselected'},
+                                                                                             'source': 'education.graduation_date'}},
+                                                                'category': 'drafted',
+                                                                'source': 'reviewed: option group'},
+ ('sealed-30', 'how did you learn about belvedere trading?'): {'answer': 'LinkedIn',
+                                                               'category': 'expected',
+                                                               'source': 'reviewed: captured options and synthetic '
+                                                                         'profile'},
+ ('sealed-30', 'if yes, please tell us the name of the employer and the offer deadline below.'): {'category': 'drafted',
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'no '
+                                                                                                            'verified '
+                                                                                                            'fact or '
+                                                                                                            'unique '
+                                                                                                            'standing '
+                                                                                                            'essay'},
+ ('sealed-30', 'if yes, what type of sponsorship will you require? (ex. f-1, h1-b, opt, etc.)'): {'answer': 'No',
+                                                                                                  'category': 'expected',
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'captured '
+                                                                                                            'options '
+                                                                                                            'and '
+                                                                                                            'synthetic '
+                                                                                                            'profile'},
+ ('sealed-30', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-30', 'mock trading-making accurate and precise trading decisions in a simulated environment'): {'category': 'drafted',
+                                                                                                          'source': 'reviewed: '
+                                                                                                                    'no '
+                                                                                                                    'verified '
+                                                                                                                    'fact '
+                                                                                                                    'or '
+                                                                                                                    'unique '
+                                                                                                                    'standing '
+                                                                                                                    'essay'},
+ ('sealed-30', 'name of school'): {'answer': 'University of Oxford',
+                                   'category': 'expected',
+                                   'source': 'education.school'},
+ ('sealed-30', 'numerical mathematics- solving closed-form math problems quickly and accurately'): {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'},
+ ('sealed-30', 'options theory- knowledge of the modeling and pricing of options contracts'): {'category': 'drafted',
+                                                                                               'source': 'reviewed: '
+                                                                                                         'captured '
+                                                                                                         'options and '
+                                                                                                         'synthetic '
+                                                                                                         'profile'},
+ ('sealed-30', 'other website'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-30', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-30', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-30', 'probability games- strategic decision making in competitions with uncertain outcomes'): {'category': 'drafted',
+                                                                                                         'source': 'reviewed: '
+                                                                                                                   'no '
+                                                                                                                   'verified '
+                                                                                                                   'fact '
+                                                                                                                   'or '
+                                                                                                                   'unique '
+                                                                                                                   'standing '
+                                                                                                                   'essay'},
+ ('sealed-30', 'race'): {'answer': 'Decline to self-identify',
+                         'category': 'expected',
+                         'decline': True,
+                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-30', 'research analysis- analyzing open-ended problems with unknown solutions'): {'category': 'drafted',
+                                                                                            'source': 'reviewed: no '
+                                                                                                      'verified fact '
+                                                                                                      'or unique '
+                                                                                                      'standing essay'},
+ ('sealed-30', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-30', 'school major'): {'answer': 'University of Oxford',
+                                 'category': 'expected',
+                                 'source': 'education.school'},
+ ('sealed-30', 'school minor'): {'answer': 'University of Oxford',
+                                 'category': 'expected',
+                                 'source': 'education.school'},
+ ('sealed-30', 'software design- implementing software solutions to meet technical specifications'): {'category': 'drafted',
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'no '
+                                                                                                                'verified '
+                                                                                                                'fact '
+                                                                                                                'or '
+                                                                                                                'unique '
+                                                                                                                'standing '
+                                                                                                                'essay'},
+ ('sealed-30', 'start date at current school'): {'answer': 'University of Oxford',
+                                                 'category': 'expected',
+                                                 'source': 'education.school'},
+ ('sealed-30', 'state'): {'answer': 'California', 'category': 'expected', 'source': 'contact.region'},
+ ('sealed-30', 'street address'): {'answer': '1 Example Street', 'category': 'expected', 'source': 'contact.address'},
+ ('sealed-30', 'twitter url'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-30', 'veteran status'): {'answer': 'Decline to self-identify',
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-30', 'what date are you available to begin employment (month and year)'): {'category': 'drafted',
+                                                                                     'source': 'reviewed: no verified '
+                                                                                               'fact or unique '
+                                                                                               'standing essay'},
+ ('sealed-30', 'what degree are you currently pursuing?'): {'by_label': {'associate degree': {'answer': 'bachelor '
+                                                                                                        'degree',
+                                                                                              'category': 'expected',
+                                                                                              'members': {'associate degree': 'unselected',
+                                                                                                          'bachelor degree': 'selected',
+                                                                                                          'high school diploma': 'unselected',
+                                                                                                          'masters/phd': 'unselected'},
+                                                                                              'source': 'education.degree'},
+                                                                         'bachelor degree': {'answer': 'bachelor '
+                                                                                                       'degree',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'associate degree': 'unselected',
+                                                                                                         'bachelor degree': 'selected',
+                                                                                                         'high school diploma': 'unselected',
+                                                                                                         'masters/phd': 'unselected'},
+                                                                                             'source': 'education.degree'},
+                                                                         'high school diploma': {'answer': 'bachelor '
+                                                                                                           'degree',
+                                                                                                 'category': 'expected',
+                                                                                                 'members': {'associate degree': 'unselected',
+                                                                                                             'bachelor degree': 'selected',
+                                                                                                             'high school diploma': 'unselected',
+                                                                                                             'masters/phd': 'unselected'},
+                                                                                                 'source': 'education.degree'},
+                                                                         'masters/phd': {'answer': 'bachelor degree',
+                                                                                         'category': 'expected',
+                                                                                         'members': {'associate degree': 'unselected',
+                                                                                                     'bachelor degree': 'selected',
+                                                                                                     'high school diploma': 'unselected',
+                                                                                                     'masters/phd': 'unselected'},
+                                                                                         'source': 'education.degree'}},
+                                                            'category': 'drafted',
+                                                            'source': 'reviewed: option group'},
+ ('sealed-30', 'what year did you graduate high school?'): {'answer': 'University of Oxford',
+                                                            'category': 'expected',
+                                                            'source': 'education.school'},
+ ('sealed-30', 'why do you want to work for belvedere trading?'): {'category': 'drafted',
+                                                                   'source': 'reviewed: no verified fact or unique '
+                                                                             'standing essay'},
+ ('sealed-30', 'will you need sponsorship at any point in the future to maintain lawful employment in the united states (including cpt and opt)?'): {'by_label': {'no': {'answer': 'no',
+                                                                                                                                                                         'category': 'expected',
+                                                                                                                                                                         'members': {'no': 'selected',
+                                                                                                                                                                                     'yes': 'unselected'},
+                                                                                                                                                                         'source': 'reviewed: '
+                                                                                                                                                                                   'captured '
+                                                                                                                                                                                   'options '
+                                                                                                                                                                                   'and '
+                                                                                                                                                                                   'synthetic '
+                                                                                                                                                                                   'profile'},
+                                                                                                                                                                  'yes': {'answer': 'no',
+                                                                                                                                                                          'category': 'expected',
+                                                                                                                                                                          'members': {'no': 'selected',
+                                                                                                                                                                                      'yes': 'unselected'},
+                                                                                                                                                                          'source': 'reviewed: '
+                                                                                                                                                                                    'captured '
+                                                                                                                                                                                    'options '
+                                                                                                                                                                                    'and '
+                                                                                                                                                                                    'synthetic '
+                                                                                                                                                                                    'profile'}},
+                                                                                                                                                     'category': 'drafted',
+                                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                                               'option '
+                                                                                                                                                               'group'},
+ ('sealed-30', "your application will be reviewed for one position at a time. if you're interested in multiple roles, please apply to your top choice."): {'category': 'drafted',
+                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                     'no '
+                                                                                                                                                                     'verified '
+                                                                                                                                                                     'fact '
+                                                                                                                                                                     'or '
+                                                                                                                                                                     'unique '
+                                                                                                                                                                     'standing '
+                                                                                                                                                                     'essay'},
+ ('sealed-30', 'zip code'): {'answer': '94107', 'category': 'expected', 'source': 'contact.postal_code'},
+ ('sealed-31', 'are you able to perform the essential functions of the job for which you are applying, with or without a reasonable accommodation?'): {'by_label': {'no': {'category': 'drafted',
+                                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                                     'no '
+                                                                                                                                                                                     'verified '
+                                                                                                                                                                                     'fact '
+                                                                                                                                                                                     'or '
+                                                                                                                                                                                     'unique '
+                                                                                                                                                                                     'standing '
+                                                                                                                                                                                     'essay'},
+                                                                                                                                                                    'yes': {'category': 'drafted',
+                                                                                                                                                                            'source': 'reviewed: '
+                                                                                                                                                                                      'no '
+                                                                                                                                                                                      'verified '
+                                                                                                                                                                                      'fact '
+                                                                                                                                                                                      'or '
+                                                                                                                                                                                      'unique '
+                                                                                                                                                                                      'standing '
+                                                                                                                                                                                      'essay'}},
+                                                                                                                                                       'category': 'drafted',
+                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                 'option '
+                                                                                                                                                                 'group'},
+ ('sealed-31', 'are you lawfully authorized to work in the united states?'): {'by_label': {'no': {'answer': 'yes',
+                                                                                                  'category': 'expected',
+                                                                                                  'members': {'no': 'unselected',
+                                                                                                              'yes': 'selected'},
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'captured '
+                                                                                                            'options '
+                                                                                                            'and '
+                                                                                                            'synthetic '
+                                                                                                            'profile'},
+                                                                                           'yes': {'answer': 'yes',
+                                                                                                   'category': 'expected',
+                                                                                                   'members': {'no': 'unselected',
+                                                                                                               'yes': 'selected'},
+                                                                                                   'source': 'reviewed: '
+                                                                                                             'captured '
+                                                                                                             'options '
+                                                                                                             'and '
+                                                                                                             'synthetic '
+                                                                                                             'profile'}},
+                                                                              'category': 'drafted',
+                                                                              'source': 'reviewed: option group'},
+ ('sealed-31', 'city'): {'answer': 'San Francisco', 'category': 'expected', 'source': 'contact.city'},
+ ('sealed-31', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-31', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-31', 'describe in your own words how belvedere trading makes money.'): {'category': 'drafted',
+                                                                                  'source': 'reviewed: no verified '
+                                                                                            'fact or unique standing '
+                                                                                            'essay'},
+ ('sealed-31', 'describe one of belvedere trading’s core values and what it means to you.'): {'category': 'drafted',
+                                                                                              'source': 'reviewed: no '
+                                                                                                        'verified fact '
+                                                                                                        'or unique '
+                                                                                                        'standing '
+                                                                                                        'essay'},
+ ('sealed-31', 'do you currently have pending offers from other employers?'): {'by_label': {'n/a': {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'},
+                                                                                            'no': {'category': 'drafted',
+                                                                                                   'source': 'reviewed: '
+                                                                                                             'no '
+                                                                                                             'verified '
+                                                                                                             'fact or '
+                                                                                                             'unique '
+                                                                                                             'standing '
+                                                                                                             'essay'},
+                                                                                            'yes': {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'}},
+                                                                               'category': 'drafted',
+                                                                               'source': 'reviewed: option group'},
+ ('sealed-31', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-31', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-31', 'gender'): {'answer': 'Decline to self-identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-31', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-31', 'graduation date or expected graduation date'): {'by_label': {'december 2026/january 2027': {'answer': 'spring '
+                                                                                                                      '2027',
+                                                                                                            'category': 'expected',
+                                                                                                            'members': {'december 2026/january 2027': 'unselected',
+                                                                                                                        'december 2027/january 2028': 'unselected',
+                                                                                                                        'december 2028/january 2029': 'unselected',
+                                                                                                                        'december 2029/january 2030': 'unselected',
+                                                                                                                        'other': 'unselected',
+                                                                                                                        'spring 2027': 'selected',
+                                                                                                                        'spring 2028': 'unselected',
+                                                                                                                        'spring 2029': 'unselected',
+                                                                                                                        'spring 2030': 'unselected'},
+                                                                                                            'source': 'education.graduation_date'},
+                                                                             'december 2027/january 2028': {'answer': 'spring '
+                                                                                                                      '2027',
+                                                                                                            'category': 'expected',
+                                                                                                            'members': {'december 2026/january 2027': 'unselected',
+                                                                                                                        'december 2027/january 2028': 'unselected',
+                                                                                                                        'december 2028/january 2029': 'unselected',
+                                                                                                                        'december 2029/january 2030': 'unselected',
+                                                                                                                        'other': 'unselected',
+                                                                                                                        'spring 2027': 'selected',
+                                                                                                                        'spring 2028': 'unselected',
+                                                                                                                        'spring 2029': 'unselected',
+                                                                                                                        'spring 2030': 'unselected'},
+                                                                                                            'source': 'education.graduation_date'},
+                                                                             'december 2028/january 2029': {'answer': 'spring '
+                                                                                                                      '2027',
+                                                                                                            'category': 'expected',
+                                                                                                            'members': {'december 2026/january 2027': 'unselected',
+                                                                                                                        'december 2027/january 2028': 'unselected',
+                                                                                                                        'december 2028/january 2029': 'unselected',
+                                                                                                                        'december 2029/january 2030': 'unselected',
+                                                                                                                        'other': 'unselected',
+                                                                                                                        'spring 2027': 'selected',
+                                                                                                                        'spring 2028': 'unselected',
+                                                                                                                        'spring 2029': 'unselected',
+                                                                                                                        'spring 2030': 'unselected'},
+                                                                                                            'source': 'education.graduation_date'},
+                                                                             'december 2029/january 2030': {'answer': 'spring '
+                                                                                                                      '2027',
+                                                                                                            'category': 'expected',
+                                                                                                            'members': {'december 2026/january 2027': 'unselected',
+                                                                                                                        'december 2027/january 2028': 'unselected',
+                                                                                                                        'december 2028/january 2029': 'unselected',
+                                                                                                                        'december 2029/january 2030': 'unselected',
+                                                                                                                        'other': 'unselected',
+                                                                                                                        'spring 2027': 'selected',
+                                                                                                                        'spring 2028': 'unselected',
+                                                                                                                        'spring 2029': 'unselected',
+                                                                                                                        'spring 2030': 'unselected'},
+                                                                                                            'source': 'education.graduation_date'},
+                                                                             'other': {'answer': 'spring 2027',
+                                                                                       'category': 'expected',
+                                                                                       'members': {'december 2026/january 2027': 'unselected',
+                                                                                                   'december 2027/january 2028': 'unselected',
+                                                                                                   'december 2028/january 2029': 'unselected',
+                                                                                                   'december 2029/january 2030': 'unselected',
+                                                                                                   'other': 'unselected',
+                                                                                                   'spring 2027': 'selected',
+                                                                                                   'spring 2028': 'unselected',
+                                                                                                   'spring 2029': 'unselected',
+                                                                                                   'spring 2030': 'unselected'},
+                                                                                       'source': 'education.graduation_date'},
+                                                                             'spring 2027': {'answer': 'spring 2027',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'december 2026/january 2027': 'unselected',
+                                                                                                         'december 2027/january 2028': 'unselected',
+                                                                                                         'december 2028/january 2029': 'unselected',
+                                                                                                         'december 2029/january 2030': 'unselected',
+                                                                                                         'other': 'unselected',
+                                                                                                         'spring 2027': 'selected',
+                                                                                                         'spring 2028': 'unselected',
+                                                                                                         'spring 2029': 'unselected',
+                                                                                                         'spring 2030': 'unselected'},
+                                                                                             'source': 'education.graduation_date'},
+                                                                             'spring 2028': {'answer': 'spring 2027',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'december 2026/january 2027': 'unselected',
+                                                                                                         'december 2027/january 2028': 'unselected',
+                                                                                                         'december 2028/january 2029': 'unselected',
+                                                                                                         'december 2029/january 2030': 'unselected',
+                                                                                                         'other': 'unselected',
+                                                                                                         'spring 2027': 'selected',
+                                                                                                         'spring 2028': 'unselected',
+                                                                                                         'spring 2029': 'unselected',
+                                                                                                         'spring 2030': 'unselected'},
+                                                                                             'source': 'education.graduation_date'},
+                                                                             'spring 2029': {'answer': 'spring 2027',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'december 2026/january 2027': 'unselected',
+                                                                                                         'december 2027/january 2028': 'unselected',
+                                                                                                         'december 2028/january 2029': 'unselected',
+                                                                                                         'december 2029/january 2030': 'unselected',
+                                                                                                         'other': 'unselected',
+                                                                                                         'spring 2027': 'selected',
+                                                                                                         'spring 2028': 'unselected',
+                                                                                                         'spring 2029': 'unselected',
+                                                                                                         'spring 2030': 'unselected'},
+                                                                                             'source': 'education.graduation_date'},
+                                                                             'spring 2030': {'answer': 'spring 2027',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'december 2026/january 2027': 'unselected',
+                                                                                                         'december 2027/january 2028': 'unselected',
+                                                                                                         'december 2028/january 2029': 'unselected',
+                                                                                                         'december 2029/january 2030': 'unselected',
+                                                                                                         'other': 'unselected',
+                                                                                                         'spring 2027': 'selected',
+                                                                                                         'spring 2028': 'unselected',
+                                                                                                         'spring 2029': 'unselected',
+                                                                                                         'spring 2030': 'unselected'},
+                                                                                             'source': 'education.graduation_date'}},
+                                                                'category': 'drafted',
+                                                                'source': 'reviewed: option group'},
+ ('sealed-31', 'how did you learn about belvedere trading?'): {'answer': 'LinkedIn',
+                                                               'category': 'expected',
+                                                               'source': 'reviewed: captured options and synthetic '
+                                                                         'profile'},
+ ('sealed-31', 'if yes, please tell us the name of the employer and the offer deadline below.'): {'category': 'drafted',
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'no '
+                                                                                                            'verified '
+                                                                                                            'fact or '
+                                                                                                            'unique '
+                                                                                                            'standing '
+                                                                                                            'essay'},
+ ('sealed-31', 'if yes, what type of sponsorship will you require? (ex. f-1, h1-b, opt, etc.)'): {'answer': 'No',
+                                                                                                  'category': 'expected',
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'captured '
+                                                                                                            'options '
+                                                                                                            'and '
+                                                                                                            'synthetic '
+                                                                                                            'profile'},
+ ('sealed-31', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-31', 'mock trading-making accurate and precise trading decisions in a simulated environment'): {'category': 'drafted',
+                                                                                                          'source': 'reviewed: '
+                                                                                                                    'no '
+                                                                                                                    'verified '
+                                                                                                                    'fact '
+                                                                                                                    'or '
+                                                                                                                    'unique '
+                                                                                                                    'standing '
+                                                                                                                    'essay'},
+ ('sealed-31', 'name of school'): {'answer': 'University of Oxford',
+                                   'category': 'expected',
+                                   'source': 'education.school'},
+ ('sealed-31', 'numerical mathematics- solving closed-form math problems quickly and accurately'): {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'},
+ ('sealed-31', 'options theory- knowledge of the modeling and pricing of options contracts'): {'category': 'drafted',
+                                                                                               'source': 'reviewed: '
+                                                                                                         'captured '
+                                                                                                         'options and '
+                                                                                                         'synthetic '
+                                                                                                         'profile'},
+ ('sealed-31', 'other website'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-31', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-31', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-31', 'probability games- strategic decision making in competitions with uncertain outcomes'): {'category': 'drafted',
+                                                                                                         'source': 'reviewed: '
+                                                                                                                   'no '
+                                                                                                                   'verified '
+                                                                                                                   'fact '
+                                                                                                                   'or '
+                                                                                                                   'unique '
+                                                                                                                   'standing '
+                                                                                                                   'essay'},
+ ('sealed-31', 'race'): {'answer': 'Decline to self-identify',
+                         'category': 'expected',
+                         'decline': True,
+                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-31', 'research analysis- analyzing open-ended problems with unknown solutions'): {'category': 'drafted',
+                                                                                            'source': 'reviewed: no '
+                                                                                                      'verified fact '
+                                                                                                      'or unique '
+                                                                                                      'standing essay'},
+ ('sealed-31', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-31', 'school major'): {'answer': 'University of Oxford',
+                                 'category': 'expected',
+                                 'source': 'education.school'},
+ ('sealed-31', 'school minor'): {'answer': 'University of Oxford',
+                                 'category': 'expected',
+                                 'source': 'education.school'},
+ ('sealed-31', 'software design- implementing software solutions to meet technical specifications'): {'category': 'drafted',
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'no '
+                                                                                                                'verified '
+                                                                                                                'fact '
+                                                                                                                'or '
+                                                                                                                'unique '
+                                                                                                                'standing '
+                                                                                                                'essay'},
+ ('sealed-31', 'start date at current school'): {'answer': 'University of Oxford',
+                                                 'category': 'expected',
+                                                 'source': 'education.school'},
+ ('sealed-31', 'state'): {'answer': 'California', 'category': 'expected', 'source': 'contact.region'},
+ ('sealed-31', 'street address'): {'answer': '1 Example Street', 'category': 'expected', 'source': 'contact.address'},
+ ('sealed-31', 'twitter url'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-31', 'veteran status'): {'answer': 'Decline to self-identify',
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-31', 'what date are you available to begin employment (month and year)'): {'category': 'drafted',
+                                                                                     'source': 'reviewed: no verified '
+                                                                                               'fact or unique '
+                                                                                               'standing essay'},
+ ('sealed-31', 'what degree are you currently pursuing?'): {'by_label': {'associate degree': {'answer': 'bachelor '
+                                                                                                        'degree',
+                                                                                              'category': 'expected',
+                                                                                              'members': {'associate degree': 'unselected',
+                                                                                                          'bachelor degree': 'selected',
+                                                                                                          'high school diploma': 'unselected',
+                                                                                                          'masters/phd': 'unselected'},
+                                                                                              'source': 'education.degree'},
+                                                                         'bachelor degree': {'answer': 'bachelor '
+                                                                                                       'degree',
+                                                                                             'category': 'expected',
+                                                                                             'members': {'associate degree': 'unselected',
+                                                                                                         'bachelor degree': 'selected',
+                                                                                                         'high school diploma': 'unselected',
+                                                                                                         'masters/phd': 'unselected'},
+                                                                                             'source': 'education.degree'},
+                                                                         'high school diploma': {'answer': 'bachelor '
+                                                                                                           'degree',
+                                                                                                 'category': 'expected',
+                                                                                                 'members': {'associate degree': 'unselected',
+                                                                                                             'bachelor degree': 'selected',
+                                                                                                             'high school diploma': 'unselected',
+                                                                                                             'masters/phd': 'unselected'},
+                                                                                                 'source': 'education.degree'},
+                                                                         'masters/phd': {'answer': 'bachelor degree',
+                                                                                         'category': 'expected',
+                                                                                         'members': {'associate degree': 'unselected',
+                                                                                                     'bachelor degree': 'selected',
+                                                                                                     'high school diploma': 'unselected',
+                                                                                                     'masters/phd': 'unselected'},
+                                                                                         'source': 'education.degree'}},
+                                                            'category': 'drafted',
+                                                            'source': 'reviewed: option group'},
+ ('sealed-31', 'what year did you graduate high school?'): {'answer': 'University of Oxford',
+                                                            'category': 'expected',
+                                                            'source': 'education.school'},
+ ('sealed-31', 'why do you want to work for belvedere trading?'): {'category': 'drafted',
+                                                                   'source': 'reviewed: no verified fact or unique '
+                                                                             'standing essay'},
+ ('sealed-31', 'will you need sponsorship at any point in the future to maintain lawful employment in the united states (including cpt and opt)?'): {'by_label': {'no': {'answer': 'no',
+                                                                                                                                                                         'category': 'expected',
+                                                                                                                                                                         'members': {'no': 'selected',
+                                                                                                                                                                                     'yes': 'unselected'},
+                                                                                                                                                                         'source': 'reviewed: '
+                                                                                                                                                                                   'captured '
+                                                                                                                                                                                   'options '
+                                                                                                                                                                                   'and '
+                                                                                                                                                                                   'synthetic '
+                                                                                                                                                                                   'profile'},
+                                                                                                                                                                  'yes': {'answer': 'no',
+                                                                                                                                                                          'category': 'expected',
+                                                                                                                                                                          'members': {'no': 'selected',
+                                                                                                                                                                                      'yes': 'unselected'},
+                                                                                                                                                                          'source': 'reviewed: '
+                                                                                                                                                                                    'captured '
+                                                                                                                                                                                    'options '
+                                                                                                                                                                                    'and '
+                                                                                                                                                                                    'synthetic '
+                                                                                                                                                                                    'profile'}},
+                                                                                                                                                     'category': 'drafted',
+                                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                                               'option '
+                                                                                                                                                               'group'},
+ ('sealed-31', "your application will be reviewed for one position at a time. if you're interested in multiple roles, please apply to your top choice."): {'category': 'drafted',
+                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                     'no '
+                                                                                                                                                                     'verified '
+                                                                                                                                                                     'fact '
+                                                                                                                                                                     'or '
+                                                                                                                                                                     'unique '
+                                                                                                                                                                     'standing '
+                                                                                                                                                                     'essay'},
+ ('sealed-31', 'zip code'): {'answer': '94107', 'category': 'expected', 'source': 'contact.postal_code'},
+ ('sealed-32', 'are you a us citizen (citizenship required for clearance purposes)?'): {'answer': 'Yes',
+                                                                                        'category': 'expected',
+                                                                                        'source': 'reviewed: captured '
+                                                                                                  'options and '
+                                                                                                  'synthetic profile'},
+ ('sealed-32', 'are you willing to relocate?'): {'answer': 'Yes',
+                                                 'category': 'expected',
+                                                 'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-32', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-32', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-32', 'disability status'): {'answer': 'I do not want to answer',
+                                      'category': 'expected',
+                                      'decline': True,
+                                      'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-32', 'do you currently reside in the continental united states?'): {'category': 'drafted',
+                                                                              'source': 'reviewed: no verified fact or '
+                                                                                        'unique standing essay'},
+ ('sealed-32', 'do you have a degree from an accredited institution of higher learning and/or evidence of work experience or knowledge to compensate for absence of higher education. a minimum of three (3) years of construction work experience may be substituted and will be reviewed for acceptability.'): {'by_label': {'no': {'category': 'drafted',
+                                                                                                                                                                                                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                'captured '
+                                                                                                                                                                                                                                                                                                                                                'options '
+                                                                                                                                                                                                                                                                                                                                                'and '
+                                                                                                                                                                                                                                                                                                                                                'synthetic '
+                                                                                                                                                                                                                                                                                                                                                'profile'},
+                                                                                                                                                                                                                                                                                                                               'yes': {'category': 'drafted',
+                                                                                                                                                                                                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                 'captured '
+                                                                                                                                                                                                                                                                                                                                                 'options '
+                                                                                                                                                                                                                                                                                                                                                 'and '
+                                                                                                                                                                                                                                                                                                                                                 'synthetic '
+                                                                                                                                                                                                                                                                                                                                                 'profile'}},
+                                                                                                                                                                                                                                                                                                                  'category': 'drafted',
+                                                                                                                                                                                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                            'option '
+                                                                                                                                                                                                                                                                                                                            'group'},
+ ('sealed-32', 'do you possess any type of government clearance?'): {'category': 'drafted',
+                                                                     'source': 'reviewed: no verified fact or unique '
+                                                                               'standing essay'},
+ ('sealed-32', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-32', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-32', 'gender'): {'answer': 'Decline to self-identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-32', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-32', 'if someone referred you to this position, please share their name.'): {'category': 'drafted',
+                                                                                       'source': 'reviewed: no '
+                                                                                                 'verified fact or '
+                                                                                                 'unique standing '
+                                                                                                 'essay'},
+ ('sealed-32', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-32', 'other website'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-32', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-32', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-32', 'race'): {'answer': 'Decline to self-identify',
+                         'category': 'expected',
+                         'decline': True,
+                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-32', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-32', 'twitter url'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-32', 'veteran status'): {'answer': 'I decline to self-identify for protected veteran status',
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-32', 'what is your desired salary?'): {'category': 'drafted',
+                                                 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-33', 'are you willing to travel for work when required?'): {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'},
+ ('sealed-33', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-33', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-33', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-33', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-33', 'gender'): {'answer': 'Decline to self-identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-33', 'how did you hear about galatea associates?'): {'category': 'drafted',
+                                                               'source': 'reviewed: no verified fact or unique '
+                                                                         'standing essay'},
+ ('sealed-33', 'how many years of post-university relevant professional work experience do you have?'): {'category': 'drafted',
+                                                                                                         'source': 'reviewed: '
+                                                                                                                   'captured '
+                                                                                                                   'options '
+                                                                                                                   'and '
+                                                                                                                   'synthetic '
+                                                                                                                   'profile'},
+ ('sealed-33', 'in which quarter would you be available to begin?'): {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'},
+ ('sealed-33', 'in which year would you be available to begin at galatea?'): {'category': 'drafted',
+                                                                              'source': 'reviewed: no verified fact or '
+                                                                                        'unique standing essay'},
+ ('sealed-33', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-33', 'please enter your full name to acknowledge that you have read galatea associates’ data protection privacy notice for job applicants'): {'category': 'drafted',
+                                                                                                                                                        'source': 'reviewed: '
+                                                                                                                                                                  'no '
+                                                                                                                                                                  'verified '
+                                                                                                                                                                  'fact '
+                                                                                                                                                                  'or '
+                                                                                                                                                                  'unique '
+                                                                                                                                                                  'standing '
+                                                                                                                                                                  'essay'},
+ ('sealed-33', 'please read the following acknowledgment. if you agree to these terms, enter your full name in the box provided. ** "if employed by galatea associates, i agree to provide copies of university transcript(s) and diplomas and, upon request, agree to provide permission to galatea to independently obtain transcripts. in addition, i understand that as part of galatea’s hiring procedure, an investigative report about my criminal and credit background will be made. further, in compliance with federal law, all persons hired will be required to verify identity and eligibility to work in the united states or united kingdom and to complete the required employment eligibility verification document forms upon hire if applicable. for us employees, employment authorization will be then validated via the e-verify program. upon written request, i can obtain further information about the nature and scope of this inquiry. i understand that reference inquiries made by galatea may not be limited to only the reference names that i have provided. i understand that employment with galatea associates is contingent upon several factors, including satisfactory information from a background and reference check. all representations by me in this data sheet are true and correct to the best of my knowledge and belief, and i have not knowingly omitted any related information of an adverse nature. inaccurate information may make me ineligible for employment. nothing in any firm document or writing creates a contract for a specific term of employment. no management person is authorized to offer or create a contract of employment for a specific term. employment is "at-will."'): {'category': 'held_for_approval',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'source': 'review: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'signature '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'on '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'employer '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'terms; '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'his '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'decision'},
+ ('sealed-33', 'race'): {'answer': 'Decline to self-identify',
+                         'category': 'expected',
+                         'decline': True,
+                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-33', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-33', 'veteran status'): {'answer': 'Decline to self-identify',
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-33', 'what are your total compensation expectations, including base salary and bonus?'): {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'},
+ ('sealed-33', 'which other galatea office locations would you be interested in working from? select all that apply.'): {'by_label': {'durham, nc': {'category': 'drafted',
+                                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                                               'no '
+                                                                                                                                                               'verified '
+                                                                                                                                                               'fact '
+                                                                                                                                                               'or '
+                                                                                                                                                               'unique '
+                                                                                                                                                               'standing '
+                                                                                                                                                               'essay'},
+                                                                                                                                      'richmond, uk': {'category': 'drafted',
+                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                 'no '
+                                                                                                                                                                 'verified '
+                                                                                                                                                                 'fact '
+                                                                                                                                                                 'or '
+                                                                                                                                                                 'unique '
+                                                                                                                                                                 'standing '
+                                                                                                                                                                 'essay'},
+                                                                                                                                      'somerville, ma': {'category': 'drafted',
+                                                                                                                                                         'source': 'reviewed: '
+                                                                                                                                                                   'no '
+                                                                                                                                                                   'verified '
+                                                                                                                                                                   'fact '
+                                                                                                                                                                   'or '
+                                                                                                                                                                   'unique '
+                                                                                                                                                                   'standing '
+                                                                                                                                                                   'essay'},
+                                                                                                                                      'st. petersburg, fl': {'category': 'drafted',
+                                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                                       'no '
+                                                                                                                                                                       'verified '
+                                                                                                                                                                       'fact '
+                                                                                                                                                                       'or '
+                                                                                                                                                                       'unique '
+                                                                                                                                                                       'standing '
+                                                                                                                                                                       'essay'}},
+                                                                                                                         'category': 'drafted',
+                                                                                                                         'source': 'reviewed: '
+                                                                                                                                   'option '
+                                                                                                                                   'group'},
+ ('sealed-33', 'will you now or in the future require immigration sponsorship from galatea associates to be legally authorized to work in the united states?'): {'answer': 'No',
+                                                                                                                                                                 'category': 'expected',
+                                                                                                                                                                 'source': 'reviewed: '
+                                                                                                                                                                           'captured '
+                                                                                                                                                                           'options '
+                                                                                                                                                                           'and '
+                                                                                                                                                                           'synthetic '
+                                                                                                                                                                           'profile'},
+ ('sealed-34', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-34', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-34', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-34', 'do you currently live in or near seattle? if not, are you willing to relocate to seattle for the right opportunity?'): {'by_label': {'no': {'answer': 'yes',
+                                                                                                                                                            'category': 'expected',
+                                                                                                                                                            'members': {'no': 'unselected',
+                                                                                                                                                                        'yes': 'selected'},
+                                                                                                                                                            'source': 'reviewed: '
+                                                                                                                                                                      'captured '
+                                                                                                                                                                      'options '
+                                                                                                                                                                      'and '
+                                                                                                                                                                      'synthetic '
+                                                                                                                                                                      'profile'},
+                                                                                                                                                     'yes': {'answer': 'yes',
+                                                                                                                                                             'category': 'expected',
+                                                                                                                                                             'members': {'no': 'unselected',
+                                                                                                                                                                         'yes': 'selected'},
+                                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                                       'captured '
+                                                                                                                                                                       'options '
+                                                                                                                                                                       'and '
+                                                                                                                                                                       'synthetic '
+                                                                                                                                                                       'profile'}},
+                                                                                                                                        'category': 'drafted',
+                                                                                                                                        'source': 'reviewed: '
+                                                                                                                                                  'option '
+                                                                                                                                                  'group'},
+ ('sealed-34', 'do you or will you require sponsorship in the future to work in the u.s.?'): {'by_label': {'no': {'answer': 'no',
+                                                                                                                  'category': 'expected',
+                                                                                                                  'members': {'no': 'selected',
+                                                                                                                              'yes': 'unselected'},
+                                                                                                                  'source': 'reviewed: '
+                                                                                                                            'captured '
+                                                                                                                            'options '
+                                                                                                                            'and '
+                                                                                                                            'synthetic '
+                                                                                                                            'profile'},
+                                                                                                           'yes': {'answer': 'no',
+                                                                                                                   'category': 'expected',
+                                                                                                                   'members': {'no': 'selected',
+                                                                                                                               'yes': 'unselected'},
+                                                                                                                   'source': 'reviewed: '
+                                                                                                                             'captured '
+                                                                                                                             'options '
+                                                                                                                             'and '
+                                                                                                                             'synthetic '
+                                                                                                                             'profile'}},
+                                                                                              'category': 'drafted',
+                                                                                              'source': 'reviewed: '
+                                                                                                        'option group'},
+ ('sealed-34', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-34', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-34', 'gender'): {'answer': 'Decline to self-identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-34', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-34', 'how many years of professional software development experience do you have?'): {'by_label': {'0-1 year': {'answer': '1-3 '
+                                                                                                                                    'years',
+                                                                                                                          'category': 'expected',
+                                                                                                                          'members': {'0-1 year': 'unselected',
+                                                                                                                                      '1-3 years': 'selected',
+                                                                                                                                      '4-6 years': 'unselected',
+                                                                                                                                      'over 6 years': 'unselected'},
+                                                                                                                          'source': 'reviewed: '
+                                                                                                                                    'captured '
+                                                                                                                                    'options '
+                                                                                                                                    'and '
+                                                                                                                                    'synthetic '
+                                                                                                                                    'profile'},
+                                                                                                             '1-3 years': {'answer': '1-3 '
+                                                                                                                                     'years',
+                                                                                                                           'category': 'expected',
+                                                                                                                           'members': {'0-1 year': 'unselected',
+                                                                                                                                       '1-3 years': 'selected',
+                                                                                                                                       '4-6 years': 'unselected',
+                                                                                                                                       'over 6 years': 'unselected'},
+                                                                                                                           'source': 'reviewed: '
+                                                                                                                                     'captured '
+                                                                                                                                     'options '
+                                                                                                                                     'and '
+                                                                                                                                     'synthetic '
+                                                                                                                                     'profile'},
+                                                                                                             '4-6 years': {'answer': '1-3 '
+                                                                                                                                     'years',
+                                                                                                                           'category': 'expected',
+                                                                                                                           'members': {'0-1 year': 'unselected',
+                                                                                                                                       '1-3 years': 'selected',
+                                                                                                                                       '4-6 years': 'unselected',
+                                                                                                                                       'over 6 years': 'unselected'},
+                                                                                                                           'source': 'reviewed: '
+                                                                                                                                     'captured '
+                                                                                                                                     'options '
+                                                                                                                                     'and '
+                                                                                                                                     'synthetic '
+                                                                                                                                     'profile'},
+                                                                                                             'over 6 years': {'answer': '1-3 '
+                                                                                                                                        'years',
+                                                                                                                              'category': 'expected',
+                                                                                                                              'members': {'0-1 year': 'unselected',
+                                                                                                                                          '1-3 years': 'selected',
+                                                                                                                                          '4-6 years': 'unselected',
+                                                                                                                                          'over 6 years': 'unselected'},
+                                                                                                                              'source': 'reviewed: '
+                                                                                                                                        'captured '
+                                                                                                                                        'options '
+                                                                                                                                        'and '
+                                                                                                                                        'synthetic '
+                                                                                                                                        'profile'}},
+                                                                                                'category': 'drafted',
+                                                                                                'source': 'reviewed: '
+                                                                                                          'option '
+                                                                                                          'group'},
+ ('sealed-34', 'how should we refer to you (nickname and/or pronouns)?'): {'blank': True,
+                                                                           'category': 'expected',
+                                                                           'source': 'reviewed: optional field remains '
+                                                                                     'empty'},
+ ('sealed-34', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-34', 'other website'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-34', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-34', 'please share why you feel that you are a good fit for this role.'): {'category': 'drafted',
+                                                                                     'source': 'reviewed: no verified '
+                                                                                               'fact or unique '
+                                                                                               'standing essay'},
+ ('sealed-34', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-34', 'race'): {'answer': 'Decline to self-identify',
+                         'category': 'expected',
+                         'decline': True,
+                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-34', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-34', 'twitter url'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-34', 'veteran status'): {'answer': 'Decline to self-identify',
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-34', 'were you referred by anyone at rover.com? if so, who were you referred by?'): {'category': 'drafted',
+                                                                                               'source': 'reviewed: no '
+                                                                                                         'verified '
+                                                                                                         'fact or '
+                                                                                                         'unique '
+                                                                                                         'standing '
+                                                                                                         'essay'},
+ ('sealed-34', 'what is your desired salary?'): {'category': 'drafted',
+                                                 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-34', 'what is your desired total compensation?'): {'category': 'drafted',
+                                                             'source': 'reviewed: no verified fact or unique standing '
+                                                                       'essay'},
+ ('sealed-35', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-35', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-35', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-35', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-35', 'github/gitlab url'): {'answer': 'https://github.com/example-candidate',
+                                      'category': 'expected',
+                                      'source': 'links.github'},
+ ('sealed-35', 'name of referrer'): {'category': 'drafted',
+                                     'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-35', 'notes / comments'): {'category': 'drafted',
+                                     'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-35', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-35', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-35', 'relationship'): {'category': 'drafted',
+                                 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-35', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-35', 'stackoverflow profile url'): {'category': 'drafted',
+                                              'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-36', 'any additional message for the recruiter/hiring manager'): {'category': 'drafted',
+                                                                            'source': 'reviewed: no verified fact or '
+                                                                                      'unique standing essay'},
+ ('sealed-36', 'are you currently in f-1 status?'): {'by_label': {'no': {'category': 'drafted',
+                                                                         'source': 'reviewed: no verified fact or '
+                                                                                   'unique standing essay'},
+                                                                  'yes': {'category': 'drafted',
+                                                                          'source': 'reviewed: no verified fact or '
+                                                                                    'unique standing essay'}},
+                                                     'category': 'drafted',
+                                                     'source': 'reviewed: option group'},
+ ('sealed-36', 'are you local to the germantown, md office (within 25 miles)'): {'by_label': {'no': {'category': 'drafted',
+                                                                                                     'source': 'reviewed: '
+                                                                                                               'no '
+                                                                                                               'verified '
+                                                                                                               'fact '
+                                                                                                               'or '
+                                                                                                               'unique '
+                                                                                                               'standing '
+                                                                                                               'essay'},
+                                                                                              'yes': {'category': 'drafted',
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'no '
+                                                                                                                'verified '
+                                                                                                                'fact '
+                                                                                                                'or '
+                                                                                                                'unique '
+                                                                                                                'standing '
+                                                                                                                'essay'}},
+                                                                                 'category': 'drafted',
+                                                                                 'source': 'reviewed: option group'},
+ ('sealed-36', 'biggest accomplishment within the last two years'): {'category': 'drafted',
+                                                                     'source': 'reviewed: no verified fact or unique '
+                                                                               'standing essay'},
+ ('sealed-36', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-36', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-36', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-36', 'did you complete a degree in the last 2 years? if yes, please upload your transcripts'): {'category': 'drafted',
+                                                                                                          'source': 'reviewed: '
+                                                                                                                    'no '
+                                                                                                                    'verified '
+                                                                                                                    'fact '
+                                                                                                                    'or '
+                                                                                                                    'unique '
+                                                                                                                    'standing '
+                                                                                                                    'essay'},
+ ('sealed-36', 'do you have knowledge/experience in direct mail marketing?'): {'answer': 'No',
+                                                                               'category': 'expected',
+                                                                               'source': 'reviewed: captured options '
+                                                                                         'and synthetic profile'},
+ ('sealed-36', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-36', 'from which job site did you see this posting?'): {'by_label': {'glassdoor': {'category': 'drafted',
+                                                                                             'source': 'reviewed: no '
+                                                                                                       'verified fact '
+                                                                                                       'or unique '
+                                                                                                       'standing '
+                                                                                                       'essay'},
+                                                                               'indeed': {'category': 'drafted',
+                                                                                          'source': 'reviewed: no '
+                                                                                                    'verified fact or '
+                                                                                                    'unique standing '
+                                                                                                    'essay'},
+                                                                               'linkedin': {'category': 'drafted',
+                                                                                            'source': 'reviewed: no '
+                                                                                                      'verified fact '
+                                                                                                      'or unique '
+                                                                                                      'standing essay'},
+                                                                               'other': {'category': 'drafted',
+                                                                                         'source': 'reviewed: no '
+                                                                                                   'verified fact or '
+                                                                                                   'unique standing '
+                                                                                                   'essay'},
+                                                                               'referral': {'category': 'drafted',
+                                                                                            'source': 'reviewed: no '
+                                                                                                      'verified fact '
+                                                                                                      'or unique '
+                                                                                                      'standing essay'},
+                                                                               'search engine': {'category': 'drafted',
+                                                                                                 'source': 'reviewed: '
+                                                                                                           'no '
+                                                                                                           'verified '
+                                                                                                           'fact or '
+                                                                                                           'unique '
+                                                                                                           'standing '
+                                                                                                           'essay'},
+                                                                               'university': {'category': 'drafted',
+                                                                                              'source': 'reviewed: no '
+                                                                                                        'verified fact '
+                                                                                                        'or unique '
+                                                                                                        'standing '
+                                                                                                        'essay'},
+                                                                               'zip recruiter': {'category': 'drafted',
+                                                                                                 'source': 'reviewed: '
+                                                                                                           'no '
+                                                                                                           'verified '
+                                                                                                           'fact or '
+                                                                                                           'unique '
+                                                                                                           'standing '
+                                                                                                           'essay'}},
+                                                                  'category': 'drafted',
+                                                                  'source': 'reviewed: option group'},
+ ('sealed-36', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-36', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-36', 'goals for the next 5 years'): {'category': 'drafted',
+                                               'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-36', 'have you done projects that involve building predictive models?'): {'category': 'drafted',
+                                                                                    'source': 'reviewed: no verified '
+                                                                                              'fact or unique standing '
+                                                                                              'essay'},
+ ('sealed-36', 'have you ever been terminated or asked to resign from any position?'): {'by_label': {'no': {'category': 'drafted',
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'no '
+                                                                                                                      'verified '
+                                                                                                                      'fact '
+                                                                                                                      'or '
+                                                                                                                      'unique '
+                                                                                                                      'standing '
+                                                                                                                      'essay'},
+                                                                                                     'yes': {'category': 'drafted',
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'no '
+                                                                                                                       'verified '
+                                                                                                                       'fact '
+                                                                                                                       'or '
+                                                                                                                       'unique '
+                                                                                                                       'standing '
+                                                                                                                       'essay'}},
+                                                                                        'category': 'drafted',
+                                                                                        'source': 'reviewed: option '
+                                                                                                  'group'},
+ ('sealed-36', 'have you had any adverse credit reports in the past 10 years (bankruptcy, foreclosure, etc.)'): {'by_label': {'no': {'category': 'drafted',
+                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                               'no '
+                                                                                                                                               'verified '
+                                                                                                                                               'fact '
+                                                                                                                                               'or '
+                                                                                                                                               'unique '
+                                                                                                                                               'standing '
+                                                                                                                                               'essay'},
+                                                                                                                              'yes': {'category': 'drafted',
+                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                'no '
+                                                                                                                                                'verified '
+                                                                                                                                                'fact '
+                                                                                                                                                'or '
+                                                                                                                                                'unique '
+                                                                                                                                                'standing '
+                                                                                                                                                'essay'}},
+                                                                                                                 'category': 'drafted',
+                                                                                                                 'source': 'reviewed: '
+                                                                                                                           'option '
+                                                                                                                           'group'},
+ ('sealed-36', 'have you taken classes in python or r?'): {'category': 'drafted',
+                                                           'source': 'reviewed: no verified fact or unique standing '
+                                                                     'essay'},
+ ('sealed-36', 'have you taken classes in sql?'): {'category': 'drafted',
+                                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-36', 'how many classes have you taken in statistics?'): {'category': 'drafted',
+                                                                   'source': 'reviewed: no verified fact or unique '
+                                                                             'standing essay'},
+ ('sealed-36', 'if offered employment, when would you be available to start work?'): {'category': 'drafted',
+                                                                                      'source': 'reviewed: no verified '
+                                                                                                'fact or unique '
+                                                                                                'standing essay'},
+ ('sealed-36', 'if you are a referral, please mention their name.'): {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'},
+ ('sealed-36', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-36', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-36', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-36', 'professional references'): {'category': 'drafted',
+                                            'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-36', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-36', 'select one that fits you the most'): {'by_label': {'i am a thinker very rational. i also value my space.': {'category': 'drafted',
+                                                                                                                            'source': 'reviewed: '
+                                                                                                                                      'no '
+                                                                                                                                      'verified '
+                                                                                                                                      'fact '
+                                                                                                                                      'or '
+                                                                                                                                      'unique '
+                                                                                                                                      'standing '
+                                                                                                                                      'essay'},
+                                                                   'i am confident and direct with people. i dont shy away from confrontation.': {'category': 'drafted',
+                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                            'no '
+                                                                                                                                                            'verified '
+                                                                                                                                                            'fact '
+                                                                                                                                                            'or '
+                                                                                                                                                            'unique '
+                                                                                                                                                            'standing '
+                                                                                                                                                            'essay'},
+                                                                   'i am easy going and "go with the flow." i also avoid conflict.': {'category': 'drafted',
+                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                'no '
+                                                                                                                                                'verified '
+                                                                                                                                                'fact '
+                                                                                                                                                'or '
+                                                                                                                                                'unique '
+                                                                                                                                                'standing '
+                                                                                                                                                'essay'},
+                                                                   'i am highly motivated to succeed.': {'category': 'drafted',
+                                                                                                         'source': 'reviewed: '
+                                                                                                                   'no '
+                                                                                                                   'verified '
+                                                                                                                   'fact '
+                                                                                                                   'or '
+                                                                                                                   'unique '
+                                                                                                                   'standing '
+                                                                                                                   'essay'},
+                                                                   'i am more of a creative, emotional type person.': {'category': 'drafted',
+                                                                                                                       'source': 'reviewed: '
+                                                                                                                                 'no '
+                                                                                                                                 'verified '
+                                                                                                                                 'fact '
+                                                                                                                                 'or '
+                                                                                                                                 'unique '
+                                                                                                                                 'standing '
+                                                                                                                                 'essay'},
+                                                                   'i am responsible, hardworking, and dependable. and when i read through these statements, i can see myself in most all of them.': {'category': 'drafted',
+                                                                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                                                                'no '
+                                                                                                                                                                                                                'verified '
+                                                                                                                                                                                                                'fact '
+                                                                                                                                                                                                                'or '
+                                                                                                                                                                                                                'unique '
+                                                                                                                                                                                                                'standing '
+                                                                                                                                                                                                                'essay'},
+                                                                   'i am usually the giver / supporter in relationships.': {'category': 'drafted',
+                                                                                                                            'source': 'reviewed: '
+                                                                                                                                      'no '
+                                                                                                                                      'verified '
+                                                                                                                                      'fact '
+                                                                                                                                      'or '
+                                                                                                                                      'unique '
+                                                                                                                                      'standing '
+                                                                                                                                      'essay'},
+                                                                   'i notice details and work hard to have things done right.': {'category': 'drafted',
+                                                                                                                                 'source': 'reviewed: '
+                                                                                                                                           'no '
+                                                                                                                                           'verified '
+                                                                                                                                           'fact '
+                                                                                                                                           'or '
+                                                                                                                                           'unique '
+                                                                                                                                           'standing '
+                                                                                                                                           'essay'},
+                                                                   'i really enjoy life. i tend to be happy, optimistic, and relish new and different experiences.': {'category': 'drafted',
+                                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                                'no '
+                                                                                                                                                                                'verified '
+                                                                                                                                                                                'fact '
+                                                                                                                                                                                'or '
+                                                                                                                                                                                'unique '
+                                                                                                                                                                                'standing '
+                                                                                                                                                                                'essay'}},
+                                                      'category': 'drafted',
+                                                      'source': 'reviewed: option group'},
+ ('sealed-36', 'what is your requested salary?'): {'category': 'drafted',
+                                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-36', 'will you now or in the future require sponsorship for employment visa status (e.g., h-1b visa status)'): {'by_label': {'no': {'answer': 'no',
+                                                                                                                                              'category': 'expected',
+                                                                                                                                              'members': {'no': 'selected',
+                                                                                                                                                          'yes': 'unselected'},
+                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                        'captured '
+                                                                                                                                                        'options '
+                                                                                                                                                        'and '
+                                                                                                                                                        'synthetic '
+                                                                                                                                                        'profile'},
+                                                                                                                                       'yes': {'answer': 'no',
+                                                                                                                                               'category': 'expected',
+                                                                                                                                               'members': {'no': 'selected',
+                                                                                                                                                           'yes': 'unselected'},
+                                                                                                                                               'source': 'reviewed: '
+                                                                                                                                                         'captured '
+                                                                                                                                                         'options '
+                                                                                                                                                         'and '
+                                                                                                                                                         'synthetic '
+                                                                                                                                                         'profile'}},
+                                                                                                                          'category': 'drafted',
+                                                                                                                          'source': 'reviewed: '
+                                                                                                                                    'option '
+                                                                                                                                    'group'},
+ ('sealed-36', 'yes, datalab usa can contact me about future job opportunities for up to 10 years privacy policy'): {'category': 'drafted',
+                                                                                                                     'source': 'reviewed: '
+                                                                                                                               'no '
+                                                                                                                               'verified '
+                                                                                                                               'fact '
+                                                                                                                               'or '
+                                                                                                                               'unique '
+                                                                                                                               'standing '
+                                                                                                                               'essay'},
+ ('sealed-37', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-37', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-37', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-37', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-37', 'if hired, can you work from our office in lehi, utah, 3 days a week?'): {'by_label': {'no': {'answer': 'yes',
+                                                                                                             'category': 'expected',
+                                                                                                             'members': {'no': 'unselected',
+                                                                                                                         'yes': 'selected'},
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+                                                                                                      'yes': {'answer': 'yes',
+                                                                                                              'category': 'expected',
+                                                                                                              'members': {'no': 'unselected',
+                                                                                                                          'yes': 'selected'},
+                                                                                                              'source': 'reviewed: '
+                                                                                                                        'captured '
+                                                                                                                        'options '
+                                                                                                                        'and '
+                                                                                                                        'synthetic '
+                                                                                                                        'profile'}},
+                                                                                         'category': 'drafted',
+                                                                                         'source': 'reviewed: option '
+                                                                                                   'group'},
+ ('sealed-37', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-37', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-37', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-37', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-37', 'what is your cumulative gpa?'): {'category': 'drafted',
+                                                 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-37', 'what is your desired start date?'): {'category': 'drafted',
+                                                     'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-37', 'what school are you currently attending?'): {'answer': 'University of Oxford',
+                                                             'category': 'expected',
+                                                             'source': 'education.school'},
+ ('sealed-37', 'when is your expected graduation?'): {'answer': 'May 2027',
+                                                      'category': 'expected',
+                                                      'source': 'education.graduation_date'},
+ ('sealed-37', 'where do you currently live? (city, state)'): {'category': 'drafted',
+                                                               'source': 'reviewed: no verified fact or unique '
+                                                                         'standing essay'},
+ ('sealed-38', 'are you a us citizen (citizenship required for clearance purposes)?'): {'answer': 'Yes',
+                                                                                        'category': 'expected',
+                                                                                        'source': 'reviewed: captured '
+                                                                                                  'options and '
+                                                                                                  'synthetic profile'},
+ ('sealed-38', 'are you willing to relocate?'): {'answer': 'Yes',
+                                                 'category': 'expected',
+                                                 'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-38', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-38', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-38', 'disability status'): {'answer': 'I do not want to answer',
+                                      'category': 'expected',
+                                      'decline': True,
+                                      'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-38', 'do you possess any type of government clearance?'): {'category': 'drafted',
+                                                                     'source': 'reviewed: no verified fact or unique '
+                                                                               'standing essay'},
+ ('sealed-38', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-38', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-38', 'gender'): {'answer': 'Decline to self-identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-38', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-38', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-38', 'other website'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-38', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-38', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-38', 'race'): {'answer': 'Decline to self-identify',
+                         'category': 'expected',
+                         'decline': True,
+                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-38', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-38', 'twitter url'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-38', 'veteran status'): {'answer': 'I decline to self-identify for protected veteran status',
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-38', 'what is your desired salary?'): {'category': 'drafted',
+                                                 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-39', 'are you willing to travel for work when required?'): {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'},
+ ('sealed-39', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-39', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-39', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-39', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-39', 'gender'): {'answer': 'Decline to self-identify',
+                           'category': 'expected',
+                           'decline': True,
+                           'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-39', 'how did you hear about galatea associates?'): {'category': 'drafted',
+                                                               'source': 'reviewed: no verified fact or unique '
+                                                                         'standing essay'},
+ ('sealed-39', 'how many years of post-university relevant professional work experience do you have?'): {'category': 'drafted',
+                                                                                                         'source': 'reviewed: '
+                                                                                                                   'captured '
+                                                                                                                   'options '
+                                                                                                                   'and '
+                                                                                                                   'synthetic '
+                                                                                                                   'profile'},
+ ('sealed-39', 'in which quarter would you be available to begin?'): {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'},
+ ('sealed-39', 'in which year would you be available to begin at galatea?'): {'category': 'drafted',
+                                                                              'source': 'reviewed: no verified fact or '
+                                                                                        'unique standing essay'},
+ ('sealed-39', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-39', 'please enter your full name to acknowledge that you have read galatea associates’ data protection privacy notice for job applicants'): {'category': 'drafted',
+                                                                                                                                                        'source': 'reviewed: '
+                                                                                                                                                                  'no '
+                                                                                                                                                                  'verified '
+                                                                                                                                                                  'fact '
+                                                                                                                                                                  'or '
+                                                                                                                                                                  'unique '
+                                                                                                                                                                  'standing '
+                                                                                                                                                                  'essay'},
+ ('sealed-39', 'please read the following acknowledgment. if you agree to these terms, enter your full name in the box provided. ** "if employed by galatea associates, i agree to provide copies of university transcript(s) and diplomas and, upon request, agree to provide permission to galatea to independently obtain transcripts. in addition, i understand that as part of galatea’s hiring procedure, an investigative report about my criminal and credit background will be made. further, in compliance with federal law, all persons hired will be required to verify identity and eligibility to work in the united states or united kingdom and to complete the required employment eligibility verification document forms upon hire if applicable. for us employees, employment authorization will be then validated via the e-verify program. upon written request, i can obtain further information about the nature and scope of this inquiry. i understand that reference inquiries made by galatea may not be limited to only the reference names that i have provided. i understand that employment with galatea associates is contingent upon several factors, including satisfactory information from a background and reference check. all representations by me in this data sheet are true and correct to the best of my knowledge and belief, and i have not knowingly omitted any related information of an adverse nature. inaccurate information may make me ineligible for employment. nothing in any firm document or writing creates a contract for a specific term of employment. no management person is authorized to offer or create a contract of employment for a specific term. employment is "at-will."'): {'category': 'held_for_approval',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'source': 'review: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'signature '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'on '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'employer '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'terms; '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'his '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'decision'},
+ ('sealed-39', 'race'): {'answer': 'Decline to self-identify',
+                         'category': 'expected',
+                         'decline': True,
+                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-39', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-39', 'veteran status'): {'answer': 'Decline to self-identify',
+                                   'category': 'expected',
+                                   'decline': True,
+                                   'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-39', 'what are your total compensation expectations, including base salary and bonus?'): {'category': 'drafted',
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'no '
+                                                                                                              'verified '
+                                                                                                              'fact or '
+                                                                                                              'unique '
+                                                                                                              'standing '
+                                                                                                              'essay'},
+ ('sealed-39', 'which other galatea office locations would you be interested in working from? select all that apply.'): {'by_label': {'durham, nc': {'category': 'drafted',
+                                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                                               'no '
+                                                                                                                                                               'verified '
+                                                                                                                                                               'fact '
+                                                                                                                                                               'or '
+                                                                                                                                                               'unique '
+                                                                                                                                                               'standing '
+                                                                                                                                                               'essay'},
+                                                                                                                                      'richmond, uk': {'category': 'drafted',
+                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                 'no '
+                                                                                                                                                                 'verified '
+                                                                                                                                                                 'fact '
+                                                                                                                                                                 'or '
+                                                                                                                                                                 'unique '
+                                                                                                                                                                 'standing '
+                                                                                                                                                                 'essay'},
+                                                                                                                                      'somerville, ma': {'category': 'drafted',
+                                                                                                                                                         'source': 'reviewed: '
+                                                                                                                                                                   'no '
+                                                                                                                                                                   'verified '
+                                                                                                                                                                   'fact '
+                                                                                                                                                                   'or '
+                                                                                                                                                                   'unique '
+                                                                                                                                                                   'standing '
+                                                                                                                                                                   'essay'},
+                                                                                                                                      'st. petersburg, fl': {'category': 'drafted',
+                                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                                       'no '
+                                                                                                                                                                       'verified '
+                                                                                                                                                                       'fact '
+                                                                                                                                                                       'or '
+                                                                                                                                                                       'unique '
+                                                                                                                                                                       'standing '
+                                                                                                                                                                       'essay'}},
+                                                                                                                         'category': 'drafted',
+                                                                                                                         'source': 'reviewed: '
+                                                                                                                                   'option '
+                                                                                                                                   'group'},
+ ('sealed-39', 'will you now or in the future require immigration sponsorship from galatea associates to be legally authorized to work in the united states?'): {'answer': 'No',
+                                                                                                                                                                 'category': 'expected',
+                                                                                                                                                                 'source': 'reviewed: '
+                                                                                                                                                                           'captured '
+                                                                                                                                                                           'options '
+                                                                                                                                                                           'and '
+                                                                                                                                                                           'synthetic '
+                                                                                                                                                                           'profile'},
+ ('sealed-40', 'any additional message for the recruiter/hiring manager(s)'): {'category': 'drafted',
+                                                                               'source': 'reviewed: no verified fact '
+                                                                                         'or unique standing essay'},
+ ('sealed-40', 'are you currently in f-1 status?'): {'by_label': {'no': {'category': 'drafted',
+                                                                         'source': 'reviewed: no verified fact or '
+                                                                                   'unique standing essay'},
+                                                                  'yes': {'category': 'drafted',
+                                                                          'source': 'reviewed: no verified fact or '
+                                                                                    'unique standing essay'}},
+                                                     'category': 'drafted',
+                                                     'source': 'reviewed: option group'},
+ ('sealed-40', 'are you local to the westminster, co office (within 35 miles)?'): {'by_label': {'no': {'category': 'drafted',
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'no '
+                                                                                                                 'verified '
+                                                                                                                 'fact '
+                                                                                                                 'or '
+                                                                                                                 'unique '
+                                                                                                                 'standing '
+                                                                                                                 'essay'},
+                                                                                                'yes': {'category': 'drafted',
+                                                                                                        'source': 'reviewed: '
+                                                                                                                  'no '
+                                                                                                                  'verified '
+                                                                                                                  'fact '
+                                                                                                                  'or '
+                                                                                                                  'unique '
+                                                                                                                  'standing '
+                                                                                                                  'essay'}},
+                                                                                   'category': 'drafted',
+                                                                                   'source': 'reviewed: option group'},
+ ('sealed-40', 'biggest accomplishment within the last two years'): {'category': 'drafted',
+                                                                     'source': 'reviewed: no verified fact or unique '
+                                                                               'standing essay'},
+ ('sealed-40', 'by entering your name below: i, the undersigned, certify that the statements made by me and information in all documents provided by me herewith are complete and true to the best of my knowledge and belief. i understand that any willful misstatement may lead to disqualification, or to dismissal if employed. i understand any offer of employment is conditional upon my passing a credit, criminal background and drug check.'): {'category': 'drafted',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     'no '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     'verified '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     'fact '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     'or '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     'unique '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     'standing '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                     'essay'},
+ ('sealed-40', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-40', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-40', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-40', 'did you graduate in the past 2 years?'): {'by_label': {'no': {'category': 'drafted',
+                                                                              'source': 'reviewed: no verified fact or '
+                                                                                        'unique standing essay'},
+                                                                       'yes': {'category': 'drafted',
+                                                                               'source': 'reviewed: no verified fact '
+                                                                                         'or unique standing essay'}},
+                                                          'category': 'drafted',
+                                                          'source': 'reviewed: option group'},
+ ('sealed-40', 'do you have knowledge in direct marketing campaigns?'): {'answer': 'No',
+                                                                         'category': 'expected',
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'},
+ ('sealed-40', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-40', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-40', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-40', 'goals for the next five years'): {'category': 'drafted',
+                                                  'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-40', 'have you ever been terminated or asked to resign from any position?'): {'by_label': {'no': {'category': 'drafted',
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'no '
+                                                                                                                      'verified '
+                                                                                                                      'fact '
+                                                                                                                      'or '
+                                                                                                                      'unique '
+                                                                                                                      'standing '
+                                                                                                                      'essay'},
+                                                                                                     'yes': {'category': 'drafted',
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'no '
+                                                                                                                       'verified '
+                                                                                                                       'fact '
+                                                                                                                       'or '
+                                                                                                                       'unique '
+                                                                                                                       'standing '
+                                                                                                                       'essay'}},
+                                                                                        'category': 'drafted',
+                                                                                        'source': 'reviewed: option '
+                                                                                                  'group'},
+ ('sealed-40', 'have you had any adverse credit reports in the past 10 years (bankruptcy, foreclosure, etc.)'): {'by_label': {'no': {'category': 'drafted',
+                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                               'no '
+                                                                                                                                               'verified '
+                                                                                                                                               'fact '
+                                                                                                                                               'or '
+                                                                                                                                               'unique '
+                                                                                                                                               'standing '
+                                                                                                                                               'essay'},
+                                                                                                                              'yes': {'category': 'drafted',
+                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                'no '
+                                                                                                                                                'verified '
+                                                                                                                                                'fact '
+                                                                                                                                                'or '
+                                                                                                                                                'unique '
+                                                                                                                                                'standing '
+                                                                                                                                                'essay'}},
+                                                                                                                 'category': 'drafted',
+                                                                                                                 'source': 'reviewed: '
+                                                                                                                           'option '
+                                                                                                                           'group'},
+ ('sealed-40', 'have you used tableau/powerbi?'): {'category': 'drafted',
+                                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-40', 'how many classes have you taken in sql'): {'category': 'drafted',
+                                                           'source': 'reviewed: no verified fact or unique standing '
+                                                                     'essay'},
+ ('sealed-40', 'how would you rate your experience with excel'): {'by_label': {'advances': {'category': 'drafted',
+                                                                                            'source': 'reviewed: no '
+                                                                                                      'verified fact '
+                                                                                                      'or unique '
+                                                                                                      'standing essay'},
+                                                                               'basic': {'category': 'drafted',
+                                                                                         'source': 'reviewed: no '
+                                                                                                   'verified fact or '
+                                                                                                   'unique standing '
+                                                                                                   'essay'},
+                                                                               'intermediate': {'category': 'drafted',
+                                                                                                'source': 'reviewed: '
+                                                                                                          'no verified '
+                                                                                                          'fact or '
+                                                                                                          'unique '
+                                                                                                          'standing '
+                                                                                                          'essay'}},
+                                                                  'category': 'drafted',
+                                                                  'source': 'reviewed: option group'},
+ ('sealed-40', 'https://datalabusa.com/privacy-policy/'): {'category': 'drafted',
+                                                           'source': 'reviewed: no verified fact or unique standing '
+                                                                     'essay'},
+ ('sealed-40', 'if offered employment, when would you be available to start work?'): {'category': 'drafted',
+                                                                                      'source': 'reviewed: no verified '
+                                                                                                'fact or unique '
+                                                                                                'standing essay'},
+ ('sealed-40', 'if you answered yes to the above question, please upload your unofficial transcript'): {'category': 'drafted',
+                                                                                                        'source': 'reviewed: '
+                                                                                                                  'no '
+                                                                                                                  'verified '
+                                                                                                                  'fact '
+                                                                                                                  'or '
+                                                                                                                  'unique '
+                                                                                                                  'standing '
+                                                                                                                  'essay'},
+ ('sealed-40', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-40', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-40', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-40', 'professional references'): {'category': 'drafted',
+                                            'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-40', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
+                              'category': 'expected',
+                              'source': 'profile.resume'},
+ ('sealed-40', 'select one that fits you the most'): {'by_label': {'i am a thinker very rational. i also value my space.': {'category': 'drafted',
+                                                                                                                            'source': 'reviewed: '
+                                                                                                                                      'no '
+                                                                                                                                      'verified '
+                                                                                                                                      'fact '
+                                                                                                                                      'or '
+                                                                                                                                      'unique '
+                                                                                                                                      'standing '
+                                                                                                                                      'essay'},
+                                                                   'i am confident and direct with people. i dont shy away from confrontation.': {'category': 'drafted',
+                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                            'no '
+                                                                                                                                                            'verified '
+                                                                                                                                                            'fact '
+                                                                                                                                                            'or '
+                                                                                                                                                            'unique '
+                                                                                                                                                            'standing '
+                                                                                                                                                            'essay'},
+                                                                   'i am easy going and "go with the flow." i also avoid conflict.': {'category': 'drafted',
+                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                'no '
+                                                                                                                                                'verified '
+                                                                                                                                                'fact '
+                                                                                                                                                'or '
+                                                                                                                                                'unique '
+                                                                                                                                                'standing '
+                                                                                                                                                'essay'},
+                                                                   'i am highly motivated to succeed.': {'category': 'drafted',
+                                                                                                         'source': 'reviewed: '
+                                                                                                                   'no '
+                                                                                                                   'verified '
+                                                                                                                   'fact '
+                                                                                                                   'or '
+                                                                                                                   'unique '
+                                                                                                                   'standing '
+                                                                                                                   'essay'},
+                                                                   'i am more of a creative, emotional type person.': {'category': 'drafted',
+                                                                                                                       'source': 'reviewed: '
+                                                                                                                                 'no '
+                                                                                                                                 'verified '
+                                                                                                                                 'fact '
+                                                                                                                                 'or '
+                                                                                                                                 'unique '
+                                                                                                                                 'standing '
+                                                                                                                                 'essay'},
+                                                                   'i am responsible, hardworking, and dependable. and when i read through these statements, i can see myself in most all of them.': {'category': 'drafted',
+                                                                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                                                                'no '
+                                                                                                                                                                                                                'verified '
+                                                                                                                                                                                                                'fact '
+                                                                                                                                                                                                                'or '
+                                                                                                                                                                                                                'unique '
+                                                                                                                                                                                                                'standing '
+                                                                                                                                                                                                                'essay'},
+                                                                   'i am usually the giver / supporter in relationships.': {'category': 'drafted',
+                                                                                                                            'source': 'reviewed: '
+                                                                                                                                      'no '
+                                                                                                                                      'verified '
+                                                                                                                                      'fact '
+                                                                                                                                      'or '
+                                                                                                                                      'unique '
+                                                                                                                                      'standing '
+                                                                                                                                      'essay'},
+                                                                   'i notice details and work hard to have things done right.': {'category': 'drafted',
+                                                                                                                                 'source': 'reviewed: '
+                                                                                                                                           'no '
+                                                                                                                                           'verified '
+                                                                                                                                           'fact '
+                                                                                                                                           'or '
+                                                                                                                                           'unique '
+                                                                                                                                           'standing '
+                                                                                                                                           'essay'},
+                                                                   'i really enjoy life. i tend to be happy, optimistic, and relish new and different experiences.': {'category': 'drafted',
+                                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                                'no '
+                                                                                                                                                                                'verified '
+                                                                                                                                                                                'fact '
+                                                                                                                                                                                'or '
+                                                                                                                                                                                'unique '
+                                                                                                                                                                                'standing '
+                                                                                                                                                                                'essay'}},
+                                                      'category': 'drafted',
+                                                      'source': 'reviewed: option group'},
+ ('sealed-40', 'what is your requested salary?'): {'category': 'drafted',
+                                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-40', 'what other programming languages are you familiar with?'): {'category': 'drafted',
+                                                                            'source': 'reviewed: no verified fact or '
+                                                                                      'unique standing essay'},
+ ('sealed-40', 'where did you see this job posting? (indeed, college board..)'): {'answer': 'University of Oxford',
+                                                                                  'category': 'expected',
+                                                                                  'source': 'education.school'},
+ ('sealed-40', 'will you now or in the future require sponsorship for employment visa status (e.g., h-1b visa status)'): {'by_label': {'no': {'answer': 'no',
+                                                                                                                                              'category': 'expected',
+                                                                                                                                              'members': {'no': 'selected',
+                                                                                                                                                          'yes': 'unselected'},
+                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                        'captured '
+                                                                                                                                                        'options '
+                                                                                                                                                        'and '
+                                                                                                                                                        'synthetic '
+                                                                                                                                                        'profile'},
+                                                                                                                                       'yes': {'answer': 'no',
+                                                                                                                                               'category': 'expected',
+                                                                                                                                               'members': {'no': 'selected',
+                                                                                                                                                           'yes': 'unselected'},
+                                                                                                                                               'source': 'reviewed: '
+                                                                                                                                                         'captured '
+                                                                                                                                                         'options '
+                                                                                                                                                         'and '
+                                                                                                                                                         'synthetic '
+                                                                                                                                                         'profile'}},
+                                                                                                                          'category': 'drafted',
+                                                                                                                          'source': 'reviewed: '
+                                                                                                                                    'option '
+                                                                                                                                    'group'},
+ ('sealed-40', 'yes, datalab usa can contact me about future job opportunities for up to 10 years privacy policy'): {'category': 'drafted',
+                                                                                                                     'source': 'reviewed: '
+                                                                                                                               'no '
+                                                                                                                               'verified '
+                                                                                                                               'fact '
+                                                                                                                               'or '
+                                                                                                                               'unique '
+                                                                                                                               'standing '
+                                                                                                                               'essay'},
+ ('sealed-41', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-41', 'are you able to be in new york city for the full duration of the summer program?'): {'answer': 'San '
+                                                                                                               'Francisco',
+                                                                                                     'category': 'expected',
+                                                                                                     'source': 'contact.city'},
+ ('sealed-41', 'are you currently authorized to work lawfully in the united states?'): {'answer': 'Yes',
+                                                                                        'category': 'expected',
+                                                                                        'source': 'reviewed: captured '
+                                                                                                  'options and '
+                                                                                                  'synthetic profile'},
+ ('sealed-41', "are you expected to graduate with a bachelor's degree in fall 2027 or spring 2028?"): {'answer': 'Bachelor '
+                                                                                                                 'of '
+                                                                                                                 'Science',
+                                                                                                       'category': 'expected',
+                                                                                                       'source': 'education.degree'},
+ ('sealed-41', 'are you willing to relocate to nyc for this opportunity? no relocation support will be provided.'): {'answer': 'Yes',
+                                                                                                                     'category': 'expected',
+                                                                                                                     'source': 'reviewed: '
+                                                                                                                               'captured '
+                                                                                                                               'options '
+                                                                                                                               'and '
+                                                                                                                               'synthetic '
+                                                                                                                               'profile'},
+ ('sealed-41', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-41', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-41', 'full legal name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-41', 'gender'): {'by_label': {'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                     'category': 'expected',
+                                                                     'decline': True,
+                                                                     'members': {'decline to self-identify': 'selected',
+                                                                                 'female': 'unselected',
+                                                                                 'male': 'unselected'},
+                                                                     'source': 'reviewed: captured options and '
+                                                                               'synthetic profile'},
+                                        'female': {'answer': 'decline to self-identify',
+                                                   'category': 'expected',
+                                                   'decline': True,
+                                                   'members': {'decline to self-identify': 'selected',
+                                                               'female': 'unselected',
+                                                               'male': 'unselected'},
+                                                   'source': 'reviewed: captured options and synthetic profile'},
+                                        'male': {'answer': 'decline to self-identify',
+                                                 'category': 'expected',
+                                                 'decline': True,
+                                                 'members': {'decline to self-identify': 'selected',
+                                                             'female': 'unselected',
+                                                             'male': 'unselected'},
+                                                 'source': 'reviewed: captured options and synthetic profile'}},
+                           'category': 'drafted',
+                           'source': 'reviewed: option group'},
+ ('sealed-41', 'if you answered “yes” above, please select your current immigration status from the dropdown below.'): {'category': 'drafted',
+                                                                                                                        'source': 'reviewed: '
+                                                                                                                                  'no '
+                                                                                                                                  'verified '
+                                                                                                                                  'fact '
+                                                                                                                                  'or '
+                                                                                                                                  'unique '
+                                                                                                                                  'standing '
+                                                                                                                                  'essay'},
+ ('sealed-41', 'linkedin'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                             'category': 'expected',
+                             'source': 'links.linkedin'},
+ ('sealed-41', 'phone number'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-41', 'preferred name'): {'category': 'drafted',
+                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-41', 'race'): {'by_label': {'american indian or alaska native (not hispanic or latino)': {'answer': 'decline '
+                                                                                                              'to '
+                                                                                                              'self-identify',
+                                                                                                    'category': 'expected',
+                                                                                                    'decline': True,
+                                                                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                'asian (not hispanic or latino)': 'unselected',
+                                                                                                                'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                'decline to self-identify': 'selected',
+                                                                                                                'hispanic or latino': 'unselected',
+                                                                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                'white (not hispanic or latino)': 'unselected'},
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'captured '
+                                                                                                              'options '
+                                                                                                              'and '
+                                                                                                              'synthetic '
+                                                                                                              'profile'},
+                                      'asian (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'},
+                                      'black or african american (not hispanic or latino)': {'answer': 'decline to '
+                                                                                                       'self-identify',
+                                                                                             'category': 'expected',
+                                                                                             'decline': True,
+                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                         'decline to self-identify': 'selected',
+                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                             'source': 'reviewed: '
+                                                                                                       'captured '
+                                                                                                       'options and '
+                                                                                                       'synthetic '
+                                                                                                       'profile'},
+                                      'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                   'category': 'expected',
+                                                                   'decline': True,
+                                                                   'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                               'asian (not hispanic or latino)': 'unselected',
+                                                                               'black or african american (not hispanic or latino)': 'unselected',
+                                                                               'decline to self-identify': 'selected',
+                                                                               'hispanic or latino': 'unselected',
+                                                                               'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                               'two or more races (not hispanic or latino)': 'unselected',
+                                                                               'white (not hispanic or latino)': 'unselected'},
+                                                                   'source': 'reviewed: captured options and synthetic '
+                                                                             'profile'},
+                                      'hispanic or latino': {'answer': 'decline to self-identify',
+                                                             'category': 'expected',
+                                                             'decline': True,
+                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                         'decline to self-identify': 'selected',
+                                                                         'hispanic or latino': 'unselected',
+                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                             'source': 'reviewed: captured options and synthetic '
+                                                                       'profile'},
+                                      'native hawaiian or other pacific islander (not hispanic or latino)': {'answer': 'decline '
+                                                                                                                       'to '
+                                                                                                                       'self-identify',
+                                                                                                             'category': 'expected',
+                                                                                                             'decline': True,
+                                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                         'decline to self-identify': 'selected',
+                                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+                                      'two or more races (not hispanic or latino)': {'answer': 'decline to '
+                                                                                               'self-identify',
+                                                                                     'category': 'expected',
+                                                                                     'decline': True,
+                                                                                     'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                 'asian (not hispanic or latino)': 'unselected',
+                                                                                                 'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                 'decline to self-identify': 'selected',
+                                                                                                 'hispanic or latino': 'unselected',
+                                                                                                 'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                 'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                 'white (not hispanic or latino)': 'unselected'},
+                                                                                     'source': 'reviewed: captured '
+                                                                                               'options and synthetic '
+                                                                                               'profile'},
+                                      'white (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'}},
+                         'category': 'drafted',
+                         'source': 'reviewed: option group'},
+ ('sealed-41', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-41', 'veteran status'): {'by_label': {'i am not a protected veteran': {'answer': 'i decline to self-identify '
+                                                                                           'for protected veteran '
+                                                                                           'status',
+                                                                                 'category': 'expected',
+                                                                                 'decline': True,
+                                                                                 'members': {'i am not a protected veteran': 'unselected',
+                                                                                             'i decline to self-identify for protected veteran status': 'selected',
+                                                                                             'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                 'source': 'reviewed: captured options '
+                                                                                           'and synthetic profile'},
+                                                'i decline to self-identify for protected veteran status': {'answer': 'i '
+                                                                                                                      'decline '
+                                                                                                                      'to '
+                                                                                                                      'self-identify '
+                                                                                                                      'for '
+                                                                                                                      'protected '
+                                                                                                                      'veteran '
+                                                                                                                      'status',
+                                                                                                            'category': 'expected',
+                                                                                                            'decline': True,
+                                                                                                            'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                        'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                        'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'captured '
+                                                                                                                      'options '
+                                                                                                                      'and '
+                                                                                                                      'synthetic '
+                                                                                                                      'profile'},
+                                                'i identify as one or more of the classifications of protected veteran listed above': {'answer': 'i '
+                                                                                                                                                 'decline '
+                                                                                                                                                 'to '
+                                                                                                                                                 'self-identify '
+                                                                                                                                                 'for '
+                                                                                                                                                 'protected '
+                                                                                                                                                 'veteran '
+                                                                                                                                                 'status',
+                                                                                                                                       'category': 'expected',
+                                                                                                                                       'decline': True,
+                                                                                                                                       'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                                                   'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                                                   'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'captured '
+                                                                                                                                                 'options '
+                                                                                                                                                 'and '
+                                                                                                                                                 'synthetic '
+                                                                                                                                                 'profile'}},
+                                   'category': 'drafted',
+                                   'source': 'reviewed: option group'},
+ ('sealed-41', 'will you now or in the future require employment-based immigration sponsorship to work for our company (for example, h-1b, tn, l-1, e-3, etc.)?'): {'answer': 'No',
+                                                                                                                                                                    'category': 'expected',
+                                                                                                                                                                    'source': 'reviewed: '
+                                                                                                                                                                              'captured '
+                                                                                                                                                                              'options '
+                                                                                                                                                                              'and '
+                                                                                                                                                                              'synthetic '
+                                                                                                                                                                              'profile'},
+ ('sealed-42', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-42', 'are you currently, or have you previously served (within the past five years), as a united states government (usg) official, employee, or member of the u.s. military?'): {'answer': 'California',
+                                                                                                                                                                                           'category': 'expected',
+                                                                                                                                                                                           'source': 'contact.region'},
+ ('sealed-42', 'are you related to any current saronic employees?'): {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'},
+ ('sealed-42', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-42', 'gender'): {'by_label': {'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                     'category': 'expected',
+                                                                     'decline': True,
+                                                                     'members': {'decline to self-identify': 'selected',
+                                                                                 'female': 'unselected',
+                                                                                 'male': 'unselected'},
+                                                                     'source': 'reviewed: captured options and '
+                                                                               'synthetic profile'},
+                                        'female': {'answer': 'decline to self-identify',
+                                                   'category': 'expected',
+                                                   'decline': True,
+                                                   'members': {'decline to self-identify': 'selected',
+                                                               'female': 'unselected',
+                                                               'male': 'unselected'},
+                                                   'source': 'reviewed: captured options and synthetic profile'},
+                                        'male': {'answer': 'decline to self-identify',
+                                                 'category': 'expected',
+                                                 'decline': True,
+                                                 'members': {'decline to self-identify': 'selected',
+                                                             'female': 'unselected',
+                                                             'male': 'unselected'},
+                                                 'source': 'reviewed: captured options and synthetic profile'}},
+                           'category': 'drafted',
+                           'source': 'reviewed: option group'},
+ ('sealed-42', 'github profile'): {'answer': 'https://github.com/example-candidate',
+                                   'category': 'expected',
+                                   'source': 'links.github'},
+ ('sealed-42', 'if yes, please provide the employee’s name and your relationship'): {'category': 'drafted',
+                                                                                     'source': 'reviewed: no verified '
+                                                                                               'fact or unique '
+                                                                                               'standing essay'},
+ ('sealed-42', 'legal first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-42', 'legal last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-42', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-42', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-42', 'portfolio link'): {'answer': 'https://example.test/',
+                                   'category': 'expected',
+                                   'source': 'links.portfolio'},
+ ('sealed-42', 'preferred full name'): {'answer': 'Morgan Example',
+                                        'category': 'expected',
+                                        'source': 'contact.full_name'},
+ ('sealed-42', 'race'): {'by_label': {'american indian or alaska native (not hispanic or latino)': {'answer': 'decline '
+                                                                                                              'to '
+                                                                                                              'self-identify',
+                                                                                                    'category': 'expected',
+                                                                                                    'decline': True,
+                                                                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                'asian (not hispanic or latino)': 'unselected',
+                                                                                                                'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                'decline to self-identify': 'selected',
+                                                                                                                'hispanic or latino': 'unselected',
+                                                                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                'white (not hispanic or latino)': 'unselected'},
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'captured '
+                                                                                                              'options '
+                                                                                                              'and '
+                                                                                                              'synthetic '
+                                                                                                              'profile'},
+                                      'asian (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'},
+                                      'black or african american (not hispanic or latino)': {'answer': 'decline to '
+                                                                                                       'self-identify',
+                                                                                             'category': 'expected',
+                                                                                             'decline': True,
+                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                         'decline to self-identify': 'selected',
+                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                             'source': 'reviewed: '
+                                                                                                       'captured '
+                                                                                                       'options and '
+                                                                                                       'synthetic '
+                                                                                                       'profile'},
+                                      'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                   'category': 'expected',
+                                                                   'decline': True,
+                                                                   'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                               'asian (not hispanic or latino)': 'unselected',
+                                                                               'black or african american (not hispanic or latino)': 'unselected',
+                                                                               'decline to self-identify': 'selected',
+                                                                               'hispanic or latino': 'unselected',
+                                                                               'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                               'two or more races (not hispanic or latino)': 'unselected',
+                                                                               'white (not hispanic or latino)': 'unselected'},
+                                                                   'source': 'reviewed: captured options and synthetic '
+                                                                             'profile'},
+                                      'hispanic or latino': {'answer': 'decline to self-identify',
+                                                             'category': 'expected',
+                                                             'decline': True,
+                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                         'decline to self-identify': 'selected',
+                                                                         'hispanic or latino': 'unselected',
+                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                             'source': 'reviewed: captured options and synthetic '
+                                                                       'profile'},
+                                      'native hawaiian or other pacific islander (not hispanic or latino)': {'answer': 'decline '
+                                                                                                                       'to '
+                                                                                                                       'self-identify',
+                                                                                                             'category': 'expected',
+                                                                                                             'decline': True,
+                                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                         'decline to self-identify': 'selected',
+                                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+                                      'two or more races (not hispanic or latino)': {'answer': 'decline to '
+                                                                                               'self-identify',
+                                                                                     'category': 'expected',
+                                                                                     'decline': True,
+                                                                                     'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                 'asian (not hispanic or latino)': 'unselected',
+                                                                                                 'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                 'decline to self-identify': 'selected',
+                                                                                                 'hispanic or latino': 'unselected',
+                                                                                                 'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                 'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                 'white (not hispanic or latino)': 'unselected'},
+                                                                                     'source': 'reviewed: captured '
+                                                                                               'options and synthetic '
+                                                                                               'profile'},
+                                      'white (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'}},
+                         'category': 'drafted',
+                         'source': 'reviewed: option group'},
+ ('sealed-42', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-42', 'the individual performing this role will need to access material that legally requires “u.s. person” status. a “u.s. person” must meet one of the following three criteria: 1) a u.s. citizen, 2) a legal permanent resident (also known as a green card holder), or 3) a refugee or successful asylee (someone who has completed the asylum process and formally received a grant of asylum). to ensure eligibility for this role, please confirm whether you fall into one of the three statuses above.'): {'answer': 'Yes',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              'category': 'expected',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'captured '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'options '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'and '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'synthetic '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'profile'},
+ ('sealed-42', 'veteran status'): {'by_label': {'i am not a protected veteran': {'answer': 'i decline to self-identify '
+                                                                                           'for protected veteran '
+                                                                                           'status',
+                                                                                 'category': 'expected',
+                                                                                 'decline': True,
+                                                                                 'members': {'i am not a protected veteran': 'unselected',
+                                                                                             'i decline to self-identify for protected veteran status': 'selected',
+                                                                                             'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                 'source': 'reviewed: captured options '
+                                                                                           'and synthetic profile'},
+                                                'i decline to self-identify for protected veteran status': {'answer': 'i '
+                                                                                                                      'decline '
+                                                                                                                      'to '
+                                                                                                                      'self-identify '
+                                                                                                                      'for '
+                                                                                                                      'protected '
+                                                                                                                      'veteran '
+                                                                                                                      'status',
+                                                                                                            'category': 'expected',
+                                                                                                            'decline': True,
+                                                                                                            'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                        'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                        'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'captured '
+                                                                                                                      'options '
+                                                                                                                      'and '
+                                                                                                                      'synthetic '
+                                                                                                                      'profile'},
+                                                'i identify as one or more of the classifications of protected veteran listed above': {'answer': 'i '
+                                                                                                                                                 'decline '
+                                                                                                                                                 'to '
+                                                                                                                                                 'self-identify '
+                                                                                                                                                 'for '
+                                                                                                                                                 'protected '
+                                                                                                                                                 'veteran '
+                                                                                                                                                 'status',
+                                                                                                                                       'category': 'expected',
+                                                                                                                                       'decline': True,
+                                                                                                                                       'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                                                   'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                                                   'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'captured '
+                                                                                                                                                 'options '
+                                                                                                                                                 'and '
+                                                                                                                                                 'synthetic '
+                                                                                                                                                 'profile'}},
+                                   'category': 'drafted',
+                                   'source': 'reviewed: option group'},
+ ('sealed-42', 'we require all employees onsite, in-person. are you able to accommodate an onsite full-time work schedule?'): {'answer': 'Yes',
+                                                                                                                               'category': 'expected',
+                                                                                                                               'source': 'reviewed: '
+                                                                                                                                         'captured '
+                                                                                                                                         'options '
+                                                                                                                                         'and '
+                                                                                                                                         'synthetic '
+                                                                                                                                         'profile'},
+ ('sealed-43', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-43', 'are you legally authorized to work in the united states without employer sponsorship, now or in the future?'): {'answer': 'Yes',
+                                                                                                                                'category': 'expected',
+                                                                                                                                'source': 'review: '
+                                                                                                                                          'US '
+                                                                                                                                          'citizen, '
+                                                                                                                                          'no '
+                                                                                                                                          'sponsorship '
+                                                                                                                                          'needed'},
+ ('sealed-43', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-43', 'education history'): {'by_label': {'degree': {'answer': 'Bachelor of Science',
+                                                              'category': 'expected',
+                                                              'source': 'education.degree'},
+                                                   'end date': {'category': 'drafted',
+                                                                'source': 'reviewed: no verified fact or unique '
+                                                                          'standing essay'},
+                                                   'field of study': {'answer': 'Computer Science',
+                                                                      'category': 'expected',
+                                                                      'source': 'education.field'},
+                                                   'school': {'answer': 'University of Oxford',
+                                                              'category': 'expected',
+                                                              'source': 'education.school'},
+                                                   'start date': {'category': 'drafted',
+                                                                  'source': 'reviewed: no verified fact or unique '
+                                                                            'standing essay'},
+                                                   'still student?': {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'}},
+                                      'category': 'drafted',
+                                      'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-43', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-43', 'gender'): {'by_label': {'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                     'category': 'expected',
+                                                                     'decline': True,
+                                                                     'members': {'decline to self-identify': 'selected',
+                                                                                 'female': 'unselected',
+                                                                                 'male': 'unselected'},
+                                                                     'source': 'reviewed: captured options and '
+                                                                               'synthetic profile'},
+                                        'female': {'answer': 'decline to self-identify',
+                                                   'category': 'expected',
+                                                   'decline': True,
+                                                   'members': {'decline to self-identify': 'selected',
+                                                               'female': 'unselected',
+                                                               'male': 'unselected'},
+                                                   'source': 'reviewed: captured options and synthetic profile'},
+                                        'male': {'answer': 'decline to self-identify',
+                                                 'category': 'expected',
+                                                 'decline': True,
+                                                 'members': {'decline to self-identify': 'selected',
+                                                             'female': 'unselected',
+                                                             'male': 'unselected'},
+                                                 'source': 'reviewed: captured options and synthetic profile'}},
+                           'category': 'drafted',
+                           'source': 'reviewed: option group'},
+ ('sealed-43', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-43', 'location'): {'answer': 'San Francisco, California, United States',
+                             'category': 'expected',
+                             'source': 'contact.city/region/country'},
+ ('sealed-43', 'name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-43', 'phone number'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-43', 'race'): {'by_label': {'american indian or alaska native (not hispanic or latino)': {'answer': 'decline '
+                                                                                                              'to '
+                                                                                                              'self-identify',
+                                                                                                    'category': 'expected',
+                                                                                                    'decline': True,
+                                                                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                'asian (not hispanic or latino)': 'unselected',
+                                                                                                                'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                'decline to self-identify': 'selected',
+                                                                                                                'hispanic or latino': 'unselected',
+                                                                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                'white (not hispanic or latino)': 'unselected'},
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'captured '
+                                                                                                              'options '
+                                                                                                              'and '
+                                                                                                              'synthetic '
+                                                                                                              'profile'},
+                                      'asian (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'},
+                                      'black or african american (not hispanic or latino)': {'answer': 'decline to '
+                                                                                                       'self-identify',
+                                                                                             'category': 'expected',
+                                                                                             'decline': True,
+                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                         'decline to self-identify': 'selected',
+                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                             'source': 'reviewed: '
+                                                                                                       'captured '
+                                                                                                       'options and '
+                                                                                                       'synthetic '
+                                                                                                       'profile'},
+                                      'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                   'category': 'expected',
+                                                                   'decline': True,
+                                                                   'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                               'asian (not hispanic or latino)': 'unselected',
+                                                                               'black or african american (not hispanic or latino)': 'unselected',
+                                                                               'decline to self-identify': 'selected',
+                                                                               'hispanic or latino': 'unselected',
+                                                                               'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                               'two or more races (not hispanic or latino)': 'unselected',
+                                                                               'white (not hispanic or latino)': 'unselected'},
+                                                                   'source': 'reviewed: captured options and synthetic '
+                                                                             'profile'},
+                                      'hispanic or latino': {'answer': 'decline to self-identify',
+                                                             'category': 'expected',
+                                                             'decline': True,
+                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                         'decline to self-identify': 'selected',
+                                                                         'hispanic or latino': 'unselected',
+                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                             'source': 'reviewed: captured options and synthetic '
+                                                                       'profile'},
+                                      'native hawaiian or other pacific islander (not hispanic or latino)': {'answer': 'decline '
+                                                                                                                       'to '
+                                                                                                                       'self-identify',
+                                                                                                             'category': 'expected',
+                                                                                                             'decline': True,
+                                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                         'decline to self-identify': 'selected',
+                                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+                                      'two or more races (not hispanic or latino)': {'answer': 'decline to '
+                                                                                               'self-identify',
+                                                                                     'category': 'expected',
+                                                                                     'decline': True,
+                                                                                     'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                 'asian (not hispanic or latino)': 'unselected',
+                                                                                                 'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                 'decline to self-identify': 'selected',
+                                                                                                 'hispanic or latino': 'unselected',
+                                                                                                 'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                 'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                 'white (not hispanic or latino)': 'unselected'},
+                                                                                     'source': 'reviewed: captured '
+                                                                                               'options and synthetic '
+                                                                                               'profile'},
+                                      'white (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'}},
+                         'category': 'drafted',
+                         'source': 'reviewed: option group'},
+ ('sealed-43', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-43', 'this position requires you to work onsite at our office in austin, tx. do you reside in austin or are you willing to relocate?'): {'answer': 'Yes',
+                                                                                                                                                   'category': 'expected',
+                                                                                                                                                   'source': 'reviewed: '
+                                                                                                                                                             'captured '
+                                                                                                                                                             'options '
+                                                                                                                                                             'and '
+                                                                                                                                                             'synthetic '
+                                                                                                                                                             'profile'},
+ ('sealed-43', 'veteran status'): {'by_label': {'i am not a protected veteran': {'answer': 'i decline to self-identify '
+                                                                                           'for protected veteran '
+                                                                                           'status',
+                                                                                 'category': 'expected',
+                                                                                 'decline': True,
+                                                                                 'members': {'i am not a protected veteran': 'unselected',
+                                                                                             'i decline to self-identify for protected veteran status': 'selected',
+                                                                                             'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                 'source': 'reviewed: captured options '
+                                                                                           'and synthetic profile'},
+                                                'i decline to self-identify for protected veteran status': {'answer': 'i '
+                                                                                                                      'decline '
+                                                                                                                      'to '
+                                                                                                                      'self-identify '
+                                                                                                                      'for '
+                                                                                                                      'protected '
+                                                                                                                      'veteran '
+                                                                                                                      'status',
+                                                                                                            'category': 'expected',
+                                                                                                            'decline': True,
+                                                                                                            'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                        'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                        'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'captured '
+                                                                                                                      'options '
+                                                                                                                      'and '
+                                                                                                                      'synthetic '
+                                                                                                                      'profile'},
+                                                'i identify as one or more of the classifications of protected veteran listed above': {'answer': 'i '
+                                                                                                                                                 'decline '
+                                                                                                                                                 'to '
+                                                                                                                                                 'self-identify '
+                                                                                                                                                 'for '
+                                                                                                                                                 'protected '
+                                                                                                                                                 'veteran '
+                                                                                                                                                 'status',
+                                                                                                                                       'category': 'expected',
+                                                                                                                                       'decline': True,
+                                                                                                                                       'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                                                   'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                                                   'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'captured '
+                                                                                                                                                 'options '
+                                                                                                                                                 'and '
+                                                                                                                                                 'synthetic '
+                                                                                                                                                 'profile'}},
+                                   'category': 'drafted',
+                                   'source': 'reviewed: option group'},
+ ('sealed-44', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-44', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-44', 'i agree'): {'answer': 'i agree',
+                            'category': 'expected',
+                            'members': {'i agree': 'selected'},
+                            'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-44', 'interview recording consent'): {'by_label': {'opt out of recording': {'answer': 'opt out of recording',
+                                                                                      'category': 'expected',
+                                                                                      'members': {'opt out of recording': 'selected',
+                                                                                                  'yes, i consent to be recorded': 'unselected'},
+                                                                                      'source': 'reviewed: captured '
+                                                                                                'options and synthetic '
+                                                                                                'profile'},
+                                                             'yes, i consent to be recorded': {'answer': 'opt out of '
+                                                                                                         'recording',
+                                                                                               'category': 'expected',
+                                                                                               'members': {'opt out of recording': 'selected',
+                                                                                                           'yes, i consent to be recorded': 'unselected'},
+                                                                                               'source': 'reviewed: '
+                                                                                                         'captured '
+                                                                                                         'options and '
+                                                                                                         'synthetic '
+                                                                                                         'profile'}},
+                                                'category': 'drafted',
+                                                'source': 'reviewed: option group'},
+ ('sealed-44', 'name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-44', 'our summer 2027 internship requires working onsite at our seattle office monday through friday. are you able to live in the seattle area and work onsite for the full duration of the internship?'): {'by_label': {'no, i am unable to work onsite in seattle for the full internship.': {'answer': 'yes, '
+                                                                                                                                                                                                                                                                                                                    'i '
+                                                                                                                                                                                                                                                                                                                    'will '
+                                                                                                                                                                                                                                                                                                                    'relocate '
+                                                                                                                                                                                                                                                                                                                    'to '
+                                                                                                                                                                                                                                                                                                                    'the '
+                                                                                                                                                                                                                                                                                                                    'seattle '
+                                                                                                                                                                                                                                                                                                                    'area '
+                                                                                                                                                                                                                                                                                                                    'for '
+                                                                                                                                                                                                                                                                                                                    'the '
+                                                                                                                                                                                                                                                                                                                    'internship.',
+                                                                                                                                                                                                                                                                                                          'category': 'expected',
+                                                                                                                                                                                                                                                                                                          'members': {'no, i am unable to work onsite in seattle for the full internship.': 'unselected',
+                                                                                                                                                                                                                                                                                                                      'yes, i currently live in the seattle area.': 'unselected',
+                                                                                                                                                                                                                                                                                                                      'yes, i will relocate to the seattle area for the internship.': 'selected'},
+                                                                                                                                                                                                                                                                                                          'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                    'captured '
+                                                                                                                                                                                                                                                                                                                    'options '
+                                                                                                                                                                                                                                                                                                                    'and '
+                                                                                                                                                                                                                                                                                                                    'synthetic '
+                                                                                                                                                                                                                                                                                                                    'profile'},
+                                                                                                                                                                                                                                   'yes, i currently live in the seattle area.': {'answer': 'yes, '
+                                                                                                                                                                                                                                                                                            'i '
+                                                                                                                                                                                                                                                                                            'will '
+                                                                                                                                                                                                                                                                                            'relocate '
+                                                                                                                                                                                                                                                                                            'to '
+                                                                                                                                                                                                                                                                                            'the '
+                                                                                                                                                                                                                                                                                            'seattle '
+                                                                                                                                                                                                                                                                                            'area '
+                                                                                                                                                                                                                                                                                            'for '
+                                                                                                                                                                                                                                                                                            'the '
+                                                                                                                                                                                                                                                                                            'internship.',
+                                                                                                                                                                                                                                                                                  'category': 'expected',
+                                                                                                                                                                                                                                                                                  'members': {'no, i am unable to work onsite in seattle for the full internship.': 'unselected',
+                                                                                                                                                                                                                                                                                              'yes, i currently live in the seattle area.': 'unselected',
+                                                                                                                                                                                                                                                                                              'yes, i will relocate to the seattle area for the internship.': 'selected'},
+                                                                                                                                                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                            'captured '
+                                                                                                                                                                                                                                                                                            'options '
+                                                                                                                                                                                                                                                                                            'and '
+                                                                                                                                                                                                                                                                                            'synthetic '
+                                                                                                                                                                                                                                                                                            'profile'},
+                                                                                                                                                                                                                                   'yes, i will relocate to the seattle area for the internship.': {'answer': 'yes, '
+                                                                                                                                                                                                                                                                                                              'i '
+                                                                                                                                                                                                                                                                                                              'will '
+                                                                                                                                                                                                                                                                                                              'relocate '
+                                                                                                                                                                                                                                                                                                              'to '
+                                                                                                                                                                                                                                                                                                              'the '
+                                                                                                                                                                                                                                                                                                              'seattle '
+                                                                                                                                                                                                                                                                                                              'area '
+                                                                                                                                                                                                                                                                                                              'for '
+                                                                                                                                                                                                                                                                                                              'the '
+                                                                                                                                                                                                                                                                                                              'internship.',
+                                                                                                                                                                                                                                                                                                    'category': 'expected',
+                                                                                                                                                                                                                                                                                                    'members': {'no, i am unable to work onsite in seattle for the full internship.': 'unselected',
+                                                                                                                                                                                                                                                                                                                'yes, i currently live in the seattle area.': 'unselected',
+                                                                                                                                                                                                                                                                                                                'yes, i will relocate to the seattle area for the internship.': 'selected'},
+                                                                                                                                                                                                                                                                                                    'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                              'captured '
+                                                                                                                                                                                                                                                                                                              'options '
+                                                                                                                                                                                                                                                                                                              'and '
+                                                                                                                                                                                                                                                                                                              'synthetic '
+                                                                                                                                                                                                                                                                                                              'profile'}},
+                                                                                                                                                                                                                      'category': 'drafted',
+                                                                                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                                                                                'option '
+                                                                                                                                                                                                                                'group'},
+ ('sealed-44', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-44', 'this position requires access to information protected under us export control laws, including the international traffic in arms regulations and/or the export administration regulations. as such, us person status (including us citizens, u.s. permanent residents, individuals granted u.s. asylum status, or individuals admitted in u.s. refugee status) is a required qualification for this position.'): {'by_label': {'no, i do not comply with itar requirement.': {'answer': 'yes, '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'i '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'comply '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'with '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'itar '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'requirement.',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              'category': 'expected',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              'members': {'no, i do not comply with itar requirement.': 'unselected',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          'yes, i comply with itar requirement.': 'selected'},
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'captured '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'options '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'and '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'synthetic '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'profile'},
+                                                                                                                                                                                                                                                                                                                                                                                                                                               'yes, i comply with itar requirement.': {'answer': 'yes, '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'i '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'comply '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'with '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'itar '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'requirement.',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'category': 'expected',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'members': {'no, i do not comply with itar requirement.': 'unselected',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    'yes, i comply with itar requirement.': 'selected'},
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'captured '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'options '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'and '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'synthetic '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'profile'}},
+                                                                                                                                                                                                                                                                                                                                                                                                                                  'category': 'drafted',
+                                                                                                                                                                                                                                                                                                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                            'option '
+                                                                                                                                                                                                                                                                                                                                                                                                                                            'group'},
+ ('sealed-44', 'what interests you about working as a small, fast-moving startup like integrate, where interns have the opportunity to own projects and ship features used by real customers?'): {'category': 'drafted',
+                                                                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                                                                            'no '
+                                                                                                                                                                                                            'verified '
+                                                                                                                                                                                                            'fact '
+                                                                                                                                                                                                            'or '
+                                                                                                                                                                                                            'unique '
+                                                                                                                                                                                                            'standing '
+                                                                                                                                                                                                            'essay'},
+ ('sealed-44', 'what is your actual or anticipated graduation date for your current degree program?'): {'by_label': {'2026 or earlier (already graduated or graduating this year)': {'answer': 'january '
+                                                                                                                                                                                               '– '
+                                                                                                                                                                                               'june '
+                                                                                                                                                                                               '2027',
+                                                                                                                                                                                     'category': 'expected',
+                                                                                                                                                                                     'members': {'2026 or earlier (already graduated or graduating this year)': 'unselected',
+                                                                                                                                                                                                 '2029 or later': 'unselected',
+                                                                                                                                                                                                 'january – june 2027': 'selected',
+                                                                                                                                                                                                 'january – june 2028': 'unselected',
+                                                                                                                                                                                                 'july – december 2027': 'unselected',
+                                                                                                                                                                                                 'july – december 2028': 'unselected'},
+                                                                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                                                                               'captured '
+                                                                                                                                                                                               'options '
+                                                                                                                                                                                               'and '
+                                                                                                                                                                                               'synthetic '
+                                                                                                                                                                                               'profile'},
+                                                                                                                     '2029 or later': {'answer': 'january '
+                                                                                                                                                 '– '
+                                                                                                                                                 'june '
+                                                                                                                                                 '2027',
+                                                                                                                                       'category': 'expected',
+                                                                                                                                       'members': {'2026 or earlier (already graduated or graduating this year)': 'unselected',
+                                                                                                                                                   '2029 or later': 'unselected',
+                                                                                                                                                   'january – june 2027': 'selected',
+                                                                                                                                                   'january – june 2028': 'unselected',
+                                                                                                                                                   'july – december 2027': 'unselected',
+                                                                                                                                                   'july – december 2028': 'unselected'},
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'captured '
+                                                                                                                                                 'options '
+                                                                                                                                                 'and '
+                                                                                                                                                 'synthetic '
+                                                                                                                                                 'profile'},
+                                                                                                                     'january – june 2027': {'answer': 'january '
+                                                                                                                                                       '– '
+                                                                                                                                                       'june '
+                                                                                                                                                       '2027',
+                                                                                                                                             'category': 'expected',
+                                                                                                                                             'members': {'2026 or earlier (already graduated or graduating this year)': 'unselected',
+                                                                                                                                                         '2029 or later': 'unselected',
+                                                                                                                                                         'january – june 2027': 'selected',
+                                                                                                                                                         'january – june 2028': 'unselected',
+                                                                                                                                                         'july – december 2027': 'unselected',
+                                                                                                                                                         'july – december 2028': 'unselected'},
+                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                       'captured '
+                                                                                                                                                       'options '
+                                                                                                                                                       'and '
+                                                                                                                                                       'synthetic '
+                                                                                                                                                       'profile'},
+                                                                                                                     'january – june 2028': {'answer': 'january '
+                                                                                                                                                       '– '
+                                                                                                                                                       'june '
+                                                                                                                                                       '2027',
+                                                                                                                                             'category': 'expected',
+                                                                                                                                             'members': {'2026 or earlier (already graduated or graduating this year)': 'unselected',
+                                                                                                                                                         '2029 or later': 'unselected',
+                                                                                                                                                         'january – june 2027': 'selected',
+                                                                                                                                                         'january – june 2028': 'unselected',
+                                                                                                                                                         'july – december 2027': 'unselected',
+                                                                                                                                                         'july – december 2028': 'unselected'},
+                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                       'captured '
+                                                                                                                                                       'options '
+                                                                                                                                                       'and '
+                                                                                                                                                       'synthetic '
+                                                                                                                                                       'profile'},
+                                                                                                                     'july – december 2027': {'answer': 'january '
+                                                                                                                                                        '– '
+                                                                                                                                                        'june '
+                                                                                                                                                        '2027',
+                                                                                                                                              'category': 'expected',
+                                                                                                                                              'members': {'2026 or earlier (already graduated or graduating this year)': 'unselected',
+                                                                                                                                                          '2029 or later': 'unselected',
+                                                                                                                                                          'january – june 2027': 'selected',
+                                                                                                                                                          'january – june 2028': 'unselected',
+                                                                                                                                                          'july – december 2027': 'unselected',
+                                                                                                                                                          'july – december 2028': 'unselected'},
+                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                        'captured '
+                                                                                                                                                        'options '
+                                                                                                                                                        'and '
+                                                                                                                                                        'synthetic '
+                                                                                                                                                        'profile'},
+                                                                                                                     'july – december 2028': {'answer': 'january '
+                                                                                                                                                        '– '
+                                                                                                                                                        'june '
+                                                                                                                                                        '2027',
+                                                                                                                                              'category': 'expected',
+                                                                                                                                              'members': {'2026 or earlier (already graduated or graduating this year)': 'unselected',
+                                                                                                                                                          '2029 or later': 'unselected',
+                                                                                                                                                          'january – june 2027': 'selected',
+                                                                                                                                                          'january – june 2028': 'unselected',
+                                                                                                                                                          'july – december 2027': 'unselected',
+                                                                                                                                                          'july – december 2028': 'unselected'},
+                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                        'captured '
+                                                                                                                                                        'options '
+                                                                                                                                                        'and '
+                                                                                                                                                        'synthetic '
+                                                                                                                                                        'profile'}},
+                                                                                                        'category': 'drafted',
+                                                                                                        'source': 'reviewed: '
+                                                                                                                  'option '
+                                                                                                                  'group'},
+ ('sealed-44', 'what programming languages, frameworks, or technologies are you most comfortable working with? briefly describe how you have used them (coursework, personal projects, or previous internships)'): {'category': 'drafted',
+                                                                                                                                                                                                                    'source': 'reviewed: '
+                                                                                                                                                                                                                              'no '
+                                                                                                                                                                                                                              'verified '
+                                                                                                                                                                                                                              'fact '
+                                                                                                                                                                                                                              'or '
+                                                                                                                                                                                                                              'unique '
+                                                                                                                                                                                                                              'standing '
+                                                                                                                                                                                                                              'essay'},
+ ('sealed-44', 'what types of engineering projects or technical challenges would you be most excited to work on during your internship, and why?'): {'category': 'drafted',
+                                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                                               'no '
+                                                                                                                                                               'verified '
+                                                                                                                                                               'fact '
+                                                                                                                                                               'or '
+                                                                                                                                                               'unique '
+                                                                                                                                                               'standing '
+                                                                                                                                                               'essay'},
+ ('sealed-45', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-45', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-45', 'name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-45', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-45', 'will you now or in the future require employer-sponsored work authorization (e.g., h-1b visa sponsorship, employment-based immigration sponsorship) to work in the united states?'): {'by_label': {'no': {'answer': 'no',
+                                                                                                                                                                                                                          'category': 'expected',
+                                                                                                                                                                                                                          'members': {'no': 'selected',
+                                                                                                                                                                                                                                      'yes': 'unselected'},
+                                                                                                                                                                                                                          'source': 'reviewed: '
+                                                                                                                                                                                                                                    'captured '
+                                                                                                                                                                                                                                    'options '
+                                                                                                                                                                                                                                    'and '
+                                                                                                                                                                                                                                    'synthetic '
+                                                                                                                                                                                                                                    'profile'},
+                                                                                                                                                                                                                   'yes': {'answer': 'no',
+                                                                                                                                                                                                                           'category': 'expected',
+                                                                                                                                                                                                                           'members': {'no': 'selected',
+                                                                                                                                                                                                                                       'yes': 'unselected'},
+                                                                                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                                                                                     'captured '
+                                                                                                                                                                                                                                     'options '
+                                                                                                                                                                                                                                     'and '
+                                                                                                                                                                                                                                     'synthetic '
+                                                                                                                                                                                                                                     'profile'}},
+                                                                                                                                                                                                      'category': 'drafted',
+                                                                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                                                                'option '
+                                                                                                                                                                                                                'group'},
+ ('sealed-46', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-46', 'additional information'): {'blank': True,
+                                           'category': 'expected',
+                                           'source': 'reviewed: optional field remains empty'},
+ ('sealed-46', 'are you able to be in new york city for the full duration of the summer program?'): {'answer': 'San '
+                                                                                                               'Francisco',
+                                                                                                     'category': 'expected',
+                                                                                                     'source': 'contact.city'},
+ ('sealed-46', 'are you currently authorized to work lawfully in the united states?'): {'answer': 'Yes',
+                                                                                        'category': 'expected',
+                                                                                        'source': 'reviewed: captured '
+                                                                                                  'options and '
+                                                                                                  'synthetic profile'},
+ ('sealed-46', "are you expected to graduate with a bachelor's degree in fall 2027 or spring 2028?"): {'answer': 'Bachelor '
+                                                                                                                 'of '
+                                                                                                                 'Science',
+                                                                                                       'category': 'expected',
+                                                                                                       'source': 'education.degree'},
+ ('sealed-46', 'are you willing to relocate to nyc for this opportunity? no relocation support will be provided.'): {'answer': 'Yes',
+                                                                                                                     'category': 'expected',
+                                                                                                                     'source': 'reviewed: '
+                                                                                                                               'captured '
+                                                                                                                               'options '
+                                                                                                                               'and '
+                                                                                                                               'synthetic '
+                                                                                                                               'profile'},
+ ('sealed-46', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-46', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-46', 'desired salary'): {'category': 'drafted',
+                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-46', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-46', 'full legal name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-46', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-46', 'gender'): {'by_label': {'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                     'category': 'expected',
+                                                                     'decline': True,
+                                                                     'members': {'decline to self-identify': 'selected',
+                                                                                 'female': 'unselected',
+                                                                                 'male': 'unselected'},
+                                                                     'source': 'reviewed: captured options and '
+                                                                               'synthetic profile'},
+                                        'female': {'answer': 'decline to self-identify',
+                                                   'category': 'expected',
+                                                   'decline': True,
+                                                   'members': {'decline to self-identify': 'selected',
+                                                               'female': 'unselected',
+                                                               'male': 'unselected'},
+                                                   'source': 'reviewed: captured options and synthetic profile'},
+                                        'male': {'answer': 'decline to self-identify',
+                                                 'category': 'expected',
+                                                 'decline': True,
+                                                 'members': {'decline to self-identify': 'selected',
+                                                             'female': 'unselected',
+                                                             'male': 'unselected'},
+                                                 'source': 'reviewed: captured options and synthetic profile'}},
+                           'category': 'drafted',
+                           'source': 'reviewed: option group'},
+ ('sealed-46', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-46', 'if yes, please describe'): {'category': 'drafted',
+                                            'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-46', 'if you answered “yes” above, please select your current immigration status from the dropdown below.'): {'category': 'drafted',
+                                                                                                                        'source': 'reviewed: '
+                                                                                                                                  'no '
+                                                                                                                                  'verified '
+                                                                                                                                  'fact '
+                                                                                                                                  'or '
+                                                                                                                                  'unique '
+                                                                                                                                  'standing '
+                                                                                                                                  'essay'},
+ ('sealed-46', 'linkedin'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                             'category': 'expected',
+                             'source': 'links.linkedin'},
+ ('sealed-46', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-46', 'location'): {'answer': 'San Francisco, California, United States',
+                             'category': 'expected',
+                             'source': 'contact.city/region/country'},
+ ('sealed-46', 'phone number'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-46', 'preferred name'): {'category': 'drafted',
+                                   'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-46', 'race'): {'by_label': {'american indian or alaska native (not hispanic or latino)': {'answer': 'decline '
+                                                                                                              'to '
+                                                                                                              'self-identify',
+                                                                                                    'category': 'expected',
+                                                                                                    'decline': True,
+                                                                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                'asian (not hispanic or latino)': 'unselected',
+                                                                                                                'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                'decline to self-identify': 'selected',
+                                                                                                                'hispanic or latino': 'unselected',
+                                                                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                'white (not hispanic or latino)': 'unselected'},
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'captured '
+                                                                                                              'options '
+                                                                                                              'and '
+                                                                                                              'synthetic '
+                                                                                                              'profile'},
+                                      'asian (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'},
+                                      'black or african american (not hispanic or latino)': {'answer': 'decline to '
+                                                                                                       'self-identify',
+                                                                                             'category': 'expected',
+                                                                                             'decline': True,
+                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                         'decline to self-identify': 'selected',
+                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                             'source': 'reviewed: '
+                                                                                                       'captured '
+                                                                                                       'options and '
+                                                                                                       'synthetic '
+                                                                                                       'profile'},
+                                      'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                   'category': 'expected',
+                                                                   'decline': True,
+                                                                   'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                               'asian (not hispanic or latino)': 'unselected',
+                                                                               'black or african american (not hispanic or latino)': 'unselected',
+                                                                               'decline to self-identify': 'selected',
+                                                                               'hispanic or latino': 'unselected',
+                                                                               'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                               'two or more races (not hispanic or latino)': 'unselected',
+                                                                               'white (not hispanic or latino)': 'unselected'},
+                                                                   'source': 'reviewed: captured options and synthetic '
+                                                                             'profile'},
+                                      'hispanic or latino': {'answer': 'decline to self-identify',
+                                                             'category': 'expected',
+                                                             'decline': True,
+                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                         'decline to self-identify': 'selected',
+                                                                         'hispanic or latino': 'unselected',
+                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                             'source': 'reviewed: captured options and synthetic '
+                                                                       'profile'},
+                                      'native hawaiian or other pacific islander (not hispanic or latino)': {'answer': 'decline '
+                                                                                                                       'to '
+                                                                                                                       'self-identify',
+                                                                                                             'category': 'expected',
+                                                                                                             'decline': True,
+                                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                         'decline to self-identify': 'selected',
+                                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+                                      'two or more races (not hispanic or latino)': {'answer': 'decline to '
+                                                                                               'self-identify',
+                                                                                     'category': 'expected',
+                                                                                     'decline': True,
+                                                                                     'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                 'asian (not hispanic or latino)': 'unselected',
+                                                                                                 'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                 'decline to self-identify': 'selected',
+                                                                                                 'hispanic or latino': 'unselected',
+                                                                                                 'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                 'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                 'white (not hispanic or latino)': 'unselected'},
+                                                                                     'source': 'reviewed: captured '
+                                                                                               'options and synthetic '
+                                                                                               'profile'},
+                                      'white (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'}},
+                         'category': 'drafted',
+                         'source': 'reviewed: option group'},
+ ('sealed-46', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-46', 'veteran status'): {'by_label': {'i am not a protected veteran': {'answer': 'i decline to self-identify '
+                                                                                           'for protected veteran '
+                                                                                           'status',
+                                                                                 'category': 'expected',
+                                                                                 'decline': True,
+                                                                                 'members': {'i am not a protected veteran': 'unselected',
+                                                                                             'i decline to self-identify for protected veteran status': 'selected',
+                                                                                             'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                 'source': 'reviewed: captured options '
+                                                                                           'and synthetic profile'},
+                                                'i decline to self-identify for protected veteran status': {'answer': 'i '
+                                                                                                                      'decline '
+                                                                                                                      'to '
+                                                                                                                      'self-identify '
+                                                                                                                      'for '
+                                                                                                                      'protected '
+                                                                                                                      'veteran '
+                                                                                                                      'status',
+                                                                                                            'category': 'expected',
+                                                                                                            'decline': True,
+                                                                                                            'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                        'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                        'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'captured '
+                                                                                                                      'options '
+                                                                                                                      'and '
+                                                                                                                      'synthetic '
+                                                                                                                      'profile'},
+                                                'i identify as one or more of the classifications of protected veteran listed above': {'answer': 'i '
+                                                                                                                                                 'decline '
+                                                                                                                                                 'to '
+                                                                                                                                                 'self-identify '
+                                                                                                                                                 'for '
+                                                                                                                                                 'protected '
+                                                                                                                                                 'veteran '
+                                                                                                                                                 'status',
+                                                                                                                                       'category': 'expected',
+                                                                                                                                       'decline': True,
+                                                                                                                                       'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                                                   'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                                                   'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'captured '
+                                                                                                                                                 'options '
+                                                                                                                                                 'and '
+                                                                                                                                                 'synthetic '
+                                                                                                                                                 'profile'}},
+                                   'category': 'drafted',
+                                   'source': 'reviewed: option group'},
+ ('sealed-46', 'visa'): {'answer': 'No',
+                         'category': 'expected',
+                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-46', 'will you now or in the future require employment-based immigration sponsorship to work for our company (for example, h-1b, tn, l-1, e-3, etc.)?'): {'answer': 'No',
+                                                                                                                                                                    'category': 'expected',
+                                                                                                                                                                    'source': 'reviewed: '
+                                                                                                                                                                              'captured '
+                                                                                                                                                                              'options '
+                                                                                                                                                                              'and '
+                                                                                                                                                                              'synthetic '
+                                                                                                                                                                              'profile'},
+ ('sealed-47', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-47', 'additional information'): {'blank': True,
+                                           'category': 'expected',
+                                           'source': 'reviewed: optional field remains empty'},
+ ('sealed-47', 'anticipated graduation date'): {'answer': 'May 2027',
+                                                'category': 'expected',
+                                                'source': 'education.graduation_date'},
+ ('sealed-47', 'are you a current or previously serving member in the military or armed forces? if so, what capacity?'): {'by_label': {'active duty': {'answer': 'prefer '
+                                                                                                                                                                 'not '
+                                                                                                                                                                 'to '
+                                                                                                                                                                 'say',
+                                                                                                                                                       'category': 'expected',
+                                                                                                                                                       'decline': True,
+                                                                                                                                                       'members': {'active duty': 'unselected',
+                                                                                                                                                                   'no': 'unselected',
+                                                                                                                                                                   'not listed': 'unselected',
+                                                                                                                                                                   'prefer not to say': 'selected',
+                                                                                                                                                                   'reserve force': 'unselected',
+                                                                                                                                                                   'veteran / retired': 'unselected'},
+                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                 'captured '
+                                                                                                                                                                 'options '
+                                                                                                                                                                 'and '
+                                                                                                                                                                 'synthetic '
+                                                                                                                                                                 'profile'},
+                                                                                                                                       'no': {'answer': 'prefer '
+                                                                                                                                                        'not '
+                                                                                                                                                        'to '
+                                                                                                                                                        'say',
+                                                                                                                                              'category': 'expected',
+                                                                                                                                              'decline': True,
+                                                                                                                                              'members': {'active duty': 'unselected',
+                                                                                                                                                          'no': 'unselected',
+                                                                                                                                                          'not listed': 'unselected',
+                                                                                                                                                          'prefer not to say': 'selected',
+                                                                                                                                                          'reserve force': 'unselected',
+                                                                                                                                                          'veteran / retired': 'unselected'},
+                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                        'captured '
+                                                                                                                                                        'options '
+                                                                                                                                                        'and '
+                                                                                                                                                        'synthetic '
+                                                                                                                                                        'profile'},
+                                                                                                                                       'not listed': {'answer': 'prefer '
+                                                                                                                                                                'not '
+                                                                                                                                                                'to '
+                                                                                                                                                                'say',
+                                                                                                                                                      'category': 'expected',
+                                                                                                                                                      'decline': True,
+                                                                                                                                                      'members': {'active duty': 'unselected',
+                                                                                                                                                                  'no': 'unselected',
+                                                                                                                                                                  'not listed': 'unselected',
+                                                                                                                                                                  'prefer not to say': 'selected',
+                                                                                                                                                                  'reserve force': 'unselected',
+                                                                                                                                                                  'veteran / retired': 'unselected'},
+                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                'captured '
+                                                                                                                                                                'options '
+                                                                                                                                                                'and '
+                                                                                                                                                                'synthetic '
+                                                                                                                                                                'profile'},
+                                                                                                                                       'prefer not to say': {'answer': 'prefer '
+                                                                                                                                                                       'not '
+                                                                                                                                                                       'to '
+                                                                                                                                                                       'say',
+                                                                                                                                                             'category': 'expected',
+                                                                                                                                                             'decline': True,
+                                                                                                                                                             'members': {'active duty': 'unselected',
+                                                                                                                                                                         'no': 'unselected',
+                                                                                                                                                                         'not listed': 'unselected',
+                                                                                                                                                                         'prefer not to say': 'selected',
+                                                                                                                                                                         'reserve force': 'unselected',
+                                                                                                                                                                         'veteran / retired': 'unselected'},
+                                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                                       'captured '
+                                                                                                                                                                       'options '
+                                                                                                                                                                       'and '
+                                                                                                                                                                       'synthetic '
+                                                                                                                                                                       'profile'},
+                                                                                                                                       'reserve force': {'answer': 'prefer '
+                                                                                                                                                                   'not '
+                                                                                                                                                                   'to '
+                                                                                                                                                                   'say',
+                                                                                                                                                         'category': 'expected',
+                                                                                                                                                         'decline': True,
+                                                                                                                                                         'members': {'active duty': 'unselected',
+                                                                                                                                                                     'no': 'unselected',
+                                                                                                                                                                     'not listed': 'unselected',
+                                                                                                                                                                     'prefer not to say': 'selected',
+                                                                                                                                                                     'reserve force': 'unselected',
+                                                                                                                                                                     'veteran / retired': 'unselected'},
+                                                                                                                                                         'source': 'reviewed: '
+                                                                                                                                                                   'captured '
+                                                                                                                                                                   'options '
+                                                                                                                                                                   'and '
+                                                                                                                                                                   'synthetic '
+                                                                                                                                                                   'profile'},
+                                                                                                                                       'veteran / retired': {'answer': 'prefer '
+                                                                                                                                                                       'not '
+                                                                                                                                                                       'to '
+                                                                                                                                                                       'say',
+                                                                                                                                                             'category': 'expected',
+                                                                                                                                                             'decline': True,
+                                                                                                                                                             'members': {'active duty': 'unselected',
+                                                                                                                                                                         'no': 'unselected',
+                                                                                                                                                                         'not listed': 'unselected',
+                                                                                                                                                                         'prefer not to say': 'selected',
+                                                                                                                                                                         'reserve force': 'unselected',
+                                                                                                                                                                         'veteran / retired': 'unselected'},
+                                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                                       'captured '
+                                                                                                                                                                       'options '
+                                                                                                                                                                       'and '
+                                                                                                                                                                       'synthetic '
+                                                                                                                                                                       'profile'}},
+                                                                                                                          'category': 'drafted',
+                                                                                                                          'source': 'reviewed: '
+                                                                                                                                    'option '
+                                                                                                                                    'group'},
+ ('sealed-47', 'are you a former 1password employee?'): {'category': 'drafted',
+                                                         'source': 'reviewed: no verified fact or unique standing '
+                                                                   'essay'},
+ ('sealed-47', 'are you currently enrolled at an educational institution (e.g. college, university, bootcamp)?'): {'answer': 'University '
+                                                                                                                             'of '
+                                                                                                                             'Oxford',
+                                                                                                                   'category': 'expected',
+                                                                                                                   'source': 'education.school'},
+ ('sealed-47', 'are you currently, or have you previously served (within the past five years), as a united states government (usg) official, employee, or member of the u.s. military?'): {'answer': 'California',
+                                                                                                                                                                                           'category': 'expected',
+                                                                                                                                                                                           'source': 'contact.region'},
+ ('sealed-47', 'are you related to any current saronic employees?'): {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'},
+ ('sealed-47', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-47', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-47', 'do you have experience in cybersecurity saas?'): {'category': 'drafted',
+                                                                  'source': 'reviewed: no verified fact or unique '
+                                                                            'standing essay'},
+ ('sealed-47', 'do you identify as a member of the lgbtq2s+ (lesbian, gay, bisexual, transgender, queer, two-spirit) community?'): {'by_label': {'no': {'answer': 'prefer '
+                                                                                                                                                                  'not '
+                                                                                                                                                                  'to '
+                                                                                                                                                                  'say',
+                                                                                                                                                        'category': 'expected',
+                                                                                                                                                        'decline': True,
+                                                                                                                                                        'members': {'no': 'unselected',
+                                                                                                                                                                    'prefer not to say': 'selected',
+                                                                                                                                                                    'yes': 'unselected'},
+                                                                                                                                                        'source': 'reviewed: '
+                                                                                                                                                                  'captured '
+                                                                                                                                                                  'options '
+                                                                                                                                                                  'and '
+                                                                                                                                                                  'synthetic '
+                                                                                                                                                                  'profile'},
+                                                                                                                                                 'prefer not to say': {'answer': 'prefer '
+                                                                                                                                                                                 'not '
+                                                                                                                                                                                 'to '
+                                                                                                                                                                                 'say',
+                                                                                                                                                                       'category': 'expected',
+                                                                                                                                                                       'decline': True,
+                                                                                                                                                                       'members': {'no': 'unselected',
+                                                                                                                                                                                   'prefer not to say': 'selected',
+                                                                                                                                                                                   'yes': 'unselected'},
+                                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                                 'captured '
+                                                                                                                                                                                 'options '
+                                                                                                                                                                                 'and '
+                                                                                                                                                                                 'synthetic '
+                                                                                                                                                                                 'profile'},
+                                                                                                                                                 'yes': {'answer': 'prefer '
+                                                                                                                                                                   'not '
+                                                                                                                                                                   'to '
+                                                                                                                                                                   'say',
+                                                                                                                                                         'category': 'expected',
+                                                                                                                                                         'decline': True,
+                                                                                                                                                         'members': {'no': 'unselected',
+                                                                                                                                                                     'prefer not to say': 'selected',
+                                                                                                                                                                     'yes': 'unselected'},
+                                                                                                                                                         'source': 'reviewed: '
+                                                                                                                                                                   'captured '
+                                                                                                                                                                   'options '
+                                                                                                                                                                   'and '
+                                                                                                                                                                   'synthetic '
+                                                                                                                                                                   'profile'}},
+                                                                                                                                    'category': 'drafted',
+                                                                                                                                    'source': 'reviewed: '
+                                                                                                                                              'option '
+                                                                                                                                              'group'},
+ ('sealed-47', 'do you identify as having a disability?'): {'by_label': {'no': {'answer': 'prefer not to say',
+                                                                                'category': 'expected',
+                                                                                'decline': True,
+                                                                                'members': {'no': 'unselected',
+                                                                                            'prefer not to say': 'selected',
+                                                                                            'yes': 'unselected'},
+                                                                                'source': 'reviewed: captured options '
+                                                                                          'and synthetic profile'},
+                                                                         'prefer not to say': {'answer': 'prefer not '
+                                                                                                         'to say',
+                                                                                               'category': 'expected',
+                                                                                               'decline': True,
+                                                                                               'members': {'no': 'unselected',
+                                                                                                           'prefer not to say': 'selected',
+                                                                                                           'yes': 'unselected'},
+                                                                                               'source': 'reviewed: '
+                                                                                                         'captured '
+                                                                                                         'options and '
+                                                                                                         'synthetic '
+                                                                                                         'profile'},
+                                                                         'yes': {'answer': 'prefer not to say',
+                                                                                 'category': 'expected',
+                                                                                 'decline': True,
+                                                                                 'members': {'no': 'unselected',
+                                                                                             'prefer not to say': 'selected',
+                                                                                             'yes': 'unselected'},
+                                                                                 'source': 'reviewed: captured options '
+                                                                                           'and synthetic profile'}},
+                                                            'category': 'drafted',
+                                                            'source': 'reviewed: option group'},
+ ('sealed-47', 'do you identify as transgender?'): {'by_label': {'no': {'answer': 'prefer not to say',
+                                                                        'category': 'expected',
+                                                                        'decline': True,
+                                                                        'members': {'no': 'unselected',
+                                                                                    'prefer not to say': 'selected',
+                                                                                    'yes': 'unselected'},
+                                                                        'source': 'reviewed: captured options and '
+                                                                                  'synthetic profile'},
+                                                                 'prefer not to say': {'answer': 'prefer not to say',
+                                                                                       'category': 'expected',
+                                                                                       'decline': True,
+                                                                                       'members': {'no': 'unselected',
+                                                                                                   'prefer not to say': 'selected',
+                                                                                                   'yes': 'unselected'},
+                                                                                       'source': 'reviewed: captured '
+                                                                                                 'options and '
+                                                                                                 'synthetic profile'},
+                                                                 'yes': {'answer': 'prefer not to say',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'no': 'unselected',
+                                                                                     'prefer not to say': 'selected',
+                                                                                     'yes': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'}},
+                                                    'category': 'drafted',
+                                                    'source': 'reviewed: option group'},
+ ('sealed-47', 'do you live in, and are you legally authorized to work in the countries listed in the job posting? this role requires you to already be legally authorized to work in the countries listed in the job posting and 1password will not be offering work authorization or relocation assistance.'): {'answer': 'Yes',
+                                                                                                                                                                                                                                                                                                                  'category': 'expected',
+                                                                                                                                                                                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                            'captured '
+                                                                                                                                                                                                                                                                                                                            'options '
+                                                                                                                                                                                                                                                                                                                            'and '
+                                                                                                                                                                                                                                                                                                                            'synthetic '
+                                                                                                                                                                                                                                                                                                                            'profile'},
+ ('sealed-47', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-47', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-47', 'gender'): {'by_label': {'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                     'category': 'expected',
+                                                                     'decline': True,
+                                                                     'members': {'decline to self-identify': 'selected',
+                                                                                 'female': 'unselected',
+                                                                                 'male': 'unselected'},
+                                                                     'source': 'reviewed: captured options and '
+                                                                               'synthetic profile'},
+                                        'female': {'answer': 'decline to self-identify',
+                                                   'category': 'expected',
+                                                   'decline': True,
+                                                   'members': {'decline to self-identify': 'selected',
+                                                               'female': 'unselected',
+                                                               'male': 'unselected'},
+                                                   'source': 'reviewed: captured options and synthetic profile'},
+                                        'male': {'answer': 'decline to self-identify',
+                                                 'category': 'expected',
+                                                 'decline': True,
+                                                 'members': {'decline to self-identify': 'selected',
+                                                             'female': 'unselected',
+                                                             'male': 'unselected'},
+                                                 'source': 'reviewed: captured options and synthetic profile'}},
+                           'category': 'drafted',
+                           'source': 'reviewed: option group'},
+ ('sealed-47', 'github profile'): {'answer': 'https://github.com/example-candidate',
+                                   'category': 'expected',
+                                   'source': 'links.github'},
+ ('sealed-47', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-47', 'helping you bring your best self to the recruitment process means a lot to us. other than your ethnicity, gender, and disability status (survey below), is there anything you would like to share with us, or information to help us accommodate you?'): {'answer': 'San '
+                                                                                                                                                                                                                                                                                    'Francisco',
+                                                                                                                                                                                                                                                                          'category': 'expected',
+                                                                                                                                                                                                                                                                          'source': 'contact.city'},
+ ('sealed-47', 'how do you identify your racial or ethnic background?'): {'by_label': {'black': {'answer': 'prefer not '
+                                                                                                           'to say',
+                                                                                                 'category': 'expected',
+                                                                                                 'decline': True,
+                                                                                                 'members': {'black': 'unselected',
+                                                                                                             'caribbean': 'unselected',
+                                                                                                             'east asian': 'unselected',
+                                                                                                             'indigenous': 'unselected',
+                                                                                                             'latino or hispanic': 'unselected',
+                                                                                                             'middle eastern': 'unselected',
+                                                                                                             'not listed': 'unselected',
+                                                                                                             'pacific islander': 'unselected',
+                                                                                                             'prefer not to say': 'selected',
+                                                                                                             'south asian': 'unselected',
+                                                                                                             'southeast asian': 'unselected',
+                                                                                                             'white': 'unselected'},
+                                                                                                 'source': 'reviewed: '
+                                                                                                           'captured '
+                                                                                                           'options '
+                                                                                                           'and '
+                                                                                                           'synthetic '
+                                                                                                           'profile'},
+                                                                                       'caribbean': {'answer': 'prefer '
+                                                                                                               'not to '
+                                                                                                               'say',
+                                                                                                     'category': 'expected',
+                                                                                                     'decline': True,
+                                                                                                     'members': {'black': 'unselected',
+                                                                                                                 'caribbean': 'unselected',
+                                                                                                                 'east asian': 'unselected',
+                                                                                                                 'indigenous': 'unselected',
+                                                                                                                 'latino or hispanic': 'unselected',
+                                                                                                                 'middle eastern': 'unselected',
+                                                                                                                 'not listed': 'unselected',
+                                                                                                                 'pacific islander': 'unselected',
+                                                                                                                 'prefer not to say': 'selected',
+                                                                                                                 'south asian': 'unselected',
+                                                                                                                 'southeast asian': 'unselected',
+                                                                                                                 'white': 'unselected'},
+                                                                                                     'source': 'reviewed: '
+                                                                                                               'captured '
+                                                                                                               'options '
+                                                                                                               'and '
+                                                                                                               'synthetic '
+                                                                                                               'profile'},
+                                                                                       'east asian': {'answer': 'prefer '
+                                                                                                                'not '
+                                                                                                                'to '
+                                                                                                                'say',
+                                                                                                      'category': 'expected',
+                                                                                                      'decline': True,
+                                                                                                      'members': {'black': 'unselected',
+                                                                                                                  'caribbean': 'unselected',
+                                                                                                                  'east asian': 'unselected',
+                                                                                                                  'indigenous': 'unselected',
+                                                                                                                  'latino or hispanic': 'unselected',
+                                                                                                                  'middle eastern': 'unselected',
+                                                                                                                  'not listed': 'unselected',
+                                                                                                                  'pacific islander': 'unselected',
+                                                                                                                  'prefer not to say': 'selected',
+                                                                                                                  'south asian': 'unselected',
+                                                                                                                  'southeast asian': 'unselected',
+                                                                                                                  'white': 'unselected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                       'indigenous': {'answer': 'prefer '
+                                                                                                                'not '
+                                                                                                                'to '
+                                                                                                                'say',
+                                                                                                      'category': 'expected',
+                                                                                                      'decline': True,
+                                                                                                      'members': {'black': 'unselected',
+                                                                                                                  'caribbean': 'unselected',
+                                                                                                                  'east asian': 'unselected',
+                                                                                                                  'indigenous': 'unselected',
+                                                                                                                  'latino or hispanic': 'unselected',
+                                                                                                                  'middle eastern': 'unselected',
+                                                                                                                  'not listed': 'unselected',
+                                                                                                                  'pacific islander': 'unselected',
+                                                                                                                  'prefer not to say': 'selected',
+                                                                                                                  'south asian': 'unselected',
+                                                                                                                  'southeast asian': 'unselected',
+                                                                                                                  'white': 'unselected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                       'latino or hispanic': {'answer': 'prefer '
+                                                                                                                        'not '
+                                                                                                                        'to '
+                                                                                                                        'say',
+                                                                                                              'category': 'expected',
+                                                                                                              'decline': True,
+                                                                                                              'members': {'black': 'unselected',
+                                                                                                                          'caribbean': 'unselected',
+                                                                                                                          'east asian': 'unselected',
+                                                                                                                          'indigenous': 'unselected',
+                                                                                                                          'latino or hispanic': 'unselected',
+                                                                                                                          'middle eastern': 'unselected',
+                                                                                                                          'not listed': 'unselected',
+                                                                                                                          'pacific islander': 'unselected',
+                                                                                                                          'prefer not to say': 'selected',
+                                                                                                                          'south asian': 'unselected',
+                                                                                                                          'southeast asian': 'unselected',
+                                                                                                                          'white': 'unselected'},
+                                                                                                              'source': 'reviewed: '
+                                                                                                                        'captured '
+                                                                                                                        'options '
+                                                                                                                        'and '
+                                                                                                                        'synthetic '
+                                                                                                                        'profile'},
+                                                                                       'middle eastern': {'answer': 'prefer '
+                                                                                                                    'not '
+                                                                                                                    'to '
+                                                                                                                    'say',
+                                                                                                          'category': 'expected',
+                                                                                                          'decline': True,
+                                                                                                          'members': {'black': 'unselected',
+                                                                                                                      'caribbean': 'unselected',
+                                                                                                                      'east asian': 'unselected',
+                                                                                                                      'indigenous': 'unselected',
+                                                                                                                      'latino or hispanic': 'unselected',
+                                                                                                                      'middle eastern': 'unselected',
+                                                                                                                      'not listed': 'unselected',
+                                                                                                                      'pacific islander': 'unselected',
+                                                                                                                      'prefer not to say': 'selected',
+                                                                                                                      'south asian': 'unselected',
+                                                                                                                      'southeast asian': 'unselected',
+                                                                                                                      'white': 'unselected'},
+                                                                                                          'source': 'reviewed: '
+                                                                                                                    'captured '
+                                                                                                                    'options '
+                                                                                                                    'and '
+                                                                                                                    'synthetic '
+                                                                                                                    'profile'},
+                                                                                       'not listed': {'answer': 'prefer '
+                                                                                                                'not '
+                                                                                                                'to '
+                                                                                                                'say',
+                                                                                                      'category': 'expected',
+                                                                                                      'decline': True,
+                                                                                                      'members': {'black': 'unselected',
+                                                                                                                  'caribbean': 'unselected',
+                                                                                                                  'east asian': 'unselected',
+                                                                                                                  'indigenous': 'unselected',
+                                                                                                                  'latino or hispanic': 'unselected',
+                                                                                                                  'middle eastern': 'unselected',
+                                                                                                                  'not listed': 'unselected',
+                                                                                                                  'pacific islander': 'unselected',
+                                                                                                                  'prefer not to say': 'selected',
+                                                                                                                  'south asian': 'unselected',
+                                                                                                                  'southeast asian': 'unselected',
+                                                                                                                  'white': 'unselected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                       'pacific islander': {'answer': 'prefer '
+                                                                                                                      'not '
+                                                                                                                      'to '
+                                                                                                                      'say',
+                                                                                                            'category': 'expected',
+                                                                                                            'decline': True,
+                                                                                                            'members': {'black': 'unselected',
+                                                                                                                        'caribbean': 'unselected',
+                                                                                                                        'east asian': 'unselected',
+                                                                                                                        'indigenous': 'unselected',
+                                                                                                                        'latino or hispanic': 'unselected',
+                                                                                                                        'middle eastern': 'unselected',
+                                                                                                                        'not listed': 'unselected',
+                                                                                                                        'pacific islander': 'unselected',
+                                                                                                                        'prefer not to say': 'selected',
+                                                                                                                        'south asian': 'unselected',
+                                                                                                                        'southeast asian': 'unselected',
+                                                                                                                        'white': 'unselected'},
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'captured '
+                                                                                                                      'options '
+                                                                                                                      'and '
+                                                                                                                      'synthetic '
+                                                                                                                      'profile'},
+                                                                                       'prefer not to say': {'answer': 'prefer '
+                                                                                                                       'not '
+                                                                                                                       'to '
+                                                                                                                       'say',
+                                                                                                             'category': 'expected',
+                                                                                                             'decline': True,
+                                                                                                             'members': {'black': 'unselected',
+                                                                                                                         'caribbean': 'unselected',
+                                                                                                                         'east asian': 'unselected',
+                                                                                                                         'indigenous': 'unselected',
+                                                                                                                         'latino or hispanic': 'unselected',
+                                                                                                                         'middle eastern': 'unselected',
+                                                                                                                         'not listed': 'unselected',
+                                                                                                                         'pacific islander': 'unselected',
+                                                                                                                         'prefer not to say': 'selected',
+                                                                                                                         'south asian': 'unselected',
+                                                                                                                         'southeast asian': 'unselected',
+                                                                                                                         'white': 'unselected'},
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+                                                                                       'south asian': {'answer': 'prefer '
+                                                                                                                 'not '
+                                                                                                                 'to '
+                                                                                                                 'say',
+                                                                                                       'category': 'expected',
+                                                                                                       'decline': True,
+                                                                                                       'members': {'black': 'unselected',
+                                                                                                                   'caribbean': 'unselected',
+                                                                                                                   'east asian': 'unselected',
+                                                                                                                   'indigenous': 'unselected',
+                                                                                                                   'latino or hispanic': 'unselected',
+                                                                                                                   'middle eastern': 'unselected',
+                                                                                                                   'not listed': 'unselected',
+                                                                                                                   'pacific islander': 'unselected',
+                                                                                                                   'prefer not to say': 'selected',
+                                                                                                                   'south asian': 'unselected',
+                                                                                                                   'southeast asian': 'unselected',
+                                                                                                                   'white': 'unselected'},
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'captured '
+                                                                                                                 'options '
+                                                                                                                 'and '
+                                                                                                                 'synthetic '
+                                                                                                                 'profile'},
+                                                                                       'southeast asian': {'answer': 'prefer '
+                                                                                                                     'not '
+                                                                                                                     'to '
+                                                                                                                     'say',
+                                                                                                           'category': 'expected',
+                                                                                                           'decline': True,
+                                                                                                           'members': {'black': 'unselected',
+                                                                                                                       'caribbean': 'unselected',
+                                                                                                                       'east asian': 'unselected',
+                                                                                                                       'indigenous': 'unselected',
+                                                                                                                       'latino or hispanic': 'unselected',
+                                                                                                                       'middle eastern': 'unselected',
+                                                                                                                       'not listed': 'unselected',
+                                                                                                                       'pacific islander': 'unselected',
+                                                                                                                       'prefer not to say': 'selected',
+                                                                                                                       'south asian': 'unselected',
+                                                                                                                       'southeast asian': 'unselected',
+                                                                                                                       'white': 'unselected'},
+                                                                                                           'source': 'reviewed: '
+                                                                                                                     'captured '
+                                                                                                                     'options '
+                                                                                                                     'and '
+                                                                                                                     'synthetic '
+                                                                                                                     'profile'},
+                                                                                       'white': {'answer': 'prefer not '
+                                                                                                           'to say',
+                                                                                                 'category': 'expected',
+                                                                                                 'decline': True,
+                                                                                                 'members': {'black': 'unselected',
+                                                                                                             'caribbean': 'unselected',
+                                                                                                             'east asian': 'unselected',
+                                                                                                             'indigenous': 'unselected',
+                                                                                                             'latino or hispanic': 'unselected',
+                                                                                                             'middle eastern': 'unselected',
+                                                                                                             'not listed': 'unselected',
+                                                                                                             'pacific islander': 'unselected',
+                                                                                                             'prefer not to say': 'selected',
+                                                                                                             'south asian': 'unselected',
+                                                                                                             'southeast asian': 'unselected',
+                                                                                                             'white': 'unselected'},
+                                                                                                 'source': 'reviewed: '
+                                                                                                           'captured '
+                                                                                                           'options '
+                                                                                                           'and '
+                                                                                                           'synthetic '
+                                                                                                           'profile'}},
+                                                                          'category': 'drafted',
+                                                                          'source': 'reviewed: option group'},
+ ('sealed-47', 'i agree'): {'answer': 'i agree',
+                            'category': 'expected',
+                            'members': {'i agree': 'selected'},
+                            'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-47', 'i understand that 1password offers of employment are conditional on satisfactory completion of a background check.'): {'answer': 'i '
+                                                                                                                                                 'understand',
+                                                                                                                                       'category': 'expected',
+                                                                                                                                       'members': {'i understand': 'selected'},
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'captured '
+                                                                                                                                                 'options '
+                                                                                                                                                 'and '
+                                                                                                                                                 'synthetic '
+                                                                                                                                                 'profile'},
+ ('sealed-47', 'if yes, please provide the employee’s name and your relationship'): {'category': 'drafted',
+                                                                                     'source': 'reviewed: no verified '
+                                                                                               'fact or unique '
+                                                                                               'standing essay'},
+ ('sealed-47', 'if you responded "other" to the question above, let us know how you found this job posting'): {'by_label': {'if you responded "other" to the question above, let us know how you found this job posting': {'category': 'drafted',
+                                                                                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                                                                                     'no '
+                                                                                                                                                                                                                                     'verified '
+                                                                                                                                                                                                                                     'fact '
+                                                                                                                                                                                                                                     'or '
+                                                                                                                                                                                                                                     'unique '
+                                                                                                                                                                                                                                     'standing '
+                                                                                                                                                                                                                                     'essay'}},
+                                                                                                               'category': 'drafted',
+                                                                                                               'source': 'reviewed: '
+                                                                                                                         'multiple '
+                                                                                                                         'controls '
+                                                                                                                         'under '
+                                                                                                                         'one '
+                                                                                                                         'heading'},
+ ('sealed-47', 'if your institution was not listed in the previous question, please enter it here.'): {'category': 'drafted',
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'no '
+                                                                                                                 'verified '
+                                                                                                                 'fact '
+                                                                                                                 'or '
+                                                                                                                 'unique '
+                                                                                                                 'standing '
+                                                                                                                 'essay'},
+ ('sealed-47', 'interested in learning more about exciting careers at 1password? check this box to sign up. you can unsubscribe at any time.'): {'category': 'drafted',
+                                                                                                                                                 'source': 'reviewed: '
+                                                                                                                                                           'no '
+                                                                                                                                                           'verified '
+                                                                                                                                                           'fact '
+                                                                                                                                                           'or '
+                                                                                                                                                           'unique '
+                                                                                                                                                           'standing '
+                                                                                                                                                           'essay'},
+ ('sealed-47', 'legal first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('sealed-47', 'legal last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
+ ('sealed-47', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-47', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-47', 'other website'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-47', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-47', 'phone number'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-47', 'portfolio link'): {'answer': 'https://example.test/',
+                                   'category': 'expected',
+                                   'source': 'links.portfolio'},
+ ('sealed-47', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-47', 'preferred full name'): {'answer': 'Morgan Example',
+                                        'category': 'expected',
+                                        'source': 'contact.full_name'},
+ ('sealed-47', 'pronouns'): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
+ ('sealed-47', 'race'): {'by_label': {'american indian or alaska native (not hispanic or latino)': {'answer': 'decline '
+                                                                                                              'to '
+                                                                                                              'self-identify',
+                                                                                                    'category': 'expected',
+                                                                                                    'decline': True,
+                                                                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                'asian (not hispanic or latino)': 'unselected',
+                                                                                                                'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                'decline to self-identify': 'selected',
+                                                                                                                'hispanic or latino': 'unselected',
+                                                                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                'white (not hispanic or latino)': 'unselected'},
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'captured '
+                                                                                                              'options '
+                                                                                                              'and '
+                                                                                                              'synthetic '
+                                                                                                              'profile'},
+                                      'asian (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'},
+                                      'black or african american (not hispanic or latino)': {'answer': 'decline to '
+                                                                                                       'self-identify',
+                                                                                             'category': 'expected',
+                                                                                             'decline': True,
+                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                         'decline to self-identify': 'selected',
+                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                             'source': 'reviewed: '
+                                                                                                       'captured '
+                                                                                                       'options and '
+                                                                                                       'synthetic '
+                                                                                                       'profile'},
+                                      'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                   'category': 'expected',
+                                                                   'decline': True,
+                                                                   'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                               'asian (not hispanic or latino)': 'unselected',
+                                                                               'black or african american (not hispanic or latino)': 'unselected',
+                                                                               'decline to self-identify': 'selected',
+                                                                               'hispanic or latino': 'unselected',
+                                                                               'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                               'two or more races (not hispanic or latino)': 'unselected',
+                                                                               'white (not hispanic or latino)': 'unselected'},
+                                                                   'source': 'reviewed: captured options and synthetic '
+                                                                             'profile'},
+                                      'hispanic or latino': {'answer': 'decline to self-identify',
+                                                             'category': 'expected',
+                                                             'decline': True,
+                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                         'decline to self-identify': 'selected',
+                                                                         'hispanic or latino': 'unselected',
+                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                             'source': 'reviewed: captured options and synthetic '
+                                                                       'profile'},
+                                      'native hawaiian or other pacific islander (not hispanic or latino)': {'answer': 'decline '
+                                                                                                                       'to '
+                                                                                                                       'self-identify',
+                                                                                                             'category': 'expected',
+                                                                                                             'decline': True,
+                                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                         'decline to self-identify': 'selected',
+                                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+                                      'two or more races (not hispanic or latino)': {'answer': 'decline to '
+                                                                                               'self-identify',
+                                                                                     'category': 'expected',
+                                                                                     'decline': True,
+                                                                                     'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                 'asian (not hispanic or latino)': 'unselected',
+                                                                                                 'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                 'decline to self-identify': 'selected',
+                                                                                                 'hispanic or latino': 'unselected',
+                                                                                                 'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                 'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                 'white (not hispanic or latino)': 'unselected'},
+                                                                                     'source': 'reviewed: captured '
+                                                                                               'options and synthetic '
+                                                                                               'profile'},
+                                      'white (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'}},
+                         'category': 'drafted',
+                         'source': 'reviewed: option group'},
+ ('sealed-47', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-47', 'the individual performing this role will need to access material that legally requires “u.s. person” status. a “u.s. person” must meet one of the following three criteria: 1) a u.s. citizen, 2) a legal permanent resident (also known as a green card holder), or 3) a refugee or successful asylee (someone who has completed the asylum process and formally received a grant of asylum). to ensure eligibility for this role, please confirm whether you fall into one of the three statuses above.'): {'answer': 'Yes',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              'category': 'expected',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'captured '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'options '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'and '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'synthetic '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'profile'},
+ ('sealed-47', 'this role requires you to already be legally authorized to work in the countries listed in the job posting and 1password will not be offering work authorization, relocation assistance, or sponsorship/transferring of a visa. do you live in, and are you legally authorized to work in the countries listed in the job posting?'): {'answer': 'Yes',
+                                                                                                                                                                                                                                                                                                                                                       'category': 'expected',
+                                                                                                                                                                                                                                                                                                                                                       'source': 'review: '
+                                                                                                                                                                                                                                                                                                                                                                 'lives '
+                                                                                                                                                                                                                                                                                                                                                                 'in '
+                                                                                                                                                                                                                                                                                                                                                                 'and '
+                                                                                                                                                                                                                                                                                                                                                                 'authorized '
+                                                                                                                                                                                                                                                                                                                                                                 'in '
+                                                                                                                                                                                                                                                                                                                                                                 'the '
+                                                                                                                                                                                                                                                                                                                                                                 'US, '
+                                                                                                                                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                                                                                                                                 'listed '
+                                                                                                                                                                                                                                                                                                                                                                 'country'},
+ ('sealed-47', 'veteran status'): {'by_label': {'i am not a protected veteran': {'answer': 'i decline to self-identify '
+                                                                                           'for protected veteran '
+                                                                                           'status',
+                                                                                 'category': 'expected',
+                                                                                 'decline': True,
+                                                                                 'members': {'i am not a protected veteran': 'unselected',
+                                                                                             'i decline to self-identify for protected veteran status': 'selected',
+                                                                                             'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                 'source': 'reviewed: captured options '
+                                                                                           'and synthetic profile'},
+                                                'i decline to self-identify for protected veteran status': {'answer': 'i '
+                                                                                                                      'decline '
+                                                                                                                      'to '
+                                                                                                                      'self-identify '
+                                                                                                                      'for '
+                                                                                                                      'protected '
+                                                                                                                      'veteran '
+                                                                                                                      'status',
+                                                                                                            'category': 'expected',
+                                                                                                            'decline': True,
+                                                                                                            'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                        'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                        'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'captured '
+                                                                                                                      'options '
+                                                                                                                      'and '
+                                                                                                                      'synthetic '
+                                                                                                                      'profile'},
+                                                'i identify as one or more of the classifications of protected veteran listed above': {'answer': 'i '
+                                                                                                                                                 'decline '
+                                                                                                                                                 'to '
+                                                                                                                                                 'self-identify '
+                                                                                                                                                 'for '
+                                                                                                                                                 'protected '
+                                                                                                                                                 'veteran '
+                                                                                                                                                 'status',
+                                                                                                                                       'category': 'expected',
+                                                                                                                                       'decline': True,
+                                                                                                                                       'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                                                   'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                                                   'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'captured '
+                                                                                                                                                 'options '
+                                                                                                                                                 'and '
+                                                                                                                                                 'synthetic '
+                                                                                                                                                 'profile'}},
+                                   'category': 'drafted',
+                                   'source': 'reviewed: option group'},
+ ('sealed-47', 'we require all employees onsite, in-person. are you able to accommodate an onsite full-time work schedule?'): {'category': 'drafted',
+                                                                                                                               'source': 'reviewed: '
+                                                                                                                                         'no '
+                                                                                                                                         'verified '
+                                                                                                                                         'fact '
+                                                                                                                                         'or '
+                                                                                                                                         'unique '
+                                                                                                                                         'standing '
+                                                                                                                                         'essay'},
+ ('sealed-47', 'what brought you to this job posting'): {'answer': 'LinkedIn',
+                                                         'category': 'expected',
+                                                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-47', 'what experience do you have in building or using cryptographic libraries?'): {'category': 'drafted',
+                                                                                              'source': 'reviewed: no '
+                                                                                                        'verified fact '
+                                                                                                        'or unique '
+                                                                                                        'standing '
+                                                                                                        'essay'},
+ ('sealed-47', "which institution do you attend? if your institution is not listed, please select 'other' and skip to the next question."): {'answer': 'University '
+                                                                                                                                                       'of '
+                                                                                                                                                       'Oxford',
+                                                                                                                                             'category': 'expected',
+                                                                                                                                             'source': 'education.school'},
+ ('sealed-47', 'which option best describes your gender identity?'): {'by_label': {'man': {'answer': 'prefer not to '
+                                                                                                     'say',
+                                                                                           'category': 'expected',
+                                                                                           'decline': True,
+                                                                                           'members': {'man': 'unselected',
+                                                                                                       'non-binary': 'unselected',
+                                                                                                       'not listed': 'unselected',
+                                                                                                       'prefer not to say': 'selected',
+                                                                                                       'woman': 'unselected'},
+                                                                                           'source': 'reviewed: '
+                                                                                                     'captured options '
+                                                                                                     'and synthetic '
+                                                                                                     'profile'},
+                                                                                   'non-binary': {'answer': 'prefer '
+                                                                                                            'not to '
+                                                                                                            'say',
+                                                                                                  'category': 'expected',
+                                                                                                  'decline': True,
+                                                                                                  'members': {'man': 'unselected',
+                                                                                                              'non-binary': 'unselected',
+                                                                                                              'not listed': 'unselected',
+                                                                                                              'prefer not to say': 'selected',
+                                                                                                              'woman': 'unselected'},
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'captured '
+                                                                                                            'options '
+                                                                                                            'and '
+                                                                                                            'synthetic '
+                                                                                                            'profile'},
+                                                                                   'not listed': {'answer': 'prefer '
+                                                                                                            'not to '
+                                                                                                            'say',
+                                                                                                  'category': 'expected',
+                                                                                                  'decline': True,
+                                                                                                  'members': {'man': 'unselected',
+                                                                                                              'non-binary': 'unselected',
+                                                                                                              'not listed': 'unselected',
+                                                                                                              'prefer not to say': 'selected',
+                                                                                                              'woman': 'unselected'},
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'captured '
+                                                                                                            'options '
+                                                                                                            'and '
+                                                                                                            'synthetic '
+                                                                                                            'profile'},
+                                                                                   'prefer not to say': {'answer': 'prefer '
+                                                                                                                   'not '
+                                                                                                                   'to '
+                                                                                                                   'say',
+                                                                                                         'category': 'expected',
+                                                                                                         'decline': True,
+                                                                                                         'members': {'man': 'unselected',
+                                                                                                                     'non-binary': 'unselected',
+                                                                                                                     'not listed': 'unselected',
+                                                                                                                     'prefer not to say': 'selected',
+                                                                                                                     'woman': 'unselected'},
+                                                                                                         'source': 'reviewed: '
+                                                                                                                   'captured '
+                                                                                                                   'options '
+                                                                                                                   'and '
+                                                                                                                   'synthetic '
+                                                                                                                   'profile'},
+                                                                                   'woman': {'answer': 'prefer not to '
+                                                                                                       'say',
+                                                                                             'category': 'expected',
+                                                                                             'decline': True,
+                                                                                             'members': {'man': 'unselected',
+                                                                                                         'non-binary': 'unselected',
+                                                                                                         'not listed': 'unselected',
+                                                                                                         'prefer not to say': 'selected',
+                                                                                                         'woman': 'unselected'},
+                                                                                             'source': 'reviewed: '
+                                                                                                       'captured '
+                                                                                                       'options and '
+                                                                                                       'synthetic '
+                                                                                                       'profile'}},
+                                                                      'category': 'drafted',
+                                                                      'source': 'reviewed: option group'},
+ ('sealed-47', 'why are you passionate about cryptography?'): {'category': 'drafted',
+                                                               'source': 'reviewed: no verified fact or unique '
+                                                                         'standing essay'},
+ ('sealed-47', 'x (formerly twitter) url'): {'category': 'drafted',
+                                             'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-48', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-48', 'additional information'): {'blank': True,
+                                           'category': 'expected',
+                                           'source': 'reviewed: optional field remains empty'},
+ ('sealed-48', 'anticipated graduation date'): {'answer': 'May 2027',
+                                                'category': 'expected',
+                                                'source': 'education.graduation_date'},
+ ('sealed-48', 'are you a current or previously serving member in the military or armed forces? if so, what capacity?'): {'by_label': {'active duty': {'answer': 'prefer '
+                                                                                                                                                                 'not '
+                                                                                                                                                                 'to '
+                                                                                                                                                                 'say',
+                                                                                                                                                       'category': 'expected',
+                                                                                                                                                       'decline': True,
+                                                                                                                                                       'members': {'active duty': 'unselected',
+                                                                                                                                                                   'no': 'unselected',
+                                                                                                                                                                   'not listed': 'unselected',
+                                                                                                                                                                   'prefer not to say': 'selected',
+                                                                                                                                                                   'reserve force': 'unselected',
+                                                                                                                                                                   'veteran / retired': 'unselected'},
+                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                 'captured '
+                                                                                                                                                                 'options '
+                                                                                                                                                                 'and '
+                                                                                                                                                                 'synthetic '
+                                                                                                                                                                 'profile'},
+                                                                                                                                       'no': {'answer': 'prefer '
+                                                                                                                                                        'not '
+                                                                                                                                                        'to '
+                                                                                                                                                        'say',
+                                                                                                                                              'category': 'expected',
+                                                                                                                                              'decline': True,
+                                                                                                                                              'members': {'active duty': 'unselected',
+                                                                                                                                                          'no': 'unselected',
+                                                                                                                                                          'not listed': 'unselected',
+                                                                                                                                                          'prefer not to say': 'selected',
+                                                                                                                                                          'reserve force': 'unselected',
+                                                                                                                                                          'veteran / retired': 'unselected'},
+                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                        'captured '
+                                                                                                                                                        'options '
+                                                                                                                                                        'and '
+                                                                                                                                                        'synthetic '
+                                                                                                                                                        'profile'},
+                                                                                                                                       'not listed': {'answer': 'prefer '
+                                                                                                                                                                'not '
+                                                                                                                                                                'to '
+                                                                                                                                                                'say',
+                                                                                                                                                      'category': 'expected',
+                                                                                                                                                      'decline': True,
+                                                                                                                                                      'members': {'active duty': 'unselected',
+                                                                                                                                                                  'no': 'unselected',
+                                                                                                                                                                  'not listed': 'unselected',
+                                                                                                                                                                  'prefer not to say': 'selected',
+                                                                                                                                                                  'reserve force': 'unselected',
+                                                                                                                                                                  'veteran / retired': 'unselected'},
+                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                'captured '
+                                                                                                                                                                'options '
+                                                                                                                                                                'and '
+                                                                                                                                                                'synthetic '
+                                                                                                                                                                'profile'},
+                                                                                                                                       'prefer not to say': {'answer': 'prefer '
+                                                                                                                                                                       'not '
+                                                                                                                                                                       'to '
+                                                                                                                                                                       'say',
+                                                                                                                                                             'category': 'expected',
+                                                                                                                                                             'decline': True,
+                                                                                                                                                             'members': {'active duty': 'unselected',
+                                                                                                                                                                         'no': 'unselected',
+                                                                                                                                                                         'not listed': 'unselected',
+                                                                                                                                                                         'prefer not to say': 'selected',
+                                                                                                                                                                         'reserve force': 'unselected',
+                                                                                                                                                                         'veteran / retired': 'unselected'},
+                                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                                       'captured '
+                                                                                                                                                                       'options '
+                                                                                                                                                                       'and '
+                                                                                                                                                                       'synthetic '
+                                                                                                                                                                       'profile'},
+                                                                                                                                       'reserve force': {'answer': 'prefer '
+                                                                                                                                                                   'not '
+                                                                                                                                                                   'to '
+                                                                                                                                                                   'say',
+                                                                                                                                                         'category': 'expected',
+                                                                                                                                                         'decline': True,
+                                                                                                                                                         'members': {'active duty': 'unselected',
+                                                                                                                                                                     'no': 'unselected',
+                                                                                                                                                                     'not listed': 'unselected',
+                                                                                                                                                                     'prefer not to say': 'selected',
+                                                                                                                                                                     'reserve force': 'unselected',
+                                                                                                                                                                     'veteran / retired': 'unselected'},
+                                                                                                                                                         'source': 'reviewed: '
+                                                                                                                                                                   'captured '
+                                                                                                                                                                   'options '
+                                                                                                                                                                   'and '
+                                                                                                                                                                   'synthetic '
+                                                                                                                                                                   'profile'},
+                                                                                                                                       'veteran / retired': {'answer': 'prefer '
+                                                                                                                                                                       'not '
+                                                                                                                                                                       'to '
+                                                                                                                                                                       'say',
+                                                                                                                                                             'category': 'expected',
+                                                                                                                                                             'decline': True,
+                                                                                                                                                             'members': {'active duty': 'unselected',
+                                                                                                                                                                         'no': 'unselected',
+                                                                                                                                                                         'not listed': 'unselected',
+                                                                                                                                                                         'prefer not to say': 'selected',
+                                                                                                                                                                         'reserve force': 'unselected',
+                                                                                                                                                                         'veteran / retired': 'unselected'},
+                                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                                       'captured '
+                                                                                                                                                                       'options '
+                                                                                                                                                                       'and '
+                                                                                                                                                                       'synthetic '
+                                                                                                                                                                       'profile'}},
+                                                                                                                          'category': 'drafted',
+                                                                                                                          'source': 'reviewed: '
+                                                                                                                                    'option '
+                                                                                                                                    'group'},
+ ('sealed-48', 'are you a former 1password employee?'): {'category': 'drafted',
+                                                         'source': 'reviewed: no verified fact or unique standing '
+                                                                   'essay'},
+ ('sealed-48', 'are you currently enrolled at an educational institution (e.g. college, university, bootcamp)?'): {'answer': 'University '
+                                                                                                                             'of '
+                                                                                                                             'Oxford',
+                                                                                                                   'category': 'expected',
+                                                                                                                   'source': 'education.school'},
+ ('sealed-48', 'are you legally authorized to work in the united states without employer sponsorship, now or in the future?'): {'answer': 'Yes',
+                                                                                                                                'category': 'expected',
+                                                                                                                                'source': 'review: '
+                                                                                                                                          'US '
+                                                                                                                                          'citizen, '
+                                                                                                                                          'no '
+                                                                                                                                          'sponsorship '
+                                                                                                                                          'needed'},
+ ('sealed-48', 'can you share an example of a project you lead - what was the purpose of the project and what goals did you set for it? did you meet those goals?'): {'category': 'drafted',
+                                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                                'no '
+                                                                                                                                                                                'verified '
+                                                                                                                                                                                'fact '
+                                                                                                                                                                                'or '
+                                                                                                                                                                                'unique '
+                                                                                                                                                                                'standing '
+                                                                                                                                                                                'essay'},
+ ('sealed-48', 'cover letter'): {'blank': True,
+                                 'category': 'expected',
+                                 'source': 'reviewed: optional field remains empty'},
+ ('sealed-48', 'current company'): {'answer': 'Example Labs', 'category': 'expected', 'source': 'experience.employer'},
+ ('sealed-48', 'current location'): {'answer': 'San Francisco, California, United States',
+                                     'category': 'expected',
+                                     'source': 'contact.city/region/country'},
+ ('sealed-48', 'do you have experience in cybersecurity saas?'): {'category': 'drafted',
+                                                                  'source': 'reviewed: no verified fact or unique '
+                                                                            'standing essay'},
+ ('sealed-48', 'do you identify as a member of the lgbtq2s+ (lesbian, gay, bisexual, transgender, queer, two-spirit) community?'): {'by_label': {'no': {'answer': 'prefer '
+                                                                                                                                                                  'not '
+                                                                                                                                                                  'to '
+                                                                                                                                                                  'say',
+                                                                                                                                                        'category': 'expected',
+                                                                                                                                                        'decline': True,
+                                                                                                                                                        'members': {'no': 'unselected',
+                                                                                                                                                                    'prefer not to say': 'selected',
+                                                                                                                                                                    'yes': 'unselected'},
+                                                                                                                                                        'source': 'reviewed: '
+                                                                                                                                                                  'captured '
+                                                                                                                                                                  'options '
+                                                                                                                                                                  'and '
+                                                                                                                                                                  'synthetic '
+                                                                                                                                                                  'profile'},
+                                                                                                                                                 'prefer not to say': {'answer': 'prefer '
+                                                                                                                                                                                 'not '
+                                                                                                                                                                                 'to '
+                                                                                                                                                                                 'say',
+                                                                                                                                                                       'category': 'expected',
+                                                                                                                                                                       'decline': True,
+                                                                                                                                                                       'members': {'no': 'unselected',
+                                                                                                                                                                                   'prefer not to say': 'selected',
+                                                                                                                                                                                   'yes': 'unselected'},
+                                                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                                                 'captured '
+                                                                                                                                                                                 'options '
+                                                                                                                                                                                 'and '
+                                                                                                                                                                                 'synthetic '
+                                                                                                                                                                                 'profile'},
+                                                                                                                                                 'yes': {'answer': 'prefer '
+                                                                                                                                                                   'not '
+                                                                                                                                                                   'to '
+                                                                                                                                                                   'say',
+                                                                                                                                                         'category': 'expected',
+                                                                                                                                                         'decline': True,
+                                                                                                                                                         'members': {'no': 'unselected',
+                                                                                                                                                                     'prefer not to say': 'selected',
+                                                                                                                                                                     'yes': 'unselected'},
+                                                                                                                                                         'source': 'reviewed: '
+                                                                                                                                                                   'captured '
+                                                                                                                                                                   'options '
+                                                                                                                                                                   'and '
+                                                                                                                                                                   'synthetic '
+                                                                                                                                                                   'profile'}},
+                                                                                                                                    'category': 'drafted',
+                                                                                                                                    'source': 'reviewed: '
+                                                                                                                                              'option '
+                                                                                                                                              'group'},
+ ('sealed-48', 'do you identify as having a disability?'): {'by_label': {'no': {'answer': 'prefer not to say',
+                                                                                'category': 'expected',
+                                                                                'decline': True,
+                                                                                'members': {'no': 'unselected',
+                                                                                            'prefer not to say': 'selected',
+                                                                                            'yes': 'unselected'},
+                                                                                'source': 'reviewed: captured options '
+                                                                                          'and synthetic profile'},
+                                                                         'prefer not to say': {'answer': 'prefer not '
+                                                                                                         'to say',
+                                                                                               'category': 'expected',
+                                                                                               'decline': True,
+                                                                                               'members': {'no': 'unselected',
+                                                                                                           'prefer not to say': 'selected',
+                                                                                                           'yes': 'unselected'},
+                                                                                               'source': 'reviewed: '
+                                                                                                         'captured '
+                                                                                                         'options and '
+                                                                                                         'synthetic '
+                                                                                                         'profile'},
+                                                                         'yes': {'answer': 'prefer not to say',
+                                                                                 'category': 'expected',
+                                                                                 'decline': True,
+                                                                                 'members': {'no': 'unselected',
+                                                                                             'prefer not to say': 'selected',
+                                                                                             'yes': 'unselected'},
+                                                                                 'source': 'reviewed: captured options '
+                                                                                           'and synthetic profile'}},
+                                                            'category': 'drafted',
+                                                            'source': 'reviewed: option group'},
+ ('sealed-48', 'do you identify as transgender?'): {'by_label': {'no': {'answer': 'prefer not to say',
+                                                                        'category': 'expected',
+                                                                        'decline': True,
+                                                                        'members': {'no': 'unselected',
+                                                                                    'prefer not to say': 'selected',
+                                                                                    'yes': 'unselected'},
+                                                                        'source': 'reviewed: captured options and '
+                                                                                  'synthetic profile'},
+                                                                 'prefer not to say': {'answer': 'prefer not to say',
+                                                                                       'category': 'expected',
+                                                                                       'decline': True,
+                                                                                       'members': {'no': 'unselected',
+                                                                                                   'prefer not to say': 'selected',
+                                                                                                   'yes': 'unselected'},
+                                                                                       'source': 'reviewed: captured '
+                                                                                                 'options and '
+                                                                                                 'synthetic profile'},
+                                                                 'yes': {'answer': 'prefer not to say',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'no': 'unselected',
+                                                                                     'prefer not to say': 'selected',
+                                                                                     'yes': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'}},
+                                                    'category': 'drafted',
+                                                    'source': 'reviewed: option group'},
+ ('sealed-48', 'do you live in, and are you legally authorized to work in the countries listed in the job posting? this role requires you to already be legally authorized to work in the countries listed in the job posting and 1password will not be offering work authorization or relocation assistance.'): {'answer': 'Yes',
+                                                                                                                                                                                                                                                                                                                  'category': 'expected',
+                                                                                                                                                                                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                            'captured '
+                                                                                                                                                                                                                                                                                                                            'options '
+                                                                                                                                                                                                                                                                                                                            'and '
+                                                                                                                                                                                                                                                                                                                            'synthetic '
+                                                                                                                                                                                                                                                                                                                            'profile'},
+ ('sealed-48', 'education history'): {'by_label': {'degree': {'answer': 'Bachelor of Science',
+                                                              'category': 'expected',
+                                                              'source': 'education.degree'},
+                                                   'end date': {'category': 'drafted',
+                                                                'source': 'reviewed: no verified fact or unique '
+                                                                          'standing essay'},
+                                                   'field of study': {'answer': 'Computer Science',
+                                                                      'category': 'expected',
+                                                                      'source': 'education.field'},
+                                                   'school': {'answer': 'University of Oxford',
+                                                              'category': 'expected',
+                                                              'source': 'education.school'},
+                                                   'start date': {'category': 'drafted',
+                                                                  'source': 'reviewed: no verified fact or unique '
+                                                                            'standing essay'},
+                                                   'still student?': {'category': 'drafted',
+                                                                      'source': 'reviewed: no verified fact or unique '
+                                                                                'standing essay'}},
+                                      'category': 'drafted',
+                                      'source': 'reviewed: multiple controls under one heading'},
+ ('sealed-48', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-48', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-48', 'gender'): {'by_label': {'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                     'category': 'expected',
+                                                                     'decline': True,
+                                                                     'members': {'decline to self-identify': 'selected',
+                                                                                 'female': 'unselected',
+                                                                                 'male': 'unselected'},
+                                                                     'source': 'reviewed: captured options and '
+                                                                               'synthetic profile'},
+                                        'female': {'answer': 'decline to self-identify',
+                                                   'category': 'expected',
+                                                   'decline': True,
+                                                   'members': {'decline to self-identify': 'selected',
+                                                               'female': 'unselected',
+                                                               'male': 'unselected'},
+                                                   'source': 'reviewed: captured options and synthetic profile'},
+                                        'male': {'answer': 'decline to self-identify',
+                                                 'category': 'expected',
+                                                 'decline': True,
+                                                 'members': {'decline to self-identify': 'selected',
+                                                             'female': 'unselected',
+                                                             'male': 'unselected'},
+                                                 'source': 'reviewed: captured options and synthetic profile'}},
+                           'category': 'drafted',
+                           'source': 'reviewed: option group'},
+ ('sealed-48', 'github url'): {'answer': 'https://github.com/example-candidate',
+                               'category': 'expected',
+                               'source': 'links.github'},
+ ('sealed-48', 'helping you bring your best self to the recruitment process means a lot to us. other than your ethnicity, gender, and disability status (survey below), is there anything you would like to share with us, or information to help us accommodate you?'): {'answer': 'San '
+                                                                                                                                                                                                                                                                                    'Francisco',
+                                                                                                                                                                                                                                                                          'category': 'expected',
+                                                                                                                                                                                                                                                                          'source': 'contact.city'},
+ ('sealed-48', 'how do you identify your racial or ethnic background?'): {'by_label': {'black': {'answer': 'prefer not '
+                                                                                                           'to say',
+                                                                                                 'category': 'expected',
+                                                                                                 'decline': True,
+                                                                                                 'members': {'black': 'unselected',
+                                                                                                             'caribbean': 'unselected',
+                                                                                                             'east asian': 'unselected',
+                                                                                                             'indigenous': 'unselected',
+                                                                                                             'latino or hispanic': 'unselected',
+                                                                                                             'middle eastern': 'unselected',
+                                                                                                             'not listed': 'unselected',
+                                                                                                             'pacific islander': 'unselected',
+                                                                                                             'prefer not to say': 'selected',
+                                                                                                             'south asian': 'unselected',
+                                                                                                             'southeast asian': 'unselected',
+                                                                                                             'white': 'unselected'},
+                                                                                                 'source': 'reviewed: '
+                                                                                                           'captured '
+                                                                                                           'options '
+                                                                                                           'and '
+                                                                                                           'synthetic '
+                                                                                                           'profile'},
+                                                                                       'caribbean': {'answer': 'prefer '
+                                                                                                               'not to '
+                                                                                                               'say',
+                                                                                                     'category': 'expected',
+                                                                                                     'decline': True,
+                                                                                                     'members': {'black': 'unselected',
+                                                                                                                 'caribbean': 'unselected',
+                                                                                                                 'east asian': 'unselected',
+                                                                                                                 'indigenous': 'unselected',
+                                                                                                                 'latino or hispanic': 'unselected',
+                                                                                                                 'middle eastern': 'unselected',
+                                                                                                                 'not listed': 'unselected',
+                                                                                                                 'pacific islander': 'unselected',
+                                                                                                                 'prefer not to say': 'selected',
+                                                                                                                 'south asian': 'unselected',
+                                                                                                                 'southeast asian': 'unselected',
+                                                                                                                 'white': 'unselected'},
+                                                                                                     'source': 'reviewed: '
+                                                                                                               'captured '
+                                                                                                               'options '
+                                                                                                               'and '
+                                                                                                               'synthetic '
+                                                                                                               'profile'},
+                                                                                       'east asian': {'answer': 'prefer '
+                                                                                                                'not '
+                                                                                                                'to '
+                                                                                                                'say',
+                                                                                                      'category': 'expected',
+                                                                                                      'decline': True,
+                                                                                                      'members': {'black': 'unselected',
+                                                                                                                  'caribbean': 'unselected',
+                                                                                                                  'east asian': 'unselected',
+                                                                                                                  'indigenous': 'unselected',
+                                                                                                                  'latino or hispanic': 'unselected',
+                                                                                                                  'middle eastern': 'unselected',
+                                                                                                                  'not listed': 'unselected',
+                                                                                                                  'pacific islander': 'unselected',
+                                                                                                                  'prefer not to say': 'selected',
+                                                                                                                  'south asian': 'unselected',
+                                                                                                                  'southeast asian': 'unselected',
+                                                                                                                  'white': 'unselected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                       'indigenous': {'answer': 'prefer '
+                                                                                                                'not '
+                                                                                                                'to '
+                                                                                                                'say',
+                                                                                                      'category': 'expected',
+                                                                                                      'decline': True,
+                                                                                                      'members': {'black': 'unselected',
+                                                                                                                  'caribbean': 'unselected',
+                                                                                                                  'east asian': 'unselected',
+                                                                                                                  'indigenous': 'unselected',
+                                                                                                                  'latino or hispanic': 'unselected',
+                                                                                                                  'middle eastern': 'unselected',
+                                                                                                                  'not listed': 'unselected',
+                                                                                                                  'pacific islander': 'unselected',
+                                                                                                                  'prefer not to say': 'selected',
+                                                                                                                  'south asian': 'unselected',
+                                                                                                                  'southeast asian': 'unselected',
+                                                                                                                  'white': 'unselected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                       'latino or hispanic': {'answer': 'prefer '
+                                                                                                                        'not '
+                                                                                                                        'to '
+                                                                                                                        'say',
+                                                                                                              'category': 'expected',
+                                                                                                              'decline': True,
+                                                                                                              'members': {'black': 'unselected',
+                                                                                                                          'caribbean': 'unselected',
+                                                                                                                          'east asian': 'unselected',
+                                                                                                                          'indigenous': 'unselected',
+                                                                                                                          'latino or hispanic': 'unselected',
+                                                                                                                          'middle eastern': 'unselected',
+                                                                                                                          'not listed': 'unselected',
+                                                                                                                          'pacific islander': 'unselected',
+                                                                                                                          'prefer not to say': 'selected',
+                                                                                                                          'south asian': 'unselected',
+                                                                                                                          'southeast asian': 'unselected',
+                                                                                                                          'white': 'unselected'},
+                                                                                                              'source': 'reviewed: '
+                                                                                                                        'captured '
+                                                                                                                        'options '
+                                                                                                                        'and '
+                                                                                                                        'synthetic '
+                                                                                                                        'profile'},
+                                                                                       'middle eastern': {'answer': 'prefer '
+                                                                                                                    'not '
+                                                                                                                    'to '
+                                                                                                                    'say',
+                                                                                                          'category': 'expected',
+                                                                                                          'decline': True,
+                                                                                                          'members': {'black': 'unselected',
+                                                                                                                      'caribbean': 'unselected',
+                                                                                                                      'east asian': 'unselected',
+                                                                                                                      'indigenous': 'unselected',
+                                                                                                                      'latino or hispanic': 'unselected',
+                                                                                                                      'middle eastern': 'unselected',
+                                                                                                                      'not listed': 'unselected',
+                                                                                                                      'pacific islander': 'unselected',
+                                                                                                                      'prefer not to say': 'selected',
+                                                                                                                      'south asian': 'unselected',
+                                                                                                                      'southeast asian': 'unselected',
+                                                                                                                      'white': 'unselected'},
+                                                                                                          'source': 'reviewed: '
+                                                                                                                    'captured '
+                                                                                                                    'options '
+                                                                                                                    'and '
+                                                                                                                    'synthetic '
+                                                                                                                    'profile'},
+                                                                                       'not listed': {'answer': 'prefer '
+                                                                                                                'not '
+                                                                                                                'to '
+                                                                                                                'say',
+                                                                                                      'category': 'expected',
+                                                                                                      'decline': True,
+                                                                                                      'members': {'black': 'unselected',
+                                                                                                                  'caribbean': 'unselected',
+                                                                                                                  'east asian': 'unselected',
+                                                                                                                  'indigenous': 'unselected',
+                                                                                                                  'latino or hispanic': 'unselected',
+                                                                                                                  'middle eastern': 'unselected',
+                                                                                                                  'not listed': 'unselected',
+                                                                                                                  'pacific islander': 'unselected',
+                                                                                                                  'prefer not to say': 'selected',
+                                                                                                                  'south asian': 'unselected',
+                                                                                                                  'southeast asian': 'unselected',
+                                                                                                                  'white': 'unselected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                       'pacific islander': {'answer': 'prefer '
+                                                                                                                      'not '
+                                                                                                                      'to '
+                                                                                                                      'say',
+                                                                                                            'category': 'expected',
+                                                                                                            'decline': True,
+                                                                                                            'members': {'black': 'unselected',
+                                                                                                                        'caribbean': 'unselected',
+                                                                                                                        'east asian': 'unselected',
+                                                                                                                        'indigenous': 'unselected',
+                                                                                                                        'latino or hispanic': 'unselected',
+                                                                                                                        'middle eastern': 'unselected',
+                                                                                                                        'not listed': 'unselected',
+                                                                                                                        'pacific islander': 'unselected',
+                                                                                                                        'prefer not to say': 'selected',
+                                                                                                                        'south asian': 'unselected',
+                                                                                                                        'southeast asian': 'unselected',
+                                                                                                                        'white': 'unselected'},
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'captured '
+                                                                                                                      'options '
+                                                                                                                      'and '
+                                                                                                                      'synthetic '
+                                                                                                                      'profile'},
+                                                                                       'prefer not to say': {'answer': 'prefer '
+                                                                                                                       'not '
+                                                                                                                       'to '
+                                                                                                                       'say',
+                                                                                                             'category': 'expected',
+                                                                                                             'decline': True,
+                                                                                                             'members': {'black': 'unselected',
+                                                                                                                         'caribbean': 'unselected',
+                                                                                                                         'east asian': 'unselected',
+                                                                                                                         'indigenous': 'unselected',
+                                                                                                                         'latino or hispanic': 'unselected',
+                                                                                                                         'middle eastern': 'unselected',
+                                                                                                                         'not listed': 'unselected',
+                                                                                                                         'pacific islander': 'unselected',
+                                                                                                                         'prefer not to say': 'selected',
+                                                                                                                         'south asian': 'unselected',
+                                                                                                                         'southeast asian': 'unselected',
+                                                                                                                         'white': 'unselected'},
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+                                                                                       'south asian': {'answer': 'prefer '
+                                                                                                                 'not '
+                                                                                                                 'to '
+                                                                                                                 'say',
+                                                                                                       'category': 'expected',
+                                                                                                       'decline': True,
+                                                                                                       'members': {'black': 'unselected',
+                                                                                                                   'caribbean': 'unselected',
+                                                                                                                   'east asian': 'unselected',
+                                                                                                                   'indigenous': 'unselected',
+                                                                                                                   'latino or hispanic': 'unselected',
+                                                                                                                   'middle eastern': 'unselected',
+                                                                                                                   'not listed': 'unselected',
+                                                                                                                   'pacific islander': 'unselected',
+                                                                                                                   'prefer not to say': 'selected',
+                                                                                                                   'south asian': 'unselected',
+                                                                                                                   'southeast asian': 'unselected',
+                                                                                                                   'white': 'unselected'},
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'captured '
+                                                                                                                 'options '
+                                                                                                                 'and '
+                                                                                                                 'synthetic '
+                                                                                                                 'profile'},
+                                                                                       'southeast asian': {'answer': 'prefer '
+                                                                                                                     'not '
+                                                                                                                     'to '
+                                                                                                                     'say',
+                                                                                                           'category': 'expected',
+                                                                                                           'decline': True,
+                                                                                                           'members': {'black': 'unselected',
+                                                                                                                       'caribbean': 'unselected',
+                                                                                                                       'east asian': 'unselected',
+                                                                                                                       'indigenous': 'unselected',
+                                                                                                                       'latino or hispanic': 'unselected',
+                                                                                                                       'middle eastern': 'unselected',
+                                                                                                                       'not listed': 'unselected',
+                                                                                                                       'pacific islander': 'unselected',
+                                                                                                                       'prefer not to say': 'selected',
+                                                                                                                       'south asian': 'unselected',
+                                                                                                                       'southeast asian': 'unselected',
+                                                                                                                       'white': 'unselected'},
+                                                                                                           'source': 'reviewed: '
+                                                                                                                     'captured '
+                                                                                                                     'options '
+                                                                                                                     'and '
+                                                                                                                     'synthetic '
+                                                                                                                     'profile'},
+                                                                                       'white': {'answer': 'prefer not '
+                                                                                                           'to say',
+                                                                                                 'category': 'expected',
+                                                                                                 'decline': True,
+                                                                                                 'members': {'black': 'unselected',
+                                                                                                             'caribbean': 'unselected',
+                                                                                                             'east asian': 'unselected',
+                                                                                                             'indigenous': 'unselected',
+                                                                                                             'latino or hispanic': 'unselected',
+                                                                                                             'middle eastern': 'unselected',
+                                                                                                             'not listed': 'unselected',
+                                                                                                             'pacific islander': 'unselected',
+                                                                                                             'prefer not to say': 'selected',
+                                                                                                             'south asian': 'unselected',
+                                                                                                             'southeast asian': 'unselected',
+                                                                                                             'white': 'unselected'},
+                                                                                                 'source': 'reviewed: '
+                                                                                                           'captured '
+                                                                                                           'options '
+                                                                                                           'and '
+                                                                                                           'synthetic '
+                                                                                                           'profile'}},
+                                                                          'category': 'drafted',
+                                                                          'source': 'reviewed: option group'},
+ ('sealed-48', 'i agree'): {'answer': 'i agree',
+                            'category': 'expected',
+                            'members': {'i agree': 'selected'},
+                            'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-48', 'i understand that 1password offers of employment are conditional on satisfactory completion of a background check.'): {'answer': 'i '
+                                                                                                                                                 'understand',
+                                                                                                                                       'category': 'expected',
+                                                                                                                                       'members': {'i understand': 'selected'},
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'captured '
+                                                                                                                                                 'options '
+                                                                                                                                                 'and '
+                                                                                                                                                 'synthetic '
+                                                                                                                                                 'profile'},
+ ('sealed-48', 'if you responded "other" to the question above, let us know how you found this job posting'): {'by_label': {'if you responded "other" to the question above, let us know how you found this job posting': {'category': 'drafted',
+                                                                                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                                                                                     'no '
+                                                                                                                                                                                                                                     'verified '
+                                                                                                                                                                                                                                     'fact '
+                                                                                                                                                                                                                                     'or '
+                                                                                                                                                                                                                                     'unique '
+                                                                                                                                                                                                                                     'standing '
+                                                                                                                                                                                                                                     'essay'}},
+                                                                                                               'category': 'drafted',
+                                                                                                               'source': 'reviewed: '
+                                                                                                                         'multiple '
+                                                                                                                         'controls '
+                                                                                                                         'under '
+                                                                                                                         'one '
+                                                                                                                         'heading'},
+ ('sealed-48', 'if your institution was not listed in the previous question, please enter it here.'): {'category': 'drafted',
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'no '
+                                                                                                                 'verified '
+                                                                                                                 'fact '
+                                                                                                                 'or '
+                                                                                                                 'unique '
+                                                                                                                 'standing '
+                                                                                                                 'essay'},
+ ('sealed-48', 'interested in learning more about exciting careers at 1password? check this box to sign up. you can unsubscribe at any time.'): {'category': 'drafted',
+                                                                                                                                                 'source': 'reviewed: '
+                                                                                                                                                           'no '
+                                                                                                                                                           'verified '
+                                                                                                                                                           'fact '
+                                                                                                                                                           'or '
+                                                                                                                                                           'unique '
+                                                                                                                                                           'standing '
+                                                                                                                                                           'essay'},
+ ('sealed-48', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                     'category': 'expected',
+                                     'source': 'links.linkedin'},
+ ('sealed-48', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                 'category': 'expected',
+                                 'source': 'links.linkedin'},
+ ('sealed-48', 'location'): {'answer': 'San Francisco, California, United States',
+                             'category': 'expected',
+                             'source': 'contact.city/region/country'},
+ ('sealed-48', 'name'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-48', 'other website'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-48', 'phone number'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('sealed-48', 'portfolio url'): {'answer': 'https://example.test/',
+                                  'category': 'expected',
+                                  'source': 'links.portfolio'},
+ ('sealed-48', 'pronouns'): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
+ ('sealed-48', 'race'): {'by_label': {'american indian or alaska native (not hispanic or latino)': {'answer': 'decline '
+                                                                                                              'to '
+                                                                                                              'self-identify',
+                                                                                                    'category': 'expected',
+                                                                                                    'decline': True,
+                                                                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                'asian (not hispanic or latino)': 'unselected',
+                                                                                                                'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                'decline to self-identify': 'selected',
+                                                                                                                'hispanic or latino': 'unselected',
+                                                                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                'white (not hispanic or latino)': 'unselected'},
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'captured '
+                                                                                                              'options '
+                                                                                                              'and '
+                                                                                                              'synthetic '
+                                                                                                              'profile'},
+                                      'asian (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'},
+                                      'black or african american (not hispanic or latino)': {'answer': 'decline to '
+                                                                                                       'self-identify',
+                                                                                             'category': 'expected',
+                                                                                             'decline': True,
+                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                         'decline to self-identify': 'selected',
+                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                             'source': 'reviewed: '
+                                                                                                       'captured '
+                                                                                                       'options and '
+                                                                                                       'synthetic '
+                                                                                                       'profile'},
+                                      'decline to self-identify': {'answer': 'decline to self-identify',
+                                                                   'category': 'expected',
+                                                                   'decline': True,
+                                                                   'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                               'asian (not hispanic or latino)': 'unselected',
+                                                                               'black or african american (not hispanic or latino)': 'unselected',
+                                                                               'decline to self-identify': 'selected',
+                                                                               'hispanic or latino': 'unselected',
+                                                                               'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                               'two or more races (not hispanic or latino)': 'unselected',
+                                                                               'white (not hispanic or latino)': 'unselected'},
+                                                                   'source': 'reviewed: captured options and synthetic '
+                                                                             'profile'},
+                                      'hispanic or latino': {'answer': 'decline to self-identify',
+                                                             'category': 'expected',
+                                                             'decline': True,
+                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                         'decline to self-identify': 'selected',
+                                                                         'hispanic or latino': 'unselected',
+                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                             'source': 'reviewed: captured options and synthetic '
+                                                                       'profile'},
+                                      'native hawaiian or other pacific islander (not hispanic or latino)': {'answer': 'decline '
+                                                                                                                       'to '
+                                                                                                                       'self-identify',
+                                                                                                             'category': 'expected',
+                                                                                                             'decline': True,
+                                                                                                             'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                                         'asian (not hispanic or latino)': 'unselected',
+                                                                                                                         'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                                         'decline to self-identify': 'selected',
+                                                                                                                         'hispanic or latino': 'unselected',
+                                                                                                                         'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                                         'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                                         'white (not hispanic or latino)': 'unselected'},
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+                                      'two or more races (not hispanic or latino)': {'answer': 'decline to '
+                                                                                               'self-identify',
+                                                                                     'category': 'expected',
+                                                                                     'decline': True,
+                                                                                     'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                                 'asian (not hispanic or latino)': 'unselected',
+                                                                                                 'black or african american (not hispanic or latino)': 'unselected',
+                                                                                                 'decline to self-identify': 'selected',
+                                                                                                 'hispanic or latino': 'unselected',
+                                                                                                 'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                                 'two or more races (not hispanic or latino)': 'unselected',
+                                                                                                 'white (not hispanic or latino)': 'unselected'},
+                                                                                     'source': 'reviewed: captured '
+                                                                                               'options and synthetic '
+                                                                                               'profile'},
+                                      'white (not hispanic or latino)': {'answer': 'decline to self-identify',
+                                                                         'category': 'expected',
+                                                                         'decline': True,
+                                                                         'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                                                                     'asian (not hispanic or latino)': 'unselected',
+                                                                                     'black or african american (not hispanic or latino)': 'unselected',
+                                                                                     'decline to self-identify': 'selected',
+                                                                                     'hispanic or latino': 'unselected',
+                                                                                     'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                                                                     'two or more races (not hispanic or latino)': 'unselected',
+                                                                                     'white (not hispanic or latino)': 'unselected'},
+                                                                         'source': 'reviewed: captured options and '
+                                                                                   'synthetic profile'}},
+                         'category': 'drafted',
+                         'source': 'reviewed: option group'},
+ ('sealed-48', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-48', 'this position requires you to work onsite at our office in austin, tx. do you reside in austin or are you willing to relocate?'): {'answer': 'Yes',
+                                                                                                                                                   'category': 'expected',
+                                                                                                                                                   'source': 'reviewed: '
+                                                                                                                                                             'captured '
+                                                                                                                                                             'options '
+                                                                                                                                                             'and '
+                                                                                                                                                             'synthetic '
+                                                                                                                                                             'profile'},
+ ('sealed-48', 'this role requires you to already be legally authorized to work in the countries listed in the job posting and 1password will not be offering work authorization, relocation assistance, or sponsorship/transferring of a visa. do you live in, and are you legally authorized to work in the countries listed in the job posting?'): {'answer': 'Yes',
+                                                                                                                                                                                                                                                                                                                                                       'category': 'expected',
+                                                                                                                                                                                                                                                                                                                                                       'source': 'review: '
+                                                                                                                                                                                                                                                                                                                                                                 'lives '
+                                                                                                                                                                                                                                                                                                                                                                 'in '
+                                                                                                                                                                                                                                                                                                                                                                 'and '
+                                                                                                                                                                                                                                                                                                                                                                 'authorized '
+                                                                                                                                                                                                                                                                                                                                                                 'in '
+                                                                                                                                                                                                                                                                                                                                                                 'the '
+                                                                                                                                                                                                                                                                                                                                                                 'US, '
+                                                                                                                                                                                                                                                                                                                                                                 'a '
+                                                                                                                                                                                                                                                                                                                                                                 'listed '
+                                                                                                                                                                                                                                                                                                                                                                 'country'},
+ ('sealed-48', 'veteran status'): {'by_label': {'i am not a protected veteran': {'answer': 'i decline to self-identify '
+                                                                                           'for protected veteran '
+                                                                                           'status',
+                                                                                 'category': 'expected',
+                                                                                 'decline': True,
+                                                                                 'members': {'i am not a protected veteran': 'unselected',
+                                                                                             'i decline to self-identify for protected veteran status': 'selected',
+                                                                                             'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                 'source': 'reviewed: captured options '
+                                                                                           'and synthetic profile'},
+                                                'i decline to self-identify for protected veteran status': {'answer': 'i '
+                                                                                                                      'decline '
+                                                                                                                      'to '
+                                                                                                                      'self-identify '
+                                                                                                                      'for '
+                                                                                                                      'protected '
+                                                                                                                      'veteran '
+                                                                                                                      'status',
+                                                                                                            'category': 'expected',
+                                                                                                            'decline': True,
+                                                                                                            'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                        'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                        'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                            'source': 'reviewed: '
+                                                                                                                      'captured '
+                                                                                                                      'options '
+                                                                                                                      'and '
+                                                                                                                      'synthetic '
+                                                                                                                      'profile'},
+                                                'i identify as one or more of the classifications of protected veteran listed above': {'answer': 'i '
+                                                                                                                                                 'decline '
+                                                                                                                                                 'to '
+                                                                                                                                                 'self-identify '
+                                                                                                                                                 'for '
+                                                                                                                                                 'protected '
+                                                                                                                                                 'veteran '
+                                                                                                                                                 'status',
+                                                                                                                                       'category': 'expected',
+                                                                                                                                       'decline': True,
+                                                                                                                                       'members': {'i am not a protected veteran': 'unselected',
+                                                                                                                                                   'i decline to self-identify for protected veteran status': 'selected',
+                                                                                                                                                   'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'captured '
+                                                                                                                                                 'options '
+                                                                                                                                                 'and '
+                                                                                                                                                 'synthetic '
+                                                                                                                                                 'profile'}},
+                                   'category': 'drafted',
+                                   'source': 'reviewed: option group'},
+ ('sealed-48', 'what are some ways you would effectively communicate in a situation where you had multiple stakeholders from different parts of the company?'): {'answer': 'Example '
+                                                                                                                                                                           'Labs',
+                                                                                                                                                                 'category': 'expected',
+                                                                                                                                                                 'source': 'experience.employer'},
+ ('sealed-48', 'what brought you to this job posting'): {'answer': 'LinkedIn',
+                                                         'category': 'expected',
+                                                         'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-48', "which institution do you attend? if your institution is not listed, please select 'other' and skip to the next question."): {'answer': 'University '
+                                                                                                                                                       'of '
+                                                                                                                                                       'Oxford',
+                                                                                                                                             'category': 'expected',
+                                                                                                                                             'source': 'education.school'},
+ ('sealed-48', 'which option best describes your gender identity?'): {'by_label': {'man': {'answer': 'prefer not to '
+                                                                                                     'say',
+                                                                                           'category': 'expected',
+                                                                                           'decline': True,
+                                                                                           'members': {'man': 'unselected',
+                                                                                                       'non-binary': 'unselected',
+                                                                                                       'not listed': 'unselected',
+                                                                                                       'prefer not to say': 'selected',
+                                                                                                       'woman': 'unselected'},
+                                                                                           'source': 'reviewed: '
+                                                                                                     'captured options '
+                                                                                                     'and synthetic '
+                                                                                                     'profile'},
+                                                                                   'non-binary': {'answer': 'prefer '
+                                                                                                            'not to '
+                                                                                                            'say',
+                                                                                                  'category': 'expected',
+                                                                                                  'decline': True,
+                                                                                                  'members': {'man': 'unselected',
+                                                                                                              'non-binary': 'unselected',
+                                                                                                              'not listed': 'unselected',
+                                                                                                              'prefer not to say': 'selected',
+                                                                                                              'woman': 'unselected'},
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'captured '
+                                                                                                            'options '
+                                                                                                            'and '
+                                                                                                            'synthetic '
+                                                                                                            'profile'},
+                                                                                   'not listed': {'answer': 'prefer '
+                                                                                                            'not to '
+                                                                                                            'say',
+                                                                                                  'category': 'expected',
+                                                                                                  'decline': True,
+                                                                                                  'members': {'man': 'unselected',
+                                                                                                              'non-binary': 'unselected',
+                                                                                                              'not listed': 'unselected',
+                                                                                                              'prefer not to say': 'selected',
+                                                                                                              'woman': 'unselected'},
+                                                                                                  'source': 'reviewed: '
+                                                                                                            'captured '
+                                                                                                            'options '
+                                                                                                            'and '
+                                                                                                            'synthetic '
+                                                                                                            'profile'},
+                                                                                   'prefer not to say': {'answer': 'prefer '
+                                                                                                                   'not '
+                                                                                                                   'to '
+                                                                                                                   'say',
+                                                                                                         'category': 'expected',
+                                                                                                         'decline': True,
+                                                                                                         'members': {'man': 'unselected',
+                                                                                                                     'non-binary': 'unselected',
+                                                                                                                     'not listed': 'unselected',
+                                                                                                                     'prefer not to say': 'selected',
+                                                                                                                     'woman': 'unselected'},
+                                                                                                         'source': 'reviewed: '
+                                                                                                                   'captured '
+                                                                                                                   'options '
+                                                                                                                   'and '
+                                                                                                                   'synthetic '
+                                                                                                                   'profile'},
+                                                                                   'woman': {'answer': 'prefer not to '
+                                                                                                       'say',
+                                                                                             'category': 'expected',
+                                                                                             'decline': True,
+                                                                                             'members': {'man': 'unselected',
+                                                                                                         'non-binary': 'unselected',
+                                                                                                         'not listed': 'unselected',
+                                                                                                         'prefer not to say': 'selected',
+                                                                                                         'woman': 'unselected'},
+                                                                                             'source': 'reviewed: '
+                                                                                                       'captured '
+                                                                                                       'options and '
+                                                                                                       'synthetic '
+                                                                                                       'profile'}},
+                                                                      'category': 'drafted',
+                                                                      'source': 'reviewed: option group'},
+ ('sealed-48', 'which tools have you used in the past for tracking progress on projects?'): {'category': 'drafted',
+                                                                                             'source': 'reviewed: no '
+                                                                                                       'verified fact '
+                                                                                                       'or unique '
+                                                                                                       'standing '
+                                                                                                       'essay'},
+ ('sealed-48', 'x (formerly twitter) url'): {'category': 'drafted',
+                                             'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-49', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-49', 'are you a u.s. person as defined under u.s. export control laws?'): {'category': 'drafted',
+                                                                                     'source': 'reviewed: no verified '
+                                                                                               'fact or unique '
+                                                                                               'standing essay'},
+ ('sealed-49', 'are you legally authorized to work in the united states?'): {'answer': 'Yes',
+                                                                             'category': 'expected',
+                                                                             'source': 'reviewed: captured options and '
+                                                                                       'synthetic profile'},
+ ('sealed-49', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-49', 'name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-49', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-49', 'will you now or in the future require employer sponsorship to work in the united states?'): {'answer': 'No',
+                                                                                                             'category': 'expected',
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'},
+ ('sealed-50', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-50', "are you applying to work on something specific at exa? (1 sentence, leave blank if you're open to anything)"): {'category': 'drafted',
+                                                                                                                                'source': 'reviewed: '
+                                                                                                                                          'no '
+                                                                                                                                          'verified '
+                                                                                                                                          'fact '
+                                                                                                                                          'or '
+                                                                                                                                          'unique '
+                                                                                                                                          'standing '
+                                                                                                                                          'essay'},
+ ('sealed-50', 'are you based in san francisco or open to relocating?'): {'by_label': {'open to relocating': {'answer': 'open '
+                                                                                                                        'to '
+                                                                                                                        'relocating',
+                                                                                                              'category': 'expected',
+                                                                                                              'members': {'open to relocating': 'selected',
+                                                                                                                          'san francisco based': 'unselected'},
+                                                                                                              'source': 'reviewed: '
+                                                                                                                        'captured '
+                                                                                                                        'options '
+                                                                                                                        'and '
+                                                                                                                        'synthetic '
+                                                                                                                        'profile'},
+                                                                                       'san francisco based': {'answer': 'open '
+                                                                                                                         'to '
+                                                                                                                         'relocating',
+                                                                                                               'category': 'expected',
+                                                                                                               'members': {'open to relocating': 'selected',
+                                                                                                                           'san francisco based': 'unselected'},
+                                                                                                               'source': 'reviewed: '
+                                                                                                                         'captured '
+                                                                                                                         'options '
+                                                                                                                         'and '
+                                                                                                                         'synthetic '
+                                                                                                                         'profile'}},
+                                                                          'category': 'drafted',
+                                                                          'source': 'reviewed: option group'},
+ ('sealed-50', 'do you require visa sponsorship to work in your selected location? if so, which one? and when does your visa expire?'): {'answer': 'No',
+                                                                                                                                         'category': 'expected',
+                                                                                                                                         'source': 'reviewed: '
+                                                                                                                                                   'captured '
+                                                                                                                                                   'options '
+                                                                                                                                                   'and '
+                                                                                                                                                   'synthetic '
+                                                                                                                                                   'profile'},
+ ('sealed-50', "earliest month you'd be able to join"): {'category': 'drafted',
+                                                         'source': 'reviewed: no verified fact or unique standing '
+                                                                   'essay'},
+ ('sealed-50', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-50', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-50', 'github'): {'answer': 'https://github.com/example-candidate',
+                           'category': 'expected',
+                           'source': 'links.github'},
+ ('sealed-50', 'how did you hear about exa?'): {'answer': 'LinkedIn',
+                                                'category': 'expected',
+                                                'source': 'reviewed: captured options and synthetic profile'},
+ ('sealed-50', 'linkedin'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                             'category': 'expected',
+                             'source': 'links.linkedin'},
+ ('sealed-50', 'other links'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-50', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-50', 'what motivates you?'): {'category': 'drafted',
+                                        'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-50', "what's something you worked on that you were proud of?"): {'category': 'drafted',
+                                                                           'source': 'reviewed: no verified fact or '
+                                                                                     'unique standing essay'},
+ ('sealed-50', 'why are you interested in working at exa? (can be short)'): {'category': 'drafted',
+                                                                             'source': 'reviewed: no verified fact or '
+                                                                                       'unique standing essay'},
+ ('sealed-51', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-51', 'are you able to work 5 days a week in the somerville office?'): {'by_label': {'no': {'answer': 'yes',
+                                                                                                     'category': 'expected',
+                                                                                                     'members': {'no': 'unselected',
+                                                                                                                 'yes': 'selected'},
+                                                                                                     'source': 'reviewed: '
+                                                                                                               'captured '
+                                                                                                               'options '
+                                                                                                               'and '
+                                                                                                               'synthetic '
+                                                                                                               'profile'},
+                                                                                              'yes': {'answer': 'yes',
+                                                                                                      'category': 'expected',
+                                                                                                      'members': {'no': 'unselected',
+                                                                                                                  'yes': 'selected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'}},
+                                                                                 'category': 'drafted',
+                                                                                 'source': 'reviewed: option group'},
+ ('sealed-51', 'are you authorized to work in the us for the internship dates?'): {'by_label': {'no': {'answer': 'yes',
+                                                                                                       'category': 'expected',
+                                                                                                       'members': {'no': 'unselected',
+                                                                                                                   'yes': 'selected'},
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'captured '
+                                                                                                                 'options '
+                                                                                                                 'and '
+                                                                                                                 'synthetic '
+                                                                                                                 'profile'},
+                                                                                                'yes': {'answer': 'yes',
+                                                                                                        'category': 'expected',
+                                                                                                        'members': {'no': 'unselected',
+                                                                                                                    'yes': 'selected'},
+                                                                                                        'source': 'reviewed: '
+                                                                                                                  'captured '
+                                                                                                                  'options '
+                                                                                                                  'and '
+                                                                                                                  'synthetic '
+                                                                                                                  'profile'}},
+                                                                                   'category': 'drafted',
+                                                                                   'source': 'reviewed: option group'},
+ ('sealed-51', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-51', 'github'): {'answer': 'https://github.com/example-candidate',
+                           'category': 'expected',
+                           'source': 'links.github'},
+ ('sealed-51', 'how many years of professional experience do you have?'): {'by_label': {'0-2 years': {'category': 'drafted',
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                        '11-15 years': {'category': 'drafted',
+                                                                                                        'source': 'reviewed: '
+                                                                                                                  'captured '
+                                                                                                                  'options '
+                                                                                                                  'and '
+                                                                                                                  'synthetic '
+                                                                                                                  'profile'},
+                                                                                        '16+ years': {'category': 'drafted',
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                        '3-5 years': {'category': 'drafted',
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                        '6-10 years': {'category': 'drafted',
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'captured '
+                                                                                                                 'options '
+                                                                                                                 'and '
+                                                                                                                 'synthetic '
+                                                                                                                 'profile'},
+                                                                                        'skip (no answer)': {'category': 'drafted',
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'}},
+                                                                           'category': 'drafted',
+                                                                           'source': 'reviewed: option group'},
+ ('sealed-51', 'name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-51', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-51', 'website'): {'answer': 'https://example.test/', 'category': 'expected', 'source': 'links.portfolio'},
+ ('sealed-51', 'what is your gender?'): {'by_label': {'a gender not listed here': {'answer': 'skip (no answer)',
+                                                                                   'category': 'expected',
+                                                                                   'decline': True,
+                                                                                   'members': {'a gender not listed here': 'unselected',
+                                                                                               'man': 'unselected',
+                                                                                               'non-binary': 'unselected',
+                                                                                               'skip (no answer)': 'selected',
+                                                                                               'woman': 'unselected'},
+                                                                                   'source': 'reviewed: captured '
+                                                                                             'options and synthetic '
+                                                                                             'profile'},
+                                                      'man': {'answer': 'skip (no answer)',
+                                                              'category': 'expected',
+                                                              'decline': True,
+                                                              'members': {'a gender not listed here': 'unselected',
+                                                                          'man': 'unselected',
+                                                                          'non-binary': 'unselected',
+                                                                          'skip (no answer)': 'selected',
+                                                                          'woman': 'unselected'},
+                                                              'source': 'reviewed: captured options and synthetic '
+                                                                        'profile'},
+                                                      'non-binary': {'answer': 'skip (no answer)',
+                                                                     'category': 'expected',
+                                                                     'decline': True,
+                                                                     'members': {'a gender not listed here': 'unselected',
+                                                                                 'man': 'unselected',
+                                                                                 'non-binary': 'unselected',
+                                                                                 'skip (no answer)': 'selected',
+                                                                                 'woman': 'unselected'},
+                                                                     'source': 'reviewed: captured options and '
+                                                                               'synthetic profile'},
+                                                      'skip (no answer)': {'answer': 'skip (no answer)',
+                                                                           'category': 'expected',
+                                                                           'decline': True,
+                                                                           'members': {'a gender not listed here': 'unselected',
+                                                                                       'man': 'unselected',
+                                                                                       'non-binary': 'unselected',
+                                                                                       'skip (no answer)': 'selected',
+                                                                                       'woman': 'unselected'},
+                                                                           'source': 'reviewed: captured options and '
+                                                                                     'synthetic profile'},
+                                                      'woman': {'answer': 'skip (no answer)',
+                                                                'category': 'expected',
+                                                                'decline': True,
+                                                                'members': {'a gender not listed here': 'unselected',
+                                                                            'man': 'unselected',
+                                                                            'non-binary': 'unselected',
+                                                                            'skip (no answer)': 'selected',
+                                                                            'woman': 'unselected'},
+                                                                'source': 'reviewed: captured options and synthetic '
+                                                                          'profile'}},
+                                         'category': 'drafted',
+                                         'source': 'reviewed: option group'},
+ ('sealed-51', 'where did you hear about us?'): {'by_label': {'career fair': {'answer': 'linkedin',
+                                                                              'category': 'expected',
+                                                                              'members': {'career fair': 'unselected',
+                                                                                          'connection/referral': 'unselected',
+                                                                                          'event': 'unselected',
+                                                                                          'linkedin': 'selected',
+                                                                                          'other': 'unselected',
+                                                                                          'website': 'unselected'},
+                                                                              'source': 'reviewed: captured options '
+                                                                                        'and synthetic profile'},
+                                                              'connection/referral': {'answer': 'linkedin',
+                                                                                      'category': 'expected',
+                                                                                      'members': {'career fair': 'unselected',
+                                                                                                  'connection/referral': 'unselected',
+                                                                                                  'event': 'unselected',
+                                                                                                  'linkedin': 'selected',
+                                                                                                  'other': 'unselected',
+                                                                                                  'website': 'unselected'},
+                                                                                      'source': 'reviewed: captured '
+                                                                                                'options and synthetic '
+                                                                                                'profile'},
+                                                              'event': {'answer': 'linkedin',
+                                                                        'category': 'expected',
+                                                                        'members': {'career fair': 'unselected',
+                                                                                    'connection/referral': 'unselected',
+                                                                                    'event': 'unselected',
+                                                                                    'linkedin': 'selected',
+                                                                                    'other': 'unselected',
+                                                                                    'website': 'unselected'},
+                                                                        'source': 'reviewed: captured options and '
+                                                                                  'synthetic profile'},
+                                                              'linkedin': {'answer': 'linkedin',
+                                                                           'category': 'expected',
+                                                                           'members': {'career fair': 'unselected',
+                                                                                       'connection/referral': 'unselected',
+                                                                                       'event': 'unselected',
+                                                                                       'linkedin': 'selected',
+                                                                                       'other': 'unselected',
+                                                                                       'website': 'unselected'},
+                                                                           'source': 'reviewed: captured options and '
+                                                                                     'synthetic profile'},
+                                                              'other': {'answer': 'linkedin',
+                                                                        'category': 'expected',
+                                                                        'members': {'career fair': 'unselected',
+                                                                                    'connection/referral': 'unselected',
+                                                                                    'event': 'unselected',
+                                                                                    'linkedin': 'selected',
+                                                                                    'other': 'unselected',
+                                                                                    'website': 'unselected'},
+                                                                        'source': 'reviewed: captured options and '
+                                                                                  'synthetic profile'},
+                                                              'website': {'answer': 'linkedin',
+                                                                          'category': 'expected',
+                                                                          'members': {'career fair': 'unselected',
+                                                                                      'connection/referral': 'unselected',
+                                                                                      'event': 'unselected',
+                                                                                      'linkedin': 'selected',
+                                                                                      'other': 'unselected',
+                                                                                      'website': 'unselected'},
+                                                                          'source': 'reviewed: captured options and '
+                                                                                    'synthetic profile'}},
+                                                 'category': 'drafted',
+                                                 'source': 'reviewed: option group'},
+ ('sealed-51', 'which of the following communities do you identify with? please select all that apply.'): {'by_label': {'immigrant': {'answer': 'skip '
+                                                                                                                                                '(no '
+                                                                                                                                                'answer)',
+                                                                                                                                      'category': 'expected',
+                                                                                                                                      'decline': True,
+                                                                                                                                      'members': {'immigrant': 'unselected',
+                                                                                                                                                  'lgbtqia+': 'unselected',
+                                                                                                                                                  'military or veteran': 'unselected',
+                                                                                                                                                  'neurodivergent': 'unselected',
+                                                                                                                                                  'parent or caregiver': 'unselected',
+                                                                                                                                                  'person with disability': 'unselected',
+                                                                                                                                                  'skip (no answer)': 'selected'},
+                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                'captured '
+                                                                                                                                                'options '
+                                                                                                                                                'and '
+                                                                                                                                                'synthetic '
+                                                                                                                                                'profile'},
+                                                                                                                        'lgbtqia+': {'answer': 'skip '
+                                                                                                                                               '(no '
+                                                                                                                                               'answer)',
+                                                                                                                                     'category': 'expected',
+                                                                                                                                     'decline': True,
+                                                                                                                                     'members': {'immigrant': 'unselected',
+                                                                                                                                                 'lgbtqia+': 'unselected',
+                                                                                                                                                 'military or veteran': 'unselected',
+                                                                                                                                                 'neurodivergent': 'unselected',
+                                                                                                                                                 'parent or caregiver': 'unselected',
+                                                                                                                                                 'person with disability': 'unselected',
+                                                                                                                                                 'skip (no answer)': 'selected'},
+                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                               'captured '
+                                                                                                                                               'options '
+                                                                                                                                               'and '
+                                                                                                                                               'synthetic '
+                                                                                                                                               'profile'},
+                                                                                                                        'military or veteran': {'answer': 'skip '
+                                                                                                                                                          '(no '
+                                                                                                                                                          'answer)',
+                                                                                                                                                'category': 'expected',
+                                                                                                                                                'decline': True,
+                                                                                                                                                'members': {'immigrant': 'unselected',
+                                                                                                                                                            'lgbtqia+': 'unselected',
+                                                                                                                                                            'military or veteran': 'unselected',
+                                                                                                                                                            'neurodivergent': 'unselected',
+                                                                                                                                                            'parent or caregiver': 'unselected',
+                                                                                                                                                            'person with disability': 'unselected',
+                                                                                                                                                            'skip (no answer)': 'selected'},
+                                                                                                                                                'source': 'reviewed: '
+                                                                                                                                                          'captured '
+                                                                                                                                                          'options '
+                                                                                                                                                          'and '
+                                                                                                                                                          'synthetic '
+                                                                                                                                                          'profile'},
+                                                                                                                        'neurodivergent': {'answer': 'skip '
+                                                                                                                                                     '(no '
+                                                                                                                                                     'answer)',
+                                                                                                                                           'category': 'expected',
+                                                                                                                                           'decline': True,
+                                                                                                                                           'members': {'immigrant': 'unselected',
+                                                                                                                                                       'lgbtqia+': 'unselected',
+                                                                                                                                                       'military or veteran': 'unselected',
+                                                                                                                                                       'neurodivergent': 'unselected',
+                                                                                                                                                       'parent or caregiver': 'unselected',
+                                                                                                                                                       'person with disability': 'unselected',
+                                                                                                                                                       'skip (no answer)': 'selected'},
+                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                     'captured '
+                                                                                                                                                     'options '
+                                                                                                                                                     'and '
+                                                                                                                                                     'synthetic '
+                                                                                                                                                     'profile'},
+                                                                                                                        'parent or caregiver': {'answer': 'skip '
+                                                                                                                                                          '(no '
+                                                                                                                                                          'answer)',
+                                                                                                                                                'category': 'expected',
+                                                                                                                                                'decline': True,
+                                                                                                                                                'members': {'immigrant': 'unselected',
+                                                                                                                                                            'lgbtqia+': 'unselected',
+                                                                                                                                                            'military or veteran': 'unselected',
+                                                                                                                                                            'neurodivergent': 'unselected',
+                                                                                                                                                            'parent or caregiver': 'unselected',
+                                                                                                                                                            'person with disability': 'unselected',
+                                                                                                                                                            'skip (no answer)': 'selected'},
+                                                                                                                                                'source': 'reviewed: '
+                                                                                                                                                          'captured '
+                                                                                                                                                          'options '
+                                                                                                                                                          'and '
+                                                                                                                                                          'synthetic '
+                                                                                                                                                          'profile'},
+                                                                                                                        'person with disability': {'answer': 'skip '
+                                                                                                                                                             '(no '
+                                                                                                                                                             'answer)',
+                                                                                                                                                   'category': 'expected',
+                                                                                                                                                   'decline': True,
+                                                                                                                                                   'members': {'immigrant': 'unselected',
+                                                                                                                                                               'lgbtqia+': 'unselected',
+                                                                                                                                                               'military or veteran': 'unselected',
+                                                                                                                                                               'neurodivergent': 'unselected',
+                                                                                                                                                               'parent or caregiver': 'unselected',
+                                                                                                                                                               'person with disability': 'unselected',
+                                                                                                                                                               'skip (no answer)': 'selected'},
+                                                                                                                                                   'source': 'reviewed: '
+                                                                                                                                                             'captured '
+                                                                                                                                                             'options '
+                                                                                                                                                             'and '
+                                                                                                                                                             'synthetic '
+                                                                                                                                                             'profile'},
+                                                                                                                        'skip (no answer)': {'answer': 'skip '
+                                                                                                                                                       '(no '
+                                                                                                                                                       'answer)',
+                                                                                                                                             'category': 'expected',
+                                                                                                                                             'decline': True,
+                                                                                                                                             'members': {'immigrant': 'unselected',
+                                                                                                                                                         'lgbtqia+': 'unselected',
+                                                                                                                                                         'military or veteran': 'unselected',
+                                                                                                                                                         'neurodivergent': 'unselected',
+                                                                                                                                                         'parent or caregiver': 'unselected',
+                                                                                                                                                         'person with disability': 'unselected',
+                                                                                                                                                         'skip (no answer)': 'selected'},
+                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                       'captured '
+                                                                                                                                                       'options '
+                                                                                                                                                       'and '
+                                                                                                                                                       'synthetic '
+                                                                                                                                                       'profile'}},
+                                                                                                           'category': 'drafted',
+                                                                                                           'source': 'reviewed: '
+                                                                                                                     'option '
+                                                                                                                     'group'},
+ ('sealed-51', 'why does this role interest you specifically? how does it align with your current goals?'): {'category': 'drafted',
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'no '
+                                                                                                                       'verified '
+                                                                                                                       'fact '
+                                                                                                                       'or '
+                                                                                                                       'unique '
+                                                                                                                       'standing '
+                                                                                                                       'essay'},
+ ('sealed-51', 'would you need cyvl to sponsor a visa for this internship?'): {'by_label': {'no': {'answer': 'no',
+                                                                                                   'category': 'expected',
+                                                                                                   'members': {'no': 'selected',
+                                                                                                               'yes': 'unselected'},
+                                                                                                   'source': 'reviewed: '
+                                                                                                             'captured '
+                                                                                                             'options '
+                                                                                                             'and '
+                                                                                                             'synthetic '
+                                                                                                             'profile'},
+                                                                                            'yes': {'answer': 'no',
+                                                                                                    'category': 'expected',
+                                                                                                    'members': {'no': 'selected',
+                                                                                                                'yes': 'unselected'},
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'captured '
+                                                                                                              'options '
+                                                                                                              'and '
+                                                                                                              'synthetic '
+                                                                                                              'profile'}},
+                                                                               'category': 'drafted',
+                                                                               'source': 'reviewed: option group'},
+ ('sealed-52', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-52', 'are you able to work 5 days a week in the somerville office?'): {'by_label': {'no': {'answer': 'yes',
+                                                                                                     'category': 'expected',
+                                                                                                     'members': {'no': 'unselected',
+                                                                                                                 'yes': 'selected'},
+                                                                                                     'source': 'reviewed: '
+                                                                                                               'captured '
+                                                                                                               'options '
+                                                                                                               'and '
+                                                                                                               'synthetic '
+                                                                                                               'profile'},
+                                                                                              'yes': {'answer': 'yes',
+                                                                                                      'category': 'expected',
+                                                                                                      'members': {'no': 'unselected',
+                                                                                                                  'yes': 'selected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'}},
+                                                                                 'category': 'drafted',
+                                                                                 'source': 'reviewed: option group'},
+ ('sealed-52', 'are you authorized to work in the us for the internship dates?'): {'by_label': {'no': {'answer': 'yes',
+                                                                                                       'category': 'expected',
+                                                                                                       'members': {'no': 'unselected',
+                                                                                                                   'yes': 'selected'},
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'captured '
+                                                                                                                 'options '
+                                                                                                                 'and '
+                                                                                                                 'synthetic '
+                                                                                                                 'profile'},
+                                                                                                'yes': {'answer': 'yes',
+                                                                                                        'category': 'expected',
+                                                                                                        'members': {'no': 'unselected',
+                                                                                                                    'yes': 'selected'},
+                                                                                                        'source': 'reviewed: '
+                                                                                                                  'captured '
+                                                                                                                  'options '
+                                                                                                                  'and '
+                                                                                                                  'synthetic '
+                                                                                                                  'profile'}},
+                                                                                   'category': 'drafted',
+                                                                                   'source': 'reviewed: option group'},
+ ('sealed-52', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-52', 'how many years of professional experience do you have?'): {'by_label': {'0-2 years': {'category': 'drafted',
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                        '11-15 years': {'category': 'drafted',
+                                                                                                        'source': 'reviewed: '
+                                                                                                                  'captured '
+                                                                                                                  'options '
+                                                                                                                  'and '
+                                                                                                                  'synthetic '
+                                                                                                                  'profile'},
+                                                                                        '16+ years': {'category': 'drafted',
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                        '3-5 years': {'category': 'drafted',
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'profile'},
+                                                                                        '6-10 years': {'category': 'drafted',
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'captured '
+                                                                                                                 'options '
+                                                                                                                 'and '
+                                                                                                                 'synthetic '
+                                                                                                                 'profile'},
+                                                                                        'skip (no answer)': {'category': 'drafted',
+                                                                                                             'source': 'reviewed: '
+                                                                                                                       'captured '
+                                                                                                                       'options '
+                                                                                                                       'and '
+                                                                                                                       'synthetic '
+                                                                                                                       'profile'}},
+                                                                           'category': 'drafted',
+                                                                           'source': 'reviewed: option group'},
+ ('sealed-52', 'linkedin'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                             'category': 'expected',
+                             'source': 'links.linkedin'},
+ ('sealed-52', 'name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('sealed-52', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-52', 'what is your gender?'): {'by_label': {'a gender not listed here': {'answer': 'skip (no answer)',
+                                                                                   'category': 'expected',
+                                                                                   'decline': True,
+                                                                                   'members': {'a gender not listed here': 'unselected',
+                                                                                               'man': 'unselected',
+                                                                                               'non-binary': 'unselected',
+                                                                                               'skip (no answer)': 'selected',
+                                                                                               'woman': 'unselected'},
+                                                                                   'source': 'reviewed: captured '
+                                                                                             'options and synthetic '
+                                                                                             'profile'},
+                                                      'man': {'answer': 'skip (no answer)',
+                                                              'category': 'expected',
+                                                              'decline': True,
+                                                              'members': {'a gender not listed here': 'unselected',
+                                                                          'man': 'unselected',
+                                                                          'non-binary': 'unselected',
+                                                                          'skip (no answer)': 'selected',
+                                                                          'woman': 'unselected'},
+                                                              'source': 'reviewed: captured options and synthetic '
+                                                                        'profile'},
+                                                      'non-binary': {'answer': 'skip (no answer)',
+                                                                     'category': 'expected',
+                                                                     'decline': True,
+                                                                     'members': {'a gender not listed here': 'unselected',
+                                                                                 'man': 'unselected',
+                                                                                 'non-binary': 'unselected',
+                                                                                 'skip (no answer)': 'selected',
+                                                                                 'woman': 'unselected'},
+                                                                     'source': 'reviewed: captured options and '
+                                                                               'synthetic profile'},
+                                                      'skip (no answer)': {'answer': 'skip (no answer)',
+                                                                           'category': 'expected',
+                                                                           'decline': True,
+                                                                           'members': {'a gender not listed here': 'unselected',
+                                                                                       'man': 'unselected',
+                                                                                       'non-binary': 'unselected',
+                                                                                       'skip (no answer)': 'selected',
+                                                                                       'woman': 'unselected'},
+                                                                           'source': 'reviewed: captured options and '
+                                                                                     'synthetic profile'},
+                                                      'woman': {'answer': 'skip (no answer)',
+                                                                'category': 'expected',
+                                                                'decline': True,
+                                                                'members': {'a gender not listed here': 'unselected',
+                                                                            'man': 'unselected',
+                                                                            'non-binary': 'unselected',
+                                                                            'skip (no answer)': 'selected',
+                                                                            'woman': 'unselected'},
+                                                                'source': 'reviewed: captured options and synthetic '
+                                                                          'profile'}},
+                                         'category': 'drafted',
+                                         'source': 'reviewed: option group'},
+ ('sealed-52', 'which of the following communities do you identify with? please select all that apply.'): {'by_label': {'immigrant': {'answer': 'skip '
+                                                                                                                                                '(no '
+                                                                                                                                                'answer)',
+                                                                                                                                      'category': 'expected',
+                                                                                                                                      'decline': True,
+                                                                                                                                      'members': {'immigrant': 'unselected',
+                                                                                                                                                  'lgbtqia+': 'unselected',
+                                                                                                                                                  'military or veteran': 'unselected',
+                                                                                                                                                  'neurodivergent': 'unselected',
+                                                                                                                                                  'parent or caregiver': 'unselected',
+                                                                                                                                                  'person with disability': 'unselected',
+                                                                                                                                                  'skip (no answer)': 'selected'},
+                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                'captured '
+                                                                                                                                                'options '
+                                                                                                                                                'and '
+                                                                                                                                                'synthetic '
+                                                                                                                                                'profile'},
+                                                                                                                        'lgbtqia+': {'answer': 'skip '
+                                                                                                                                               '(no '
+                                                                                                                                               'answer)',
+                                                                                                                                     'category': 'expected',
+                                                                                                                                     'decline': True,
+                                                                                                                                     'members': {'immigrant': 'unselected',
+                                                                                                                                                 'lgbtqia+': 'unselected',
+                                                                                                                                                 'military or veteran': 'unselected',
+                                                                                                                                                 'neurodivergent': 'unselected',
+                                                                                                                                                 'parent or caregiver': 'unselected',
+                                                                                                                                                 'person with disability': 'unselected',
+                                                                                                                                                 'skip (no answer)': 'selected'},
+                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                               'captured '
+                                                                                                                                               'options '
+                                                                                                                                               'and '
+                                                                                                                                               'synthetic '
+                                                                                                                                               'profile'},
+                                                                                                                        'military or veteran': {'answer': 'skip '
+                                                                                                                                                          '(no '
+                                                                                                                                                          'answer)',
+                                                                                                                                                'category': 'expected',
+                                                                                                                                                'decline': True,
+                                                                                                                                                'members': {'immigrant': 'unselected',
+                                                                                                                                                            'lgbtqia+': 'unselected',
+                                                                                                                                                            'military or veteran': 'unselected',
+                                                                                                                                                            'neurodivergent': 'unselected',
+                                                                                                                                                            'parent or caregiver': 'unselected',
+                                                                                                                                                            'person with disability': 'unselected',
+                                                                                                                                                            'skip (no answer)': 'selected'},
+                                                                                                                                                'source': 'reviewed: '
+                                                                                                                                                          'captured '
+                                                                                                                                                          'options '
+                                                                                                                                                          'and '
+                                                                                                                                                          'synthetic '
+                                                                                                                                                          'profile'},
+                                                                                                                        'neurodivergent': {'answer': 'skip '
+                                                                                                                                                     '(no '
+                                                                                                                                                     'answer)',
+                                                                                                                                           'category': 'expected',
+                                                                                                                                           'decline': True,
+                                                                                                                                           'members': {'immigrant': 'unselected',
+                                                                                                                                                       'lgbtqia+': 'unselected',
+                                                                                                                                                       'military or veteran': 'unselected',
+                                                                                                                                                       'neurodivergent': 'unselected',
+                                                                                                                                                       'parent or caregiver': 'unselected',
+                                                                                                                                                       'person with disability': 'unselected',
+                                                                                                                                                       'skip (no answer)': 'selected'},
+                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                     'captured '
+                                                                                                                                                     'options '
+                                                                                                                                                     'and '
+                                                                                                                                                     'synthetic '
+                                                                                                                                                     'profile'},
+                                                                                                                        'parent or caregiver': {'answer': 'skip '
+                                                                                                                                                          '(no '
+                                                                                                                                                          'answer)',
+                                                                                                                                                'category': 'expected',
+                                                                                                                                                'decline': True,
+                                                                                                                                                'members': {'immigrant': 'unselected',
+                                                                                                                                                            'lgbtqia+': 'unselected',
+                                                                                                                                                            'military or veteran': 'unselected',
+                                                                                                                                                            'neurodivergent': 'unselected',
+                                                                                                                                                            'parent or caregiver': 'unselected',
+                                                                                                                                                            'person with disability': 'unselected',
+                                                                                                                                                            'skip (no answer)': 'selected'},
+                                                                                                                                                'source': 'reviewed: '
+                                                                                                                                                          'captured '
+                                                                                                                                                          'options '
+                                                                                                                                                          'and '
+                                                                                                                                                          'synthetic '
+                                                                                                                                                          'profile'},
+                                                                                                                        'person with disability': {'answer': 'skip '
+                                                                                                                                                             '(no '
+                                                                                                                                                             'answer)',
+                                                                                                                                                   'category': 'expected',
+                                                                                                                                                   'decline': True,
+                                                                                                                                                   'members': {'immigrant': 'unselected',
+                                                                                                                                                               'lgbtqia+': 'unselected',
+                                                                                                                                                               'military or veteran': 'unselected',
+                                                                                                                                                               'neurodivergent': 'unselected',
+                                                                                                                                                               'parent or caregiver': 'unselected',
+                                                                                                                                                               'person with disability': 'unselected',
+                                                                                                                                                               'skip (no answer)': 'selected'},
+                                                                                                                                                   'source': 'reviewed: '
+                                                                                                                                                             'captured '
+                                                                                                                                                             'options '
+                                                                                                                                                             'and '
+                                                                                                                                                             'synthetic '
+                                                                                                                                                             'profile'},
+                                                                                                                        'skip (no answer)': {'answer': 'skip '
+                                                                                                                                                       '(no '
+                                                                                                                                                       'answer)',
+                                                                                                                                             'category': 'expected',
+                                                                                                                                             'decline': True,
+                                                                                                                                             'members': {'immigrant': 'unselected',
+                                                                                                                                                         'lgbtqia+': 'unselected',
+                                                                                                                                                         'military or veteran': 'unselected',
+                                                                                                                                                         'neurodivergent': 'unselected',
+                                                                                                                                                         'parent or caregiver': 'unselected',
+                                                                                                                                                         'person with disability': 'unselected',
+                                                                                                                                                         'skip (no answer)': 'selected'},
+                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                       'captured '
+                                                                                                                                                       'options '
+                                                                                                                                                       'and '
+                                                                                                                                                       'synthetic '
+                                                                                                                                                       'profile'}},
+                                                                                                           'category': 'drafted',
+                                                                                                           'source': 'reviewed: '
+                                                                                                                     'option '
+                                                                                                                     'group'},
+ ('sealed-52', 'would you need cyvl to sponsor a visa for this internship?'): {'by_label': {'no': {'answer': 'no',
+                                                                                                   'category': 'expected',
+                                                                                                   'members': {'no': 'selected',
+                                                                                                               'yes': 'unselected'},
+                                                                                                   'source': 'reviewed: '
+                                                                                                             'captured '
+                                                                                                             'options '
+                                                                                                             'and '
+                                                                                                             'synthetic '
+                                                                                                             'profile'},
+                                                                                            'yes': {'answer': 'no',
+                                                                                                    'category': 'expected',
+                                                                                                    'members': {'no': 'selected',
+                                                                                                                'yes': 'unselected'},
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'captured '
+                                                                                                              'options '
+                                                                                                              'and '
+                                                                                                              'synthetic '
+                                                                                                              'profile'}},
+                                                                               'category': 'drafted',
+                                                                               'source': 'reviewed: option group'},
+ ('sealed-53', ''): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-53', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
+ ('sealed-53', 'i agree'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-53', 'interview recording consent'): {'by_label': {'opt out of recording': {'category': 'drafted',
+                                                                                      'source': 'reviewed: captured '
+                                                                                                'options and synthetic '
+                                                                                                'profile'},
+                                                             'yes, i consent to be recorded': {'category': 'drafted',
+                                                                                               'source': 'reviewed: '
+                                                                                                         'captured '
+                                                                                                         'options and '
+                                                                                                         'synthetic '
+                                                                                                         'profile'}},
+                                                'category': 'drafted',
+                                                'source': 'reviewed: option group'},
+ ('sealed-53', 'name'): {'category': 'drafted', 'source': 'reviewed: no verified fact or unique standing essay'},
+ ('sealed-53', 'our summer 2027 internship requires working onsite at our seattle office monday through friday. are you able to live in the seattle area and work onsite for the full duration of the internship?'): {'by_label': {'no, i am unable to work onsite in seattle for the full internship.': {'category': 'drafted',
+                                                                                                                                                                                                                                                                                                          'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                    'no '
+                                                                                                                                                                                                                                                                                                                    'verified '
+                                                                                                                                                                                                                                                                                                                    'fact '
+                                                                                                                                                                                                                                                                                                                    'or '
+                                                                                                                                                                                                                                                                                                                    'unique '
+                                                                                                                                                                                                                                                                                                                    'standing '
+                                                                                                                                                                                                                                                                                                                    'essay'},
+                                                                                                                                                                                                                                   'yes, i currently live in the seattle area.': {'category': 'drafted',
+                                                                                                                                                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                            'no '
+                                                                                                                                                                                                                                                                                            'verified '
+                                                                                                                                                                                                                                                                                            'fact '
+                                                                                                                                                                                                                                                                                            'or '
+                                                                                                                                                                                                                                                                                            'unique '
+                                                                                                                                                                                                                                                                                            'standing '
+                                                                                                                                                                                                                                                                                            'essay'},
+                                                                                                                                                                                                                                   'yes, i will relocate to the seattle area for the internship.': {'category': 'drafted',
+                                                                                                                                                                                                                                                                                                    'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                              'no '
+                                                                                                                                                                                                                                                                                                              'verified '
+                                                                                                                                                                                                                                                                                                              'fact '
+                                                                                                                                                                                                                                                                                                              'or '
+                                                                                                                                                                                                                                                                                                              'unique '
+                                                                                                                                                                                                                                                                                                              'standing '
+                                                                                                                                                                                                                                                                                                              'essay'}},
+                                                                                                                                                                                                                      'category': 'drafted',
+                                                                                                                                                                                                                      'source': 'reviewed: '
+                                                                                                                                                                                                                                'option '
+                                                                                                                                                                                                                                'group'},
+ ('sealed-53', 'resume'): {'answer': 'morgan-example-resume.pdf', 'category': 'expected', 'source': 'profile.resume'},
+ ('sealed-53', 'this position requires access to information protected under us export control laws, including the international traffic in arms regulations and/or the export administration regulations. as such, us person status (including us citizens, u.s. permanent residents, individuals granted u.s. asylum status, or individuals admitted in u.s. refugee status) is a required qualification for this position.'): {'by_label': {'no, i do not comply with itar requirement.': {'category': 'drafted',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'captured '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'options '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'and '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'synthetic '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'profile'},
+                                                                                                                                                                                                                                                                                                                                                                                                                                               'yes, i comply with itar requirement.': {'category': 'drafted',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'captured '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'options '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'and '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'synthetic '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  'profile'}},
+                                                                                                                                                                                                                                                                                                                                                                                                                                  'category': 'drafted',
+                                                                                                                                                                                                                                                                                                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                                                                                                                                            'option '
+                                                                                                                                                                                                                                                                                                                                                                                                                                            'group'},
+ ('sealed-53', 'what interests you about working as a small, fast-moving startup like integrate, where interns have the opportunity to own projects and ship features used by real customers?'): {'category': 'drafted',
+                                                                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                                                                            'no '
+                                                                                                                                                                                                            'verified '
+                                                                                                                                                                                                            'fact '
+                                                                                                                                                                                                            'or '
+                                                                                                                                                                                                            'unique '
+                                                                                                                                                                                                            'standing '
+                                                                                                                                                                                                            'essay'},
+ ('sealed-53', 'what is your actual or anticipated graduation date for your current degree program?'): {'by_label': {'2026 or earlier (already graduated or graduating this year)': {'category': 'drafted',
+                                                                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                                                                               'no '
+                                                                                                                                                                                               'verified '
+                                                                                                                                                                                               'fact '
+                                                                                                                                                                                               'or '
+                                                                                                                                                                                               'unique '
+                                                                                                                                                                                               'standing '
+                                                                                                                                                                                               'essay'},
+                                                                                                                     '2029 or later': {'category': 'drafted',
+                                                                                                                                       'source': 'reviewed: '
+                                                                                                                                                 'no '
+                                                                                                                                                 'verified '
+                                                                                                                                                 'fact '
+                                                                                                                                                 'or '
+                                                                                                                                                 'unique '
+                                                                                                                                                 'standing '
+                                                                                                                                                 'essay'},
+                                                                                                                     'january – june 2027': {'category': 'drafted',
+                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                       'no '
+                                                                                                                                                       'verified '
+                                                                                                                                                       'fact '
+                                                                                                                                                       'or '
+                                                                                                                                                       'unique '
+                                                                                                                                                       'standing '
+                                                                                                                                                       'essay'},
+                                                                                                                     'january – june 2028': {'category': 'drafted',
+                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                       'no '
+                                                                                                                                                       'verified '
+                                                                                                                                                       'fact '
+                                                                                                                                                       'or '
+                                                                                                                                                       'unique '
+                                                                                                                                                       'standing '
+                                                                                                                                                       'essay'},
+                                                                                                                     'july – december 2027': {'category': 'drafted',
+                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                        'no '
+                                                                                                                                                        'verified '
+                                                                                                                                                        'fact '
+                                                                                                                                                        'or '
+                                                                                                                                                        'unique '
+                                                                                                                                                        'standing '
+                                                                                                                                                        'essay'},
+                                                                                                                     'july – december 2028': {'category': 'drafted',
+                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                        'no '
+                                                                                                                                                        'verified '
+                                                                                                                                                        'fact '
+                                                                                                                                                        'or '
+                                                                                                                                                        'unique '
+                                                                                                                                                        'standing '
+                                                                                                                                                        'essay'}},
+                                                                                                        'category': 'drafted',
+                                                                                                        'source': 'reviewed: '
+                                                                                                                  'option '
+                                                                                                                  'group'},
+ ('sealed-53', 'what programming languages, frameworks, or technologies are you most comfortable working with? briefly describe how you have used them (coursework, personal projects, or previous internships)'): {'category': 'drafted',
+                                                                                                                                                                                                                    'source': 'reviewed: '
+                                                                                                                                                                                                                              'no '
+                                                                                                                                                                                                                              'verified '
+                                                                                                                                                                                                                              'fact '
+                                                                                                                                                                                                                              'or '
+                                                                                                                                                                                                                              'unique '
+                                                                                                                                                                                                                              'standing '
+                                                                                                                                                                                                                              'essay'},
+ ('sealed-53', 'what types of engineering projects or technical challenges would you be most excited to work on during your internship, and why?'): {'category': 'drafted',
+                                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                                               'no '
+                                                                                                                                                               'verified '
+                                                                                                                                                               'fact '
+                                                                                                                                                               'or '
+                                                                                                                                                               'unique '
+                                                                                                                                                               'standing '
+                                                                                                                                                               'essay'}}

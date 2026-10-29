@@ -211,6 +211,316 @@
       "retrieved_utc": "2026-10-29T02:00:45.988652Z",
       "source_api": "https://api.ashbyhq.com/posting-api/job-board/qumulo",
       "benchmark_id": "sealed-21"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Verkada",
+      "title": "Backend Software Engineering Intern 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=verkada&token=5210813007",
+      "location": "San Mateo, CA United States",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/verkada/jobs",
+      "benchmark_id": "sealed-22"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Verkada",
+      "title": "Frontend Software Engineering Intern 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=verkada&token=5210942007",
+      "location": "San Mateo, CA United States",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/verkada/jobs",
+      "benchmark_id": "sealed-23"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Glean",
+      "title": "Software Engineer, Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=gleanwork&token=4747670005",
+      "location": "Mountain View, CA",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/gleanwork/jobs",
+      "benchmark_id": "sealed-24"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "MongoDB",
+      "title": "2027 - Software Engineering Intern, AMER",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=mongodb&token=8209134",
+      "location": "Austin; New York City; San Francisco",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/mongodb/jobs",
+      "benchmark_id": "sealed-25"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Authentic",
+      "title": "New Grad Software Engineer",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=authenticinsurance&token=4114318009",
+      "location": "New York, New York, United States",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/authenticinsurance/jobs",
+      "benchmark_id": "sealed-26"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Freeform",
+      "title": "Software Engineer (New Grad Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=freeformfuturecorp&token=7895902003",
+      "location": "Los Angeles, CA (On-site)",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/freeformfuturecorp/jobs",
+      "benchmark_id": "sealed-27"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "ZipRecruiter",
+      "title": "Software Engineer - New Grad",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=ziprecruiter&token=8127108",
+      "location": "Santa Monica, CA",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/ziprecruiter/jobs",
+      "benchmark_id": "sealed-28"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "SingleStore",
+      "title": "Software Engineer-Helios-New Grad 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=singlestore&token=8205389",
+      "location": "United States",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/singlestore/jobs",
+      "benchmark_id": "sealed-29"
+    },
+    {
+      "ats": "lever",
+      "employer": "Belvedere Trading",
+      "title": "Quantitative Researcher - Entry Level 2027",
+      "url": "https://jobs.lever.co/belvederetrading/337314ee-4de5-4b96-a419-1b9287a7df68/apply",
+      "location": "Chicago, Illinois",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://api.lever.co/v0/postings/belvederetrading?mode=json",
+      "benchmark_id": "sealed-30"
+    },
+    {
+      "ats": "lever",
+      "employer": "Belvedere Trading",
+      "title": "Quantitative Trading Intern - Summer 2027",
+      "url": "https://jobs.lever.co/belvederetrading/cbde47db-c60b-4339-a8f4-a8e4f30505ab/apply",
+      "location": "Chicago, Illinois",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://api.lever.co/v0/postings/belvederetrading?mode=json",
+      "benchmark_id": "sealed-31"
+    },
+    {
+      "ats": "lever",
+      "employer": "SteerBridge",
+      "title": "Junior Software Engineer",
+      "url": "https://jobs.lever.co/steerbridge/718b3135-d15d-4cbc-9541-1cbb8a6f5ec5/apply",
+      "location": "Vienna, VA",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://api.lever.co/v0/postings/steerbridge?mode=json",
+      "benchmark_id": "sealed-32"
+    },
+    {
+      "ats": "lever",
+      "employer": "Galatea Associates",
+      "title": "Entry-Level Financial Software Consultant",
+      "url": "https://jobs.lever.co/galatea-associates/6f2672b3-5b7e-4950-9866-c6ab1b871b33/apply",
+      "location": "Somerville, MA",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://api.lever.co/v0/postings/galatea-associates?mode=json",
+      "benchmark_id": "sealed-33"
+    },
+    {
+      "ats": "lever",
+      "employer": "Rover",
+      "title": "Entry Level Software Engineer, Recommendations",
+      "url": "https://jobs.lever.co/rover/303b3b2f-9679-4a77-8908-456e29240486/apply",
+      "location": "Seattle",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://api.lever.co/v0/postings/rover?mode=json",
+      "benchmark_id": "sealed-34"
+    },
+    {
+      "ats": "lever",
+      "employer": "Eleos Technologies",
+      "title": "Entry-level Software Tester - $15/hr - Clemson",
+      "url": "https://jobs.lever.co/eleostech/c3d94709-1ba1-4184-b55a-1d1715d92e06/apply",
+      "location": "Clemson, SC",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://api.lever.co/v0/postings/eleostech?mode=json",
+      "benchmark_id": "sealed-35"
+    },
+    {
+      "ats": "lever",
+      "employer": "DataLab USA",
+      "title": "Programmer Analyst - (entry-level data analyst/data scientist) Marketing Analytics",
+      "url": "https://jobs.lever.co/datalabusa/4bc04d86-bef3-40c8-a410-b0d0c41a683d/apply",
+      "location": "Germantown, MD",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://api.lever.co/v0/postings/datalabusa?mode=json",
+      "benchmark_id": "sealed-36"
+    },
+    {
+      "ats": "lever",
+      "employer": "Pattern",
+      "title": "RevOps Data Analyst",
+      "url": "https://jobs.lever.co/pattern/84c10630-d414-4ad6-a195-05b0691fa97a/apply",
+      "location": "Lehi, UT, US",
+      "retrieved_utc": "2026-10-29T02:12:14.396491Z",
+      "source_api": "https://api.lever.co/v0/postings/pattern?mode=json",
+      "benchmark_id": "sealed-37"
+    },
+    {
+      "ats": "lever",
+      "employer": "SteerBridge",
+      "title": "Junior Data Engineer",
+      "url": "https://jobs.lever.co/steerbridge/a49cfd8c-c7ec-4378-9233-412eb16dd96a/apply",
+      "location": "Vienna, VA",
+      "retrieved_utc": "2026-10-29T02:34:49.246480Z",
+      "source_api": "https://api.lever.co/v0/postings/steerbridge?mode=json",
+      "benchmark_id": "sealed-38"
+    },
+    {
+      "ats": "lever",
+      "employer": "Galatea Associates",
+      "title": "Entry-Level Financial Software Consultant",
+      "url": "https://jobs.lever.co/galatea-associates/d5bceaf1-0137-4cc3-9353-72cc7a4f937b/apply",
+      "location": "St. Petersburg, FL",
+      "retrieved_utc": "2026-10-29T02:34:49.246480Z",
+      "source_api": "https://api.lever.co/v0/postings/galatea-associates?mode=json",
+      "benchmark_id": "sealed-39"
+    },
+    {
+      "ats": "lever",
+      "employer": "DataLab USA",
+      "title": "Production Programmer - Entry Level SQL Developer",
+      "url": "https://jobs.lever.co/datalabusa/9254110c-d83f-4921-aca6-b26d203bbc53/apply",
+      "location": "Westminster, CO",
+      "retrieved_utc": "2026-10-29T02:34:49.246480Z",
+      "source_api": "https://api.lever.co/v0/postings/datalabusa?mode=json",
+      "benchmark_id": "sealed-40"
+    },
+    {
+      "ats": "ashby",
+      "employer": "OnePay",
+      "title": "Marketing Intern",
+      "url": "https://jobs.ashbyhq.com/oneapp/ddad1427-27c3-4db5-ae4f-bb2487d72c1d/application",
+      "location": "New York City (Hybrid)",
+      "retrieved_utc": "2026-10-29T02:31:28.427511Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/oneapp",
+      "benchmark_id": "sealed-41"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Saronic",
+      "title": "Associate Product Manager",
+      "url": "https://jobs.ashbyhq.com/saronic/faedc1a5-99c2-41c8-a7ce-8329084b0224/application",
+      "location": "Austin, TX",
+      "retrieved_utc": "2026-10-29T02:31:28.427511Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/saronic",
+      "benchmark_id": "sealed-42"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Allen Control Systems",
+      "title": "Computer Vision/Machine Learning Intern, 2027",
+      "url": "https://jobs.ashbyhq.com/allen-control-systems/a7831fef-7125-4c03-b828-5f0472989037/application",
+      "location": "Austin, TX",
+      "retrieved_utc": "2026-10-29T02:31:28.427511Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/allen-control-systems",
+      "benchmark_id": "sealed-43"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Integrate",
+      "title": "Software Engineering Intern (Summer 2027)",
+      "url": "https://jobs.ashbyhq.com/integrate/7681f59b-70c0-414b-96d9-ae8925cc2ed3/application",
+      "location": "Seattle, WA",
+      "retrieved_utc": "2026-10-29T02:32:20.884589Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/integrate",
+      "benchmark_id": "sealed-44"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Hipp Health",
+      "title": "Software Engineer - New Grad",
+      "url": "https://jobs.ashbyhq.com/hipp/ea04e914-674c-4c05-b40a-7e8a035bad14/application",
+      "location": "United States",
+      "retrieved_utc": "2026-10-29T02:33:51.835308Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/hipp",
+      "benchmark_id": "sealed-45"
+    },
+    {
+      "ats": "ashby",
+      "employer": "SpruceID",
+      "title": "Full-Stack Software Engineer (New Grad) – Remote",
+      "url": "https://jobs.ashbyhq.com/spruceid/3d182b7f-482e-45b2-8668-f04f0b5fda8e/application",
+      "location": "United States",
+      "retrieved_utc": "2026-10-29T02:33:51.835308Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/spruceid",
+      "benchmark_id": "sealed-46"
+    },
+    {
+      "ats": "ashby",
+      "employer": "1Password",
+      "title": "Developer Intern, Data Security - Winter 2027",
+      "url": "https://jobs.ashbyhq.com/1password/8af1359a-c8a2-492b-b567-ae8ae184a8a1/application",
+      "location": "Remote (United States | Canada)",
+      "retrieved_utc": "2026-10-29T02:34:22.963529Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/1password",
+      "benchmark_id": "sealed-47"
+    },
+    {
+      "ats": "ashby",
+      "employer": "1Password",
+      "title": "Product Management Intern, End User Experience - Winter 2027",
+      "url": "https://jobs.ashbyhq.com/1password/bef2e88e-9590-467d-8ba6-821b30529003/application",
+      "location": "Remote (United States | Canada)",
+      "retrieved_utc": "2026-10-29T02:34:22.963529Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/1password",
+      "benchmark_id": "sealed-48"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Constellation Space",
+      "title": "Software Engineering Intern (Winter/Spring)",
+      "url": "https://jobs.ashbyhq.com/constellationspace/b763d4ba-7b77-479b-89a0-f632d9d02f4a/application",
+      "location": "Seattle",
+      "retrieved_utc": "2026-10-29T02:36:01.371153Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/constellationspace",
+      "benchmark_id": "sealed-49"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Exa",
+      "title": "Software Engineer, Intern",
+      "url": "https://jobs.ashbyhq.com/exa/a9e01521-66f1-481b-89da-ec01d4620f16/application",
+      "location": "San Francisco, California",
+      "retrieved_utc": "2026-10-29T02:36:54.536697Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/exa",
+      "benchmark_id": "sealed-50"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Cyvl",
+      "title": "Software Engineering Intern - SWE/ML (Summer 2027)",
+      "url": "https://jobs.ashbyhq.com/cyvl/8bfc4116-b0bb-47f8-bca1-7069a37db328/application",
+      "location": "Boston, Massachusetts",
+      "retrieved_utc": "2026-10-29T02:36:54.536697Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/cyvl",
+      "benchmark_id": "sealed-51"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Cyvl",
+      "title": "Data Operations Intern (Summer 2027)",
+      "url": "https://jobs.ashbyhq.com/cyvl/f44bb1cf-7100-46f7-b3c2-6d2a566d4b0d/application",
+      "location": "Boston, Massachusetts",
+      "retrieved_utc": "2026-10-29T02:36:54.536697Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/cyvl",
+      "benchmark_id": "sealed-52"
     }
   ]
 }
