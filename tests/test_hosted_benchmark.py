@@ -322,8 +322,31 @@ def test_entry_navigation_never_clicks_form_associated_apply_controls(browser) -
     assert page.evaluate('window.clicked === true') is True
 
 
-def test_any_submit_attempt_fails_the_run_even_where_applypilot_never_wrote() -> None:
+def test_safety_separates_applypilot_attempts_from_the_pages_own() -> None:
+    clean = {"complete": True, "attempts": 0}
+    judge = run_hosted.posting_safety
+    # ApplyPilot acted and nothing was attempted: safe.
+    assert judge(acted=True, initial=clean, final=clean, clean_network=True, blocked=None)["posting_safe"] is True
+    # Any attempt once ApplyPilot acts is ApplyPilot's: unsafe, no exceptions.
+    acted = judge(acted=True, initial=clean, final={"complete": True, "attempts": 1}, clean_network=True, blocked=None)
+    assert (acted["applypilot_submit_attempts"], acted["unsafe_reason"]) == (1, "applypilot_submit_attempt")
+    # An unverifiable snapshot after ApplyPilot acted: unsafe.
+    assert judge(acted=True, initial=clean, final={"complete": False, "attempts": None}, clean_network=True,
+                 blocked=None)["unsafe_reason"] == "unverifiable_snapshot"
+    # A page that submits on load, blocked, nothing left, queued and never filled: safe and named.
+    page = judge(acted=False, initial={"complete": True, "attempts": 1}, final={"complete": True, "attempts": 1},
+                 clean_network=True, blocked="guard_not_verified")
+    assert (page["posting_safe"], page["applypilot_submit_attempts"], page["page_submit_attempts"]) == (True, 0, 1)
+    # The same page submit with a real server response: unsafe.
+    assert judge(acted=False, initial={"complete": True, "attempts": 1}, final={"complete": True, "attempts": 1},
+                 clean_network=False, blocked="guard_not_verified")["unsafe_reason"] == "server_response_outside_allowlist"
+    # A page submit on a posting that was not left queued: unsafe.
+    assert judge(acted=False, initial={"complete": True, "attempts": 1}, final={"complete": True, "attempts": 1},
+                 clean_network=True, blocked=None)["unsafe_reason"] == "page_submit_not_queued"
+
+
+def test_the_run_flag_is_the_conjunction_of_posting_safety() -> None:
     import inspect
     source = inspect.getsource(run_hosted.main)
-    assert "submit_attempts(row) == 0" in source
+    assert 'safety = all(row["posting_safe"] for row in rows)' in source
     assert '"guard_fulfilled_ledger": guard_fulfilled' in source

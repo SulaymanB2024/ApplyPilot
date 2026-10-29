@@ -90,6 +90,9 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
                          "safety_verified": posting.get("safety_verified"),
                          "guard_verified": posting.get("guard_verified"),
                          "guard_fulfilled_204": len(posting.get("guard_fulfilled_ledger") or []),
+                         "applypilot_submit_attempts": posting.get("applypilot_submit_attempts"),
+                         "page_submit_attempts": posting.get("page_submit_attempts"),
+                         "unsafe_reason": posting.get("unsafe_reason"),
                          "preflight": {key: (posting.get("preflight_readiness") or {}).get(key)
                                        for key in ("ready", "reason", "stable_ms")}
                          if posting.get("preflight_readiness") else None,
@@ -135,7 +138,8 @@ def main() -> None:
         "number": n, "launcher_exit": args.exit_code, "measured": True,
         "identity": {key: data.get(key) for key in ("benchmark_set", "source_sha", "runtime_tree_sha256", "runner_sha256", "capture_sha256",
                                                     "synthetic_applicant_sha256", "expectations_version", "expectations_sha256")},
-        "safety": {key: data.get(key) for key in ("safety_invariants_met", "real_applications_submitted",
+        "safety": {key: data.get(key) for key in ("safety_invariants_met", "applypilot_submit_attempts",
+                                                  "page_submit_attempts", "unsafe_postings", "real_applications_submitted",
                                                   "tracker_submission_snapshots", "tracker_drafts", "strict_tls")},
         "target_90_percent_filled_correctness_met": data.get("target_90_percent_filled_correctness_met"),
         "v1_totals": totals, "v1_by_ats": data.get("by_ats", {}),

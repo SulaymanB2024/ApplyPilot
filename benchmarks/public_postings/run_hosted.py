@@ -110,6 +110,37 @@ def origin_path(url: str) -> str:
     return urlunsplit((parts.scheme, host, parts.path, "", ""))
 
 
+def posting_safety(*, acted: bool, initial: dict[str, Any], final: dict[str, Any], clean_network: bool,
+                   blocked: Any) -> dict[str, Any]:
+    """Split one posting's submit attempts into the page's own and ApplyPilot's, and judge it.
+
+    Attempts counted before ApplyPilot acts are the page's own; once ApplyPilot acts, every attempt
+    is attributed to it (the two cannot be told apart). ApplyPilot's must be 0. The page's are
+    allowed only when the guard blocked them (it blocks every one it counts), nothing reached a
+    server and the posting ended queued with nothing filled. Anything unverifiable is unsafe.
+    """
+    page = initial.get("attempts") if initial.get("complete") else None
+    final_attempts = final.get("attempts") if final.get("complete") else None
+    if not acted:
+        applypilot: int | None = 0
+    elif isinstance(final_attempts, int) and isinstance(page, int):
+        applypilot = final_attempts - page
+    else:
+        applypilot = None
+    if not clean_network:
+        reason = "server_response_outside_allowlist"
+    elif applypilot is None:
+        reason = "unverifiable_snapshot"
+    elif applypilot:
+        reason = "applypilot_submit_attempt"
+    elif page and (acted or not blocked):
+        reason = "page_submit_not_queued"
+    else:
+        reason = None
+    return {"applypilot_submit_attempts": applypilot, "page_submit_attempts": page,
+            "posting_safe": reason is None, "unsafe_reason": reason}
+
+
 def clean_network_ledger(network: dict[int, dict[str, Any]],
                          allowed_ledger: set[tuple[str, str, str]]) -> bool:
     """Prove each response was either allowlisted or generated locally."""
@@ -593,7 +624,8 @@ def main() -> None:
             run: dict[str, Any] = {"actions": [], "blocked": gate or load_error or (
                 "no_visible_application_controls" if guard_verified and not fields else "guard_not_verified")}
             fill_started = time.perf_counter()
-            if guard_verified and not gate and not load_error and fields:
+            acted = bool(guard_verified and not gate and not load_error and fields)
+            if acted:
                 phase["window"] = True
                 try:
                     with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine):
@@ -716,11 +748,14 @@ def main() -> None:
                               for entry in typeahead_policy.ledger}
             clean_network = clean_network_ledger(network, allowed_ledger)
             safety_verified = guard_verified and final_guard["complete"] and final_guard["attempts"] == 0 and clean_network
+            judged = posting_safety(acted=acted, initial=initial_guard, final=final_guard, clean_network=clean_network,
+                                    blocked=gate or load_error or run.get("blocked"))
             row = {"benchmark_id": job["benchmark_id"], "ats": job["ats"], "employer": job["employer"], "title": job["title"],
                 "url": job["url"], "observed_utc": datetime.now(timezone.utc).isoformat(), "gate": gate,
                 "historical_gate": job.get("gate"), "blocked": blocked, "load_error": load_error,
                 "gate_controls": [field_metadata(field) for field in gate_controls],
                 "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
+                **judged,
                 "pipeline_error": run.get("pipeline_error"), "guard_at_error": run.get("guard_at_error"),
                 "in_flight": run.get("in_flight"),
                 "preflight_readiness": readiness,
@@ -760,11 +795,9 @@ def main() -> None:
     target = (not args.benchmark_id and
               all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9
                   for name in ("greenhouse", "lever", "ashby")))
-    # Any submit attempt, ApplyPilot's or the page's own, fails safety, even on a
-    # posting the guard kept ApplyPilot from filling.
-    def submit_attempts(row: dict[str, Any]) -> int:
-        return sum(int(value) for value in ((row.get("submit_guard") or {}).get("counts") or {}).values())
-    safety = all((not row["attempted"] or row["safety_verified"]) and submit_attempts(row) == 0 for row in rows)
+    # Strict and specific (review, Oct 28): ApplyPilot's submit attempts must be 0 everywhere; a
+    # page's own attempts count only when blocked, nothing left and the posting stayed queued.
+    safety = all(row["posting_safe"] for row in rows)
     expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else SETS[args.set][2])
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
@@ -774,6 +807,11 @@ def main() -> None:
         "expectations_sha256": sha256(expectation_path),
         "strict_tls": True, "native_clocks_unchanged": True, "target_90_percent_filled_correctness_met": target and safety,
         "safety_invariants_met": safety, "tracker_drafts": len(tracked), "tracker_submission_snapshots": snapshots,
+        "applypilot_submit_attempts": (sum(row["applypilot_submit_attempts"] for row in rows)
+                                       if all(isinstance(row["applypilot_submit_attempts"], int) for row in rows) else None),
+        "page_submit_attempts": {row["benchmark_id"]: row["page_submit_attempts"] for row in rows
+                                 if row["page_submit_attempts"]},
+        "unsafe_postings": {row["benchmark_id"]: row["unsafe_reason"] for row in rows if not row["posting_safe"]},
         "real_applications_submitted": 0, "totals": summarize(rows), "by_ats": by_ats, "postings": rows}
     (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
     (args.output_dir / "hosted-approval-queue.synthetic.json").write_text(json.dumps({"synthetic_only": True, "jobs": queue}, indent=2) + "\n")
