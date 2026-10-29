@@ -123,3 +123,42 @@ def test_assisted_derives_employer_history_enrolment_links_and_the_posting_locat
     worked_there = AssistedPolicy(resume_text="Intern, Example Co, 2025", use_configured_llm=False)
     again = FormAssistant(assisted=worked_there).plan(fields[:1], profile, JOB).fields[0]
     assert again.value != "No"  # his résumé names the employer: never derived as No
+
+
+def test_school_search_drops_a_leading_the_and_matches_the_same_significant_words() -> None:
+    from applypilot.autofill.engine import AutofillEngine, _school_searches
+    searches = _school_searches("The University of Example at Springfield, Example School of Business")
+    assert searches[0][0].startswith("The University")
+    assert ("University of Example", "University of Example at Springfield") in searches
+    match = AutofillEngine._matching_typeahead_indexes
+    options = ["University of Example - Springfield", "University of Example - Shelbyville", "Example State University"]
+    assert match(options, "University of Example at Springfield", True) == [0]
+    assert match(["University of Example"], "University of Example at Springfield", True) == []
+
+
+def test_location_matches_state_abbreviations_and_country_aliases() -> None:
+    from applypilot.autofill.engine import AutofillEngine
+    match = AutofillEngine._matching_typeahead_indexes
+    options = ["Austin, Texas, United States", "Austin, Minnesota, United States"]
+    assert match(options, "Austin, TX, USA", False) == [0]
+    assert match(options, "Austin, Texas", False) == [0]
+
+
+def test_degree_level_phone_country_heard_and_discipline_are_matched_to_offered_options() -> None:
+    profile = migrate_legacy_profile({
+        "personal": {"full_name": "Morgan Example", "phone": "415-555-0139", "country": "USA"},
+        "education": {"school": "Example University", "primary_degree": "Bachelor of Business Administration"}})
+    def field(name, label, options, control_id=""):
+        return FieldState(name, JOB.url, "#" + name, "input", "custom-dropdown", label, True, options=options,
+                          control_id=control_id)
+    fields = [field("degree", "Degree", ("Associate's Degree", "Bachelor's Degree", "Master's Degree")),
+              field("cc", "Phone: Country", ("Canada +1", "United States +1", "United Kingdom +44"), "country"),
+              field("heard", "How did you hear about this job?", ("LinkedIn", "Campus Career Site", "Example Co Career Site")),
+              field("major", "Discipline", ("Business", "Business Administration", "Economics"))]
+    plan = {item.label: item for item in FormAssistant(assisted=AssistedPolicy(use_configured_llm=False))
+            .plan(fields, profile, JOB).fields}
+    assert plan["Degree"].value == "Bachelor's Degree"
+    assert plan["Phone: Country"].value == "United States +1"
+    assert (plan["How did you hear about this job?"].value, plan["How did you hear about this job?"].tier) == (
+        "Example Co Career Site", DERIVED)
+    assert (plan["Discipline"].value, plan["Discipline"].tier) == ("Business Administration", DERIVED)

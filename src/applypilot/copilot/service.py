@@ -556,10 +556,14 @@ class FormAssistant:
                     matches = [option for option, offered_code in offered if offered_code == code]
                     if len(matches) > 1 and profile.contact.country:
                         country = profile.contact.country.strip().casefold()
+                        country = "united states" if country.replace(".", "") in {"us", "usa", "united states of america"} else country
                         preferred = [option for option in matches if option.strip().casefold().startswith(country + " ")]
                         matches = preferred if len(preferred) == 1 else matches
                 else:
-                    matches = [option for option in field.options if option.strip().casefold() == str(value).strip().casefold()]
+                    # The profile's wording, then a reviewed equivalent ("Bachelor of
+                    # Business Administration" where only "Bachelor's Degree" is offered).
+                    offered_option = one_offered(value, field.options)
+                    matches = [offered_option] if offered_option is not None else []
                 if len(matches) == 1:
                     value = matches[0]
                 else:

@@ -45,6 +45,10 @@ _WORKED_HERE = re.compile(r"\b(?:ever )?(?:worked|been employed) (?:for|at|by)\b
 _ENROLLED = re.compile(r"\b(?:currently )?enrolled\b.*\b(?:university|college|degree|program)\b", re.I)
 _OTHER_URL = re.compile(r"^(?:other|additional) (?:url|link|website)\b", re.I)
 _LOCATION_CHOICE = re.compile(r"\bwhich (?:office|location)\b.*\bapplying\b|\blocation (?:are you )?applying for\b", re.I)
+_HEARD = re.compile(r"\bhow did you (?:hear|learn|find out) about\b", re.I)
+_DISCIPLINE = re.compile(r"^(?:discipline|major|field of study|area of study)\b", re.I)
+_DEGREE_FIELD = re.compile(r"^(?:bachelor|master|doctor|associate)(?:'?s)? of (?:(?:science|arts) in )?(.+)$", re.I)
+_GENERIC_FIELDS = {"science", "arts", "applied science", "fine arts", "philosophy", "liberal arts"}
 
 
 def _choice(options: tuple[str, ...], wanted: str) -> str | None:
@@ -100,6 +104,18 @@ class AssistedPolicy:
             return next((str(link.url) for link in profile.links if link.label in {"portfolio", "website"}), None)
         if _LOCATION_CHOICE.search(question) and job.location and proposal.options:
             return _choice(proposal.options, job.location)
+        if _HEARD.search(question) and proposal.options and self.discovery_source.casefold() == "company website":
+            # Found on the employer's own job board: its one "<Employer> Career Site" style option.
+            site = re.compile(rf"^(?:company|{re.escape(job.employer or 'company')})\b.*\b(?:career|careers|jobs|website|site)\b"
+                              r"|^company website$", re.I)
+            offered = [option for option in proposal.options if site.search(option.strip())]
+            return offered[0] if len(offered) == 1 else None
+        if _DISCIPLINE.search(question) and proposal.options and profile.education:
+            # The field named in his degree ("Bachelor of Business Administration").
+            named = _DEGREE_FIELD.match((profile.education[0].degree or "").strip())
+            field_name = named.group(1).strip() if named else ""
+            if field_name and field_name.casefold() not in _GENERIC_FIELDS:
+                return _choice(proposal.options, field_name)
         return None
 
     def _facts(self) -> list[tuple[str, str]]:

@@ -22,6 +22,44 @@ from .combobox import committed_value as committed_combobox_value
 from .equivalents import one_offered
 from .combobox import enumerate_options as enumerate_combobox_options, select_option
 
+_US_STATES = {
+    "alabama": "al", "alaska": "ak", "arizona": "az", "arkansas": "ar", "california": "ca", "colorado": "co",
+    "connecticut": "ct", "delaware": "de", "district of columbia": "dc", "florida": "fl", "georgia": "ga",
+    "hawaii": "hi", "idaho": "id", "illinois": "il", "indiana": "in", "iowa": "ia", "kansas": "ks",
+    "kentucky": "ky", "louisiana": "la", "maine": "me", "maryland": "md", "massachusetts": "ma",
+    "michigan": "mi", "minnesota": "mn", "mississippi": "ms", "missouri": "mo", "montana": "mt",
+    "nebraska": "ne", "nevada": "nv", "new hampshire": "nh", "new jersey": "nj", "new mexico": "nm",
+    "new york": "ny", "north carolina": "nc", "north dakota": "nd", "ohio": "oh", "oklahoma": "ok",
+    "oregon": "or", "pennsylvania": "pa", "rhode island": "ri", "south carolina": "sc", "south dakota": "sd",
+    "tennessee": "tn", "texas": "tx", "utah": "ut", "vermont": "vt", "virginia": "va", "washington": "wa",
+    "west virginia": "wv", "wisconsin": "wi", "wyoming": "wy",
+}
+_SCHOOL_STOPWORDS = {"the", "of", "at", "and", "in", "for"}
+
+
+def _school_words(name: str) -> frozenset[str]:
+    return frozenset(re.sub(r"[^a-z0-9]+", " ", name.casefold()).split()) - _SCHOOL_STOPWORDS
+
+
+def _school_searches(name: str) -> list[tuple[str, str]]:
+    """(text to type, name to match) for a school search, most specific first.
+
+    School lists often hold the university under a shorter wording than the
+    applicant's ("The University of X, Y School of Business"), and providers
+    match from the start of the name: each comma part without a leading "The",
+    then its shorter word prefixes. The match target stays the whole part.
+    """
+    searches = [(name, name)]
+    for part in (piece.strip() for piece in name.split(",")):
+        words = part.split()
+        if words and words[0].casefold() == "the":
+            words = words[1:]
+        target = " ".join(words)
+        for size in range(len(words), 1, -1):
+            searches.append((" ".join(words[:size]), target))
+    seen: set[str] = set()
+    return [item for item in searches if not (item[0] in seen or seen.add(item[0]))][:10]
+
 _DISCOVER_SCRIPT = r"""
 () => {
   const results = [];
@@ -198,8 +236,17 @@ _READ_SCRIPT = r"""
   if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
   const locationBinding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]');
   if (locationBinding || el.getAttribute('aria-autocomplete') === 'list') {
-    const token = locationBinding?.value || el.dataset.selectedValue || '';
-    return {found: true, value: el.value, selection_confirmed: Boolean(token.trim()), selection_token: token};
+    let token = locationBinding?.value || el.dataset.selectedValue || '';
+    let value = el.value;
+    // A react-select search (Greenhouse school, city) empties its input on a
+    // choice and shows the committed option beside it.
+    const owner = !token && el.closest('[class*="select__control"], [class*="-control"]');
+    const single = owner && owner.querySelector('[class*="single-value"], [class*="singleValue"]');
+    if (single && (single.innerText || '').trim()) {
+      value = single.innerText.trim();
+      token = value;
+    }
+    return {found: true, value, selection_confirmed: Boolean(token.trim()), selection_token: token};
   }
   if (el.matches('.ashby-application-form-input-yesno')) {
     const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
@@ -384,16 +431,24 @@ class AutofillEngine:
                 control = self._locator(frame, field.selector)
                 expected = str(value).strip()
                 is_school = "school" in (field.label + " " + field.section_heading).casefold()
-                search_text = expected if is_school else expected.split(",", 1)[0].strip()
-                control.fill(search_text)
-                candidates = frame.locator('[role="option"], .dropdown-results > *')
-                try:
-                    candidates.first.wait_for(state="visible", timeout=self.settings.render_timeout_ms)
-                except Exception:
-                    self._clear_location(control)
-                    return FieldAction(field, FieldStatus.NEEDS_REVIEW,
-                                       "location_requires_one_observed_provider_option", expected=value)
-                wanted = self._matching_typeahead_indexes(candidates.all_text_contents(), expected, is_school)
+                # Only shown options: a closed list elsewhere on the form (a phone
+                # country picker) also carries role="option".
+                candidates = frame.locator('[role="option"]:visible, .dropdown-results > *:visible')
+                wanted = []
+                for search_text, target in (_school_searches(expected) if is_school
+                                            else [(expected.split(",", 1)[0].strip(), expected)]):
+                    # Typed key by key: a react-select search (Greenhouse school and
+                    # city) opens its menu on key input, not on a pasted value.
+                    control.fill("")
+                    control.press_sequentially(search_text, delay=25)
+                    try:
+                        candidates.first.wait_for(state="visible", timeout=self.settings.render_timeout_ms)
+                    except Exception:
+                        continue
+                    wanted = self._matching_typeahead_indexes(candidates.all_text_contents(), target, is_school)
+                    if wanted:
+                        expected = target
+                        break
                 if len(wanted) != 1:
                     self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
@@ -526,7 +581,9 @@ class AutofillEngine:
                 if field.control_type == "location-autocomplete":
                     binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                     is_school = "school" in (field.label + " " + field.section_heading).casefold()
-                    matches = bool(self._matching_typeahead_indexes([str(observed or "")], str(expected), is_school))
+                    targets = {target for _text, target in _school_searches(str(expected))} if is_school else {str(expected)}
+                    matches = any(self._matching_typeahead_indexes([str(observed or "")], target, is_school)
+                                  for target in targets)
                     ok = matches and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
             return FieldAction(field, FieldStatus.FILLED if ok else FieldStatus.FAILED,
                                "verified_current_readback" if ok else "readback_changed_after_other_writes", expected, observed)
@@ -573,15 +630,17 @@ class AutofillEngine:
             return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
         target = normalize(expected)
         if is_school:
-            return [index for index, option in enumerate(options) if normalize(option) == target]
-        aliases = {
-            "california": {"california", "ca"},
-            "ca": {"california", "ca"},
-            "united states": {"united states", "united states of america", "usa", "us"},
-            "united states of america": {"united states", "united states of america", "usa", "us"},
-            "usa": {"united states", "united states of america", "usa", "us"},
-            "us": {"united states", "united states of america", "usa", "us"},
-        }
+            exact = [index for index, option in enumerate(options) if normalize(option) == target]
+            if exact:
+                return exact
+            # The same school worded differently ("The University of X at Y" listed
+            # as "University of X - Y"): every significant word, and no other.
+            words = _school_words(expected)
+            return [index for index, option in enumerate(options) if words and _school_words(option) == words]
+        country = {"united states", "united states of america", "usa", "us"}
+        aliases = {"united states": country, "united states of america": country, "usa": country, "us": country}
+        for name, code in _US_STATES.items():
+            aliases[name] = aliases[code] = {name, code}
         wanted = [normalize(part) for part in expected.split(",") if normalize(part)]
 
         def matches(option: str) -> bool:
