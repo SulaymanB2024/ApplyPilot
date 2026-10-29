@@ -759,7 +759,13 @@ def main() -> None:
         # v2 table; v1's whitelist does not know the new answer families.
         # The denominator is the immutable claim set: a claimed control that is
         # missing from the final page still counts, as incorrect.
-        categories = {(control["benchmark_id"], control["field_id_sha256"]): control["category"]
+        # Join each claim to its control by stable identity: a committed
+        # combobox value or an uploaded file name changes the field id.
+        try:
+            from scoring_v2 import _identity
+        except ImportError:
+            from benchmarks.public_postings.scoring_v2 import _identity
+        categories = {(control["benchmark_id"], control["identity"]): control["category"]
                       for control in measurement_v2["controls"]}
         claims_by_ats: dict[str, dict[str, int]] = {}
         for row in rows:
@@ -767,7 +773,7 @@ def main() -> None:
                 counts = claims_by_ats.setdefault(row["ats"], {"claimed": 0, "correct": 0})
                 counts["claimed"] += 1
                 counts["correct"] += (audit.get("final_verified") is True and
-                                      categories.get((row["benchmark_id"], audit["field"]["field_id_sha256"]))
+                                      categories.get((row["benchmark_id"], _identity(audit["field"])))
                                       in {"correct", "correct_unselected"})
         target = (not args.benchmark_id and
                   all(claims_by_ats.get(name, {}).get("claimed", 0) > 0 and

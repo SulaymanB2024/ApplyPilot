@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from coverage_breakdown import breakdown
-from scoring_v2 import _question, expectations_for, score_results
+from scoring_v2 import _identity, _question, expectations_for, score_results
 
 ATS_ORDER = ("greenhouse", "lever", "ashby", "smartrecruiters", "workday")
 
@@ -47,8 +47,10 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
     attempt status, attempt reason, final audit reason, oracle key (90 chars),
     nearby text (60 chars)]. Labels are public; values are never exported.
     """
-    scored = score_results(data, expectations_for(str(data.get("benchmark_set") or "tuning")))
+    key = expectations_for(str(data.get("benchmark_set") or "tuning"))
+    scored = score_results(data, key)
     categories = {(row["benchmark_id"], row["field_id_sha256"]): row["category"] for row in scored["controls"]}
+    by_identity = {(row["benchmark_id"], row["identity"]): row["category"] for row in scored["controls"]}
     postings = []
     for posting in data["postings"]:
         attempts = {a["field"]["field_id_sha256"]: a for a in posting.get("attempts", [])}
@@ -69,12 +71,19 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
                          "" if not audit else ("verified" if audit.get("final_verified") else audit.get("reason", "unverified")),
                          _question(control)[:90], " ".join(str(control.get("nearby_text") or "").split())[:60]])
         # Every write that did not count as correct, including one whose control
-        # vanished from the final page: [control_type, oracle key, verified, reason].
-        uncredited = [[audit["field"].get("control_type", ""), _question(audit["field"])[:90],
-                       audit.get("final_verified") is True, str(audit.get("reason", ""))[:60]]
-                      for audit in posting.get("audits", [])
-                      if not (audit.get("final_verified") is True and categories.get(
-                          (posting["benchmark_id"], audit["field"].get("field_id_sha256"))) in {"correct", "correct_unselected"})]
+        # vanished from the final page: [control_type, oracle key, verified, reason,
+        # value written, the key's answer]. The applicant is fictional.
+        uncredited = []
+        for audit in posting.get("audits", []):
+            category = by_identity.get((posting["benchmark_id"], _identity(audit["field"])))
+            if audit.get("final_verified") is True and category in {"correct", "correct_unselected"}:
+                continue
+            row = key.get((posting["benchmark_id"], _question(audit["field"]))) or {}
+            want = row.get("answer", row.get("answer_prefix", "decline" if row.get("decline") else
+                                             "blank" if row.get("blank") else row.get("category", "no_expectation")))
+            uncredited.append([audit["field"].get("control_type", ""), _question(audit["field"])[:90],
+                               audit.get("final_verified") is True, str(audit.get("reason", ""))[:60],
+                               str(audit.get("expected"))[:80], str(want)[:80]])
         postings.append({"id": posting["benchmark_id"], "ats": posting["ats"], "blocked": posting.get("blocked"),
                          "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
                          "controls": rows, "uncredited_claims": uncredited,

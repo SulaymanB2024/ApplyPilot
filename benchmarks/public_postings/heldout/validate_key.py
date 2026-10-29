@@ -47,6 +47,11 @@ def check() -> dict:
             if row.get("category") != "expected" or row.get("blank"):
                 continue
             kind = field["control_type"]
+            if kind not in ("radio", "checkbox") and "members" in row:
+                # The scorer reads members only for option groups; on a dropdown
+                # they make every answer a miss.
+                wrong_type.append((pid, kind, question[:90], "members on a non-group control"))
+                continue
             if kind in ("radio", "checkbox"):
                 members = row.get("members")
                 if not isinstance(members, dict) or label not in members:

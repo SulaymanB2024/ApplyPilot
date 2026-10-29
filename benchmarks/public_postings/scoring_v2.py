@@ -30,7 +30,17 @@ def expectations_for(benchmark_set: str) -> Mapping[tuple[str, str], Mapping[str
     spec = importlib.util.spec_from_file_location("applypilot_heldout_expectations", HELDOUT_EXPECTATIONS_PATH)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)  # type: ignore[union-attr]
-    return module.EXPECTATIONS
+    return {(benchmark_id, _key(question)): _rekey(row) for (benchmark_id, question), row in module.EXPECTATIONS.items()}
+
+
+def _rekey(row: Mapping[str, Any]) -> dict[str, Any]:
+    """Apply _key to the label maps inside one expectation row."""
+    out = dict(row)
+    if isinstance(row.get("members"), Mapping):
+        out["members"] = {_key(label): state for label, state in row["members"].items()}
+    if isinstance(row.get("by_label"), Mapping):
+        out["by_label"] = {_key(label): _rekey(value) for label, value in row["by_label"].items()}
+    return out
 DECLINE_PHRASES = (
     "Decline to self-identify",
     "Decline To Self Identify",
@@ -49,8 +59,17 @@ DECLINE_PHRASES = (
 )
 
 
+def _key(text: Any) -> str:
+    """normalize_question, minus the random per-load id some boards append ("email (required) 2279566d")."""
+    value = normalize_question(str(text or ""))
+    match = re.search(r"\s+([0-9a-f]{8})$", value)
+    if match and re.search(r"\d", match.group(1)) and re.search(r"[a-f]", match.group(1)):
+        value = value[:match.start()]
+    return value
+
+
 def _question(control: Mapping[str, Any]) -> str:
-    return normalize_question(str(control.get("section_heading") or control.get("label") or ""))
+    return _key(control.get("section_heading") or control.get("label") or "")
 
 
 def _same(actual: Any, expected: Any) -> bool:
@@ -162,13 +181,13 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         if alias == question:
             alias = question.replace("sponsorship", "sponorship")
         expectation = expectations.get((benchmark_id, alias), {"category": "no_expectation"})
-    override = expectation.get("by_label", {}).get(normalize_question(str(control.get("label") or "")))
+    override = expectation.get("by_label", {}).get(_key(control.get("label")))
     if override is not None:
         expectation = override
     category = expectation["category"]
     if category in {"held_for_approval", "drafted", "gated"}:
         return str(category)
-    if normalize_question(str(control.get("label") or "")) in expectation.get("held_members", ()):
+    if _key(control.get("label")) in expectation.get("held_members", ()):
         return "held_for_approval"
     if category == "expected" and expectation.get("blank") is True:
         # A reviewed optional field the applicant leaves empty ("Legal name, if
@@ -181,12 +200,12 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         # An option ApplyPilot did not write but read back as unchecked. It is
         # credited only if the question's selected answer is verified correct
         # (resolved per question in score_results).
-        if members.get(normalize_question(str(control.get("label") or ""))) == "unselected" and member_checked is False:
+        if members.get(_key(control.get("label"))) == "unselected" and member_checked is False:
             return "pending_unselected"
     if category != "expected" or not readback or not readback.get("found"):
         return "missed"
     if isinstance(members, Mapping):
-        state = members.get(normalize_question(str(control.get("label") or "")))
+        state = members.get(_key(control.get("label")))
         if state not in {"selected", "unselected"}:
             return "missed"
         checked = readback.get("value")
@@ -265,7 +284,8 @@ def score_results(data: Mapping[str, Any],
             if category in {"held_for_approval", "drafted"} and joined in approved_matches:
                 after = "correct_after_approval"
             posting_rows.append({"benchmark_id": benchmark_id, "ats": ats, "question": question,
-                                 "field_id_sha256": identifier, "category": category, "after_approval": after})
+                                 "field_id_sha256": identifier, "identity": joined, "category": category,
+                                 "after_approval": after})
         answered = {row["question"] for row in posting_rows if row["category"] == "correct"}
         for row in posting_rows:
             if row["category"] == "pending_unselected":

@@ -261,6 +261,8 @@ def _field_category(slot: str, text: str, control_type: str) -> str:
 
 
 _STANDING_ATTESTATION = "standing consent answer (attestation)"
+# A second address the profile does not have; it never repeats the primary one.
+_SECOND_EMAIL = re.compile(r"\b(alternat\w*|secondary|backup|additional|other)\b.*\be-?mail\b", re.I)
 
 
 def _hold_certification(proposal: FieldProposal) -> FieldProposal:
@@ -413,7 +415,7 @@ class FormAssistant:
                 if field.control_type == "file" and kind in document_bindings:
                     value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
             # A model score can prioritize review; it cannot establish a fact.
-            elif rule.slot != "unknown" or slot == "contact.email":
+            elif rule.slot != "unknown" or (slot == "contact.email" and not _SECOND_EMAIL.search(question)):
                 value = _profile_value(profile, slot)
                 if slot == "contact.email" and self.settings.use_application_email and self.settings.application_email.strip():
                     value = self.settings.application_email.strip()

@@ -219,3 +219,16 @@ def test_a_reviewed_blank_counts_only_when_untouched_optional_and_read_back_empt
     written = {**empty, "audits": [{"field": {"field_id_sha256": "legal"}, "final_verified": True,
                                     "final_readback": {"found": True, "value": "Pat Example"}}]}
     assert scored({}, written) == "missed"
+
+
+def test_a_per_load_board_id_does_not_change_the_question_key() -> None:
+    from benchmarks.public_postings.scoring_v2 import _key
+    assert _key("Email (required) 2279566d") == _key("Email (required) 0bf4dd5f") == "email (required)"
+    assert _key("Employee ID deadbeef") == "employee id deadbeef"  # letters only: a word, not an id
+    expectations = {("tiny-7", "email (required)"): {"category": "expected", "answer": "morgan@example.test"}}
+    data = {"postings": [{"benchmark_id": "tiny-7", "ats": "greenhouse",
+                          "controls": [{**control("e", "Email (required) 45b13f2b"), "stable_key_sha256": "k"}],
+                          "audits": [{"field": {"field_id_sha256": "other", "stable_key_sha256": "k"}, "final_verified": True,
+                                      "final_readback": {"found": True, "value": "morgan@example.test"}}]}]}
+    row = score_results(data, expectations)["controls"][0]
+    assert (row["category"], row["identity"]) == ("correct", "0|k")

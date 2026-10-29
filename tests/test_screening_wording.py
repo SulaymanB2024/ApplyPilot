@@ -88,3 +88,22 @@ def test_where_you_intend_to_work_is_the_applicants_location() -> None:
         "contact.location"
     assert rules_baseline(FieldControl(label="Where do you intend to work: remote or in office?",
                                        control_type="text")).slot != "contact.location"
+
+
+def test_name_and_email_variants_map_to_the_right_fact_or_stay_empty() -> None:
+    import json as _json
+    from pathlib import Path
+
+    from applypilot.autofill import FieldState
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.copilot.service import load_profile
+    profile = load_profile(_json.loads(Path("benchmarks/public_postings/synthetic-applicant-v2.json").read_text()))
+    job = JobContext("https://jobs.example.test/1", "Example Co", "Engineer")
+    labels = ["Legal First and Last Name", "First and Last Name", "Preferred Last Name", "Alternative email",
+              "Alternate Email", "Email", "Last Name"]
+    fields = [FieldState(field_id=f"f{index}", frame_url=job.url, selector=f"#f{index}", tag="input",
+                         control_type="text", label=label, required=False) for index, label in enumerate(labels)]
+    values = {proposal.label: proposal.value for proposal in FormAssistant().plan(fields, profile, job).fields}
+    assert values == {"Legal First and Last Name": "Morgan Example", "First and Last Name": "Morgan Example",
+                      "Preferred Last Name": None, "Alternative email": None, "Alternate Email": None,
+                      "Email": "morgan@example.test", "Last Name": "Example"}

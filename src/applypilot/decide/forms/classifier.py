@@ -181,8 +181,16 @@ _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 def rules_baseline(control: FieldControl) -> SlotPrediction:
     """Return the first transparent keyword match, otherwise abstain."""
+    # The profile has no preferred surname or second email address; those
+    # optional fields stay empty rather than repeat another answer.
+    if re.search(r"\b(preferred|chosen)\b.*\b(last|family|sur)\s*name\b", control.label, re.IGNORECASE) or \
+            re.search(r"\b(alternat\w*|secondary|backup|additional|other)\b.*\be-?mail\b", control.label, re.IGNORECASE):
+        return SlotPrediction(UNKNOWN_SLOT, 0.0)
     if re.search(r"\b(preferred|chosen)\b.*\bname\b", control.label, re.IGNORECASE):
         return SlotPrediction("contact.preferred_name", 0.95)
+    # "First and last name" contains "last name"; it asks for the whole name.
+    if re.search(r"\bfirst\s*(?:and|&|/)\s*last\s+name\b|\bfull\s+(?:legal\s+)?name\b", control.label, re.IGNORECASE):
+        return SlotPrediction("contact.full_name", 0.95)
     if control.label.strip().casefold().rstrip(" *:") in {"name", "your name"}:
         return SlotPrediction("contact.full_name", 0.95)
     # Choice labels are candidate answers, not evidence about the question.

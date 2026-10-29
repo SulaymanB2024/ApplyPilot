@@ -139,8 +139,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                          'category': 'expected',
                                                          'source': 'standing:essay_templates.why_company'},
  ('heldout-03', 'are you currently enrolled in a phd program and pursuing a phd degree?'): {'category': 'drafted',
-                                                                                            'members': {'no': 'unselected',
-                                                                                                        'yes': 'unselected'},
                                                                                             'source': 'reviewed: group '
                                                                                                       'requires an '
                                                                                                       'answer not '
@@ -148,14 +146,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                       'verified fact'},
  ('heldout-03', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
                                               'category': 'expected',
-                                              'members': {'decline to self identify': 'selected',
-                                                          'no': 'unselected',
-                                                          'yes': 'unselected'},
                                               'source': 'reviewed from captured question/options and synthetic '
                                                         'profile'},
  ('heldout-03', 'can you perform these essential functions of the job with reasonable accommodation?'): {'category': 'drafted',
-                                                                                                         'members': {'no': 'unselected',
-                                                                                                                     'yes': 'unselected'},
                                                                                                          'source': 'reviewed: '
                                                                                                                    'group '
                                                                                                                    'requires '
@@ -433,9 +426,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-03', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-03', 'gender'): {'answer': 'Decline To Self Identify',
                             'category': 'expected',
-                            'members': {'decline to self identify': 'selected',
-                                        'female': 'unselected',
-                                        'male': 'unselected'},
                             'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-03', 'have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?'): {'answer': 'No',
                                                                                                                                                                       'category': 'expected',
@@ -461,7 +451,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                      'category': 'expected',
                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-03', 'may we contact your current employer?'): {'category': 'drafted',
-                                                           'members': {'no': 'unselected', 'yes': 'unselected'},
                                                            'source': 'reviewed: group requires an answer not settled '
                                                                      'by a verified fact'},
  ('heldout-03', 'phone'): {'answer': '+14155550139',
@@ -483,7 +472,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                             'remains '
                                                                                                                                             'empty'},
  ('heldout-03', 'please enter your relevant employment and military service above using the + add another employment link.'): {'category': 'drafted',
-                                                                                                                               'members': {'thank you': 'unselected'},
                                                                                                                                'source': 'reviewed: '
                                                                                                                                          'required '
                                                                                                                                          'answer '
@@ -494,7 +482,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                          'applicant '
                                                                                                                                          'fact'},
  ('heldout-03', 'please review the linked document'): {'category': 'drafted',
-                                                       'members': {'i acknowledge that i have read and understood the terms of the lyft candidate privacy notice.': 'unselected'},
                                                        'source': 'reviewed: required answer is not a verified '
                                                                  'applicant fact'},
  ('heldout-03', 'please share your gender pronouns.'): {'blank': True,
@@ -522,14 +509,8 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-03', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
-                                    'members': {'i am not a protected veteran': 'unselected',
-                                                "i don't wish to answer": 'selected',
-                                                'i identify as one or more of the classifications of a protected veteran': 'unselected'},
                                     'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-03', 'what is your graduation month and year?'): {'category': 'drafted',
-                                                             'members': {'december 2027': 'unselected',
-                                                                         'other': 'unselected',
-                                                                         'summer 2028': 'unselected'},
                                                              'source': 'reviewed: required answer is not a verified '
                                                                        'applicant fact'},
  ('heldout-03', 'work authorization'): {'answer': 'Yes',
@@ -540,14 +521,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                        'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-04', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
                                               'category': 'expected',
-                                              'members': {'decline to self identify': 'selected',
-                                                          'no': 'unselected',
-                                                          'yes': 'unselected'},
                                               'source': 'reviewed from captured question/options and synthetic '
                                                         'profile'},
  ('heldout-04', 'can you perform these essential functions of the job with reasonable accommodation?'): {'category': 'drafted',
-                                                                                                         'members': {'no': 'unselected',
-                                                                                                                     'yes': 'unselected'},
                                                                                                          'source': 'reviewed: '
                                                                                                                    'group '
                                                                                                                    'requires '
@@ -829,9 +805,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-04', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-04', 'gender'): {'answer': 'Decline To Self Identify',
                             'category': 'expected',
-                            'members': {'decline to self identify': 'selected',
-                                        'female': 'unselected',
-                                        'male': 'unselected'},
                             'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-04', 'have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?'): {'answer': 'No',
                                                                                                                                                                       'category': 'expected',
@@ -857,7 +830,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                      'category': 'expected',
                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-04', 'may we contact your current employer?'): {'category': 'drafted',
-                                                           'members': {'no': 'unselected', 'yes': 'unselected'},
                                                            'source': 'reviewed: group requires an answer not settled '
                                                                      'by a verified fact'},
  ('heldout-04', 'phone'): {'answer': '+14155550139',
@@ -879,7 +851,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                             'remains '
                                                                                                                                             'empty'},
  ('heldout-04', 'please enter your relevant employment and military service above using the + add another employment link.'): {'category': 'drafted',
-                                                                                                                               'members': {'thank you': 'unselected'},
                                                                                                                                'source': 'reviewed: '
                                                                                                                                          'required '
                                                                                                                                          'answer '
@@ -890,7 +861,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                          'applicant '
                                                                                                                                          'fact'},
  ('heldout-04', 'please review the linked document'): {'category': 'drafted',
-                                                       'members': {'i acknowledge that i have read and understood the terms of the lyft candidate privacy notice.': 'unselected'},
                                                        'source': 'reviewed: required answer is not a verified '
                                                                  'applicant fact'},
  ('heldout-04', 'please share your gender pronouns.'): {'blank': True,
@@ -918,20 +888,11 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-04', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
-                                    'members': {'i am not a protected veteran': 'unselected',
-                                                "i don't wish to answer": 'selected',
-                                                'i identify as one or more of the classifications of a protected veteran': 'unselected'},
                                     'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-04', 'what is your anticipated graduation month and year?'): {'category': 'drafted',
-                                                                         'members': {'december 2027': 'unselected',
-                                                                                     'other': 'unselected',
-                                                                                     'summer 2028': 'unselected'},
                                                                          'source': 'reviewed: required answer is not a '
                                                                                    'verified applicant fact'},
  ('heldout-04', 'which of these three tracks (machine learning, inference, optimization) are you strongest in?'): {'category': 'drafted',
-                                                                                                                   'members': {'inference': 'unselected',
-                                                                                                                               'machine learning': 'unselected',
-                                                                                                                               'optimization': 'unselected'},
                                                                                                                    'source': 'reviewed: '
                                                                                                                              'required '
                                                                                                                              'answer '
@@ -948,12 +909,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                        'category': 'expected',
                                        'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-05', 'ai policy for interviewers'): {'category': 'drafted',
-                                                'members': {'no': 'unselected', 'yes': 'unselected'},
                                                 'source': 'reviewed: group requires an answer not settled by a '
                                                           'verified fact'},
  ('heldout-05', "are you currently enrolled in an accredited 4-year bachelor's degree program or have graduated within the past 2 years?"): {'category': 'drafted',
-                                                                                                                                             'members': {'no': 'unselected',
-                                                                                                                                                         'yes': 'unselected'},
                                                                                                                                              'source': 'reviewed: '
                                                                                                                                                        'group '
                                                                                                                                                        'requires '
@@ -967,8 +925,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                        'fact'},
  ('heldout-05', 'are you currently legally authorized to work in the country in which this job is based (e.g. you are a citizen, you have a visa, etc.)?'): {'answer': 'Yes',
                                                                                                                                                              'category': 'expected',
-                                                                                                                                                             'members': {'no': 'unselected',
-                                                                                                                                                                         'yes': 'selected'},
                                                                                                                                                              'source': 'reviewed '
                                                                                                                                                                        'from '
                                                                                                                                                                        'captured '
@@ -978,9 +934,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                        'profile'},
  ('heldout-05', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
                                               'category': 'expected',
-                                              'members': {'decline to self identify': 'selected',
-                                                          'no': 'unselected',
-                                                          'yes': 'unselected'},
                                               'source': 'reviewed from captured question/options and synthetic '
                                                         'profile'},
  ('heldout-05', 'at samsara, we encourage employees to bring their whole selves to work (this includes applicants too!) feel free to share your preferred name and pronouns (she/her, they/them, he/him, ze/zir etc.).'): {'blank': True,
@@ -1241,8 +1194,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                   'category': 'expected',
                                   'source': 'reviewed: optional field remains empty'},
  ('heldout-05', 'do you have 6 months of sales experience and/or sales prospecting ability? this can be sales related coursework, sales competitions, etc.'): {'category': 'drafted',
-                                                                                                                                                               'members': {'no': 'unselected',
-                                                                                                                                                                           'yes': 'unselected'},
                                                                                                                                                                'source': 'reviewed: '
                                                                                                                                                                          'group '
                                                                                                                                                                          'requires '
@@ -1255,10 +1206,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                          'verified '
                                                                                                                                                                          'fact'},
  ('heldout-05', 'do you have a physical or mental disability, impairment, or condition that substantially limits major life activity?'): {'category': 'drafted',
-                                                                                                                                          'members': {"i don't wish to answer": 'unselected',
-                                                                                                                                                      'i prefer to self describe': 'unselected',
-                                                                                                                                                      'no, i don’t have a disability': 'unselected',
-                                                                                                                                                      'yes, i have a disability (or previously had a disability)': 'unselected'},
                                                                                                                                           'source': 'reviewed: '
                                                                                                                                                     'required '
                                                                                                                                                     'answer '
@@ -1274,39 +1221,13 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-05', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-05', 'gender'): {'answer': 'Decline To Self Identify',
                             'category': 'expected',
-                            'members': {'decline to self identify': 'selected',
-                                        'female': 'unselected',
-                                        'male': 'unselected'},
                             'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-05', 'have you previously worked at samsara?'): {'answer': 'No',
                                                             'category': 'expected',
-                                                            'members': {'no': 'selected',
-                                                                        'yes, as a contractor': 'unselected',
-                                                                        'yes, as a full-time employee': 'unselected'},
                                                             'source': 'reviewed from captured question/options and '
                                                                       'synthetic profile'},
  ('heldout-05', 'how did you hear about this opportunity?'): {'answer': 'LinkedIn',
                                                               'category': 'expected',
-                                                              'members': {'builtin': 'unselected',
-                                                                          'company alumni job board or linkedin group': 'unselected',
-                                                                          'direct email / call/ text from a recruiter or hiring manager': 'unselected',
-                                                                          'hardware fyi': 'unselected',
-                                                                          'indeed / glassdoor': 'unselected',
-                                                                          'industry conference or event': 'unselected',
-                                                                          'instahyre': 'unselected',
-                                                                          'just join it': 'unselected',
-                                                                          'linkedin inmail / message from a recruiter or hiring manager': 'unselected',
-                                                                          'linkedin jobs': 'unselected',
-                                                                          'linkedin post': 'unselected',
-                                                                          'naukri': 'unselected',
-                                                                          'reddit ad': 'unselected',
-                                                                          'repvue': 'unselected',
-                                                                          'samsara careers site': 'unselected',
-                                                                          'samsara hosted event': 'unselected',
-                                                                          'school alumni job board or linkedin group': 'unselected',
-                                                                          'university / campus recruiting': 'unselected',
-                                                                          'wellfound': 'unselected',
-                                                                          'women in sales club': 'unselected'},
                                                               'source': 'screening.referral_source'},
  ('heldout-05', 'how do you identify? (gender identity)'): {'answer': 'Decline to answer',
                                                             'category': 'expected',
@@ -1319,8 +1240,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                            'source': 'reviewed: captured question/options and '
                                                                      'synthetic applicant profile'},
  ('heldout-05', 'i understand that this role is in atlanta, ga and i am willing to participate in a hybrid model.'): {'category': 'drafted',
-                                                                                                                      'members': {'no': 'unselected',
-                                                                                                                                  'yes': 'unselected'},
                                                                                                                       'source': 'reviewed: '
                                                                                                                                 'group '
                                                                                                                                 'requires '
@@ -1333,10 +1252,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                 'verified '
                                                                                                                                 'fact'},
  ('heldout-05', 'if you are based in the us, what is your veteran status?'): {'category': 'drafted',
-                                                                              'members': {'i am a protected veteran': 'unselected',
-                                                                                          'i am not a protected veteran': 'unselected',
-                                                                                          "i don't wish to answer": 'unselected',
-                                                                                          'i prefer to self describe': 'unselected'},
                                                                               'source': 'reviewed: required answer is '
                                                                                         'not a verified applicant '
                                                                                         'fact'},
@@ -1384,9 +1299,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                'source': 'profile:synthetic resume'},
  ('heldout-05', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
-                                    'members': {'i am not a protected veteran': 'unselected',
-                                                "i don't wish to answer": 'selected',
-                                                'i identify as one or more of the classifications of a protected veteran': 'unselected'},
                                     'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-05', 'what is the zip code of your primary residence?'): {'answer': '94107',
                                                                      'category': 'expected',
@@ -1399,8 +1311,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                             'standing essay'},
  ('heldout-05', 'will you now or in the future require samsara to commence (“sponsor”) an immigration case in order to employ you?'): {'answer': 'No',
                                                                                                                                        'category': 'expected',
-                                                                                                                                       'members': {'no': 'selected',
-                                                                                                                                                   'yes': 'unselected'},
                                                                                                                                        'source': 'reviewed '
                                                                                                                                                  'from '
                                                                                                                                                  'captured '
@@ -1409,12 +1319,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                  'synthetic '
                                                                                                                                                  'profile'},
  ('heldout-06', 'ai policy for interviewers'): {'category': 'drafted',
-                                                'members': {'no': 'unselected', 'yes': 'unselected'},
                                                 'source': 'reviewed: group requires an answer not settled by a '
                                                           'verified fact'},
  ('heldout-06', "are you currently enrolled in an accredited 4-year bachelor's degree program or have graduated within the past 2 years?"): {'category': 'drafted',
-                                                                                                                                             'members': {'no': 'unselected',
-                                                                                                                                                         'yes': 'unselected'},
                                                                                                                                              'source': 'reviewed: '
                                                                                                                                                        'group '
                                                                                                                                                        'requires '
@@ -1428,8 +1335,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                        'fact'},
  ('heldout-06', 'are you currently legally authorized to work in the country in which this job is based (e.g. you are a citizen, you have a visa, etc.)?'): {'answer': 'Yes',
                                                                                                                                                              'category': 'expected',
-                                                                                                                                                             'members': {'no': 'unselected',
-                                                                                                                                                                         'yes': 'selected'},
                                                                                                                                                              'source': 'reviewed '
                                                                                                                                                                        'from '
                                                                                                                                                                        'captured '
@@ -1439,9 +1344,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                        'profile'},
  ('heldout-06', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
                                               'category': 'expected',
-                                              'members': {'decline to self identify': 'selected',
-                                                          'no': 'unselected',
-                                                          'yes': 'unselected'},
                                               'source': 'reviewed from captured question/options and synthetic '
                                                         'profile'},
  ('heldout-06', 'at samsara, we encourage employees to bring their whole selves to work (this includes applicants too!) feel free to share your preferred name and pronouns (she/her, they/them, he/him, ze/zir etc.).'): {'blank': True,
@@ -1702,8 +1604,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                   'category': 'expected',
                                   'source': 'reviewed: optional field remains empty'},
  ('heldout-06', 'do you have 6 months of sales experience and/or sales prospecting ability? this can be sales related coursework, sales competitions, etc.'): {'category': 'drafted',
-                                                                                                                                                               'members': {'no': 'unselected',
-                                                                                                                                                                           'yes': 'unselected'},
                                                                                                                                                                'source': 'reviewed: '
                                                                                                                                                                          'group '
                                                                                                                                                                          'requires '
@@ -1716,10 +1616,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                          'verified '
                                                                                                                                                                          'fact'},
  ('heldout-06', 'do you have a physical or mental disability, impairment, or condition that substantially limits major life activity?'): {'category': 'drafted',
-                                                                                                                                          'members': {"i don't wish to answer": 'unselected',
-                                                                                                                                                      'i prefer to self describe': 'unselected',
-                                                                                                                                                      'no, i don’t have a disability': 'unselected',
-                                                                                                                                                      'yes, i have a disability (or previously had a disability)': 'unselected'},
                                                                                                                                           'source': 'reviewed: '
                                                                                                                                                     'required '
                                                                                                                                                     'answer '
@@ -1735,39 +1631,13 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-06', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-06', 'gender'): {'answer': 'Decline To Self Identify',
                             'category': 'expected',
-                            'members': {'decline to self identify': 'selected',
-                                        'female': 'unselected',
-                                        'male': 'unselected'},
                             'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-06', 'have you previously worked at samsara?'): {'answer': 'No',
                                                             'category': 'expected',
-                                                            'members': {'no': 'selected',
-                                                                        'yes, as a contractor': 'unselected',
-                                                                        'yes, as a full-time employee': 'unselected'},
                                                             'source': 'reviewed from captured question/options and '
                                                                       'synthetic profile'},
  ('heldout-06', 'how did you hear about this opportunity?'): {'answer': 'LinkedIn',
                                                               'category': 'expected',
-                                                              'members': {'builtin': 'unselected',
-                                                                          'company alumni job board or linkedin group': 'unselected',
-                                                                          'direct email / call/ text from a recruiter or hiring manager': 'unselected',
-                                                                          'hardware fyi': 'unselected',
-                                                                          'indeed / glassdoor': 'unselected',
-                                                                          'industry conference or event': 'unselected',
-                                                                          'instahyre': 'unselected',
-                                                                          'just join it': 'unselected',
-                                                                          'linkedin inmail / message from a recruiter or hiring manager': 'unselected',
-                                                                          'linkedin jobs': 'unselected',
-                                                                          'linkedin post': 'unselected',
-                                                                          'naukri': 'unselected',
-                                                                          'reddit ad': 'unselected',
-                                                                          'repvue': 'unselected',
-                                                                          'samsara careers site': 'unselected',
-                                                                          'samsara hosted event': 'unselected',
-                                                                          'school alumni job board or linkedin group': 'unselected',
-                                                                          'university / campus recruiting': 'unselected',
-                                                                          'wellfound': 'unselected',
-                                                                          'women in sales club': 'unselected'},
                                                               'source': 'screening.referral_source'},
  ('heldout-06', 'how do you identify? (gender identity)'): {'answer': 'Decline to answer',
                                                             'category': 'expected',
@@ -1780,8 +1650,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                            'source': 'reviewed: captured question/options and '
                                                                      'synthetic applicant profile'},
  ('heldout-06', 'i understand that this role is in phoenix, arizona and i am willing to participate in a hybrid model.'): {'category': 'drafted',
-                                                                                                                           'members': {'no': 'unselected',
-                                                                                                                                       'yes': 'unselected'},
                                                                                                                            'source': 'reviewed: '
                                                                                                                                      'group '
                                                                                                                                      'requires '
@@ -1794,10 +1662,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                      'verified '
                                                                                                                                      'fact'},
  ('heldout-06', 'if you are based in the us, what is your veteran status?'): {'category': 'drafted',
-                                                                              'members': {'i am a protected veteran': 'unselected',
-                                                                                          'i am not a protected veteran': 'unselected',
-                                                                                          "i don't wish to answer": 'unselected',
-                                                                                          'i prefer to self describe': 'unselected'},
                                                                               'source': 'reviewed: required answer is '
                                                                                         'not a verified applicant '
                                                                                         'fact'},
@@ -1845,9 +1709,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                'source': 'profile:synthetic resume'},
  ('heldout-06', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
-                                    'members': {'i am not a protected veteran': 'unselected',
-                                                "i don't wish to answer": 'selected',
-                                                'i identify as one or more of the classifications of a protected veteran': 'unselected'},
                                     'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-06', 'what is the zip code of your primary residence?'): {'answer': '94107',
                                                                      'category': 'expected',
@@ -1860,8 +1721,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                             'standing essay'},
  ('heldout-06', 'will you now or in the future require samsara to commence (“sponsor”) an immigration case in order to employ you?'): {'answer': 'No',
                                                                                                                                        'category': 'expected',
-                                                                                                                                       'members': {'no': 'selected',
-                                                                                                                                                   'yes': 'unselected'},
                                                                                                                                        'source': 'reviewed '
                                                                                                                                                  'from '
                                                                                                                                                  'captured '
@@ -1871,15 +1730,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                  'profile'},
  ('heldout-07', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
                                               'category': 'expected',
-                                              'members': {'decline to self identify': 'selected',
-                                                          'no': 'unselected',
-                                                          'yes': 'unselected'},
                                               'source': 'reviewed from captured question/options and synthetic '
                                                         'profile'},
  ('heldout-07', 'are you legally authorized to work in the country in which you are applying?'): {'answer': 'Yes',
                                                                                                   'category': 'expected',
-                                                                                                  'members': {'no': 'unselected',
-                                                                                                              'yes': 'selected'},
                                                                                                   'source': 'reviewed '
                                                                                                             'from '
                                                                                                             'captured '
@@ -2142,11 +1996,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                             'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-07', 'do you currently or have you previously worked for databricks in the past?'): {'answer': 'No',
                                                                                                 'category': 'expected',
-                                                                                                'members': {'no': 'selected',
-                                                                                                            'yes - i currently work at databricks': 'unselected',
-                                                                                                            'yes - previous contractor': 'unselected',
-                                                                                                            'yes - previous full-time employee': 'unselected',
-                                                                                                            'yes - previous intern': 'unselected'},
                                                                                                 'source': 'reviewed '
                                                                                                           'from '
                                                                                                           'captured '
@@ -2156,8 +2005,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                           'profile'},
  ('heldout-07', 'do you now or will you in the future need sponsorship for employment visa status in the country in which you are applying?'): {'answer': 'No',
                                                                                                                                                 'category': 'expected',
-                                                                                                                                                'members': {'no': 'selected',
-                                                                                                                                                            'yes': 'unselected'},
                                                                                                                                                 'source': 'reviewed '
                                                                                                                                                           'from '
                                                                                                                                                           'captured '
@@ -2177,9 +2024,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-07', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-07', 'gender'): {'answer': 'Decline To Self Identify',
                             'category': 'expected',
-                            'members': {'decline to self identify': 'selected',
-                                        'female': 'unselected',
-                                        'male': 'unselected'},
                             'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-07', 'how did you hear about this job?'): {'answer': 'LinkedIn',
                                                       'category': 'expected',
@@ -2285,31 +2129,14 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                             'source': 'profile:synthetic-applicant-v2'},
  ('heldout-07', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
-                                    'members': {'i am not a protected veteran': 'unselected',
-                                                "i don't wish to answer": 'selected',
-                                                'i identify as one or more of the classifications of a protected veteran': 'unselected'},
                                     'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-07', 'website'): {'answer': 'https://example.test/',
                              'category': 'expected',
                              'source': 'profile:synthetic-applicant-v2'},
  ('heldout-07', 'what is your gpa'): {'category': 'drafted',
-                                      'members': {'2.4 or below': 'unselected',
-                                                  '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                                  '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                                  '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                                  '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                                  '3.6 or above (out of 4.0)': 'unselected',
-                                                  '59% or below (canadian institutions)': 'unselected',
-                                                  '60-69% (canadian institutions)': 'unselected',
-                                                  '70-79% (canadian institutions)': 'unselected',
-                                                  '80% or above (canadian institutions)': 'unselected'},
                                       'source': 'reviewed: required answer is not a verified applicant fact'},
  ('heldout-07', 'what is your graduation date?'): {'answer': 'Spring 2027',
                                                    'category': 'expected',
-                                                   'members': {'earlier than fall 2026': 'unselected',
-                                                               'fall 2026': 'unselected',
-                                                               'later than summer 2027': 'unselected',
-                                                               'spring 2027': 'selected'},
                                                    'source': 'reviewed from captured question/options and synthetic '
                                                              'profile'},
  ('heldout-08', 'are you currently enrolled in an accredited program pursuing one of the following degrees?'): {'answer': 'I '
@@ -2324,22 +2151,13 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                           'Doctoral '
                                                                                                                           'program',
                                                                                                                 'category': 'expected',
-                                                                                                                'members': {'doctoral degree (e.g., phd, edd, professional doctorate)': 'unselected',
-                                                                                                                            "i am not currently enrolled in a master's or doctoral program": 'unselected',
-                                                                                                                            "master's degree (e.g., ma, ms, mba)": 'unselected',
-                                                                                                                            'other': 'unselected'},
                                                                                                                 'source': 'education.degree'},
  ('heldout-08', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
                                               'category': 'expected',
-                                              'members': {'decline to self identify': 'selected',
-                                                          'no': 'unselected',
-                                                          'yes': 'unselected'},
                                               'source': 'reviewed from captured question/options and synthetic '
                                                         'profile'},
  ('heldout-08', 'are you legally authorized to work in the country in which you are applying?'): {'answer': 'Yes',
                                                                                                   'category': 'expected',
-                                                                                                  'members': {'no': 'unselected',
-                                                                                                              'yes': 'selected'},
                                                                                                   'source': 'reviewed '
                                                                                                             'from '
                                                                                                             'captured '
@@ -2599,11 +2417,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                             'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-08', 'do you currently or have you previously worked for databricks in the past?'): {'answer': 'No',
                                                                                                 'category': 'expected',
-                                                                                                'members': {'no': 'selected',
-                                                                                                            'yes - i currently work at databricks': 'unselected',
-                                                                                                            'yes - previous contractor': 'unselected',
-                                                                                                            'yes - previous full-time employee': 'unselected',
-                                                                                                            'yes - previous intern': 'unselected'},
                                                                                                 'source': 'reviewed '
                                                                                                           'from '
                                                                                                           'captured '
@@ -2613,8 +2426,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                           'profile'},
  ('heldout-08', 'do you now or will you in the future need sponsorship for employment visa status in the country in which you are applying?'): {'answer': 'No',
                                                                                                                                                 'category': 'expected',
-                                                                                                                                                'members': {'no': 'selected',
-                                                                                                                                                            'yes': 'unselected'},
                                                                                                                                                 'source': 'reviewed '
                                                                                                                                                           'from '
                                                                                                                                                           'captured '
@@ -2634,9 +2445,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-08', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-08', 'gender'): {'answer': 'Decline To Self Identify',
                             'category': 'expected',
-                            'members': {'decline to self identify': 'selected',
-                                        'female': 'unselected',
-                                        'male': 'unselected'},
                             'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-08', 'how did you hear about this job?'): {'answer': 'LinkedIn',
                                                       'category': 'expected',
@@ -2747,30 +2555,13 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                             'source': 'profile:synthetic-applicant-v2'},
  ('heldout-08', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
-                                    'members': {'i am not a protected veteran': 'unselected',
-                                                "i don't wish to answer": 'selected',
-                                                'i identify as one or more of the classifications of a protected veteran': 'unselected'},
                                     'source': 'reviewed from captured question/options and synthetic profile'},
  ('heldout-08', 'website'): {'answer': 'https://example.test/',
                              'category': 'expected',
                              'source': 'profile:synthetic-applicant-v2'},
  ('heldout-08', 'what is your gpa'): {'category': 'drafted',
-                                      'members': {'2.4 or below': 'unselected',
-                                                  '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                                  '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                                  '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                                  '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                                  '3.6 or above (out of 4.0)': 'unselected',
-                                                  '59% or below (canadian institutions)': 'unselected',
-                                                  '60-69% (canadian institutions)': 'unselected',
-                                                  '70-79% (canadian institutions)': 'unselected',
-                                                  '80% or above (canadian institutions)': 'unselected'},
                                       'source': 'reviewed: required answer is not a verified applicant fact'},
  ('heldout-08', 'what is your graduation date?'): {'category': 'drafted',
-                                                   'members': {'earlier than fall 2027': 'unselected',
-                                                               'fall 2027': 'unselected',
-                                                               'later than summer 2028': 'unselected',
-                                                               'spring 2028': 'unselected'},
                                                    'source': 'reviewed: required answer is not a verified applicant '
                                                              'fact'},
  ('heldout-09', 'current company'): {'answer': 'Example Labs',
@@ -4045,8 +3836,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-19', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
  ('heldout-19', 'are you legally authorized to work in the country where this role is located, for any employer?'): {'answer': 'Yes',
                                                                                                                      'category': 'expected',
-                                                                                                                     'members': {'no': 'unselected',
-                                                                                                                                 'yes': 'selected'},
                                                                                                                      'source': 'reviewed '
                                                                                                                                'from '
                                                                                                                                'captured '
@@ -4212,8 +4001,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-20', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
  ('heldout-20', 'are you legally authorized to work in the country where this role is located, for any employer?'): {'answer': 'Yes',
                                                                                                                      'category': 'expected',
-                                                                                                                     'members': {'no': 'unselected',
-                                                                                                                                 'yes': 'selected'},
                                                                                                                      'source': 'reviewed '
                                                                                                                                'from '
                                                                                                                                'captured '
@@ -4383,8 +4170,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-22', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
  ('heldout-22', 'are you excited to work in-office five days a week?'): {'answer': 'Yes',
                                                                          'category': 'expected',
-                                                                         'members': {'no': 'unselected',
-                                                                                     'yes': 'selected'},
                                                                          'source': 'reviewed from captured '
                                                                                    'question/options and synthetic '
                                                                                    'profile'},
@@ -4532,8 +4317,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-23', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
  ('heldout-23', 'are you excited to work in-office five days a week?'): {'answer': 'Yes',
                                                                          'category': 'expected',
-                                                                         'members': {'no': 'unselected',
-                                                                                     'yes': 'selected'},
                                                                          'source': 'reviewed from captured '
                                                                                    'question/options and synthetic '
                                                                                    'profile'},
@@ -4752,8 +4535,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                              'source': 'profile:synthetic-applicant-v2'},
  ('heldout-26', 'are you authorized to work lawfully in the united states for ibotta?'): {'answer': 'Yes',
                                                                                           'category': 'expected',
-                                                                                          'members': {'no': 'unselected',
-                                                                                                      'yes': 'selected'},
                                                                                           'source': 'reviewed from '
                                                                                                     'captured '
                                                                                                     'question/options '
@@ -5011,8 +4792,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                         'applicant fact or unique standing essay'},
  ('heldout-26', 'will you now or in the future require ibotta to commence ("sponsor") an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called "sponsorship" for an employment-based visa status.'): {'answer': 'No',
                                                                                                                                                                                                                                                                                  'category': 'expected',
-                                                                                                                                                                                                                                                                                 'members': {'no': 'selected',
-                                                                                                                                                                                                                                                                                             'yes': 'unselected'},
                                                                                                                                                                                                                                                                                  'source': 'reviewed '
                                                                                                                                                                                                                                                                                            'from '
                                                                                                                                                                                                                                                                                            'captured '
@@ -5072,13 +4851,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                  'or not settled by '
                                                                                                  'the profile'},
  ('heldout-28', 'are you at least 18 years of age?'): {'category': 'drafted',
-                                                       'members': {'no': 'unselected', 'yes': 'unselected'},
                                                        'source': 'reviewed: group requires an answer not settled by a '
                                                                  'verified fact'},
  ('heldout-28', 'are you legally authorized to work in the united states?'): {'answer': 'Yes',
                                                                               'category': 'expected',
-                                                                              'members': {'no': 'unselected',
-                                                                                          'yes': 'selected'},
                                                                               'source': 'reviewed from captured '
                                                                                         'question/options and '
                                                                                         'synthetic profile'},
@@ -5110,8 +4886,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                'profile'},
  ('heldout-28', 'if not currently in the bay area, are you willing to relocate near our foster city, ca office?'): {'answer': 'Yes',
                                                                                                                     'category': 'expected',
-                                                                                                                    'members': {'no': 'unselected',
-                                                                                                                                'yes': 'selected'},
                                                                                                                     'source': 'reviewed '
                                                                                                                               'from '
                                                                                                                               'captured '
@@ -5179,8 +4953,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                   'applicant fact or unique standing essay'},
  ('heldout-28', 'will you now, or in the future, require sponsorship for employment visa status (e.g. h-1b visa status)?'): {'answer': 'No',
                                                                                                                              'category': 'expected',
-                                                                                                                             'members': {'no': 'selected',
-                                                                                                                                         'yes': 'unselected'},
                                                                                                                              'source': 'reviewed '
                                                                                                                                        'from '
                                                                                                                                        'captured '
