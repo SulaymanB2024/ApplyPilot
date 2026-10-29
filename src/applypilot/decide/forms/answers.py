@@ -59,10 +59,9 @@ def screening_wording_requires_review(question: str) -> bool:
         r"\b(not|cannot|without|unless|except|neither|unable|ineligible|unauthori[sz]ed|never|if|spouses?|partners?|parents?|children|depend[ae]nts?|husbands?|wives)\b|n['’]t\b",
         question, re.I,
     ))
-# Alternatives that do not split a screening question into two facts: "EU or
-# equivalent timezone", "as an employee or a contractor", "currently or have
-# you ever worked for", "now or in the future", "our San Francisco or New York
-# office". Anything else joined by and/or still needs review.
+# Alternatives that retain the same explicitly supported fact: a current/former
+# restrictive agreement and employee/contractor employment history. Equivalent
+# timezones, office alternatives and present/past status need separate scope.
 _BENIGN_ALTERNATIVES = re.compile(
     r"\bcurrent or former\b|\b(?:an )?employee or (?:an? )?(?:contractor|consultant|intern)\b"
 )

@@ -31,7 +31,11 @@ _RECORDING = re.compile(r"\b(record(?:ing|ed)?|note[- ]?takers?|transcri(?:be|pt
 _MARKETING = re.compile(r"\b(whats\s*app|sms|text messages?|marketing|promotional|job alerts?|receive messages?)\b", re.I)
 _ARBITRATION = re.compile(r"\barbitration\b", re.I)
 _PRIVACY = re.compile(r"\b(privacy|data (?:processing|protection)|processed in accordance)\b", re.I)
-_ATTESTATION = re.compile(r"\b(certif(?:y|ication)|attest|acknowledge|i understand|agree|true and (?:correct|complete)|information provided)\b", re.I)
+_ATTESTATION = re.compile(
+    r"\b(certif(?:y|ication)|attest|acknowledge|i understand|agree|true and (?:correct|complete)|information provided|"
+    r"confirm\b.{0,80}\b(?:information|details|answers|statements)\b.{0,40}\b(?:accurate|correct|true|complete))\b",
+    re.I,
+)
 _DECLINES = re.compile(r"\b(no|decline|cannot|do not|don't|opt[ -]?out|not consent)\b", re.I)
 _AFFIRMS = re.compile(r"\b(yes|agree|accept|acknowledge|confirm|consent|certify|i do)\b", re.I)
 

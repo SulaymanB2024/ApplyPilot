@@ -292,6 +292,13 @@ class AutofillEngine:
         """
         def key(field):
             return field.frame_index, field.stable_key or field.field_id
+        # Duplicate claims remain in the caller's immutable audit log, but a
+        # control needs only one preparation. All scrolls precede rendering so
+        # a later control cannot mutate an already captured semantic snapshot.
+        unique_claims = {}
+        for field in claimed:
+            unique_claims.setdefault(key(field), field)
+        claimed = list(unique_claims.values())
         self.final_audit_errors = {}
         inspected: dict[tuple[int, str], tuple[FieldState, tuple[str, ...]]] = {}
         for old in claimed:
@@ -299,10 +306,21 @@ class AutofillEngine:
                 frame = self._frame(old)
                 if old.control_type != "file":
                     self._scroll_to_field(frame, old.selector)
-                self._await_native_render(frame)
             except Exception:
                 self.final_audit_errors[key(old)] = "final_render_or_scroll_unavailable"
                 self.discovery_errors.append("final_render_or_scroll_unavailable")
+        # Closed choice domains need rendered question context before active
+        # inspection. Plain controls need only the single final per-frame wait
+        # below; never wait once per duplicate claim or re-use page schedulers.
+        choice_frames = {field.frame_index for field in claimed if field.control_type == "custom-dropdown"}
+        for index in choice_frames:
+            try:
+                self._await_native_render(self.page.frames[index])
+            except Exception:
+                for old in claimed:
+                    if old.frame_index == index:
+                        self.final_audit_errors[key(old)] = "final_render_unavailable"
+                self.discovery_errors.append("final_render_unavailable")
         self.final_audit_domains = {}
         # A second complete pass detects domains changed by subsequent audit
         # interactions. Drift is reviewable; never loop until a desired result.

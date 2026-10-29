@@ -205,6 +205,11 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         return SlotPrediction("links.github", 0.95)
     if re.search(r"\bwhere can we learn more about you\b", control.label, re.I):
         return SlotPrediction("links.website", 0.95)
+    if re.fullmatch(
+        r"country (?:of (?:current )?residence|where you (?:currently )?(?:reside|live))[?*. :]*",
+        control.label.strip(), re.I,
+    ):
+        return SlotPrediction("contact.country", 0.95)
     if re.search(r"^(?:what (?:is )?(?:your )?|please select (?:the )?)country\b", control.label.strip(), re.I):
         return SlotPrediction("contact.country", 0.95)
     if re.fullmatch(r"current company[ *:]*", control.label.strip(), re.I) or (

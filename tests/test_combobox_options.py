@@ -142,7 +142,25 @@ def test_assistant_still_enumerates_and_fills_an_ordinary_confirmed_combobox():
             settings=AutofillSettings(dry_run=False, auto_continue=False, fill_all_pages=False))
         assert any(action["field"]["control_id"] == "residence" for action in result["filled_claims"]), result
         assert page.locator("#residence").evaluate("el => el.parentElement.querySelector('[data-single-value]').textContent") == "United States"
+        audit = next(action for action in result["final_audits"] if action["field"]["control_id"] == "residence")
+        assert audit["status"] == "filled" and audit["observed"] == "United States", result
+        assert all(action["field"]["control_id"] != "authorization" for action in result["filled_claims"])
+        assert page.locator("#submits").text_content() == "0"
         browser.close()
+
+
+@pytest.mark.parametrize("label", ["Country where you currently reside", "Country of residence", "Country where you live"])
+def test_residence_country_rule_requires_the_reviewed_residence_fact(label):
+    field = FieldState("residence", "https://jobs.example.test/apply", "#residence", "input",
+                       "custom-dropdown", label, options=("Canada", "United States"))
+    assistant = FormAssistant()
+    job = JobContext(field.frame_url, "Example", "Engineer")
+    profile = ProfileV2(contact={"country": "United States"})
+    proposal = assistant.plan([field], profile, job).fields[0]
+    assert proposal.state == "ready" and proposal.slot == "contact.country" and proposal.value == "United States"
+    profile.review_required = ["contact.country"]
+    assert assistant.plan([field], profile, job).fields[0].state == "needs_review"
+    assert assistant.plan([field], ProfileV2(), job).fields[0].state == "needs_review"
 
 
 def test_portalled_options_are_enumerated_once_and_read_from_single_value():

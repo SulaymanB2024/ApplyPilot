@@ -162,9 +162,15 @@ def test_confirm_email_is_contact_data_not_an_attestation_hold():
     assert proposal.state == "ready" and proposal.slot == "contact.email" and proposal.value == "morgan@example.test"
 
 
-def test_confirming_truth_stays_a_held_attestation_while_email_confirmation_is_contact():
+@pytest.mark.parametrize("question", [
+    "Confirm this information is accurate", "I confirm that my answers are true and complete",
+    "Please confirm the above details are correct",
+])
+def test_confirming_truth_stays_a_held_attestation_while_email_confirmation_is_contact(question):
     field = FieldState("truth", "https://jobs.example.test/apply", "#truth", "input", "checkbox",
-                       "Confirm this information is accurate", True)
+                       question, True)
     plan = FormAssistant().plan([field], ProfileV2(), JobContext(field.frame_url, "Example", "Engineer"))
     assert plan.fields[0].state == "held_for_approval"
     assert plan.to_dict()["required_unresolved"] == ["truth"]
+    assert plan.holds[0].kind == "attestation"
+    assert plan.to_dict()["counts"]["ready"] == 0

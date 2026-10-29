@@ -65,10 +65,11 @@ def test_misspelled_sponorship_uses_explicit_profile_fact() -> None:
     assert decision.state == "filled"
     assert decision.value == "No"
 
-    # "or equivalent" does not split the question; the timezone fact answers it.
-    assert answer_screening_question(
+    # A timezone alone does not define what this employer calls equivalent.
+    equivalent = answer_screening_question(
         FieldControl(label="Are you based in a EU or equivalent timezone?", options=("Yes", "No")), profile,
-    ).value == "No"
+    )
+    assert equivalent.state == "needs_review" and equivalent.value is None
     # A single restrictive-agreement fact, answered from the explicit profile value.
     assert answer_screening_question(
         FieldControl(
@@ -94,8 +95,32 @@ def test_job_relative_authorization_requires_the_jobs_known_country() -> None:
     )
     profile = _profile().model_dump(mode="json")
     assert answer_screening_question(question, profile).state == "needs_review"
-    assert answer_screening_question(question, profile, job_location="Toronto, Canada").value == "No"
+    unknown = answer_screening_question(question, profile, job_location="Toronto, Canada")
+    assert unknown.state == "needs_review" and unknown.value is None
     assert answer_screening_question(question, profile, job_location="Remote — United States").value == "Yes"
+    denied = _profile().model_dump(mode="json")
+    denied["work_authorization"] = {"authorized": False, "countries": ["CA"]}
+    explicit_no = answer_screening_question(question, denied, job_location="Toronto, Canada")
+    assert explicit_no.state == "filled" and explicit_no.value == "No"
+    denied["review_required"] = ["work_authorization.authorized"]
+    assert answer_screening_question(question, denied, job_location="Toronto, Canada").state == "needs_review"
+
+
+def test_misspelled_sponsorship_never_borrows_missing_future_or_unreviewed_facts() -> None:
+    question = FieldControl(
+        label="Do you now or in the future require sponorship to work here?",
+        control_type="button-choice", options=("Yes", "No"),
+    )
+    profile = _profile().model_dump(mode="json")
+    profile["sponsorship"]["requires_future"] = True
+    decision = answer_screening_question(question, profile)
+    assert decision.state == "filled" and decision.value == "Yes"
+    profile["sponsorship"]["requires_future"] = None
+    unknown = answer_screening_question(question, profile)
+    assert unknown.state == "needs_review" and unknown.value is None
+    profile["sponsorship"]["requires_future"] = False
+    profile["review_required"] = ["sponsorship"]
+    assert answer_screening_question(question, profile).state == "needs_review"
 
 
 def test_negated_citizenship_is_guarded_before_screening_fact_resolution() -> None:
