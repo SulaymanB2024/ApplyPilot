@@ -33,6 +33,10 @@ def check(directory: Path = HERE) -> dict:
     captures = json.loads((directory / "captures.json").read_text())
     unkeyed, no_members, wrong_type = [], [], []
     claims: Counter[str] = Counter()
+    # Postings whose page called form.submit() during capture are blocked and
+    # queued in every run, so they never yield claims.
+    claimable: Counter[str] = Counter()
+    submit_on_load = sorted(p["benchmark_id"] for p in captures["postings"] if p.get("submit_counter"))
     for posting in captures["postings"]:
         pid, ats = posting["benchmark_id"], posting["ats"]
         for field in posting["fields"]:
@@ -58,6 +62,7 @@ def check(directory: Path = HERE) -> dict:
                     no_members.append((pid, kind, question[:90], label[:40]))
                 elif members[label] == "selected":
                     claims[ats] += 1
+                    claimable[ats] += pid not in submit_on_load
                 continue
             answer = row.get("answer")
             if kind == "file" and not (isinstance(answer, str) and answer.endswith((".pdf", ".docx", ".txt"))):
@@ -65,9 +70,15 @@ def check(directory: Path = HERE) -> dict:
             elif kind != "file" and isinstance(answer, str) and answer.endswith(".pdf"):
                 wrong_type.append((pid, kind, question[:90], repr(answer)[:40]))
             claims[ats] += 1
+            claimable[ats] += pid not in submit_on_load
     short = {ats: claims[ats] for ats in ("greenhouse", "lever", "ashby") if claims[ats] < MIN_CLAIMS}
+    by_ats = Counter(p["ats"] for p in captures["postings"])
+    on_load = Counter(p["ats"] for p in captures["postings"] if p["benchmark_id"] in submit_on_load)
     return {"unkeyed": unkeyed, "radio_or_checkbox_without_member_state": no_members, "wrong_type": wrong_type,
-            "expected_claims": dict(claims), "short_of_100": short}
+            "expected_claims": dict(claims), "expected_claims_without_submit_on_load": dict(claimable),
+            "submit_on_load": submit_on_load,
+            "submit_on_load_rate": {ats: f"{on_load[ats]}/{by_ats[ats]}" for ats in sorted(by_ats)},
+            "short_of_100": short}
 
 
 def main() -> int:
@@ -77,6 +88,8 @@ def main() -> int:
         for row in result[name]:
             print("  ", " | ".join(map(str, row)))
     print("expected_claims:", result["expected_claims"], "short_of_100:", result["short_of_100"])
+    print("expected_claims_without_submit_on_load:", result["expected_claims_without_submit_on_load"],
+          "submit_on_load_rate:", result["submit_on_load_rate"])
     failing = any(result[name] for name in ("unkeyed", "radio_or_checkbox_without_member_state", "wrong_type"))
     return 1 if failing or result["short_of_100"] else 0
 
