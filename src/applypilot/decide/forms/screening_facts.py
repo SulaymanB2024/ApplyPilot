@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
+from applypilot.us_states import US_STATE_CODES, US_STATES
+
 
 @dataclass(frozen=True)
 class ScreeningFactResolution:
@@ -40,6 +42,20 @@ def _country(value: str) -> str | None:
             for alias in aliases
         ):
             return code
+    return None
+
+
+def job_country(location: str | None) -> str | None:
+    """The posting's country: named outright, or a US "City, ST" / "City, State" location."""
+    if not location:
+        return None
+    named = _country(location)
+    if named:
+        return named
+    parts = [re.sub(r"[^a-z ]+", " ", part.casefold()).strip() for part in location.split(",") if part.strip()]
+    last = " ".join(parts[-1].split()) if parts else ""
+    if last in US_STATES and last != "georgia" or (len(parts) >= 2 and last in US_STATE_CODES):
+        return "US"
     return None
 
 
@@ -89,6 +105,10 @@ def resolve_screening_fact(
             return ScreeningFactResolution(True, slot, reason="explicit country list is missing")
         known = {_country(str(value)) for value in values}
         return _boolean(slot, country in known, options)
+
+    if re.search(r"\b(?:18|eighteen) (?:years )?(?:of age )?or older\b|\bat least (?:18|eighteen)\b|"
+                 r"\b(?:over|older than) (?:the age of )?(?:18|eighteen)\b", lower):
+        return _boolean("screening.at_least_18", _fact(profile, "at_least_18"), options)
 
     if "security clearance" in lower:
         name = "eligible_for_security_clearance" if re.search(r"\beligib", lower) else "holds_security_clearance"
@@ -161,7 +181,7 @@ def resolve_screening_fact(
         else:
             # A bare "us" is the employer ("sponsor us"), not a country.
             scope = _country(re.sub(r"\bus\b", " ", text, flags=re.I)) or (
-                _country(job_location) if job_location else None)
+                job_country(job_location))
         if scope and known - {None} and scope not in known:
             # Working outside the applicant's authorized countries needs
             # sponsorship there, whatever the applicant needs at home.

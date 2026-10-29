@@ -162,3 +162,26 @@ def test_degree_level_phone_country_heard_and_discipline_are_matched_to_offered_
     assert (plan["How did you hear about this job?"].value, plan["How did you hear about this job?"].tier) == (
         "Example Co Career Site", DERIVED)
     assert (plan["Discipline"].value, plan["Discipline"].tier) == ("Business Administration", DERIVED)
+
+
+def test_us_job_locations_age_and_graduation_term_resolve_from_his_facts() -> None:
+    from applypilot.decide.forms.screening_facts import job_country
+    assert [job_country(x) for x in ("San Francisco, CA", "New York", "Austin, Texas", "Toronto, ON", "Georgia", None)] == [
+        "US", "US", "US", None, None, None]
+    profile = migrate_legacy_profile({
+        "personal": {"full_name": "Morgan Example", "country": "United States"},
+        "work_authorization": {"legally_authorized_to_work": True, "require_sponsorship": False},
+        "eligibility": {"is_at_least_18": True},
+        "education": {"school": "Example University", "current_student": True, "expected_graduation_date": "May 2027"}})
+    job = JobContext(JOB.url, "Example Co", "Analyst Intern", location="San Francisco, CA")
+    def field(name, label, options):
+        return FieldState(name, JOB.url, "#" + name, "input", "custom-dropdown", label, True, options=options)
+    fields = [field("auth", "Are you authorized to work in the country for which you applied?", ("Yes", "No")),
+              field("age", "Are you 18 years of age or older?", ("Yes", "No")),
+              field("grad", "If you are currently enrolled in university or a program, what is your expected graduation date?",
+                    ("Fall 2026", "Spring 2027", "Fall 2027", "I am not currently enrolled"))]
+    plan = {item.label[:20]: item for item in FormAssistant(assisted=AssistedPolicy(use_configured_llm=False))
+            .plan(fields, profile, job).fields}
+    assert plan["Are you authorized t"].value == "Yes"
+    assert plan["Are you 18 years of "].value == "Yes"
+    assert (plan["If you are currently"].value, plan["If you are currently"].tier) == ("Spring 2027", DERIVED)

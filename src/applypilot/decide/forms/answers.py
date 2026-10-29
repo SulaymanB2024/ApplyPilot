@@ -11,7 +11,7 @@ from enum import StrEnum
 from typing import Any, Mapping
 
 from .classifier import FieldClassifier, FieldControl, rules_baseline
-from .screening_facts import resolve_screening_fact
+from .screening_facts import job_country, resolve_screening_fact
 
 
 class AnswerState(StrEnum):
@@ -75,11 +75,12 @@ def _country(text: str) -> str | None:
 # Alternatives that do not split a screening question into two facts: "EU or
 # equivalent timezone", "as an employee or a contractor", "currently or have
 # you ever worked for", "now or in the future", "our San Francisco or New York
-# office". Anything else joined by and/or still needs review.
+# office", "18 years of age or older". Anything else joined by and/or still needs review.
 _BENIGN_ALTERNATIVES = re.compile(
     r"\bor equivalent\b|\bcurrent or former\b|\b(?:an )?employee or (?:an? )?(?:contractor|consultant|intern)\b|"
     r"\b(?:currently|now) or (?:have you ever|will you (?:\w+ )?in the future|in the future)\b|"
-    r"\b(?:in|at) our [a-z .]{2,40} or [a-z .]{2,40} offices?\b"
+    r"\b(?:in|at) our [a-z .]{2,40} or [a-z .]{2,40} offices?\b|"
+    r"\b(?:18|eighteen) (?:years )?(?:of age )?or older\b"
 )
 
 
@@ -155,7 +156,7 @@ def answer_screening_question(
             if country is None:
                 return review("current residence country is not explicitly confirmed")
         if application_scope:
-            country = _country(job_location) if job_location else None
+            country = job_country(job_location)
             source_paths += ("job.location",)
             if country is None:
                 return review("job country is not explicitly known")

@@ -46,6 +46,7 @@ _ENROLLED = re.compile(r"\b(?:currently )?enrolled\b.*\b(?:university|college|de
 _OTHER_URL = re.compile(r"^(?:other|additional) (?:url|link|website)\b", re.I)
 _LOCATION_CHOICE = re.compile(r"\bwhich (?:office|location)\b.*\bapplying\b|\blocation (?:are you )?applying for\b", re.I)
 _HEARD = re.compile(r"\bhow did you (?:hear|learn|find out) about\b", re.I)
+_GRADUATION = re.compile(r"\b(?:expected )?graduation (?:date|term|semester)\b|\bwhen (?:do|will) you graduate\b", re.I)
 _DISCIPLINE = re.compile(r"^(?:discipline|major|field of study|area of study)\b", re.I)
 _DEGREE_FIELD = re.compile(r"^(?:bachelor|master|doctor|associate)(?:'?s)? of (?:(?:science|arts) in )?(.+)$", re.I)
 _GENERIC_FIELDS = {"science", "arts", "applied science", "fine arts", "philosophy", "liberal arts"}
@@ -95,7 +96,7 @@ class AssistedPolicy:
             worked = job.employer.casefold() in self.resume_text.casefold() or any(
                 job.employer.casefold() in item.organization.casefold() for item in profile.experience)
             return None if worked else _choice(proposal.options, "No")
-        if _ENROLLED.search(question) and profile.education:
+        if _ENROLLED.search(question) and not _GRADUATION.search(question) and profile.education:
             education = profile.education[0]
             enrolled = education.current if education.current is not None else (
                 education.end_date >= date.today() if education.end_date else None)
@@ -110,6 +111,15 @@ class AssistedPolicy:
                               r"|^company website$", re.I)
             offered = [option for option in proposal.options if site.search(option.strip())]
             return offered[0] if len(offered) == 1 else None
+        if _GRADUATION.search(question) and proposal.options and profile.education:
+            # His graduation date as the term a form offers ("Spring 2027").
+            education = profile.education[0]
+            enrolled = education.current if education.current is not None else (
+                education.end_date >= date.today() if education.end_date else None)
+            if enrolled and education.end_date:
+                month = education.end_date.month
+                term = "Spring" if month <= 5 else "Summer" if month <= 8 else "Fall"
+                return _choice(proposal.options, f"{term} {education.end_date.year}")
         if _DISCIPLINE.search(question) and proposal.options and profile.education:
             # The field named in his degree ("Bachelor of Business Administration").
             named = _DEGREE_FIELD.match((profile.education[0].degree or "").strip())
