@@ -30,7 +30,11 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                               'verified applicant fact '
                                                                                               'or unique standing '
                                                                                               'essay'},
- ('heldout-01', 'education'): {'by_label': {'end date year': {'answer': '2027',
+ ('heldout-01', 'education'): {'by_label': {'education': {'answer': 'University of Oxford',
+                                                          'category': 'expected',
+                                                          'source': 'reviewed: captured question/options and synthetic '
+                                                                    'applicant profile'},
+                                            'end date year': {'answer': '2027',
                                                               'category': 'expected',
                                                               'source': 'education[0].end_date'}},
                                'category': 'drafted',
@@ -61,7 +65,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                       'category': 'expected',
                                       'source': 'links.linkedin'},
  ('heldout-01', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
- ('heldout-01', 'preferred first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('heldout-01', 'preferred first name'): {'answer': 'Mo',
+                                          'category': 'expected',
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
  ('heldout-01', 'undergraduate gpa'): {'category': 'drafted',
                                        'source': 'reviewed: required answer is not a verified applicant fact or unique '
                                                  'standing essay'},
@@ -88,7 +95,11 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                               'verified applicant fact '
                                                                                               'or unique standing '
                                                                                               'essay'},
- ('heldout-02', 'education'): {'by_label': {'end date year': {'answer': '2027',
+ ('heldout-02', 'education'): {'by_label': {'education': {'answer': 'University of Oxford',
+                                                          'category': 'expected',
+                                                          'source': 'reviewed: captured question/options and synthetic '
+                                                                    'applicant profile'},
+                                            'end date year': {'answer': '2027',
                                                               'category': 'expected',
                                                               'source': 'education[0].end_date'}},
                                'category': 'drafted',
@@ -112,7 +123,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                       'category': 'expected',
                                       'source': 'links.linkedin'},
  ('heldout-02', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
- ('heldout-02', 'preferred first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('heldout-02', 'preferred first name'): {'answer': 'Mo',
+                                          'category': 'expected',
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
  ('heldout-02', 'undergraduate gpa'): {'category': 'drafted',
                                        'source': 'reviewed: required answer is not a verified applicant fact or unique '
                                                  'standing essay'},
@@ -153,9 +167,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                    'a '
                                                                                                                    'verified '
                                                                                                                    'fact'},
- ('heldout-03', 'company name'): {'blank': True,
+ ('heldout-03', 'company name'): {'answer': 'Example Labs',
                                   'category': 'expected',
-                                  'source': 'reviewed: optional field remains empty'},
+                                  'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-03', 'country'): {'answer': 'United States +1',
                              'category': 'expected',
                              'members': {'afghanistan +93': 'unselected',
@@ -403,26 +417,16 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                          'zimbabwe +263': 'unselected',
                                          'åland islands +358': 'unselected'},
                              'source': 'reviewed from captured question/options and synthetic profile'},
- ('heldout-03', 'current role'): {'blank': True,
+ ('heldout-03', 'current role'): {'answer': 'current role',
                                   'category': 'expected',
-                                  'source': 'reviewed: optional field remains empty'},
+                                  'members': {'current role': 'selected'},
+                                  'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-03', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
- ('heldout-03', 'end date month'): {'category': 'drafted',
-                                    'members': {'april': 'unselected',
-                                                'august': 'unselected',
-                                                'december': 'unselected',
-                                                'february': 'unselected',
-                                                'january': 'unselected',
-                                                'july': 'unselected',
-                                                'june': 'unselected',
-                                                'march': 'unselected',
-                                                'may': 'unselected',
-                                                'november': 'unselected',
-                                                'october': 'unselected',
-                                                'september': 'unselected'},
-                                    'source': 'reviewed: group requires an answer not settled by a verified fact'},
+ ('heldout-03', 'end date month'): {'answer': 'May',
+                                    'category': 'expected',
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-03', 'end date year'): {'answer': '2027',
                                    'category': 'expected',
                                    'source': 'profile:synthetic-applicant-v2'},
@@ -433,46 +437,42 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                         'female': 'unselected',
                                         'male': 'unselected'},
                             'source': 'reviewed from captured question/options and synthetic profile'},
- ('heldout-03', 'have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?'): {'category': 'drafted',
-                                                                                                                                                                      'members': {'no': 'unselected',
-                                                                                                                                                                                  'yes': 'unselected'},
+ ('heldout-03', 'have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?'): {'answer': 'No',
+                                                                                                                                                                      'category': 'expected',
                                                                                                                                                                       'source': 'reviewed: '
-                                                                                                                                                                                'group '
-                                                                                                                                                                                'requires '
-                                                                                                                                                                                'an '
-                                                                                                                                                                                'answer '
-                                                                                                                                                                                'not '
-                                                                                                                                                                                'settled '
-                                                                                                                                                                                'by '
-                                                                                                                                                                                'a '
-                                                                                                                                                                                'verified '
-                                                                                                                                                                                'fact'},
- ('heldout-03', 'i certify that the facts set forth in this application for employment are true and complete to the best of my knowledge. i understand that if i am employed, false statements, omissions or misrepresentations may result in my dismissal. i authorize the employer to make an investigation of any of the facts set forth in this application and release the employer from any liability. the employer may contact any provided references.'): {'category': 'drafted',
+                                                                                                                                                                                'captured '
+                                                                                                                                                                                'question/options '
+                                                                                                                                                                                'and '
+                                                                                                                                                                                'synthetic '
+                                                                                                                                                                                'applicant '
+                                                                                                                                                                                'profile'},
+ ('heldout-03', 'i certify that the facts set forth in this application for employment are true and complete to the best of my knowledge. i understand that if i am employed, false statements, omissions or misrepresentations may result in my dismissal. i authorize the employer to make an investigation of any of the facts set forth in this application and release the employer from any liability. the employer may contact any provided references.'): {'category': 'held_for_approval',
                                                                                                                                                                                                                                                                                                                                                                                                                                                                    'source': 'reviewed: '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'required '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'answer '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'is '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'not '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'a '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'verified '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'applicant '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'fact '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'or '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'unique '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'standing '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'essay'},
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'truthfulness '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'certification '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'requires '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'final '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'approval'},
  ('heldout-03', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-03', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                       'category': 'expected',
                                       'source': 'profile:synthetic-applicant-v2'},
- ('heldout-03', 'location (city)'): {'answer': 'San Francisco, California',
+ ('heldout-03', 'location (city)'): {'answer': 'San Francisco, California, United States',
                                      'category': 'expected',
-                                     'source': 'profile:synthetic-applicant-v2'},
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-03', 'may we contact your current employer?'): {'category': 'drafted',
                                                            'members': {'no': 'unselected', 'yes': 'unselected'},
                                                            'source': 'reviewed: group requires an answer not settled '
                                                                      'by a verified fact'},
  ('heldout-03', 'phone'): {'answer': '+14155550139',
+                           'by_label': {'country': {'answer': 'United States',
+                                                    'category': 'expected',
+                                                    'source': 'reviewed: captured question/options and synthetic '
+                                                              'applicant profile'},
+                                        'phone': {'answer': '+14155550139',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'}},
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
  ('heldout-03', 'please describe any need for a reasonable accommodation for this hiring process (no documentation required).'): {'blank': True,
@@ -503,37 +503,23 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-03', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-03', 'start date month'): {'category': 'drafted',
-                                      'members': {'april': 'unselected',
-                                                  'august': 'unselected',
-                                                  'december': 'unselected',
-                                                  'february': 'unselected',
-                                                  'january': 'unselected',
-                                                  'july': 'unselected',
-                                                  'june': 'unselected',
-                                                  'march': 'unselected',
-                                                  'may': 'unselected',
-                                                  'november': 'unselected',
-                                                  'october': 'unselected',
-                                                  'september': 'unselected'},
-                                      'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-03', 'start date year'): {'blank': True,
+ ('heldout-03', 'start date month'): {'answer': 'January',
+                                      'category': 'expected',
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-03', 'start date year'): {'answer': '2024',
                                      'category': 'expected',
-                                     'source': 'reviewed: optional field remains empty'},
- ('heldout-03', 'this position is based in san francisco, california, united states. do you currently reside in commutable proximity to a lyft office located in san francisco or are you open to relocating?'): {'category': 'drafted',
-                                                                                                                                                                                                                  'members': {'i already reside near a lyft office and i am able to work at a lyft on-site office.': 'unselected',
-                                                                                                                                                                                                                              'i am not willing to relocate before starting employment.': 'unselected',
-                                                                                                                                                                                                                              'i am willing to relocate before starting employment.': 'unselected'},
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-03', 'this position is based in san francisco, california, united states. do you currently reside in commutable proximity to a lyft office located in san francisco or are you open to relocating?'): {'answer': 'Yes',
+                                                                                                                                                                                                                  'category': 'expected',
                                                                                                                                                                                                                   'source': 'reviewed: '
-                                                                                                                                                                                                                            'required '
-                                                                                                                                                                                                                            'answer '
+                                                                                                                                                                                                                            'profile '
+                                                                                                                                                                                                                            'location '
                                                                                                                                                                                                                             'is '
-                                                                                                                                                                                                                            'not '
-                                                                                                                                                                                                                            'a '
-                                                                                                                                                                                                                            'verified '
-                                                                                                                                                                                                                            'applicant '
-                                                                                                                                                                                                                            'fact'},
- ('heldout-03', 'title'): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
+                                                                                                                                                                                                                            'San '
+                                                                                                                                                                                                                            'Francisco'},
+ ('heldout-03', 'title'): {'answer': 'Engineer',
+                           'category': 'expected',
+                           'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-03', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
                                     'members': {'i am not a protected veteran': 'unselected',
@@ -546,14 +532,12 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                          'summer 2028': 'unselected'},
                                                              'source': 'reviewed: required answer is not a verified '
                                                                        'applicant fact'},
- ('heldout-03', 'work authorization'): {'category': 'drafted',
-                                        'members': {'i am authorized to work for any employer in the country in which this position is based.': 'unselected',
-                                                    "i require/will require lyft's sponsorship to obtain work authorization in the country in which this position is based (e.g. h-1b, tn, etc.)": 'unselected',
-                                                    'my status to work in the country in which this position is based is unknown.': 'unselected'},
-                                        'source': 'reviewed: required answer is not a verified applicant fact'},
- ('heldout-03', 'zip / postal code'): {'category': 'drafted',
-                                       'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                                 'standing essay'},
+ ('heldout-03', 'work authorization'): {'answer': 'Yes',
+                                        'category': 'expected',
+                                        'source': 'reviewed: profile authorizes work in the United States'},
+ ('heldout-03', 'zip / postal code'): {'answer': '94107',
+                                       'category': 'expected',
+                                       'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-04', 'are you hispanic/latino?'): {'answer': 'Decline To Self Identify',
                                               'category': 'expected',
                                               'members': {'decline to self identify': 'selected',
@@ -575,9 +559,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                    'a '
                                                                                                                    'verified '
                                                                                                                    'fact'},
- ('heldout-04', 'company name'): {'blank': True,
+ ('heldout-04', 'company name'): {'answer': 'Example Labs',
                                   'category': 'expected',
-                                  'source': 'reviewed: optional field remains empty'},
+                                  'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-04', 'country'): {'answer': 'United States +1',
                              'category': 'expected',
                              'members': {'afghanistan +93': 'unselected',
@@ -825,29 +809,20 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                          'zimbabwe +263': 'unselected',
                                          'åland islands +358': 'unselected'},
                              'source': 'reviewed from captured question/options and synthetic profile'},
- ('heldout-04', 'current role'): {'blank': True,
+ ('heldout-04', 'current role'): {'answer': 'current role',
                                   'category': 'expected',
-                                  'source': 'reviewed: optional field remains empty'},
- ('heldout-04', 'current university'): {'category': 'drafted',
-                                        'source': 'reviewed: required answer is not a verified applicant fact or '
-                                                  'unique standing essay'},
+                                  'members': {'current role': 'selected'},
+                                  'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-04', 'current university'): {'answer': 'University of Oxford',
+                                        'category': 'expected',
+                                        'source': 'reviewed: captured question/options and synthetic applicant '
+                                                  'profile'},
  ('heldout-04', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
- ('heldout-04', 'end date month'): {'category': 'drafted',
-                                    'members': {'april': 'unselected',
-                                                'august': 'unselected',
-                                                'december': 'unselected',
-                                                'february': 'unselected',
-                                                'january': 'unselected',
-                                                'july': 'unselected',
-                                                'june': 'unselected',
-                                                'march': 'unselected',
-                                                'may': 'unselected',
-                                                'november': 'unselected',
-                                                'october': 'unselected',
-                                                'september': 'unselected'},
-                                    'source': 'reviewed: group requires an answer not settled by a verified fact'},
+ ('heldout-04', 'end date month'): {'answer': 'May',
+                                    'category': 'expected',
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-04', 'end date year'): {'answer': '2027',
                                    'category': 'expected',
                                    'source': 'profile:synthetic-applicant-v2'},
@@ -858,46 +833,42 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                         'female': 'unselected',
                                         'male': 'unselected'},
                             'source': 'reviewed from captured question/options and synthetic profile'},
- ('heldout-04', 'have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?'): {'category': 'drafted',
-                                                                                                                                                                      'members': {'no': 'unselected',
-                                                                                                                                                                                  'yes': 'unselected'},
+ ('heldout-04', 'have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?'): {'answer': 'No',
+                                                                                                                                                                      'category': 'expected',
                                                                                                                                                                       'source': 'reviewed: '
-                                                                                                                                                                                'group '
-                                                                                                                                                                                'requires '
-                                                                                                                                                                                'an '
-                                                                                                                                                                                'answer '
-                                                                                                                                                                                'not '
-                                                                                                                                                                                'settled '
-                                                                                                                                                                                'by '
-                                                                                                                                                                                'a '
-                                                                                                                                                                                'verified '
-                                                                                                                                                                                'fact'},
- ('heldout-04', 'i certify that the facts set forth in this application for employment are true and complete to the best of my knowledge. i understand that if i am employed, false statements, omissions or misrepresentations may result in my dismissal. i authorize the employer to make an investigation of any of the facts set forth in this application and release the employer from any liability. the employer may contact any provided references.'): {'category': 'drafted',
+                                                                                                                                                                                'captured '
+                                                                                                                                                                                'question/options '
+                                                                                                                                                                                'and '
+                                                                                                                                                                                'synthetic '
+                                                                                                                                                                                'applicant '
+                                                                                                                                                                                'profile'},
+ ('heldout-04', 'i certify that the facts set forth in this application for employment are true and complete to the best of my knowledge. i understand that if i am employed, false statements, omissions or misrepresentations may result in my dismissal. i authorize the employer to make an investigation of any of the facts set forth in this application and release the employer from any liability. the employer may contact any provided references.'): {'category': 'held_for_approval',
                                                                                                                                                                                                                                                                                                                                                                                                                                                                    'source': 'reviewed: '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'required '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'answer '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'is '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'not '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'a '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'verified '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'applicant '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'fact '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'or '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'unique '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'standing '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'essay'},
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'truthfulness '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'certification '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'requires '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'final '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'approval'},
  ('heldout-04', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-04', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                       'category': 'expected',
                                       'source': 'profile:synthetic-applicant-v2'},
- ('heldout-04', 'location (city)'): {'answer': 'San Francisco, California',
+ ('heldout-04', 'location (city)'): {'answer': 'San Francisco, California, United States',
                                      'category': 'expected',
-                                     'source': 'profile:synthetic-applicant-v2'},
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-04', 'may we contact your current employer?'): {'category': 'drafted',
                                                            'members': {'no': 'unselected', 'yes': 'unselected'},
                                                            'source': 'reviewed: group requires an answer not settled '
                                                                      'by a verified fact'},
  ('heldout-04', 'phone'): {'answer': '+14155550139',
+                           'by_label': {'country': {'answer': 'United States',
+                                                    'category': 'expected',
+                                                    'source': 'reviewed: captured question/options and synthetic '
+                                                              'applicant profile'},
+                                        'phone': {'answer': '+14155550139',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'}},
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
  ('heldout-04', 'please describe any need for a reasonable accommodation for this hiring process (no documentation required).'): {'blank': True,
@@ -928,37 +899,23 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-04', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-04', 'start date month'): {'category': 'drafted',
-                                      'members': {'april': 'unselected',
-                                                  'august': 'unselected',
-                                                  'december': 'unselected',
-                                                  'february': 'unselected',
-                                                  'january': 'unselected',
-                                                  'july': 'unselected',
-                                                  'june': 'unselected',
-                                                  'march': 'unselected',
-                                                  'may': 'unselected',
-                                                  'november': 'unselected',
-                                                  'october': 'unselected',
-                                                  'september': 'unselected'},
-                                      'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-04', 'start date year'): {'blank': True,
+ ('heldout-04', 'start date month'): {'answer': 'January',
+                                      'category': 'expected',
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-04', 'start date year'): {'answer': '2024',
                                      'category': 'expected',
-                                     'source': 'reviewed: optional field remains empty'},
- ('heldout-04', 'this position is based in san francisco, california. do you currently reside in commutable proximity to a lyft office located in san francisco or are you open to relocating?'): {'category': 'drafted',
-                                                                                                                                                                                                   'members': {'i already reside near a lyft office and i am able to work at a lyft on-site office.': 'unselected',
-                                                                                                                                                                                                               'i am not willing to relocate before starting employment.': 'unselected',
-                                                                                                                                                                                                               'i am willing to relocate before starting employment.': 'unselected'},
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-04', 'this position is based in san francisco, california. do you currently reside in commutable proximity to a lyft office located in san francisco or are you open to relocating?'): {'answer': 'Yes',
+                                                                                                                                                                                                   'category': 'expected',
                                                                                                                                                                                                    'source': 'reviewed: '
-                                                                                                                                                                                                             'required '
-                                                                                                                                                                                                             'answer '
+                                                                                                                                                                                                             'profile '
+                                                                                                                                                                                                             'location '
                                                                                                                                                                                                              'is '
-                                                                                                                                                                                                             'not '
-                                                                                                                                                                                                             'a '
-                                                                                                                                                                                                             'verified '
-                                                                                                                                                                                                             'applicant '
-                                                                                                                                                                                                             'fact'},
- ('heldout-04', 'title'): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
+                                                                                                                                                                                                             'San '
+                                                                                                                                                                                                             'Francisco'},
+ ('heldout-04', 'title'): {'answer': 'Engineer',
+                           'category': 'expected',
+                           'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-04', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
                                     'members': {'i am not a protected veteran': 'unselected',
@@ -984,14 +941,12 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                              'verified '
                                                                                                                              'applicant '
                                                                                                                              'fact'},
- ('heldout-04', 'work authorization'): {'category': 'drafted',
-                                        'members': {'i am authorized to work for any employer in the country in which this position is based.': 'unselected',
-                                                    "i require/will require lyft's sponsorship to obtain work authorization in the country in which this position is based (e.g. h-1b, tn, etc.)": 'unselected',
-                                                    'my status to work in the country in which this position is based is unknown.': 'unselected'},
-                                        'source': 'reviewed: required answer is not a verified applicant fact'},
- ('heldout-04', 'zip / postal code'): {'category': 'drafted',
-                                       'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                                 'standing essay'},
+ ('heldout-04', 'work authorization'): {'answer': 'Yes',
+                                        'category': 'expected',
+                                        'source': 'reviewed: profile authorizes work in the United States'},
+ ('heldout-04', 'zip / postal code'): {'answer': '94107',
+                                       'category': 'expected',
+                                       'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-05', 'ai policy for interviewers'): {'category': 'drafted',
                                                 'members': {'no': 'unselected', 'yes': 'unselected'},
                                                 'source': 'reviewed: group requires an answer not settled by a '
@@ -1353,36 +1308,16 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                           'wellfound': 'unselected',
                                                                           'women in sales club': 'unselected'},
                                                               'source': 'screening.referral_source'},
- ('heldout-05', 'how do you identify? (gender identity)'): {'category': 'drafted',
-                                                            'members': {'agender': 'unselected',
-                                                                        'cis-man': 'unselected',
-                                                                        'cis-woman': 'unselected',
-                                                                        'gender fluid': 'unselected',
-                                                                        'genderqueer': 'unselected',
-                                                                        "i don't wish to answer": 'unselected',
-                                                                        'i prefer to self describe': 'unselected',
-                                                                        'man': 'unselected',
-                                                                        'non-binary': 'unselected',
-                                                                        'trans non-binary': 'unselected',
-                                                                        'transgender': 'unselected',
-                                                                        'woman': 'unselected'},
-                                                            'source': 'reviewed: required answer is not a verified '
-                                                                      'applicant fact'},
- ('heldout-05', 'how do you identify? (race/ethnicity)'): {'category': 'drafted',
-                                                           'members': {'black / of african descent': 'unselected',
-                                                                       'east asian (inclusive of chinese, japanese, korean, mongolian, tibetan, and taiwanese)': 'unselected',
-                                                                       "i don't wish to answer": 'unselected',
-                                                                       'i prefer to self describe': 'unselected',
-                                                                       'latinx / hispanic': 'unselected',
-                                                                       'middle eastern': 'unselected',
-                                                                       'native american or alaska native': 'unselected',
-                                                                       'pacific islander or native hawaiian': 'unselected',
-                                                                       'south asian (inclusive of bangladeshi, bhutanese, indian, nepali, pakistani, and sri lankan)': 'unselected',
-                                                                       'southeast asian (inclusive of burmese, cambodian, filipino, hmong, indonesian, laotian, malaysian, mien, singaporean, thai, and vietnamese)': 'unselected',
-                                                                       'two or more races': 'unselected',
-                                                                       'white': 'unselected'},
-                                                           'source': 'reviewed: required answer is not a verified '
-                                                                     'applicant fact'},
+ ('heldout-05', 'how do you identify? (gender identity)'): {'answer': 'Decline to answer',
+                                                            'category': 'expected',
+                                                            'decline': True,
+                                                            'source': 'reviewed: captured question/options and '
+                                                                      'synthetic applicant profile'},
+ ('heldout-05', 'how do you identify? (race/ethnicity)'): {'answer': 'Decline to answer',
+                                                           'category': 'expected',
+                                                           'decline': True,
+                                                           'source': 'reviewed: captured question/options and '
+                                                                     'synthetic applicant profile'},
  ('heldout-05', 'i understand that this role is in atlanta, ga and i am willing to participate in a hybrid model.'): {'category': 'drafted',
                                                                                                                       'members': {'no': 'unselected',
                                                                                                                                   'yes': 'unselected'},
@@ -1413,33 +1348,37 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                              'remains '
                                                                                                                              'empty'},
  ('heldout-05', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
- ('heldout-05', 'linkedin profile'): {'by_label': {'control 23': {'answer': 'https://www.linkedin.com/in/example-candidate/',
-                                                                  'category': 'expected',
-                                                                  'source': 'profile:synthetic-applicant-v2'},
-                                                   'control 24': {'answer': 'https://www.linkedin.com/in/example-candidate/',
-                                                                  'category': 'expected',
-                                                                  'source': 'profile:synthetic-applicant-v2'}},
-                                      'category': 'drafted',
-                                      'source': 'reviewed: repeated heading'},
- ('heldout-05', 'location (city)'): {'answer': 'San Francisco, California',
+ ('heldout-05', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                      'category': 'expected',
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-05', 'location (city)'): {'answer': 'San Francisco, California, United States',
                                      'category': 'expected',
-                                     'source': 'profile:synthetic-applicant-v2'},
- ('heldout-05', 'most recent employer'): {'category': 'drafted',
-                                          'source': 'reviewed: required answer is not a verified applicant fact or '
-                                                    'unique standing essay'},
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-05', 'most recent employer'): {'answer': 'Example Labs',
+                                          'category': 'expected',
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
  ('heldout-05', 'phone'): {'answer': '+14155550139',
+                           'by_label': {'country': {'answer': 'United States',
+                                                    'category': 'expected',
+                                                    'source': 'reviewed: captured question/options and synthetic '
+                                                              'applicant profile'},
+                                        'phone': {'answer': '+14155550139',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'}},
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
- ('heldout-05', 'preferred first name'): {'answer': 'Morgan',
+ ('heldout-05', 'preferred first name'): {'answer': 'Mo',
                                           'category': 'expected',
-                                          'source': 'profile:synthetic-applicant-v2'},
- ('heldout-05', 'preferred last name'): {'category': 'drafted',
-                                         'source': 'reviewed: required answer is not a verified applicant fact or '
-                                                   'unique standing essay'},
- ('heldout-05', 'processing of personal data'): {'category': 'drafted',
-                                                 'members': {'acknowledge/confirm': 'unselected'},
-                                                 'source': 'reviewed: required answer is not a verified applicant '
-                                                           'fact'},
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
+ ('heldout-05', 'preferred last name'): {'blank': True,
+                                         'category': 'expected',
+                                         'source': 'reviewed: optional field has no profile answer'},
+ ('heldout-05', 'processing of personal data'): {'answer': 'Accept',
+                                                 'category': 'expected',
+                                                 'source': 'reviewed: standing privacy acknowledgement is accepted'},
  ('heldout-05', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
@@ -1449,10 +1388,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                 "i don't wish to answer": 'selected',
                                                 'i identify as one or more of the classifications of a protected veteran': 'unselected'},
                                     'source': 'reviewed from captured question/options and synthetic profile'},
- ('heldout-05', 'what is the zip code of your primary residence?'): {'category': 'drafted',
-                                                                     'source': 'reviewed: required answer is not a '
-                                                                               'verified applicant fact or unique '
-                                                                               'standing essay'},
+ ('heldout-05', 'what is the zip code of your primary residence?'): {'answer': '94107',
+                                                                     'category': 'expected',
+                                                                     'source': 'reviewed: captured question/options '
+                                                                               'and synthetic applicant profile'},
  ('heldout-05', 'where have you learned about samsara? select all that apply.'): {'category': 'drafted',
                                                                                   'source': 'reviewed: required answer '
                                                                                             'is not a verified '
@@ -1830,36 +1769,16 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                           'wellfound': 'unselected',
                                                                           'women in sales club': 'unselected'},
                                                               'source': 'screening.referral_source'},
- ('heldout-06', 'how do you identify? (gender identity)'): {'category': 'drafted',
-                                                            'members': {'agender': 'unselected',
-                                                                        'cis-man': 'unselected',
-                                                                        'cis-woman': 'unselected',
-                                                                        'gender fluid': 'unselected',
-                                                                        'genderqueer': 'unselected',
-                                                                        "i don't wish to answer": 'unselected',
-                                                                        'i prefer to self describe': 'unselected',
-                                                                        'man': 'unselected',
-                                                                        'non-binary': 'unselected',
-                                                                        'trans non-binary': 'unselected',
-                                                                        'transgender': 'unselected',
-                                                                        'woman': 'unselected'},
-                                                            'source': 'reviewed: required answer is not a verified '
-                                                                      'applicant fact'},
- ('heldout-06', 'how do you identify? (race/ethnicity)'): {'category': 'drafted',
-                                                           'members': {'black / of african descent': 'unselected',
-                                                                       'east asian (inclusive of chinese, japanese, korean, mongolian, tibetan, and taiwanese)': 'unselected',
-                                                                       "i don't wish to answer": 'unselected',
-                                                                       'i prefer to self describe': 'unselected',
-                                                                       'latinx / hispanic': 'unselected',
-                                                                       'middle eastern': 'unselected',
-                                                                       'native american or alaska native': 'unselected',
-                                                                       'pacific islander or native hawaiian': 'unselected',
-                                                                       'south asian (inclusive of bangladeshi, bhutanese, indian, nepali, pakistani, and sri lankan)': 'unselected',
-                                                                       'southeast asian (inclusive of burmese, cambodian, filipino, hmong, indonesian, laotian, malaysian, mien, singaporean, thai, and vietnamese)': 'unselected',
-                                                                       'two or more races': 'unselected',
-                                                                       'white': 'unselected'},
-                                                           'source': 'reviewed: required answer is not a verified '
-                                                                     'applicant fact'},
+ ('heldout-06', 'how do you identify? (gender identity)'): {'answer': 'Decline to answer',
+                                                            'category': 'expected',
+                                                            'decline': True,
+                                                            'source': 'reviewed: captured question/options and '
+                                                                      'synthetic applicant profile'},
+ ('heldout-06', 'how do you identify? (race/ethnicity)'): {'answer': 'Decline to answer',
+                                                           'category': 'expected',
+                                                           'decline': True,
+                                                           'source': 'reviewed: captured question/options and '
+                                                                     'synthetic applicant profile'},
  ('heldout-06', 'i understand that this role is in phoenix, arizona and i am willing to participate in a hybrid model.'): {'category': 'drafted',
                                                                                                                            'members': {'no': 'unselected',
                                                                                                                                        'yes': 'unselected'},
@@ -1890,33 +1809,37 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                              'remains '
                                                                                                                              'empty'},
  ('heldout-06', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
- ('heldout-06', 'linkedin profile'): {'by_label': {'control 23': {'answer': 'https://www.linkedin.com/in/example-candidate/',
-                                                                  'category': 'expected',
-                                                                  'source': 'profile:synthetic-applicant-v2'},
-                                                   'control 24': {'answer': 'https://www.linkedin.com/in/example-candidate/',
-                                                                  'category': 'expected',
-                                                                  'source': 'profile:synthetic-applicant-v2'}},
-                                      'category': 'drafted',
-                                      'source': 'reviewed: repeated heading'},
- ('heldout-06', 'location (city)'): {'answer': 'San Francisco, California',
+ ('heldout-06', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                                      'category': 'expected',
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-06', 'location (city)'): {'answer': 'San Francisco, California, United States',
                                      'category': 'expected',
-                                     'source': 'profile:synthetic-applicant-v2'},
- ('heldout-06', 'most recent employer'): {'category': 'drafted',
-                                          'source': 'reviewed: required answer is not a verified applicant fact or '
-                                                    'unique standing essay'},
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-06', 'most recent employer'): {'answer': 'Example Labs',
+                                          'category': 'expected',
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
  ('heldout-06', 'phone'): {'answer': '+14155550139',
+                           'by_label': {'country': {'answer': 'United States',
+                                                    'category': 'expected',
+                                                    'source': 'reviewed: captured question/options and synthetic '
+                                                              'applicant profile'},
+                                        'phone': {'answer': '+14155550139',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'}},
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
- ('heldout-06', 'preferred first name'): {'answer': 'Morgan',
+ ('heldout-06', 'preferred first name'): {'answer': 'Mo',
                                           'category': 'expected',
-                                          'source': 'profile:synthetic-applicant-v2'},
- ('heldout-06', 'preferred last name'): {'category': 'drafted',
-                                         'source': 'reviewed: required answer is not a verified applicant fact or '
-                                                   'unique standing essay'},
- ('heldout-06', 'processing of personal data'): {'category': 'drafted',
-                                                 'members': {'acknowledge/confirm': 'unselected'},
-                                                 'source': 'reviewed: required answer is not a verified applicant '
-                                                           'fact'},
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
+ ('heldout-06', 'preferred last name'): {'blank': True,
+                                         'category': 'expected',
+                                         'source': 'reviewed: optional field has no profile answer'},
+ ('heldout-06', 'processing of personal data'): {'answer': 'Accept',
+                                                 'category': 'expected',
+                                                 'source': 'reviewed: standing privacy acknowledgement is accepted'},
  ('heldout-06', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
@@ -1926,10 +1849,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                 "i don't wish to answer": 'selected',
                                                 'i identify as one or more of the classifications of a protected veteran': 'unselected'},
                                     'source': 'reviewed from captured question/options and synthetic profile'},
- ('heldout-06', 'what is the zip code of your primary residence?'): {'category': 'drafted',
-                                                                     'source': 'reviewed: required answer is not a '
-                                                                               'verified applicant fact or unique '
-                                                                               'standing essay'},
+ ('heldout-06', 'what is the zip code of your primary residence?'): {'answer': '94107',
+                                                                     'category': 'expected',
+                                                                     'source': 'reviewed: captured question/options '
+                                                                               'and synthetic applicant profile'},
  ('heldout-06', 'where have you learned about samsara? select all that apply.'): {'category': 'drafted',
                                                                                   'source': 'reviewed: required answer '
                                                                                             'is not a verified '
@@ -1964,31 +1887,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                             'and '
                                                                                                             'synthetic '
                                                                                                             'profile'},
- ('heldout-07', 'bellevue, wa'): {'by_label': {'control 27': {'category': 'drafted',
-                                                              'members': {'bellevue, wa': 'unselected',
-                                                                          'mountain view, ca': 'unselected',
-                                                                          'san francisco, ca': 'unselected',
-                                                                          'vancouver, canada': 'unselected'},
-                                                              'source': 'reviewed: group requires an answer not '
-                                                                        'settled by a verified fact'},
-                                               'control 28': {'category': 'drafted',
-                                                              'members': {'bellevue, wa': 'unselected',
-                                                                          'mountain view, ca': 'unselected',
-                                                                          'san francisco, ca': 'unselected',
-                                                                          'vancouver, canada': 'unselected'},
-                                                              'source': 'reviewed: group requires an answer not '
-                                                                        'settled by a verified fact'}},
-                                  'category': 'drafted',
-                                  'source': 'reviewed: repeated heading'},
- ('heldout-07', 'citizen or permanent resident of cuba, iran, north korea, or syria'): {'category': 'drafted',
-                                                                                        'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
-                                                                                                    'none of the above': 'unselected',
-                                                                                                    'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
-                                                                                                    'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
-                                                                                        'source': 'reviewed: group '
-                                                                                                  'requires an answer '
-                                                                                                  'not settled by a '
-                                                                                                  'verified fact'},
  ('heldout-07', 'country'): {'answer': 'United States +1',
                              'category': 'expected',
                              'members': {'afghanistan +93': 'unselected',
@@ -2239,7 +2137,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-07', 'cover letter'): {'blank': True,
                                   'category': 'expected',
                                   'source': 'reviewed: optional field remains empty'},
- ('heldout-07', 'degree'): {'answer': 'Bachelor of Science', 'category': 'expected', 'source': 'education.degree'},
+ ('heldout-07', 'degree'): {'answer': 'Bachelor of Science',
+                            'category': 'expected',
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-07', 'do you currently or have you previously worked for databricks in the past?'): {'answer': 'No',
                                                                                                 'category': 'expected',
                                                                                                 'members': {'no': 'selected',
@@ -2270,19 +2170,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                            'source': 'profile:synthetic-applicant-v2'},
  ('heldout-07', 'end date month'): {'answer': 'May',
                                     'category': 'expected',
-                                    'members': {'april': 'unselected',
-                                                'august': 'unselected',
-                                                'december': 'unselected',
-                                                'february': 'unselected',
-                                                'january': 'unselected',
-                                                'july': 'unselected',
-                                                'june': 'unselected',
-                                                'march': 'unselected',
-                                                'may': 'unselected',
-                                                'november': 'unselected',
-                                                'october': 'unselected',
-                                                'september': 'unselected'},
-                                    'source': 'profile:synthetic-applicant-v2'},
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-07', 'end date year'): {'answer': '2027',
                                    'category': 'expected',
                                    'source': 'profile:synthetic-applicant-v2'},
@@ -2296,164 +2184,82 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-07', 'how did you hear about this job?'): {'answer': 'LinkedIn',
                                                       'category': 'expected',
                                                       'source': 'screening.referral_source'},
- ('heldout-07', 'individual granted asylum in the u.s.'): {'category': 'drafted',
-                                                           'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                       'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                       'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                       'individual granted refugee status in the u.s.': 'unselected',
-                                                                       'none of these apply to me': 'unselected',
-                                                                       'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                       'u.s. citizen': 'unselected',
-                                                                       'u.s. non-citizen national': 'unselected',
-                                                                       'u.s. permanent resident (green card holder)': 'unselected'},
-                                                           'source': 'reviewed: group requires an answer not settled '
-                                                                     'by a verified fact'},
- ('heldout-07', 'individual granted citizenship in a country other than cuba, iran, north korea, or syria'): {'category': 'drafted',
-                                                                                                              'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                                                                          'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                          'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                          'individual granted refugee status in the u.s.': 'unselected',
-                                                                                                                          'none of these apply to me': 'unselected',
-                                                                                                                          'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                                                                          'u.s. citizen': 'unselected',
-                                                                                                                          'u.s. non-citizen national': 'unselected',
-                                                                                                                          'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                                                              'source': 'reviewed: '
-                                                                                                                        'group '
-                                                                                                                        'requires '
-                                                                                                                        'an '
-                                                                                                                        'answer '
-                                                                                                                        'not '
-                                                                                                                        'settled '
-                                                                                                                        'by '
-                                                                                                                        'a '
-                                                                                                                        'verified '
-                                                                                                                        'fact'},
- ('heldout-07', 'individual granted permanent residency in a country other than cuba, iran, north korea, or syria'): {'category': 'drafted',
-                                                                                                                      'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                                                                                  'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                                  'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                                  'individual granted refugee status in the u.s.': 'unselected',
-                                                                                                                                  'none of these apply to me': 'unselected',
-                                                                                                                                  'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                                                                                  'u.s. citizen': 'unselected',
-                                                                                                                                  'u.s. non-citizen national': 'unselected',
-                                                                                                                                  'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                                                                      'source': 'reviewed: '
-                                                                                                                                'group '
-                                                                                                                                'requires '
-                                                                                                                                'an '
-                                                                                                                                'answer '
-                                                                                                                                'not '
-                                                                                                                                'settled '
-                                                                                                                                'by '
-                                                                                                                                'a '
-                                                                                                                                'verified '
-                                                                                                                                'fact'},
- ('heldout-07', 'individual granted refugee status in the u.s.'): {'category': 'drafted',
-                                                                   'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                               'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                               'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                               'individual granted refugee status in the u.s.': 'unselected',
-                                                                               'none of these apply to me': 'unselected',
-                                                                               'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                               'u.s. citizen': 'unselected',
-                                                                               'u.s. non-citizen national': 'unselected',
-                                                                               'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                   'source': 'reviewed: group requires an answer not '
-                                                                             'settled by a verified fact'},
+ ('heldout-07', 'if you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. select all that apply.'): {'answer': 'not '
+                                                                                                                                                                                                        'applicable '
+                                                                                                                                                                                                        '(i.e., '
+                                                                                                                                                                                                        'i '
+                                                                                                                                                                                                        'selected '
+                                                                                                                                                                                                        '“none '
+                                                                                                                                                                                                        'of '
+                                                                                                                                                                                                        'the '
+                                                                                                                                                                                                        'above” '
+                                                                                                                                                                                                        'for '
+                                                                                                                                                                                                        'the '
+                                                                                                                                                                                                        'prior '
+                                                                                                                                                                                                        'question)',
+                                                                                                                                                                                              'category': 'expected',
+                                                                                                                                                                                              'members': {'individual granted asylum in the u.s.': 'unselected',
+                                                                                                                                                                                                          'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
+                                                                                                                                                                                                          'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
+                                                                                                                                                                                                          'individual granted refugee status in the u.s.': 'unselected',
+                                                                                                                                                                                                          'none of these apply to me': 'unselected',
+                                                                                                                                                                                                          'not applicable (i.e., i selected “none of the above” for the prior question)': 'selected',
+                                                                                                                                                                                                          'u.s. citizen': 'unselected',
+                                                                                                                                                                                                          'u.s. non-citizen national': 'unselected',
+                                                                                                                                                                                                          'u.s. permanent resident (green card holder)': 'unselected'},
+                                                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                                                        'captured '
+                                                                                                                                                                                                        'question/options '
+                                                                                                                                                                                                        'and '
+                                                                                                                                                                                                        'synthetic '
+                                                                                                                                                                                                        'applicant '
+                                                                                                                                                                                                        'profile'},
  ('heldout-07', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-07', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                       'category': 'expected',
                                       'source': 'profile:synthetic-applicant-v2'},
- ('heldout-07', 'mountain view, ca'): {'by_label': {'control 25': {'category': 'drafted',
-                                                                   'members': {'bellevue, wa': 'unselected',
-                                                                               'mountain view, ca': 'unselected',
-                                                                               'san francisco, ca': 'unselected',
-                                                                               'vancouver, canada': 'unselected'},
-                                                                   'source': 'reviewed: group requires an answer not '
-                                                                             'settled by a verified fact'},
-                                                    'control 26': {'category': 'drafted',
-                                                                   'members': {'bellevue, wa': 'unselected',
-                                                                               'mountain view, ca': 'unselected',
-                                                                               'san francisco, ca': 'unselected',
-                                                                               'vancouver, canada': 'unselected'},
-                                                                   'source': 'reviewed: group requires an answer not '
-                                                                             'settled by a verified fact'}},
-                                       'category': 'drafted',
-                                       'source': 'reviewed: repeated heading'},
- ('heldout-07', 'none of the above'): {'category': 'drafted',
-                                       'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
-                                                   'none of the above': 'unselected',
-                                                   'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
-                                                   'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
-                                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-07', 'none of these apply to me'): {'category': 'drafted',
-                                               'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                           'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                           'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                           'individual granted refugee status in the u.s.': 'unselected',
-                                                           'none of these apply to me': 'unselected',
-                                                           'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                           'u.s. citizen': 'unselected',
-                                                           'u.s. non-citizen national': 'unselected',
-                                                           'u.s. permanent resident (green card holder)': 'unselected'},
-                                               'source': 'reviewed: group requires an answer not settled by a verified '
-                                                         'fact'},
- ('heldout-07', 'not applicable (i.e., i selected “none of the above” for the prior question)'): {'category': 'drafted',
-                                                                                                  'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                                                              'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                              'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                              'individual granted refugee status in the u.s.': 'unselected',
-                                                                                                              'none of these apply to me': 'unselected',
-                                                                                                              'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                                                              'u.s. citizen': 'unselected',
-                                                                                                              'u.s. non-citizen national': 'unselected',
-                                                                                                              'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                                                  'source': 'reviewed: '
-                                                                                                            'group '
-                                                                                                            'requires '
-                                                                                                            'an answer '
-                                                                                                            'not '
-                                                                                                            'settled '
-                                                                                                            'by a '
-                                                                                                            'verified '
-                                                                                                            'fact'},
- ('heldout-07', 'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine'): {'category': 'drafted',
-                                                                                                                                                          'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                                                                      'none of the above': 'unselected',
-                                                                                                                                                                      'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
-                                                                                                                                                                      'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
-                                                                                                                                                          'source': 'reviewed: '
-                                                                                                                                                                    'group '
-                                                                                                                                                                    'requires '
-                                                                                                                                                                    'an '
-                                                                                                                                                                    'answer '
-                                                                                                                                                                    'not '
-                                                                                                                                                                    'settled '
-                                                                                                                                                                    'by '
-                                                                                                                                                                    'a '
-                                                                                                                                                                    'verified '
-                                                                                                                                                                    'fact'},
- ('heldout-07', 'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role'): {'category': 'drafted',
-                                                                                                                  'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                              'none of the above': 'unselected',
-                                                                                                                              'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
-                                                                                                                              'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
-                                                                                                                  'source': 'reviewed: '
-                                                                                                                            'group '
-                                                                                                                            'requires '
-                                                                                                                            'an '
-                                                                                                                            'answer '
-                                                                                                                            'not '
-                                                                                                                            'settled '
-                                                                                                                            'by '
-                                                                                                                            'a '
-                                                                                                                            'verified '
-                                                                                                                            'fact'},
  ('heldout-07', 'phone'): {'answer': '+14155550139',
+                           'by_label': {'country': {'answer': 'United States',
+                                                    'category': 'expected',
+                                                    'source': 'reviewed: captured question/options and synthetic '
+                                                              'applicant profile'},
+                                        'phone': {'answer': '+14155550139',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'}},
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
+ ('heldout-07', "please choose the single location that you're the most interested in, and we will discuss more with you as you move through the process."): {'answer': 'san '
+                                                                                                                                                                        'francisco, '
+                                                                                                                                                                        'ca',
+                                                                                                                                                              'category': 'expected',
+                                                                                                                                                              'members': {'bellevue, wa': 'unselected',
+                                                                                                                                                                          'mountain view, ca': 'unselected',
+                                                                                                                                                                          'san francisco, ca': 'selected',
+                                                                                                                                                                          'vancouver, canada': 'unselected'},
+                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                        'captured '
+                                                                                                                                                                        'question/options '
+                                                                                                                                                                        'and '
+                                                                                                                                                                        'synthetic '
+                                                                                                                                                                        'applicant '
+                                                                                                                                                                        'profile'},
+ ('heldout-07', 'please confirm whether any of the below applies to you. select all that apply. note: this information will only be used to ensure compliance with u.s. sanctions and export controls.'): {'answer': 'none '
+                                                                                                                                                                                                                     'of '
+                                                                                                                                                                                                                     'the '
+                                                                                                                                                                                                                     'above',
+                                                                                                                                                                                                           'category': 'expected',
+                                                                                                                                                                                                           'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
+                                                                                                                                                                                                                       'none of the above': 'selected',
+                                                                                                                                                                                                                       'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
+                                                                                                                                                                                                                       'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
+                                                                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                                                                     'captured '
+                                                                                                                                                                                                                     'question/options '
+                                                                                                                                                                                                                     'and '
+                                                                                                                                                                                                                     'synthetic '
+                                                                                                                                                                                                                     'applicant '
+                                                                                                                                                                                                                     'profile'},
  ('heldout-07', 'please provide a recent transcript of your graduate studies (if applicable)'): {'blank': True,
                                                                                                  'category': 'expected',
                                                                                                  'source': 'reviewed: '
@@ -2467,82 +2273,16 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                  'verified applicant '
                                                                                                  'fact or unique '
                                                                                                  'standing essay'},
- ('heldout-07', 'preferred first name'): {'answer': 'Morgan',
+ ('heldout-07', 'preferred first name'): {'answer': 'Mo',
                                           'category': 'expected',
-                                          'source': 'profile:synthetic-applicant-v2'},
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
  ('heldout-07', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-07', 'san francisco, ca'): {'by_label': {'control 26': {'category': 'drafted',
-                                                                   'members': {'bellevue, wa': 'unselected',
-                                                                               'mountain view, ca': 'unselected',
-                                                                               'san francisco, ca': 'unselected',
-                                                                               'vancouver, canada': 'unselected'},
-                                                                   'source': 'reviewed: group requires an answer not '
-                                                                             'settled by a verified fact'},
-                                                    'control 27': {'category': 'drafted',
-                                                                   'members': {'bellevue, wa': 'unselected',
-                                                                               'mountain view, ca': 'unselected',
-                                                                               'san francisco, ca': 'unselected',
-                                                                               'vancouver, canada': 'unselected'},
-                                                                   'source': 'reviewed: group requires an answer not '
-                                                                             'settled by a verified fact'}},
-                                       'category': 'drafted',
-                                       'source': 'reviewed: repeated heading'},
  ('heldout-07', 'school'): {'answer': 'University of Oxford',
                             'category': 'expected',
                             'source': 'profile:synthetic-applicant-v2'},
- ('heldout-07', 'u.s. citizen'): {'category': 'drafted',
-                                  'members': {'individual granted asylum in the u.s.': 'unselected',
-                                              'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                              'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                              'individual granted refugee status in the u.s.': 'unselected',
-                                              'none of these apply to me': 'unselected',
-                                              'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                              'u.s. citizen': 'unselected',
-                                              'u.s. non-citizen national': 'unselected',
-                                              'u.s. permanent resident (green card holder)': 'unselected'},
-                                  'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-07', 'u.s. non-citizen national'): {'category': 'drafted',
-                                               'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                           'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                           'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                           'individual granted refugee status in the u.s.': 'unselected',
-                                                           'none of these apply to me': 'unselected',
-                                                           'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                           'u.s. citizen': 'unselected',
-                                                           'u.s. non-citizen national': 'unselected',
-                                                           'u.s. permanent resident (green card holder)': 'unselected'},
-                                               'source': 'reviewed: group requires an answer not settled by a verified '
-                                                         'fact'},
- ('heldout-07', 'u.s. permanent resident (green card holder)'): {'category': 'drafted',
-                                                                 'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                             'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                             'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                             'individual granted refugee status in the u.s.': 'unselected',
-                                                                             'none of these apply to me': 'unselected',
-                                                                             'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                             'u.s. citizen': 'unselected',
-                                                                             'u.s. non-citizen national': 'unselected',
-                                                                             'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                 'source': 'reviewed: group requires an answer not '
-                                                                           'settled by a verified fact'},
- ('heldout-07', 'vancouver, canada'): {'by_label': {'control 28': {'category': 'drafted',
-                                                                   'members': {'bellevue, wa': 'unselected',
-                                                                               'mountain view, ca': 'unselected',
-                                                                               'san francisco, ca': 'unselected',
-                                                                               'vancouver, canada': 'unselected'},
-                                                                   'source': 'reviewed: group requires an answer not '
-                                                                             'settled by a verified fact'},
-                                                    'control 29': {'category': 'drafted',
-                                                                   'members': {'bellevue, wa': 'unselected',
-                                                                               'mountain view, ca': 'unselected',
-                                                                               'san francisco, ca': 'unselected',
-                                                                               'vancouver, canada': 'unselected'},
-                                                                   'source': 'reviewed: group requires an answer not '
-                                                                             'settled by a verified fact'}},
-                                       'category': 'drafted',
-                                       'source': 'reviewed: repeated heading'},
  ('heldout-07', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
                                     'members': {'i am not a protected veteran': 'unselected',
@@ -2607,21 +2347,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                             'and '
                                                                                                             'synthetic '
                                                                                                             'profile'},
- ('heldout-08', 'bellevue, wa'): {'category': 'drafted',
-                                  'members': {'bellevue, wa': 'unselected',
-                                              'mountain view, ca': 'unselected',
-                                              'san francisco, ca': 'unselected',
-                                              'vancouver, canada': 'unselected'},
-                                  'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-08', 'citizen or permanent resident of cuba, iran, north korea, or syria'): {'category': 'drafted',
-                                                                                        'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
-                                                                                                    'none of the above': 'unselected',
-                                                                                                    'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
-                                                                                                    'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
-                                                                                        'source': 'reviewed: group '
-                                                                                                  'requires an answer '
-                                                                                                  'not settled by a '
-                                                                                                  'verified fact'},
  ('heldout-08', 'country'): {'answer': 'United States +1',
                              'category': 'expected',
                              'members': {'afghanistan +93': 'unselected',
@@ -2869,7 +2594,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                          'zimbabwe +263': 'unselected',
                                          'åland islands +358': 'unselected'},
                              'source': 'reviewed from captured question/options and synthetic profile'},
- ('heldout-08', 'degree'): {'answer': 'Bachelor of Science', 'category': 'expected', 'source': 'education.degree'},
+ ('heldout-08', 'degree'): {'answer': 'Bachelor of Science',
+                            'category': 'expected',
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-08', 'do you currently or have you previously worked for databricks in the past?'): {'answer': 'No',
                                                                                                 'category': 'expected',
                                                                                                 'members': {'no': 'selected',
@@ -2900,19 +2627,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                            'source': 'profile:synthetic-applicant-v2'},
  ('heldout-08', 'end date month'): {'answer': 'May',
                                     'category': 'expected',
-                                    'members': {'april': 'unselected',
-                                                'august': 'unselected',
-                                                'december': 'unselected',
-                                                'february': 'unselected',
-                                                'january': 'unselected',
-                                                'july': 'unselected',
-                                                'june': 'unselected',
-                                                'march': 'unselected',
-                                                'may': 'unselected',
-                                                'november': 'unselected',
-                                                'october': 'unselected',
-                                                'september': 'unselected'},
-                                    'source': 'profile:synthetic-applicant-v2'},
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-08', 'end date year'): {'answer': '2027',
                                    'category': 'expected',
                                    'source': 'profile:synthetic-applicant-v2'},
@@ -2926,157 +2641,85 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-08', 'how did you hear about this job?'): {'answer': 'LinkedIn',
                                                       'category': 'expected',
                                                       'source': 'screening.referral_source'},
- ('heldout-08', 'individual granted asylum in the u.s.'): {'category': 'drafted',
-                                                           'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                       'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                       'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                       'individual granted refugee status in the u.s.': 'unselected',
-                                                                       'none of these apply to me': 'unselected',
-                                                                       'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                       'u.s. citizen': 'unselected',
-                                                                       'u.s. non-citizen national': 'unselected',
-                                                                       'u.s. permanent resident (green card holder)': 'unselected'},
-                                                           'source': 'reviewed: group requires an answer not settled '
-                                                                     'by a verified fact'},
- ('heldout-08', 'individual granted citizenship in a country other than cuba, iran, north korea, or syria'): {'category': 'drafted',
-                                                                                                              'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                                                                          'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                          'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                          'individual granted refugee status in the u.s.': 'unselected',
-                                                                                                                          'none of these apply to me': 'unselected',
-                                                                                                                          'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                                                                          'u.s. citizen': 'unselected',
-                                                                                                                          'u.s. non-citizen national': 'unselected',
-                                                                                                                          'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                                                              'source': 'reviewed: '
-                                                                                                                        'group '
-                                                                                                                        'requires '
-                                                                                                                        'an '
-                                                                                                                        'answer '
-                                                                                                                        'not '
-                                                                                                                        'settled '
-                                                                                                                        'by '
-                                                                                                                        'a '
-                                                                                                                        'verified '
-                                                                                                                        'fact'},
- ('heldout-08', 'individual granted permanent residency in a country other than cuba, iran, north korea, or syria'): {'category': 'drafted',
-                                                                                                                      'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                                                                                  'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                                  'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                                  'individual granted refugee status in the u.s.': 'unselected',
-                                                                                                                                  'none of these apply to me': 'unselected',
-                                                                                                                                  'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                                                                                  'u.s. citizen': 'unselected',
-                                                                                                                                  'u.s. non-citizen national': 'unselected',
-                                                                                                                                  'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                                                                      'source': 'reviewed: '
-                                                                                                                                'group '
-                                                                                                                                'requires '
-                                                                                                                                'an '
-                                                                                                                                'answer '
-                                                                                                                                'not '
-                                                                                                                                'settled '
-                                                                                                                                'by '
-                                                                                                                                'a '
-                                                                                                                                'verified '
-                                                                                                                                'fact'},
- ('heldout-08', 'individual granted refugee status in the u.s.'): {'category': 'drafted',
-                                                                   'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                               'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                               'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                               'individual granted refugee status in the u.s.': 'unselected',
-                                                                               'none of these apply to me': 'unselected',
-                                                                               'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                               'u.s. citizen': 'unselected',
-                                                                               'u.s. non-citizen national': 'unselected',
-                                                                               'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                   'source': 'reviewed: group requires an answer not '
-                                                                             'settled by a verified fact'},
+ ('heldout-08', 'if you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. select all that apply.'): {'answer': 'not '
+                                                                                                                                                                                                        'applicable '
+                                                                                                                                                                                                        '(i.e., '
+                                                                                                                                                                                                        'i '
+                                                                                                                                                                                                        'selected '
+                                                                                                                                                                                                        '“none '
+                                                                                                                                                                                                        'of '
+                                                                                                                                                                                                        'the '
+                                                                                                                                                                                                        'above” '
+                                                                                                                                                                                                        'for '
+                                                                                                                                                                                                        'the '
+                                                                                                                                                                                                        'prior '
+                                                                                                                                                                                                        'question)',
+                                                                                                                                                                                              'category': 'expected',
+                                                                                                                                                                                              'members': {'individual granted asylum in the u.s.': 'unselected',
+                                                                                                                                                                                                          'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
+                                                                                                                                                                                                          'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
+                                                                                                                                                                                                          'individual granted refugee status in the u.s.': 'unselected',
+                                                                                                                                                                                                          'none of these apply to me': 'unselected',
+                                                                                                                                                                                                          'not applicable (i.e., i selected “none of the above” for the prior question)': 'selected',
+                                                                                                                                                                                                          'u.s. citizen': 'unselected',
+                                                                                                                                                                                                          'u.s. non-citizen national': 'unselected',
+                                                                                                                                                                                                          'u.s. permanent resident (green card holder)': 'unselected'},
+                                                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                                                        'captured '
+                                                                                                                                                                                                        'question/options '
+                                                                                                                                                                                                        'and '
+                                                                                                                                                                                                        'synthetic '
+                                                                                                                                                                                                        'applicant '
+                                                                                                                                                                                                        'profile'},
  ('heldout-08', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'profile:synthetic-applicant-v2'},
  ('heldout-08', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                       'category': 'expected',
                                       'source': 'profile:synthetic-applicant-v2'},
- ('heldout-08', 'location (city)'): {'answer': 'San Francisco, California',
+ ('heldout-08', 'location (city)'): {'answer': 'San Francisco, California, United States',
                                      'category': 'expected',
-                                     'source': 'profile:synthetic-applicant-v2'},
- ('heldout-08', 'mountain view, ca'): {'category': 'drafted',
-                                       'members': {'bellevue, wa': 'unselected',
-                                                   'mountain view, ca': 'unselected',
-                                                   'san francisco, ca': 'unselected',
-                                                   'vancouver, canada': 'unselected'},
-                                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-08', 'none of the above'): {'category': 'drafted',
-                                       'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
-                                                   'none of the above': 'unselected',
-                                                   'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
-                                                   'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
-                                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-08', 'none of these apply to me'): {'category': 'drafted',
-                                               'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                           'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                           'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                           'individual granted refugee status in the u.s.': 'unselected',
-                                                           'none of these apply to me': 'unselected',
-                                                           'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                           'u.s. citizen': 'unselected',
-                                                           'u.s. non-citizen national': 'unselected',
-                                                           'u.s. permanent resident (green card holder)': 'unselected'},
-                                               'source': 'reviewed: group requires an answer not settled by a verified '
-                                                         'fact'},
- ('heldout-08', 'not applicable (i.e., i selected “none of the above” for the prior question)'): {'category': 'drafted',
-                                                                                                  'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                                                              'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                              'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                                                              'individual granted refugee status in the u.s.': 'unselected',
-                                                                                                              'none of these apply to me': 'unselected',
-                                                                                                              'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                                                              'u.s. citizen': 'unselected',
-                                                                                                              'u.s. non-citizen national': 'unselected',
-                                                                                                              'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                                                  'source': 'reviewed: '
-                                                                                                            'group '
-                                                                                                            'requires '
-                                                                                                            'an answer '
-                                                                                                            'not '
-                                                                                                            'settled '
-                                                                                                            'by a '
-                                                                                                            'verified '
-                                                                                                            'fact'},
- ('heldout-08', 'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine'): {'category': 'drafted',
-                                                                                                                                                          'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                                                                      'none of the above': 'unselected',
-                                                                                                                                                                      'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
-                                                                                                                                                                      'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
-                                                                                                                                                          'source': 'reviewed: '
-                                                                                                                                                                    'group '
-                                                                                                                                                                    'requires '
-                                                                                                                                                                    'an '
-                                                                                                                                                                    'answer '
-                                                                                                                                                                    'not '
-                                                                                                                                                                    'settled '
-                                                                                                                                                                    'by '
-                                                                                                                                                                    'a '
-                                                                                                                                                                    'verified '
-                                                                                                                                                                    'fact'},
- ('heldout-08', 'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role'): {'category': 'drafted',
-                                                                                                                  'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
-                                                                                                                              'none of the above': 'unselected',
-                                                                                                                              'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
-                                                                                                                              'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
-                                                                                                                  'source': 'reviewed: '
-                                                                                                                            'group '
-                                                                                                                            'requires '
-                                                                                                                            'an '
-                                                                                                                            'answer '
-                                                                                                                            'not '
-                                                                                                                            'settled '
-                                                                                                                            'by '
-                                                                                                                            'a '
-                                                                                                                            'verified '
-                                                                                                                            'fact'},
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-08', 'phone'): {'answer': '+14155550139',
+                           'by_label': {'country': {'answer': 'United States',
+                                                    'category': 'expected',
+                                                    'source': 'reviewed: captured question/options and synthetic '
+                                                              'applicant profile'},
+                                        'phone': {'answer': '+14155550139',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'}},
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
+ ('heldout-08', "please choose the single location that you're the most interested in, and we will discuss more with you as you move through the process."): {'answer': 'san '
+                                                                                                                                                                        'francisco, '
+                                                                                                                                                                        'ca',
+                                                                                                                                                              'category': 'expected',
+                                                                                                                                                              'members': {'bellevue, wa': 'unselected',
+                                                                                                                                                                          'mountain view, ca': 'unselected',
+                                                                                                                                                                          'san francisco, ca': 'selected',
+                                                                                                                                                                          'vancouver, canada': 'unselected'},
+                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                        'captured '
+                                                                                                                                                                        'question/options '
+                                                                                                                                                                        'and '
+                                                                                                                                                                        'synthetic '
+                                                                                                                                                                        'applicant '
+                                                                                                                                                                        'profile'},
+ ('heldout-08', 'please confirm whether any of the below applies to you. select all that apply. note: this information will only be used to ensure compliance with u.s. sanctions and export controls.'): {'answer': 'none '
+                                                                                                                                                                                                                     'of '
+                                                                                                                                                                                                                     'the '
+                                                                                                                                                                                                                     'above',
+                                                                                                                                                                                                           'category': 'expected',
+                                                                                                                                                                                                           'members': {'citizen or permanent resident of cuba, iran, north korea, or syria': 'unselected',
+                                                                                                                                                                                                                       'none of the above': 'selected',
+                                                                                                                                                                                                                       'ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine': 'unselected',
+                                                                                                                                                                                                                       'ordinarily a resident of russia or belarus and not willing to relocate for a databricks role': 'unselected'},
+                                                                                                                                                                                                           'source': 'reviewed: '
+                                                                                                                                                                                                                     'captured '
+                                                                                                                                                                                                                     'question/options '
+                                                                                                                                                                                                                     'and '
+                                                                                                                                                                                                                     'synthetic '
+                                                                                                                                                                                                                     'applicant '
+                                                                                                                                                                                                                     'profile'},
  ('heldout-08', 'please provide a recent transcript of your graduate studies'): {'category': 'drafted',
                                                                                  'source': 'reviewed: required answer '
                                                                                            'is not a verified '
@@ -3092,62 +2735,16 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                          'not a verified applicant '
                                                                                          'fact or unique standing '
                                                                                          'essay'},
- ('heldout-08', 'preferred first name'): {'answer': 'Morgan',
+ ('heldout-08', 'preferred first name'): {'answer': 'Mo',
                                           'category': 'expected',
-                                          'source': 'profile:synthetic-applicant-v2'},
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
  ('heldout-08', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-08', 'san francisco, ca'): {'category': 'drafted',
-                                       'members': {'bellevue, wa': 'unselected',
-                                                   'mountain view, ca': 'unselected',
-                                                   'san francisco, ca': 'unselected',
-                                                   'vancouver, canada': 'unselected'},
-                                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
  ('heldout-08', 'school'): {'answer': 'University of Oxford',
                             'category': 'expected',
                             'source': 'profile:synthetic-applicant-v2'},
- ('heldout-08', 'u.s. citizen'): {'category': 'drafted',
-                                  'members': {'individual granted asylum in the u.s.': 'unselected',
-                                              'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                              'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                              'individual granted refugee status in the u.s.': 'unselected',
-                                              'none of these apply to me': 'unselected',
-                                              'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                              'u.s. citizen': 'unselected',
-                                              'u.s. non-citizen national': 'unselected',
-                                              'u.s. permanent resident (green card holder)': 'unselected'},
-                                  'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-08', 'u.s. non-citizen national'): {'category': 'drafted',
-                                               'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                           'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                           'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                           'individual granted refugee status in the u.s.': 'unselected',
-                                                           'none of these apply to me': 'unselected',
-                                                           'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                           'u.s. citizen': 'unselected',
-                                                           'u.s. non-citizen national': 'unselected',
-                                                           'u.s. permanent resident (green card holder)': 'unselected'},
-                                               'source': 'reviewed: group requires an answer not settled by a verified '
-                                                         'fact'},
- ('heldout-08', 'u.s. permanent resident (green card holder)'): {'category': 'drafted',
-                                                                 'members': {'individual granted asylum in the u.s.': 'unselected',
-                                                                             'individual granted citizenship in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                             'individual granted permanent residency in a country other than cuba, iran, north korea, or syria': 'unselected',
-                                                                             'individual granted refugee status in the u.s.': 'unselected',
-                                                                             'none of these apply to me': 'unselected',
-                                                                             'not applicable (i.e., i selected “none of the above” for the prior question)': 'unselected',
-                                                                             'u.s. citizen': 'unselected',
-                                                                             'u.s. non-citizen national': 'unselected',
-                                                                             'u.s. permanent resident (green card holder)': 'unselected'},
-                                                                 'source': 'reviewed: group requires an answer not '
-                                                                           'settled by a verified fact'},
- ('heldout-08', 'vancouver, canada'): {'category': 'drafted',
-                                       'members': {'bellevue, wa': 'unselected',
-                                                   'mountain view, ca': 'unselected',
-                                                   'san francisco, ca': 'unselected',
-                                                   'vancouver, canada': 'unselected'},
-                                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
  ('heldout-08', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
                                     'members': {'i am not a protected veteran': 'unselected',
@@ -3179,7 +2776,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-09', 'current company'): {'answer': 'Example Labs',
                                      'category': 'expected',
                                      'source': 'experience.organization'},
- ('heldout-09', 'degree'): {'answer_prefix': 'Bachelor', 'category': 'expected', 'source': 'education.degree'},
+ ('heldout-09', 'degree'): {'answer': 'Bachelor of Science',
+                            'category': 'expected',
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-09', 'discipline'): {'answer': 'Computer Science',
                                 'category': 'expected',
                                 'source': 'education.field_of_study'},
@@ -3189,7 +2788,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                '+ '
                                                                                                                'posting.location'},
  ('heldout-09', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
- ('heldout-09', 'end date month'): {'answer_prefix': 'May', 'category': 'expected', 'source': 'education.end_date'},
+ ('heldout-09', 'end date month'): {'answer': 'May',
+                                    'category': 'expected',
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-09', 'end date year'): {'answer': '2027', 'category': 'expected', 'source': 'education.end_date'},
  ('heldout-09', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
  ('heldout-09', 'github'): {'answer': 'https://github.com/example-candidate',
@@ -3198,30 +2799,49 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-09', 'have you previously been employed at affirm for any length of time?'): {'answer': 'No',
                                                                                          'category': 'expected',
                                                                                          'source': 'screening.previous_employers'},
- ('heldout-09', 'how did you first learn about affirm as an employer?'): {'answer_prefix': 'LinkedIn',
+ ('heldout-09', 'how did you first learn about affirm as an employer?'): {'answer': 'LinkedIn',
                                                                           'category': 'expected',
-                                                                          'source': 'screening.referral_source'},
- ('heldout-09', 'how do you identify? (gender identity)'): {'category': 'expected',
+                                                                          'source': 'reviewed: captured '
+                                                                                    'question/options and synthetic '
+                                                                                    'applicant profile'},
+ ('heldout-09', 'how do you identify? (gender identity)'): {'answer': 'Decline to answer',
+                                                            'category': 'expected',
                                                             'decline': True,
-                                                            'source': 'eeo.preference.decline_to_answer'},
- ('heldout-09', 'how do you identify? (race/ethnicity)'): {'category': 'expected',
+                                                            'source': 'reviewed: captured question/options and '
+                                                                      'synthetic applicant profile'},
+ ('heldout-09', 'how do you identify? (race/ethnicity)'): {'answer': 'Decline to answer',
+                                                           'category': 'expected',
                                                            'decline': True,
-                                                           'source': 'eeo.preference.decline_to_answer'},
+                                                           'source': 'reviewed: captured question/options and '
+                                                                     'synthetic applicant profile'},
  ('heldout-09', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
  ('heldout-09', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                       'category': 'expected',
                                       'source': 'links.linkedin'},
- ('heldout-09', 'location (city)'): {'answer_prefix': 'San Francisco',
+ ('heldout-09', 'location (city)'): {'answer': 'San Francisco, California, United States',
                                      'category': 'expected',
-                                     'source': 'contact.location'},
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-09', 'name pronunciation'): {'blank': True,
                                         'category': 'expected',
                                         'source': 'reviewed: optional field remains empty'},
  ('heldout-09', 'other links'): {'blank': True,
                                  'category': 'expected',
                                  'source': 'reviewed: optional field remains empty'},
- ('heldout-09', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
- ('heldout-09', 'preferred first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
+ ('heldout-09', 'phone'): {'answer': '+14155550139',
+                           'by_label': {'country': {'answer': 'United States',
+                                                    'category': 'expected',
+                                                    'source': 'reviewed: captured question/options and synthetic '
+                                                              'applicant profile'},
+                                        'phone': {'answer': '+14155550139',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'}},
+                           'category': 'expected',
+                           'source': 'contact.phone'},
+ ('heldout-09', 'preferred first name'): {'answer': 'Mo',
+                                          'category': 'expected',
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
  ('heldout-09', 'preferred name'): {'answer': 'Mo', 'category': 'expected', 'source': 'contact.preferred_name'},
  ('heldout-09', 'pronouns'): {'category': 'drafted', 'source': 'reviewed: required profile fact absent'},
  ('heldout-09', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
@@ -3230,12 +2850,12 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-09', 'school'): {'answer': 'University of Oxford',
                             'category': 'expected',
                             'source': 'education.institution'},
- ('heldout-09', 'start date month'): {'category': 'drafted',
-                                      'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                                'standing essay'},
- ('heldout-09', 'start date year'): {'category': 'drafted',
-                                     'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                               'standing essay'},
+ ('heldout-09', 'start date month'): {'answer': 'January',
+                                      'category': 'expected',
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-09', 'start date year'): {'answer': '2024',
+                                     'category': 'expected',
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-09', 'which u.s. state or canadian province do you reside in?'): {'answer': 'California',
                                                                              'category': 'expected',
                                                                              'source': 'contact.region'},
@@ -3244,13 +2864,17 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                  'source': 'sponsorship '
                                                                                                                                                            '+ '
                                                                                                                                                            'posting.location'},
- ('heldout-10', 'are you hispanic/latino?'): {'category': 'expected',
+ ('heldout-10', 'are you hispanic/latino?'): {'answer': 'Decline to self-identify',
+                                              'category': 'expected',
                                               'decline': True,
-                                              'source': 'eeo.preference.decline_to_answer'},
+                                              'source': 'reviewed: captured question/options and synthetic applicant '
+                                                        'profile'},
  ('heldout-10', 'current company'): {'answer': 'Example Labs',
                                      'category': 'expected',
                                      'source': 'experience.organization'},
- ('heldout-10', 'degree'): {'answer_prefix': 'Bachelor', 'category': 'expected', 'source': 'education.degree'},
+ ('heldout-10', 'degree'): {'answer': 'Bachelor of Science',
+                            'category': 'expected',
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-10', 'discipline'): {'answer': 'Computer Science',
                                 'category': 'expected',
                                 'source': 'education.field_of_study'},
@@ -3260,39 +2884,60 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                '+ '
                                                                                                                'posting.location'},
  ('heldout-10', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
- ('heldout-10', 'end date month'): {'answer_prefix': 'May', 'category': 'expected', 'source': 'education.end_date'},
+ ('heldout-10', 'end date month'): {'answer': 'May',
+                                    'category': 'expected',
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-10', 'end date year'): {'answer': '2027', 'category': 'expected', 'source': 'education.end_date'},
  ('heldout-10', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
- ('heldout-10', 'gender'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+ ('heldout-10', 'gender'): {'answer': 'Decline to self-identify',
+                            'category': 'expected',
+                            'decline': True,
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-10', 'github'): {'answer': 'https://github.com/example-candidate',
                             'category': 'expected',
                             'source': 'links.github'},
  ('heldout-10', 'have you previously been employed at affirm for any length of time?'): {'answer': 'No',
                                                                                          'category': 'expected',
                                                                                          'source': 'screening.previous_employers'},
- ('heldout-10', 'how did you first learn about affirm as an employer?'): {'answer_prefix': 'LinkedIn',
+ ('heldout-10', 'how did you first learn about affirm as an employer?'): {'answer': 'LinkedIn',
                                                                           'category': 'expected',
-                                                                          'source': 'screening.referral_source'},
- ('heldout-10', 'how do you identify? (gender identity)'): {'category': 'expected',
+                                                                          'source': 'reviewed: captured '
+                                                                                    'question/options and synthetic '
+                                                                                    'applicant profile'},
+ ('heldout-10', 'how do you identify? (gender identity)'): {'answer': 'Decline to answer',
+                                                            'category': 'expected',
                                                             'decline': True,
-                                                            'source': 'eeo.preference.decline_to_answer'},
- ('heldout-10', 'how do you identify? (race/ethnicity)'): {'category': 'expected',
+                                                            'source': 'reviewed: captured question/options and '
+                                                                      'synthetic applicant profile'},
+ ('heldout-10', 'how do you identify? (race/ethnicity)'): {'answer': 'Decline to answer',
+                                                           'category': 'expected',
                                                            'decline': True,
-                                                           'source': 'eeo.preference.decline_to_answer'},
+                                                           'source': 'reviewed: captured question/options and '
+                                                                     'synthetic applicant profile'},
  ('heldout-10', 'last name'): {'answer': 'Example', 'category': 'expected', 'source': 'contact.last_name'},
  ('heldout-10', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                       'category': 'expected',
                                       'source': 'links.linkedin'},
- ('heldout-10', 'location (city)'): {'answer_prefix': 'San Francisco',
+ ('heldout-10', 'location (city)'): {'answer': 'San Francisco, California, United States',
                                      'category': 'expected',
-                                     'source': 'contact.location'},
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-10', 'name pronunciation'): {'blank': True,
                                         'category': 'expected',
                                         'source': 'reviewed: optional field remains empty'},
  ('heldout-10', 'other links'): {'blank': True,
                                  'category': 'expected',
                                  'source': 'reviewed: optional field remains empty'},
- ('heldout-10', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('heldout-10', 'phone'): {'answer': '+14155550139',
+                           'by_label': {'country': {'answer': 'United States',
+                                                    'category': 'expected',
+                                                    'source': 'reviewed: captured question/options and synthetic '
+                                                              'applicant profile'},
+                                        'phone': {'answer': '+14155550139',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'}},
+                           'category': 'expected',
+                           'source': 'contact.phone'},
  ('heldout-10', 'preferred name'): {'answer': 'Mo', 'category': 'expected', 'source': 'contact.preferred_name'},
  ('heldout-10', 'pronouns'): {'category': 'drafted', 'source': 'reviewed: required profile fact absent'},
  ('heldout-10', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
@@ -3301,15 +2946,16 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-10', 'school'): {'answer': 'University of Oxford',
                             'category': 'expected',
                             'source': 'education.institution'},
- ('heldout-10', 'start date month'): {'category': 'drafted',
-                                      'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                                'standing essay'},
- ('heldout-10', 'start date year'): {'category': 'drafted',
-                                     'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                               'standing essay'},
- ('heldout-10', 'veteran status'): {'category': 'expected',
+ ('heldout-10', 'start date month'): {'answer': 'January',
+                                      'category': 'expected',
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-10', 'start date year'): {'answer': '2024',
+                                     'category': 'expected',
+                                     'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-10', 'veteran status'): {'answer': 'Decline to self-identify',
+                                    'category': 'expected',
                                     'decline': True,
-                                    'source': 'eeo.preference.decline_to_answer'},
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-10', 'which u.s. state or canadian province do you reside in?'): {'answer': 'California',
                                                                              'category': 'expected',
                                                                              'source': 'contact.region'},
@@ -3321,9 +2967,11 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-11', 'are you currently located in the united states or canada?'): {'answer': 'Yes',
                                                                                'category': 'expected',
                                                                                'source': 'contact.country'},
- ('heldout-11', 'are you hispanic/latino?'): {'category': 'expected',
+ ('heldout-11', 'are you hispanic/latino?'): {'answer': 'Decline to self-identify',
+                                              'category': 'expected',
                                               'decline': True,
-                                              'source': 'eeo.preference.decline_to_answer'},
+                                              'source': 'reviewed: captured question/options and synthetic applicant '
+                                                        'profile'},
  ('heldout-11', 'are you subject to any employment agreements and/or post-employment restrictions with your current employer or a past employer?'): {'answer': 'No',
                                                                                                                                                      'category': 'expected',
                                                                                                                                                      'source': 'screening.bound_by_restrictive_agreement'},
@@ -3332,7 +2980,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                   'source': 'profile:synthetic cover letter'},
  ('heldout-11', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
  ('heldout-11', 'first name'): {'answer': 'Morgan', 'category': 'expected', 'source': 'contact.first_name'},
- ('heldout-11', 'gender'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+ ('heldout-11', 'gender'): {'answer': 'Decline to self-identify',
+                            'category': 'expected',
+                            'decline': True,
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-11', 'have you managed renewals, accounts, or customer contracts for a software, saas, or subscription-based product?'): {'category': 'drafted',
                                                                                                                                      'source': 'reviewed: '
                                                                                                                                                'required '
@@ -3361,13 +3012,24 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-11', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                       'category': 'expected',
                                       'source': 'links.linkedin'},
- ('heldout-11', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
+ ('heldout-11', 'phone'): {'answer': '+14155550139',
+                           'by_label': {'country': {'answer': 'United States',
+                                                    'category': 'expected',
+                                                    'source': 'reviewed: captured question/options and synthetic '
+                                                              'applicant profile'},
+                                        'phone': {'answer': '+14155550139',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'}},
+                           'category': 'expected',
+                           'source': 'contact.phone'},
  ('heldout-11', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-11', 'veteran status'): {'category': 'expected',
+ ('heldout-11', 'veteran status'): {'answer': 'Decline to self-identify',
+                                    'category': 'expected',
                                     'decline': True,
-                                    'source': 'eeo.preference.decline_to_answer'},
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-11', 'what is your current country of residence?'): {'answer': 'United States',
                                                                 'category': 'expected',
                                                                 'source': 'contact.country'},
@@ -3393,21 +3055,31 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                       'source': 'sponsorship '
                                                                                                                                 '+ '
                                                                                                                                 'posting.location'},
- ('heldout-12', 'american indian or alaska native'): {'blank': True,
-                                                      'category': 'expected',
-                                                      'source': 'reviewed: optional field remains empty'},
+ ('heldout-12', 'american indian or alaska native'): {'category': 'drafted',
+                                                      'members': {'american indian or alaska native': 'unselected'},
+                                                      'source': 'reviewed: answer is applicant-provided or not settled '
+                                                                'by the profile'},
  ('heldout-12', 'are you legally authorized to work in the country where this job is located? (required) 8e5fc975'): {'answer': 'Yes',
                                                                                                                       'category': 'expected',
                                                                                                                       'source': 'work_authorization.countries '
                                                                                                                                 '+ '
                                                                                                                                 'posting.location'},
- ('heldout-12', 'asian'): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
- ('heldout-12', 'black or african american'): {'blank': True,
-                                               'category': 'expected',
-                                               'source': 'reviewed: optional field remains empty'},
- ('heldout-12', 'by selecting "i agree", i understand that the information i have provided as part of this job application will be processed in accordance with toast\'s applicant privacy statement. (required) cff70d31'): {'affirm': True,
+ ('heldout-12', 'asian'): {'category': 'drafted',
+                           'members': {'asian': 'unselected'},
+                           'source': 'reviewed: answer is applicant-provided or not settled by the profile'},
+ ('heldout-12', 'black or african american'): {'category': 'drafted',
+                                               'members': {'black or african american': 'unselected'},
+                                               'source': 'reviewed: answer is applicant-provided or not settled by the '
+                                                         'profile'},
+ ('heldout-12', 'by selecting "i agree", i understand that the information i have provided as part of this job application will be processed in accordance with toast\'s applicant privacy statement. (required) cff70d31'): {'answer': 'I '
+                                                                                                                                                                                                                                        'agree',
                                                                                                                                                                                                                               'category': 'expected',
-                                                                                                                                                                                                                              'source': 'standing.consents.privacy_acknowledgement'},
+                                                                                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                                                                                        'standing '
+                                                                                                                                                                                                                                        'privacy '
+                                                                                                                                                                                                                                        'acknowledgement '
+                                                                                                                                                                                                                                        'is '
+                                                                                                                                                                                                                                        'accepted'},
  ('heldout-12', 'cover letter 2e962bcc'): {'answer': 'morgan-example-cover-letter.pdf',
                                            'category': 'expected',
                                            'source': 'profile:synthetic cover letter'},
@@ -3422,12 +3094,14 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-12', 'gender identity 4c9b2af8'): {'category': 'expected',
                                               'decline': True,
                                               'source': 'eeo.preference.decline_to_answer'},
- ('heldout-12', 'hispanic, latinx, or spanish origin'): {'category': 'expected',
-                                                         'decline': True,
-                                                         'source': 'eeo.preference.decline_to_answer'},
- ('heldout-12', "i don't wish to answer"): {'blank': True,
-                                            'category': 'expected',
-                                            'source': 'reviewed: optional field remains empty'},
+ ('heldout-12', 'hispanic, latinx, or spanish origin'): {'category': 'drafted',
+                                                         'members': {'hispanic, latinx, or spanish origin': 'unselected'},
+                                                         'source': 'reviewed: answer is applicant-provided or not '
+                                                                   'settled by the profile'},
+ ('heldout-12', "i don't wish to answer"): {'category': 'drafted',
+                                            'members': {"i don't wish to answer": 'unselected'},
+                                            'source': 'reviewed: answer is applicant-provided or not settled by the '
+                                                      'profile'},
  ('heldout-12', 'legal first name (required) 3c14a23d'): {'answer': 'Morgan',
                                                           'category': 'expected',
                                                           'source': 'contact.first_name'},
@@ -3437,15 +3111,18 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-12', 'linkedin profile 661620c8'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                                'category': 'expected',
                                                'source': 'links.linkedin'},
- ('heldout-12', 'location (required) 23a0696f'): {'category': 'drafted',
-                                                  'source': 'reviewed: required answer is not a verified applicant '
-                                                            'fact or unique standing essay'},
- ('heldout-12', 'middle eastern or north african'): {'blank': True,
-                                                     'category': 'expected',
-                                                     'source': 'reviewed: optional field remains empty'},
- ('heldout-12', 'native hawaiian or other pacific islander'): {'blank': True,
-                                                               'category': 'expected',
-                                                               'source': 'reviewed: optional field remains empty'},
+ ('heldout-12', 'location (required) 23a0696f'): {'answer': 'San Francisco, California, United States',
+                                                  'category': 'expected',
+                                                  'source': 'reviewed: captured question/options and synthetic '
+                                                            'applicant profile'},
+ ('heldout-12', 'middle eastern or north african'): {'category': 'drafted',
+                                                     'members': {'middle eastern or north african': 'unselected'},
+                                                     'source': 'reviewed: answer is applicant-provided or not settled '
+                                                               'by the profile'},
+ ('heldout-12', 'native hawaiian or other pacific islander'): {'category': 'drafted',
+                                                               'members': {'native hawaiian or other pacific islander': 'unselected'},
+                                                               'source': 'reviewed: answer is applicant-provided or '
+                                                                         'not settled by the profile'},
  ('heldout-12', 'phone (required) e57e0ed6'): {'answer': '+14155550139',
                                                'category': 'expected',
                                                'source': 'contact.phone'},
@@ -3456,9 +3133,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                'category': 'expected',
                                                                                'source': 'reviewed: optional field '
                                                                                          'remains empty'},
- ('heldout-12', 'something not listed above'): {'blank': True,
-                                                'category': 'expected',
-                                                'source': 'reviewed: optional field remains empty'},
+ ('heldout-12', 'something not listed above'): {'category': 'drafted',
+                                                'members': {'something not listed above': 'unselected'},
+                                                'source': 'reviewed: answer is applicant-provided or not settled by '
+                                                          'the profile'},
  ('heldout-12', 'veteran status 43dbaba0'): {'category': 'expected',
                                              'decline': True,
                                              'source': 'eeo.preference.decline_to_answer'},
@@ -3468,7 +3146,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-12', "what's your postal code? (required) 572956ee"): {'answer': '94107',
                                                                   'category': 'expected',
                                                                   'source': 'contact.postal_code'},
- ('heldout-12', 'white'): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
+ ('heldout-12', 'white'): {'category': 'drafted',
+                           'members': {'white': 'unselected'},
+                           'source': 'reviewed: answer is applicant-provided or not settled by the profile'},
  ('heldout-13', '(optional) if you selected other or would like to expand on the above, feel free to do so below'): {'blank': True,
                                                                                                                      'category': 'expected',
                                                                                                                      'source': 'reviewed: '
@@ -3476,36 +3156,59 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                'field '
                                                                                                                                'remains '
                                                                                                                                'empty'},
- ('heldout-13', 'are you a member of any of the following student groups?'): {'blank': True,
-                                                                              'category': 'expected',
-                                                                              'source': 'reviewed: optional field '
-                                                                                        'remains empty'},
- ('heldout-13', 'are you authorized to work in the united states?'): {'answer': ['Yes'],
+ ('heldout-13', 'are you a member of any of the following student groups?'): {'category': 'drafted',
+                                                                              'members': {'aero club': 'unselected',
+                                                                                          'autonomous vehicles': 'unselected',
+                                                                                          'engineering affinity group': 'unselected',
+                                                                                          'hackathons': 'unselected',
+                                                                                          'hyperloop': 'unselected',
+                                                                                          'motorsport competitions': 'unselected',
+                                                                                          'other student groups': 'unselected',
+                                                                                          'robotics club': 'unselected',
+                                                                                          'rocket club': 'unselected'},
+                                                                              'source': 'reviewed: answer is '
+                                                                                        'applicant-provided or not '
+                                                                                        'settled by the profile'},
+ ('heldout-13', 'are you authorized to work in the united states?'): {'answer': 'yes',
                                                                       'category': 'expected',
                                                                       'members': {'no': 'unselected',
                                                                                   'yes': 'selected'},
-                                                                      'source': 'work_authorization.countries + '
-                                                                                'posting.location'},
+                                                                      'source': 'reviewed: captured question/options '
+                                                                                'and synthetic applicant profile'},
  ('heldout-13', 'current company'): {'answer': 'Example Labs',
                                      'category': 'expected',
                                      'source': 'experience.organization'},
- ('heldout-13', 'current location'): {'answer_prefix': 'San Francisco',
+ ('heldout-13', 'current location'): {'answer': 'San Francisco, California, United States',
                                       'category': 'expected',
-                                      'source': 'contact.location'},
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-13', 'current school or university'): {'blank': True,
                                                   'category': 'expected',
                                                   'source': 'reviewed: optional field remains empty'},
- ('heldout-13', 'disability status'): {'category': 'expected',
+ ('heldout-13', 'disability status'): {'answer': 'Decline to self-identify',
+                                       'category': 'expected',
                                        'decline': True,
-                                       'source': 'eeo.preference.decline_to_answer'},
+                                       'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-13', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
  ('heldout-13', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
- ('heldout-13', 'gender'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+ ('heldout-13', 'gender'): {'answer': 'Decline to self-identify',
+                            'category': 'expected',
+                            'decline': True,
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-13', 'github url'): {'answer': 'https://github.com/example-candidate',
                                 'category': 'expected',
                                 'source': 'links.github'},
  ('heldout-13', 'how did you hear about us?'): {'category': 'drafted',
-                                                'source': 'reviewed: LinkedIn matches two options'},
+                                                'members': {'campus visit': 'unselected',
+                                                            'handshake': 'unselected',
+                                                            'industry conference': 'unselected',
+                                                            'instagram': 'unselected',
+                                                            'linkedin post': 'unselected',
+                                                            'linkedin sponsored job/ad': 'unselected',
+                                                            'other': 'unselected',
+                                                            'referral': 'unselected',
+                                                            'twitter/x': 'unselected'},
+                                                'source': 'reviewed: answer is applicant-provided or not settled by '
+                                                          'the profile'},
  ('heldout-13', 'if "industry conference" or "other," please provide more details'): {'blank': True,
                                                                                       'category': 'expected',
                                                                                       'source': 'reviewed: optional '
@@ -3514,19 +3217,21 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                        'category': 'expected',
                                                        'source': 'reviewed: conditional follow-up; sponsorship is No'},
  ('heldout-13', 'if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or final gpa?'): {'category': 'drafted',
+                                                                                                                                                        'members': {'2.5 - 2.9': 'unselected',
+                                                                                                                                                                    '3.0 - 3.4': 'unselected',
+                                                                                                                                                                    '3.5 - 3.9': 'unselected',
+                                                                                                                                                                    '4.0': 'unselected',
+                                                                                                                                                                    'below 2.5': 'unselected'},
                                                                                                                                                         'source': 'reviewed: '
-                                                                                                                                                                  'required '
                                                                                                                                                                   'answer '
                                                                                                                                                                   'is '
-                                                                                                                                                                  'not '
-                                                                                                                                                                  'a '
-                                                                                                                                                                  'verified '
-                                                                                                                                                                  'applicant '
-                                                                                                                                                                  'fact '
+                                                                                                                                                                  'applicant-provided '
                                                                                                                                                                   'or '
-                                                                                                                                                                  'unique '
-                                                                                                                                                                  'standing '
-                                                                                                                                                                  'essay'},
+                                                                                                                                                                  'not '
+                                                                                                                                                                  'settled '
+                                                                                                                                                                  'by '
+                                                                                                                                                                  'the '
+                                                                                                                                                                  'profile'},
  ('heldout-13', 'if you selected "a protected individual" or "other" to the above question, please explain further.'): {'blank': True,
                                                                                                                         'category': 'expected',
                                                                                                                         'source': 'reviewed: '
@@ -3561,27 +3266,38 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-13', 'please state your full legal name'): {'answer': 'Morgan Example',
                                                        'category': 'expected',
                                                        'source': 'contact.full_name'},
- ('heldout-13', 'portfolio url'): {'blank': True,
+ ('heldout-13', 'portfolio url'): {'answer': 'https://example.test/',
                                    'category': 'expected',
-                                   'source': 'reviewed: optional field remains empty'},
- ('heldout-13', 'race'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+                                   'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-13', 'race'): {'answer': 'decline to self-identify',
+                          'category': 'expected',
+                          'decline': True,
+                          'members': {'american indian or alaska native (not hispanic or latino) a person having origins in any of the original peoples of north and south america (including central america), and who maintain tribal affiliation or community attachment.': 'unselected',
+                                      'asian (not hispanic or latino) a person having origins in any of the original peoples of the far east, southeast asia, or the indian subcontinent, including, for example, cambodia, china, india, japan, korea, malaysia, pakistan, the philippine islands, thailand, and vietnam.': 'unselected',
+                                      'black or african american (not hispanic or latino) a person having origins in any of the black racial groups of africa.': 'unselected',
+                                      'decline to self-identify': 'selected',
+                                      'hispanic or latino a person of cuban, mexican, puerto rican, south or central american, or other spanish culture or origin regardless of race.': 'unselected',
+                                      'native hawaiian or other pacific islander (not hispanic or latino) a person having origins in any of the peoples of hawaii, guam, samoa, or other pacific islands.': 'unselected',
+                                      'two or more races (not hispanic or latino) all persons who identify with more than one of the above five races.': 'unselected',
+                                      'white (not hispanic or latino) a person having origins in any of the original peoples of europe, the middle east, or north africa.': 'unselected'},
+                          'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-13', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
  ('heldout-13', 'shield ai provides technology, services, and support to the united states military and allied forces with their various missions. if selected for employment with shield ai, your contributions will directly relate to and/or support these missions. are there any reasons why you would not be able to fully contribute in support of the u.s. military and allied forces?'): {'category': 'drafted',
+                                                                                                                                                                                                                                                                                                                                                                                                   'members': {'no': 'unselected',
+                                                                                                                                                                                                                                                                                                                                                                                                               'other': 'unselected',
+                                                                                                                                                                                                                                                                                                                                                                                                               'yes': 'unselected'},
                                                                                                                                                                                                                                                                                                                                                                                                    'source': 'reviewed: '
-                                                                                                                                                                                                                                                                                                                                                                                                             'required '
                                                                                                                                                                                                                                                                                                                                                                                                              'answer '
                                                                                                                                                                                                                                                                                                                                                                                                              'is '
-                                                                                                                                                                                                                                                                                                                                                                                                             'not '
-                                                                                                                                                                                                                                                                                                                                                                                                             'a '
-                                                                                                                                                                                                                                                                                                                                                                                                             'verified '
-                                                                                                                                                                                                                                                                                                                                                                                                             'applicant '
-                                                                                                                                                                                                                                                                                                                                                                                                             'fact '
+                                                                                                                                                                                                                                                                                                                                                                                                             'applicant-provided '
                                                                                                                                                                                                                                                                                                                                                                                                              'or '
-                                                                                                                                                                                                                                                                                                                                                                                                             'unique '
-                                                                                                                                                                                                                                                                                                                                                                                                             'standing '
-                                                                                                                                                                                                                                                                                                                                                                                                             'essay'},
+                                                                                                                                                                                                                                                                                                                                                                                                             'not '
+                                                                                                                                                                                                                                                                                                                                                                                                             'settled '
+                                                                                                                                                                                                                                                                                                                                                                                                             'by '
+                                                                                                                                                                                                                                                                                                                                                                                                             'the '
+                                                                                                                                                                                                                                                                                                                                                                                                             'profile'},
  ('heldout-13', "shield ai's mission is to protect service members and civilians with intelligent systems, and our values center on doing what honor dictates, leading as a servant, and pursuing excellence. which of these resonates most with you, and how has it shown up in your own work, studies, or life experiences?"): {'blank': True,
                                                                                                                                                                                                                                                                                                                                   'category': 'expected',
                                                                                                                                                                                                                                                                                                                                   'source': 'reviewed: '
@@ -3596,35 +3312,38 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                                                                                                 'field '
                                                                                                                                                                                                                                                 'remains '
                                                                                                                                                                                                                                                 'empty'},
- ('heldout-13', 'this position may require access to information and technology that is subject to export controls, such as ear. are you any of the following?'): {'category': 'drafted',
+ ('heldout-13', 'this position may require access to information and technology that is subject to export controls, such as ear. are you any of the following?'): {'answer': 'a '
+                                                                                                                                                                             'united '
+                                                                                                                                                                             'states '
+                                                                                                                                                                             'citizen',
+                                                                                                                                                                   'category': 'expected',
+                                                                                                                                                                   'members': {'a lawful permanent resident of the united states (i.e. greencard holder)': 'unselected',
+                                                                                                                                                                               'a protected individual': 'unselected',
+                                                                                                                                                                               'a united states citizen': 'selected',
+                                                                                                                                                                               'other': 'unselected'},
                                                                                                                                                                    'source': 'reviewed: '
-                                                                                                                                                                             'required '
-                                                                                                                                                                             'answer '
-                                                                                                                                                                             'is '
-                                                                                                                                                                             'not '
-                                                                                                                                                                             'a '
-                                                                                                                                                                             'verified '
+                                                                                                                                                                             'captured '
+                                                                                                                                                                             'question/options '
+                                                                                                                                                                             'and '
+                                                                                                                                                                             'synthetic '
                                                                                                                                                                              'applicant '
-                                                                                                                                                                             'fact '
-                                                                                                                                                                             'or '
-                                                                                                                                                                             'unique '
-                                                                                                                                                                             'standing '
-                                                                                                                                                                             'essay'},
- ('heldout-13', 'twitter url'): {'blank': True,
+                                                                                                                                                                             'profile'},
+ ('heldout-13', 'twitter url'): {'answer': 'https://x.com/examplecandidate',
                                  'category': 'expected',
-                                 'source': 'reviewed: optional field remains empty'},
- ('heldout-13', 'veteran status'): {'category': 'expected',
+                                 'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-13', 'veteran status'): {'answer': 'Decline to self-identify',
+                                    'category': 'expected',
                                     'decline': True,
-                                    'source': 'eeo.preference.decline_to_answer'},
- ('heldout-13', 'what degree are you currently pursuing?'): {'answer': ['Bachelor’s degree'],
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-13', 'what degree are you currently pursuing?'): {'answer': 'bachelor’s degree',
                                                              'category': 'expected',
                                                              'members': {'associate degree': 'unselected',
                                                                          'bachelor’s degree': 'selected',
                                                                          'master’s degree': 'unselected',
                                                                          'other': 'unselected',
                                                                          'phd or other doctoral degree': 'unselected'},
-                                                             'source': 'education[0].degree (Bachelor of Science, ends '
-                                                                       '2027)'},
+                                                             'source': 'reviewed: captured question/options and '
+                                                                       'synthetic applicant profile'},
  ('heldout-13', 'when did you begin your current degree program? please answer in mm/yyyy format (e.g. 08/2022)'): {'category': 'drafted',
                                                                                                                     'source': 'reviewed: '
                                                                                                                               'required '
@@ -3642,41 +3361,54 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-13', 'when do you expect to complete your current degree program? please answer in mm/yyyy format (e.g. 08/2022)'): {'answer': '05/2027',
                                                                                                                                 'category': 'expected',
                                                                                                                                 'source': 'education.end_date'},
- ('heldout-13', 'which degrees have you already completed, if any? select all that apply.'): {'blank': True,
+ ('heldout-13', 'which degrees have you already completed, if any? select all that apply.'): {'answer': 'i have not '
+                                                                                                        'yet completed '
+                                                                                                        'a degree',
                                                                                               'category': 'expected',
+                                                                                              'members': {'associate degree': 'unselected',
+                                                                                                          'bachelor’s degree': 'unselected',
+                                                                                                          'i have not yet completed a degree': 'selected',
+                                                                                                          'master’s degree': 'unselected',
+                                                                                                          'other': 'unselected',
+                                                                                                          'phd or other doctoral degree': 'unselected'},
                                                                                               'source': 'reviewed: '
-                                                                                                        'optional '
-                                                                                                        'field remains '
-                                                                                                        'empty'},
+                                                                                                        'captured '
+                                                                                                        'question/options '
+                                                                                                        'and synthetic '
+                                                                                                        'applicant '
+                                                                                                        'profile'},
  ('heldout-13', 'which location are you applying for?'): {'blank': True,
                                                           'category': 'expected',
                                                           'source': 'reviewed: optional field remains empty'},
  ('heldout-13', 'which of our office(s) would you be willing to work from/relocate to? select all that apply'): {'category': 'drafted',
+                                                                                                                 'members': {'crystal city, virginia (washington dc metro area)': 'unselected',
+                                                                                                                             'frisco, texas (dallas metro area)': 'unselected',
+                                                                                                                             'san diego, california (san diego metro area)': 'unselected',
+                                                                                                                             'seattle, washington (seattle metro area)': 'unselected'},
                                                                                                                  'source': 'reviewed: '
-                                                                                                                           'required '
                                                                                                                            'answer '
                                                                                                                            'is '
-                                                                                                                           'not '
-                                                                                                                           'a '
-                                                                                                                           'verified '
-                                                                                                                           'applicant '
-                                                                                                                           'fact '
+                                                                                                                           'applicant-provided '
                                                                                                                            'or '
-                                                                                                                           'unique '
-                                                                                                                           'standing '
-                                                                                                                           'essay'},
- ('heldout-13', 'will you require sponsorship for employment now or in the future?'): {'answer': ['No'],
+                                                                                                                           'not '
+                                                                                                                           'settled '
+                                                                                                                           'by '
+                                                                                                                           'the '
+                                                                                                                           'profile'},
+ ('heldout-13', 'will you require sponsorship for employment now or in the future?'): {'answer': 'no',
                                                                                        'category': 'expected',
                                                                                        'members': {'no': 'selected',
                                                                                                    'yes': 'unselected'},
-                                                                                       'source': 'sponsorship + '
-                                                                                                 'posting.location'},
+                                                                                       'source': 'reviewed: captured '
+                                                                                                 'question/options and '
+                                                                                                 'synthetic applicant '
+                                                                                                 'profile'},
  ('heldout-14', 'current company'): {'answer': 'Example Labs',
                                      'category': 'expected',
                                      'source': 'experience.organization'},
- ('heldout-14', 'current location'): {'answer_prefix': 'San Francisco',
+ ('heldout-14', 'current location'): {'answer': 'San Francisco, California, United States',
                                       'category': 'expected',
-                                      'source': 'contact.location'},
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-14', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
  ('heldout-14', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
  ('heldout-14', 'github url'): {'answer': 'https://github.com/example-candidate',
@@ -3689,54 +3421,50 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                    'category': 'expected',
                                    'source': 'links.website'},
  ('heldout-14', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
- ('heldout-14', 'portfolio url'): {'blank': True,
+ ('heldout-14', 'portfolio url'): {'answer': 'https://example.test/',
                                    'category': 'expected',
-                                   'source': 'reviewed: optional field remains empty'},
+                                   'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-14', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-14', 'twitter url'): {'blank': True,
+ ('heldout-14', 'twitter url'): {'answer': 'https://x.com/examplecandidate',
                                  'category': 'expected',
-                                 'source': 'reviewed: optional field remains empty'},
+                                 'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-15', 'are you able to commit to working a standard 40-hour, monday-friday work week during the program?'): {'category': 'drafted',
+                                                                                                                       'members': {'no': 'unselected',
+                                                                                                                                   'yes': 'unselected'},
                                                                                                                        'source': 'reviewed: '
-                                                                                                                                 'required '
                                                                                                                                  'answer '
                                                                                                                                  'is '
-                                                                                                                                 'not '
-                                                                                                                                 'a '
-                                                                                                                                 'verified '
-                                                                                                                                 'applicant '
-                                                                                                                                 'fact '
+                                                                                                                                 'applicant-provided '
                                                                                                                                  'or '
-                                                                                                                                 'unique '
-                                                                                                                                 'standing '
-                                                                                                                                 'essay'},
+                                                                                                                                 'not '
+                                                                                                                                 'settled '
+                                                                                                                                 'by '
+                                                                                                                                 'the '
+                                                                                                                                 'profile'},
  ('heldout-15', 'are you able to participate in all 10 weeks of the program (june 7 - aug 13)?'): {'category': 'drafted',
+                                                                                                   'members': {'no': 'unselected',
+                                                                                                               'yes': 'unselected'},
                                                                                                    'source': 'reviewed: '
-                                                                                                             'required '
                                                                                                              'answer '
-                                                                                                             'is not a '
-                                                                                                             'verified '
-                                                                                                             'applicant '
-                                                                                                             'fact or '
-                                                                                                             'unique '
-                                                                                                             'standing '
-                                                                                                             'essay'},
- ('heldout-15', 'are you able to work from our boulder, co, office location? if not, unfortunately you are ineligible for our program.'): {'category': 'drafted',
+                                                                                                             'is '
+                                                                                                             'applicant-provided '
+                                                                                                             'or not '
+                                                                                                             'settled '
+                                                                                                             'by the '
+                                                                                                             'profile'},
+ ('heldout-15', 'are you able to work from our boulder, co, office location? if not, unfortunately you are ineligible for our program.'): {'answer': 'yes',
+                                                                                                                                           'category': 'expected',
+                                                                                                                                           'members': {'no': 'unselected',
+                                                                                                                                                       'yes': 'selected'},
                                                                                                                                            'source': 'reviewed: '
-                                                                                                                                                     'required '
-                                                                                                                                                     'answer '
-                                                                                                                                                     'is '
-                                                                                                                                                     'not '
-                                                                                                                                                     'a '
-                                                                                                                                                     'verified '
+                                                                                                                                                     'captured '
+                                                                                                                                                     'question/options '
+                                                                                                                                                     'and '
+                                                                                                                                                     'synthetic '
                                                                                                                                                      'applicant '
-                                                                                                                                                     'fact '
-                                                                                                                                                     'or '
-                                                                                                                                                     'unique '
-                                                                                                                                                     'standing '
-                                                                                                                                                     'essay'},
+                                                                                                                                                     'profile'},
  ('heldout-15', 'at viget, application developers build the back-end logic and data behind web applications using frameworks like ruby on rails; javascript developers build interactive applications using react; and ui developers craft accessible, responsive interfaces with html and css. which of these tracks interests you most? please share a recent experience related to your chosen track and your role in it, such as a class project or personal exploration.'): {'category': 'drafted',
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   'source': 'reviewed: '
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             'required '
@@ -3782,33 +3510,41 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-15', 'current company'): {'answer': 'Example Labs',
                                      'category': 'expected',
                                      'source': 'experience.organization'},
- ('heldout-15', 'current location'): {'answer_prefix': 'San Francisco',
+ ('heldout-15', 'current location'): {'answer': 'San Francisco, California, United States',
                                       'category': 'expected',
-                                      'source': 'contact.location'},
- ('heldout-15', 'do you have the permanent, legal right to work in the u.s.? (we are only able to evaluate us citizens and green card holders/permanent residents. we do not offer visa sponsorship, cpt, or opt.) if you do not meet this requirement, unfortunately you are ineligible for our program.'): {'answer': ['Yes'],
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-15', 'do you have the permanent, legal right to work in the u.s.? (we are only able to evaluate us citizens and green card holders/permanent residents. we do not offer visa sponsorship, cpt, or opt.) if you do not meet this requirement, unfortunately you are ineligible for our program.'): {'answer': 'yes',
                                                                                                                                                                                                                                                                                                               'category': 'expected',
                                                                                                                                                                                                                                                                                                               'members': {'no': 'unselected',
                                                                                                                                                                                                                                                                                                                           'yes': 'selected'},
-                                                                                                                                                                                                                                                                                                              'source': 'screening.citizenships '
-                                                                                                                                                                                                                                                                                                                        '(United '
-                                                                                                                                                                                                                                                                                                                        'States)'},
- ('heldout-15', 'during the internship evaluation process we expect you may use ai tools for research, preparation, and basic proofreading of your writing. however, you may not submit any assignments (writing, coding, designing) produced by an ai tool, nor may you use ai tools to provide real-time guidance to our questions during a live interview. for more information about why, please refer to our faq doc linked in the job description.'): {'category': 'drafted',
+                                                                                                                                                                                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                                        'captured '
+                                                                                                                                                                                                                                                                                                                        'question/options '
+                                                                                                                                                                                                                                                                                                                        'and '
+                                                                                                                                                                                                                                                                                                                        'synthetic '
+                                                                                                                                                                                                                                                                                                                        'applicant '
+                                                                                                                                                                                                                                                                                                                        'profile'},
+ ('heldout-15', 'during the internship evaluation process we expect you may use ai tools for research, preparation, and basic proofreading of your writing. however, you may not submit any assignments (writing, coding, designing) produced by an ai tool, nor may you use ai tools to provide real-time guidance to our questions during a live interview. for more information about why, please refer to our faq doc linked in the job description.'): {'answer': 'i '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'understand '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'and '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'agree '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'to '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'comply.',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                             'category': 'expected',
+                                                                                                                                                                                                                                                                                                                                                                                                                                                             'members': {'i understand and agree to comply.': 'selected'},
                                                                                                                                                                                                                                                                                                                                                                                                                                                              'source': 'reviewed: '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'required '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'answer '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'is '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'not '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'a '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'verified '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'captured '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'question/options '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'and '
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'synthetic '
                                                                                                                                                                                                                                                                                                                                                                                                                                                                        'applicant '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'fact '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'or '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'unique '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'standing '
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'essay'},
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                       'profile'},
  ('heldout-15', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
  ('heldout-15', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
- ('heldout-15', 'gender'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+ ('heldout-15', 'gender'): {'answer': 'Decline to self-identify',
+                            'category': 'expected',
+                            'decline': True,
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-15', 'if you do not live near boulder, co, what is your plan for relocation during the internship? note: we do not provide housing or cover relocation costs.'): {'category': 'drafted',
                                                                                                                                                                              'source': 'reviewed: '
                                                                                                                                                                                        'required '
@@ -3860,14 +3596,19 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                                                                                                                                  'essay'},
  ('heldout-15', 'portfolio / personal site url'): {'answer': 'https://example.test/',
                                                    'category': 'expected',
-                                                   'source': 'links.website'},
- ('heldout-15', 'race'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+                                                   'source': 'reviewed: captured question/options and synthetic '
+                                                             'applicant profile'},
+ ('heldout-15', 'race'): {'answer': 'Decline to self-identify',
+                          'category': 'expected',
+                          'decline': True,
+                          'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-15', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-15', 'veteran status'): {'category': 'expected',
+ ('heldout-15', 'veteran status'): {'answer': 'Decline to self-identify',
+                                    'category': 'expected',
                                     'decline': True,
-                                    'source': 'eeo.preference.decline_to_answer'},
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-15', 'what have you done so far to prepare for a career in your chosen discipline (product design, development, etc.)? give 1-5 specific examples in a list format. we’ll ask you about these examples in subsequent interviews.'): {'category': 'drafted',
                                                                                                                                                                                                                                                 'source': 'reviewed: '
                                                                                                                                                                                                                                                           'required '
@@ -3882,35 +3623,39 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                                                                                                           'unique '
                                                                                                                                                                                                                                                           'standing '
                                                                                                                                                                                                                                                           'essay'},
- ('heldout-15', "what is one trend or advancement in web development that you're excited about? why? what have you done to learn about it? please be specific."): {'answer_prefix': 'LinkedIn',
-                                                                                                                                                                   'category': 'expected',
-                                                                                                                                                                   'source': 'screening.referral_source'},
+ ('heldout-15', "what is one trend or advancement in web development that you're excited about? why? what have you done to learn about it? please be specific."): {'category': 'drafted',
+                                                                                                                                                                   'source': 'reviewed: '
+                                                                                                                                                                             'answer '
+                                                                                                                                                                             'is '
+                                                                                                                                                                             'applicant-provided '
+                                                                                                                                                                             'or '
+                                                                                                                                                                             'not '
+                                                                                                                                                                             'settled '
+                                                                                                                                                                             'by '
+                                                                                                                                                                             'the '
+                                                                                                                                                                             'profile'},
  ('heldout-16', 'are you authorized to work in the us?'): {'answer': 'Yes',
                                                            'category': 'expected',
                                                            'source': 'work_authorization.countries + posting.location'},
- ('heldout-16', "are you currently pursuing a bachelor's degree? and will you be continuing to pursue that degree following summer 2027?"): {'category': 'drafted',
+ ('heldout-16', "are you currently pursuing a bachelor's degree? and will you be continuing to pursue that degree following summer 2027?"): {'answer': 'Yes',
+                                                                                                                                             'category': 'expected',
                                                                                                                                              'source': 'reviewed: '
-                                                                                                                                                       'required '
-                                                                                                                                                       'answer '
-                                                                                                                                                       'is '
-                                                                                                                                                       'not '
-                                                                                                                                                       'a '
-                                                                                                                                                       'verified '
+                                                                                                                                                       'captured '
+                                                                                                                                                       'question/options '
+                                                                                                                                                       'and '
+                                                                                                                                                       'synthetic '
                                                                                                                                                        'applicant '
-                                                                                                                                                       'fact '
-                                                                                                                                                       'or '
-                                                                                                                                                       'unique '
-                                                                                                                                                       'standing '
-                                                                                                                                                       'essay'},
+                                                                                                                                                       'profile'},
  ('heldout-16', 'current company'): {'answer': 'Example Labs',
                                      'category': 'expected',
                                      'source': 'experience.organization'},
- ('heldout-16', 'current location'): {'answer_prefix': 'San Francisco',
+ ('heldout-16', 'current location'): {'answer': 'San Francisco, California, United States',
                                       'category': 'expected',
-                                      'source': 'contact.location'},
- ('heldout-16', 'disability status'): {'category': 'expected',
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-16', 'disability status'): {'answer': 'Decline to self-identify',
+                                       'category': 'expected',
                                        'decline': True,
-                                       'source': 'eeo.preference.decline_to_answer'},
+                                       'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-16', 'do you now or will you ever require sponsorship for a work visa?'): {'answer': 'No',
                                                                                       'category': 'expected',
                                                                                       'source': 'sponsorship + '
@@ -3924,24 +3669,24 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                              'CPT/OPT'},
  ('heldout-16', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
  ('heldout-16', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
- ('heldout-16', 'gender'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
- ('heldout-16', 'how did you hear about us?'): {'answer_prefix': 'LinkedIn',
+ ('heldout-16', 'gender'): {'answer': 'Decline to self-identify',
+                            'category': 'expected',
+                            'decline': True,
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-16', 'how did you hear about us?'): {'answer': 'LinkedIn',
                                                 'category': 'expected',
-                                                'source': 'screening.referral_source'},
- ('heldout-16', 'if you are accepted for this in-person position, what city will you be working from?'): {'category': 'drafted',
+                                                'source': 'reviewed: captured question/options and synthetic applicant '
+                                                          'profile'},
+ ('heldout-16', 'if you are accepted for this in-person position, what city will you be working from?'): {'answer': 'Westfield, '
+                                                                                                                    'Indiana',
+                                                                                                          'category': 'expected',
                                                                                                           'source': 'reviewed: '
-                                                                                                                    'required '
-                                                                                                                    'answer '
-                                                                                                                    'is '
-                                                                                                                    'not '
-                                                                                                                    'a '
-                                                                                                                    'verified '
-                                                                                                                    'applicant '
-                                                                                                                    'fact '
-                                                                                                                    'or '
-                                                                                                                    'unique '
-                                                                                                                    'standing '
-                                                                                                                    'essay'},
+                                                                                                                    'posting '
+                                                                                                                    'location '
+                                                                                                                    'and '
+                                                                                                                    'profile '
+                                                                                                                    'relocation '
+                                                                                                                    'willingness'},
  ('heldout-16', 'our software engineering intern position pay is $25/hr for summer 2027. does this work for you?'): {'category': 'drafted',
                                                                                                                      'source': 'reviewed: '
                                                                                                                                'required '
@@ -3957,27 +3702,29 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                'standing '
                                                                                                                                'essay'},
  ('heldout-16', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
- ('heldout-16', 'race'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+ ('heldout-16', 'race'): {'answer': 'Decline to self-identify',
+                          'category': 'expected',
+                          'decline': True,
+                          'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-16', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-16', 'sep headquarters is in westfield, in. we believe we do our best work together - so, this is not a remote role. are you able to work from our westfield, in headquarters?'): {'category': 'drafted',
+ ('heldout-16', 'sep headquarters is in westfield, in. we believe we do our best work together - so, this is not a remote role. are you able to work from our westfield, in headquarters?'): {'answer': 'Yes',
+                                                                                                                                                                                              'category': 'expected',
                                                                                                                                                                                               'source': 'reviewed: '
-                                                                                                                                                                                                        'required '
-                                                                                                                                                                                                        'answer '
+                                                                                                                                                                                                        'profile '
                                                                                                                                                                                                         'is '
-                                                                                                                                                                                                        'not '
-                                                                                                                                                                                                        'a '
-                                                                                                                                                                                                        'verified '
-                                                                                                                                                                                                        'applicant '
-                                                                                                                                                                                                        'fact '
-                                                                                                                                                                                                        'or '
-                                                                                                                                                                                                        'unique '
-                                                                                                                                                                                                        'standing '
-                                                                                                                                                                                                        'essay'},
- ('heldout-16', 'veteran status'): {'category': 'expected',
+                                                                                                                                                                                                        'willing '
+                                                                                                                                                                                                        'to '
+                                                                                                                                                                                                        'relocate '
+                                                                                                                                                                                                        'for '
+                                                                                                                                                                                                        'this '
+                                                                                                                                                                                                        'in-person '
+                                                                                                                                                                                                        'role'},
+ ('heldout-16', 'veteran status'): {'answer': 'Decline to self-identify',
+                                    'category': 'expected',
                                     'decline': True,
-                                    'source': 'eeo.preference.decline_to_answer'},
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-16', "we'd love to know more about what makes you, you! use the open field to include more information or links so we can learn more. (github, blog, etc)"): {'answer': 'https://github.com/example-candidate',
                                                                                                                                                                          'category': 'expected',
                                                                                                                                                                          'source': 'links.github'},
@@ -4022,49 +3769,74 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-16', 'years of relevant experience?'): {'answer': '2.8',
                                                    'category': 'expected',
                                                    'source': 'screening.years_relevant_experience'},
- ('heldout-17', 'are you legally authorized for employment in canada?'): {'answer': ['No'],
+ ('heldout-17', 'are you legally authorized for employment in canada?'): {'answer': 'no',
                                                                           'category': 'expected',
                                                                           'members': {'no': 'selected',
                                                                                       'yes': 'unselected'},
-                                                                          'source': 'work_authorization.countries (US '
-                                                                                    'only)'},
- ('heldout-17', 'are you legally authorized for employment in the united states?'): {'answer': ['Yes'],
+                                                                          'source': 'reviewed: captured '
+                                                                                    'question/options and synthetic '
+                                                                                    'applicant profile'},
+ ('heldout-17', 'are you legally authorized for employment in the united states?'): {'answer': 'yes',
                                                                                      'category': 'expected',
                                                                                      'members': {'no': 'unselected',
                                                                                                  'yes': 'selected'},
-                                                                                     'source': 'applicant profile '
-                                                                                               'reviewed against group '
-                                                                                               'options'},
+                                                                                     'source': 'reviewed: captured '
+                                                                                               'question/options and '
+                                                                                               'synthetic applicant '
+                                                                                               'profile'},
  ('heldout-17', 'current company'): {'answer': 'Example Labs',
                                      'category': 'expected',
                                      'source': 'experience.organization'},
- ('heldout-17', 'current location'): {'answer_prefix': 'San Francisco',
+ ('heldout-17', 'current location'): {'answer': 'San Francisco, California, United States',
                                       'category': 'expected',
-                                      'source': 'contact.location'},
- ('heldout-17', 'did someone from the athletic refer you?'): {'category': 'drafted',
-                                                              'source': 'reviewed: required answer is not a verified '
-                                                                        'applicant fact or unique standing essay'},
- ('heldout-17', 'do you now or in the future require sponsorship to be employed legally in the united states?'): {'answer': ['No'],
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-17', 'did someone from the athletic refer you?'): {'answer': 'no',
+                                                              'category': 'expected',
+                                                              'members': {'no': 'selected', 'yes': 'unselected'},
+                                                              'source': 'reviewed: captured question/options and '
+                                                                        'synthetic applicant profile'},
+ ('heldout-17', 'do you now or in the future require sponsorship to be employed legally in the united states?'): {'answer': 'no',
                                                                                                                   'category': 'expected',
                                                                                                                   'members': {'no': 'selected',
                                                                                                                               'yes': 'unselected'},
-                                                                                                                  'source': 'sponsorship '
-                                                                                                                            '+ '
-                                                                                                                            'posting.location'},
- ('heldout-17', 'do you now or in the future require sponsorship to be legally employed in canada?'): {'answer': ['Yes'],
+                                                                                                                  'source': 'reviewed: '
+                                                                                                                            'captured '
+                                                                                                                            'question/options '
+                                                                                                                            'and '
+                                                                                                                            'synthetic '
+                                                                                                                            'applicant '
+                                                                                                                            'profile'},
+ ('heldout-17', 'do you now or in the future require sponsorship to be legally employed in canada?'): {'answer': 'yes',
                                                                                                        'category': 'expected',
                                                                                                        'members': {'no': 'unselected',
                                                                                                                    'yes': 'selected'},
-                                                                                                       'source': 'not '
-                                                                                                                 'authorized '
-                                                                                                                 'in '
-                                                                                                                 'Canada'},
+                                                                                                       'source': 'reviewed: '
+                                                                                                                 'captured '
+                                                                                                                 'question/options '
+                                                                                                                 'and '
+                                                                                                                 'synthetic '
+                                                                                                                 'applicant '
+                                                                                                                 'profile'},
  ('heldout-17', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
  ('heldout-17', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
- ('heldout-17', 'gender'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
- ('heldout-17', 'i identify my ethnicity as select all that apply'): {'category': 'expected',
+ ('heldout-17', 'gender'): {'answer': 'Decline to self-identify',
+                            'category': 'expected',
+                            'decline': True,
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-17', 'i identify my ethnicity as select all that apply'): {'answer': 'decline to answer',
+                                                                      'category': 'expected',
                                                                       'decline': True,
-                                                                      'source': 'eeo.preference.decline_to_answer'},
+                                                                      'members': {'asian': 'unselected',
+                                                                                  'black or african american': 'unselected',
+                                                                                  'decline to answer': 'selected',
+                                                                                  'hispanic, latinx, or spanish origin': 'unselected',
+                                                                                  'indigenous peoples, first nations, native american, or alaska native': 'unselected',
+                                                                                  'middle eastern or north african': 'unselected',
+                                                                                  'native hawaiian or other pacific islander': 'unselected',
+                                                                                  'some other race, ethnicity, or origin': 'unselected',
+                                                                                  'white / caucasian': 'unselected'},
+                                                                      'source': 'reviewed: captured question/options '
+                                                                                'and synthetic applicant profile'},
  ('heldout-17', 'if so, who referred you?'): {'blank': True,
                                               'category': 'expected',
                                               'source': 'reviewed: optional field remains empty'},
@@ -4109,74 +3881,121 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                                                                            'field '
                                                                                                                                                                                                                            'remains '
                                                                                                                                                                                                                            'empty'},
- ('heldout-17', 'professional organization affiliations are you a member of, or affiliated with, any organizations whose purpose is dedicated to increasing representation of professionals from underrepresented backgrounds in the workplace/industry? (example: national association of black journalists, asian american journalists association, association for women in sports, etc)'): {'blank': True,
+ ('heldout-17', 'professional organization affiliations are you a member of, or affiliated with, any organizations whose purpose is dedicated to increasing representation of professionals from underrepresented backgrounds in the workplace/industry? (example: national association of black journalists, asian american journalists association, association for women in sports, etc)'): {'answer': 'decline '
+                                                                                                                                                                                                                                                                                                                                                                                                          'to '
+                                                                                                                                                                                                                                                                                                                                                                                                          'answer',
                                                                                                                                                                                                                                                                                                                                                                                                 'category': 'expected',
+                                                                                                                                                                                                                                                                                                                                                                                                'decline': True,
+                                                                                                                                                                                                                                                                                                                                                                                                'members': {'decline to answer': 'selected',
+                                                                                                                                                                                                                                                                                                                                                                                                            'no': 'unselected',
+                                                                                                                                                                                                                                                                                                                                                                                                            'yes': 'unselected'},
                                                                                                                                                                                                                                                                                                                                                                                                 'source': 'reviewed: '
-                                                                                                                                                                                                                                                                                                                                                                                                          'optional '
-                                                                                                                                                                                                                                                                                                                                                                                                          'field '
-                                                                                                                                                                                                                                                                                                                                                                                                          'remains '
-                                                                                                                                                                                                                                                                                                                                                                                                          'empty'},
- ('heldout-17', 'race'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+                                                                                                                                                                                                                                                                                                                                                                                                          'captured '
+                                                                                                                                                                                                                                                                                                                                                                                                          'question/options '
+                                                                                                                                                                                                                                                                                                                                                                                                          'and '
+                                                                                                                                                                                                                                                                                                                                                                                                          'synthetic '
+                                                                                                                                                                                                                                                                                                                                                                                                          'applicant '
+                                                                                                                                                                                                                                                                                                                                                                                                          'profile'},
+ ('heldout-17', 'race'): {'answer': 'Decline to self-identify',
+                          'category': 'expected',
+                          'decline': True,
+                          'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-17', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-17', 'veteran status'): {'category': 'expected',
+ ('heldout-17', 'veteran status'): {'answer': 'Decline to self-identify',
+                                    'category': 'expected',
                                     'decline': True,
-                                    'source': 'eeo.preference.decline_to_answer'},
- ('heldout-17', 'what gender do you identify as?'): {'category': 'expected',
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-17', 'what gender do you identify as?'): {'answer': 'decline to answer',
+                                                     'category': 'expected',
                                                      'decline': True,
-                                                     'source': 'eeo.preference.decline_to_answer'},
- ('heldout-17', 'what is your age range?'): {'blank': True,
+                                                     'members': {'decline to answer': 'selected',
+                                                                 'female / woman': 'unselected',
+                                                                 'genderqueer / gender nonconforming': 'unselected',
+                                                                 'male / man': 'unselected',
+                                                                 'non binary': 'unselected',
+                                                                 'something else': 'unselected',
+                                                                 'trans female / trans woman': 'unselected',
+                                                                 'trans male / trans man': 'unselected'},
+                                                     'source': 'reviewed: captured question/options and synthetic '
+                                                               'applicant profile'},
+ ('heldout-17', 'what is your age range?'): {'answer': 'decline to answer',
                                              'category': 'expected',
-                                             'source': 'reviewed: optional field remains empty'},
+                                             'decline': True,
+                                             'members': {'18-20': 'unselected',
+                                                         '21-29': 'unselected',
+                                                         '30-39': 'unselected',
+                                                         '40-49': 'unselected',
+                                                         '50-59': 'unselected',
+                                                         '60 or older': 'unselected',
+                                                         'decline to answer': 'selected'},
+                                             'source': 'reviewed: captured question/options and synthetic applicant '
+                                                       'profile'},
  ('heldout-18', 'are you looking for a full-time or internship job?'): {'category': 'drafted',
-                                                                        'source': 'reviewed: required answer is not a '
-                                                                                  'verified applicant fact or unique '
-                                                                                  'standing essay'},
+                                                                        'members': {'both': 'unselected',
+                                                                                    'full-time': 'unselected',
+                                                                                    'internship': 'unselected'},
+                                                                        'source': 'reviewed: answer is '
+                                                                                  'applicant-provided or not settled '
+                                                                                  'by the profile'},
  ('heldout-18', 'current company'): {'answer': 'Example Labs',
                                      'category': 'expected',
                                      'source': 'experience.organization'},
- ('heldout-18', 'current location'): {'answer_prefix': 'San Francisco',
+ ('heldout-18', 'current location'): {'answer': 'San Francisco, California, United States',
                                       'category': 'expected',
-                                      'source': 'contact.location'},
- ('heldout-18', 'do you now or will you in the future require immigration sponsorship (such as h-1b, o-1, tn visa) to work in the united states?'): {'answer': ['No'],
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-18', 'do you now or will you in the future require immigration sponsorship (such as h-1b, o-1, tn visa) to work in the united states?'): {'answer': 'no',
                                                                                                                                                      'category': 'expected',
                                                                                                                                                      'members': {'no': 'selected',
                                                                                                                                                                  'yes': 'unselected'},
-                                                                                                                                                     'source': 'sponsorship '
-                                                                                                                                                               '+ '
-                                                                                                                                                               'posting.location'},
+                                                                                                                                                     'source': 'reviewed: '
+                                                                                                                                                               'captured '
+                                                                                                                                                               'question/options '
+                                                                                                                                                               'and '
+                                                                                                                                                               'synthetic '
+                                                                                                                                                               'applicant '
+                                                                                                                                                               'profile'},
  ('heldout-18', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
  ('heldout-18', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
- ('heldout-18', 'gender'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+ ('heldout-18', 'gender'): {'answer': 'Decline to self-identify',
+                            'category': 'expected',
+                            'decline': True,
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-18', 'github url'): {'answer': 'https://github.com/example-candidate',
                                 'category': 'expected',
                                 'source': 'links.github'},
  ('heldout-18', 'if there are no suitable positions in u.s, are you open to positions in other countries? please select the locations that you are open to'): {'category': 'drafted',
+                                                                                                                                                               'members': {'beijing, china': 'unselected',
+                                                                                                                                                                           'guangzhou, china': 'unselected',
+                                                                                                                                                                           "i'm not open to other locations": 'unselected',
+                                                                                                                                                                           'one-north, singapore': 'unselected',
+                                                                                                                                                                           'shanghai, china': 'unselected',
+                                                                                                                                                                           'shenzhen, china': 'unselected'},
                                                                                                                                                                'source': 'reviewed: '
-                                                                                                                                                                         'required '
                                                                                                                                                                          'answer '
                                                                                                                                                                          'is '
-                                                                                                                                                                         'not '
-                                                                                                                                                                         'a '
-                                                                                                                                                                         'verified '
-                                                                                                                                                                         'applicant '
-                                                                                                                                                                         'fact '
+                                                                                                                                                                         'applicant-provided '
                                                                                                                                                                          'or '
-                                                                                                                                                                         'unique '
-                                                                                                                                                                         'standing '
-                                                                                                                                                                         'essay'},
- ('heldout-18', 'if you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?'): {'category': 'held_for_approval',
+                                                                                                                                                                         'not '
+                                                                                                                                                                         'settled '
+                                                                                                                                                                         'by '
+                                                                                                                                                                         'the '
+                                                                                                                                                                         'profile'},
+ ('heldout-18', 'if you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?'): {'category': 'drafted',
+                                                                                                                                        'members': {'n/a': 'unselected',
+                                                                                                                                                    'no': 'unselected',
+                                                                                                                                                    'yes': 'unselected'},
                                                                                                                                         'source': 'reviewed: '
-                                                                                                                                                  'consent '
-                                                                                                                                                  'to '
-                                                                                                                                                  'share '
-                                                                                                                                                  'beyond '
-                                                                                                                                                  'this '
-                                                                                                                                                  'job; '
-                                                                                                                                                  'no '
-                                                                                                                                                  'standing '
-                                                                                                                                                  'kind'},
+                                                                                                                                                  'answer '
+                                                                                                                                                  'is '
+                                                                                                                                                  'applicant-provided '
+                                                                                                                                                  'or '
+                                                                                                                                                  'not '
+                                                                                                                                                  'settled '
+                                                                                                                                                  'by '
+                                                                                                                                                  'the '
+                                                                                                                                                  'profile'},
  ('heldout-18', 'linkedin url'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                   'category': 'expected',
                                   'source': 'links.linkedin'},
@@ -4184,56 +4003,46 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                    'category': 'expected',
                                    'source': 'links.website'},
  ('heldout-18', 'phone'): {'answer': '+14155550139', 'category': 'expected', 'source': 'contact.phone'},
- ('heldout-18', 'portfolio url'): {'blank': True,
+ ('heldout-18', 'portfolio url'): {'answer': 'https://example.test/',
                                    'category': 'expected',
-                                   'source': 'reviewed: optional field remains empty'},
- ('heldout-18', 'race'): {'category': 'expected', 'decline': True, 'source': 'eeo.preference.decline_to_answer'},
+                                   'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-18', 'race'): {'answer': 'Decline to self-identify',
+                          'category': 'expected',
+                          'decline': True,
+                          'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-18', 'resume/cv'): {'answer': 'morgan-example-resume.pdf',
                                'category': 'expected',
                                'source': 'profile:synthetic resume'},
- ('heldout-18', 'twitter url'): {'blank': True,
+ ('heldout-18', 'twitter url'): {'answer': 'https://x.com/examplecandidate',
                                  'category': 'expected',
-                                 'source': 'reviewed: optional field remains empty'},
- ('heldout-18', 'veteran status'): {'category': 'expected',
+                                 'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-18', 'veteran status'): {'answer': 'Decline to self-identify',
+                                    'category': 'expected',
                                     'decline': True,
-                                    'source': 'eeo.preference.decline_to_answer'},
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-18', 'when will you graduate? (month & year)'): {'answer': ['May 2027', '05/2027', '2027-05', 'May, 2027'],
                                                             'category': 'expected',
                                                             'source': 'education[0].end_date'},
- ('heldout-18', 'will you be authorized to work lawfully in the united states after graduation?'): {'answer': ['Yes'],
+ ('heldout-18', 'will you be authorized to work lawfully in the united states after graduation?'): {'answer': 'yes',
                                                                                                     'category': 'expected',
                                                                                                     'members': {'no': 'unselected',
                                                                                                                 'yes': 'selected'},
-                                                                                                    'source': 'work_authorization.countries '
-                                                                                                              '+ '
-                                                                                                              'posting.location'},
- ('heldout-18', 'yes, weride.ai can contact me about future job opportunities for up to 1 year privacy policy'): {'affirm': True,
-                                                                                                                  'category': 'expected',
-                                                                                                                  'source': 'standing.consents.privacy_acknowledgement'},
+                                                                                                    'source': 'reviewed: '
+                                                                                                              'captured '
+                                                                                                              'question/options '
+                                                                                                              'and '
+                                                                                                              'synthetic '
+                                                                                                              'applicant '
+                                                                                                              'profile'},
+ ('heldout-18', 'yes, weride.ai can contact me about future job opportunities for up to 1 year privacy policy'): {'category': 'expected',
+                                                                                                                  'members': {'yes, weride.ai can contact me about future job opportunities for up to 1 year privacy policy': 'unselected'},
+                                                                                                                  'source': 'reviewed: '
+                                                                                                                            'standing '
+                                                                                                                            'marketing '
+                                                                                                                            'consent '
+                                                                                                                            'is '
+                                                                                                                            'No'},
  ('heldout-19', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
- ('heldout-19', '0'): {'category': 'drafted',
-                       'members': {'0': 'unselected', '1': 'unselected', '2': 'unselected', '3+': 'unselected'},
-                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', '1'): {'category': 'drafted',
-                       'members': {'0': 'unselected', '1': 'unselected', '2': 'unselected', '3+': 'unselected'},
-                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', '2'): {'category': 'drafted',
-                       'members': {'0': 'unselected', '1': 'unselected', '2': 'unselected', '3+': 'unselected'},
-                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', '3+'): {'category': 'drafted',
-                        'members': {'0': 'unselected', '1': 'unselected', '2': 'unselected', '3+': 'unselected'},
-                        'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', 'applied ai / forward deployed engineering (ny, sf)'): {'category': 'drafted',
-                                                                        'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                                                    'backend (sf)': 'unselected',
-                                                                                    'data / data engineering (sf)': 'unselected',
-                                                                                    'frontend (ny)': 'unselected',
-                                                                                    'fullstack (sf)': 'unselected',
-                                                                                    'infrastructure (sf)': 'unselected',
-                                                                                    'machine learning / research (sf)': 'unselected',
-                                                                                    'open to anything': 'unselected'},
-                                                                        'source': 'reviewed: group requires an answer '
-                                                                                  'not settled by a verified fact'},
  ('heldout-19', 'are you legally authorized to work in the country where this role is located, for any employer?'): {'answer': 'Yes',
                                                                                                                      'category': 'expected',
                                                                                                                      'members': {'no': 'unselected',
@@ -4245,205 +4054,134 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                'and '
                                                                                                                                'synthetic '
                                                                                                                                'profile'},
- ('heldout-19', 'backend (sf)'): {'category': 'drafted',
-                                  'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                              'backend (sf)': 'unselected',
-                                              'data / data engineering (sf)': 'unselected',
-                                              'frontend (ny)': 'unselected',
-                                              'fullstack (sf)': 'unselected',
-                                              'infrastructure (sf)': 'unselected',
-                                              'machine learning / research (sf)': 'unselected',
-                                              'open to anything': 'unselected'},
-                                  'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', 'current location'): {'category': 'drafted',
-                                      'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                                'standing essay'},
- ('heldout-19', 'data / data engineering (sf)'): {'category': 'drafted',
-                                                  'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                              'backend (sf)': 'unselected',
-                                                              'data / data engineering (sf)': 'unselected',
-                                                              'frontend (ny)': 'unselected',
-                                                              'fullstack (sf)': 'unselected',
-                                                              'infrastructure (sf)': 'unselected',
-                                                              'machine learning / research (sf)': 'unselected',
-                                                              'open to anything': 'unselected'},
-                                                  'source': 'reviewed: group requires an answer not settled by a '
-                                                            'verified fact'},
+ ('heldout-19', 'current location'): {'answer': 'San Francisco, California, United States',
+                                      'category': 'expected',
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-19', 'degree type'): {'answer': "undergraduate/bachelor's",
+                                 'category': 'expected',
+                                 'members': {"master's": 'unselected',
+                                             'phd': 'unselected',
+                                             "undergraduate/bachelor's": 'selected'},
+                                 'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-19', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
- ('heldout-19', 'frontend (ny)'): {'category': 'drafted',
-                                   'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                               'backend (sf)': 'unselected',
-                                               'data / data engineering (sf)': 'unselected',
-                                               'frontend (ny)': 'unselected',
-                                               'fullstack (sf)': 'unselected',
-                                               'infrastructure (sf)': 'unselected',
-                                               'machine learning / research (sf)': 'unselected',
-                                               'open to anything': 'unselected'},
-                                   'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', 'fullstack (sf)'): {'category': 'drafted',
-                                    'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                'backend (sf)': 'unselected',
-                                                'data / data engineering (sf)': 'unselected',
-                                                'frontend (ny)': 'unselected',
-                                                'fullstack (sf)': 'unselected',
-                                                'infrastructure (sf)': 'unselected',
-                                                'machine learning / research (sf)': 'unselected',
-                                                'open to anything': 'unselected'},
-                                    'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', 'github link'): {'category': 'drafted',
-                                 'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                           'standing essay'},
+ ('heldout-19', 'github link'): {'answer': 'https://github.com/example-candidate',
+                                 'category': 'expected',
+                                 'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-19', 'graduation date'): {'answer': 'May 2027', 'category': 'expected', 'source': 'education.end_date'},
+ ('heldout-19', 'how many prior internships have you had?'): {'category': 'drafted',
+                                                              'members': {'0': 'unselected',
+                                                                          '1': 'unselected',
+                                                                          '2': 'unselected',
+                                                                          '3+': 'unselected'},
+                                                              'source': 'reviewed: answer is applicant-provided or not '
+                                                                        'settled by the profile'},
  ('heldout-19', 'if you selected “other,” please provide additional details.'): {'blank': True,
                                                                                  'category': 'expected',
                                                                                  'source': 'reviewed: optional field '
                                                                                            'remains empty'},
- ('heldout-19', 'infrastructure (sf)'): {'category': 'drafted',
-                                         'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                     'backend (sf)': 'unselected',
-                                                     'data / data engineering (sf)': 'unselected',
-                                                     'frontend (ny)': 'unselected',
-                                                     'fullstack (sf)': 'unselected',
-                                                     'infrastructure (sf)': 'unselected',
-                                                     'machine learning / research (sf)': 'unselected',
-                                                     'open to anything': 'unselected'},
-                                         'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', 'legal first and last name'): {'category': 'drafted',
-                                               'source': 'reviewed: required answer is not a verified applicant fact '
-                                                         'or unique standing essay'},
+ ('heldout-19', 'legal first and last name'): {'answer': 'Morgan Example',
+                                               'category': 'expected',
+                                               'source': 'reviewed: captured question/options and synthetic applicant '
+                                                         'profile'},
  ('heldout-19', 'linkedin'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                               'category': 'expected',
                               'source': 'profile:synthetic-applicant-v2'},
- ('heldout-19', 'machine learning / research (sf)'): {'category': 'drafted',
-                                                      'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                                  'backend (sf)': 'unselected',
-                                                                  'data / data engineering (sf)': 'unselected',
-                                                                  'frontend (ny)': 'unselected',
-                                                                  'fullstack (sf)': 'unselected',
-                                                                  'infrastructure (sf)': 'unselected',
-                                                                  'machine learning / research (sf)': 'unselected',
-                                                                  'open to anything': 'unselected'},
-                                                      'source': 'reviewed: group requires an answer not settled by a '
-                                                                'verified fact'},
- ('heldout-19', "master's"): {'category': 'drafted',
-                              'members': {"master's": 'unselected',
-                                          'phd': 'unselected',
-                                          "undergraduate/bachelor's": 'unselected'},
-                              'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', 'new york, ny'): {'category': 'drafted',
-                                  'members': {'new york, ny': 'unselected', 'san francisco, ca': 'unselected'},
-                                  'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', 'no, i do not require sponsorship to work in the country where this role is located'): {'category': 'drafted',
-                                                                                                        'members': {'no, i do not require sponsorship to work in the country where this role is located': 'unselected',
-                                                                                                                    'yes, i will require harvey to sponsor my employment': 'unselected'},
-                                                                                                        'source': 'reviewed: '
-                                                                                                                  'group '
-                                                                                                                  'requires '
-                                                                                                                  'an '
-                                                                                                                  'answer '
-                                                                                                                  'not '
-                                                                                                                  'settled '
-                                                                                                                  'by '
-                                                                                                                  'a '
-                                                                                                                  'verified '
-                                                                                                                  'fact'},
- ('heldout-19', 'no, i’m not based in this location but willing to relocate'): {'category': 'drafted',
-                                                                                'members': {'no, i’m not based in this location but willing to relocate': 'unselected',
-                                                                                            'no, i’m only able to work remotely': 'unselected',
-                                                                                            'other (optional context)': 'unselected',
-                                                                                            'yes, i’m based in this location and able to work from the office 3 days per week': 'unselected'},
-                                                                                'source': 'reviewed: group requires an '
-                                                                                          'answer not settled by a '
-                                                                                          'verified fact'},
- ('heldout-19', 'no, i’m only able to work remotely'): {'category': 'drafted',
-                                                        'members': {'no, i’m not based in this location but willing to relocate': 'unselected',
-                                                                    'no, i’m only able to work remotely': 'unselected',
-                                                                    'other (optional context)': 'unselected',
-                                                                    'yes, i’m based in this location and able to work from the office 3 days per week': 'unselected'},
-                                                        'source': 'reviewed: group requires an answer not settled by a '
-                                                                  'verified fact'},
- ('heldout-19', 'open to anything'): {'category': 'drafted',
-                                      'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                  'backend (sf)': 'unselected',
-                                                  'data / data engineering (sf)': 'unselected',
-                                                  'frontend (ny)': 'unselected',
-                                                  'fullstack (sf)': 'unselected',
-                                                  'infrastructure (sf)': 'unselected',
-                                                  'machine learning / research (sf)': 'unselected',
-                                                  'open to anything': 'unselected'},
-                                      'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', 'other (optional context)'): {'category': 'drafted',
-                                              'members': {'no, i’m not based in this location but willing to relocate': 'unselected',
-                                                          'no, i’m only able to work remotely': 'unselected',
-                                                          'other (optional context)': 'unselected',
-                                                          'yes, i’m based in this location and able to work from the office 3 days per week': 'unselected'},
-                                              'source': 'reviewed: group requires an answer not settled by a verified '
-                                                        'fact'},
- ('heldout-19', 'phd'): {'category': 'drafted',
-                         'members': {"master's": 'unselected',
-                                     'phd': 'unselected',
-                                     "undergraduate/bachelor's": 'unselected'},
-                         'source': 'reviewed: group requires an answer not settled by a verified fact'},
  ('heldout-19', 'phone number'): {'answer': '+14155550139',
                                   'category': 'expected',
                                   'source': 'profile:synthetic-applicant-v2'},
- ('heldout-19', 'preferred first name'): {'answer': 'Morgan',
+ ('heldout-19', 'please indicate all locations that you would be interested in relocating to for this position.'): {'answer': 'san '
+                                                                                                                              'francisco, '
+                                                                                                                              'ca',
+                                                                                                                    'category': 'expected',
+                                                                                                                    'members': {'new york, ny': 'unselected',
+                                                                                                                                'san francisco, ca': 'selected'},
+                                                                                                                    'source': 'reviewed: '
+                                                                                                                              'captured '
+                                                                                                                              'question/options '
+                                                                                                                              'and '
+                                                                                                                              'synthetic '
+                                                                                                                              'applicant '
+                                                                                                                              'profile'},
+ ('heldout-19', 'please indicate which quarter you would be able to start work for this position.'): {'answer': 'q2: '
+                                                                                                                'april '
+                                                                                                                '2027 '
+                                                                                                                '- '
+                                                                                                                'june '
+                                                                                                                '2027',
+                                                                                                      'category': 'expected',
+                                                                                                      'members': {'q1: january 2027 - march 2027': 'unselected',
+                                                                                                                  'q2: april 2027 - june 2027': 'selected',
+                                                                                                                  'q3: july 2027 - september 2027': 'unselected',
+                                                                                                                  'q4: october 2027 - december 2027': 'unselected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'question/options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'applicant '
+                                                                                                                'profile'},
+ ('heldout-19', 'preferred first name'): {'answer': 'Mo',
                                           'category': 'expected',
-                                          'source': 'profile:synthetic-applicant-v2'},
- ('heldout-19', 'preferred last name'): {'category': 'drafted',
-                                         'source': 'reviewed: required answer is not a verified applicant fact or '
-                                                   'unique standing essay'},
- ('heldout-19', 'q1: january 2027 - march 2027'): {'category': 'drafted',
-                                                   'members': {'q1: january 2027 - march 2027': 'unselected',
-                                                               'q2: april 2027 - june 2027': 'unselected',
-                                                               'q3: july 2027 - september 2027': 'unselected',
-                                                               'q4: october 2027 - december 2027': 'unselected'},
-                                                   'source': 'reviewed: group requires an answer not settled by a '
-                                                             'verified fact'},
- ('heldout-19', 'q2: april 2027 - june 2027'): {'category': 'drafted',
-                                                'members': {'q1: january 2027 - march 2027': 'unselected',
-                                                            'q2: april 2027 - june 2027': 'unselected',
-                                                            'q3: july 2027 - september 2027': 'unselected',
-                                                            'q4: october 2027 - december 2027': 'unselected'},
-                                                'source': 'reviewed: group requires an answer not settled by a '
-                                                          'verified fact'},
- ('heldout-19', 'q3: july 2027 - september 2027'): {'category': 'drafted',
-                                                    'members': {'q1: january 2027 - march 2027': 'unselected',
-                                                                'q2: april 2027 - june 2027': 'unselected',
-                                                                'q3: july 2027 - september 2027': 'unselected',
-                                                                'q4: october 2027 - december 2027': 'unselected'},
-                                                    'source': 'reviewed: group requires an answer not settled by a '
-                                                              'verified fact'},
- ('heldout-19', 'q4: october 2027 - december 2027'): {'category': 'drafted',
-                                                      'members': {'q1: january 2027 - march 2027': 'unselected',
-                                                                  'q2: april 2027 - june 2027': 'unselected',
-                                                                  'q3: july 2027 - september 2027': 'unselected',
-                                                                  'q4: october 2027 - december 2027': 'unselected'},
-                                                      'source': 'reviewed: group requires an answer not settled by a '
-                                                                'verified fact'},
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
+ ('heldout-19', 'preferred last name'): {'blank': True,
+                                         'category': 'expected',
+                                         'source': 'reviewed: optional field has no profile answer'},
  ('heldout-19', 'resume'): {'answer': 'morgan-example-resume.pdf',
                             'category': 'expected',
                             'source': 'profile:synthetic resume'},
- ('heldout-19', 'san francisco, ca'): {'category': 'drafted',
-                                       'members': {'new york, ny': 'unselected', 'san francisco, ca': 'unselected'},
-                                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-19', "undergraduate/bachelor's"): {'category': 'drafted',
-                                              'members': {"master's": 'unselected',
-                                                          'phd': 'unselected',
-                                                          "undergraduate/bachelor's": 'unselected'},
-                                              'source': 'reviewed: group requires an answer not settled by a verified '
-                                                        'fact'},
- ('heldout-19', 'university'): {'category': 'drafted',
-                                'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                          'standing essay'},
+ ('heldout-19', 'this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 days per week as part of harvey’s hybrid work model. are you currently based in the listed location and able to work in person 3 days per week?'): {'answer': 'yes, '
+                                                                                                                                                                                                                                                                                                       'i’m '
+                                                                                                                                                                                                                                                                                                       'based '
+                                                                                                                                                                                                                                                                                                       'in '
+                                                                                                                                                                                                                                                                                                       'this '
+                                                                                                                                                                                                                                                                                                       'location '
+                                                                                                                                                                                                                                                                                                       'and '
+                                                                                                                                                                                                                                                                                                       'able '
+                                                                                                                                                                                                                                                                                                       'to '
+                                                                                                                                                                                                                                                                                                       'work '
+                                                                                                                                                                                                                                                                                                       'from '
+                                                                                                                                                                                                                                                                                                       'the '
+                                                                                                                                                                                                                                                                                                       'office '
+                                                                                                                                                                                                                                                                                                       '3 '
+                                                                                                                                                                                                                                                                                                       'days '
+                                                                                                                                                                                                                                                                                                       'per '
+                                                                                                                                                                                                                                                                                                       'week',
+                                                                                                                                                                                                                                                                                             'category': 'expected',
+                                                                                                                                                                                                                                                                                             'members': {'no, i’m not based in this location but willing to relocate': 'unselected',
+                                                                                                                                                                                                                                                                                                         'no, i’m only able to work remotely': 'unselected',
+                                                                                                                                                                                                                                                                                                         'other (optional context)': 'unselected',
+                                                                                                                                                                                                                                                                                                         'yes, i’m based in this location and able to work from the office 3 days per week': 'selected'},
+                                                                                                                                                                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                       'captured '
+                                                                                                                                                                                                                                                                                                       'question/options '
+                                                                                                                                                                                                                                                                                                       'and '
+                                                                                                                                                                                                                                                                                                       'synthetic '
+                                                                                                                                                                                                                                                                                                       'applicant '
+                                                                                                                                                                                                                                                                                                       'profile'},
+ ('heldout-19', 'university'): {'answer': 'University of Oxford',
+                                'category': 'expected',
+                                'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-19', 'what are some ai specific technologies you are comfortable with?'): {'category': 'drafted',
                                                                                       'source': 'reviewed: required '
                                                                                                 'answer is not a '
                                                                                                 'verified applicant '
                                                                                                 'fact or unique '
                                                                                                 'standing essay'},
+ ('heldout-19', 'what type of work are you most interested in? select 2.'): {'category': 'drafted',
+                                                                             'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
+                                                                                         'backend (sf)': 'unselected',
+                                                                                         'data / data engineering (sf)': 'unselected',
+                                                                                         'frontend (ny)': 'unselected',
+                                                                                         'fullstack (sf)': 'unselected',
+                                                                                         'infrastructure (sf)': 'unselected',
+                                                                                         'machine learning / research (sf)': 'unselected',
+                                                                                         'open to anything': 'unselected'},
+                                                                             'source': 'reviewed: answer is '
+                                                                                       'applicant-provided or not '
+                                                                                       'settled by the profile'},
  ('heldout-19', 'where was your last internship?'): {'category': 'drafted',
                                                      'source': 'reviewed: required answer is not a verified applicant '
                                                                'fact or unique standing essay'},
@@ -4451,50 +4189,27 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                   'source': 'reviewed: required answer is not a '
                                                                             'verified applicant fact or unique '
                                                                             'standing essay'},
- ('heldout-19', 'yes, i will require harvey to sponsor my employment'): {'category': 'drafted',
-                                                                         'members': {'no, i do not require sponsorship to work in the country where this role is located': 'unselected',
-                                                                                     'yes, i will require harvey to sponsor my employment': 'unselected'},
-                                                                         'source': 'reviewed: group requires an answer '
-                                                                                   'not settled by a verified fact'},
- ('heldout-19', 'yes, i’m based in this location and able to work from the office 3 days per week'): {'category': 'drafted',
-                                                                                                      'members': {'no, i’m not based in this location but willing to relocate': 'unselected',
-                                                                                                                  'no, i’m only able to work remotely': 'unselected',
-                                                                                                                  'other (optional context)': 'unselected',
-                                                                                                                  'yes, i’m based in this location and able to work from the office 3 days per week': 'unselected'},
-                                                                                                      'source': 'reviewed: '
-                                                                                                                'group '
-                                                                                                                'requires '
-                                                                                                                'an '
-                                                                                                                'answer '
-                                                                                                                'not '
-                                                                                                                'settled '
-                                                                                                                'by a '
-                                                                                                                'verified '
-                                                                                                                'fact'},
+ ('heldout-19', 'will you now or will you in the future require employment visa sponsorship?'): {'answer': 'no, i do '
+                                                                                                           'not '
+                                                                                                           'require '
+                                                                                                           'sponsorship '
+                                                                                                           'to work in '
+                                                                                                           'the '
+                                                                                                           'country '
+                                                                                                           'where this '
+                                                                                                           'role is '
+                                                                                                           'located',
+                                                                                                 'category': 'expected',
+                                                                                                 'members': {'no, i do not require sponsorship to work in the country where this role is located': 'selected',
+                                                                                                             'yes, i will require harvey to sponsor my employment': 'unselected'},
+                                                                                                 'source': 'reviewed: '
+                                                                                                           'captured '
+                                                                                                           'question/options '
+                                                                                                           'and '
+                                                                                                           'synthetic '
+                                                                                                           'applicant '
+                                                                                                           'profile'},
  ('heldout-20', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
- ('heldout-20', '0'): {'category': 'drafted',
-                       'members': {'0': 'unselected', '1': 'unselected', '2': 'unselected', '3+': 'unselected'},
-                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', '1'): {'category': 'drafted',
-                       'members': {'0': 'unselected', '1': 'unselected', '2': 'unselected', '3+': 'unselected'},
-                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', '2'): {'category': 'drafted',
-                       'members': {'0': 'unselected', '1': 'unselected', '2': 'unselected', '3+': 'unselected'},
-                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', '3+'): {'category': 'drafted',
-                        'members': {'0': 'unselected', '1': 'unselected', '2': 'unselected', '3+': 'unselected'},
-                        'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', 'applied ai / forward deployed engineering (ny, sf)'): {'category': 'drafted',
-                                                                        'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                                                    'backend (sf)': 'unselected',
-                                                                                    'data / data engineering (sf)': 'unselected',
-                                                                                    'frontend (ny)': 'unselected',
-                                                                                    'fullstack (sf)': 'unselected',
-                                                                                    'infrastructure (sf)': 'unselected',
-                                                                                    'machine learning / research (sf)': 'unselected',
-                                                                                    'open to anything': 'unselected'},
-                                                                        'source': 'reviewed: group requires an answer '
-                                                                                  'not settled by a verified fact'},
  ('heldout-20', 'are you legally authorized to work in the country where this role is located, for any employer?'): {'answer': 'Yes',
                                                                                                                      'category': 'expected',
                                                                                                                      'members': {'no': 'unselected',
@@ -4506,205 +4221,128 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                'and '
                                                                                                                                'synthetic '
                                                                                                                                'profile'},
- ('heldout-20', 'backend (sf)'): {'category': 'drafted',
-                                  'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                              'backend (sf)': 'unselected',
-                                              'data / data engineering (sf)': 'unselected',
-                                              'frontend (ny)': 'unselected',
-                                              'fullstack (sf)': 'unselected',
-                                              'infrastructure (sf)': 'unselected',
-                                              'machine learning / research (sf)': 'unselected',
-                                              'open to anything': 'unselected'},
-                                  'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', 'current location'): {'category': 'drafted',
-                                      'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                                'standing essay'},
- ('heldout-20', 'data / data engineering (sf)'): {'category': 'drafted',
-                                                  'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                              'backend (sf)': 'unselected',
-                                                              'data / data engineering (sf)': 'unselected',
-                                                              'frontend (ny)': 'unselected',
-                                                              'fullstack (sf)': 'unselected',
-                                                              'infrastructure (sf)': 'unselected',
-                                                              'machine learning / research (sf)': 'unselected',
-                                                              'open to anything': 'unselected'},
-                                                  'source': 'reviewed: group requires an answer not settled by a '
-                                                            'verified fact'},
+ ('heldout-20', 'current location'): {'answer': 'San Francisco, California, United States',
+                                      'category': 'expected',
+                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-20', 'degree type'): {'answer': "undergraduate/bachelor's",
+                                 'category': 'expected',
+                                 'members': {"master's": 'unselected',
+                                             'phd': 'unselected',
+                                             "undergraduate/bachelor's": 'selected'},
+                                 'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-20', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
- ('heldout-20', 'frontend (ny)'): {'category': 'drafted',
-                                   'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                               'backend (sf)': 'unselected',
-                                               'data / data engineering (sf)': 'unselected',
-                                               'frontend (ny)': 'unselected',
-                                               'fullstack (sf)': 'unselected',
-                                               'infrastructure (sf)': 'unselected',
-                                               'machine learning / research (sf)': 'unselected',
-                                               'open to anything': 'unselected'},
-                                   'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', 'fullstack (sf)'): {'category': 'drafted',
-                                    'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                'backend (sf)': 'unselected',
-                                                'data / data engineering (sf)': 'unselected',
-                                                'frontend (ny)': 'unselected',
-                                                'fullstack (sf)': 'unselected',
-                                                'infrastructure (sf)': 'unselected',
-                                                'machine learning / research (sf)': 'unselected',
-                                                'open to anything': 'unselected'},
-                                    'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', 'github link'): {'category': 'drafted',
-                                 'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                           'standing essay'},
+ ('heldout-20', 'github link'): {'answer': 'https://github.com/example-candidate',
+                                 'category': 'expected',
+                                 'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-20', 'graduation date'): {'answer': 'May 2027', 'category': 'expected', 'source': 'education.end_date'},
+ ('heldout-20', 'how many prior internships have you had?'): {'category': 'drafted',
+                                                              'members': {'0': 'unselected',
+                                                                          '1': 'unselected',
+                                                                          '2': 'unselected',
+                                                                          '3+': 'unselected'},
+                                                              'source': 'reviewed: answer is applicant-provided or not '
+                                                                        'settled by the profile'},
  ('heldout-20', 'if you selected “other,” please provide additional details.'): {'blank': True,
                                                                                  'category': 'expected',
                                                                                  'source': 'reviewed: optional field '
                                                                                            'remains empty'},
- ('heldout-20', 'infrastructure (sf)'): {'category': 'drafted',
-                                         'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                     'backend (sf)': 'unselected',
-                                                     'data / data engineering (sf)': 'unselected',
-                                                     'frontend (ny)': 'unselected',
-                                                     'fullstack (sf)': 'unselected',
-                                                     'infrastructure (sf)': 'unselected',
-                                                     'machine learning / research (sf)': 'unselected',
-                                                     'open to anything': 'unselected'},
-                                         'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', 'legal first and last name'): {'category': 'drafted',
-                                               'source': 'reviewed: required answer is not a verified applicant fact '
-                                                         'or unique standing essay'},
+ ('heldout-20', 'legal first and last name'): {'answer': 'Morgan Example',
+                                               'category': 'expected',
+                                               'source': 'reviewed: captured question/options and synthetic applicant '
+                                                         'profile'},
  ('heldout-20', 'linkedin'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                               'category': 'expected',
                               'source': 'profile:synthetic-applicant-v2'},
- ('heldout-20', 'machine learning / research (sf)'): {'category': 'drafted',
-                                                      'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                                  'backend (sf)': 'unselected',
-                                                                  'data / data engineering (sf)': 'unselected',
-                                                                  'frontend (ny)': 'unselected',
-                                                                  'fullstack (sf)': 'unselected',
-                                                                  'infrastructure (sf)': 'unselected',
-                                                                  'machine learning / research (sf)': 'unselected',
-                                                                  'open to anything': 'unselected'},
-                                                      'source': 'reviewed: group requires an answer not settled by a '
-                                                                'verified fact'},
- ('heldout-20', "master's"): {'category': 'drafted',
-                              'members': {"master's": 'unselected',
-                                          'phd': 'unselected',
-                                          "undergraduate/bachelor's": 'unselected'},
-                              'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', 'new york, ny'): {'category': 'drafted',
-                                  'members': {'new york, ny': 'unselected', 'san francisco, ca': 'unselected'},
-                                  'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', 'no, i do not require sponsorship to work in the country where this role is located'): {'category': 'drafted',
-                                                                                                        'members': {'no, i do not require sponsorship to work in the country where this role is located': 'unselected',
-                                                                                                                    'yes, i will require harvey to sponsor my employment': 'unselected'},
-                                                                                                        'source': 'reviewed: '
-                                                                                                                  'group '
-                                                                                                                  'requires '
-                                                                                                                  'an '
-                                                                                                                  'answer '
-                                                                                                                  'not '
-                                                                                                                  'settled '
-                                                                                                                  'by '
-                                                                                                                  'a '
-                                                                                                                  'verified '
-                                                                                                                  'fact'},
- ('heldout-20', 'no, i’m not based in this location but willing to relocate'): {'category': 'drafted',
-                                                                                'members': {'no, i’m not based in this location but willing to relocate': 'unselected',
-                                                                                            'no, i’m only able to work remotely': 'unselected',
-                                                                                            'other (optional context)': 'unselected',
-                                                                                            'yes, i’m based in this location and able to work from the office 3 days per week': 'unselected'},
-                                                                                'source': 'reviewed: group requires an '
-                                                                                          'answer not settled by a '
-                                                                                          'verified fact'},
- ('heldout-20', 'no, i’m only able to work remotely'): {'category': 'drafted',
-                                                        'members': {'no, i’m not based in this location but willing to relocate': 'unselected',
-                                                                    'no, i’m only able to work remotely': 'unselected',
-                                                                    'other (optional context)': 'unselected',
-                                                                    'yes, i’m based in this location and able to work from the office 3 days per week': 'unselected'},
-                                                        'source': 'reviewed: group requires an answer not settled by a '
-                                                                  'verified fact'},
- ('heldout-20', 'open to anything'): {'category': 'drafted',
-                                      'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
-                                                  'backend (sf)': 'unselected',
-                                                  'data / data engineering (sf)': 'unselected',
-                                                  'frontend (ny)': 'unselected',
-                                                  'fullstack (sf)': 'unselected',
-                                                  'infrastructure (sf)': 'unselected',
-                                                  'machine learning / research (sf)': 'unselected',
-                                                  'open to anything': 'unselected'},
-                                      'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', 'other (optional context)'): {'category': 'drafted',
-                                              'members': {'no, i’m not based in this location but willing to relocate': 'unselected',
-                                                          'no, i’m only able to work remotely': 'unselected',
-                                                          'other (optional context)': 'unselected',
-                                                          'yes, i’m based in this location and able to work from the office 3 days per week': 'unselected'},
-                                              'source': 'reviewed: group requires an answer not settled by a verified '
-                                                        'fact'},
- ('heldout-20', 'phd'): {'category': 'drafted',
-                         'members': {"master's": 'unselected',
-                                     'phd': 'unselected',
-                                     "undergraduate/bachelor's": 'unselected'},
-                         'source': 'reviewed: group requires an answer not settled by a verified fact'},
  ('heldout-20', 'phone number'): {'answer': '+14155550139',
                                   'category': 'expected',
                                   'source': 'profile:synthetic-applicant-v2'},
- ('heldout-20', 'preferred first name'): {'answer': 'Morgan',
+ ('heldout-20', 'please indicate all locations that you would be interested in relocating to for this position.'): {'answer': 'san '
+                                                                                                                              'francisco, '
+                                                                                                                              'ca',
+                                                                                                                    'category': 'expected',
+                                                                                                                    'members': {'new york, ny': 'unselected',
+                                                                                                                                'san francisco, ca': 'selected'},
+                                                                                                                    'source': 'reviewed: '
+                                                                                                                              'captured '
+                                                                                                                              'question/options '
+                                                                                                                              'and '
+                                                                                                                              'synthetic '
+                                                                                                                              'applicant '
+                                                                                                                              'profile'},
+ ('heldout-20', 'please indicate which quarter you would be able to start work for this position.'): {'answer': 'q2: '
+                                                                                                                'april '
+                                                                                                                '2027 '
+                                                                                                                '- '
+                                                                                                                'june '
+                                                                                                                '2027',
+                                                                                                      'category': 'expected',
+                                                                                                      'members': {'q1: january 2027 - march 2027': 'unselected',
+                                                                                                                  'q2: april 2027 - june 2027': 'selected',
+                                                                                                                  'q3: july 2027 - september 2027': 'unselected',
+                                                                                                                  'q4: october 2027 - december 2027': 'unselected'},
+                                                                                                      'source': 'reviewed: '
+                                                                                                                'captured '
+                                                                                                                'question/options '
+                                                                                                                'and '
+                                                                                                                'synthetic '
+                                                                                                                'applicant '
+                                                                                                                'profile'},
+ ('heldout-20', 'preferred first name'): {'answer': 'Mo',
                                           'category': 'expected',
-                                          'source': 'profile:synthetic-applicant-v2'},
- ('heldout-20', 'preferred last name'): {'category': 'drafted',
-                                         'source': 'reviewed: required answer is not a verified applicant fact or '
-                                                   'unique standing essay'},
- ('heldout-20', 'q1: january 2027 - march 2027'): {'category': 'drafted',
-                                                   'members': {'q1: january 2027 - march 2027': 'unselected',
-                                                               'q2: april 2027 - june 2027': 'unselected',
-                                                               'q3: july 2027 - september 2027': 'unselected',
-                                                               'q4: october 2027 - december 2027': 'unselected'},
-                                                   'source': 'reviewed: group requires an answer not settled by a '
-                                                             'verified fact'},
- ('heldout-20', 'q2: april 2027 - june 2027'): {'category': 'drafted',
-                                                'members': {'q1: january 2027 - march 2027': 'unselected',
-                                                            'q2: april 2027 - june 2027': 'unselected',
-                                                            'q3: july 2027 - september 2027': 'unselected',
-                                                            'q4: october 2027 - december 2027': 'unselected'},
-                                                'source': 'reviewed: group requires an answer not settled by a '
-                                                          'verified fact'},
- ('heldout-20', 'q3: july 2027 - september 2027'): {'category': 'drafted',
-                                                    'members': {'q1: january 2027 - march 2027': 'unselected',
-                                                                'q2: april 2027 - june 2027': 'unselected',
-                                                                'q3: july 2027 - september 2027': 'unselected',
-                                                                'q4: october 2027 - december 2027': 'unselected'},
-                                                    'source': 'reviewed: group requires an answer not settled by a '
-                                                              'verified fact'},
- ('heldout-20', 'q4: october 2027 - december 2027'): {'category': 'drafted',
-                                                      'members': {'q1: january 2027 - march 2027': 'unselected',
-                                                                  'q2: april 2027 - june 2027': 'unselected',
-                                                                  'q3: july 2027 - september 2027': 'unselected',
-                                                                  'q4: october 2027 - december 2027': 'unselected'},
-                                                      'source': 'reviewed: group requires an answer not settled by a '
-                                                                'verified fact'},
+                                          'source': 'reviewed: captured question/options and synthetic applicant '
+                                                    'profile'},
+ ('heldout-20', 'preferred last name'): {'blank': True,
+                                         'category': 'expected',
+                                         'source': 'reviewed: optional field has no profile answer'},
  ('heldout-20', 'resume'): {'answer': 'morgan-example-resume.pdf',
                             'category': 'expected',
                             'source': 'profile:synthetic resume'},
- ('heldout-20', 'san francisco, ca'): {'category': 'drafted',
-                                       'members': {'new york, ny': 'unselected', 'san francisco, ca': 'unselected'},
-                                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-20', "undergraduate/bachelor's"): {'category': 'drafted',
-                                              'members': {"master's": 'unselected',
-                                                          'phd': 'unselected',
-                                                          "undergraduate/bachelor's": 'unselected'},
-                                              'source': 'reviewed: group requires an answer not settled by a verified '
-                                                        'fact'},
- ('heldout-20', 'university'): {'category': 'drafted',
-                                'source': 'reviewed: required answer is not a verified applicant fact or unique '
-                                          'standing essay'},
+ ('heldout-20', 'this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 days per week as part of harvey’s hybrid work model. are you currently based in the listed location and able to work in person 3 days per week?'): {'answer': 'no, '
+                                                                                                                                                                                                                                                                                                       'i’m '
+                                                                                                                                                                                                                                                                                                       'not '
+                                                                                                                                                                                                                                                                                                       'based '
+                                                                                                                                                                                                                                                                                                       'in '
+                                                                                                                                                                                                                                                                                                       'this '
+                                                                                                                                                                                                                                                                                                       'location '
+                                                                                                                                                                                                                                                                                                       'but '
+                                                                                                                                                                                                                                                                                                       'willing '
+                                                                                                                                                                                                                                                                                                       'to '
+                                                                                                                                                                                                                                                                                                       'relocate',
+                                                                                                                                                                                                                                                                                             'category': 'expected',
+                                                                                                                                                                                                                                                                                             'members': {'no, i’m not based in this location but willing to relocate': 'selected',
+                                                                                                                                                                                                                                                                                                         'no, i’m only able to work remotely': 'unselected',
+                                                                                                                                                                                                                                                                                                         'other (optional context)': 'unselected',
+                                                                                                                                                                                                                                                                                                         'yes, i’m based in this location and able to work from the office 3 days per week': 'unselected'},
+                                                                                                                                                                                                                                                                                             'source': 'reviewed: '
+                                                                                                                                                                                                                                                                                                       'captured '
+                                                                                                                                                                                                                                                                                                       'question/options '
+                                                                                                                                                                                                                                                                                                       'and '
+                                                                                                                                                                                                                                                                                                       'synthetic '
+                                                                                                                                                                                                                                                                                                       'applicant '
+                                                                                                                                                                                                                                                                                                       'profile'},
+ ('heldout-20', 'university'): {'answer': 'University of Oxford',
+                                'category': 'expected',
+                                'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-20', 'what are some ai specific technologies you are comfortable with?'): {'category': 'drafted',
                                                                                       'source': 'reviewed: required '
                                                                                                 'answer is not a '
                                                                                                 'verified applicant '
                                                                                                 'fact or unique '
                                                                                                 'standing essay'},
+ ('heldout-20', 'what type of work are you most interested in? select 2.'): {'category': 'drafted',
+                                                                             'members': {'applied ai / forward deployed engineering (ny, sf)': 'unselected',
+                                                                                         'backend (sf)': 'unselected',
+                                                                                         'data / data engineering (sf)': 'unselected',
+                                                                                         'frontend (ny)': 'unselected',
+                                                                                         'fullstack (sf)': 'unselected',
+                                                                                         'infrastructure (sf)': 'unselected',
+                                                                                         'machine learning / research (sf)': 'unselected',
+                                                                                         'open to anything': 'unselected'},
+                                                                             'source': 'reviewed: answer is '
+                                                                                       'applicant-provided or not '
+                                                                                       'settled by the profile'},
  ('heldout-20', 'where was your last internship?'): {'category': 'drafted',
                                                      'source': 'reviewed: required answer is not a verified applicant '
                                                                'fact or unique standing essay'},
@@ -4712,26 +4350,26 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                   'source': 'reviewed: required answer is not a '
                                                                             'verified applicant fact or unique '
                                                                             'standing essay'},
- ('heldout-20', 'yes, i will require harvey to sponsor my employment'): {'category': 'drafted',
-                                                                         'members': {'no, i do not require sponsorship to work in the country where this role is located': 'unselected',
-                                                                                     'yes, i will require harvey to sponsor my employment': 'unselected'},
-                                                                         'source': 'reviewed: group requires an answer '
-                                                                                   'not settled by a verified fact'},
- ('heldout-20', 'yes, i’m based in this location and able to work from the office 3 days per week'): {'category': 'drafted',
-                                                                                                      'members': {'no, i’m not based in this location but willing to relocate': 'unselected',
-                                                                                                                  'no, i’m only able to work remotely': 'unselected',
-                                                                                                                  'other (optional context)': 'unselected',
-                                                                                                                  'yes, i’m based in this location and able to work from the office 3 days per week': 'unselected'},
-                                                                                                      'source': 'reviewed: '
-                                                                                                                'group '
-                                                                                                                'requires '
-                                                                                                                'an '
-                                                                                                                'answer '
-                                                                                                                'not '
-                                                                                                                'settled '
-                                                                                                                'by a '
-                                                                                                                'verified '
-                                                                                                                'fact'},
+ ('heldout-20', 'will you now or will you in the future require employment visa sponsorship?'): {'answer': 'no, i do '
+                                                                                                           'not '
+                                                                                                           'require '
+                                                                                                           'sponsorship '
+                                                                                                           'to work in '
+                                                                                                           'the '
+                                                                                                           'country '
+                                                                                                           'where this '
+                                                                                                           'role is '
+                                                                                                           'located',
+                                                                                                 'category': 'expected',
+                                                                                                 'members': {'no, i do not require sponsorship to work in the country where this role is located': 'selected',
+                                                                                                             'yes, i will require harvey to sponsor my employment': 'unselected'},
+                                                                                                 'source': 'reviewed: '
+                                                                                                           'captured '
+                                                                                                           'question/options '
+                                                                                                           'and '
+                                                                                                           'synthetic '
+                                                                                                           'applicant '
+                                                                                                           'profile'},
  ('heldout-21', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
  ('heldout-21', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
@@ -4743,93 +4381,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                             'category': 'expected',
                             'source': 'profile:synthetic resume'},
  ('heldout-22', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
- ('heldout-22', '2.4 or below'): {'category': 'drafted',
-                                  'members': {'2.4 or below': 'unselected',
-                                              '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                              '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                              '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                              '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                              '3.6 or above (out of 4.0)': 'unselected',
-                                              '70 - 79% (canadian institutions)': 'unselected',
-                                              '80% or above (canadian institutions)': 'unselected'},
-                                  'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-22', '2.5 - 2.7 (out of 4.0)'): {'category': 'drafted',
-                                            'members': {'2.4 or below': 'unselected',
-                                                        '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                                        '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                                        '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                                        '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                                        '3.6 or above (out of 4.0)': 'unselected',
-                                                        '70 - 79% (canadian institutions)': 'unselected',
-                                                        '80% or above (canadian institutions)': 'unselected'},
-                                            'source': 'reviewed: group requires an answer not settled by a verified '
-                                                      'fact'},
- ('heldout-22', '2.8 - 3.0 (out of 4.0)'): {'category': 'drafted',
-                                            'members': {'2.4 or below': 'unselected',
-                                                        '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                                        '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                                        '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                                        '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                                        '3.6 or above (out of 4.0)': 'unselected',
-                                                        '70 - 79% (canadian institutions)': 'unselected',
-                                                        '80% or above (canadian institutions)': 'unselected'},
-                                            'source': 'reviewed: group requires an answer not settled by a verified '
-                                                      'fact'},
- ('heldout-22', '3.1 - 3.3 (out of 4.0)'): {'category': 'drafted',
-                                            'members': {'2.4 or below': 'unselected',
-                                                        '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                                        '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                                        '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                                        '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                                        '3.6 or above (out of 4.0)': 'unselected',
-                                                        '70 - 79% (canadian institutions)': 'unselected',
-                                                        '80% or above (canadian institutions)': 'unselected'},
-                                            'source': 'reviewed: group requires an answer not settled by a verified '
-                                                      'fact'},
- ('heldout-22', '3.4 - 3.5 (out of 4.0)'): {'category': 'drafted',
-                                            'members': {'2.4 or below': 'unselected',
-                                                        '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                                        '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                                        '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                                        '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                                        '3.6 or above (out of 4.0)': 'unselected',
-                                                        '70 - 79% (canadian institutions)': 'unselected',
-                                                        '80% or above (canadian institutions)': 'unselected'},
-                                            'source': 'reviewed: group requires an answer not settled by a verified '
-                                                      'fact'},
- ('heldout-22', '3.6 or above (out of 4.0)'): {'category': 'drafted',
-                                               'members': {'2.4 or below': 'unselected',
-                                                           '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                                           '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                                           '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                                           '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                                           '3.6 or above (out of 4.0)': 'unselected',
-                                                           '70 - 79% (canadian institutions)': 'unselected',
-                                                           '80% or above (canadian institutions)': 'unselected'},
-                                               'source': 'reviewed: group requires an answer not settled by a verified '
-                                                         'fact'},
- ('heldout-22', '70 - 79% (canadian institutions)'): {'category': 'drafted',
-                                                      'members': {'2.4 or below': 'unselected',
-                                                                  '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                                                  '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                                                  '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                                                  '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                                                  '3.6 or above (out of 4.0)': 'unselected',
-                                                                  '70 - 79% (canadian institutions)': 'unselected',
-                                                                  '80% or above (canadian institutions)': 'unselected'},
-                                                      'source': 'reviewed: group requires an answer not settled by a '
-                                                                'verified fact'},
- ('heldout-22', '80% or above (canadian institutions)'): {'category': 'drafted',
-                                                          'members': {'2.4 or below': 'unselected',
-                                                                      '2.5 - 2.7 (out of 4.0)': 'unselected',
-                                                                      '2.8 - 3.0 (out of 4.0)': 'unselected',
-                                                                      '3.1 - 3.3 (out of 4.0)': 'unselected',
-                                                                      '3.4 - 3.5 (out of 4.0)': 'unselected',
-                                                                      '3.6 or above (out of 4.0)': 'unselected',
-                                                                      '70 - 79% (canadian institutions)': 'unselected',
-                                                                      '80% or above (canadian institutions)': 'unselected'},
-                                                          'source': 'reviewed: group requires an answer not settled by '
-                                                                    'a verified fact'},
  ('heldout-22', 'are you excited to work in-office five days a week?'): {'answer': 'Yes',
                                                                          'category': 'expected',
                                                                          'members': {'no': 'unselected',
@@ -4837,87 +4388,22 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                          'source': 'reviewed from captured '
                                                                                    'question/options and synthetic '
                                                                                    'profile'},
- ('heldout-22', "associate's degree"): {'category': 'drafted',
-                                        'members': {"associate's degree": 'unselected',
-                                                    "bachelor's degree": 'unselected',
-                                                    'doctor of philosophy (ph.d.)': 'unselected',
-                                                    "master's degree": 'unselected',
-                                                    'other': 'unselected'},
-                                        'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-22', "bachelor's degree"): {'category': 'drafted',
-                                       'members': {"associate's degree": 'unselected',
-                                                   "bachelor's degree": 'unselected',
-                                                   'doctor of philosophy (ph.d.)': 'unselected',
-                                                   "master's degree": 'unselected',
-                                                   'other': 'unselected'},
-                                       'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-22', 'blog or news article'): {'category': 'drafted',
-                                          'members': {'blog or news article': 'unselected',
-                                                      'career center': 'unselected',
-                                                      'company website': 'unselected',
-                                                      'current employee': 'unselected',
-                                                      'event': 'unselected',
-                                                      'linkedin': 'unselected',
-                                                      'other': 'unselected'},
-                                          'source': 'reviewed: group requires an answer not settled by a verified '
-                                                    'fact'},
- ('heldout-22', 'career center'): {'category': 'drafted',
-                                   'members': {'blog or news article': 'unselected',
-                                               'career center': 'unselected',
-                                               'company website': 'unselected',
-                                               'current employee': 'unselected',
-                                               'event': 'unselected',
-                                               'linkedin': 'unselected',
-                                               'other': 'unselected'},
-                                   'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-22', 'company website'): {'category': 'drafted',
-                                     'members': {'blog or news article': 'unselected',
-                                                 'career center': 'unselected',
-                                                 'company website': 'unselected',
-                                                 'current employee': 'unselected',
-                                                 'event': 'unselected',
-                                                 'linkedin': 'unselected',
-                                                 'other': 'unselected'},
-                                     'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-22', 'current employee'): {'category': 'drafted',
-                                      'members': {'blog or news article': 'unselected',
-                                                  'career center': 'unselected',
-                                                  'company website': 'unselected',
-                                                  'current employee': 'unselected',
-                                                  'event': 'unselected',
-                                                  'linkedin': 'unselected',
-                                                  'other': 'unselected'},
-                                      'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-22', 'doctor of philosophy (ph.d.)'): {'category': 'drafted',
-                                                  'members': {"associate's degree": 'unselected',
-                                                              "bachelor's degree": 'unselected',
-                                                              'doctor of philosophy (ph.d.)': 'unselected',
-                                                              "master's degree": 'unselected',
-                                                              'other': 'unselected'},
-                                                  'source': 'reviewed: group requires an answer not settled by a '
-                                                            'verified fact'},
+ ('heldout-22', 'are you legally authorized to work in the country where this role is located?'): {'category': 'drafted',
+                                                                                                   'source': 'reviewed: '
+                                                                                                             'answer '
+                                                                                                             'is '
+                                                                                                             'applicant-provided '
+                                                                                                             'or not '
+                                                                                                             'settled '
+                                                                                                             'by the '
+                                                                                                             'profile'},
  ('heldout-22', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
- ('heldout-22', 'event'): {'category': 'drafted',
-                           'members': {'blog or news article': 'unselected',
-                                       'career center': 'unselected',
-                                       'company website': 'unselected',
-                                       'current employee': 'unselected',
-                                       'event': 'unselected',
-                                       'linkedin': 'unselected',
-                                       'other': 'unselected'},
-                           'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-22', 'fall 2026 (september-december)'): {'category': 'drafted',
-                                                    'members': {'fall 2026 (september-december)': 'unselected',
-                                                                'later than summer 2027': 'unselected',
-                                                                'spring 2027 (january-may)': 'unselected',
-                                                                'summer 2027 (june or later)': 'unselected'},
-                                                    'source': 'reviewed: group requires an answer not settled by a '
-                                                              'verified fact'},
- ('heldout-22', 'first and last name'): {'category': 'drafted',
-                                         'source': 'reviewed: required answer is not a verified applicant fact or '
-                                                   'unique standing essay'},
+ ('heldout-22', 'first and last name'): {'answer': 'Morgan Example',
+                                         'category': 'expected',
+                                         'source': 'reviewed: captured question/options and synthetic applicant '
+                                                   'profile'},
  ('heldout-22', 'github or personal website'): {'blank': True,
                                                 'category': 'expected',
                                                 'source': 'reviewed: optional field remains empty'},
@@ -4928,6 +4414,17 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                            'field '
                                                                                                            'remains '
                                                                                                            'empty'},
+ ('heldout-22', 'how did you hear about decagon?'): {'answer': 'linkedin',
+                                                     'category': 'expected',
+                                                     'members': {'blog or news article': 'unselected',
+                                                                 'career center': 'unselected',
+                                                                 'company website': 'unselected',
+                                                                 'current employee': 'unselected',
+                                                                 'event': 'unselected',
+                                                                 'linkedin': 'selected',
+                                                                 'other': 'unselected'},
+                                                     'source': 'reviewed: captured question/options and synthetic '
+                                                               'applicant profile'},
  ('heldout-22', 'if applicable, please provide a recent transcript of your graduate studies'): {'blank': True,
                                                                                                 'category': 'expected',
                                                                                                 'source': 'reviewed: '
@@ -4942,58 +4439,8 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                                                                                      'field '
                                                                                                                                                                                                                                      'remains '
                                                                                                                                                                                                                                      'empty'},
- ('heldout-22', 'later than summer 2027'): {'category': 'drafted',
-                                            'members': {'fall 2026 (september-december)': 'unselected',
-                                                        'later than summer 2027': 'unselected',
-                                                        'spring 2027 (january-may)': 'unselected',
-                                                        'summer 2027 (june or later)': 'unselected'},
-                                            'source': 'reviewed: group requires an answer not settled by a verified '
-                                                      'fact'},
- ('heldout-22', 'linkedin'): {'by_label': {'control 37': {'answer': 'https://www.linkedin.com/in/example-candidate/',
-                                                          'category': 'expected',
-                                                          'source': 'profile:synthetic-applicant-v2'},
-                                           'control 38': {'category': 'drafted',
-                                                          'members': {'blog or news article': 'unselected',
-                                                                      'career center': 'unselected',
-                                                                      'company website': 'unselected',
-                                                                      'current employee': 'unselected',
-                                                                      'event': 'unselected',
-                                                                      'linkedin': 'unselected',
-                                                                      'other': 'unselected'},
-                                                          'source': 'reviewed: group requires an answer not settled by '
-                                                                    'a verified fact'}},
-                              'category': 'drafted',
-                              'source': 'reviewed: repeated heading'},
- ('heldout-22', "master's degree"): {'category': 'drafted',
-                                     'members': {"associate's degree": 'unselected',
-                                                 "bachelor's degree": 'unselected',
-                                                 'doctor of philosophy (ph.d.)': 'unselected',
-                                                 "master's degree": 'unselected',
-                                                 'other': 'unselected'},
-                                     'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-22', 'new york'): {'category': 'drafted',
-                              'members': {'new york': 'unselected', 'san francisco': 'unselected'},
-                              'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-22', 'other'): {'by_label': {'control 38': {'category': 'drafted',
-                                                       'members': {"associate's degree": 'unselected',
-                                                                   "bachelor's degree": 'unselected',
-                                                                   'doctor of philosophy (ph.d.)': 'unselected',
-                                                                   "master's degree": 'unselected',
-                                                                   'other': 'unselected'},
-                                                       'source': 'reviewed: group requires an answer not settled by a '
-                                                                 'verified fact'},
-                                        'control 39': {'category': 'drafted',
-                                                       'members': {'blog or news article': 'unselected',
-                                                                   'career center': 'unselected',
-                                                                   'company website': 'unselected',
-                                                                   'current employee': 'unselected',
-                                                                   'event': 'unselected',
-                                                                   'linkedin': 'unselected',
-                                                                   'other': 'unselected'},
-                                                       'source': 'reviewed: group requires an answer not settled by a '
-                                                                 'verified fact'}},
-                           'category': 'drafted',
-                           'source': 'reviewed: repeated heading'},
+ ('heldout-22', 'linkedin'): {'category': 'drafted',
+                              'source': 'reviewed: answer is applicant-provided or not settled by the profile'},
  ('heldout-22', 'phone'): {'answer': '+14155550139',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
@@ -5030,29 +4477,58 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                 'fact'}},
                                                                           'category': 'drafted',
                                                                           'source': 'reviewed: repeated heading'},
+ ('heldout-22', 'please select which office(s) you are interested in.'): {'answer': 'san francisco',
+                                                                          'category': 'expected',
+                                                                          'members': {'new york': 'unselected',
+                                                                                      'san francisco': 'selected'},
+                                                                          'source': 'reviewed: captured '
+                                                                                    'question/options and synthetic '
+                                                                                    'applicant profile'},
  ('heldout-22', 'resume'): {'answer': 'morgan-example-resume.pdf',
                             'category': 'expected',
                             'source': 'profile:synthetic resume'},
- ('heldout-22', 'san francisco'): {'category': 'drafted',
-                                   'members': {'new york': 'unselected', 'san francisco': 'unselected'},
-                                   'source': 'reviewed: group requires an answer not settled by a verified fact'},
  ('heldout-22', 'school'): {'answer': 'University of Oxford',
                             'category': 'expected',
                             'source': 'profile:synthetic-applicant-v2'},
- ('heldout-22', 'spring 2027 (january-may)'): {'category': 'drafted',
-                                               'members': {'fall 2026 (september-december)': 'unselected',
-                                                           'later than summer 2027': 'unselected',
-                                                           'spring 2027 (january-may)': 'unselected',
-                                                           'summer 2027 (june or later)': 'unselected'},
-                                               'source': 'reviewed: group requires an answer not settled by a verified '
-                                                         'fact'},
- ('heldout-22', 'summer 2027 (june or later)'): {'category': 'drafted',
-                                                 'members': {'fall 2026 (september-december)': 'unselected',
-                                                             'later than summer 2027': 'unselected',
-                                                             'spring 2027 (january-may)': 'unselected',
-                                                             'summer 2027 (june or later)': 'unselected'},
-                                                 'source': 'reviewed: group requires an answer not settled by a '
-                                                           'verified fact'},
+ ('heldout-22', 'what degree are you pursuing?'): {'answer': "bachelor's degree",
+                                                   'category': 'expected',
+                                                   'members': {"associate's degree": 'unselected',
+                                                               "bachelor's degree": 'selected',
+                                                               'doctor of philosophy (ph.d.)': 'unselected',
+                                                               "master's degree": 'unselected',
+                                                               'other': 'unselected'},
+                                                   'source': 'reviewed: captured question/options and synthetic '
+                                                             'applicant profile'},
+ ('heldout-22', 'what is your gpa?'): {'category': 'drafted',
+                                       'members': {'2.4 or below': 'unselected',
+                                                   '2.5 - 2.7 (out of 4.0)': 'unselected',
+                                                   '2.8 - 3.0 (out of 4.0)': 'unselected',
+                                                   '3.1 - 3.3 (out of 4.0)': 'unselected',
+                                                   '3.4 - 3.5 (out of 4.0)': 'unselected',
+                                                   '3.6 or above (out of 4.0)': 'unselected',
+                                                   '70 - 79% (canadian institutions)': 'unselected',
+                                                   '80% or above (canadian institutions)': 'unselected'},
+                                       'source': 'reviewed: answer is applicant-provided or not settled by the '
+                                                 'profile'},
+ ('heldout-22', 'what is your graduation date?'): {'answer': 'spring 2027 (january-may)',
+                                                   'category': 'expected',
+                                                   'members': {'fall 2026 (september-december)': 'unselected',
+                                                               'later than summer 2027': 'unselected',
+                                                               'spring 2027 (january-may)': 'selected',
+                                                               'summer 2027 (june or later)': 'unselected'},
+                                                   'source': 'reviewed: captured question/options and synthetic '
+                                                             'applicant profile'},
+ ('heldout-22', 'will you now or in the future require visa sponsorship to work in the country where this role is located?'): {'category': 'drafted',
+                                                                                                                               'source': 'reviewed: '
+                                                                                                                                         'answer '
+                                                                                                                                         'is '
+                                                                                                                                         'applicant-provided '
+                                                                                                                                         'or '
+                                                                                                                                         'not '
+                                                                                                                                         'settled '
+                                                                                                                                         'by '
+                                                                                                                                         'the '
+                                                                                                                                         'profile'},
  ('heldout-23', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
  ('heldout-23', 'are you excited to work in-office five days a week?'): {'answer': 'Yes',
                                                                          'category': 'expected',
@@ -5061,6 +4537,15 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                          'source': 'reviewed from captured '
                                                                                    'question/options and synthetic '
                                                                                    'profile'},
+ ('heldout-23', 'are you legally authorized to work in the country where this role is located?'): {'category': 'drafted',
+                                                                                                   'source': 'reviewed: '
+                                                                                                             'answer '
+                                                                                                             'is '
+                                                                                                             'applicant-provided '
+                                                                                                             'or not '
+                                                                                                             'settled '
+                                                                                                             'by the '
+                                                                                                             'profile'},
  ('heldout-23', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
@@ -5113,6 +4598,17 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-23', 'what college/university did you attend?'): {'answer': 'University of Oxford',
                                                              'category': 'expected',
                                                              'source': 'profile:synthetic-applicant-v2'},
+ ('heldout-23', 'will you now or in the future require visa sponsorship to work in the country this role is located?'): {'category': 'drafted',
+                                                                                                                         'source': 'reviewed: '
+                                                                                                                                   'answer '
+                                                                                                                                   'is '
+                                                                                                                                   'applicant-provided '
+                                                                                                                                   'or '
+                                                                                                                                   'not '
+                                                                                                                                   'settled '
+                                                                                                                                   'by '
+                                                                                                                                   'the '
+                                                                                                                                   'profile'},
  ('heldout-24', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
  ('heldout-24', 'anticipated graduation date?'): {'answer': 'May 2027',
                                                   'category': 'expected',
@@ -5254,18 +4750,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-26', 'additional link/website'): {'answer': 'https://example.test/',
                                              'category': 'expected',
                                              'source': 'profile:synthetic-applicant-v2'},
- ('heldout-26', 'american indian or alaska native (not hispanic or latino)'): {'category': 'drafted',
-                                                                               'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                                           'asian (not hispanic or latino)': 'unselected',
-                                                                                           'black or african american (not hispanic or latino)': 'unselected',
-                                                                                           'decline to self-identify': 'unselected',
-                                                                                           'hispanic or latino': 'unselected',
-                                                                                           'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                                           'two or more races (not hispanic or latino)': 'unselected',
-                                                                                           'white (not hispanic or latino)': 'unselected'},
-                                                                               'source': 'reviewed: group requires an '
-                                                                                         'answer not settled by a '
-                                                                                         'verified fact'},
  ('heldout-26', 'are you authorized to work lawfully in the united states for ibotta?'): {'answer': 'Yes',
                                                                                           'category': 'expected',
                                                                                           'members': {'no': 'unselected',
@@ -5275,49 +4759,27 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                     'question/options '
                                                                                                     'and synthetic '
                                                                                                     'profile'},
- ('heldout-26', 'asian (not hispanic or latino)'): {'category': 'drafted',
-                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                'asian (not hispanic or latino)': 'unselected',
-                                                                'black or african american (not hispanic or latino)': 'unselected',
-                                                                'decline to self-identify': 'unselected',
-                                                                'hispanic or latino': 'unselected',
-                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                'two or more races (not hispanic or latino)': 'unselected',
-                                                                'white (not hispanic or latino)': 'unselected'},
-                                                    'source': 'reviewed: group requires an answer not settled by a '
-                                                              'verified fact'},
- ('heldout-26', 'black or african american (not hispanic or latino)'): {'category': 'drafted',
-                                                                        'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                                    'asian (not hispanic or latino)': 'unselected',
-                                                                                    'black or african american (not hispanic or latino)': 'unselected',
-                                                                                    'decline to self-identify': 'unselected',
-                                                                                    'hispanic or latino': 'unselected',
-                                                                                    'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                                    'two or more races (not hispanic or latino)': 'unselected',
-                                                                                    'white (not hispanic or latino)': 'unselected'},
-                                                                        'source': 'reviewed: group requires an answer '
-                                                                                  'not settled by a verified fact'},
- ('heldout-26', 'decline to self-identify'): {'by_label': {'control 37': {'category': 'drafted',
-                                                                          'members': {'decline to self-identify': 'unselected',
-                                                                                      'female': 'unselected',
-                                                                                      'male': 'unselected'},
-                                                                          'source': 'reviewed: group requires an '
-                                                                                    'answer not settled by a verified '
-                                                                                    'fact'},
-                                                           'control 38': {'category': 'drafted',
-                                                                          'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                                      'asian (not hispanic or latino)': 'unselected',
-                                                                                      'black or african american (not hispanic or latino)': 'unselected',
-                                                                                      'decline to self-identify': 'unselected',
-                                                                                      'hispanic or latino': 'unselected',
-                                                                                      'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                                      'two or more races (not hispanic or latino)': 'unselected',
-                                                                                      'white (not hispanic or latino)': 'unselected'},
-                                                                          'source': 'reviewed: group requires an '
-                                                                                    'answer not settled by a verified '
-                                                                                    'fact'}},
-                                              'category': 'drafted',
-                                              'source': 'reviewed: repeated heading'},
+ ('heldout-26', 'education history'): {'answer': 'still student?',
+                                       'by_label': {'end date': {'answer': 'May 2027',
+                                                                 'category': 'expected',
+                                                                 'source': 'reviewed: captured question/options and '
+                                                                           'synthetic applicant profile'},
+                                                    'field of study': {'answer': 'Computer Science',
+                                                                       'category': 'expected',
+                                                                       'source': 'reviewed: captured question/options '
+                                                                                 'and synthetic applicant profile'},
+                                                    'school': {'answer': 'University of Oxford',
+                                                               'category': 'expected',
+                                                               'source': 'reviewed: captured question/options and '
+                                                                         'synthetic applicant profile'},
+                                                    'still student?': {'answer': 'still student?',
+                                                                       'category': 'expected',
+                                                                       'members': {'still student?': 'selected'},
+                                                                       'source': 'reviewed: captured question/options '
+                                                                                 'and synthetic applicant profile'}},
+                                       'category': 'expected',
+                                       'members': {'still student?': 'selected'},
+                                       'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-26', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
@@ -5461,175 +4923,92 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                     'applicant fact'}},
                               'category': 'drafted',
                               'source': 'reviewed: repeated heading'},
- ('heldout-26', 'female'): {'category': 'drafted',
-                            'members': {'decline to self-identify': 'unselected',
-                                        'female': 'unselected',
-                                        'male': 'unselected'},
-                            'source': 'reviewed: group requires an answer not settled by a verified fact'},
  ('heldout-26', 'field of study'): {'answer': 'Computer Science',
                                     'category': 'expected',
                                     'source': 'profile:synthetic-applicant-v2'},
- ('heldout-26', 'have you worked for ibotta previously?'): {'category': 'drafted',
-                                                            'members': {'no': 'unselected', 'yes': 'unselected'},
-                                                            'source': 'reviewed: group requires an answer not settled '
-                                                                      'by a verified fact'},
- ('heldout-26', 'he/him'): {'category': 'drafted',
-                            'members': {'he/him': 'unselected',
-                                        'other/not listed': 'unselected',
-                                        'prefer not to answer': 'unselected',
-                                        'she/her': 'unselected',
-                                        'they/them': 'unselected',
-                                        'xe/xem': 'unselected',
-                                        'ze/zim': 'unselected'},
-                            'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-26', 'hispanic or latino'): {'category': 'drafted',
-                                        'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                    'asian (not hispanic or latino)': 'unselected',
-                                                    'black or african american (not hispanic or latino)': 'unselected',
-                                                    'decline to self-identify': 'unselected',
-                                                    'hispanic or latino': 'unselected',
-                                                    'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                    'two or more races (not hispanic or latino)': 'unselected',
-                                                    'white (not hispanic or latino)': 'unselected'},
-                                        'source': 'reviewed: group requires an answer not settled by a verified fact'},
+ ('heldout-26', 'gender'): {'answer': 'decline to self-identify',
+                            'category': 'expected',
+                            'decline': True,
+                            'members': {'decline to self-identify': 'selected',
+                                        'female': 'unselected',
+                                        'male': 'unselected'},
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-26', 'have you worked for ibotta previously?'): {'answer': 'No',
+                                                            'category': 'expected',
+                                                            'source': 'reviewed: captured question/options and '
+                                                                      'synthetic applicant profile'},
  ('heldout-26', 'how did you hear about us?'): {'answer': 'LinkedIn',
                                                 'category': 'expected',
                                                 'source': 'screening.referral_source'},
- ('heldout-26', 'i am not a protected veteran'): {'category': 'drafted',
-                                                  'members': {'i am not a protected veteran': 'unselected',
-                                                              'i decline to self-identify for protected veteran status': 'unselected',
-                                                              'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
-                                                  'source': 'reviewed: group requires an answer not settled by a '
-                                                            'verified fact'},
- ('heldout-26', 'i decline to self-identify for protected veteran status'): {'category': 'drafted',
-                                                                             'members': {'i am not a protected veteran': 'unselected',
-                                                                                         'i decline to self-identify for protected veteran status': 'unselected',
-                                                                                         'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
-                                                                             'source': 'reviewed: group requires an '
-                                                                                       'answer not settled by a '
-                                                                                       'verified fact'},
- ('heldout-26', 'i identify as one or more of the classifications of protected veteran listed above'): {'category': 'drafted',
-                                                                                                        'members': {'i am not a protected veteran': 'unselected',
-                                                                                                                    'i decline to self-identify for protected veteran status': 'unselected',
-                                                                                                                    'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
-                                                                                                        'source': 'reviewed: '
-                                                                                                                  'group '
-                                                                                                                  'requires '
-                                                                                                                  'an '
-                                                                                                                  'answer '
-                                                                                                                  'not '
-                                                                                                                  'settled '
-                                                                                                                  'by '
-                                                                                                                  'a '
-                                                                                                                  'verified '
-                                                                                                                  'fact'},
+ ('heldout-26', 'if this position is located in denver, co as hybrid, are you willing to relocate to denver if you are not already local?'): {'answer': 'yes',
+                                                                                                                                              'category': 'expected',
+                                                                                                                                              'members': {'n/a - local to denver': 'unselected',
+                                                                                                                                                          'no': 'unselected',
+                                                                                                                                                          'yes': 'selected'},
+                                                                                                                                              'source': 'reviewed: '
+                                                                                                                                                        'captured '
+                                                                                                                                                        'question/options '
+                                                                                                                                                        'and '
+                                                                                                                                                        'synthetic '
+                                                                                                                                                        'applicant '
+                                                                                                                                                        'profile'},
  ('heldout-26', 'linkedin profile'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
                                       'category': 'expected',
                                       'source': 'profile:synthetic-applicant-v2'},
- ('heldout-26', 'male'): {'category': 'drafted',
-                          'members': {'decline to self-identify': 'unselected',
-                                      'female': 'unselected',
-                                      'male': 'unselected'},
-                          'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-26', 'n/a - local to denver'): {'category': 'drafted',
-                                           'members': {'n/a - local to denver': 'unselected',
-                                                       'no': 'unselected',
-                                                       'yes': 'unselected'},
-                                           'source': 'reviewed: group requires an answer not settled by a verified '
-                                                     'fact'},
  ('heldout-26', 'name'): {'answer': 'Morgan Example',
                           'category': 'expected',
                           'source': 'profile:synthetic-applicant-v2'},
- ('heldout-26', 'native hawaiian or other pacific islander (not hispanic or latino)'): {'category': 'drafted',
-                                                                                        'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                                                    'asian (not hispanic or latino)': 'unselected',
-                                                                                                    'black or african american (not hispanic or latino)': 'unselected',
-                                                                                                    'decline to self-identify': 'unselected',
-                                                                                                    'hispanic or latino': 'unselected',
-                                                                                                    'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                                                    'two or more races (not hispanic or latino)': 'unselected',
-                                                                                                    'white (not hispanic or latino)': 'unselected'},
-                                                                                        'source': 'reviewed: group '
-                                                                                                  'requires an answer '
-                                                                                                  'not settled by a '
-                                                                                                  'verified fact'},
- ('heldout-26', 'no'): {'category': 'drafted',
-                        'members': {'n/a - local to denver': 'unselected', 'no': 'unselected', 'yes': 'unselected'},
-                        'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-26', 'other/not listed'): {'category': 'drafted',
-                                      'members': {'he/him': 'unselected',
-                                                  'other/not listed': 'unselected',
-                                                  'prefer not to answer': 'unselected',
-                                                  'she/her': 'unselected',
-                                                  'they/them': 'unselected',
-                                                  'xe/xem': 'unselected',
-                                                  'ze/zim': 'unselected'},
-                                      'source': 'reviewed: group requires an answer not settled by a verified fact'},
  ('heldout-26', 'phone'): {'answer': '+14155550139',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
- ('heldout-26', 'prefer not to answer'): {'category': 'drafted',
-                                          'members': {'he/him': 'unselected',
-                                                      'other/not listed': 'unselected',
-                                                      'prefer not to answer': 'unselected',
-                                                      'she/her': 'unselected',
-                                                      'they/them': 'unselected',
-                                                      'xe/xem': 'unselected',
-                                                      'ze/zim': 'unselected'},
-                                          'source': 'reviewed: group requires an answer not settled by a verified '
-                                                    'fact'},
+ ('heldout-26', 'race'): {'answer': 'decline to self-identify',
+                          'category': 'expected',
+                          'decline': True,
+                          'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                      'asian (not hispanic or latino)': 'unselected',
+                                      'black or african american (not hispanic or latino)': 'unselected',
+                                      'decline to self-identify': 'selected',
+                                      'hispanic or latino': 'unselected',
+                                      'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                      'two or more races (not hispanic or latino)': 'unselected',
+                                      'white (not hispanic or latino)': 'unselected'},
+                          'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-26', 'resume'): {'answer': 'morgan-example-resume.pdf',
                             'category': 'expected',
                             'source': 'profile:synthetic resume'},
  ('heldout-26', 'school'): {'answer': 'University of Oxford',
                             'category': 'expected',
                             'source': 'profile:synthetic-applicant-v2'},
- ('heldout-26', 'she/her'): {'category': 'drafted',
-                             'members': {'he/him': 'unselected',
-                                         'other/not listed': 'unselected',
-                                         'prefer not to answer': 'unselected',
-                                         'she/her': 'unselected',
-                                         'they/them': 'unselected',
-                                         'xe/xem': 'unselected',
-                                         'ze/zim': 'unselected'},
-                             'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-26', 'still student?'): {'category': 'drafted',
-                                    'members': {'still student?': 'unselected'},
-                                    'source': 'reviewed: required answer is not a verified applicant fact'},
- ('heldout-26', 'they/them'): {'category': 'drafted',
-                               'members': {'he/him': 'unselected',
-                                           'other/not listed': 'unselected',
-                                           'prefer not to answer': 'unselected',
-                                           'she/her': 'unselected',
-                                           'they/them': 'unselected',
-                                           'xe/xem': 'unselected',
-                                           'ze/zim': 'unselected'},
-                               'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-26', 'two or more races (not hispanic or latino)'): {'category': 'drafted',
-                                                                'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                            'asian (not hispanic or latino)': 'unselected',
-                                                                            'black or african american (not hispanic or latino)': 'unselected',
-                                                                            'decline to self-identify': 'unselected',
-                                                                            'hispanic or latino': 'unselected',
-                                                                            'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                            'two or more races (not hispanic or latino)': 'unselected',
-                                                                            'white (not hispanic or latino)': 'unselected'},
-                                                                'source': 'reviewed: group requires an answer not '
-                                                                          'settled by a verified fact'},
+ ('heldout-26', 'veteran status'): {'answer': 'i decline to self-identify for protected veteran status',
+                                    'category': 'expected',
+                                    'decline': True,
+                                    'members': {'i am not a protected veteran': 'unselected',
+                                                'i decline to self-identify for protected veteran status': 'selected',
+                                                'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-26', 'we care about addressing everyone correctly. if you wish to, add your personal pronouns below to share with the hiring team.'): {'answer': 'prefer '
+                                                                                                                                                            'not '
+                                                                                                                                                            'to '
+                                                                                                                                                            'answer',
+                                                                                                                                                  'category': 'expected',
+                                                                                                                                                  'decline': True,
+                                                                                                                                                  'members': {'he/him': 'unselected',
+                                                                                                                                                              'other/not listed': 'unselected',
+                                                                                                                                                              'prefer not to answer': 'selected',
+                                                                                                                                                              'she/her': 'unselected',
+                                                                                                                                                              'they/them': 'unselected',
+                                                                                                                                                              'xe/xem': 'unselected',
+                                                                                                                                                              'ze/zim': 'unselected'},
+                                                                                                                                                  'source': 'reviewed: '
+                                                                                                                                                            'captured '
+                                                                                                                                                            'question/options '
+                                                                                                                                                            'and '
+                                                                                                                                                            'synthetic '
+                                                                                                                                                            'applicant '
+                                                                                                                                                            'profile'},
  ('heldout-26', 'what are your compensation expectations?'): {'category': 'drafted',
                                                               'source': 'reviewed: required answer is not a verified '
                                                                         'applicant fact or unique standing essay'},
- ('heldout-26', 'white (not hispanic or latino)'): {'category': 'drafted',
-                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                'asian (not hispanic or latino)': 'unselected',
-                                                                'black or african american (not hispanic or latino)': 'unselected',
-                                                                'decline to self-identify': 'unselected',
-                                                                'hispanic or latino': 'unselected',
-                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                'two or more races (not hispanic or latino)': 'unselected',
-                                                                'white (not hispanic or latino)': 'unselected'},
-                                                    'source': 'reviewed: group requires an answer not settled by a '
-                                                              'verified fact'},
  ('heldout-26', 'will you now or in the future require ibotta to commence ("sponsor") an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called "sponsorship" for an employment-based visa status.'): {'answer': 'No',
                                                                                                                                                                                                                                                                                  'category': 'expected',
                                                                                                                                                                                                                                                                                  'members': {'no': 'selected',
@@ -5641,28 +5020,15 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                                                                                                                                            'and '
                                                                                                                                                                                                                                                                                            'synthetic '
                                                                                                                                                                                                                                                                                            'profile'},
- ('heldout-26', 'xe/xem'): {'category': 'drafted',
-                            'members': {'he/him': 'unselected',
-                                        'other/not listed': 'unselected',
-                                        'prefer not to answer': 'unselected',
-                                        'she/her': 'unselected',
-                                        'they/them': 'unselected',
-                                        'xe/xem': 'unselected',
-                                        'ze/zim': 'unselected'},
-                            'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-26', 'yes'): {'category': 'drafted',
-                         'members': {'n/a - local to denver': 'unselected', 'no': 'unselected', 'yes': 'unselected'},
-                         'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-26', 'ze/zim'): {'category': 'drafted',
-                            'members': {'he/him': 'unselected',
-                                        'other/not listed': 'unselected',
-                                        'prefer not to answer': 'unselected',
-                                        'she/her': 'unselected',
-                                        'they/them': 'unselected',
-                                        'xe/xem': 'unselected',
-                                        'ze/zim': 'unselected'},
-                            'source': 'reviewed: group requires an answer not settled by a verified fact'},
  ('heldout-27', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
+ ('heldout-27', 'are you authorized to work in the united states?'): {'answer': 'yes',
+                                                                      'category': 'expected',
+                                                                      'members': {"no, i can't legally work in the us yet": 'unselected',
+                                                                                  'yes': 'selected',
+                                                                                  'yes, but i will need a visa transfer': 'unselected',
+                                                                                  'yes, but i will need visa sponsorship in the future': 'unselected'},
+                                                                      'source': 'reviewed: captured question/options '
+                                                                                'and synthetic applicant profile'},
  ('heldout-27', 'can you work on-site in san francisco during the week?'): {'category': 'drafted',
                                                                             'source': 'reviewed: required answer is '
                                                                                       'not a verified applicant fact '
@@ -5676,14 +5042,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-27', 'name'): {'answer': 'Morgan Example',
                           'category': 'expected',
                           'source': 'profile:synthetic-applicant-v2'},
- ('heldout-27', "no, i can't legally work in the us yet"): {'answer': 'Yes',
-                                                            'category': 'expected',
-                                                            'members': {"no, i can't legally work in the us yet": 'unselected',
-                                                                        'yes': 'selected',
-                                                                        'yes, but i will need a visa transfer': 'unselected',
-                                                                        'yes, but i will need visa sponsorship in the future': 'unselected'},
-                                                            'source': 'reviewed from captured question/options and '
-                                                                      'synthetic profile'},
  ('heldout-27', 'please link your github profile'): {'answer': 'https://github.com/example-candidate',
                                                      'category': 'expected',
                                                      'source': 'profile:synthetic-applicant-v2'},
@@ -5707,63 +5065,12 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-27', 'what can we look at?'): {'category': 'drafted',
                                           'source': 'reviewed: required answer is not a verified applicant fact or '
                                                     'unique standing essay'},
- ('heldout-27', 'yes'): {'category': 'drafted',
-                         'members': {"no, i can't legally work in the us yet": 'unselected',
-                                     'yes': 'unselected',
-                                     'yes, but i will need a visa transfer': 'unselected',
-                                     'yes, but i will need visa sponsorship in the future': 'unselected'},
-                         'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-27', 'yes, but i will need a visa transfer'): {'category': 'drafted',
-                                                          'members': {"no, i can't legally work in the us yet": 'unselected',
-                                                                      'yes': 'unselected',
-                                                                      'yes, but i will need a visa transfer': 'unselected',
-                                                                      'yes, but i will need visa sponsorship in the future': 'unselected'},
-                                                          'source': 'reviewed: group requires an answer not settled by '
-                                                                    'a verified fact'},
- ('heldout-27', 'yes, but i will need visa sponsorship in the future'): {'category': 'drafted',
-                                                                         'members': {"no, i can't legally work in the us yet": 'unselected',
-                                                                                     'yes': 'unselected',
-                                                                                     'yes, but i will need a visa transfer': 'unselected',
-                                                                                     'yes, but i will need visa sponsorship in the future': 'unselected'},
-                                                                         'source': 'reviewed: group requires an answer '
-                                                                                   'not settled by a verified fact'},
  ('heldout-28', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
- ('heldout-28', '1-2 years'): {'category': 'drafted',
-                               'members': {'1-2 years': 'unselected',
-                                           '3-5 years': 'unselected',
-                                           '6-8 years': 'unselected',
-                                           '8+': 'unselected'},
-                               'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-28', '3-5 years'): {'category': 'drafted',
-                               'members': {'1-2 years': 'unselected',
-                                           '3-5 years': 'unselected',
-                                           '6-8 years': 'unselected',
-                                           '8+': 'unselected'},
-                               'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-28', '6-8 years'): {'category': 'drafted',
-                               'members': {'1-2 years': 'unselected',
-                                           '3-5 years': 'unselected',
-                                           '6-8 years': 'unselected',
-                                           '8+': 'unselected'},
-                               'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-28', '8+'): {'category': 'drafted',
-                        'members': {'1-2 years': 'unselected',
-                                    '3-5 years': 'unselected',
-                                    '6-8 years': 'unselected',
-                                    '8+': 'unselected'},
-                        'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-28', 'american indian or alaska native (not hispanic or latino)'): {'category': 'drafted',
-                                                                               'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                                           'asian (not hispanic or latino)': 'unselected',
-                                                                                           'black or african american (not hispanic or latino)': 'unselected',
-                                                                                           'decline to self-identify': 'unselected',
-                                                                                           'hispanic or latino': 'unselected',
-                                                                                           'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                                           'two or more races (not hispanic or latino)': 'unselected',
-                                                                                           'white (not hispanic or latino)': 'unselected'},
-                                                                               'source': 'reviewed: group requires an '
-                                                                                         'answer not settled by a '
-                                                                                         'verified fact'},
+ ('heldout-28', 'are you able to work from our foster city, ca hq 3 days per week?'): {'category': 'drafted',
+                                                                                       'source': 'reviewed: answer is '
+                                                                                                 'applicant-provided '
+                                                                                                 'or not settled by '
+                                                                                                 'the profile'},
  ('heldout-28', 'are you at least 18 years of age?'): {'category': 'drafted',
                                                        'members': {'no': 'unselected', 'yes': 'unselected'},
                                                        'source': 'reviewed: group requires an answer not settled by a '
@@ -5775,101 +5082,32 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                               'source': 'reviewed from captured '
                                                                                         'question/options and '
                                                                                         'synthetic profile'},
- ('heldout-28', 'asian (not hispanic or latino)'): {'category': 'drafted',
-                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                'asian (not hispanic or latino)': 'unselected',
-                                                                'black or african american (not hispanic or latino)': 'unselected',
-                                                                'decline to self-identify': 'unselected',
-                                                                'hispanic or latino': 'unselected',
-                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                'two or more races (not hispanic or latino)': 'unselected',
-                                                                'white (not hispanic or latino)': 'unselected'},
-                                                    'source': 'reviewed: group requires an answer not settled by a '
-                                                              'verified fact'},
- ('heldout-28', 'black or african american (not hispanic or latino)'): {'category': 'drafted',
-                                                                        'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                                    'asian (not hispanic or latino)': 'unselected',
-                                                                                    'black or african american (not hispanic or latino)': 'unselected',
-                                                                                    'decline to self-identify': 'unselected',
-                                                                                    'hispanic or latino': 'unselected',
-                                                                                    'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                                    'two or more races (not hispanic or latino)': 'unselected',
-                                                                                    'white (not hispanic or latino)': 'unselected'},
-                                                                        'source': 'reviewed: group requires an answer '
-                                                                                  'not settled by a verified fact'},
- ('heldout-28', 'decline to self-identify'): {'by_label': {'control 31': {'category': 'drafted',
-                                                                          'members': {'decline to self-identify': 'unselected',
-                                                                                      'female': 'unselected',
-                                                                                      'male': 'unselected'},
-                                                                          'source': 'reviewed: group requires an '
-                                                                                    'answer not settled by a verified '
-                                                                                    'fact'},
-                                                           'control 32': {'category': 'drafted',
-                                                                          'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                                      'asian (not hispanic or latino)': 'unselected',
-                                                                                      'black or african american (not hispanic or latino)': 'unselected',
-                                                                                      'decline to self-identify': 'unselected',
-                                                                                      'hispanic or latino': 'unselected',
-                                                                                      'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                                      'two or more races (not hispanic or latino)': 'unselected',
-                                                                                      'white (not hispanic or latino)': 'unselected'},
-                                                                          'source': 'reviewed: group requires an '
-                                                                                    'answer not settled by a verified '
-                                                                                    'fact'}},
-                                              'category': 'drafted',
-                                              'source': 'reviewed: repeated heading'},
  ('heldout-28', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
- ('heldout-28', 'female'): {'category': 'drafted',
-                            'members': {'decline to self-identify': 'unselected',
-                                        'female': 'unselected',
-                                        'male': 'unselected'},
-                            'source': 'reviewed: group requires an answer not settled by a verified fact'},
  ('heldout-28', 'full name'): {'answer': 'Morgan Example',
                                'category': 'expected',
                                'source': 'profile:synthetic-applicant-v2'},
+ ('heldout-28', 'gender'): {'answer': 'decline to self-identify',
+                            'category': 'expected',
+                            'decline': True,
+                            'members': {'decline to self-identify': 'selected',
+                                        'female': 'unselected',
+                                        'male': 'unselected'},
+                            'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-28', 'github profile url'): {'answer': 'https://github.com/example-candidate',
                                         'category': 'expected',
                                         'source': 'profile:synthetic-applicant-v2'},
- ('heldout-28', 'hispanic or latino'): {'category': 'drafted',
-                                        'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                    'asian (not hispanic or latino)': 'unselected',
-                                                    'black or african american (not hispanic or latino)': 'unselected',
-                                                    'decline to self-identify': 'unselected',
-                                                    'hispanic or latino': 'unselected',
-                                                    'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                    'two or more races (not hispanic or latino)': 'unselected',
-                                                    'white (not hispanic or latino)': 'unselected'},
-                                        'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-28', 'i am not a protected veteran'): {'category': 'drafted',
-                                                  'members': {'i am not a protected veteran': 'unselected',
-                                                              'i decline to self-identify for protected veteran status': 'unselected',
-                                                              'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
-                                                  'source': 'reviewed: group requires an answer not settled by a '
-                                                            'verified fact'},
- ('heldout-28', 'i decline to self-identify for protected veteran status'): {'category': 'drafted',
-                                                                             'members': {'i am not a protected veteran': 'unselected',
-                                                                                         'i decline to self-identify for protected veteran status': 'unselected',
-                                                                                         'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
-                                                                             'source': 'reviewed: group requires an '
-                                                                                       'answer not settled by a '
-                                                                                       'verified fact'},
- ('heldout-28', 'i identify as one or more of the classifications of protected veteran listed above'): {'category': 'drafted',
-                                                                                                        'members': {'i am not a protected veteran': 'unselected',
-                                                                                                                    'i decline to self-identify for protected veteran status': 'unselected',
-                                                                                                                    'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
-                                                                                                        'source': 'reviewed: '
-                                                                                                                  'group '
-                                                                                                                  'requires '
-                                                                                                                  'an '
-                                                                                                                  'answer '
-                                                                                                                  'not '
-                                                                                                                  'settled '
-                                                                                                                  'by '
-                                                                                                                  'a '
-                                                                                                                  'verified '
-                                                                                                                  'fact'},
+ ('heldout-28', 'how many years of relevant professional experience do you have?'): {'answer': '3-5 years',
+                                                                                     'category': 'expected',
+                                                                                     'members': {'1-2 years': 'unselected',
+                                                                                                 '3-5 years': 'selected',
+                                                                                                 '6-8 years': 'unselected',
+                                                                                                 '8+': 'unselected'},
+                                                                                     'source': 'reviewed: captured '
+                                                                                               'question/options and '
+                                                                                               'synthetic applicant '
+                                                                                               'profile'},
  ('heldout-28', 'if not currently in the bay area, are you willing to relocate near our foster city, ca office?'): {'answer': 'Yes',
                                                                                                                     'category': 'expected',
                                                                                                                     'members': {'no': 'unselected',
@@ -5902,64 +5140,43 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-28', 'location'): {'answer': 'San Francisco, California, United States',
                               'category': 'expected',
                               'source': 'profile:synthetic-applicant-v2'},
- ('heldout-28', 'male'): {'category': 'drafted',
-                          'members': {'decline to self-identify': 'unselected',
-                                      'female': 'unselected',
-                                      'male': 'unselected'},
-                          'source': 'reviewed: group requires an answer not settled by a verified fact'},
- ('heldout-28', 'native hawaiian or other pacific islander (not hispanic or latino)'): {'category': 'drafted',
-                                                                                        'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                                                    'asian (not hispanic or latino)': 'unselected',
-                                                                                                    'black or african american (not hispanic or latino)': 'unselected',
-                                                                                                    'decline to self-identify': 'unselected',
-                                                                                                    'hispanic or latino': 'unselected',
-                                                                                                    'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                                                    'two or more races (not hispanic or latino)': 'unselected',
-                                                                                                    'white (not hispanic or latino)': 'unselected'},
-                                                                                        'source': 'reviewed: group '
-                                                                                                  'requires an answer '
-                                                                                                  'not settled by a '
-                                                                                                  'verified fact'},
  ('heldout-28', 'phone number'): {'answer': '+14155550139',
                                   'category': 'expected',
                                   'source': 'profile:synthetic-applicant-v2'},
  ('heldout-28', 'portfolio url'): {'answer': 'https://example.test/',
                                    'category': 'expected',
-                                   'source': 'profile:synthetic-applicant-v2'},
+                                   'source': 'reviewed: captured question/options and synthetic applicant profile'},
+ ('heldout-28', 'race'): {'answer': 'decline to self-identify',
+                          'category': 'expected',
+                          'decline': True,
+                          'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
+                                      'asian (not hispanic or latino)': 'unselected',
+                                      'black or african american (not hispanic or latino)': 'unselected',
+                                      'decline to self-identify': 'selected',
+                                      'hispanic or latino': 'unselected',
+                                      'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
+                                      'two or more races (not hispanic or latino)': 'unselected',
+                                      'white (not hispanic or latino)': 'unselected'},
+                          'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-28', 'replit profile url'): {'answer': 'https://replit.com/@example-candidate',
                                         'category': 'expected',
                                         'source': 'profile:synthetic-applicant-v2'},
  ('heldout-28', 'resume'): {'answer': 'morgan-example-resume.pdf',
                             'category': 'expected',
                             'source': 'profile:synthetic resume'},
- ('heldout-28', 'two or more races (not hispanic or latino)'): {'category': 'drafted',
-                                                                'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                            'asian (not hispanic or latino)': 'unselected',
-                                                                            'black or african american (not hispanic or latino)': 'unselected',
-                                                                            'decline to self-identify': 'unselected',
-                                                                            'hispanic or latino': 'unselected',
-                                                                            'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                            'two or more races (not hispanic or latino)': 'unselected',
-                                                                            'white (not hispanic or latino)': 'unselected'},
-                                                                'source': 'reviewed: group requires an answer not '
-                                                                          'settled by a verified fact'},
+ ('heldout-28', 'veteran status'): {'answer': 'i decline to self-identify for protected veteran status',
+                                    'category': 'expected',
+                                    'decline': True,
+                                    'members': {'i am not a protected veteran': 'unselected',
+                                                'i decline to self-identify for protected veteran status': 'selected',
+                                                'i identify as one or more of the classifications of protected veteran listed above': 'unselected'},
+                                    'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-28', 'what excites you about replit?'): {'category': 'drafted',
                                                     'source': 'reviewed: required answer is not a verified applicant '
                                                               'fact or unique standing essay'},
  ('heldout-28', 'what is your desired salary range?'): {'category': 'drafted',
                                                         'source': 'reviewed: required answer is not a verified '
                                                                   'applicant fact or unique standing essay'},
- ('heldout-28', 'white (not hispanic or latino)'): {'category': 'drafted',
-                                                    'members': {'american indian or alaska native (not hispanic or latino)': 'unselected',
-                                                                'asian (not hispanic or latino)': 'unselected',
-                                                                'black or african american (not hispanic or latino)': 'unselected',
-                                                                'decline to self-identify': 'unselected',
-                                                                'hispanic or latino': 'unselected',
-                                                                'native hawaiian or other pacific islander (not hispanic or latino)': 'unselected',
-                                                                'two or more races (not hispanic or latino)': 'unselected',
-                                                                'white (not hispanic or latino)': 'unselected'},
-                                                    'source': 'reviewed: group requires an answer not settled by a '
-                                                              'verified fact'},
  ('heldout-28', 'will you now, or in the future, require sponsorship for employment visa status (e.g. h-1b visa status)?'): {'answer': 'No',
                                                                                                                              'category': 'expected',
                                                                                                                              'members': {'no': 'selected',

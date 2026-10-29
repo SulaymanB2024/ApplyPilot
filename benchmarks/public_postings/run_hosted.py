@@ -43,7 +43,7 @@ SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665
 CAPTURES_SHA256 = "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041"
 # Postings and employers the planner was never tuned on (heldout/README in the
 # commit that pins this hash). Empty means the held-out corpus is not pinned.
-HELDOUT_CAPTURES_SHA256 = ""
+HELDOUT_CAPTURES_SHA256 = "9bd7d464293b4cf85859eddfe9fc06b023f913892f0aca77abc548708f5e8069"
 GUARD_SCRIPT = r"""
 (() => {
   if (typeof window.__applypilotNativeRequestAnimationFrame !== 'function') {
