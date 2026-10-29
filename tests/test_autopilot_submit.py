@@ -307,3 +307,22 @@ def test_a_submit_triggered_while_filling_is_stopped_and_keeps_the_job_waiting(t
         assert (result.status, result.reason) == ("waiting", "premature_submit_blocked")
         assert ledger.records == []
         browser.close()
+
+
+def test_a_frame_the_fill_guard_does_not_cover_sends_the_job_to_the_queue(tmp_path):
+    playwright_api = pytest.importorskip("playwright.sync_api")
+    with playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.set_content('<form><input id="first" value="Pat"><button type="submit">Submit application</button></form>')
+        fill_guard.install(page)
+        # A widget frame added after the guard, holding no form, is still uncovered.
+        page.evaluate("() => { const f = document.createElement('iframe'); f.srcdoc = '<p>widget</p>';"
+                      " document.body.appendChild(f); }")
+        page.wait_for_function("() => document.querySelector('iframe').contentDocument?.readyState === 'complete'")
+        page.frames[-1].evaluate("() => { delete window.__applypilotFillGuard; }")  # srcdoc may run init scripts
+        ledger = SubmissionTracker(tmp_path)
+        result = submit_application(page, JOB, _output(), _settings(tmp_path), ledger, REAL)
+        assert (result.status, result.reason) == ("waiting", "fill_guard_unverified")
+        assert ledger.records == []
+        browser.close()

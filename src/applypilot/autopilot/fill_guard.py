@@ -52,23 +52,21 @@ def install(page: Any) -> None:
 
 
 def blocked_attempts(page: Any) -> int | None:
-    """Submissions stopped so far, or None when a frame holding a form is unguarded.
+    """Submissions stopped so far, or None when any frame is unguarded.
 
-    A frame without any form (a captcha widget, an analytics proxy) cannot
-    submit an application, so it does not need the guard.
+    Every frame counts, a captcha widget's included: a frame the guard does not
+    cover sends the job to the applicant's queue. Nothing here ever interacts
+    with a challenge frame.
     """
     total = 0
     for frame in page.frames:
         try:
-            state = frame.evaluate("() => ({forms: document.forms.length, blocked: "
-                                   "window.__applypilotFillGuard ? window.__applypilotFillGuard.blocked : null})")
+            count = frame.evaluate("() => window.__applypilotFillGuard ? window.__applypilotFillGuard.blocked : null")
         except Exception:  # noqa: BLE001
             return None
-        if not state.get("forms") and state.get("blocked") is None:
-            continue
-        if not isinstance(state.get("blocked"), int):
+        if not isinstance(count, int):
             return None
-        total += state["blocked"]
+        total += count
     return total
 
 

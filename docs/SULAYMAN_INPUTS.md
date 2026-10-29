@@ -91,6 +91,21 @@ a forbidden term is not used.
   - preferred programming language.
 - **Work authorization:** countries, plus sponsorship.
 
+### Questions only you can answer (seen on real forms)
+
+ApplyPilot leaves these for you and never guesses them. Each answer goes in
+`profile.json` once and is then reused.
+
+| Question as asked | Where it goes |
+| --- | --- |
+| "Are you currently bound by any agreements with a current or prior employer that may restrict your ability to work for <employer>?" (Scale AI) | `screening.bound_by_restrictive_agreement`: true or false |
+| "Have you ever been employed by <employer> or an affiliate?" (Stripe) | `screening.previous_employers`: every organization you have worked for, including internships and contracts |
+| "If this role offers the option to work from a remote location, do you plan to work remotely?" (Stripe) | `relocation.remote_preference`: "remote", "hybrid", "onsite" or "open" |
+
+Where a form asks whether you can work in *the job's* country and the posting
+does not state one, ApplyPilot waits for you. It uses your own country only
+when the question is about you, for example "the country you reside in".
+
 ## Skipped, never filled
 
 - **CAPTCHAs:** any CAPTCHA-blocked posting or step is skipped and logged.
