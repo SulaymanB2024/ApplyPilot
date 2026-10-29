@@ -17,11 +17,13 @@ import hashlib
 import json
 import os
 import re
+import time
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
 
+from applypilot.autofill.challenge import challenge_shown
 from applypilot.autopilot import fill_guard, readiness
 
 _CONFIRMATION = re.compile(
@@ -29,8 +31,6 @@ _CONFIRMATION = re.compile(
     r"we(?: have|'ve) received your application|successfully (?:submitted|applied))", re.I,
 )
 _CONFIRMATION_URL = re.compile(r"/(?:confirmation|thank[-_]?you|thanks|submitted|success)(?:[/?#]|$)", re.I)
-_CAPTCHA = ("iframe[src*='captcha' i], iframe[src*='recaptcha' i], iframe[src*='hcaptcha' i], "
-            "iframe[src*='turnstile' i], .g-recaptcha, .h-captcha, [data-sitekey]")
 _CONTROLS = "button, input[type=submit]"
 _SUBMIT_TEXT = re.compile(r"\b(?:submit|apply|send application)\b", re.I)
 # "Apply with LinkedIn" and resume-parse buttons are not the form's own submit.
@@ -177,21 +177,6 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
     return _plan_reason(output.get("plan") or {}, output.get("final_audits"))
 
 
-def _captcha_visible(page: Any) -> bool:
-    for frame in page.frames:
-        label = f"{getattr(frame, 'url', '')} {getattr(frame, 'name', '')}".casefold()
-        try:
-            if any(word in label for word in ("captcha", "recaptcha", "hcaptcha", "turnstile")) and \
-                    frame.frame_element().is_visible():
-                return True
-            nodes = frame.locator(_CAPTCHA)
-            if any(nodes.nth(index).is_visible() for index in range(nodes.count())):
-                return True
-        except Exception:
-            return True
-    return False
-
-
 def _submit_control(page: Any) -> tuple[Any, Any, str] | str:
     """The form's single visible submit control and its frame, or a reason."""
     found = []
@@ -297,6 +282,18 @@ def _payload_matches(field: Mapping[str, Any], sent: Mapping[str, Any]) -> bool:
     return named is None or value in named
 
 
+def _confirmation(page: Any, before_url: str, before_text: str) -> tuple[Any, Any]:
+    """A confirmation phrase new since the click, or a confirmation URL; (None, None) while navigating."""
+    try:
+        text, url = page.locator("body").inner_text(), page.url
+    except Exception:
+        return None, None
+    match = _CONFIRMATION.search(text)
+    if match and _CONFIRMATION.search(before_text):
+        match = None  # the phrase was already on the form, so it confirms nothing
+    return match, (url != before_url and _CONFIRMATION_URL.search(url)) or None
+
+
 def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings: Any,
                        tracker: SubmissionTracker | None, profile: Any) -> SubmissionResult:
     """Run every safety gate, click once, and durably describe the outcome."""
@@ -308,7 +305,9 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
         return SubmissionResult("waiting", "fill_guard_unverified")
     if stopped:
         return SubmissionResult("waiting", "premature_submit_blocked")
-    if _captcha_visible(page):
+    # The fill-phase rule: a challenge shown to the applicant blocks; a passive
+    # or invisible badge or widget does not, and is never touched.
+    if challenge_shown(page):
         return SubmissionResult("waiting", "captcha_skipped")
     found = _submit_control(page)
     if isinstance(found, str):
@@ -346,15 +345,17 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     before_url, before_text = page.url, page.locator("body").inner_text()
     fill_guard.allow(frame)
     control.click()
-    try:
-        page.wait_for_function("before => location.href + '\\n' + document.body.innerText !== before",
-                               arg=f"{before_url}\n{before_text}", timeout=15000)
-    except Exception:
-        pass
-    match = _CONFIRMATION.search(page.locator("body").inner_text())
-    if match and _CONFIRMATION.search(before_text):
-        match = None  # the phrase was already on the form, so it confirms nothing
-    confirmed_url = page.url != before_url and _CONFIRMATION_URL.search(page.url)
+    # From here ApplyPilot only looks. A challenge shown after the click is
+    # never touched and the click is never repeated; a confirmation that
+    # still appears within the wait is the receipt.
+    challenge, match, confirmed_url = False, None, None
+    deadline = time.monotonic() + 15
+    while True:
+        challenge = challenge or challenge_shown(page, fail_closed=False)
+        match, confirmed_url = _confirmation(page, before_url, before_text)
+        if match or confirmed_url or time.monotonic() >= deadline:
+            break
+        page.wait_for_timeout(250)
     application_id = re.sub(r"[^A-Za-z0-9._-]", "_", _identity(job))[:100] or \
         hashlib.sha256(str(_value(job, "url", page.url)).encode()).hexdigest()[:24]
     receipt_dir = Path(_value(settings, "app_dir")) / "receipts"
@@ -364,9 +365,13 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     os.chmod(screenshot, 0o600)
     receipt = {"final_url": page.url, "page_title": page.title(),
                "confirmation_phrase": match.group(0) if match else "",
+               "challenge_at_submit": challenge,
                "screenshot_path": str(screenshot),
                "screenshot_sha256": hashlib.sha256(screenshot.read_bytes()).hexdigest()}
+    # Not submitted unless a confirmation appeared; either way the ledger
+    # already holds submit_attempted, so the job is never retried.
     status = "submitted" if match or confirmed_url else "submit_unconfirmed"
-    reason = "confirmation_detected" if status == "submitted" else "confirmation_not_detected"
+    reason = ("confirmation_detected" if status == "submitted" else
+              "challenge_at_submit_not_confirmed" if challenge else "confirmation_not_detected")
     tracker.record(job, status=status, reason=reason, receipt=receipt)
     return SubmissionResult(status, reason, receipt)

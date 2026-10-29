@@ -214,7 +214,8 @@ def test_the_real_gate_clicks_once_and_keeps_a_receipt(tmp_path):
 def test_the_real_gate_refuses_captchas_messages_and_ambiguous_buttons(tmp_path):
     playwright_api = pytest.importorskip("playwright.sync_api")
     cases = {
-        "captcha_skipped": '<form><input id="first"><div class="h-captcha" style="width:300px;height:80px"></div>'
+        "captcha_skipped": '<form><input id="first"><iframe srcdoc="puzzle" style="width:400px;height:580px"'
+                           ' src="https://www.google.com/recaptcha/api2/bframe?k=example"></iframe>'
                            '<button type="submit">Submit</button></form>',
         "messaging_form": '<form><input id="first"><button type="submit">Send message</button></form>',
         "submit_control_not_unique": '<form><input id="first"><button>Submit</button><button>Submit</button></form>',
@@ -231,6 +232,71 @@ def test_the_real_gate_refuses_captchas_messages_and_ambiguous_buttons(tmp_path)
             assert (result.status, result.reason) == ("waiting", reason)
             assert ledger.records == []
         browser.close()
+
+
+_BADGES = ('<div class="h-captcha" data-sitekey="example" style="width:300px;height:80px"></div>'
+           '<iframe srcdoc="badge" src="https://www.google.com/recaptcha/api2/anchor?size=invisible"'
+           ' style="width:256px;height:60px"></iframe>')
+_CHALLENGE = ("const f = document.createElement('iframe'); f.srcdoc = 'puzzle';"
+              " f.src = 'https://newassets.hcaptcha.com/captcha/v1/x/static/hcaptcha.html#frame=challenge';"
+              " f.style.cssText = 'width:400px;height:600px'; document.body.appendChild(f);")
+
+
+def _submit_form(on_submit: str) -> str:
+    return (f'<form onsubmit="event.preventDefault(); window.clicks = (window.clicks || 0) + 1; {on_submit}">'
+            f'<input id="first" value="Pat">{_BADGES}<button type="submit">Submit application</button></form>')
+
+
+@pytest.mark.parametrize("case, on_submit, outcome", [
+    ("badge only", "document.body.innerHTML = '<h1>Thank you for applying!</h1>'",
+     ("submitted", "confirmation_detected", False)),
+    ("challenge after the click", _CHALLENGE, ("submit_unconfirmed", "challenge_at_submit_not_confirmed", True)),
+    ("challenge, then a confirmation",
+     _CHALLENGE + " setTimeout(() => { document.body.innerHTML = '<h1>Thank you for applying!</h1>'; }, 800);",
+     ("submitted", "confirmation_detected", True)),
+])
+def test_the_submit_step_follows_the_fill_phase_challenge_rule(tmp_path, case, on_submit, outcome):
+    playwright_api = pytest.importorskip("playwright.sync_api")
+    with playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.abort())  # offline: the widget frames load their srcdoc only
+        page.set_content(_submit_form(on_submit))
+        fill_guard.install(page)
+        ledger = SubmissionTracker(tmp_path)
+        result = submit_application(page, JOB, _output(), _settings(tmp_path), ledger, REAL)
+        assert (result.status, result.reason, result.receipt["challenge_at_submit"]) == outcome, case
+        assert page.evaluate("() => window.clicks") in (1, None)  # one click; the body may have been replaced
+        assert [row["status"] for row in ledger.records] == ["submit_attempted", outcome[0]]
+        page.set_content(_submit_form(on_submit))
+        fill_guard.install(page)
+        again = submit_application(page, JOB, _output(), _settings(tmp_path), SubmissionTracker(tmp_path), REAL)
+        assert (again.status, again.reason) == ("waiting", "duplicate")  # attempted: never retried automatically
+        browser.close()
+
+
+def test_a_watcher_that_could_not_read_a_request_keeps_the_job_from_auto_submitting(tmp_path):
+    page = _WatchedPage()
+
+    @contextmanager
+    def browser():
+        yield page
+
+    class Assistant:
+        def run(self, page_, profile, job, **_kwargs):
+            for handler in page_.handlers:
+                handler(object())  # a request the watcher cannot read: no method, url or headers
+            return _output()
+
+    called = []
+    job = Posting("job-1", "Acme", "Analyst", "https://jobs.ashbyhq.com/acme/1")
+    runner = AutopilotRunner(app_dir=tmp_path, discover=lambda: [job], score=lambda _job: True, browser_context=browser,
+                             assistant=Assistant(), profile=REAL, job_context=lambda value: value,
+                             settings=CopilotSettings(auto_submit=True, daily_submit_cap=10),
+                             submit=lambda *args: called.append(args))
+    summary = runner.run()
+    assert (summary.jobs[0].status, summary.jobs[0].reason, called) == ("waiting", "submit_watch_unverified", [])
+    assert "submit_watch_unverified" in summary.markdown_path.read_text()  # in his queue, with the reason
 
 
 def test_an_ats_submits_only_after_a_held_out_measurement_meets_99_percent(tmp_path):

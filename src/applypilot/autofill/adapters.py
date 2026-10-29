@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
+from .challenge import CHALLENGE_SELECTOR, SHOWN_JS
 from .models import FieldAction, FieldState, FieldStatus
 
 
@@ -102,18 +103,9 @@ _GATE = r"""
 () => {
   const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
   // A challenge the applicant would have to solve, shown on the page: not a
-  // passive or invisible widget (a sitekey, a checkbox or badge frame).
-  const CHALLENGE = 'iframe[src*="hcaptcha"][src*="frame=challenge"], iframe[src*="/recaptcha/"][src*="/bframe"], ' +
-    'iframe[src*="geo.captcha-delivery.com/captcha"], iframe[src*="arkoselabs"], iframe[src*="funcaptcha"], ' +
-    '[data-automation-id="captcha"]';
-  const shown = el => {
-    const rect = el.getBoundingClientRect();
-    if (!visible(el) || rect.width < 10 || rect.height < 10) return false;
-    for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
-      if (Number(getComputedStyle(node).opacity) === 0) return false;
-    }
-    return true;
-  };
+  // passive or invisible widget (applypilot.autofill.challenge, shared with Submit).
+  const CHALLENGE = __CHALLENGE_SELECTOR__;
+  const shown = __SHOWN__;
   const roots=[document], frame_urls=[];
   let account_required=false, visible_challenge=false, application_controls=0, custom_elements=0;
   for (let i=0;i<roots.length;i++) {
@@ -129,7 +121,7 @@ _GATE = r"""
   }
   return {account_required, visible_challenge, application_controls, frame_urls, custom_elements, open_shadow_roots:roots.length-1};
 }
-"""
+""".replace("__CHALLENGE_SELECTOR__", json.dumps(CHALLENGE_SELECTOR)).replace("__SHOWN__", SHOWN_JS)
 
 _WIDGET_READ = r"""
 el => ({value: el.matches('[role="checkbox"], [role="radio"]') ? el.getAttribute('aria-checked') === 'true' :

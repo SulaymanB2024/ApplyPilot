@@ -440,12 +440,13 @@ def test_browser_nested_captured_shadow_boundaries_are_discovered(page):
 _WIDGETS = (
     '<form><label>Email<input type="email"></label></form>'
     '<div class="h-captcha" data-sitekey="example" style="width:300px;height:80px"></div>'
-    '<iframe srcdoc="widget" src="https://newassets.hcaptcha.com/captcha/v1/x/static/hcaptcha.html#frame=checkbox"'
-    ' style="width:300px;height:80px"></iframe>'
-    '<iframe srcdoc="badge" src="https://www.google.com/recaptcha/api2/anchor?size=invisible"'
+    # The captured Lever and Ashby widgets: an hCaptcha checkbox frame and a reCAPTCHA Enterprise badge.
+    '<iframe srcdoc="widget" title="Widget containing checkbox for hCaptcha security challenge"'
+    ' src="https://newassets.hcaptcha.com/captcha/v1/x/static/hcaptcha-enclave.html" style="width:300px;height:80px"></iframe>'
+    '<iframe srcdoc="badge" title="reCAPTCHA" src="https://www.recaptcha.net/recaptcha/enterprise/anchor?size=invisible"'
     ' style="width:256px;height:60px"></iframe>'
-    '<div id="challenge" style="visibility:hidden"><iframe srcdoc="puzzle"'
-    ' src="https://newassets.hcaptcha.com/captcha/v1/x/static/hcaptcha.html#frame=challenge"'
+    '<div id="challenge" style="visibility:hidden"><iframe srcdoc="puzzle" title="Main content of the hCaptcha challenge"'
+    ' src="https://newassets.hcaptcha.com/captcha/v1/x/static/hcaptcha-enclave.html"'
     ' style="width:400px;height:600px"></iframe></div>'
 )
 

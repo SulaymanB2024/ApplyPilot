@@ -209,6 +209,10 @@ class AutopilotRunner:
                         return self._possibly_submitted(job, watch.detections)
                     if watch.reviews:
                         return self._held_for_review(job, watch.reviews)
+                    if watch.errors:
+                        # The watcher could not read every request, so a submit
+                        # sent while filling cannot be ruled out: never auto-submit.
+                        return self._result(job, "waiting", "submit_watch_unverified")
                     actions = list(output.get("actions") or [])
                     verified = sum(str(item.get("status", "")) == "filled" for item in output.get("final_audits", []))
                     filled = sum(str(item.get("status", "")) == "filled" for item in actions)
@@ -243,6 +247,9 @@ class AutopilotRunner:
         receipt = outcome.receipt or {}
         if status in {"submitted", "submit_unconfirmed"}:
             self._submitted += 1
+        if reason == "challenge_at_submit_not_confirmed":
+            self._attention(f"{job.employer} — {job.role}: a challenge appeared after Submit was clicked, so the "
+                            "application is not confirmed. It will not be retried; open the posting to check it.")
         return JobResult(job.job_id, job.employer, job.role, coverage, status, reason,
                          verified, digest, str(receipt.get("screenshot_path", "")))
 
@@ -280,17 +287,20 @@ class AutopilotRunner:
         ledger = self.tracker if isinstance(self.tracker, SubmissionTracker) else SubmissionTracker(self.app_dir)
         ledger.record(job, status="held_for_review", reason="submit_shaped_request_seen_while_filling",
                       receipt={"requests": reviews})
-        note = self.app_dir / "attention.md"
-        with note.open("a", encoding="utf-8") as handle:
-            names = ", ".join(sorted({item["operation"] or item["origin_path"] for item in reviews}))
-            handle.write(f"- {datetime.now(UTC).isoformat()} {job.employer} — {job.role}: a request shaped like a "
-                         f"submit ({names}) was seen while filling, so this job waits for you. Check the posting "
-                         "before submitting it yourself.\n")
-        os.chmod(note, 0o600)
+        names = ", ".join(sorted({item["operation"] or item["origin_path"] for item in reviews}))
+        self._attention(f"{job.employer} — {job.role}: a request shaped like a submit ({names}) was seen while "
+                        "filling, so this job waits for you. Check the posting before submitting it yourself.")
         result = JobResult(job.job_id, job.employer, job.role, "0/0", "waiting",
                            "submit_shaped_request_needs_review")
         self._track(job, result)
         return result
+
+    def _attention(self, line: str) -> None:
+        """One dated line in the applicant's private attention list."""
+        note = self.app_dir / "attention.md"
+        with note.open("a", encoding="utf-8") as handle:
+            handle.write(f"- {datetime.now(UTC).isoformat()} {line}\n")
+        os.chmod(note, 0o600)
 
     def _result(self, job: Posting, status: str, reason: str) -> JobResult:
         result = JobResult(job.job_id, job.employer, job.role, "0/0", status, reason)
