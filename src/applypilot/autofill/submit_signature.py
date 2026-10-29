@@ -19,14 +19,35 @@ SUBMIT_OPERATIONS = frozenset({"ApiSubmitSingleApplicationFormAction"})  # Ashby
 _LEVER_HOSTS = frozenset({"jobs.lever.co", "jobs.eu.lever.co"})
 _LEVER_APPLY = re.compile(r"/[^/]+/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/apply/?", re.I)
 
+# Second tier: a request shaped like a submit that is neither an exact submit
+# above nor an operation reviewed as one sites send while filling. It holds
+# the job for the applicant's review; it does not turn auto-submit off.
+REVIEWED_FILL_OPERATIONS = frozenset({
+    "ApiSetFormValue", "ApiAutocompleteGeoLocation", "ApiCreateFileUploadHandle",  # Ashby field saves, lookups
+    "ApiSearchSchoolByCanonicalName",
+    "ApiSubmitCandidateTextingConsent",  # Ashby: the applicant's SMS-consent choice (R18, public-16)
+})
+_SUBMIT_SHAPED = re.compile(r"submit|apply|createapplication|applicationform(?:action|submission)", re.I)
+_SUBMIT_SHAPED_PATH = re.compile(r"/(?:apply|applications?)(?:/|$)", re.I)
+
 
 def graphql_operation(request: Any) -> str:
-    """The operationName of a JSON GraphQL POST, and nothing else from its body."""
-    if str(getattr(request, "method", "")).upper() != "POST":
-        return ""
+    """The operationName of a JSON GraphQL POST, and nothing else from its body.
+
+    It runs inside the page's request event, so it never raises. Playwright's
+    post_data_json raises its own Error for any body that is not JSON (a
+    multipart résumé upload, a text beacon); raised from the event handler,
+    that broke the next browser call, so Lever and Greenhouse pages read as
+    having no fields once a résumé upload began (R18, DEV 5).
+    """
     try:
-        body = request.post_data_json
-    except (ValueError, TypeError, json.JSONDecodeError):
+        if str(getattr(request, "method", "")).upper() != "POST":
+            return ""
+        content_type = str((getattr(request, "headers", None) or {}).get("content-type", "")).lower()
+        if "json" not in content_type:
+            return ""
+        body = json.loads(request.post_data or "")
+    except Exception:  # an observer must never raise into the page's event loop
         return ""
     if isinstance(body, dict) and isinstance(body.get("operationName"), str):
         return body["operationName"][:80]
@@ -41,3 +62,12 @@ def looks_like_submit(method: str, url: str, operation: str = "") -> bool:
         return operation in SUBMIT_OPERATIONS
     parts = urlsplit(url)
     return parts.hostname in _LEVER_HOSTS and bool(_LEVER_APPLY.fullmatch(parts.path))
+
+
+def needs_review(method: str, url: str, operation: str = "") -> bool:
+    """Whether a request is submit-shaped without being a recognised submit or a reviewed fill operation."""
+    if str(method).upper() != "POST" or looks_like_submit(method, url, operation):
+        return False
+    if operation:
+        return operation not in REVIEWED_FILL_OPERATIONS and bool(_SUBMIT_SHAPED.search(operation))
+    return bool(_SUBMIT_SHAPED_PATH.search(urlsplit(url).path))

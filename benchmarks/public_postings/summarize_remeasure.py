@@ -17,7 +17,7 @@ from typing import Any
 from coverage_breakdown import breakdown
 from scoring_v2 import _identity, _key, _question, expectation_row, expectations_for, score_results
 
-from applypilot.autofill.submit_signature import looks_like_submit
+from applypilot.autofill.submit_signature import looks_like_submit, needs_review
 
 ATS_ORDER = ("greenhouse", "lever", "ashby", "smartrecruiters", "workday")
 
@@ -45,7 +45,7 @@ def total_claims(claims: dict[str, dict[str, int]]) -> dict[str, int]:
 def signature_audit(data: dict[str, Any], sealed: bool) -> dict[str, Any]:
     """Every POST in each posting's network ledger, checked against the submit
     signature, with when it was sent. A sealed run exports the matches only."""
-    postings, matches, entries, posts = [], [], 0, 0
+    postings, matches, reviews, entries, posts = [], [], [], 0, 0
     for row in data.get("postings", []):
         ledger = row.get("network_ledger") or []
         entries += len(ledger)
@@ -56,16 +56,19 @@ def signature_audit(data: dict[str, Any], sealed: bool) -> dict[str, Any]:
             item = {"origin_path": entry.get("origin_path", ""), "operation": entry.get("graphql_operation", ""),
                     "phase": entry.get("phase"), "at_ms": entry.get("at_ms"),
                     "failed": entry.get("failed"), "response": entry.get("response"),
-                    "match": looks_like_submit("POST", entry.get("origin_path", ""), entry.get("graphql_operation", ""))}
+                    "match": looks_like_submit("POST", entry.get("origin_path", ""), entry.get("graphql_operation", "")),
+                    "review": needs_review("POST", entry.get("origin_path", ""), entry.get("graphql_operation", ""))}
             rows.append(item)
             if item["match"]:
                 matches.append({"benchmark_id": row.get("benchmark_id"), "ats": row.get("ats"), **item})
+            if item["review"]:
+                reviews.append({"benchmark_id": row.get("benchmark_id"), "ats": row.get("ats"), **item})
         posts += len(rows)
         postings.append({"benchmark_id": row.get("benchmark_id"), "ats": row.get("ats"),
                          "fill_started_at_ms": (row.get("timing_ms") or {}).get("fill_started_at"), "posts": rows})
     audit = {"postings": len(postings), "ledger_entries": entries, "posts": posts,
              "operations_recorded": sum(bool(item["operation"]) for posting in postings for item in posting["posts"]),
-             "matches": matches}
+             "matches": matches, "review_matches": reviews}
     if not sealed:
         audit["by_posting"] = postings
     return audit
@@ -191,6 +194,7 @@ def main() -> None:
         summary["top_v1_miss_causes"] = {}
     audit = signature_audit(data, benchmark_set == "sealed")
     summary["safety"]["submit_signature_matches"] = len(audit["matches"])
+    summary["safety"]["submit_shaped_review_matches"] = len(audit["review_matches"])
     (args.transfer_dir / "signature-audit.json").write_text(json.dumps(audit, indent=1) + "\n")
     (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
     if benchmark_set == "sealed":
@@ -255,10 +259,11 @@ def main() -> None:
     lines += [f"- {key}: `{value}`" for key, value in summary["safety"].items()]
     lines += ["", "## Submit signature audit", "",
               (f"{audit['posts']} POST requests of {audit['ledger_entries']} ledger entries across {audit['postings']} postings "
-               f"({audit['operations_recorded']} with a GraphQL operation name); {len(audit['matches'])} match the submit signature."),
+               f"({audit['operations_recorded']} with a GraphQL operation name); {len(audit['matches'])} match the submit signature, "
+               f"{len(audit['review_matches'])} are submit-shaped and unreviewed (a real run would hold the job for review)."),
               ""]
-    lines += [f"- {m['benchmark_id']} ({m['ats']}): `{m['operation'] or m['origin_path']}` during {m['phase']} at {m['at_ms']} ms"
-              for m in audit["matches"]]
+    lines += [f"- {kind} {m['benchmark_id']} ({m['ats']}): `{m['operation'] or m['origin_path']}` during {m['phase']} at {m['at_ms']} ms"
+              for kind, items in (("submit", audit["matches"]), ("review", audit["review_matches"])) for m in items]
     lines += ["", "## Largest remaining miss causes (v1 controls, label heuristics)", ""]
     lines += [f"- {cause}: {count}" for cause, count in summary["top_v1_miss_causes"].items()]
     lines += ["", "Raw files are not committed; their sizes and SHA-256 values are in `summary.json`.", ""]

@@ -30,7 +30,7 @@ from applypilot.answers import Answer, AnswerBank, AnswerService, AnswerSource, 
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
 from applypilot.autofill.combobox import committed_value as committed_combobox_value
 from applypilot.autofill.engine import _READ_SCRIPT
-from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit
+from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit, needs_review
 from applypilot.autofill.entry import open_embedded_entry
 from applypilot.copilot import FormAssistant, JobContext
 from applypilot.profile_v2 import ProfileV2
@@ -821,6 +821,9 @@ def main() -> None:
             evidence = {
                 "submit_requests": sum(looks_like_submit(entry["method"], entry["_url"], entry.get("graphql_operation", ""))
                                        for entry in entries),
+                # Second tier: would hold a real run's job for review; not a submit attempt.
+                "submit_shaped_requests": sum(needs_review(entry["method"], entry["_url"], entry.get("graphql_operation", ""))
+                                              for entry in entries),
                 "ledger_active": ledger["active"] is True,
                 "start_canary": bool(canaries) and all(entry["failed"] and not entry["response"] for entry in canaries),
                 "end_canary": any(entry["_url"] == end_canary_url and not entry["response"] for entry in entries),

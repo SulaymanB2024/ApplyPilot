@@ -424,3 +424,12 @@ def test_signature_audit_lists_every_post_with_its_timing_and_withholds_sealed_d
     assert audit["by_posting"][0]["fill_started_at_ms"] == 900.0
     sealed = summarize_remeasure.signature_audit(data, sealed=True)
     assert "by_posting" not in sealed and len(sealed["matches"]) == 1
+    data["postings"][0]["network_ledger"].append(
+        {"method": "POST", "origin_path": graphql, "graphql_operation": "ApiSubmitReferralForm",
+         "phase": "fill", "at_ms": 1700, "failed": True, "response": False})
+    data["postings"][0]["network_ledger"].append(
+        {"method": "POST", "origin_path": graphql, "graphql_operation": "ApiSubmitCandidateTextingConsent",
+         "phase": "fill", "at_ms": 1800, "failed": True, "response": False})
+    audit = summarize_remeasure.signature_audit(data, sealed=False)
+    assert len(audit["matches"]) == 1  # the texting-consent save is reviewed: neither tier
+    assert [(m["operation"], m["at_ms"]) for m in audit["review_matches"]] == [("ApiSubmitReferralForm", 1700)]

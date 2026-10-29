@@ -13,23 +13,31 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlsplit
 
-from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit
+from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit, needs_review
 
 
 class SubmitWatch:
     """Record submit-shaped requests from every frame of a page, observe-only."""
 
     def __init__(self) -> None:
-        self.detections: list[dict[str, str]] = []
+        self.detections: list[dict[str, str]] = []  # exact submits: possibly submitted
+        self.reviews: list[dict[str, str]] = []  # submit-shaped, unreviewed: hold the job
+        self.errors = 0
 
     def attach(self, page: Any) -> "SubmitWatch":
         page.on("request", self._seen)
         return self
 
     def _seen(self, request: Any) -> None:
-        operation = graphql_operation(request)
-        if looks_like_submit(request.method, request.url, operation):
-            parts = urlsplit(request.url)
-            self.detections.append({"method": str(request.method).upper(),
-                                    "origin_path": f"{parts.scheme}://{parts.netloc}{parts.path}",
-                                    "operation": operation})
+        # An exception raised from a request event breaks the page's next
+        # browser call, so an observer error is counted, never raised.
+        try:
+            operation = graphql_operation(request)
+            exact = looks_like_submit(request.method, request.url, operation)
+            if exact or needs_review(request.method, request.url, operation):
+                parts = urlsplit(request.url)
+                (self.detections if exact else self.reviews).append({
+                    "method": str(request.method).upper(),
+                    "origin_path": f"{parts.scheme}://{parts.netloc}{parts.path}", "operation": operation})
+        except Exception:
+            self.errors += 1

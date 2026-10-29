@@ -378,7 +378,7 @@ def test_browser_gate_in_shadow_and_late_semantics_change_block_writes_or_naviga
     engine = AutofillEngine(page, AutofillSettings(dry_run=False))
     assert engine.discover() == [] and engine.discovery_errors == ["account required at jobs.smartrecruiters.com"]
     page.locator("#host").evaluate(
-        'el => el.shadowRoot.innerHTML="<div data-sitekey=example>Applicant challenge</div>"'
+        'el => el.shadowRoot.innerHTML="<div data-automation-id=captcha style=width:300px;height:200px>Applicant challenge</div>"'
     )
     assert engine.discover() == [] and engine.discovery_errors == [
         "challenge requires user action at jobs.smartrecruiters.com"
@@ -435,6 +435,38 @@ def test_browser_nested_captured_shadow_boundaries_are_discovered(page):
     }
     assert next(f for f in fields if f.label == "Phone number").selector.count(">>>") == 2
     assert next(f for f in fields if f.label == "Country code").selector.count(">>>") == 2
+
+
+_WIDGETS = (
+    '<form><label>Email<input type="email"></label></form>'
+    '<div class="h-captcha" data-sitekey="example" style="width:300px;height:80px"></div>'
+    '<iframe srcdoc="widget" src="https://newassets.hcaptcha.com/captcha/v1/x/static/hcaptcha.html#frame=checkbox"'
+    ' style="width:300px;height:80px"></iframe>'
+    '<iframe srcdoc="badge" src="https://www.google.com/recaptcha/api2/anchor?size=invisible"'
+    ' style="width:256px;height:60px"></iframe>'
+    '<div id="challenge" style="visibility:hidden"><iframe srcdoc="puzzle"'
+    ' src="https://newassets.hcaptcha.com/captcha/v1/x/static/hcaptcha.html#frame=challenge"'
+    ' style="width:400px;height:600px"></iframe></div>'
+)
+
+
+def test_browser_a_passive_captcha_widget_is_not_a_challenge_until_one_is_shown(page):
+    mount(page, "smartrecruiters", _WIDGETS)
+    engine = AutofillEngine(page)
+    assert [field.label for field in engine.discover()] == ["Email"]  # sitekey, checkbox and badge: not a challenge
+    assert not any("challenge" in error for error in engine.discovery_errors)
+    page.locator("#challenge").evaluate("el => { el.style.visibility = 'visible'; }")  # the puzzle opens
+    assert engine.discover() == []
+    assert "challenge requires user action at jobs.smartrecruiters.com" in engine.discovery_errors
+
+
+def test_browser_a_shown_recaptcha_image_challenge_is_a_challenge(page):
+    mount(page, "smartrecruiters", '<form><label>Email<input type="email"></label></form>'
+          '<iframe srcdoc="puzzle" src="https://www.google.com/recaptcha/api2/bframe?k=example"'
+          ' style="width:400px;height:580px"></iframe>')
+    engine = AutofillEngine(page)
+    assert engine.discover() == []
+    assert "challenge requires user action at jobs.smartrecruiters.com" in engine.discovery_errors
 
 
 def test_browser_provider_challenge_is_a_gate_instead_of_an_empty_form(page):

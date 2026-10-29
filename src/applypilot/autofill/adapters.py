@@ -101,6 +101,19 @@ _DISCOVER = r"""
 _GATE = r"""
 () => {
   const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+  // A challenge the applicant would have to solve, shown on the page: not a
+  // passive or invisible widget (a sitekey, a checkbox or badge frame).
+  const CHALLENGE = 'iframe[src*="hcaptcha"][src*="frame=challenge"], iframe[src*="/recaptcha/"][src*="/bframe"], ' +
+    'iframe[src*="geo.captcha-delivery.com/captcha"], iframe[src*="arkoselabs"], iframe[src*="funcaptcha"], ' +
+    '[data-automation-id="captcha"]';
+  const shown = el => {
+    const rect = el.getBoundingClientRect();
+    if (!visible(el) || rect.width < 10 || rect.height < 10) return false;
+    for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
+      if (Number(getComputedStyle(node).opacity) === 0) return false;
+    }
+    return true;
+  };
   const roots=[document], frame_urls=[];
   let account_required=false, visible_challenge=false, application_controls=0, custom_elements=0;
   for (let i=0;i<roots.length;i++) {
@@ -112,7 +125,7 @@ _GATE = r"""
     }
     account_required ||= Array.from(roots[i].querySelectorAll('input[type="password"], [data-automation-id="signInPage"], [data-automation-id="createAccountPage"]')).some(visible);
     account_required ||= Array.from(roots[i].querySelectorAll('h1,h2,h3,[role="heading"]')).some(el => visible(el) && /^(sign in|create (an? )?account)$/i.test(el.textContent.trim()));
-    visible_challenge ||= Array.from(roots[i].querySelectorAll('iframe[src*="captcha"], [data-sitekey], [data-automation-id="captcha"]')).some(visible);
+    visible_challenge ||= Array.from(roots[i].querySelectorAll(CHALLENGE)).some(shown);
   }
   return {account_required, visible_challenge, application_controls, frame_urls, custom_elements, open_shadow_roots:roots.length-1};
 }

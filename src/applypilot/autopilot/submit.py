@@ -44,6 +44,8 @@ _APPROVED_TEXT = frozenset({"standing answer template", "exact-context user-appr
 _FICTIONAL_DOMAINS = ("example.test", "example.com", "example.org", "example.net")
 # "possibly_submitted": a submit request was seen while filling; treated as applied.
 _ATTEMPTED = frozenset({"submit_attempted", "submitted", "submit_unconfirmed", "possibly_submitted"})
+# A job whose fill sent a submit-shaped request nobody has reviewed waits for the applicant.
+_HELD = frozenset({"held_for_review"})
 
 
 @dataclass(frozen=True)
@@ -168,6 +170,8 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
         return "no_submission_ledger"
     if tracker.statuses_for(job) & _ATTEMPTED:
         return "duplicate"
+    if tracker.statuses_for(job) & _HELD:
+        return "held_for_review"
     if tracker.attempts_on(_today()) >= int(_value(settings, "daily_submit_cap", 0) or 0):
         return "cap_reached"
     return _plan_reason(output.get("plan") or {}, output.get("final_audits"))

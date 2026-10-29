@@ -373,7 +373,37 @@ class _WatchedPage(_Page):
 class _SubmitRequest:
     method = "POST"
     url = "https://jobs.ashbyhq.com/api/non-user-graphql?op=ApiSubmitSingleApplicationFormAction"
-    post_data_json = {"operationName": "ApiSubmitSingleApplicationFormAction", "variables": {"secret": "never read"}}
+    headers = {"content-type": "application/json"}
+    post_data = json.dumps({"operationName": "ApiSubmitSingleApplicationFormAction", "variables": {"secret": "never read"}})
+
+
+class _UploadRequest:
+    """Like Playwright's Request: post_data_json raises its own Error for a body that is not JSON."""
+    method = "POST"
+    url = "https://jobs.lever.co/parseResume"
+
+    def __init__(self, content_type: str, body: str) -> None:
+        self.headers = {"content-type": content_type}
+        self.post_data = body
+
+    @property
+    def post_data_json(self):
+        raise RuntimeError("POST data is not a valid JSON object")  # playwright Error is not a ValueError
+
+
+def test_the_operation_reader_never_raises_into_the_page_event_loop():
+    from applypilot.autofill.submit_signature import graphql_operation
+    from applypilot.autopilot.submit_watch import SubmitWatch
+    multipart = _UploadRequest("multipart/form-data; boundary=x", "--x\r\nContent-Disposition: form-data; name=resume\r\n\r\n%PDF-1.4\r\n--x--")
+    beacon = _UploadRequest("text/plain;charset=UTF-8", "{not json")
+    broken_json = _UploadRequest("application/json", "{not json")
+    for request in (multipart, beacon, broken_json):
+        assert graphql_operation(request) == ""
+    page = _WatchedPage()
+    watch = SubmitWatch().attach(page)
+    for request in (multipart, beacon, broken_json, object()):  # object(): no method, url or headers at all
+        page.handlers[0](request)
+    assert watch.detections == [] and watch.errors == 1  # only the attribute-less object errored, silently
 
 
 def test_a_submit_request_while_filling_queues_marks_applied_and_turns_auto_submit_off(tmp_path):
@@ -407,6 +437,61 @@ def test_a_submit_request_while_filling_queues_marks_applied_and_turns_auto_subm
     assert note.count("\n") == 1 and "Acme" in note and "autopilot enable" in note
     assert "never read" not in json.dumps(ledger.records)  # only the operationName is kept
     assert "Possibly submitted" in summary.markdown_path.read_text()
+
+
+class _ShapedRequest(_SubmitRequest):
+    post_data = json.dumps({"operationName": "ApiSubmitReferralForm", "variables": {"secret": "never read"}})
+
+
+def test_an_unreviewed_submit_shaped_request_holds_the_job_but_keeps_auto_submit_on(tmp_path):
+    page = _WatchedPage()
+
+    @contextmanager
+    def browser():
+        yield page
+
+    class Assistant:
+        def run(self, page_, profile, job, **_kwargs):
+            for handler in page_.handlers:
+                handler(_ShapedRequest())  # submit-shaped, neither an exact submit nor a reviewed fill operation
+            return _output()
+
+    called = []
+    CopilotSettings(auto_submit=True, daily_submit_cap=10).save(tmp_path)
+    job = Posting("job-1", "Acme", "Analyst", "https://jobs.ashbyhq.com/acme/1")
+    runner = AutopilotRunner(app_dir=tmp_path, discover=lambda: [job], score=lambda _job: True, browser_context=browser,
+                             assistant=Assistant(), profile=REAL, job_context=lambda value: value,
+                             settings=CopilotSettings(auto_submit=True, daily_submit_cap=10),
+                             submit=lambda *args: called.append(args))
+    summary = runner.run()
+    assert (summary.jobs[0].status, summary.jobs[0].reason, called) == (
+        "waiting", "submit_shaped_request_needs_review", [])  # queued; the gate never ran
+    ledger = SubmissionTracker(tmp_path)
+    assert ledger.statuses_for(job) == {"held_for_review"}
+    gate_dir = tmp_path / "gate"
+    gate_dir.mkdir()
+    held = SubmissionTracker(gate_dir)
+    held.record(JOB, status="held_for_review", reason="submit_shaped_request_seen_while_filling")
+    assert pre_submit_reason(JOB, _output(), _settings(gate_dir), held, REAL) == "held_for_review"
+    assert CopilotSettings.load(tmp_path).auto_submit is True  # auto-submit stays on for every other job
+    note = (tmp_path / "attention.md").read_text()
+    assert note.count("\n") == 1 and "Acme" in note and "ApiSubmitReferralForm" in note
+    assert "never read" not in json.dumps(ledger.records)
+
+
+def test_the_second_tier_holds_only_unreviewed_submit_shapes():
+    from applypilot.autofill.submit_signature import REVIEWED_FILL_OPERATIONS, needs_review
+    graphql = "https://jobs.ashbyhq.com/api/non-user-graphql"
+    assert needs_review("POST", graphql, "ApiSubmitReferralForm")
+    assert needs_review("POST", graphql, "ApiCreateApplicationDraft")
+    assert not needs_review("POST", graphql, "ApiSubmitSingleApplicationFormAction")  # the exact tier, not this one
+    for operation in REVIEWED_FILL_OPERATIONS:  # ApiSubmitCandidateTextingConsent among them
+        assert not needs_review("POST", graphql, operation)
+    assert needs_review("POST", "https://wd1.myworkdaysite.com/en-US/recruiting/example/job/123/apply")
+    assert needs_review("POST", "https://example.test/api/applications/123/draft")
+    assert not needs_review("POST", "https://jobs.lever.co/acme/0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0/apply")  # exact
+    assert not needs_review("GET", "https://example.test/api/applications/123/draft")
+    assert not needs_review("POST", "https://jobs.lever.co/parseResume")
 
 
 def test_the_submit_signature_reads_only_the_operation_name():

@@ -207,6 +207,8 @@ class AutopilotRunner:
                         return self._result(job, "skipped", "captcha_skipped")
                     if watch.detections:
                         return self._possibly_submitted(job, watch.detections)
+                    if watch.reviews:
+                        return self._held_for_review(job, watch.reviews)
                     actions = list(output.get("actions") or [])
                     verified = sum(str(item.get("status", "")) == "filled" for item in output.get("final_audits", []))
                     filled = sum(str(item.get("status", "")) == "filled" for item in actions)
@@ -265,6 +267,28 @@ class AutopilotRunner:
         os.chmod(note, 0o600)
         result = JobResult(job.job_id, job.employer, job.role, "0/0", "possibly_submitted",
                            "submit_request_seen_while_filling")
+        self._track(job, result)
+        return result
+
+    def _held_for_review(self, job: Posting, reviews: list[dict[str, str]]) -> JobResult:
+        """A submit-shaped request nobody has reviewed went out while filling.
+
+        The job waits in the queue for the applicant and is never auto-submitted;
+        auto-submit stays on for every other job.
+        """
+        from applypilot.autopilot.submit import SubmissionTracker
+        ledger = self.tracker if isinstance(self.tracker, SubmissionTracker) else SubmissionTracker(self.app_dir)
+        ledger.record(job, status="held_for_review", reason="submit_shaped_request_seen_while_filling",
+                      receipt={"requests": reviews})
+        note = self.app_dir / "attention.md"
+        with note.open("a", encoding="utf-8") as handle:
+            names = ", ".join(sorted({item["operation"] or item["origin_path"] for item in reviews}))
+            handle.write(f"- {datetime.now(UTC).isoformat()} {job.employer} — {job.role}: a request shaped like a "
+                         f"submit ({names}) was seen while filling, so this job waits for you. Check the posting "
+                         "before submitting it yourself.\n")
+        os.chmod(note, 0o600)
+        result = JobResult(job.job_id, job.employer, job.role, "0/0", "waiting",
+                           "submit_shaped_request_needs_review")
         self._track(job, result)
         return result
 
