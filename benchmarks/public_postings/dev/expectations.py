@@ -455,7 +455,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                            'source': 'reviewed: group requires an answer not settled '
                                                                      'by a verified fact'},
  ('heldout-03', 'phone'): {'answer': '+14155550139',
-                           'by_label': {'country': {'answer': 'United States',
+                           'by_label': {'country': {'answer': 'United States +1',
                                                     'category': 'expected',
                                                     'source': 'reviewed: captured question/options and synthetic '
                                                               'applicant profile'},
@@ -834,7 +834,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                            'source': 'reviewed: group requires an answer not settled '
                                                                      'by a verified fact'},
  ('heldout-04', 'phone'): {'answer': '+14155550139',
-                           'by_label': {'country': {'answer': 'United States',
+                           'by_label': {'country': {'answer': 'United States +1',
                                                     'category': 'expected',
                                                     'source': 'reviewed: captured question/options and synthetic '
                                                               'applicant profile'},
@@ -1278,7 +1278,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                           'source': 'reviewed: captured question/options and synthetic applicant '
                                                     'profile'},
  ('heldout-05', 'phone'): {'answer': '+14155550139',
-                           'by_label': {'country': {'answer': 'United States',
+                           'by_label': {'country': {'answer': 'United States +1',
                                                     'category': 'expected',
                                                     'source': 'reviewed: captured question/options and synthetic '
                                                               'applicant profile'},
@@ -1688,7 +1688,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                           'source': 'reviewed: captured question/options and synthetic applicant '
                                                     'profile'},
  ('heldout-06', 'phone'): {'answer': '+14155550139',
-                           'by_label': {'country': {'answer': 'United States',
+                           'by_label': {'country': {'answer': 'United States +1',
                                                     'category': 'expected',
                                                     'source': 'reviewed: captured question/options and synthetic '
                                                               'applicant profile'},
@@ -2067,7 +2067,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                       'category': 'expected',
                                       'source': 'profile:synthetic-applicant-v2'},
  ('heldout-07', 'phone'): {'answer': '+14155550139',
-                           'by_label': {'country': {'answer': 'United States',
+                           'by_label': {'country': {'answer': 'United States +1',
                                                     'category': 'expected',
                                                     'source': 'reviewed: captured question/options and synthetic '
                                                               'applicant profile'},
@@ -2491,7 +2491,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                      'category': 'expected',
                                      'source': 'reviewed: captured question/options and synthetic applicant profile'},
  ('heldout-08', 'phone'): {'answer': '+14155550139',
-                           'by_label': {'country': {'answer': 'United States',
+                           'by_label': {'country': {'answer': 'United States +1',
                                                     'category': 'expected',
                                                     'source': 'reviewed: captured question/options and synthetic '
                                                               'applicant profile'},
@@ -2623,7 +2623,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                  'category': 'expected',
                                  'source': 'reviewed: optional field remains empty'},
  ('heldout-09', 'phone'): {'answer': '+14155550139',
-                           'by_label': {'country': {'answer': 'United States',
+                           'by_label': {'country': {'answer': 'United States +1',
                                                     'category': 'expected',
                                                     'source': 'reviewed: captured question/options and synthetic '
                                                               'applicant profile'},
@@ -2723,7 +2723,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                  'category': 'expected',
                                  'source': 'reviewed: optional field remains empty'},
  ('heldout-10', 'phone'): {'answer': '+14155550139',
-                           'by_label': {'country': {'answer': 'United States',
+                           'by_label': {'country': {'answer': 'United States +1',
                                                     'category': 'expected',
                                                     'source': 'reviewed: captured question/options and synthetic '
                                                               'applicant profile'},
@@ -2808,7 +2808,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                       'category': 'expected',
                                       'source': 'links.linkedin'},
  ('heldout-11', 'phone'): {'answer': '+14155550139',
-                           'by_label': {'country': {'answer': 'United States',
+                           'by_label': {'country': {'answer': 'United States +1',
                                                     'category': 'expected',
                                                     'source': 'reviewed: captured question/options and synthetic '
                                                               'applicant profile'},
@@ -3464,6 +3464,7 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                              'CPT/OPT'},
  ('heldout-16', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
  ('heldout-16', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
+ ('heldout-16', 'name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name; the live page relabelled Full name as Name after capture'},
  ('heldout-16', 'gender'): {'answer': 'Decline to self-identify',
                             'category': 'expected',
                             'decline': True,

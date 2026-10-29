@@ -220,6 +220,11 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
                  r"\bwhere (?:are you|will you be) (?:currently )?(?:based|located)\b", control.label, re.I) and \
             not re.search(r"\b(?:remote|office|hybrid|relocat)", control.label, re.I):
         return SlotPrediction("contact.location", 0.95)
+    # "What city will you be working from?" asks where the job is done, not
+    # where the applicant lives: for an in-person role that is the office's
+    # city, which only the applicant's own relocation decision settles.
+    if re.search(r"\b(?:will|would) you (?:be )?(?:work|working) (?:from|in|out of)\b", control.label, re.I):
+        return SlotPrediction(UNKNOWN_SLOT, 0.0)
     if re.search(r"\bnotice\s+period\b", control.label, re.I):
         return SlotPrediction("availability.notice_period", 0.95)
     if re.search(r"\b(?:samples? of (?:your )?code|code samples?)\b", control.label, re.I):

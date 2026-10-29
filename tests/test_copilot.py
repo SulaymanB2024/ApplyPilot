@@ -378,6 +378,15 @@ def test_complete_labels_do_not_match_city_inside_capacity_or_discard_github_ins
     assert rules_baseline(control).slot=='links.github_username'
 
 
+def test_the_city_an_applicant_will_work_from_is_not_their_home_city():
+    from applypilot.decide.forms import rules_baseline
+    label='If you are accepted for this in-person position, what city will you be working from?\n✱: '
+    assert rules_baseline(FieldControl(label=label)).slot=='unknown'
+    assert rules_baseline(FieldControl(label='Which office would you work out of?')).slot=='unknown'
+    assert rules_baseline(FieldControl(label='Current city')).slot=='contact.city'
+    assert rules_baseline(FieldControl(label='From where do you intend to work?')).slot=='contact.location'
+
+
 def test_document_classifier_cannot_choose_an_unlabeled_or_photo_upload(tmp_path):
     from applypilot.profile_v2 import DocumentVariant,DocumentKind
     document=tmp_path/'resume.pdf'

@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from coverage_breakdown import breakdown
-from scoring_v2 import _identity, _question, expectations_for, score_results
+from scoring_v2 import _identity, _key, _question, expectations_for, score_results
 
 from applypilot.autofill.submit_signature import looks_like_submit
 
@@ -110,6 +110,7 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
             if audit.get("final_verified") is True and category in {"correct", "correct_unselected"}:
                 continue
             row = key.get((posting["benchmark_id"], _question(audit["field"]))) or {}
+            row = (row.get("by_label") or {}).get(_key(audit["field"].get("label"))) or row
             want = row.get("answer", row.get("answer_prefix", "decline" if row.get("decline") else
                                              "blank" if row.get("blank") else row.get("category", "no_expectation")))
             uncredited.append([audit["field"].get("control_type", ""), _question(audit["field"])[:90],
