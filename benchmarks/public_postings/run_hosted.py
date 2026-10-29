@@ -47,7 +47,9 @@ DEV_CAPTURES_SHA256 = "9bd7d464293b4cf85859eddfe9fc06b023f913892f0aca77abc548708
 # SEALED: new employers again, answer key validated and pinned before any run,
 # per-control results never exported; one run per frozen release candidate.
 # Only a sealed run can lift an ATS hold. Empty means not built yet.
-SEALED_CAPTURES_SHA256 = ""
+SEALED_CAPTURES_SHA256 = "d05279df1237aa3753ca677858930dbeebe2416acaf1ecf3b242893d1fad955f"
+# The sealed answer key is pinned with its captures: it cannot change after a run.
+SEALED_KEY_SHA256 = "63f7e306aad4b89452d6888550fe921e75ae1936b39bfb5c79fc86e71297b285"
 SETS = {"tuning": ("captures.json", CAPTURES_SHA256, "expectations_v2.py"),
         "dev": ("dev/captures.json", DEV_CAPTURES_SHA256, "dev/expectations.py"),
         "sealed": ("sealed/captures.json", SEALED_CAPTURES_SHA256, "sealed/expectations.py")}
@@ -436,6 +438,8 @@ def main() -> None:
         raise ValueError(f"the {args.set} set is scored with v2 expectations")
     if not pinned or sha256(captures) != pinned:
         raise ValueError(f"this experiment requires the pinned {args.set} corpus")
+    if args.set == "sealed" and sha256(ROOT / "sealed" / "expectations.py") != SEALED_KEY_SHA256:
+        raise ValueError("the sealed answer key changed after it was pinned")
     if applicant == ROOT / "synthetic-applicant.json" and sha256(applicant) != SYNTHETIC_SHA256:
         raise ValueError("the default v1 synthetic applicant changed")
     runtime_hash = runtime_tree_sha256()

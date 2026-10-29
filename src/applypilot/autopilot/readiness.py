@@ -29,7 +29,7 @@ MIN_CLAIMED = 100
 TUNING_CAPTURE_SHA256 = frozenset({"27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041",
                                    "9bd7d464293b4cf85859eddfe9fc06b023f913892f0aca77abc548708f5e8069"})
 # The pinned sealed captures; empty until the sealed set is built.
-SEALED_CAPTURE_SHA256: frozenset[str] = frozenset()
+SEALED_CAPTURE_SHA256: frozenset[str] = frozenset({"d05279df1237aa3753ca677858930dbeebe2416acaf1ecf3b242893d1fad955f"})
 KNOWN_ATS = ("greenhouse", "lever", "ashby", "workday", "smartrecruiters")
 FILENAME = "ats-readiness.json"
 
