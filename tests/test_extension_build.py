@@ -38,8 +38,20 @@ def test_generated_browser_programs_are_in_sync() -> None:
 def test_manifest_has_only_bounded_permissions() -> None:
     manifest = json.loads((ROOT / "extension" / "manifest.json").read_text())
     assert manifest["manifest_version"] == 3
-    assert set(manifest["permissions"]) == {"activeTab", "scripting", "storage", "sidePanel"}
+    assert manifest["permissions"] == ["activeTab", "scripting", "storage", "sidePanel"]
     assert manifest["host_permissions"] == ["http://127.0.0.1:47821/*"]
+    assert "content_scripts" not in manifest
+
+
+def test_companion_access_is_confined_to_the_background_worker() -> None:
+    for path in (ROOT / "extension" / "content").rglob("*"):
+        if path.is_file():
+            assert "fetch(" not in path.read_text() or "127.0.0.1" not in path.read_text()
+    background = (ROOT / "extension" / "background.js").read_text()
+    for message_type in ("HEALTH", "PLAN", "DOCUMENT", "RESULTS", "ANSWERS"):
+        assert f'"APPLYPILOT_{message_type}"' in background
+    assert "MESSAGE_TYPES.has(message.type)" in background
+    assert "sender.id !== chrome.runtime.id" in background
 
 
 def test_content_script_has_safety_guards() -> None:

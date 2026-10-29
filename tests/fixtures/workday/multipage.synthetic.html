@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Offline Workday flow</title>
+<!-- Synthetic, offline fixture. Later Workday pages were NOT observed publicly.
+     Tests abort all network requests. No vendor code or applicant data. -->
+<form onsubmit="window.submissions++; event.preventDefault()"><h1>Application</h1><main></main></form>
+<script>
+window.submissions=0; window.step=0; window.snapshots=[];
+const information = `<h2>My Information</h2>
+<label>First Name<input data-automation-id="legalNameSection_firstName" required></label>
+<label>Last Name<input data-automation-id="legalNameSection_lastName" required></label>
+<label>Preferred Name<input data-automation-id="preferredNameSection_firstName"></label>
+<label>Email<input data-automation-id="email" type="email" required></label>
+<label>Phone Number<input data-automation-id="phone-number__phoneNumber" type="tel"></label>
+<label>Address Line 1<input data-automation-id="addressSection_addressLine1"></label>
+<label>City<input data-automation-id="addressSection_city"></label>
+<label>Postal Code<input data-automation-id="addressSection_postalCode"></label>
+<div data-automation-id="countryDropdown"><label id="country-label">Country</label>
+<button type="button" id="country" aria-labelledby="country-label" aria-haspopup="listbox" aria-controls="countries" aria-required="true" onclick="document.querySelector('#countries').hidden=false">Select</button>
+<div id="countries" role="listbox" hidden><div role="option" onclick="document.querySelector('#country').textContent=this.textContent;this.parentElement.hidden=true">United States</div><div role="option">Canada</div></div></div>
+<div data-automation-id="countryRegion"><label id="region-label">State</label>
+<button type="button" id="region" aria-labelledby="region-label" aria-haspopup="listbox" aria-controls="regions" onclick="document.querySelector('#regions').hidden=false">Select</button>
+<div id="regions" role="listbox" hidden><div role="option" onclick="document.querySelector('#region').textContent=this.textContent;this.parentElement.hidden=true">Texas</div></div></div>
+<button type="button" onclick="next()">Save and Continue</button>`;
+const education = `<fieldset data-automation-id="education-0"><legend>Education</legend><label>School<input required></label><label>Degree<select><option value="">Select</option><option>BS</option><option>MS</option></select></label><label>Major<input></label><label>Graduation Date<input type="date"></label><label>Currently study here<input type="checkbox"></label></fieldset>`;
+const experience = `<fieldset data-automation-id="workExperience-0"><legend>Experience</legend><label>Company<input required></label><label>Job Title<input required></label><label>Location<input></label><label>From Month<input type="number" min="1" max="12"></label><label>From Year<input type="number"></label><label>To Month<input type="number" min="1" max="12"></label><label>To Year<input type="number"></label><label>Currently work here<input type="checkbox"></label></fieldset>`;
+const history = `<h2>My Experience</h2><section data-automation-id="educationSection">${education}<button type="button" onclick="add('education',this)">Add</button></section><section data-automation-id="workExperienceSection">${experience}<button type="button" onclick="add('experience',this)">Add</button></section><label>Resume<input type="file" data-automation-id="file-upload-input-ref"></label><button type="button" onclick="next()">Save and Continue</button>`;
+const questions = `<h2>Application Questions</h2><label>Are you authorized to work?<select required><option value="">Select</option><option>Yes</option><option>No</option></select></label><label>Describe your interest<textarea></textarea></label><button type="button" onclick="next()">Save and Continue</button>`;
+const disclosures = `<h2>Voluntary Disclosures</h2><label>I agree to the privacy terms<input type="checkbox" required></label><label>Gender<select><option value="">Select</option><option>Decline</option></select></label><button type="button" onclick="next()">Save and Continue</button>`;
+const review = `<h2>Review</h2><button type="submit">Submit Application</button>`;
+const steps=[information,history,questions,disclosures,review];
+function add(kind,button) { button.insertAdjacentHTML('beforebegin',kind==='education'?education:experience); }
+function next(){
+ window.snapshots.push(Array.from(document.querySelector('main').querySelectorAll('input,textarea,select,button[aria-haspopup="listbox"]')).map(el => el.type==='checkbox'?el.checked:el.tagName==='BUTTON'?el.textContent:el.type==='file'?Array.from(el.files).map(f=>f.name):el.value));
+ window.step++; document.querySelector('main').innerHTML=steps[window.step];
+}
+document.querySelector('main').innerHTML=steps[0];
+</script></html>

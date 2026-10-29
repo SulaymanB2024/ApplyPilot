@@ -98,7 +98,7 @@ def test_suggestions_never_become_ready_by_default() -> None:
     assert field.suggested_value["state"] == "needs_review"
 
 
-def test_best_effort_requires_flag_live_run_and_exact_job_approval() -> None:
+def test_best_effort_flags_and_job_dict_never_confirm_a_model_guess() -> None:
     assistant, plan, client = _choice_plan()
     service = AnswerService(AnswerBank(), llm_client=client)
     approval = {"approved": True, "job_url": plan.job.url}
@@ -107,7 +107,7 @@ def test_best_effort_requires_flag_live_run_and_exact_job_approval() -> None:
     assert assistant.suggest(plan, service, best_effort_ai_answers=True,
                              approval_binding={"approved": True, "job_url": "https://jobs.example.test/other"},
                              dry_run=False).fields[0].state == "needs_review"
-    ready = assistant.suggest(plan, service, best_effort_ai_answers=True,
+    proposal = assistant.suggest(plan, service, best_effort_ai_answers=True,
                               approval_binding=approval, dry_run=False).fields[0]
-    assert ready.state == "ready"
-    assert ready.value == "Remote"
+    assert proposal.state == "needs_review" and proposal.value is None
+    assert proposal.suggested_value["value"] == "Remote"

@@ -228,6 +228,20 @@ def test_hosted_semantic_link_prompts_use_explicit_profile_links():
     assert [field.value for field in plan.fields] == ['https://github.com/example-candidate', 'https://example.test/']
 
 
+def test_job_specific_submission_never_uses_a_profile_link():
+    profile = ProfileV2.model_validate({'links': [
+        {'label': 'website', 'url': 'https://example.test/'},
+    ]})
+    labels = ['Exercise Submission (Shared URL)', 'Writing sample', 'Portfolio website']
+    fields = [FieldState(str(index), 'https://jobs.example.test/apply', f'#f{index}', 'input', 'url', label)
+              for index, label in enumerate(labels)]
+
+    plan = FormAssistant().plan(fields, profile, JobContext('https://jobs.example.test/apply', 'Example', 'Engineer'))
+
+    assert [field.state for field in plan.fields] == ['needs_review', 'needs_review', 'ready']
+    assert [field.value for field in plan.fields] == [None, None, 'https://example.test/']
+
+
 def test_human_answer_can_resolve_exact_job_review_without_becoming_a_global_fact():
     bank = AnswerBank()
     job = JobContext('https://jobs.lever.co/example/a/apply', 'Example', 'Intern')
@@ -273,7 +287,7 @@ def test_individual_required_checkboxes_do_not_share_obligations_or_approvals():
     updated = FormAssistant(answer_bank=bank).plan(fields, ProfileV2(), job)
     assert updated.fields[0].state == 'held_for_approval' and updated.fields[0].value is None
     assert updated.fields[1].state == 'held_for_approval'
-    assert updated.to_dict()['required_unresolved'] == []
+    assert updated.to_dict()['required_unresolved'] == ['0', '1']
 
 
 def test_duplicate_text_prompts_keep_section_and_field_identity():
@@ -320,7 +334,7 @@ def test_complete_consent_statement_is_visible_and_bound_to_saved_approval():
     changed = [replace(f,nearby_text='Phone. I consent to promotional messages for all future jobs.') for f in fields]
     updated = FormAssistant(answer_bank=bank).plan(changed,ProfileV2(),job)
     assert all(f.state=='held_for_approval' for f in updated.fields)
-    assert updated.to_dict()['required_unresolved'] == []
+    assert updated.to_dict()['required_unresolved'] == ['Yes']
 
 
 def test_reviewed_apply_navigation_preserves_posting_identity_and_rejects_drift(tmp_path):

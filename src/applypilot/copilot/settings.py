@@ -34,7 +34,7 @@ class CopilotSettings(BaseModel):
     continuous_fill: bool = False
     auto_continue: bool = False
     hide_drafts: bool = False
-    best_effort_ai_answers: bool = False
+    best_effort_ai_answers: bool = Field(default=False, description="Suggestions remain review-only; this compatibility setting never confirms model guesses.")
     use_application_email: bool = False
     application_email: str = ""
     resume_filename_style: Literal["profile", "original"] = "profile"
@@ -64,4 +64,3 @@ class CopilotSettings(BaseModel):
             if os.path.exists(temporary):
                 os.unlink(temporary)
         return path
-

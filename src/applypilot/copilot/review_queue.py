@@ -9,36 +9,48 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import shlex
-from datetime import date, datetime, time, timezone
+from dataclasses import asdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 from urllib.parse import urlsplit
 
-
-def _deadline(value: object) -> datetime | None:
-    if not value:
-        return None
-    text = str(value).strip()
-    try:
-        if len(text) == 10:
-            return datetime.combine(date.fromisoformat(text), time.max, tzinfo=timezone.utc)
-        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
-        return parsed.replace(tzinfo=parsed.tzinfo or timezone.utc).astimezone(timezone.utc)
-    except ValueError:
-        return None
+from applypilot.aggregation.timing import Deadline, DeadlineKind
+from applypilot.identity import canonical_posting_url
 
 
-def _first_deadline(row: Mapping[str, Any], plan: Mapping[str, Any]) -> datetime | None:
+def _deadline(value: object) -> Deadline:
+    if isinstance(value, Mapping):
+        try:
+            return Deadline.from_dict(value)
+        except (ValueError, TypeError, KeyError):
+            return Deadline()
+    if isinstance(value, str) and value.strip():
+        # Legacy strings retain unknown certainty; they never create a midnight
+        # cutoff or silently expire a job.
+        try:
+            return Deadline.from_metadata({"deadline_kind": "DATE" if len(value) == 10 else "INSTANT", "deadline_value": value})
+        except (ValueError, KeyError):
+            pass
+    return Deadline()
+
+
+def _first_deadline(row: Mapping[str, Any], plan: Mapping[str, Any]) -> Deadline:
+    metadata = row.get("metadata") if isinstance(row.get("metadata"), Mapping) else {}
     job = plan.get("job") if isinstance(plan.get("job"), Mapping) else {}
-    # InternshipDeadlines imports have used each of these names over time.  A
-    # saved plan value wins because it is the artifact being approved.
-    for source in (plan, job, row):
-        for key in ("application_deadline", "deadline", "closes_at", "close_date"):
+    # A corrected canonical unknown deadline must not resurrect an old date
+    # from a saved proposal. Presence, including UNKNOWN, is authoritative.
+    for source in (row, metadata):
+        if "deadline" in source:
+            return _deadline(source["deadline"])
+    for source in (row, metadata, plan, job):
+        for key in ("deadline", "application_deadline", "closes_at", "close_date"):
             parsed = _deadline(source.get(key))
-            if parsed is not None:
+            if parsed.kind is not DeadlineKind.UNKNOWN:
                 return parsed
-    return None
+    return Deadline()
 
 
 def _ats(plan: Mapping[str, Any], url: str) -> str:
@@ -71,7 +83,9 @@ def build_review_queue(
 ) -> dict[str, Any]:
     """Build deterministic pending-job data from workflow, plan, and tracker rows."""
     current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    tracked = {str(item.get("canonical_url") or ""): str(item.get("current_status") or "") for item in tracker_records}
+    records = list(tracker_records)
+    tracked = {canonical_posting_url(str(item["canonical_url"])): item for item in records if item.get("canonical_url")}
+    by_posting = {str(item["posting_id"]): item for item in records if item.get("posting_id")}
     jobs: list[dict[str, Any]] = []
     for row in rows:
         candidate = str(row.get("candidate_id") or "")
@@ -80,25 +94,35 @@ def build_review_queue(
             continue
         job = plan.get("job") if isinstance(plan.get("job"), Mapping) else {}
         url = str(job.get("url") or row.get("official_url") or row.get("canonical_url") or "")
-        if tracked.get(url, "drafted") != "drafted":
+        record = by_posting.get(str(row.get("posting_id") or ""), tracked.get(canonical_posting_url(url), {}))
+        stage = str(row.get("stage") or record.get("stage") or record.get("workflow_stage") or "saved")
+        if stage == "ats_confirmed" or record.get("has_ats_receipt"):
+            continue
+        if record.get("manual_status") or (record.get("current_status") not in {None, "", "drafted"} and stage == "saved"):
             continue
         closes = _first_deadline(row, plan)
-        if closes is not None and closes < current:
+        metadata = row.get("metadata") if isinstance(row.get("metadata"), Mapping) else {}
+        if closes.expired(current) or metadata.get("availability") in {"closed", "withdrawn"}:
             continue
         fields = [field for field in plan.get("fields", []) if isinstance(field, Mapping)]
         states = [str(field.get("state") or "") for field in fields]
+        drafted = [field for field in fields if (
+            str(field.get("state")) == "drafted" or field.get("drafted_value") is not None or
+            (isinstance(field.get("suggested_value"), Mapping) and
+             field["suggested_value"].get("state") == "drafted")
+        )]
         counts = {
-            "filled": sum(state in {"ready", "filled", "correct", "correct_unselected"} for state in states),
+            "ready": sum(state == "ready" for state in states),
+            "filled": sum(state in {"filled", "correct", "correct_unselected"} for state in states),
             "needs_review": sum(state in {"needs_review", "skipped", "failed"} for state in states),
             "held": sum(state in {"held", "held_for_approval"} for state in states),
-            "drafted": sum(state == "drafted" for state in states),
+            "drafted": len(drafted),
         }
         consent_fields = [field for field in fields if str(field.get("state")) in {"held", "held_for_approval"} and (
             str(field.get("slot") or "").casefold() == "consent" or
             any(word in (str(field.get("label") or "") + " " + str(field.get("reason") or "")).casefold()
                 for word in ("consent", "agree", "certify", "privacy", "attest"))
         )]
-        drafted = [field for field in fields if str(field.get("state")) == "drafted" or field.get("drafted_value") is not None]
         gates = list(plan.get("gates") or [])
         account_gate = plan.get("account_gate")
         if not isinstance(account_gate, Mapping) and isinstance(plan.get("gate"), Mapping):
@@ -121,31 +145,38 @@ def build_review_queue(
             "--run-id", shlex.quote(run_id), "--candidate", shlex.quote(candidate),
             "--plan-digest", shlex.quote(digest),
         ))
-        days = (closes.date() - current.date()).days if closes else None
+        if stage in {"attempted", "unconfirmed"}:
+            gates.append("reconcile_existing_attempt")
+            command = "Reconcile the existing exact attempt before approval."
         jobs.append({
             "candidate_id": candidate,
             "employer": str(job.get("employer") or row.get("company") or ""),
             "role": str(job.get("title") or row.get("title") or ""),
             "ats": _ats(plan, url), "url": url,
-            "deadline": closes.isoformat() if closes else None,
-            "closes": f"closes in {days} days" if days is not None else "no deadline",
+            "deadline": asdict(closes),
+            "closes": closes.label(), "stage": stage,
+            "attempts": row.get("attempts") or record.get("attempts") or [],
             "plan_digest": digest, "counts": counts,
             "unresolved_required_fields": _labels(fields, plan.get("required_unresolved") or []),
             "consents": [str(field.get("label") or field.get("field_id") or "") for field in consent_fields],
-            "drafted_answers": [{"question": str(field.get("label") or field.get("field_id") or ""),
-                                  "answer": field.get("drafted_value", field.get("suggested_value"))} for field in drafted],
+            "drafted_answers": [{
+                "question": str(field.get("label") or field.get("field_id") or ""),
+                "answer": (field.get("suggested_value") or {}).get("value")
+                if isinstance(field.get("suggested_value"), Mapping)
+                else field.get("drafted_value"),
+            } for field in drafted],
             "gates": list(dict.fromkeys(str(gate) for gate in gates if gate)),
             "account_gate": dict(account_gate) if isinstance(account_gate, Mapping) else None,
             "approve_command": command,
         })
-    jobs.sort(key=lambda item: (item["deadline"] is None, item["deadline"] or "", item["employer"].casefold(), item["candidate_id"]))
+    jobs.sort(key=lambda item: (Deadline.from_dict(item["deadline"]).sort_key(), item["employer"].casefold(), item["candidate_id"]))
     return {"schema_version": "applypilot.review-queue.v1", "run_id": run_id, "approval_is_per_job": True,
             "read_only": True, "jobs": jobs}
 
 
 def load_review_queue(run_id: str, store: Any, tracker: Any, *, now: datetime | None = None) -> dict[str, Any]:
     """Read the current run's saved plans and drafted application records."""
-    rows = store.shortlist(run_id, limit=100)
+    rows = store.queue(run_id) if hasattr(store, "queue") else store.shortlist(run_id, limit=100)
     plans: dict[str, Mapping[str, Any]] = {}
     root = store.source_run_dir(run_id) / "copilot"
     for row in rows:
@@ -172,9 +203,9 @@ def render_html(queue: Mapping[str, Any]) -> str:
         cards.append(f'''<article><h2>{esc(job["employer"])} — {esc(job["role"])}</h2>
 <p><strong>ATS:</strong> {esc(job["ats"])} · <strong>{esc(job["closes"])}</strong></p>
 <p><strong>URL:</strong> {link}</p><p><strong>Plan digest:</strong> <code>{esc(job["plan_digest"])}</code></p>
-<p class="counts">Filled {counts["filled"]} · Needs review {counts["needs_review"]} · Held {counts["held"]} · Drafted {counts["drafted"]}</p>
+<p class="counts">Planned ready {counts["ready"]} · Verified filled {counts["filled"]} · Needs review {counts["needs_review"]} · Held {counts["held"]} · Drafted {counts["drafted"]}</p>
 <h3>Unresolved required fields</h3><ul>{items(job["unresolved_required_fields"])}</ul>
-<h3>Consents checked only on approval</h3><ul>{items(job["consents"])}</ul>
+<h3>Held consent choices requiring explicit approval</h3><ul>{items(job["consents"])}</ul>
 <h3>Drafted answers awaiting approval</h3><ul>{items(drafts)}</ul>
 <h3>Gates</h3><ul>{items(job["gates"])}</ul>
 <h3>Exact approval command</h3><pre><code>{esc(job["approve_command"])}</code></pre></article>''')
@@ -185,6 +216,11 @@ def render_html(queue: Mapping[str, Any]) -> str:
 
 
 def write_html(queue: Mapping[str, Any], destination: Path) -> Path:
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(render_html(queue), encoding="utf-8")
+    destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if destination.is_symlink():
+        raise ValueError("review output must not be a symlink")
+    descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    os.fchmod(descriptor, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        handle.write(render_html(queue))
     return destination

@@ -1508,6 +1508,7 @@ class WorkflowStore:
         campaign_id: str = "",
         season: str = "",
         action_policy: BrowserInterventionPolicy | None = None,
+        consent_choices: dict[str, dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         ids = tuple(dict.fromkeys(str(value) for value in candidate_ids if str(value)))
         if not 1 <= len(ids) <= 5:
@@ -1529,6 +1530,9 @@ class WorkflowStore:
             campaign = self.campaign_status(campaign_id)
             if campaign["confirmed"][season] + max_submissions > campaign["targets"][season]:
                 raise WorkflowError("approval could exceed the campaign season target")
+        if consent_choices is not None and (not isinstance(consent_choices, dict) or set(consent_choices) - set(ids)
+                                            or any(not isinstance(value, dict) for value in consent_choices.values())):
+            raise WorkflowError("consent choices must bind only the exact approved candidates")
         fact_snapshot_path = self._validated_fact_snapshot(run_id, form_fact_digest)
         bindings: dict[str, Any] = {}
         for candidate_id in ids:
@@ -1562,7 +1566,9 @@ class WorkflowStore:
             if form_review.get("fact_snapshot_path") != str(fact_snapshot_path):
                 raise WorkflowError(f"candidate {candidate_id} fact snapshot changed after dry-run")
             self._validate_persisted_evidence(form_review)
-            copilot_digest = self._copilot_plan_digest(run_id, candidate_id, form_fact_digest)
+            choices = (consent_choices or {}).get(candidate_id, {})
+            copilot_digest = self._copilot_plan_digest(run_id, candidate_id, form_fact_digest,
+                                                      consent_holds=choices, require_consents=True)
             if form_review.get("copilot_plan_digest", "") != copilot_digest:
                 raise WorkflowError("current form plan lacks a matching verified dry-run")
             bindings[candidate_id] = {
@@ -1572,6 +1578,7 @@ class WorkflowStore:
                 "form_fact_digest": form_fact_digest,
                 "fact_snapshot_path": str(fact_snapshot_path),
                 "copilot_plan_digest": copilot_digest,
+                "consent_holds": choices,
             }
         issued = datetime.now(timezone.utc)
         approval_id = "approval-" + secrets.token_hex(12)
@@ -1696,7 +1703,8 @@ class WorkflowStore:
                     f"candidate {candidate_id} already has legacy submission state {legacy_outcome}"
                 )
             binding = bindings.get(candidate_id) or {}
-            if binding.get("copilot_plan_digest", "") != self._copilot_plan_digest(run_id, candidate_id, form_fact_digest):
+            if binding.get("copilot_plan_digest", "") != self._copilot_plan_digest(run_id, candidate_id, form_fact_digest,
+                                                                                      consent_holds=binding.get("consent_holds") or {}, require_consents=True):
                 raise WorkflowError("approved form plan changed after review")
             if (
                 binding.get("canonical_url") != row["canonical_url"]
@@ -1735,11 +1743,15 @@ class WorkflowStore:
                 **action_contract,
                 "response_path": str(response_path),
             }
+            if binding.get("consent_holds"):
+                request["consent_approval"] = self._consent_approval_payload(approval, candidate_id, binding)
             if binding.get("copilot_plan_digest"):
                 request["copilot_plan_digest"] = binding["copilot_plan_digest"]
                 request["copilot_plan_path"] = str(run_dir / "copilot" / f"{candidate_id}.plan.json")
                 request["copilot_instructions"] = [
                     "Read the exact local plan and verify copilot_plan_digest before any action.",
+                    "Consent holds remain untouched unless consent_approval binds explicit per-field choices to this exact job, plan and facts.",
+                    "An application approval alone never affirms a consent. Respect browser-tool confirmation requirements at action time.",
                     "Use only the reviewed values and documents in that plan; suggestions remain unapproved.",
                     "If application_binding exists, verify its evidence and follow only its exact Apply destination from official_url; stop on navigation drift.",
                     "Verify all current values after other writes, then return copilot_plan_digest exactly as supplied.",
@@ -1766,15 +1778,26 @@ class WorkflowStore:
             return request_path
         return None
 
-    def _copilot_plan_digest(self, run_id: str, candidate_id: str, fact_digest: str) -> str:
+    @staticmethod
+    def _consent_approval_payload(approval: sqlite3.Row, candidate_id: str, binding: dict[str, Any]) -> dict[str, Any]:
+        return {"approval_id": approval["approval_id"], "run_id": approval["run_id"],
+                "status": "active", "expires_at": approval["expires_at"], "bindings": {candidate_id: binding}}
+
+    def _copilot_plan_digest(self, run_id: str, candidate_id: str, fact_digest: str, *,
+                             consent_holds: dict[str, Any] | None = None, require_consents: bool = False) -> str:
         """Optional local form plans supplement, and never replace, ATS evidence."""
         from applypilot.copilot.service import checked_plan
         path = self._run_dir(run_id) / "copilot" / f"{candidate_id}.plan.json"
         if not path.exists():
+            if consent_holds:
+                raise WorkflowError("consent choices require a saved reviewed form plan")
             return ""
         row = self._candidate(run_id, candidate_id)
         try:
-            plan = checked_plan(path, official_url=row["canonical_url"], fact_digest=fact_digest)
+            plan = checked_plan(path, official_url=row["canonical_url"], fact_digest=fact_digest, allow_held=True)
+            if require_consents:
+                from applypilot.copilot.consents import consent_choice_values
+                consent_choice_values(plan, consent_holds or {})
         except (ValueError, KeyError, TypeError) as exc:
             raise WorkflowError("form plan requires renewed review: " + str(exc)) from exc
         corrected = self.connection.execute(
@@ -2015,6 +2038,9 @@ class WorkflowStore:
                 raise WorkflowError("browser request approval run mismatch")
             bindings = json.loads(approval["bindings_json"])
             binding = bindings.get(candidate_id) or {}
+            expected_consent = self._consent_approval_payload(approval, candidate_id, binding) if binding.get("consent_holds") else None
+            if request.get("consent_approval") != expected_consent:
+                raise WorkflowError("browser request consent approval binding mismatch")
             if (
                 binding.get("canonical_url") != row["canonical_url"]
                 or binding.get("material_digest") != row["material_digest"]

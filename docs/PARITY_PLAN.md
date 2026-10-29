@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Copilot parity plan (October 28, 2026)
 
 Sulayman asked for ApplyPilot to have all of Simplify Copilot's functionality.

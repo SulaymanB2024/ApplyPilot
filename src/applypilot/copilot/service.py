@@ -16,10 +16,12 @@ from applypilot.answers.drafts import build_narrative_draft, is_optional_additio
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.autofill.job_context import page_job_location
+from applypilot.autofill.protection import protected_option_field
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
-from applypilot.decide.forms.eeo import choose_eeo_option
+from applypilot.decide.forms.eeo import choose_eeo_option, eeo_category
 from applypilot.profile_v2 import ProfileV2, DocumentVariant, JobDocumentContext, migrate_legacy_profile, select_documents
 from applypilot.recipes import match_recipe
 from applypilot.tracker import ApplicationRecord, ApplicationTracker, CapturedAnswer
@@ -36,6 +38,7 @@ class JobContext:
     title: str
     requisition_id: str = ""
     description: str = ""
+    location: str | None = None
 
 
 @dataclass(frozen=True)
@@ -57,6 +60,8 @@ class FieldProposal:
     group_required: bool = False
     answer_context_key: str = ""
     context_text: str = ""
+    option_label: str = ""
+    option_value: str = ""
 
 
 @dataclass(frozen=True)
@@ -75,13 +80,13 @@ class FormPlan:
         data = asdict(self)
         data["counts"] = {state: sum(f.state == state for f in self.fields) for state in ("ready", "held_for_approval", "needs_review", "skipped")}
         data["holds"] = [asdict(hold) for hold in self.holds]
-        unresolved = {f.field_id for f in self.fields if f.required and f.state != "held_for_approval" and (
+        unresolved = {f.field_id for f in self.fields if f.required and (
             f.state != "ready" or (f.control_type in {"checkbox", "radio"} and f.value is not True)
         )}
         groups = {f.group_id for f in self.fields if f.group_id and f.group_required}
         for group in groups:
             members = [f for f in self.fields if f.group_id == group]
-            if not any((f.state == "ready" and f.value is True) or f.state == "held_for_approval" for f in members):
+            if not any(f.state == "ready" and f.value is True for f in members):
                 unresolved.add(members[0].field_id)
         data["required_unresolved"] = sorted(unresolved)
         data["submission_authorized"] = False
@@ -91,32 +96,28 @@ class FormPlan:
     def approved_hold_values(self, approval: Mapping[str, Any]) -> dict[str, Any]:
         """Validate and expose hold writes from an exact-plan approval record."""
         payload = self.to_dict()
-        binding = approval.get("copilot_plan_digest", approval.get("plan_digest"))
-        if binding != payload["sha256"]:
-            raise ValueError("consent approval belongs to another form plan")
-        choices = approval.get("consent_holds")
+        from datetime import datetime, timezone
+        from .consents import consent_choice_values
+        if not approval.get("approval_id") or approval.get("status") != "active":
+            raise ValueError("consent writes require an active canonical approval")
+        expires = datetime.fromisoformat(str(approval.get("expires_at") or ""))
+        if expires.tzinfo is None or expires <= datetime.now(timezone.utc):
+            raise ValueError("consent approval is expired or has no timezone")
+        bindings = approval.get("bindings")
+        if not isinstance(bindings, Mapping):
+            raise ValueError("consent writes require canonical per-candidate bindings")
+        matches = [binding for binding in bindings.values() if isinstance(binding, Mapping)
+                   and binding.get("copilot_plan_digest") == payload["sha256"]
+                   and binding.get("canonical_url") == canonicalize_url(self.job.url)]
+        if len(matches) != 1:
+            raise ValueError("consent approval belongs to another form plan or job")
+        binding = matches[0]
+        if not self.source_fact_digest or binding.get("form_fact_digest") != self.source_fact_digest:
+            raise ValueError("consent approval facts do not match the reviewed plan")
+        choices = binding.get("consent_holds")
         if not isinstance(choices, Mapping):
             raise ValueError("consent approval must list held field ids and choices")
-        known = {hold.field_id: hold for hold in self.holds}
-        if set(choices) != set(known):
-            raise ValueError("consent approval must match every held field id exactly")
-        result: dict[str, Any] = {}
-        for field_id, choice in choices.items():
-            hold = known[field_id]
-            field = next(item for item in self.fields if item.field_id == field_id)
-            checkbox_boolean = field.control_type == "checkbox" and isinstance(choice, bool)
-            if choice is None or (hold.options and choice not in hold.options and not checkbox_boolean):
-                raise ValueError(f"invalid approved consent choice for {field_id}")
-            if not hold.options and not isinstance(choice, bool):
-                raise ValueError(f"invalid approved consent choice for {field_id}")
-            if field.control_type == "radio":
-                result[field_id] = str(choice).strip().casefold() in {
-                    field.label.strip().casefold(),
-                    *(option.strip().casefold() for option in field.options if len(field.options) == 1),
-                }
-            else:
-                result[field_id] = choice
-        return result
+        return consent_choice_values(payload, choices)
 
 
 def digest(value: Any) -> str:
@@ -178,7 +179,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
     if slot.startswith("contact."):
         key = slot.split(".", 1)[1]
         if key == "phone_country_code":
-            key = "country"
+            key = "phone"
         if key in {"city_region", "location"}:
             keys = ("city", "region") if key == "city_region" else ("city", "region", "country")
             if all(not _review_pending(profile, "contact." + item) and getattr(profile.contact, item) for item in keys):
@@ -212,8 +213,12 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
     return None
 
 
-_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|confirm|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
+_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|confirm|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
+_JOB_SPECIFIC_SUBMISSION = re.compile(
+    r"\b(submission|exercise|assignment|take[ -]?home|work sample|writing sample|case stud(?:y|ies))\b",
+    re.I,
+)
 
 
 def _field_category(slot: str, text: str, control_type: str) -> str:
@@ -232,7 +237,9 @@ def _field_category(slot: str, text: str, control_type: str) -> str:
         return "experience"
     if slot.startswith("documents.") or control_type == "file":
         return "documents"
-    if re.search(r"\b(work authori[sz]|sponsor|citizen|visa)\b", text, re.I):
+    if slot in {"screening.work_authorization", "screening.sponsorship", "screening.citizenships", "screening.permanent_residencies"} or re.search(
+        r"\b(work authori[sz]\w*|authori[sz]\w* to work|sponsor\w*|citizen\w*|visas?)\b", text, re.I,
+    ):
         return "work_authorization"
     if control_type == "textarea" or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b", text, re.I):
         return "narrative"
@@ -265,6 +272,11 @@ class FormAssistant:
             recipe = next(iter(matches.values())) if len(matches) == 1 else None
         results: list[FieldProposal] = []
         group_answers = answer_groups(fields, profile)
+        held_group_ids = {
+            field.group_id for field in fields if field.group_id and _LEGAL.search(
+                " ".join((field.section_heading, field.label, field.nearby_text))
+            )
+        }
         holds: list[ConsentHold] = []
         profile_data = profile.model_dump(mode="json")
         variants = list(documents)
@@ -280,7 +292,7 @@ class FormAssistant:
                 document_bindings[kind] = {"document_id": variant.document_id, "path": str(path.resolve()), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         for field in fields:
             grouped = field.control_type in {"radio", "checkbox"} and bool(field.group_id)
-            question = field.section_heading if grouped and field.section_heading else field.label
+            question = field.section_heading if (grouped or not field.label.strip()) and field.section_heading else field.label
             if not grouped and field.section_heading and field.section_heading.casefold() not in question.casefold():
                 question = field.section_heading + ": " + question
             choices = field.options or ((field.label,) if field.control_type == "checkbox" else ())
@@ -299,9 +311,29 @@ class FormAssistant:
             reason = "no confirmed profile mapping"
             state = "needs_review"
             reviewed_text = question + (" " + field.nearby_text if grouped else "")
-            screening_answer = answer_screening_question(control, profile_data, classifier=self.classifier)
+            job_specific_submission = bool(
+                field.control_type in {"text", "url"} and _JOB_SPECIFIC_SUBMISSION.search(reviewed_text)
+            )
+            screening_answer = answer_screening_question(
+                control, profile_data, classifier=self.classifier, job_location=job.location,
+            )
+            # Provider suggestions do not exist during planning.  A complete,
+            # reviewed profile location authorizes typing only; the engine must
+            # still observe and commit exactly one city/region suggestion.
+            plain_location = (
+                field.control_type in {"location-autocomplete", "custom-dropdown"}
+                and field.label.strip().casefold().rstrip(" *:") == "location"
+            )
+            if field.control_type == "location-autocomplete" or plain_location:
+                slot, confidence = "contact.location", 0.99
             # Attestations and consents never take a screening answer.
-            if _LEGAL.search(reviewed_text):
+            confirm_email = field.control_type in {"email", "text"} and bool(re.fullmatch(
+                r"(?:please )?(?:confirm|re[- ]?enter|repeat)(?: your)? e[- ]?mail(?: address)?[?*. :]*",
+                field.label.strip(), re.I,
+            ))
+            legal_match = bool(_LEGAL.search(reviewed_text)) and not confirm_email
+            group_consent_hold = field.group_id in held_group_ids
+            if legal_match or group_consent_hold:
                 hold = classify_consent(
                     field.field_id, reviewed_text, required=field.required,
                     options=choices, control_type=field.control_type,
@@ -310,14 +342,25 @@ class FormAssistant:
                     state = "held_for_approval"
                     reason = "consent choice requires exact-job approval"
                     holds.append(hold)
+                elif group_consent_hold:
+                    state = "held_for_approval"
+                    reason = "group contains a consent choice requiring exact-job approval"
                 else:
                     reason = "applicant must review this question explicitly"
+            elif field.control_type == "location-autocomplete" or plain_location:
+                value = _profile_value(profile, "contact.location")
+                if value:
+                    state, reason = "ready", "explicit reviewed profile location"
             elif screening_answer.state == "filled":
                 slot, confidence = screening_answer.slot, screening_answer.confidence
                 value, reason, state = screening_answer.value, screening_answer.reason, "ready"
             elif _SENSITIVE.search(reviewed_text):
                 reason = "applicant must review this question explicitly"
-                eeo_option = choose_eeo_option(question, choices, profile.eeo)
+                category = eeo_category(question)
+                eeo_option = (
+                    None if category is None or _review_pending(profile, f"eeo.{category}")
+                    else choose_eeo_option(question, choices, profile.eeo)
+                )
                 if eeo_option is not None:
                     value = (field.label.strip().casefold() == eeo_option.strip().casefold() or
                              field.option_value.strip().casefold() == eeo_option.strip().casefold()) \
@@ -335,7 +378,7 @@ class FormAssistant:
                 if field.control_type == "file" and kind in document_bindings:
                     value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
             # A model score can prioritize review; it cannot establish a fact.
-            elif rule.slot != "unknown":
+            elif rule.slot != "unknown" or slot == "contact.email":
                 value = _profile_value(profile, slot)
                 if slot == "contact.email" and self.settings.use_application_email and self.settings.application_email.strip():
                     value = self.settings.application_email.strip()
@@ -343,7 +386,7 @@ class FormAssistant:
                     state, reason = "ready", "explicit reviewed profile value"
             # Only a human-approved, exact-context answer can resolve these
             # questions. Similarity and generated proposals never can.
-            hard_blocked = bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
+            hard_blocked = job_specific_submission or bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
             if state not in {"ready", "held_for_approval"} and not hard_blocked:
                 saved = self.answer_bank.lookup(
                     field.field_id, question, context_key=answer_binding, choices=choices,
@@ -352,8 +395,16 @@ class FormAssistant:
                     value, state, reason = saved.value, "ready", "exact-context user-approved answer"
             if state == "ready" and field.options and field.control_type not in {"radio", "checkbox"}:
                 if slot == "contact.phone_country_code":
-                    prefix = str(value).strip().casefold()
-                    matches = [option for option in field.options if option.strip().casefold().startswith(prefix + " ")]
+                    phone = re.match(r"^\s*\+(\d+)", str(value))
+                    offered = [(option, match.group(1)) for option in field.options
+                               if (match := re.search(r"\+(\d{1,3})\b", option))]
+                    codes = {code for _, code in offered if phone and phone.group(1).startswith(code)}
+                    code = max(codes, key=len) if codes else None
+                    matches = [option for option, offered_code in offered if offered_code == code]
+                    if len(matches) > 1 and profile.contact.country:
+                        country = profile.contact.country.strip().casefold()
+                        preferred = [option for option in matches if option.strip().casefold().startswith(country + " ")]
+                        matches = preferred if len(preferred) == 1 else matches
                 else:
                     matches = [option for option in field.options if option.strip().casefold() == str(value).strip().casefold()]
                 if len(matches) == 1:
@@ -376,12 +427,16 @@ class FormAssistant:
             # A supported multi-select decision is all-or-nothing and takes
             # precedence over per-control classification and saved answers.
             group_answer = group_answers.get(field.field_id)
-            if group_answer is not None:
+            if group_answer is not None and state != "held_for_approval" and not legal_match and not group_consent_hold:
                 if group_answer.ready:
                     value, state, reason = group_answer.values[field.field_id], "ready", group_answer.reason
                 elif state != "ready":
                     value, state, reason = None, "needs_review", group_answer.reason
-            category = _field_category(slot, reviewed_text, field.control_type)
+            # Deliverables are job-specific narrative work, not profile links.
+            # Keep them in review even if broad link classification matched.
+            if job_specific_submission:
+                value, state, reason = None, "needs_review", "job-specific submission requires an explicit answer"
+            category = "contact" if confirm_email else _field_category(slot, reviewed_text, field.control_type)
             question_key = field.stable_key or field.field_id
             exact_keys = {field.field_id, question_key, answer_binding}
             if category in self.settings.excluded_categories or exact_keys.intersection(self.settings.excluded_fields):
@@ -392,7 +447,8 @@ class FormAssistant:
                 field.required, value if state == "ready" else None, confidence, choices,
                 control_type=field.control_type, group_id=field.group_id,
                 group_required=field.group_required, answer_context_key=answer_binding,
-                context_text=field.nearby_text,
+                context_text=field.nearby_text, option_label=field.label,
+                option_value=field.option_value,
             ))
         return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings, holds=tuple(holds))
 
@@ -400,40 +456,74 @@ class FormAssistant:
         self, page: Any, profile: ProfileV2, job: JobContext, *,
         settings: AutofillSettings | None = None,
         approval: Mapping[str, Any] | None = None,
+        source_fact_digest: str = "",
+        application_binding: Mapping[str, Any] | None = None,
         documents: Iterable[DocumentVariant] = (),
     ) -> dict[str, Any]:
         """Re-plan newly revealed controls and each explicitly enabled next page."""
         from applypilot.autofill import FieldAction, FieldStatus
         options = settings or AutofillSettings()
+        if not job.location:
+            # Job-country questions need the posting's own location.
+            located = page_job_location(page)
+            if located:
+                job = replace(job, location=located)
         document_variants = tuple(documents)
         engine = AutofillEngine(page, options)
         actions = []
         filled_claims = []
         final_audits = []
         page_plans = []
+        approved_consent_fields: set[str] = set()
         blocked = None
         gate = None
         for page_number in range(options.max_pages):
             attempted = set()
             review_after_attempt: dict[str, str] = {}
             claims = []
+            consent_expected: dict[tuple[int, str], tuple[FieldState, Any]] = {}
+            approved_for_plan: set[str] = set()
             plan = None
             for _ in range(500):
-                gate = detect_account_gate(page)
+                fields = engine.discover()
+                gate = detect_account_gate(page, fields)
                 if gate is not None:
                     break
-                fields = engine.discover()
                 if not fields:
                     blocked = "no_application_fields_observed"
                     break
-                fields = engine.enumerate_options(fields)
-                if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):
+                def context_text(field):
+                    return " ".join((field.label, field.section_heading, field.nearby_text))
+                if any(re.search(r"not a bot auto-applying|figure out the correct secret", context_text(field), re.I) for field in fields):
                     blocked = "applicant_challenge_requires_user_action"
                     break
-                plan = self.plan(fields, profile, job, documents=document_variants)
+                if not options.dry_run:
+                    # Opening a combobox can itself commit a highlighted value.
+                    # Leave held/sensitive controls untouched during discovery.
+                    excluded = set()
+                    if self.settings.excluded_categories or self.settings.excluded_fields:
+                        passive = self.plan(fields, profile, job, documents=document_variants, source_fact_digest=source_fact_digest)
+                        excluded = {field.field_id for field in passive.fields if field.reason == "excluded_by_settings"}
+                    eligible = [field for field in fields if field.field_id not in excluded and not protected_option_field(field)]
+                    enriched = {(field.frame_index, field.field_id): field for field in engine.enumerate_options(eligible)}
+                    fields = [enriched.get((field.frame_index, field.field_id), field) for field in fields]
+                plan = self.plan(fields, profile, job, documents=document_variants, source_fact_digest=source_fact_digest)
+                if application_binding:
+                    plan = replace(plan, application_binding=dict(application_binding))
                 ready = {f.field_id: f.value for f in plan.fields if f.state == "ready"}
-                if approval is not None and not options.dry_run:
-                    ready.update(plan.approved_hold_values(approval))
+                approved_for_plan = set()
+                if plan.holds and approval is not None and not options.dry_run:
+                    try:
+                        held_values = plan.approved_hold_values(approval)
+                    except (ValueError, TypeError):
+                        blocked = "consent_plan_requires_renewed_canonical_approval"
+                        break
+                    ready.update(held_values)
+                    approved_consent_fields.update(held_values)
+                    approved_for_plan.update(held_values)
+                    for observed in fields:
+                        if observed.field_id in held_values:
+                            consent_expected[(observed.frame_index, observed.stable_key or observed.field_id)] = (observed, held_values[observed.field_id])
                 field = next((f for f in fields if f.field_id in ready and (f.frame_index, f.stable_key or f.field_id) not in attempted), None)
                 if field is None:
                     break
@@ -450,8 +540,16 @@ class FormAssistant:
                         review_after_attempt[field.field_id] = action.reason
                         continue
                     if action.status != FieldStatus.FILLED:
-                        blocked = "write_verification_requires_review"
-                        break
+                        review_after_attempt[field.field_id] = action.reason
+                        # A rejected value is local to that field.  A detached
+                        # or navigated browsing context invalidates every
+                        # discovered control and remains a page-level hazard.
+                        try:
+                            engine._frame(field)
+                        except Exception:
+                            blocked = "write_verification_requires_review"
+                            break
+                        continue
                     claims.append((field, value))
                     filled_claims.append(asdict(action))
             else:
@@ -463,20 +561,22 @@ class FormAssistant:
                         if proposal.field_id in review_after_attempt else proposal for proposal in plan.fields
                     ))
                 page_plans.append(plan)
-            if not options.dry_run and claims:
-                def semantics(field):
-                    return (field.control_type, field.label, field.section_heading, field.options,
-                            field.required, field.group_required, " ".join(field.nearby_text.split()))
-                current_fields = engine.discover()
+            if not options.dry_run and (claims or consent_expected):
+                verified_claims = list(claims)
+                claimed_keys = {(field.frame_index, field.stable_key or field.field_id) for field, _ in claims}
+                verified_claims.extend(pair for key, pair in consent_expected.items() if key not in claimed_keys)
+                current_fields = engine.prepare_final_fields([field for field, _ in verified_claims])
                 current_by_key = {(item.frame_index, item.stable_key or item.field_id): item for item in current_fields}
-                for old, expected in claims:
+                for old, expected in verified_claims:
                     current = current_by_key.get((old.frame_index, old.stable_key or old.field_id))
                     if current is None:
                         audit = FieldAction(old, FieldStatus.FAILED, "control_unavailable_after_other_writes", expected)
-                    elif semantics(old) != semantics(current):
+                    elif (old.frame_index, old.stable_key or old.field_id) in engine.final_audit_errors:
+                        audit = FieldAction(current, FieldStatus.FAILED, engine.final_audit_errors[(old.frame_index, old.stable_key or old.field_id)], expected)
+                    elif engine.field_semantics(old) != engine.field_semantics(current):
                         audit = FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected)
                     else:
-                        audit = engine.verify(current, expected)
+                        audit = engine.verify(current, expected, await_render=False, prepare=False)
                     final_audits.append(asdict(audit))
                     if audit.status != FieldStatus.FILLED:
                         actions.append(audit)
@@ -485,7 +585,7 @@ class FormAssistant:
                 break
             if not options.fill_all_pages or not options.auto_continue or options.dry_run:
                 break
-            if plan.to_dict()["required_unresolved"]:
+            if set(plan.to_dict()["required_unresolved"]) - approved_for_plan:
                 blocked = "required_fields_need_review"
                 break
             if page_number + 1 == options.max_pages:
@@ -501,6 +601,7 @@ class FormAssistant:
                 break
         output = {"actions": [asdict(action) for action in actions], "filled_claims": filled_claims,
                   "final_audits": final_audits, "submission_authorized": False,
+                  "approved_consent_fields": sorted(approved_consent_fields),
                   "discovery_errors": engine.discovery_errors, "page_plans": [p.to_dict() for p in page_plans]}
         if page_plans:
             combined = {f.field_id: f for p in page_plans for f in p.fields}
@@ -519,7 +620,12 @@ class FormAssistant:
         approval_binding: Mapping[str, Any] | None = None,
         dry_run: bool = True,
     ) -> FormPlan:
-        """Attach review-only proposals, with a narrowly approval-bound choice opt-in."""
+        """Attach review-only proposals; legacy opt-in flags never confirm facts.
+
+        Save exact values through the reviewed-answer path and regenerate the
+        plan before canonical approval. A caller-supplied job flag cannot grant
+        permission to promote a new model guess into a confirmed answer.
+        """
         narrative = {
             field.field_id: build_narrative_draft(
                 question=field.label, field_id=field.field_id,
@@ -548,20 +654,8 @@ class FormAssistant:
         ) if ai_questions else []
         proposed: dict[str, Any] = {answer.question_id: answer.to_dict() for answer in ai_answers}
         proposed.update(narrative)
-        # Best effort is intentionally restricted to non-sensitive choices in a
-        # live run whose exact job URL is present in the caller's approval.
-        approved_job = bool(
-            approval_binding and approval_binding.get("approved") is True
-            and canonicalize_url(str(approval_binding.get("job_url", ""))) == canonicalize_url(plan.job.url)
-        )
-        values = {answer.question_id: answer.value for answer in ai_answers}
         def attach(field: FieldProposal) -> FieldProposal:
             suggestion = proposed.get(field.field_id)
-            if (best_effort_ai_answers and approved_job and not dry_run and field.options
-                    and field.field_id in values):
-                return replace(field, state="ready", value=values[field.field_id],
-                               reason="best-effort AI choice under exact-job approval",
-                               suggested_value=suggestion)
             return replace(field, suggested_value=suggestion)
         return replace(plan, fields=tuple(attach(field) for field in plan.fields))
 
@@ -612,7 +706,7 @@ def write_private_json(path: Path, value: Any) -> None:
             os.unlink(temporary)
 
 
-def checked_plan(path: Path, *, official_url: str, fact_digest: str) -> dict[str, Any]:
+def checked_plan(path: Path, *, official_url: str, fact_digest: str, allow_held: bool = False) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
     claimed = value.pop("sha256", None)
     if claimed != digest(value) or value.get("schema_version") != "applypilot.copilot-plan.v1":
@@ -621,7 +715,9 @@ def checked_plan(path: Path, *, official_url: str, fact_digest: str) -> dict[str
         raise ValueError("form plan belongs to another job")
     if value.get("source_fact_digest") != fact_digest:
         raise ValueError("form plan facts changed; regenerate the plan")
-    if value.get("required_unresolved"):
+    unresolved = set(value.get("required_unresolved") or [])
+    held = {hold["field_id"] for hold in value.get("holds", [])} if allow_held else set()
+    if unresolved - held:
         raise ValueError("required form answers still need review")
     for document in value.get("documents", {}).values():
         path = Path(document["path"])

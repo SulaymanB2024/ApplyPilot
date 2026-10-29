@@ -37,10 +37,16 @@ from guard_policy import TypeaheadGuardPolicy
 from synthetic_documents import synthetic_documents
 
 ROOT = Path(__file__).resolve().parent
+SYNTHETIC_V2_SHA256 = "8f1bb777d08acc8ff49ba6b06c66dc78454c2044662958557b7ce0ea4a5218ab"
 SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18"
 CAPTURES_SHA256 = "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041"
 GUARD_SCRIPT = r"""
 (() => {
+  if (typeof window.__applypilotNativeRequestAnimationFrame !== 'function') {
+    Object.defineProperty(window, '__applypilotNativeRequestAnimationFrame', {
+      value: requestAnimationFrame.bind(window), configurable: false, writable: false
+    });
+  }
   const counts = window.__applypilotGuardCounts || {submitCalls: 0, requestSubmitCalls: 0, submitEvents: 0};
   if (!window.__applypilotGuardCounts) {
     Object.defineProperty(window, '__applypilotGuardCounts', {value: counts});
@@ -96,8 +102,7 @@ def field_key(field: FieldState) -> tuple[int, str]:
 
 
 def semantics(field: FieldState) -> tuple[Any, ...]:
-    return (field.control_type, field.label, field.section_heading, field.options,
-            field.required, field.group_required, " ".join(field.nearby_text.split()))
+    return AutofillEngine.field_semantics(field)
 
 
 def field_metadata(field: FieldState, challenge: bool = False) -> dict[str, Any]:
@@ -130,17 +135,29 @@ def frame_visible(frame: Any) -> bool:
 def visible_gate(page: Any, fields: list[FieldState]) -> str | None:
     if any(re.search(r"not a bot auto-applying|correct secret", field.label, re.I) for field in fields):
         return "applicant_challenge"
-    for frame in page.frames:
+    auth_observed = False
+    non_auth_application_observed = False
+    for frame_index, frame in enumerate(page.frames):
         if not frame_visible(frame):
             continue
         try:
             passwords = frame.locator("input[type=password]").all()
             headings = frame.get_by_role("heading", name=re.compile(r"^(sign in|create (an? )?account)$", re.I)).all()
-            if any(item.is_visible() for item in passwords + headings):
-                return "account_required"
+            auth = [item for item in passwords + headings if item.is_visible()]
+            auth_observed = auth_observed or bool(auth)
+            selectors = [field.selector for field in fields if field.frame_index == frame_index]
+            non_auth_application_observed = non_auth_application_observed or frame.evaluate("""selectors => {
+              const visible = el => Boolean(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+              const auth = [...document.querySelectorAll('input[type=password]'),
+                ...document.querySelectorAll('h1,h2,h3,[role=heading]')].filter(el => visible(el) &&
+                  (el.matches('input[type=password]') || /^(sign in|create (?:an? )?account)$/i.test((el.innerText || el.textContent || '').trim())));
+              const surfaces = auth.map(el => el.closest('form,[role=dialog],[data-automation-id$=Page]')).filter(Boolean);
+              return selectors.some(selector => { let control; try { control = document.querySelector(selector); } catch (_) { return false; }
+                return control && !surfaces.some(surface => surface.contains(control)); });
+            }""", selectors)
         except Exception:
             continue
-    return None
+    return "account_required" if auth_observed and not non_auth_application_observed else None
 
 
 def open_observed_entry(page: Any) -> bool:
@@ -294,13 +311,19 @@ def independent_readback_allowed(field: FieldState, expected: Any, readback: dic
 def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, Any]]:
     """Audit the immutable claim set, including missing/failed final controls."""
     current: dict[tuple[int, str], list[FieldState]] = defaultdict(list)
-    for field in engine.discover():
+    for field in engine.prepare_final_fields([claim.field for claim in claims]):
         current[field_key(field)].append(field)
     audits = []
     for claim in claims:
         row = {"field": field_metadata(claim.field), "expected": claim.expected,
                "initial_observed": claim.observed, "final_verified": False, "correct": False}
+        if claim.field.control_type == "custom-dropdown":
+            row["option_domain_observations"] = engine.final_audit_domains.get(field_key(claim.field), [])
         matches = current.get(field_key(claim.field), [])
+        if field_key(claim.field) in engine.final_audit_errors:
+            row["reason"] = engine.final_audit_errors[field_key(claim.field)]
+            audits.append(row)
+            continue
         if len(matches) != 1 or semantics(matches[0]) != semantics(claim.field):
             row["reason"] = "claimed_control_missing_ambiguous_or_changed"
             audits.append(row)
@@ -308,12 +331,15 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
         field = matches[0]
         try:
             frame = engine._frame(field)
-            frame.wait_for_function("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))",
-                                    polling=50, timeout=5_000)
-            observed = engine.verify(field, claim.expected)
+            observed = engine.verify(field, claim.expected, await_render=False, prepare=False)
             detail = frame.evaluate(_READ_SCRIPT, [field.selector])
-            row["final_readback"] = {key: detail.get(key) for key in ("found", "value", "selected_label", "selection_confirmed") if key in detail}
-            row["final_verified"] = observed.status == FieldStatus.FILLED and observed.observed == detail.get("value")
+            if field.control_type == "custom-dropdown":
+                from applypilot.autofill.combobox import committed_value
+                detail["search_text"] = detail.get("value")
+                detail["value"] = committed_value(frame, field)
+            row["final_readback"] = {key: detail.get(key) for key in ("found", "value", "selected_label", "selection_confirmed", "files", "search_text") if key in detail}
+            current_value = detail.get("files") if field.control_type == "file" else detail.get("value")
+            row["final_verified"] = observed.status == FieldStatus.FILLED and observed.observed == current_value
             if field.control_type == "location-autocomplete":
                 binding = engine._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                 row["final_verified"] = (row["final_verified"] and detail.get("selection_confirmed") is True
@@ -360,8 +386,9 @@ def main() -> None:
     captures = ROOT / "captures.json"
     if sha256(captures) != CAPTURES_SHA256:
         raise ValueError("this experiment requires the reviewed public corpus")
-    if applicant == ROOT / "synthetic-applicant.json" and sha256(applicant) != SYNTHETIC_SHA256:
-        raise ValueError("the default v1 synthetic applicant changed")
+    expected_applicant = SYNTHETIC_SHA256 if args.expectations == "v1" else SYNTHETIC_V2_SHA256
+    if sha256(applicant) != expected_applicant:
+        raise ValueError("this experiment requires the reviewed fictional applicant for its measurement version")
     runtime_hash = runtime_tree_sha256()
     if args.expected_runtime_hash and runtime_hash != args.expected_runtime_hash:
         raise ValueError("runtime changed before the hosted experiment")
@@ -438,7 +465,10 @@ def main() -> None:
             if gate == "account_required":
                 fields = []  # login controls are not application-fill coverage
             ready_at = time.perf_counter()
-            job_context = JobContext(job["url"], job["employer"], job["title"])
+            job_context = JobContext(
+                job["url"], job["employer"], job["title"],
+                location=job.get("location") or job.get("public_location"),
+            )
             plan = assistant.plan(fields, profile, job_context, documents=documents)
             context.route("**/*", typeahead_policy.handle)
             ledger["active"] = True
@@ -502,7 +532,21 @@ def main() -> None:
             attempted_keys = {field_key(action.field) for action in writes}
             claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
             audits = [audit for engine, items in claims for audit in audit_claims(engine, items)]
-            final_fields = engines[-1].discover() if engines else fields
+            final_fields = engines[-1].final_audit_fields if engines else fields
+            # Final checked state of every radio/checkbox ApplyPilot did not
+            # write, so an unselected option of an answered question can be
+            # verified rather than assumed.
+            member_readbacks = []
+            for field in final_fields if engines else []:
+                if field.control_type not in {"radio", "checkbox"} or field_key(field) in attempted_keys:
+                    continue
+                try:
+                    detail = engines[-1]._frame(field).evaluate(_READ_SCRIPT, [field.selector])
+                except Exception:
+                    continue
+                if detail.get("found") and isinstance(detail.get("value"), bool):
+                    member_readbacks.append({"field": field_metadata(field, gate == "applicant_challenge"),
+                                             "checked": detail["value"]})
             plan = assistant.plan(final_fields, profile, job_context, documents=documents)
             final_guard = guard_snapshot(page, detached, navigated)
             if audits and not screenshots:
@@ -538,6 +582,11 @@ def main() -> None:
                 "wrong_or_unverified_claims": len(audits) - correct,
                 "needs_review": sum(field.state == "needs_review" for field in plan.fields),
                 "not_attempted": sum(field_key(field) not in attempted_keys for field in final_fields), "audits": audits,
+                "member_readbacks": member_readbacks,
+                # The plan FormAssistant.run actually executed (options enumerated
+                # under the guard), so every unattempted control has a reason.
+                "plan_states": {hashlib.sha256(str(item.get("field_id", "")).encode()).hexdigest(): [item.get("state"), item.get("reason")]
+                                for item in (run.get("plan") or {}).get("fields", [])},
                 "attempts": [{"field": field_metadata(action.field, gate == "applicant_challenge"),
                     "status": str(action.status), "reason": action.reason, "expected": action.expected,
                     "observed": action.observed} for action in writes],
@@ -582,13 +631,18 @@ def main() -> None:
                                     for key in ("summary", "by_ats", "question_summary")}
         # Under v2 the correctness gate judges every claimed fill against the
         # v2 table; v1's whitelist does not know the new answer families.
-        claimed = {(row["benchmark_id"], audit["field"]["field_id_sha256"]) for row in rows for audit in row["audits"]}
+        # The denominator is the immutable claim set: a claimed control that is
+        # missing from the final page still counts, as incorrect.
+        categories = {(control["benchmark_id"], control["field_id_sha256"]): control["category"]
+                      for control in measurement_v2["controls"]}
         claims_by_ats: dict[str, dict[str, int]] = {}
-        for control in measurement_v2["controls"]:
-            if (control["benchmark_id"], control["field_id_sha256"]) in claimed:
-                counts = claims_by_ats.setdefault(control["ats"], {"claimed": 0, "correct": 0})
+        for row in rows:
+            for audit in row["audits"]:
+                counts = claims_by_ats.setdefault(row["ats"], {"claimed": 0, "correct": 0})
                 counts["claimed"] += 1
-                counts["correct"] += control["category"] in {"correct", "correct_unselected"}
+                counts["correct"] += (audit.get("final_verified") is True and
+                                      categories.get((row["benchmark_id"], audit["field"]["field_id_sha256"]))
+                                      in {"correct", "correct_unselected"})
         target = (not args.benchmark_id and
                   all(claims_by_ats.get(name, {}).get("claimed", 0) > 0 and
                       claims_by_ats[name]["correct"] / claims_by_ats[name]["claimed"] >= .9

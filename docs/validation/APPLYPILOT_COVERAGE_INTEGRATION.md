@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # Integrated coverage branch validation (October 28, 2026)
 
 Task T1 validated the thirteen sequential coverage changes (CV01–CV12 and

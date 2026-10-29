@@ -161,14 +161,18 @@ class ScreeningFacts(ProfileModel):
     """
 
     languages: list[str] = Field(default_factory=list)
+    fluent_languages: list[str] = Field(default_factory=list)
+    native_languages: list[str] = Field(default_factory=list)
+    anticipated_work_countries: list[str] = Field(default_factory=list)
     referral_source: str | None = None
     citizenships: list[str] = Field(default_factory=list)
     permanent_residencies: list[str] = Field(default_factory=list)
     holds_security_clearance: bool | None = None
     eligible_for_security_clearance: bool | None = None
-    max_in_office_days_per_week: int | None = Field(default=None, ge=0, le=7)
+    max_in_office_days_per_week: int | None = Field(default=None, ge=0, le=7, strict=True)
     timezone: str | None = None
-    years_relevant_experience: float | None = Field(default=None, ge=0)
+    years_relevant_experience: float | None = Field(default=None, ge=0, strict=True)
+    # All organizations the applicant has worked for, including internships and contracts.
     previous_employers: list[str] = Field(default_factory=list)
     bound_by_restrictive_agreement: bool | None = None
     preferred_programming_language: str | None = None

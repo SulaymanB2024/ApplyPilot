@@ -72,6 +72,22 @@ def test_application_email_override_is_explicit():
     assert FormAssistant(settings=settings).plan([field], profile, job).fields[0].value == "jobs@morgan.example.test"
 
 
+def test_authorization_exclusion_covers_scoped_slots_and_common_wording():
+    profile = ProfileV2(work_authorization={"authorized": True, "countries": ["US"]},
+                        sponsorship={"requires_now": False, "requires_future": False},
+                        screening={"citizenships": ["United States"]})
+    job = JobContext("https://jobs.example.test/apply", "Example", "Engineer")
+    questions = ["Are you authorized to work lawfully in the US?",
+                 "Will you now or in the future require sponsorship for employment visa status?",
+                 "Are you a US citizen?"]
+    fields = [FieldState(str(index), job.url, "#f"+str(index), "select", "select-one", label, options=("Yes", "No"))
+              for index, label in enumerate(questions)]
+    assert all(field.state == "ready" for field in FormAssistant().plan(fields, profile, job).fields)
+    assistant = FormAssistant(settings=CopilotSettings(excluded_categories=["work_authorization"]))
+    assert all(field.state == "skipped" and field.reason == "excluded_by_settings"
+               for field in assistant.plan(fields, profile, job).fields)
+
+
 def test_no_settings_key_can_enable_submission(tmp_path):
     for key in ("auto_submit", "submit", "submission_authorized"):
         with pytest.raises(ValidationError):

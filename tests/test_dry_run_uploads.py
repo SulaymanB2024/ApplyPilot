@@ -78,3 +78,20 @@ def test_synthetic_pdfs_are_deterministic_valid_and_fictional(tmp_path: Path) ->
         assert b"Morgan Example" in left_bytes
         assert b"Fictional" in left_bytes
         assert len(left_bytes) < 2_000
+
+
+def test_lever_upload_keeps_stable_identity_and_is_attempted_once(browser, tmp_path: Path) -> None:
+    resume, _ = synthetic_documents(tmp_path)
+    page = browser.new_page()
+    page.set_content((FIXTURE.parent / "lever_uploaded_resume.html").read_text())
+    engine = AutofillEngine(page, AutofillSettings(dry_run=False, allow_file_uploads=True))
+    before = next(field for field in engine.discover() if field.control_type == "file")
+
+    actions = engine.fill({before.field_id: resume.path})
+    after = next(field for field in engine.discover() if field.control_type == "file")
+
+    assert len([action for action in actions if action.field.stable_key == before.stable_key]) == 1
+    assert actions[0].status == FieldStatus.FILLED
+    assert (after.stable_key, after.label) == (before.stable_key, "Resume/CV")
+    assert engine.verify(after, resume.path).status == FieldStatus.FILLED
+    page.close()

@@ -32,13 +32,16 @@ def file_facts(path: Path) -> dict[str, Any]:
 def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
     """Per posting: block reason, timing, and one compact row per control.
 
-    Row: [control_type, question (70 chars), v2 category, attempt status, attempt reason].
-    Labels are public; values are never exported.
+    Row: [control_type, question (70 chars), v2 category, plan state, plan reason,
+    attempt status, attempt reason, final audit reason]. Labels are public; values
+    are never exported.
     """
     categories = {(row["benchmark_id"], row["field_id_sha256"]): row["category"] for row in score_results(data)["controls"]}
     postings = []
     for posting in data["postings"]:
         attempts = {a["field"]["field_id_sha256"]: a for a in posting.get("attempts", [])}
+        audits = {a["field"]["field_id_sha256"]: a for a in posting.get("audits", [])}
+        plans = posting.get("plan_states", {})
         rows = []
         for control in posting.get("controls", []):
             fid = control["field_id_sha256"]
@@ -46,8 +49,12 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
             question = control.get("section_heading") if control["control_type"] in {"radio", "checkbox"} and control.get("section_heading") else control.get("label")
             if control["control_type"] in {"radio", "checkbox"}:
                 question = f"{question} :: {control.get('label', '')}"
+            plan_state, plan_reason = (plans.get(fid) or [None, None])
+            audit = audits.get(fid, {})
             rows.append([control["control_type"], " ".join(str(question or "").split())[:70],
-                         categories.get((posting["benchmark_id"], fid), "?"), attempt.get("status", ""), attempt.get("reason", "")])
+                         categories.get((posting["benchmark_id"], fid), "?"), plan_state or "", (plan_reason or "")[:80],
+                         attempt.get("status", ""), attempt.get("reason", ""),
+                         "" if not audit else ("verified" if audit.get("final_verified") else audit.get("reason", "unverified"))])
         postings.append({"id": posting["benchmark_id"], "ats": posting["ats"], "blocked": posting.get("blocked"),
                          "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
                          "controls": rows})
@@ -69,7 +76,7 @@ def main() -> None:
         reason = json.loads(receipt.read_text()).get("failure", "no results") if receipt.is_file() else "no results"
         summary = {"number": n, "launcher_exit": args.exit_code, "measured": False, "failure": reason}
         (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-        args.report.write_text(f"# ApplyPilot re-measure {n}: not measured\n\nLauncher exit {args.exit_code}. Failure: `{reason}`.\n")
+        args.report.write_text(f"<!-- SPDX-License-Identifier: AGPL-3.0-only -->\n# ApplyPilot re-measure {n}: not measured\n\nLauncher exit {args.exit_code}. Failure: `{reason}`.\n")
         print(f"TITLE: R{n} failed: {reason[:120]}")
         return
     data = json.loads(results_path.read_text())
@@ -102,6 +109,7 @@ def main() -> None:
              f"v2 {pct(v2_summary.get('coverage'))} per-control, {pct(question_cov)} per-question | "
              f"review {pct(totals['review_rate'])} | exit {args.exit_code}")
     lines = [
+        "<!-- SPDX-License-Identifier: AGPL-3.0-only -->",
         f"# ApplyPilot re-measure {n}",
         "",
         f"**{title}**",

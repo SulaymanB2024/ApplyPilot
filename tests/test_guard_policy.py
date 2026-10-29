@@ -46,6 +46,22 @@ def test_allowed_request_is_recorded_without_query_text() -> None:
     }]
 
 
+def test_typeahead_policy_rejects_changed_origins_and_credentials() -> None:
+    policy = TypeaheadGuardPolicy(enabled=True)
+    for url in (
+        "http://jobs.lever.co/searchLocations",
+        "https://user:password@jobs.lever.co/searchLocations",
+        "https://jobs.lever.co:8443/searchLocations",
+        "https://jobs.lever.co:invalid/searchLocations",
+        "https://jobs.lever.co/searchLocations#unexpected",
+        "https://jobs.lever.co.evil.example/searchLocations",
+        "https://jobs.ashbyhq.com/api/non-user-graphql?op=OtherOperation",
+        "https://jobs.ashbyhq.com/api/non-user-graphql?op=ApiAutocompleteGeoLocation&op=OtherOperation",
+    ):
+        assert not policy.allows(Request(url)), url
+    assert policy.allows(Request("https://jobs.lever.co:443/searchLocations"))
+
+
 def test_offline_location_typeahead_is_selected_and_verified() -> None:
     from playwright.sync_api import sync_playwright
 

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # ApplyPilot re-measure 4
 
 **R4 v1 98/590 16.6% | v2 53.4% per-control, 34.8% per-question | review 30.2% | exit 1**

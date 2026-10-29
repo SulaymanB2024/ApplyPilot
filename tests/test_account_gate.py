@@ -3,7 +3,12 @@
 """Account hand-off classification and secret-field safety tests."""
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
 from applypilot.autofill.account_gate import detect_account_gate
+from applypilot.autofill.engine import AutofillEngine
 from applypilot.autofill.models import FieldState
 from applypilot.copilot.review_queue import build_review_queue, render_html
 from applypilot.copilot.service import FormAssistant, JobContext
@@ -42,6 +47,28 @@ def test_password_and_challenge_responses_are_absent_from_plan() -> None:
     assert "verification code" not in str(plan.to_dict()).casefold()
 
 
+@pytest.fixture()
+def browser_page():
+    pytest.importorskip("playwright.sync_api")
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.abort())
+        yield page
+        browser.close()
+
+
+def test_unrelated_candidate_login_widget_does_not_gate_application(browser_page) -> None:
+    fixture = Path(__file__).parent / "fixtures/forms/account_widget_beside_application.html"
+    browser_page.set_content(fixture.read_text())
+    fields = AutofillEngine(browser_page).discover()
+
+    assert [field.label for field in fields] == ["", "Full name"]
+    assert detect_account_gate(browser_page, fields) is None
+
+
 def test_queue_displays_account_host_and_guest_hint() -> None:
     plan = {"job": {"url": "https://nvidia.wd5.myworkdayjobs.com/job", "employer": "NVIDIA", "title": "Engineer"},
             "fields": [], "account_gate": {"gate": "sign_in", "host": "nvidia.wd5.myworkdayjobs.com",
@@ -59,7 +86,7 @@ class _Frame:
     def __init__(self) -> None:
         self.gated = True
 
-    def evaluate(self, _script):
+    def evaluate(self, _script, _selectors):
         if self.gated:
             return {"headings": ["Sign In"], "controls": [],
                     "inputs": [{"type": "password", "words": "password"}]}

@@ -51,7 +51,11 @@ class TypeaheadGuardPolicy:
         if request.post_data is not None:
             return False
         parts = urlsplit(request.url)
-        if parts.scheme != "https":
+        try:
+            port = parts.port
+        except ValueError:
+            return False
+        if parts.scheme != "https" or parts.username is not None or parts.password is not None or port not in {None, 443} or parts.fragment:
             return False
         query = parse_qs(parts.query, keep_blank_values=True)
         for host, path, operation in _PATHS:
