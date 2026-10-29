@@ -99,7 +99,10 @@ def test_final_verification_requires_rendering_when_page_callbacks_stall():
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page()
         page.set_content('<label for="name">Full name</label><input id="name">')
-        engine = AutofillEngine(page, AutofillSettings(dry_run=False, render_timeout_ms=200))
+        # Current headless Chromium may throttle about:blank to roughly one
+        # animation frame per second.  Keep this above two such frames while
+        # retaining the host-side deadline exercised below.
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False, render_timeout_ms=2_000))
         field = engine.discover()[0]
         assert engine._write(field, 'Morgan Example').status == FieldStatus.FILLED
         # A lifecycle "frozen" command does not suppress rendering in every

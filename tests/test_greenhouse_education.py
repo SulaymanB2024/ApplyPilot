@@ -31,7 +31,9 @@ def test_education_block_plans_single_entry_and_never_borrows_availability_date(
         proposals = {field.selector: field for field in FormAssistant().plan(fields, _profile(), JOB).fields}
 
         expected = {
-            "#school": "Example University", "#degree-input": "Bachelor's Degree",
+            # Planning preserves the reviewed profile fact.  The engine maps
+            # it to "Bachelor's Degree" only after observing that exact option.
+            "#school": "Example University", "#degree-input": "Bachelor of Science",
             "#discipline-input": "Computer Science", "#end-month-input": "May", "#end-year-input": "2027",
         }
         for selector, value in expected.items():

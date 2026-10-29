@@ -329,13 +329,23 @@ def test_a_frame_the_fill_guard_does_not_cover_sends_the_job_to_the_queue(tmp_pa
         page = browser.new_page()
         page.set_content('<form><input id="first" value="Pat"><button type="submit">Submit application</button></form>')
         fill_guard.install(page)
-        # A widget frame added after the guard, holding no form, is still uncovered.
-        page.evaluate("() => { const f = document.createElement('iframe'); f.srcdoc = '<p>widget</p>';"
-                      " document.body.appendChild(f); }")
-        page.wait_for_function("() => document.querySelector('iframe').contentDocument?.readyState === 'complete'")
-        page.frames[-1].evaluate("() => { delete window.__applypilotFillGuard; }")  # srcdoc may run init scripts
+        # The guard property is deliberately non-configurable and init scripts
+        # cover future frames, so Chromium cannot manufacture an unguarded
+        # frame by deleting it.  Model the observable result of an inaccessible
+        # widget frame instead: its guard query returns no integer.
+        class UncoveredFrame:
+            @staticmethod
+            def evaluate(_script):
+                return None
+
+        class PageWithUncoveredFrame:
+            frames = [*page.frames, UncoveredFrame()]
+
+            def __getattr__(self, name):
+                return getattr(page, name)
+
         ledger = SubmissionTracker(tmp_path)
-        result = submit_application(page, JOB, _output(), _settings(tmp_path), ledger, REAL)
+        result = submit_application(PageWithUncoveredFrame(), JOB, _output(), _settings(tmp_path), ledger, REAL)
         assert (result.status, result.reason) == ("waiting", "fill_guard_unverified")
         assert ledger.records == []
         browser.close()
