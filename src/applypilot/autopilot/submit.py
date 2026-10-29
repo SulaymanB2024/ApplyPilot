@@ -6,8 +6,10 @@ This is the only ApplyPilot module that activates a final submit control. It
 submits a job only when the applicant's criteria matched it, at most
 ``daily_submit_cap`` times per local day, never twice, and only when every
 required field was filled from verified profile facts, standing answers or
-approved templates and read back. Anything else waits in the applicant's
-queue with its reason. It never sends an employer message.
+approved templates and read back, only on an ATS whose held-out claimed fills
+are at least 99% correct, and only when the values the form will actually send
+match the plan. Anything else waits in the applicant's queue with its reason.
+It never sends an employer message.
 """
 from __future__ import annotations
 
@@ -19,6 +21,8 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
+
+from applypilot.autopilot import readiness
 
 _CONFIRMATION = re.compile(
     r"(thank you for (?:your )?(?:applying|application|interest)|application (?:has been |was )?(?:submitted|received)|"
@@ -153,6 +157,10 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
         return "fictional_identity"
     if _value(job, "matched", False) is not True:
         return "criteria_not_matched"
+    fields = (output.get("plan") or {}).get("fields") or ()
+    ats = readiness.ats_for([*(field.get("frame_url", "") for field in fields), _value(job, "url", "")])
+    if not readiness.state(Path(_value(settings, "app_dir")), ats)["enabled"]:
+        return f"ats_held:{ats}"
     if output.get("blocked"):
         return str(output["blocked"])
     if tracker is None:
@@ -206,6 +214,80 @@ _CONTAINS = """(root, selectors) => selectors.every(selector => {
 })"""
 
 
+# What the form will send for each written control: its FormData entries (a
+# disabled or unnamed control sends nothing), hidden inputs beside a custom
+# dropdown, and the committed display a react-select style control shows.
+_PAYLOAD = """(form, fields) => {
+  const data = new FormData(form);
+  return fields.map(({selector, type}) => {
+    const el = document.querySelector(selector);
+    if (!el || !form.contains(el)) return {found: false};
+    const named = el.name && !el.disabled ? data.getAll(el.name).map(v => typeof v === 'string' ? v : v.name) : null;
+    const out = {found: true, disabled: Boolean(el.disabled), name: el.name || '', sent: named};
+    if (el.type === 'file') return {...out, files: Array.from(el.files || []).map(f => f.name)};
+    if (el.type === 'checkbox' || el.type === 'radio') return {...out, checked: el.checked, own: el.value || 'on'};
+    if (el.matches('.ashby-application-form-input-yesno')) {
+      const pressed = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
+      return {...out, value: pressed.length === 1 ? pressed[0].textContent.trim() : null};
+    }
+    if (el.tagName === 'SELECT') {
+      return {...out, value: Array.from(el.selectedOptions).map(o => o.text.trim()).join(', '), own: el.value};
+    }
+    const box = el.closest('[class*="container"], [class*="Container"], [data-combobox]') || el.parentElement;
+    const hidden = box ? Array.from(box.querySelectorAll('input[type="hidden"]'))
+      .filter(h => h.name).map(h => ({name: h.name, value: h.value, sent: data.getAll(h.name).includes(h.value)})) : [];
+    if (type === 'custom-dropdown') {
+      const id = el.id && el.id.endsWith('-input') ? el.id.slice(0, -6) + '-single-value' : '';
+      const single = (id && document.getElementById(id)) || (box && box.querySelector('[class*="singleValue"], [data-single-value]'));
+      const multi = box ? Array.from(box.querySelectorAll('[class*="multiValue"] [class*="label"], [class*="multi-value__label"]'))
+        .map(n => (n.innerText || n.textContent || '').trim()) : [];
+      return {...out, value: single ? (single.innerText || single.textContent || '').trim() : '', multi, hidden,
+              selected: el.dataset.applypilotSelectedLabel || ''};
+    }
+    return {...out, value: el.value, own: el.value, hidden};
+  });
+}"""
+
+
+def _norm(text: Any) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(text or "").casefold()).strip()
+
+
+def _payload_matches(field: Mapping[str, Any], sent: Mapping[str, Any]) -> bool:
+    """True only when the form will send exactly what the plan chose."""
+    if not sent.get("found") or sent.get("disabled"):
+        return False
+    kind, expected = str(field.get("control_type", "")), field.get("value")
+    named = sent.get("sent")
+    hidden = (sent.get("hidden") or []) if kind in {"custom-dropdown", "location-autocomplete"} else []
+    if any(not item.get("value") or not item.get("sent") for item in hidden):
+        return False  # a dropdown's or location's submitted companion is empty
+    if kind == "file":
+        return bool(expected) and sent.get("files") == [Path(str(expected)).name]
+    if kind in {"checkbox", "radio"}:
+        want = expected is True
+        if sent.get("checked") is not want:
+            return False
+        return named is None or (sent.get("own") in named) is want
+    if kind == "custom-dropdown":
+        values = expected if isinstance(expected, list) else [expected]
+        shown = [sent.get("value") or ""] if not isinstance(expected, list) else sent.get("multi") or []
+        selected = sent.get("selected") or ""
+        def same(want: Any, got: str) -> bool:
+            a, b = _norm(want), _norm(got)
+            # A committed display may drop a suffix such as a calling code.
+            return bool(a) and bool(b) and (a == b or (_norm(selected) == a and a.startswith(b)))
+        return len(shown) == len(values) and all(any(same(want, got) for got in shown) for want in values)
+    if kind == "select-one":
+        return _norm(sent.get("value")) == _norm(expected) and (named is None or sent.get("own") in named)
+    if kind == "button-choice":
+        return _norm(sent.get("value")) == _norm(expected)
+    value = str(sent.get("value") or "")
+    if value.strip() != str(expected if expected is not None else "").strip():
+        return False
+    return named is None or value in named
+
+
 def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings: Any,
                        tracker: SubmissionTracker | None, profile: Any) -> SubmissionResult:
     """Run every safety gate, click once, and durably describe the outcome."""
@@ -235,6 +317,15 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
             return SubmissionResult("waiting", "submit_control_outside_application")
     except Exception:
         return SubmissionResult("waiting", "submit_control_outside_application")
+
+    try:
+        observed = form.first.evaluate(_PAYLOAD, [{"selector": str(field.get("selector", "")),
+                                                   "type": str(field.get("control_type", ""))} for field in ready])
+    except Exception:
+        return SubmissionResult("waiting", "payload_unreadable")
+    for field, sent in zip(ready, observed):
+        if not _payload_matches(field, sent):
+            return SubmissionResult("waiting", "payload_mismatch")
 
     assert tracker is not None  # pre_submit_reason refuses a missing ledger
     tracker.record(job, status="submit_attempted", reason="clicking_final_submit")

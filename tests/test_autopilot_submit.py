@@ -8,22 +8,27 @@ from types import SimpleNamespace
 
 import pytest
 
+from applypilot.autopilot import readiness
 from applypilot.autopilot.runner import AutopilotRunner, Posting
-from applypilot.autopilot.submit import SubmissionTracker, _today, pre_submit_reason, submit_application
+from applypilot.autopilot.submit import (SubmissionTracker, _payload_matches, _today, pre_submit_reason,
+                                         submit_application)
 from applypilot.copilot.settings import CopilotSettings
 
 REAL = {"contact": {"email": "applicant@mail.example-person.com"}}
-JOB = SimpleNamespace(job_id="job-1", url="https://jobs.example-ats.com/acme/1?src=board", matched=True)
+JOB = SimpleNamespace(job_id="job-1", url="https://jobs.lever.co/acme/1?src=board", matched=True)
+HELD_OUT = {"identity": {"capture_sha256": "a" * 64},
+            "v2": {"claimed_filled_correctness": {"lever": {"claimed": 200, "correct": 199}}}}
 
 
 def _settings(tmp_path, **values):
+    readiness.record(tmp_path, HELD_OUT, source="held-out fixture")
     return SimpleNamespace(**{"auto_submit": True, "daily_submit_cap": 10, "app_dir": tmp_path, **values})
 
 
 def _field(field_id, state="ready", *, control_type="text", reason="explicit reviewed profile value",
-           required=True, label="First name"):
+           required=True, label="First name", value="Pat"):
     return {"field_id": field_id, "state": state, "reason": reason, "required": required, "label": label,
-            "control_type": control_type, "selector": f"#{field_id}", "frame_url": "about:blank"}
+            "control_type": control_type, "selector": f"#{field_id}", "frame_url": "about:blank", "value": value}
 
 
 def _output(*fields, audits=None, **extra):
@@ -61,7 +66,7 @@ def test_the_kill_switch_environment_variable_stops_submission(tmp_path, monkeyp
 def test_a_job_is_never_submitted_twice_even_after_an_unconfirmed_click(tmp_path):
     ledger = SubmissionTracker(tmp_path)
     ledger.record(JOB, status="submit_attempted", reason="clicking_final_submit")
-    same_posting = SimpleNamespace(job_id="other-id", url="https://jobs.example-ats.com/acme/1/", matched=True)
+    same_posting = SimpleNamespace(job_id="other-id", url="https://jobs.lever.co/acme/1/", matched=True)
     assert pre_submit_reason(JOB, _output(), _settings(tmp_path), SubmissionTracker(tmp_path), REAL) == "duplicate"
     assert pre_submit_reason(same_posting, _output(), _settings(tmp_path), ledger, REAL) == "duplicate"
 
@@ -69,7 +74,7 @@ def test_a_job_is_never_submitted_twice_even_after_an_unconfirmed_click(tmp_path
 def test_every_click_counts_toward_the_daily_cap(tmp_path):
     ledger = SubmissionTracker(tmp_path)
     for index in range(2):
-        job = SimpleNamespace(job_id=f"done-{index}", url=f"https://jobs.example-ats.com/{index}", matched=True)
+        job = SimpleNamespace(job_id=f"done-{index}", url=f"https://jobs.lever.co/acme/{index + 10}", matched=True)
         ledger.record(job, status="submit_attempted", reason="clicking_final_submit")
         ledger.record(job, status="submit_unconfirmed", reason="confirmation_not_detected")
     assert ledger.attempts_on(_today()) == 2
@@ -110,7 +115,7 @@ def test_optional_blanks_and_approved_text_do_not_block_submission(tmp_path):
 
 
 class _Page:
-    url = "https://jobs.example-ats.com/acme/1"
+    url = "https://jobs.lever.co/acme/1"
 
     def goto(self, url, **_kwargs):
         self.url = url
@@ -132,7 +137,7 @@ def _runner(tmp_path, *, output, submit, accounts=None, settings=None):
     @contextmanager
     def browser():
         yield _Page()
-    jobs = [Posting("job-1", "Acme", "Analyst", "https://jobs.example-ats.com/acme/1")]
+    jobs = [Posting("job-1", "Acme", "Analyst", "https://jobs.lever.co/acme/1")]
     assistant = _Assistant(output)
     return assistant, AutopilotRunner(
         app_dir=tmp_path, discover=lambda: jobs, score=lambda _job: True, browser_context=browser,
@@ -165,7 +170,7 @@ def test_account_approval_is_separate_from_consent_approval(tmp_path):
     runner.run()
     call = assistant.calls[0]
     assert "approval" not in call
-    assert call["account_approval"] == {"approved": True, "job_url": "https://jobs.example-ats.com/acme/1",
+    assert call["account_approval"] == {"approved": True, "job_url": "https://jobs.lever.co/acme/1",
                                         "account_step_allowed": True, "basis": "criteria_match"}
 
 
@@ -208,5 +213,64 @@ def test_the_real_gate_refuses_captchas_messages_and_ambiguous_buttons(tmp_path)
             ledger = SubmissionTracker(tmp_path / reason)
             result = submit_application(page, JOB, _output(), _settings(tmp_path / reason), ledger, REAL)
             assert (result.status, result.reason) == ("waiting", reason)
+            assert ledger.records == []
+        browser.close()
+
+
+def test_an_ats_submits_only_after_a_held_out_measurement_meets_99_percent(tmp_path):
+    settings = SimpleNamespace(auto_submit=True, daily_submit_cap=10, app_dir=tmp_path)
+    reason = pre_submit_reason(JOB, _output(), settings, SubmissionTracker(tmp_path), REAL)
+    assert reason == "ats_held:lever"
+    with pytest.raises(ValueError, match="tuning postings"):
+        readiness.record(tmp_path, {**HELD_OUT, "identity": {"capture_sha256": next(iter(readiness.TUNING_CAPTURE_SHA256))}},
+                         source="tuning")
+    for claimed, correct in ((264, 256), (60, 60)):
+        readiness.record(tmp_path, {**HELD_OUT, "v2": {"claimed_filled_correctness": {
+            "lever": {"claimed": claimed, "correct": correct}}}}, source="held-out")
+        assert pre_submit_reason(JOB, _output(), settings, SubmissionTracker(tmp_path), REAL) == "ats_held:lever"
+    readiness.record(tmp_path, HELD_OUT, source="held-out")
+    assert readiness.state(tmp_path, "lever")["enabled"] is True
+    assert pre_submit_reason(JOB, _output(), settings, SubmissionTracker(tmp_path), REAL) is None
+    embedded = SimpleNamespace(job_id="gh", url="https://careers.example.com/detail/1/?gh_jid=1", matched=True)
+    assert pre_submit_reason(embedded, _output(), settings, SubmissionTracker(tmp_path), REAL) == "ats_held:greenhouse"
+
+
+@pytest.mark.parametrize(("field", "sent", "ok"), [
+    (_field("t"), {"found": True, "value": "Pat", "sent": ["Pat"]}, True),
+    (_field("t"), {"found": True, "value": "Pat", "sent": []}, False),
+    (_field("t"), {"found": True, "value": "Pat", "disabled": True}, False),
+    (_field("t"), {"found": True, "value": "Sam", "sent": None}, False),
+    (_field("c", control_type="checkbox", value=True), {"found": True, "checked": True, "own": "on", "sent": ["on"]}, True),
+    (_field("c", control_type="checkbox", value=False), {"found": True, "checked": True, "own": "on", "sent": ["on"]}, False),
+    (_field("d", control_type="custom-dropdown", value="United States +1"),
+     {"found": True, "value": "United States", "selected": "United States +1", "hidden": []}, True),
+    (_field("d", control_type="custom-dropdown", value="Yes"),
+     {"found": True, "value": "Yes", "hidden": [{"name": "q1", "value": "", "sent": False}]}, False),
+    (_field("d", control_type="custom-dropdown", value=["English", "French"]),
+     {"found": True, "multi": ["English"], "hidden": []}, False),
+    (_field("l", control_type="location-autocomplete", value="Denver, CO"),
+     {"found": True, "value": "Denver, CO", "hidden": [{"name": "selectedLocation", "value": "", "sent": True}]}, False),
+    (_field("f", control_type="file", value="/tmp/docs/resume.pdf"), {"found": True, "files": ["resume.pdf"]}, True),
+    (_field("s", control_type="select-one", value="Yes"), {"found": True, "value": "Yes", "own": "1", "sent": ["1"]}, True),
+    (_field("x"), {"found": False}, False),
+])
+def test_the_outgoing_payload_must_match_the_plan(field, sent, ok):
+    assert _payload_matches(field, sent) is ok
+
+
+def test_the_real_gate_refuses_a_form_that_would_send_something_else(tmp_path):
+    playwright_api = pytest.importorskip("playwright.sync_api")
+    cases = {
+        "disabled": '<form><input id="first" name="first" value="Pat" disabled><button type="submit">Submit</button></form>',
+        "changed": '<form><input id="first" name="first" value="Patricia"><button type="submit">Submit</button></form>',
+    }
+    with playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        for name, html in cases.items():
+            page.set_content(html)
+            ledger = SubmissionTracker(tmp_path / name)
+            result = submit_application(page, JOB, _output(), _settings(tmp_path / name), ledger, REAL)
+            assert (result.status, result.reason) == ("waiting", "payload_mismatch")
             assert ledger.records == []
         browser.close()

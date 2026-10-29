@@ -29,6 +29,17 @@ def file_facts(path: Path) -> dict[str, Any]:
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} if path.is_file() else {"path": path.name, "missing": True}
 
 
+def claimed_cell(row: dict[str, int] | None) -> str:
+    if not row or not row.get("claimed"):
+        return "n/a"
+    return f"{row['correct']}/{row['claimed']} ({row['correct'] / row['claimed']:.1%})"
+
+
+def total_claims(claims: dict[str, dict[str, int]]) -> dict[str, int]:
+    return {"claimed": sum(row.get("claimed", 0) for row in claims.values()),
+            "correct": sum(row.get("correct", 0) for row in claims.values())}
+
+
 def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
     """Per posting: block reason, timing, and one compact row per control.
 
@@ -56,9 +67,16 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
                          attempt.get("status", ""), attempt.get("reason", ""),
                          "" if not audit else ("verified" if audit.get("final_verified") else audit.get("reason", "unverified")),
                          _question(control)[:90], " ".join(str(control.get("nearby_text") or "").split())[:60]])
+        # Every write that did not count as correct, including one whose control
+        # vanished from the final page: [control_type, oracle key, verified, reason].
+        uncredited = [[audit["field"].get("control_type", ""), _question(audit["field"])[:90],
+                       audit.get("final_verified") is True, str(audit.get("reason", ""))[:60]]
+                      for audit in posting.get("audits", [])
+                      if not (audit.get("final_verified") is True and categories.get(
+                          (posting["benchmark_id"], audit["field"].get("field_id_sha256"))) in {"correct", "correct_unselected"})]
         postings.append({"id": posting["benchmark_id"], "ats": posting["ats"], "blocked": posting.get("blocked"),
                          "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
-                         "controls": rows})
+                         "controls": rows, "uncredited_claims": uncredited})
     return postings
 
 
@@ -124,14 +142,19 @@ def main() -> None:
         "and essay drafts the fictional applicant approves for this exact job; each counts only when its final "
         "readback equals the approved value. Same denominator for both.",
         "",
-        "| ATS | Observed | Automatic | After approval |",
-        "| --- | ---: | ---: | ---: |",
+        "Claimed fills correct is the share of fields ApplyPilot wrote whose answer matches the expected "
+        "answer (not only its own readback); auto-submit stays held for an ATS until a held-out set reaches 99%.",
+        "",
+        "| ATS | Observed | Automatic | After approval | Claimed fills correct |",
+        "| --- | ---: | ---: | ---: | ---: |",
         *[f"| {ats} | {s2.get('observed', 0)} | {s2.get('correct', 0) + s2.get('correct_unselected', 0)} "
           f"({pct((s2.get('correct', 0) + s2.get('correct_unselected', 0)) / s2['observed'] if s2.get('observed') else None)}) | "
-          f"{(after.get('by_ats') or {}).get(ats, {}).get('covered', 0)} ({pct((after.get('by_ats') or {}).get(ats, {}).get('coverage'))}) |"
+          f"{(after.get('by_ats') or {}).get(ats, {}).get('covered', 0)} ({pct((after.get('by_ats') or {}).get(ats, {}).get('coverage'))}) | "
+          f"{claimed_cell((v2.get('claimed_filled_correctness') or {}).get(ats))} |"
           for ats, s2 in (v2.get("by_ats") or {}).items()],
         f"| **Total** | {v2_summary.get('observed', 0)} | {v2_summary.get('correct', 0) + v2_summary.get('correct_unselected', 0)} "
-        f"({pct(v2_summary.get('coverage'))}) | {after.get('covered', 0)} ({pct(after.get('coverage'))}) |",
+        f"({pct(v2_summary.get('coverage'))}) | {after.get('covered', 0)} ({pct(after.get('coverage'))}) | "
+        f"{claimed_cell(total_claims(v2.get('claimed_filled_correctness') or {}))} |",
         "",
         "## By ATS (detail)",
         "",

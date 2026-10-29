@@ -3,6 +3,8 @@
 """Autopilot command group."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import typer
 
 from applypilot import config
@@ -30,18 +32,43 @@ def disable() -> None:
 
 @autopilot_app.command("status")
 def status() -> None:
-    """Show submission settings, today's count, and the latest run."""
+    """Show submission settings, each ATS's hold, today's count, and the latest run."""
     import json
     from datetime import datetime
+
+    from applypilot.autopilot import readiness
     from applypilot.autopilot.submit import SubmissionTracker
     settings = CopilotSettings.load(config.APP_DIR)
     tracker = SubmissionTracker(config.APP_DIR)
     today = datetime.now().astimezone().date().isoformat()
     runs = sorted((config.APP_DIR / "runs").glob("*.json")) if (config.APP_DIR / "runs").exists() else []
     summary = json.loads(runs[-1].read_text(encoding="utf-8")) if runs else None
+    ats = {name: readiness.state(config.APP_DIR, name) for name in readiness.KNOWN_ATS}
     typer.echo(json.dumps({"auto_submit": settings.auto_submit, "daily_submit_cap": settings.daily_submit_cap,
                            "submit_attempts_today": tracker.attempts_on(today),
+                           "ats": {name: {"submission": "enabled" if row["enabled"] else "held",
+                                          "claimed_fills_correct": f"{row['correct']}/{row['claimed']}",
+                                          "rate": row["rate"], "reason": row["reason"]} for name, row in ats.items()},
                            "last_run": summary}, indent=2, sort_keys=True))
+
+
+@autopilot_app.command("record-readiness")
+def record_readiness(
+    summary: Path = typer.Option(..., "--summary", exists=True, dir_okay=False,
+                                 help="summary.json from a held-out re-measure."),
+) -> None:
+    """Record per-ATS claimed-fill correctness from a held-out re-measure."""
+    import json
+
+    from applypilot.autopilot import readiness
+    try:
+        entries = readiness.record(config.APP_DIR, json.loads(summary.read_text(encoding="utf-8")),
+                                   source=summary.name)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise typer.BadParameter(str(exc), param_hint="--summary") from exc
+    for name in sorted(entries):
+        row = readiness.state(config.APP_DIR, name)
+        typer.echo(f"{name}: {'enabled' if row['enabled'] else 'held'} ({row['correct']}/{row['claimed']}; {row['reason']})")
 
 
 @autopilot_app.command("run")
