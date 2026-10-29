@@ -181,6 +181,13 @@ _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 def rules_baseline(control: FieldControl) -> SlotPrediction:
     """Return the first transparent keyword match, otherwise abstain."""
+    # A site's job-search box is not an application field, and "Start date
+    # year" beside an employer or school belongs to that history entry, not
+    # to the applicant's availability.
+    text = f"{control.label} {control.placeholder}"
+    if re.search(r"^\s*search\b|\bsearch (?:by|for) (?:a )?(?:job|role|title|keyword)", text, re.IGNORECASE) or \
+            re.search(r"^\s*(?:start|end) date (?:month|year)\b", control.label, re.IGNORECASE):
+        return SlotPrediction(UNKNOWN_SLOT, 0.0)
     # The profile has no preferred surname or second email address; those
     # optional fields stay empty rather than repeat another answer.
     if re.search(r"\b(preferred|chosen)\b.*\b(last|family|sur)\s*name\b", control.label, re.IGNORECASE) or \

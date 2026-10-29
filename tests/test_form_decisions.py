@@ -78,7 +78,8 @@ def test_common_screening_answers_require_explicit_profile_facts() -> None:
         ("Are you willing to relocate?", "Yes"),
         ("What is your earliest start date?", "2027-06-01"),
         ("What are your salary expectations?", "90000–110000"),
-        ("What is your expected graduation date?", "2027-05-31"),
+        # Asked as text, a graduation date is month and year; a date input keeps ISO.
+        ("What is your expected graduation date?", "May 2027"),
     ]
     for label, expected in cases:
         decision = answer_screening_question(FieldControl(label=label), profile)

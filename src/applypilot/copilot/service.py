@@ -346,9 +346,11 @@ class FormAssistant:
             # Provider suggestions do not exist during planning.  A complete,
             # reviewed profile location authorizes typing only; the engine must
             # still observe and commit exactly one city/region suggestion.
+            # "Location", "Location (required)" or a board's "Location *1a2b3c4d".
+            label_core = re.sub(r"\s*\(required\)|\s+[0-9a-f]{8}$", "", field.label.strip(), flags=re.I)
             plain_location = (
-                field.control_type in {"location-autocomplete", "custom-dropdown"}
-                and field.label.strip().casefold().rstrip(" *:") == "location"
+                field.control_type in {"location-autocomplete", "custom-dropdown", "text"}
+                and label_core.casefold().rstrip(" *:") == "location"
             )
             if field.control_type == "location-autocomplete" or plain_location:
                 slot, confidence = "contact.location", 0.99

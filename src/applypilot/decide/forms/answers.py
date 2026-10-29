@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Mapping
@@ -38,6 +39,22 @@ def _get(profile: Mapping[str, Any], *paths: str) -> Any:
             if value is not None and value != "":
                 return value
     return None
+
+
+def _as_asked(value: Any, control: FieldControl) -> Any:
+    """A graduation date in the form the question asks for; a date input keeps ISO."""
+    try:
+        when = date.fromisoformat(str(value)[:10])
+    except ValueError:
+        return value
+    label = control.label
+    if control.control_type == "date":
+        return when.isoformat()
+    if re.search(r"mm\s*/\s*dd\s*/\s*yyyy", label, re.I):
+        return when.strftime("%m/%d/%Y")
+    if re.search(r"mm\s*/\s*yyyy", label, re.I):
+        return when.strftime("%m/%Y")
+    return when.strftime("%B %Y")
 
 
 def _country(text: str) -> str | None:
@@ -200,6 +217,7 @@ def answer_screening_question(
         if isinstance(education, list) and len(education) == 1:
             value = education[0].get("end_date")
             source_paths = ("education.0.end_date",)
+        value = _as_asked(value, control)
     else:
         return review("new, unsupported, or low-confidence question")
 

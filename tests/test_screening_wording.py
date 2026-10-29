@@ -107,3 +107,26 @@ def test_name_and_email_variants_map_to_the_right_fact_or_stay_empty() -> None:
     assert values == {"Legal First and Last Name": "Morgan Example", "First and Last Name": "Morgan Example",
                       "Preferred Last Name": None, "Alternative email": None, "Alternate Email": None,
                       "Email": "morgan@example.test", "Last Name": "Example"}
+
+
+def test_search_boxes_history_dates_graduation_format_and_plain_location() -> None:
+    import json as _json
+    from pathlib import Path
+
+    from applypilot.autofill import FieldState
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.copilot.service import load_profile
+    profile = load_profile(_json.loads(Path("benchmarks/public_postings/synthetic-applicant-v2.json").read_text()))
+    job = JobContext("https://jobs.example.test/1", "Example Co", "Engineer")
+    specs = [("Search by job title, location, department, category, etc.", "text"), ("Start date year *", "text"),
+             ("Start date month", "text"), ("When will you graduate? (month & year)", "textarea"),
+             ("Anticipated graduation date (MM/YYYY)", "text"), ("Graduation date", "date"),
+             ("Location (required) 9f3c2a1b", "text")]
+    fields = [FieldState(field_id=f"f{index}", frame_url=job.url, selector=f"#f{index}", tag="input",
+                         control_type=kind, label=label, required=True) for index, (label, kind) in enumerate(specs)]
+    values = {proposal.label: proposal.value for proposal in FormAssistant().plan(fields, profile, job).fields}
+    assert values == {
+        "Search by job title, location, department, category, etc.": None, "Start date year *": None,
+        "Start date month": None, "When will you graduate? (month & year)": "May 2027",
+        "Anticipated graduation date (MM/YYYY)": "05/2027", "Graduation date": "2027-05-15",
+        "Location (required) 9f3c2a1b": "San Francisco, California, United States"}
