@@ -42,3 +42,9 @@ def test_nothing_is_derived_when_the_fields_do_not_support_it() -> None:
     assert profile.work_authorization.countries == [] and profile.sponsorship.requires_future is None
     assert profile.experience == [] and profile.education[0].end_date is None
     assert profile.derived == []
+
+
+def test_a_stated_age_answer_is_carried_over_as_a_fact() -> None:
+    assert migrate_legacy_profile({"eligibility": {"is_at_least_18": True}}).screening.at_least_18 is True
+    assert migrate_legacy_profile({}).screening.at_least_18 is None
+

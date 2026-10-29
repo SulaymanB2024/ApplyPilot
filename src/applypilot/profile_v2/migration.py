@@ -19,6 +19,7 @@ from .models import (
     ProfileV2,
     Relocation,
     SalaryRules,
+    ScreeningFacts,
     Skill,
     Sponsorship,
     StartDate,
@@ -127,6 +128,7 @@ def migrate_legacy_profile(legacy: dict[str, Any]) -> ProfileV2:
             minimum_hourly=_optional_int(compensation.get("hourly_rate_min")),
         ),
         eeo=_migrate_eeo(_mapping(legacy.get("eeo_voluntary"))),
+        screening=ScreeningFacts(at_least_18=_optional_bool(_mapping(legacy.get("eligibility")).get("is_at_least_18"))),
         review_required=review,
         derived=derived,
     )
