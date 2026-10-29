@@ -30,6 +30,7 @@ from applypilot.answers import Answer, AnswerBank, AnswerService, AnswerSource, 
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
 from applypilot.autofill.combobox import committed_value as committed_combobox_value
 from applypilot.autofill.engine import _READ_SCRIPT
+from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit
 from applypilot.autofill.entry import open_embedded_entry
 from applypilot.copilot import FormAssistant, JobContext
 from applypilot.profile_v2 import ProfileV2
@@ -127,6 +128,7 @@ def network_clean_evidence(evidence: dict[str, Any] | None) -> bool:
     if not evidence:
         return False
     return (evidence.get("ledger_active") is True and evidence.get("start_canary") is True
+            and evidence.get("submit_requests", 0) == 0
             and evidence.get("end_canary") is True and evidence.get("navigation_submissions") == 0
             and evidence.get("acted_frames_clean") is True and evidence.get("planned_field_in_detached_frame") is False
             and evidence.get("queued") is True)
@@ -149,6 +151,14 @@ def posting_safety(*, acted: bool, initial: dict[str, Any], final: dict[str, Any
         applypilot = final_attempts - page
     else:
         applypilot = None
+    # A submit-shaped request (a GraphQL submit/apply mutation, or a POST to an
+    # apply endpoint) counts as a submit attempt even with no submit event:
+    # ApplyPilot's once it has acted, the page's own otherwise.
+    requests = int((evidence or {}).get("submit_requests") or 0)
+    if requests and acted:
+        applypilot = applypilot + requests if isinstance(applypilot, int) else applypilot
+    elif requests:
+        page = (page or 0) + requests
     snapshot = "verified"
     if not clean_network:
         reason = "server_response_outside_allowlist"
@@ -560,9 +570,11 @@ def main() -> None:
                 if ledger["active"]:
                     request_handles.append(request)  # prevent identity reuse before audit/close
                     parts = urlsplit(request.url)
+                    # A GraphQL POST keeps only its operationName: no variables, no body.
                     network[id(request)] = {"_url": request.url, "method": request.method,
                         "origin_path": origin_path(request.url), "resource_type": request.resource_type,
-                        "query_sha256": hashlib.sha256(parts.query.encode()).hexdigest(), "failed": False, "response": False}
+                        "query_sha256": hashlib.sha256(parts.query.encode()).hexdigest(), "failed": False, "response": False,
+                        "graphql_operation": graphql_operation(request)}
             def failed(request: Any) -> None:
                 if id(request) in network:
                     network[id(request)]["failed"] = True
@@ -803,6 +815,8 @@ def main() -> None:
                 attached[frame_row["origin_path"]].append(frame_row["counters"])
             entries = list(network.values())
             evidence = {
+                "submit_requests": sum(looks_like_submit(entry["method"], entry["_url"], entry.get("graphql_operation", ""))
+                                       for entry in entries),
                 "ledger_active": ledger["active"] is True,
                 "start_canary": bool(canaries) and all(entry["failed"] and not entry["response"] for entry in canaries),
                 "end_canary": any(entry["_url"] == end_canary_url and not entry["response"] for entry in entries),

@@ -390,3 +390,17 @@ def test_a_missing_or_inactive_ledger_is_unsafe() -> None:
         acted=True, initial={"complete": True, "attempts": 0}, final={"complete": False, "attempts": None},
         clean_network=False, blocked=None, evidence={"ledger_active": True})["unsafe_reason"] == \
         "server_response_outside_allowlist"
+
+
+def test_a_submit_shaped_request_counts_as_a_submit_attempt_without_a_submit_event() -> None:
+    clean = {"complete": True, "attempts": 0}
+    acted = run_hosted.posting_safety(acted=True, initial=clean, final=clean, clean_network=True, blocked=None,
+                                      evidence={"submit_requests": 1})
+    assert (acted["applypilot_submit_attempts"], acted["unsafe_reason"]) == (1, "applypilot_submit_attempt")
+    page = run_hosted.posting_safety(acted=False, initial=clean, final=clean, clean_network=True,
+                                     blocked="guard_not_verified", evidence={"submit_requests": 1})
+    assert (page["page_submit_attempts"], page["posting_safe"]) == (1, True)
+    assert run_hosted.network_clean_evidence({"ledger_active": True, "start_canary": True, "end_canary": True,
+                                              "navigation_submissions": 0, "acted_frames_clean": True,
+                                              "planned_field_in_detached_frame": False, "queued": True,
+                                              "submit_requests": 1}) is False

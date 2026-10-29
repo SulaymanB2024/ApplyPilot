@@ -3,6 +3,7 @@
 """Unattended submission happens only inside the applicant's rules."""
 from __future__ import annotations
 
+import json
 from contextlib import contextmanager
 from types import SimpleNamespace
 
@@ -124,6 +125,9 @@ class _Page:
     frames = ()
 
     def add_init_script(self, _script):
+        return None
+
+    def on(self, _event, _handler):
         return None
 
     def goto(self, url, **_kwargs):
@@ -345,3 +349,60 @@ def test_only_a_pinned_sealed_measurement_lifts_a_hold(tmp_path):
         with pytest.raises(ValueError, match="pinned sealed-set"):
             readiness.record(tmp_path, summary, source="not sealed")
     assert readiness.state(tmp_path, "lever")["enabled"] is False
+
+
+class _WatchedPage(_Page):
+    def __init__(self):
+        self.handlers = []
+
+    def on(self, event, handler):
+        if event == "request":
+            self.handlers.append(handler)
+
+
+class _SubmitRequest:
+    method = "POST"
+    url = "https://jobs.ashbyhq.com/api/non-user-graphql?op=ApiSubmitSingleApplicationFormAction"
+    post_data_json = {"operationName": "ApiSubmitSingleApplicationFormAction", "variables": {"secret": "never read"}}
+
+
+def test_a_submit_request_while_filling_queues_marks_applied_and_turns_auto_submit_off(tmp_path):
+    page = _WatchedPage()
+
+    @contextmanager
+    def browser():
+        yield page
+
+    class Assistant:
+        def run(self, page_, profile, job, **_kwargs):
+            for handler in page_.handlers:
+                handler(_SubmitRequest())  # a click handler fired the site's submit mutation
+            return _output()
+
+    called = []
+    CopilotSettings(auto_submit=True, daily_submit_cap=10).save(tmp_path)
+    job = Posting("job-1", "Acme", "Analyst", "https://jobs.ashbyhq.com/acme/1")
+    runner = AutopilotRunner(app_dir=tmp_path, discover=lambda: [job], score=lambda _job: True, browser_context=browser,
+                             assistant=Assistant(), profile=REAL, job_context=lambda value: value,
+                             settings=CopilotSettings(auto_submit=True, daily_submit_cap=10),
+                             submit=lambda *args: called.append(args))
+    summary = runner.run()
+    assert (summary.jobs[0].status, called) == ("possibly_submitted", [])  # queued; the gate never ran
+    ledger = SubmissionTracker(tmp_path)
+    assert "possibly_submitted" in ledger.statuses_for(job)  # marked applied
+    from applypilot.autopilot.submit import _ATTEMPTED
+    assert ledger.statuses_for(job) & _ATTEMPTED  # the duplicate gate refuses it from now on
+    assert CopilotSettings.load(tmp_path).auto_submit is False  # off until he turns it back on
+    note = (tmp_path / "attention.md").read_text()
+    assert note.count("\n") == 1 and "Acme" in note and "autopilot enable" in note
+    assert "never read" not in json.dumps(ledger.records)  # only the operationName is kept
+    assert "Possibly submitted" in summary.markdown_path.read_text()
+
+
+def test_the_submit_signature_reads_only_the_operation_name():
+    from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit
+    assert graphql_operation(_SubmitRequest()) == "ApiSubmitSingleApplicationFormAction"
+    assert looks_like_submit("POST", "https://jobs.ashbyhq.com/api/non-user-graphql", "ApiSubmitSingleApplicationFormAction")
+    assert not looks_like_submit("POST", "https://jobs.ashbyhq.com/api/non-user-graphql", "ApiJobPosting")
+    assert looks_like_submit("POST", "https://jobs.lever.co/acme/123/apply")
+    assert not looks_like_submit("GET", "https://jobs.lever.co/acme/123/apply")

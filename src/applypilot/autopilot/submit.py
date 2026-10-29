@@ -42,7 +42,8 @@ _MESSAGE = re.compile(
 _CONDITIONAL = re.compile(r"^\s*if (?:you|yes|no|so|other|applicable)\b|\bif (?:different|so|yes|applicable)\b", re.I)
 _APPROVED_TEXT = frozenset({"standing answer template", "exact-context user-approved answer"})
 _FICTIONAL_DOMAINS = ("example.test", "example.com", "example.org", "example.net")
-_ATTEMPTED = frozenset({"submit_attempted", "submitted", "submit_unconfirmed"})
+# "possibly_submitted": a submit request was seen while filling; treated as applied.
+_ATTEMPTED = frozenset({"submit_attempted", "submitted", "submit_unconfirmed", "possibly_submitted"})
 
 
 @dataclass(frozen=True)

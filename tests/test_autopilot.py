@@ -28,6 +28,9 @@ class Page:
     def add_init_script(self, _script):
         return None
 
+    def on(self, _event, _handler):
+        return None
+
     def goto(self, url, **_kwargs):
         self.url = url
 

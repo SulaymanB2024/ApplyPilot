@@ -22,6 +22,7 @@ from typing import Any, Callable, ContextManager, Iterable, Mapping, Protocol
 
 from applypilot.autofill.models import AutofillSettings
 from applypilot.autopilot import fill_guard
+from applypilot.autopilot.submit_watch import SubmitWatch
 from applypilot.copilot.settings import CopilotSettings
 
 
@@ -188,6 +189,7 @@ class AutopilotRunner:
                     # Before any write: nothing may submit the form until the
                     # submit gate's own click.
                     fill_guard.install(page)
+                    watch = SubmitWatch().attach(page)  # observe-only; never intercepts
                     page.goto(job.url, wait_until="load")
                     try:
                         page.wait_for_selector("input, textarea, select", timeout=15000)
@@ -203,6 +205,8 @@ class AutopilotRunner:
                     blocked = str(output.get("blocked") or "")
                     if "captcha" in blocked.casefold() or "challenge" in blocked.casefold():
                         return self._result(job, "skipped", "captcha_skipped")
+                    if watch.detections:
+                        return self._possibly_submitted(job, watch.detections)
                     actions = list(output.get("actions") or [])
                     verified = sum(str(item.get("status", "")) == "filled" for item in output.get("final_audits", []))
                     filled = sum(str(item.get("status", "")) == "filled" for item in actions)
@@ -239,6 +243,30 @@ class AutopilotRunner:
             self._submitted += 1
         return JobResult(job.job_id, job.employer, job.role, coverage, status, reason,
                          verified, digest, str(receipt.get("screenshot_path", "")))
+
+    def _possibly_submitted(self, job: Posting, detections: list[dict[str, str]]) -> JobResult:
+        """A submit-shaped request went out while filling: assume it was submitted.
+
+        The job is queued and marked applied so it is never applied to again,
+        and auto-submit is turned off everywhere until the applicant turns it
+        back on, with a one-line note in their queue.
+        """
+        from applypilot.autopilot.submit import SubmissionTracker
+        ledger = self.tracker if isinstance(self.tracker, SubmissionTracker) else SubmissionTracker(self.app_dir)
+        ledger.record(job, status="possibly_submitted", reason="submit_request_seen_while_filling",
+                      receipt={"detections": detections})
+        self.settings = self.settings.model_copy(update={"auto_submit": False})
+        CopilotSettings.load(self.app_dir).model_copy(update={"auto_submit": False}).save(self.app_dir)
+        note = self.app_dir / "attention.md"
+        with note.open("a", encoding="utf-8") as handle:
+            handle.write(f"- {datetime.now(UTC).isoformat()} {job.employer} — {job.role}: a submit request was seen "
+                         "while filling, so it is marked applied and auto-submit is off. Check the posting, then "
+                         "run `applypilot autopilot enable` to resume.\n")
+        os.chmod(note, 0o600)
+        result = JobResult(job.job_id, job.employer, job.role, "0/0", "possibly_submitted",
+                           "submit_request_seen_while_filling")
+        self._track(job, result)
+        return result
 
     def _result(self, job: Posting, status: str, reason: str) -> JobResult:
         result = JobResult(job.job_id, job.employer, job.role, "0/0", status, reason)
@@ -300,6 +328,7 @@ class AutopilotRunner:
         counts["verified_fields"] = sum(result.verified_fields for result in jobs)
         counts["submitted"] = sum(result.status == "submitted" for result in jobs)
         counts["submit_unconfirmed"] = sum(result.status == "submit_unconfirmed" for result in jobs)
+        counts["possibly_submitted"] = sum(result.status == "possibly_submitted" for result in jobs)
         counts["waiting"] = sum(result.status in {"waiting", "skipped"} for result in jobs)
         counts["failed"] = sum(result.status == "failed" for result in jobs)
         for result in jobs:
@@ -321,6 +350,8 @@ class AutopilotRunner:
         lines += [f"- {key}: {value}" for key, value in sorted(counts.items())]
         lines += ["", "## Submitted jobs"]
         lines += [f"- {r.employer} — {r.role}: `{r.receipt_path}`" for r in jobs if r.status == "submitted"] or ["- None"]
+        lines += ["", "## Possibly submitted (auto-submit turned off)"]
+        lines += [f"- {r.employer} — {r.role}: {r.reason}" for r in jobs if r.status == "possibly_submitted"] or ["- None"]
         lines += ["", "## Waiting for you"]
         lines += [f"- {r.employer} — {r.role}: {r.reason}" for r in jobs if r.status in {"waiting", "skipped", "submit_unconfirmed"}] or ["- None"]
         lines += ["", "## Failures"]
