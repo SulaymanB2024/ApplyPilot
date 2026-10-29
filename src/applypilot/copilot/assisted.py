@@ -1,0 +1,134 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Assisted-mode fill policy: fill every field the applicant reviews before Submit.
+
+Auto-submit keeps the strict planner unchanged. In assisted mode the applicant
+reviews each form and presses Submit himself, so leaving a field blank is the
+wrong default. Every proposal carries a tier, so his review can highlight
+anything that is not a verified fact:
+
+1. verified: a profile fact, as in strict mode;
+2. derived: computed from his own fields (``ProfileV2.derived``), or the referral
+   source taken from where the posting was actually found;
+3. drafted: an open question answered from his résumé and profile facts only;
+4. default: a voluntary EEO question declined, or an optional field left empty;
+5. ask once: only he can answer; collected across forms, never guessed.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field, replace
+from typing import Any, Callable
+
+from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
+from applypilot.decide.forms.eeo import eeo_category
+from applypilot.profile_v2 import ProfileV2
+from applypilot.profile_v2.models import EEOPreferenceValue
+
+VERIFIED, DERIVED, DRAFTED, DEFAULT, ASK = 1, 2, 3, 4, 5
+
+# Where a planner slot's value comes from in the profile, to tell a derived value from a stated one.
+_SLOT_PATHS = {
+    "contact.phone_country_code": "contact.phone",
+    "employment.company": "experience.0.organization",
+    "employment.title": "experience.0.title",
+    "screening.work_authorization": "work_authorization.countries",
+    "screening.sponsorship": "sponsorship.requires_future",
+    "education.end_date": "education.0.end_date",
+    "education.graduation_date": "education.0.end_date",
+}
+_NARRATIVE = re.compile(r"^narrative or third-party context|explicit answer", re.I)
+_TEXT_CONTROLS = {"text", "textarea"}
+
+
+@dataclass
+class AssistedPolicy:
+    """Fill-everything policy for forms the applicant reviews before Submit."""
+
+    resume_text: str = ""
+    # Where the posting was found; the truthful answer to "how did you hear about us".
+    discovery_source: str = "Company website"
+    use_configured_llm: bool = True
+    draft: Callable[..., Any] = build_narrative_draft
+    asked: dict[str, str] = field(default_factory=dict)  # normalized question -> as asked, across forms
+    _defaulted_eeo: set[str] = field(default_factory=set)
+    _derived_here: set[str] = field(default_factory=set)
+
+    def profile(self, profile: ProfileV2) -> ProfileV2:
+        """The profile with assisted defaults: EEO declined and the referral source, in memory only."""
+        eeo = profile.eeo
+        updates = {}
+        for category in ("gender", "race_ethnicity", "veteran_status", "disability_status"):
+            preference = getattr(eeo, category)
+            if preference.preference == EEOPreferenceValue.NEEDS_REVIEW and not preference.answer:
+                updates[category] = preference.model_copy(update={"preference": EEOPreferenceValue.DECLINE})
+                self._defaulted_eeo.add(category)
+        if updates:
+            profile = profile.model_copy(update={"eeo": eeo.model_copy(update=updates)})
+        if not profile.screening.referral_source and self.discovery_source:
+            profile = profile.model_copy(update={"screening": profile.screening.model_copy(
+                update={"referral_source": self.discovery_source})})
+            self._derived_here.add("screening.referral_source")
+        return profile
+
+    def _facts(self) -> list[tuple[str, str]]:
+        lines = [" ".join(line.split()) for line in self.resume_text.splitlines()]
+        return [(f"resume.{index}", line) for index, line in enumerate(lines) if len(line) > 2][:120]
+
+    def upgrade(self, plan: Any, profile: ProfileV2) -> Any:
+        """Tier every proposal; draft open questions; collect what only he can answer."""
+        job = plan.job
+        tiers: dict[str, int] = {}
+        fields = []
+        for proposal in plan.fields:
+            path = _SLOT_PATHS.get(proposal.slot, proposal.slot)
+            if proposal.state == "ready":
+                category = eeo_category(proposal.label or "")
+                if category in self._defaulted_eeo:
+                    tier = DEFAULT
+                elif path in profile.derived or path in self._derived_here:
+                    tier = DERIVED
+                else:
+                    tier = VERIFIED
+                fields.append(replace(proposal, tier=tier))
+                if proposal.group_id:
+                    tiers[proposal.group_id] = tier
+                continue
+            if proposal.state == "skipped":
+                fields.append(proposal)  # tiered with its group below
+                continue
+            question = (proposal.label or "").strip()
+            if proposal.control_type in _TEXT_CONTROLS and (
+                    _NARRATIVE.search(proposal.reason or "") or proposal.control_type == "textarea"):
+                optional_info = is_optional_additional_information(question, required=proposal.required)
+                link = next((link.url for link in profile.links if link.label in {"portfolio", "website"}), None)
+                if optional_info and (profile.standing.additional_information or link):
+                    value = profile.standing.additional_information or f"Portfolio: {link}"
+                else:
+                    value = self.draft(question=question, field_id=proposal.field_id,
+                                       job_context_key=proposal.answer_context_key, profile=profile,
+                                       employer=job.employer, title=job.title, description=job.description,
+                                       use_configured_llm=self.use_configured_llm,
+                                       extra_facts=self._facts()).value
+                if value:
+                    fields.append(replace(proposal, state="ready", value=value, tier=DRAFTED,
+                                          reason="assisted: drafted from your résumé and profile"))
+                    continue
+            if not proposal.required and not proposal.group_required:
+                fields.append(replace(proposal, tier=DEFAULT, reason=proposal.reason or "optional, left empty"))
+                continue
+            key = " ".join(question.casefold().split())
+            self.asked.setdefault(key, question)
+            fields.append(replace(proposal, tier=ASK))
+        fields = [replace(item, tier=tiers.get(item.group_id, DEFAULT)) if item.state == "skipped" and not item.tier
+                  else item for item in fields]
+        return replace(plan, fields=tuple(fields))
+
+
+def assisted_metric(plan_fields: list[dict[str, Any]]) -> dict[str, Any]:
+    """(tier 1-4 filled) / all fields, and the tier-5 count."""
+    total = len(plan_fields)
+    counts = {tier: sum(int(item.get("tier") or 0) == tier for item in plan_fields) for tier in range(1, 6)}
+    filled = sum(counts[tier] for tier in (VERIFIED, DERIVED, DRAFTED, DEFAULT))
+    return {"fields": total, "filled_tiers_1_4": filled, "ask_once": counts[ASK], "by_tier": counts,
+            "assisted_percent": round(100 * filled / total, 1) if total else None}

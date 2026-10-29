@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Any
 
@@ -13,6 +14,7 @@ from .models import (
     EEOPreferences,
     EEOPreferenceValue,
     Education,
+    Experience,
     Link,
     ProfileV2,
     Relocation,
@@ -43,9 +45,39 @@ def migrate_legacy_profile(legacy: dict[str, Any]) -> ProfileV2:
         )
         if (value := _present(personal.get(key)))
     ]
+    derived: list[str] = []
     education: list[Education] = []
     if school := _present(old_education.get("school")):
-        education.append(Education(institution=school, degree=_present(old_education.get("primary_degree"))))
+        graduation = _month_year(old_education.get("expected_graduation_date"))
+        gpa, scale = _present(old_education.get("cumulative_gpa")), _present(old_education.get("gpa_scale"))
+        education.append(Education(institution=school, degree=_present(old_education.get("primary_degree")),
+                                   end_date=graduation, current=_optional_bool(old_education.get("current_student")),
+                                   gpa=f"{gpa}/{scale}" if gpa and scale else gpa))
+        if graduation:
+            derived.append("education.0.end_date")
+    full_name = _present(personal.get("full_name"))
+    first, last = _present(personal.get("first_name")), _present(personal.get("last_name"))
+    if full_name and not (first or last) and len(full_name.split()) == 2:
+        first, last = full_name.split()
+        derived += ["contact.first_name", "contact.last_name"]
+    country = _present(personal.get("country"))
+    phone = _present(personal.get("phone"))
+    international = _nanp_phone(phone, country)
+    if international and international != phone:
+        phone = international
+        derived.append("contact.phone")
+    authorized = _optional_bool(authorization.get("legally_authorized_to_work"))
+    countries = [country] if authorized is not None and country else []
+    if countries:
+        derived.append("work_authorization.countries")
+    sponsored = _optional_bool(authorization.get("require_sponsorship"))
+    if sponsored is not None:
+        derived.append("sponsorship.requires_future")
+    old_experience = _mapping(legacy.get("experience"))
+    experience = []
+    if (company := _present(old_experience.get("current_company"))) and (title := _present(old_experience.get("current_title"))):
+        experience.append(Experience(organization=company, title=title, current=True))
+        derived += ["experience.0.organization", "experience.0.title"]
     skill_names: list[str] = []
     for values in skills_boundary.values():
         if isinstance(values, list):
@@ -62,25 +94,27 @@ def migrate_legacy_profile(legacy: dict[str, Any]) -> ProfileV2:
     return ProfileV2(
         contact=Contact(
             full_name=_present(personal.get("full_name")),
-            first_name=_present(personal.get("first_name")),
-            last_name=_present(personal.get("last_name")),
+            first_name=first,
+            last_name=last,
             preferred_name=_present(personal.get("preferred_name")),
             email=_present(personal.get("email")),
-            phone=_present(personal.get("phone")),
+            phone=phone,
             address_line=_present(personal.get("address")),
             city=_present(personal.get("city")),
             region=_present(personal.get("province_state")),
             postal_code=_present(personal.get("postal_code")),
-            country=_present(personal.get("country")),
+            country=country,
         ),
+        experience=experience,
         links=links,
         education=education,
         skills=[Skill(name=name) for name in dict.fromkeys(skill_names)],
         work_authorization=WorkAuthorization(
-            authorized=_optional_bool(authorization.get("legally_authorized_to_work")),
+            authorized=authorized, countries=countries,
             authorization_type=_present(authorization.get("work_permit_type")),
         ),
-        sponsorship=Sponsorship(requires_now=_optional_bool(authorization.get("require_sponsorship"))),
+        # One legacy answer, "require sponsorship", covers now and the future.
+        sponsorship=Sponsorship(requires_now=sponsored, requires_future=sponsored),
         relocation=Relocation(
             willing=_optional_bool(availability.get("willing_to_relocate")),
             destinations=list(availability.get("preferred_locations") or []),
@@ -94,6 +128,7 @@ def migrate_legacy_profile(legacy: dict[str, Any]) -> ProfileV2:
         ),
         eeo=_migrate_eeo(_mapping(legacy.get("eeo_voluntary"))),
         review_required=review,
+        derived=derived,
     )
 
 
@@ -116,6 +151,33 @@ def _migrate_eeo(values: dict[str, Any]) -> EEOPreferences:
 
 def _mapping(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
+
+
+_MONTHS = {name: index for index, name in enumerate(
+    ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+     "november", "december"), start=1)}
+_NANP = {"us", "usa", "united states", "united states of america", "canada", "ca"}
+
+
+def _month_year(value: Any) -> date | None:
+    """"May 2027" or "2027-05" as the first of that month; anything else stays missing."""
+    text = str(value or "").strip()
+    match = re.fullmatch(r"([A-Za-z]+)\.?\s+(\d{4})", text)
+    if match and match.group(1).casefold()[:3] in {name[:3] for name in _MONTHS}:
+        month = next(index for name, index in _MONTHS.items() if name.startswith(match.group(1).casefold()[:3]))
+        return date(int(match.group(2)), month, 1)
+    match = re.fullmatch(r"(\d{4})-(\d{2})(?:-\d{2})?", text)
+    return date(int(match.group(1)), int(match.group(2)), 1) if match and 1 <= int(match.group(2)) <= 12 else None
+
+
+def _nanp_phone(phone: str | None, country: str | None) -> str | None:
+    """A ten-digit number in a +1 country, in international form; anything else unchanged."""
+    if not phone or phone.startswith("+") or (country or "").strip().casefold() not in _NANP:
+        return phone
+    digits = re.sub(r"\D", "", phone)
+    if len(digits) == 11 and digits.startswith("1"):
+        digits = digits[1:]
+    return "+1" + digits if len(digits) == 10 else phone
 
 
 def _present(value: Any) -> str | None:

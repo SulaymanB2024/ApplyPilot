@@ -267,3 +267,7 @@ class ProfileV2(ProfileModel):
     standing: StandingAnswers = Field(default_factory=StandingAnswers)
     salary: SalaryRules = Field(default_factory=SalaryRules)
     review_required: list[str] = Field(default_factory=list)
+    # Paths whose value was computed from the applicant's own fields (a two-word name
+    # split, a phone put into international form), not stated directly. Assisted mode
+    # shows them as derived so the applicant checks them before Submit.
+    derived: list[str] = Field(default_factory=list)

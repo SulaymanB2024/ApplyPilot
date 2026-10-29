@@ -98,6 +98,7 @@ def build_narrative_draft(
     *, question: str, field_id: str, job_context_key: str, profile: ProfileV2,
     employer: str, title: str, description: str = "", maxlength: int | None = None,
     llm_client: LLMClient | None = None, use_configured_llm: bool = True,
+    extra_facts: tuple[tuple[str, str], ...] | list[tuple[str, str]] = (),
 ) -> NarrativeDraft:
     """Create a factual draft with deterministic offline fallback.
 
@@ -117,7 +118,7 @@ def build_narrative_draft(
             client = None
     value = template
     if client is not None:
-        facts = _facts(profile)
+        facts = _facts(profile) + [(source, fact) for source, fact in extra_facts if fact.strip()]
         prompt = {
             "question": question,
             "job": {"employer": employer, "title": title, "description": description},

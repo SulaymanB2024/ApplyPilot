@@ -126,6 +126,8 @@ def _plan_reason(plan: Mapping[str, Any], final_audits: Any) -> str | None:
     fields = list(plan.get("fields") or ())
     if not fields:
         return "no_plan"
+    if any(int(field.get("tier") or 0) in {2, 3, 4} for field in fields):
+        return "assisted_plan_needs_applicant_review"  # derived, drafted or defaulted: he reviews it
     if plan.get("holds") or any(field.get("state") == "held_for_approval" for field in fields):
         return "held_for_approval"
     if plan.get("required_unresolved"):

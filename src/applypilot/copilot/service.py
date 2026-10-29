@@ -63,6 +63,9 @@ class FieldProposal:
     context_text: str = ""
     option_label: str = ""
     option_value: str = ""
+    # Assisted mode only (copilot/assisted.py): 1 verified, 2 derived, 3 drafted,
+    # 4 default, 5 ask once. 0 in strict mode, which auto-submit uses.
+    tier: int = 0
 
 
 @dataclass(frozen=True)
@@ -340,15 +343,21 @@ class FormAssistant:
     account creation is delegated only to an explicitly supplied, exact-job
     approval-bound account helper.
     """
-    def __init__(self, *, answer_bank: AnswerBank | None = None, settings: CopilotSettings | None = None) -> None:
+    def __init__(self, *, answer_bank: AnswerBank | None = None, settings: CopilotSettings | None = None,
+                 assisted: Any | None = None) -> None:
         self.answer_bank = answer_bank or AnswerBank()
         self.settings = settings or CopilotSettings()
         self.classifier = FieldClassifier()
+        # An AssistedPolicy fills every field for a form the applicant reviews before
+        # Submit. None (the default, and what auto-submit uses) is the strict planner.
+        self.assisted = assisted
 
     def plan(
         self, fields: Iterable[FieldState], profile: ProfileV2, job: JobContext,
         *, source_fact_digest: str = "", documents: Iterable[DocumentVariant] = (),
     ) -> FormPlan:
+        if self.assisted is not None:
+            profile = self.assisted.profile(profile)
         recipe = match_recipe(job.url)
         # Authentication responses are applicant-only and must not enter plans,
         # answer-bank lookups, tracker records, or logs.
@@ -607,7 +616,8 @@ class FormAssistant:
             results = [_hold_certification(proposal) if proposal.field_id in standing_attestations else proposal
                        for proposal in results]
             holds.extend(standing_attestations.values())
-        return FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings, holds=tuple(holds))
+        plan = FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings, holds=tuple(holds))
+        return self.assisted.upgrade(plan, profile) if self.assisted is not None else plan
 
     def run(
         self, page: Any, profile: ProfileV2, job: JobContext, *,

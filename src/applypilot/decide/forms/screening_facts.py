@@ -178,7 +178,8 @@ def resolve_screening_fact(
                 requires = now or future
         return _boolean("sponsorship.requires_future", requires, options)
 
-    if re.search(r"\bhow (?:did )?you (?:hear|heard|find out|found out|learn(?:ed)?) about\b", lower):
+    if re.search(r"\bhow (?:did )?you (?:hear|heard|find out|found out|learn(?:ed)?) about\b|"
+                 r"\bhow did you (?:connect|come across|find) (?:with )?us\b", lower):
         source = _fact(profile, "referral_source")
         if not isinstance(source, str) or not source.strip():
             return ScreeningFactResolution(True, "screening.referral_source", reason="referral source is missing")

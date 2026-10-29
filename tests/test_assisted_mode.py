@@ -1,0 +1,75 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Assisted mode fills every field the applicant reviews; strict mode is unchanged."""
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from applypilot.autofill import FieldState
+from applypilot.autopilot.submit import _plan_reason
+from applypilot.copilot import FormAssistant, JobContext
+from applypilot.copilot.assisted import ASK, DEFAULT, DERIVED, DRAFTED, VERIFIED, AssistedPolicy, assisted_metric
+from applypilot.profile_v2.migration import migrate_legacy_profile
+
+JOB = JobContext("https://job-boards.greenhouse.io/example/jobs/1", "Example Co", "Analyst Intern",
+                 location="Chicago, IL")
+PROFILE = migrate_legacy_profile({
+    "personal": {"full_name": "Morgan Example", "email": "morgan@example.test", "phone": "415-555-0139",
+                 "country": "United States"},
+    "work_authorization": {"legally_authorized_to_work": True, "require_sponsorship": False},
+    "education": {"school": "Example University", "primary_degree": "Bachelor of Science"},
+})
+
+
+def _fields() -> list[FieldState]:
+    def field(name, control, label, required=True, options=()):
+        return FieldState(name, JOB.url, "#" + name, "input", control, label, required, options=options)
+    return [
+        field("email", "email", "Email"),
+        field("first", "text", "First Name"),
+        field("why", "textarea", "Why do you want to join Example Co?"),
+        field("gender", "select-one", "Gender", options=("Male", "Female", "Decline to self-identify")),
+        field("other", "text", "Other URL", required=False),
+        field("salary", "text", "What are your salary expectations?"),
+        field("heard", "select-one", "How did you hear about this job?", options=("LinkedIn", "Company Website", "Other")),
+    ]
+
+
+def _by_label(plan):
+    return {item.label: item for item in plan.fields}
+
+
+def test_strict_mode_is_unchanged_and_untiered() -> None:
+    plan = _by_label(FormAssistant().plan(_fields(), PROFILE, JOB))
+    assert all(item.tier == 0 for item in plan.values())
+    assert plan["Why do you want to join Example Co?"].state != "ready"  # no draft without assisted mode
+    assert plan["Gender"].state != "ready"
+
+
+def test_assisted_mode_tiers_every_field_and_asks_only_what_he_alone_knows() -> None:
+    policy = AssistedPolicy(resume_text="Analyst, Example Labs\nBuilt weekly reporting dashboards",
+                            use_configured_llm=False)
+    plan = _by_label(FormAssistant(assisted=policy).plan(_fields(), PROFILE, JOB))
+    assert (plan["Email"].state, plan["Email"].tier) == ("ready", VERIFIED)
+    assert (plan["First Name"].value, plan["First Name"].tier) == ("Morgan", DERIVED)  # split from his full name
+    why = plan["Why do you want to join Example Co?"]
+    assert (why.state, why.tier) == ("ready", DRAFTED) and "Example Co" in why.value
+    assert (plan["Gender"].value, plan["Gender"].tier) == ("Decline to self-identify", DEFAULT)
+    assert (plan["Other URL"].state != "ready", plan["Other URL"].tier) == (True, DEFAULT)  # optional: left empty
+    assert (plan["How did you hear about this job?"].value, plan["How did you hear about this job?"].tier) == (
+        "Company Website", DERIVED)  # where the posting was actually found
+    assert plan["What are your salary expectations?"].tier == ASK
+    assert list(policy.asked.values()) == ["What are your salary expectations?"]
+
+
+def test_the_metric_counts_tiers_1_to_4_over_all_fields_and_reports_tier_5() -> None:
+    policy = AssistedPolicy(use_configured_llm=False)
+    plan = FormAssistant(assisted=policy).plan(_fields(), PROFILE, JOB)
+    metric = assisted_metric(plan.to_dict()["fields"])
+    assert (metric["fields"], metric["ask_once"]) == (7, 1)
+    assert metric["filled_tiers_1_4"] == 6 and metric["assisted_percent"] == 85.7
+
+
+def test_the_submit_gate_never_takes_an_assisted_plan() -> None:
+    plan = FormAssistant(assisted=AssistedPolicy(use_configured_llm=False)).plan(_fields(), PROFILE, JOB).to_dict()
+    assert _plan_reason(plan, SimpleNamespace()) == "assisted_plan_needs_applicant_review"
