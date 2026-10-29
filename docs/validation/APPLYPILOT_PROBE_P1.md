@@ -77,3 +77,16 @@
 - Runtime tree SHA-256: `b523700d78e0dc8e4e369153778bdbd5f5b3316f6aaa9992a76b1b3f7acfe696`
 - Runner SHA-256: `e16b37b05568f1f63c8f10ac84676dd70281cac1e0bb4aa8aee966bda2428eba`
 - Observed UTC (second run): `2026-10-29T00:29:07.040720+00:00`
+
+## Release-blocker status (Oct 28, 20:35)
+
+**Trigger, as far as the evidence goes.**
+- R13's public-17 failure was an *incomplete guard snapshot*, not a submission. At the résumé upload the runner re-reads the per-frame submit counters, and one frame had none or had navigated. That frame was the reCAPTCHA Enterprise child frame (`https://www.recaptcha.net/recaptcha/enterprise/bframe`, an `about:blank` frame that navigated to `chrome-error://chromewebdata/` under the offline guard).
+- Both probes counted zero `submit()`, `requestSubmit()` calls and submit events. No ApplyPilot action pressed Enter, clicked a submit-type button or opened a frame.
+- This is inferred from the preflight diagnostics, because the failure did not reproduce. The runner now records the error message, the guard counters at the failure and the control being written (990de59), so a recurrence names the exact frame.
+
+**Fix and regression test for the risk it pointed at.**
+- A fill action that submits an incomplete application before the submit gate is now blocked in real runs by `src/applypilot/autopilot/fill_guard.py` (0ef0712). It stops and counts every form `submit()`/`requestSubmit()` call and submit event in every frame from before the posting loads. The submit gate refuses the job if anything was stopped or a frame holding a form is unguarded.
+- The regression test is `tests/test_autopilot_submit.py::test_a_submit_triggered_while_filling_is_stopped_and_keeps_the_job_waiting`. It clicks a button whose type defaults to submit, presses Enter in a field and calls `requestSubmit()`. Without the guard, `blocked_attempts` is `None` and the form's handler marks the page sent, so the test fails. With it, all three are stopped and the job waits. It passed on Chromium in T12 (946 passed).
+
+**Clean guarded re-measure.** R14 (tuning set, same head) is running, and HM1 (held-out) reports safety too. Auto-submit stays off for every ATS until a run reports `safety_invariants_met: true`.
