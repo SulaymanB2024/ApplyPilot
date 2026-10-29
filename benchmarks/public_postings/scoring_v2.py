@@ -170,10 +170,14 @@ def _readbacks(posting: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
     return rows
 
 
-def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapping[str, Any] | None,
-                   expectations: Mapping[tuple[str, str], Mapping[str, Any]],
-                   member_checked: bool | None = None, left_empty: bool | None = None) -> str:
-    question = _question(control)
+# Questions a board has renamed since capture, keyed both ways: Lever's
+# "Full name" field now reads "Name" on some postings.
+_RENAMED = {"name": "full name", "full name": "name"}
+
+
+def expectation_row(expectations: Mapping[tuple[str, str], Mapping[str, Any]],
+                    benchmark_id: str, question: str) -> Mapping[str, Any] | None:
+    """A question's key row, tolerating one known typo and known renames."""
     expectation = expectations.get((benchmark_id, question))
     if expectation is None:
         # A public posting contains this typo; tolerate either spelling without
@@ -181,7 +185,16 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         alias = question.replace("sponorship", "sponsorship")
         if alias == question:
             alias = question.replace("sponsorship", "sponorship")
-        expectation = expectations.get((benchmark_id, alias), {"category": "no_expectation"})
+        if alias == question:
+            alias = _RENAMED.get(question, question)
+        expectation = expectations.get((benchmark_id, alias))
+    return expectation
+
+
+def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapping[str, Any] | None,
+                   expectations: Mapping[tuple[str, str], Mapping[str, Any]],
+                   member_checked: bool | None = None, left_empty: bool | None = None) -> str:
+    expectation = expectation_row(expectations, benchmark_id, _question(control)) or {"category": "no_expectation"}
     override = expectation.get("by_label", {}).get(_key(control.get("label")))
     if override is not None:
         expectation = override

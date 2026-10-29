@@ -50,7 +50,7 @@ DEV_CAPTURES_SHA256 = "9bd7d464293b4cf85859eddfe9fc06b023f913892f0aca77abc548708
 # Only a sealed run can lift an ATS hold. Empty means not built yet.
 SEALED_CAPTURES_SHA256 = "8521f73fd30dbf0f786371635deeb0f32a669bdd94275380e2ff8e697cf85598"
 # The sealed answer key is pinned with its captures: it cannot change after a run.
-SEALED_KEY_SHA256 = "08b58d3930fe95c463dfc2560fa9c2932c4aa8ddbbb413b903f045dd6ae7412e"
+SEALED_KEY_SHA256 = "7ce2bad346047626737fbd81fd24b335cb76aecb6fd13b1ce4f3fc7e2cf893f7"
 SETS = {"tuning": ("captures.json", CAPTURES_SHA256, "expectations_v2.py"),
         "dev": ("dev/captures.json", DEV_CAPTURES_SHA256, "dev/expectations.py"),
         "sealed": ("sealed/captures.json", SEALED_CAPTURES_SHA256, "sealed/expectations.py")}

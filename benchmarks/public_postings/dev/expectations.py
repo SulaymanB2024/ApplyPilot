@@ -3464,7 +3464,6 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                              'CPT/OPT'},
  ('heldout-16', 'email'): {'answer': 'morgan@example.test', 'category': 'expected', 'source': 'contact.email'},
  ('heldout-16', 'full name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name'},
- ('heldout-16', 'name'): {'answer': 'Morgan Example', 'category': 'expected', 'source': 'contact.full_name; the live page relabelled Full name as Name after capture'},
  ('heldout-16', 'gender'): {'answer': 'Decline to self-identify',
                             'category': 'expected',
                             'decline': True,

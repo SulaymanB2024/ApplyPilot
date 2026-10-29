@@ -232,3 +232,17 @@ def test_a_per_load_board_id_does_not_change_the_question_key() -> None:
                                       "final_readback": {"found": True, "value": "morgan@example.test"}}]}]}
     row = score_results(data, expectations)["controls"][0]
     assert (row["category"], row["identity"]) == ("correct", "0|k")
+
+
+def test_a_renamed_full_name_field_keeps_its_key_row() -> None:
+    from benchmarks.public_postings.scoring_v2 import expectation_row
+    full = {("tiny-8", "full name"): {"category": "expected", "answer": "Morgan Example"}}
+    assert expectation_row(full, "tiny-8", "name") == full[("tiny-8", "full name")]
+    both = {**full, ("tiny-8", "name"): {"category": "expected", "answer": "Mo"}}
+    assert expectation_row(both, "tiny-8", "name")["answer"] == "Mo"  # an exact row always wins
+    assert expectation_row(full, "tiny-8", "first name") is None
+    data = {"postings": [{"benchmark_id": "tiny-8", "ats": "lever",
+                          "controls": [{**control("n", "Name"), "stable_key_sha256": "k"}],
+                          "audits": [{"field": {"stable_key_sha256": "k"}, "final_verified": True,
+                                      "final_readback": {"found": True, "value": "Morgan Example"}}]}]}
+    assert score_results(data, full)["controls"][0]["category"] == "correct"
