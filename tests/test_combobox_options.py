@@ -132,10 +132,12 @@ def test_exact_option_remains_verifiable_when_committed_display_is_shortened():
             option.textContent = 'United States +1'; option.onclick = () => {
               let value = document.querySelector('#react-select-2-single-value');
               if (!value) { value = document.createElement('div'); value.id = 'react-select-2-single-value'; input.before(value); }
-              value.textContent = 'United States'; list.remove();
+              value.textContent = '+1'; list.remove();
             }; list.append(option); document.body.append(list);
           };
         }""")
         assert select_option(page.main_frame, field, "United States +1") == "United States +1"
         assert engine.verify(field, "United States +1").status == "filled"
+        page.locator("#react-select-2-single-value").evaluate("el => el.textContent = '+44'")
+        assert engine.verify(field, "United States +1").status == "failed"
         browser.close()

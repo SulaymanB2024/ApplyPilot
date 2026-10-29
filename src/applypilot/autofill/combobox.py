@@ -85,7 +85,12 @@ def select_option(frame: Any, field: FieldState, label: str) -> str:
     option.click()
     committed = committed_value(frame, field)
     if committed:
-        control.evaluate("(el, label) => el.dataset.applypilotSelectedLabel = label", label)
+        control.evaluate(
+            "(el, [label, display]) => { "
+            "el.dataset.applypilotSelectedLabel = label; "
+            "el.dataset.applypilotCommittedDisplay = display; }",
+            [label, committed],
+        )
     return committed_value(frame, field)
 
 
@@ -104,11 +109,15 @@ def committed_value(frame: Any, field: FieldState) -> str:
           const single = owner && owner.querySelector('[class*="singleValue"], [data-single-value]');
           const value = displayed || (single ? (single.innerText || single.textContent || '').trim() : '');
           const selected = el.dataset.applypilotSelectedLabel || '';
+          const selectedDisplay = el.dataset.applypilotCommittedDisplay || '';
           // Some react-select renderers shorten the committed display (for
-          // example by dropping a calling-code suffix). Preserve the exact
-          // observed option only while a related committed display exists.
+          // example to just a flag and calling code). Preserve the exact
+          // observed option only while that same committed display remains.
+          // This provenance comes from clicking one exact enumerated option,
+          // rather than treating a shared calling code as a country match.
           const norm = text => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-          return value && selected && (norm(selected).startsWith(norm(value)) || norm(value).startsWith(norm(selected)))
+          return value && selected && (value === selectedDisplay ||
+            norm(selected).startsWith(norm(value)) || norm(value).startsWith(norm(selected)))
             ? selected : value;
         }"""
     )

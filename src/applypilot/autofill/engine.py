@@ -567,12 +567,15 @@ class AutofillEngine:
             offered = [normalize(part) for part in option.split(",") if normalize(part)]
             if not offered or offered[0] != wanted[0]:
                 return False
-            # A provider may omit trailing geography, but anything it supplies
-            # must agree with the corresponding reviewed profile component.
-            for position in range(1, min(len(wanted), len(offered))):
+            # Location selection requires all reviewed geographic components;
+            # a city-only or city/region result is not enough to distinguish
+            # identically named places in different countries.
+            if len(offered) < len(wanted):
+                return False
+            for position in range(1, len(wanted)):
                 if offered[position] not in aliases.get(wanted[position], {wanted[position]}):
                     return False
-            return len(offered) >= min(2, len(wanted))
+            return True
 
         return [index for index, option in enumerate(options) if matches(option)]
 

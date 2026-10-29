@@ -35,6 +35,9 @@ class Contact(ProfileModel):
     region: str | None = None
     postal_code: str | None = None
     country: str | None = None
+    # Answers some forms require; empty means ask the applicant.
+    pronouns: str | None = None
+    name_pronunciation: str | None = None
 
 
 class Link(ProfileModel):
@@ -54,6 +57,8 @@ class Education(ProfileModel):
     end_date: date | None = None
     current: bool | None = None
     details: list[str] = Field(default_factory=list)
+    # As the applicant states it, for example "3.7/4.0"; never estimated.
+    gpa: str | None = None
 
 
 class BulletVariant(ProfileModel):
@@ -174,6 +179,13 @@ class ScreeningFacts(ProfileModel):
     previous_employers: list[str] = Field(default_factory=list)
     bound_by_restrictive_agreement: bool | None = None
     preferred_programming_language: str | None = None
+    prior_internships: int | None = Field(default=None, ge=0)
+    at_least_18: bool | None = None
+    may_contact_current_employer: bool | None = None
+    # "internship", "full-time" or "either".
+    employment_type: str | None = None
+    # A standard 40-hour, Monday-Friday week for a program's full length.
+    full_program_availability: bool | None = None
 
 
 class StandingConsents(ProfileModel):

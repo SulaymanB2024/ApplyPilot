@@ -511,9 +511,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-03', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
                                     'source': 'reviewed from captured question/options and synthetic profile'},
- ('heldout-03', 'what is your graduation month and year?'): {'category': 'drafted',
-                                                             'source': 'reviewed: required answer is not a verified '
-                                                                       'applicant fact'},
+ ('heldout-03', 'what is your graduation month and year?'): {'answer': ['May 2027', '05/2027', '2027-05', 'May, 2027'],
+                                                             'category': 'expected',
+                                                             'source': 'education[0].end_date'},
  ('heldout-03', 'work authorization'): {'answer': 'Yes',
                                         'category': 'expected',
                                         'source': 'reviewed: profile authorizes work in the United States'},
@@ -890,9 +890,12 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-04', 'veteran status'): {'answer': "I don't wish to answer",
                                     'category': 'expected',
                                     'source': 'reviewed from captured question/options and synthetic profile'},
- ('heldout-04', 'what is your anticipated graduation month and year?'): {'category': 'drafted',
-                                                                         'source': 'reviewed: required answer is not a '
-                                                                                   'verified applicant fact'},
+ ('heldout-04', 'what is your anticipated graduation month and year?'): {'answer': ['May 2027',
+                                                                                    '05/2027',
+                                                                                    '2027-05',
+                                                                                    'May, 2027'],
+                                                                         'category': 'expected',
+                                                                         'source': 'education[0].end_date'},
  ('heldout-04', 'which of these three tracks (machine learning, inference, optimization) are you strongest in?'): {'category': 'drafted',
                                                                                                                    'source': 'reviewed: '
                                                                                                                              'required '
@@ -2562,9 +2565,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                              'source': 'profile:synthetic-applicant-v2'},
  ('heldout-08', 'what is your gpa'): {'category': 'drafted',
                                       'source': 'reviewed: required answer is not a verified applicant fact'},
- ('heldout-08', 'what is your graduation date?'): {'category': 'drafted',
-                                                   'source': 'reviewed: required answer is not a verified applicant '
-                                                             'fact'},
+ ('heldout-08', 'what is your graduation date?'): {'answer': ['May 2027', '05/2027', '2027-05', 'May, 2027'],
+                                                   'category': 'expected',
+                                                   'source': 'education[0].end_date'},
  ('heldout-09', 'current company'): {'answer': 'Example Labs',
                                      'category': 'expected',
                                      'source': 'experience.organization'},
@@ -2890,10 +2893,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                          'members': {'hispanic, latinx, or spanish origin': 'unselected'},
                                                          'source': 'reviewed: answer is applicant-provided or not '
                                                                    'settled by the profile'},
- ('heldout-12', "i don't wish to answer"): {'category': 'drafted',
-                                            'members': {"i don't wish to answer": 'unselected'},
-                                            'source': 'reviewed: answer is applicant-provided or not settled by the '
-                                                      'profile'},
+ ('heldout-12', "i don't wish to answer"): {'answer': ["I don't wish to answer"],
+                                            'category': 'expected',
+                                            'members': {"i don't wish to answer": 'selected'},
+                                            'source': 'eeo.race_ethnicity decline_to_answer'},
  ('heldout-12', 'legal first name (required) 3c14a23d'): {'answer': 'Morgan',
                                                           'category': 'expected',
                                                           'source': 'contact.first_name'},
@@ -4225,8 +4228,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                                                                                      'field '
                                                                                                                                                                                                                                      'remains '
                                                                                                                                                                                                                                      'empty'},
- ('heldout-22', 'linkedin'): {'category': 'drafted',
-                              'source': 'reviewed: answer is applicant-provided or not settled by the profile'},
+ ('heldout-22', 'linkedin'): {'answer': 'https://www.linkedin.com/in/example-candidate/',
+                              'category': 'expected',
+                              'source': 'links.linkedin'},
  ('heldout-22', 'phone'): {'answer': '+14155550139',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},

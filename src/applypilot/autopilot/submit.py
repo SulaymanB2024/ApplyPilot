@@ -242,7 +242,7 @@ _PAYLOAD = """(form, fields) => {
       const multi = box ? Array.from(box.querySelectorAll('[class*="multiValue"] [class*="label"], [class*="multi-value__label"]'))
         .map(n => (n.innerText || n.textContent || '').trim()) : [];
       return {...out, value: single ? (single.innerText || single.textContent || '').trim() : '', multi, hidden,
-              selected: el.dataset.applypilotSelectedLabel || ''};
+              selected: el.dataset.applypilotSelectedLabel || '', committed: el.dataset.applypilotCommittedDisplay || ''};
     }
     return {...out, value: el.value, own: el.value, hidden};
   });
@@ -272,11 +272,15 @@ def _payload_matches(field: Mapping[str, Any], sent: Mapping[str, Any]) -> bool:
     if kind == "custom-dropdown":
         values = expected if isinstance(expected, list) else [expected]
         shown = [sent.get("value") or ""] if not isinstance(expected, list) else sent.get("multi") or []
-        selected = sent.get("selected") or ""
+        selected, committed = sent.get("selected") or "", sent.get("committed") or ""
         def same(want: Any, got: str) -> bool:
             a, b = _norm(want), _norm(got)
-            # A committed display may drop a suffix such as a calling code.
-            return bool(a) and bool(b) and (a == b or (_norm(selected) == a and a.startswith(b)))
+            if not a or not b:
+                return False
+            # A committed display may drop a suffix, or shrink to a flag and
+            # calling code ("+1"); that counts only for the exact option clicked,
+            # while the display recorded at that click is still shown.
+            return a == b or (_norm(selected) == a and (a.startswith(b) or (bool(committed) and got == committed)))
         return len(shown) == len(values) and all(any(same(want, got) for got in shown) for want in values)
     if kind == "select-one":
         return _norm(sent.get("value")) == _norm(expected) and (named is None or sent.get("own") in named)

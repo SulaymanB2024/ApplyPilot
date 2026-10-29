@@ -91,6 +91,38 @@ a forbidden term is not used.
   - preferred programming language.
 - **Work authorization:** countries, plus sponsorship.
 
+### Standing answers that unlock the most fields
+
+On 28 postings from employers outside the tuning set (the DEV set), 86
+questions (159 fields) wait for answers only you can give. Give each once in
+`profile.json` and it is reused. Until then those fields stay in your queue and
+are never guessed. The count is how many DEV questions (fields) each answer
+covers.
+
+| Answer | Goes in | DEV questions (fields) |
+| --- | --- | ---: |
+| Essay templates still to write: why this company, a project you built, the impact of your experience, AI tools you use, a high-stakes or persistence story, interests outside work | `standing.essay_templates` | 15 (15) |
+| Office and relocation choices: on-site in a named city, the offices you'd work from, positions outside the US | `relocation.destinations`, `relocation.willing` | 8 (20) |
+| GPA, exactly as on your transcript | `education[].gpa` | 6 (17) |
+| Internship history: how many, and where the last one was | `screening.prior_internships`, `experience` (add internships) | 4 (10) |
+| Availability: internship or full-time, a standard 40-hour week, the program's full dates | `screening.employment_type`, `screening.full_program_availability` | 3 (7) |
+| Transcripts (a PDF you approve) | a document file next to your résumé | 4 (4) |
+| Pronouns and how to pronounce your name | `contact.pronouns`, `contact.name_pronunciation` | 4 (4) |
+| Salary expectation, as a range or "prefer to discuss" | `salary.expectation`, `salary.disclosure` | 2 (2) |
+| "May we contact your current employer?" | `screening.may_contact_current_employer` | 2 (2) |
+| Are you at least 18? | `screening.at_least_18` | 1 (1) |
+
+Another 13 fields were errors in the DEV answer key, and ApplyPilot already
+knows them: graduation month and year, the race checkboxes (declined) and a
+LinkedIn field.
+
+The other 24 questions (64 fields) stay per job by design. They are employer
+accounts and usernames,
+student groups, linked documents to read, accommodation questions, the
+employment-history entry, and employer-specific essays no template fits.
+ApplyPilot reads the new fields once their matching rules land; it still never
+fills a field from a near match.
+
 ### Questions only you can answer (seen on real forms)
 
 ApplyPilot leaves these for you and never guesses them. Each answer goes in

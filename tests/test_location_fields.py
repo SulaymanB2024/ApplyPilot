@@ -49,7 +49,7 @@ def test_no_unique_location_match_clears_typed_text_and_provider_token(suggestio
         browser.close()
 
 
-def test_location_plans_before_options_exist_and_selects_one_city_region_match() -> None:
+def test_location_plans_before_options_exist_and_selects_one_full_geography_match() -> None:
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as playwright:
@@ -57,7 +57,7 @@ def test_location_plans_before_options_exist_and_selects_one_city_region_match()
         page = browser.new_page()
         page.route("https://jobs.lever.co/searchLocations?*", lambda route: route.fulfill(
             status=200, content_type="application/json",
-            body='[{"id":"sf","name":"San Francisco, California"}]',
+            body='[{"id":"sf","name":"San Francisco, California, United States"}]',
         ))
         page.goto(FIXTURE.as_uri())
         engine = AutofillEngine(page, AutofillSettings(dry_run=False))
@@ -70,7 +70,7 @@ def test_location_plans_before_options_exist_and_selects_one_city_region_match()
         )
         action = engine._write(field, proposal.value)
         assert action.status == FieldStatus.FILLED
-        assert action.observed == "San Francisco, California"
+        assert action.observed == LOCATION
         assert engine.verify(field, LOCATION).status == FieldStatus.FILLED
         browser.close()
 
@@ -85,6 +85,7 @@ def test_location_accepts_consistent_region_country_abbreviations_only() -> None
     ]
     assert match(options, LOCATION, False) == [0]
     assert match(["San Francisco, CA, USA", "San Francisco, California, US"], LOCATION, False) == [0, 1]
+    assert match(["San Francisco", "San Francisco, California"], LOCATION, False) == []
 
 
 def test_ashby_plain_location_maps_to_contact_location() -> None:
