@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Callable
 from typing import Any
 from urllib.parse import parse_qs, urlsplit, urlunsplit
 
@@ -41,9 +42,11 @@ def origin_path(url: str) -> str:
 class TypeaheadGuardPolicy:
     """Playwright route handler with an auditable, narrow GET allowlist."""
 
-    def __init__(self, *, enabled: bool = False) -> None:
+    def __init__(self, *, enabled: bool = False,
+                 on_fulfilled_no_content: Callable[[Any], None] | None = None) -> None:
         self.enabled = enabled
         self.ledger: list[dict[str, str]] = []
+        self.on_fulfilled_no_content = on_fulfilled_no_content
 
     def allows(self, request: Any) -> bool:
         if not self.enabled or request.method.upper() != "GET" or request.is_navigation_request():
@@ -62,6 +65,15 @@ class TypeaheadGuardPolicy:
     def handle(self, route: Any) -> None:
         request = route.request
         if not self.allows(request):
+            # Aborting a child-frame navigation replaces its instrumented
+            # document with chrome-error://chromewebdata/ before detaching it.
+            # A local 204 is transport-free and Chromium leaves that document
+            # in place. Main-frame and non-navigation requests remain aborted.
+            if request.is_navigation_request() and request.frame != request.frame.page.main_frame:
+                route.fulfill(status=204, body="")
+                if self.on_fulfilled_no_content is not None:
+                    self.on_fulfilled_no_content(request)
+                return
             route.abort()
             return
         parts = urlsplit(request.url)

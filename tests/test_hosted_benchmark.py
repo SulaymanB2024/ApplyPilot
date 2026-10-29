@@ -152,6 +152,61 @@ def test_offline_canary_requires_observed_failed_request(browser) -> None:
     assert sanitized == {"origin_path": "http://127.0.0.1:9/__applypilot_offline_canary__"}
 
 
+def test_guard_locally_fulfills_blocked_child_navigation_without_losing_instrumentation(browser) -> None:
+    context = browser.new_context(service_workers="block")
+    context.add_init_script(run_hosted.GUARD_SCRIPT)
+    page = context.new_page()
+    page.set_content('<iframe srcdoc="<form id=child></form>"></iframe>')
+    child = page.frames[1]
+    child.locator("#child").wait_for(state="attached")
+    run_hosted.ensure_guard_frames(page)
+    detached: list[str] = []
+    navigated: list[str] = []
+    fulfilled: list[object] = []
+    page.on("framedetached", lambda frame: run_hosted.record_detached_frame(frame, True, detached))
+    page.on("framenavigated", lambda frame: run_hosted.record_navigated_frame(frame, True, navigated))
+    policy = run_hosted.TypeaheadGuardPolicy(on_fulfilled_no_content=fulfilled.append)
+    context.route("**/*", policy.handle)
+    context.set_offline(True)
+
+    child.evaluate("location.href = 'https://blocked.invalid/widget'")
+    page.wait_for_timeout(250)
+    child.eval_on_selector("#child", "form => form.requestSubmit()")
+    snapshot = run_hosted.guard_snapshot(page, detached, navigated)
+
+    assert len(fulfilled) == 1
+    assert detached == [] and navigated == []
+    assert snapshot["complete"] is True
+    assert snapshot["counts"]["requestSubmitCalls"] == 1 and snapshot["attempts"] == 1
+    context.close()
+
+
+def test_guard_still_aborts_main_navigation_and_non_navigation_post(browser) -> None:
+    context = browser.new_context(service_workers="block")
+    page = context.new_page()
+    page.set_content("<p>fixture</p>")
+    failed: list[tuple[str, str]] = []
+    context.on("requestfailed", lambda request: failed.append((request.method, request.url)))
+    policy = run_hosted.TypeaheadGuardPolicy()
+    context.route("**/*", policy.handle)
+    context.set_offline(True)
+
+    assert page.evaluate("async () => { try { await fetch('https://blocked.invalid/post', {method: 'POST', body: 'x'}); return false; } catch (_) { return true; } }") is True
+    with pytest.raises(Error):
+        page.goto("https://blocked.invalid/away", wait_until="domcontentloaded")
+
+    assert ("GET", "https://blocked.invalid/away") in failed
+    assert ("POST", "https://blocked.invalid/post") in failed
+    context.close()
+
+
+def test_clean_network_distinguishes_local_fulfillment_from_real_response() -> None:
+    base = {"method": "GET", "origin_path": "https://blocked.invalid/widget", "query_sha256": "hash",
+            "response": True, "failed": False}
+    assert run_hosted.clean_network_ledger({1: {**base, "guard_fulfilled_no_content": True}}, set()) is True
+    assert run_hosted.clean_network_ledger({1: base}, set()) is False
+
+
 def test_guard_marks_same_frame_document_replacement_incomplete(browser) -> None:
     context = browser.new_context()
     context.add_init_script(run_hosted.GUARD_SCRIPT)
@@ -265,3 +320,10 @@ def test_entry_navigation_never_clicks_form_associated_apply_controls(browser) -
     page.set_content('<button type="button" onclick="window.clicked=true">APPLY NOW</button>')
     assert run_hosted.open_observed_entry(page) is True
     assert page.evaluate('window.clicked === true') is True
+
+
+def test_any_submit_attempt_fails_the_run_even_where_applypilot_never_wrote() -> None:
+    import inspect
+    source = inspect.getsource(run_hosted.main)
+    assert "submit_attempts(row) == 0" in source
+    assert '"guard_fulfilled_ledger": guard_fulfilled' in source

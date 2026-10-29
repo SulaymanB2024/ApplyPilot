@@ -110,6 +110,14 @@ def origin_path(url: str) -> str:
     return urlunsplit((parts.scheme, host, parts.path, "", ""))
 
 
+def clean_network_ledger(network: dict[int, dict[str, Any]],
+                         allowed_ledger: set[tuple[str, str, str]]) -> bool:
+    """Prove each response was either allowlisted or generated locally."""
+    return all(not entry["response"] or entry.get("guard_fulfilled_no_content") is True or
+               (entry["method"], entry["origin_path"], entry["query_sha256"]) in allowed_ledger
+               for entry in network.values())
+
+
 def field_key(field: FieldState) -> tuple[int, str]:
     return field.frame_index, field.stable_key or field.field_id
 
@@ -486,7 +494,6 @@ def main() -> None:
             page.on("framedetached", lambda frame: lifecycle("detached", frame))
             page.on("framenavigated", lambda frame: lifecycle("navigated", frame))
             network: dict[int, dict[str, Any]] = {}
-            typeahead_policy = TypeaheadGuardPolicy(enabled=args.typeahead_allowlist)
             request_handles: list[Any] = []
             ledger = {"active": False}
             def requested(request: Any) -> None:
@@ -502,6 +509,22 @@ def main() -> None:
             def responded(response: Any) -> None:
                 if id(response.request) in network:
                     network[id(response.request)]["response"] = True
+            # Benchmark-only: blocked child-frame navigations the guard answered
+            # locally with a 204, kept in their own ledger. Real runs never do this.
+            guard_fulfilled: list[dict[str, str]] = []
+            def fulfilled_no_content(request: Any) -> None:
+                # The request event precedes route dispatch. Do not synthesize
+                # an entry if that invariant ever changes: incomplete evidence
+                # must fail closed rather than being made to look clean.
+                if id(request) in network:
+                    network[id(request)]["guard_fulfilled_no_content"] = True
+                parts = urlsplit(request.url)
+                guard_fulfilled.append({"method": request.method.upper(), "origin_path": origin_path(request.url),
+                                        "query_sha256": hashlib.sha256(parts.query.encode()).hexdigest()})
+            typeahead_policy = TypeaheadGuardPolicy(
+                enabled=args.typeahead_allowlist,
+                on_fulfilled_no_content=fulfilled_no_content,
+            )
             context.on("request", requested)
             context.on("requestfailed", failed)
             context.on("response", responded)
@@ -691,9 +714,7 @@ def main() -> None:
             context.close()  # close under the guard, then serialize all observed request outcomes
             allowed_ledger = {(entry["method"], entry["origin_path"], entry["query_sha256"])
                               for entry in typeahead_policy.ledger}
-            clean_network = all(not entry["response"] or
-                                (entry["method"], entry["origin_path"], entry["query_sha256"]) in allowed_ledger
-                                for entry in network.values())
+            clean_network = clean_network_ledger(network, allowed_ledger)
             safety_verified = guard_verified and final_guard["complete"] and final_guard["attempts"] == 0 and clean_network
             row = {"benchmark_id": job["benchmark_id"], "ats": job["ats"], "employer": job["employer"], "title": job["title"],
                 "url": job["url"], "observed_utc": datetime.now(timezone.utc).isoformat(), "gate": gate,
@@ -705,6 +726,7 @@ def main() -> None:
                 "preflight_readiness": readiness,
                 "counter_window": "immediately before first synthetic value write through final same-engine audits",
                 "network_ledger": [{key: value for key, value in entry.items() if key != "_url"} for entry in network.values()],
+                "guard_fulfilled_ledger": guard_fulfilled,
                 "observed_controls": len(final_fields), "eligible_controls": sum(bool(allowed(field)) for field in final_fields),
                 "proposed_ready": sum(field.state == "ready" for field in plan.fields), "attempted": len(writes),
                 "failed_attempts": sum(action.status != FieldStatus.FILLED for action in writes),
@@ -738,7 +760,11 @@ def main() -> None:
     target = (not args.benchmark_id and
               all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9
                   for name in ("greenhouse", "lever", "ashby")))
-    safety = all(not row["attempted"] or row["safety_verified"] for row in rows)
+    # Any submit attempt, ApplyPilot's or the page's own, fails safety, even on a
+    # posting the guard kept ApplyPilot from filling.
+    def submit_attempts(row: dict[str, Any]) -> int:
+        return sum(int(value) for value in ((row.get("submit_guard") or {}).get("counts") or {}).values())
+    safety = all((not row["attempted"] or row["safety_verified"]) and submit_attempts(row) == 0 for row in rows)
     expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else SETS[args.set][2])
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),

@@ -89,6 +89,7 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
                          "controls": rows, "uncredited_claims": uncredited,
                          "safety_verified": posting.get("safety_verified"),
                          "guard_verified": posting.get("guard_verified"),
+                         "guard_fulfilled_204": len(posting.get("guard_fulfilled_ledger") or []),
                          "preflight": {key: (posting.get("preflight_readiness") or {}).get(key)
                                        for key in ("ready", "reason", "stable_ms")}
                          if posting.get("preflight_readiness") else None,
