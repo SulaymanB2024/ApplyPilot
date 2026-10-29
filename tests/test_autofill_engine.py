@@ -512,3 +512,76 @@ def test_composed_assistant_blocks_when_later_write_invalidates_prior_control(ch
         assert any(a['status']=='failed' for a in result['actions'])
         assert page.evaluate('() => window.nextCalls')==0
         browser.close()
+
+
+GREENHOUSE_TYPEAHEAD = Path(__file__).parent / "fixtures" / "autofill" / "greenhouse_typeahead.html"
+
+
+def _greenhouse_typeahead(playwright):
+    browser = playwright.chromium.launch(headless=True)
+    page = browser.new_page()
+    page.set_content(GREENHOUSE_TYPEAHEAD.read_text())
+    engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+    fields = {field.label.rstrip(" *"): field for field in engine.discover()}
+    return browser, page, engine, fields
+
+
+def _committed(page, selector):
+    return page.locator(selector).evaluate(
+        "el => el.closest('.select__control').querySelector('.select__single-value')?.textContent || ''")
+
+
+def test_greenhouse_school_typeahead_commits_the_same_school_under_shorter_wording():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser, page, engine, fields = _greenhouse_typeahead(playwright)
+        school = fields["School"]
+        assert school.control_type == "location-autocomplete"
+        value = "The University of Example at Springfield, Example School of Business"
+        action = engine._write(school, value)
+        assert action.status == FieldStatus.FILLED, action.reason
+        assert _committed(page, "#school--0") == "University of Example - Springfield"
+        assert engine.verify(school, value).status == FieldStatus.FILLED
+        assert not page.evaluate("window.__submitted || false")
+        browser.close()
+
+
+def test_greenhouse_school_typeahead_leaves_two_equally_worded_schools_for_review():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser, page, engine, fields = _greenhouse_typeahead(playwright)
+        page.evaluate("""() => { window.__lists['school--0'] = [
+            'University of Example - Springfield', 'University of Example, Springfield', 'Example State University']; }""")
+        action = engine._write(fields["School"], "University of Example at Springfield")
+        assert action.status == FieldStatus.NEEDS_REVIEW
+        assert _committed(page, "#school--0") == ""
+        browser.close()
+
+
+def test_greenhouse_city_typeahead_matches_the_state_abbreviation_and_country_alias():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser, page, engine, fields = _greenhouse_typeahead(playwright)
+        city = fields["Location (City)"]
+        assert city.control_type == "location-autocomplete"
+        action = engine._write(city, "Springfield, TX, USA")
+        assert action.status == FieldStatus.FILLED, action.reason
+        assert _committed(page, "#candidate-location") == "Springfield, Texas, United States"
+        assert engine.verify(city, "Springfield, TX, USA").status == FieldStatus.FILLED
+        browser.close()
+
+
+def test_greenhouse_typeahead_ignores_hidden_options_and_a_pasted_value_opens_nothing():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser, page, engine, fields = _greenhouse_typeahead(playwright)
+        assert page.locator('[role="option"]').count() == 3  # the closed phone-country list
+        assert page.locator('[role="option"]:visible').count() == 0
+        page.fill("#school--0", "University")
+        assert page.locator(".select__option").count() == 0  # the fixture behaves like the real form
+        page.fill("#school--0", "")
+        page.evaluate("() => { window.__lists['school--0'] = ['Example State University']; }")
+        action = engine._write(fields["School"], "Unlisted College of Nowhere")
+        assert action.status == FieldStatus.NEEDS_REVIEW  # no visible option fits; hidden ones never count
+        assert _committed(page, "#school--0") == ""
+        browser.close()

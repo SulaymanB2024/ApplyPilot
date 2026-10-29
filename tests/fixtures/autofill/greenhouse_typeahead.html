@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- Copyright (C) 2026 ApplyPilot contributors. SPDX-License-Identifier: AGPL-3.0-only.
+     Invented data. Behaves like Greenhouse's current job-boards search fields (react-select):
+     the menu opens on key input only, never on a pasted value; a choice shows beside the input,
+     which empties; and a closed phone-country list elsewhere also carries role="option". -->
+<html><body>
+<form id="application" onsubmit="event.preventDefault(); window.__submitted = true;">
+  <div class="field"><label for="phone">Phone</label>
+    <div class="iti"><ul class="iti__country-list" style="display:none">
+      <li role="option">United States +1</li><li role="option">Canada +1</li><li role="option">United Kingdom +44</li>
+    </ul><input id="phone" type="tel"></div></div>
+  <div class="field"><label for="candidate-location">Location (City)</label>
+    <div class="select__control"><div class="select__value-container"></div>
+      <input id="candidate-location" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"></div></div>
+  <div class="field"><label for="school--0">School</label>
+    <div class="select__control"><div class="select__value-container"></div>
+      <input id="school--0" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"></div></div>
+  <button type="submit">Submit application</button>
+</form>
+<script>
+window.__lists = {
+  "candidate-location": ["Springfield, Illinois, United States", "Springfield, Texas, United States",
+                         "Springfield, Missouri, United States"],
+  "school--0": ["University of Example - Springfield", "University of Example - Shelbyville",
+                "Example State University", "University of Elsewhere"],
+};
+for (const input of document.querySelectorAll('input[aria-autocomplete=list]')) {
+  const control = input.closest('.select__control');
+  let opened = false, menu = null;
+  const close = () => { if (menu) menu.remove(); menu = null; opened = false; input.setAttribute('aria-expanded', 'false'); };
+  const render = () => {
+    if (!opened) return;
+    if (menu) menu.remove();
+    const query = input.value.trim().toLowerCase();
+    menu = document.createElement('div');
+    menu.className = 'select__menu';
+    const found = query ? window.__lists[input.id].filter(name => name.toLowerCase().startsWith(query)) : [];
+    if (!found.length) {
+      const notice = document.createElement('div');
+      notice.className = 'select__menu-notice--no-options';
+      notice.textContent = 'No options';
+      menu.append(notice);
+    }
+    for (const name of found) {
+      const option = document.createElement('div');
+      option.className = 'select__option';
+      option.setAttribute('role', 'option');
+      option.textContent = name;
+      option.addEventListener('click', () => {
+        const values = control.querySelector('.select__value-container');
+        values.innerHTML = '';
+        const single = document.createElement('div');
+        single.className = 'select__single-value';
+        single.textContent = name;
+        values.append(single);
+        input.value = '';
+        close();
+      });
+      menu.append(option);
+    }
+    control.parentElement.append(menu);
+    input.setAttribute('aria-expanded', 'true');
+  };
+  input.addEventListener('keydown', () => { opened = true; });  // key input opens the menu; a pasted value does not
+  input.addEventListener('input', render);
+}
+</script>
+</body></html>
