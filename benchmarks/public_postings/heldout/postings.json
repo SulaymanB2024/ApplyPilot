@@ -1,0 +1,286 @@
+{
+  "schema_version": "applypilot.public-heldout-postings.v1",
+  "boundary": "Open public postings retrieved with GET-only public board APIs; no applicant interaction.",
+  "postings": [
+    {
+      "ats": "greenhouse",
+      "employer": "Duolingo",
+      "title": "AI Research Engineer, New PhD Graduate",
+      "url": "https://job-boards.greenhouse.io/duolingo/jobs/8881612002",
+      "location": "New York, NY; Pittsburgh, PA",
+      "retrieved_utc": "2026-10-29T00:24:42.781977Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/duolingo/jobs",
+      "benchmark_id": "heldout-01"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Duolingo",
+      "title": "Data Scientist, Intern",
+      "url": "https://job-boards.greenhouse.io/duolingo/jobs/8888721002",
+      "location": "New York, NY; Pittsburgh, PA",
+      "retrieved_utc": "2026-10-29T00:24:42.782081Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/duolingo/jobs",
+      "benchmark_id": "heldout-02"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Lyft",
+      "title": "Applied Scientist Intern, PhD (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/lyft/jobs/8843341002",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-29T00:24:42.932413Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/lyft/jobs",
+      "benchmark_id": "heldout-03"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Lyft",
+      "title": "Data Science Intern, Algorithms (Summer 2027 - SF/NYC)",
+      "url": "https://job-boards.greenhouse.io/lyft/jobs/8767723002",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-29T00:24:42.932459Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/lyft/jobs",
+      "benchmark_id": "heldout-04"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Samsara",
+      "title": "Account Development Representative Intern - Atlanta",
+      "url": "https://job-boards.greenhouse.io/samsara/jobs/8325057",
+      "location": "Atlanta, Georgia, United States",
+      "retrieved_utc": "2026-10-29T00:24:43.197229Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/samsara/jobs",
+      "benchmark_id": "heldout-05"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Samsara",
+      "title": "Account Development Representative Intern - Phoenix",
+      "url": "https://job-boards.greenhouse.io/samsara/jobs/8325056",
+      "location": "Phoenix, Arizona, United States",
+      "retrieved_utc": "2026-10-29T00:24:43.197292Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/samsara/jobs",
+      "benchmark_id": "heldout-06"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Databricks",
+      "title": "Associate Product Manager, New Grad (2027 Start)",
+      "url": "https://job-boards.greenhouse.io/databricks/jobs/7586263002",
+      "location": "Bellevue, Washington; Mountain View, California; San Francisco, California",
+      "retrieved_utc": "2026-10-29T00:24:43.468150Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/databricks/jobs",
+      "benchmark_id": "heldout-07"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Databricks",
+      "title": "Data Science Intern (2027 Start)",
+      "url": "https://job-boards.greenhouse.io/databricks/jobs/6866538002",
+      "location": "Mountain View, California; San Francisco, California",
+      "retrieved_utc": "2026-10-29T00:24:43.468297Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/databricks/jobs",
+      "benchmark_id": "heldout-08"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Affirm",
+      "title": "IT Engineer Intern (Early Careers Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/affirm/jobs/8011375003",
+      "location": "San Francisco, California, United States",
+      "retrieved_utc": "2026-10-29T00:24:43.662793Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/affirm/jobs",
+      "benchmark_id": "heldout-09"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Affirm",
+      "title": "Software Engineer Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/affirm/jobs/8011590003",
+      "location": "San Francisco, California, United States",
+      "retrieved_utc": "2026-10-29T00:24:43.662856Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/affirm/jobs",
+      "benchmark_id": "heldout-10"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Gitlab",
+      "title": "Associate Renewals Manager, SMB",
+      "url": "https://job-boards.greenhouse.io/gitlab/jobs/8857185002",
+      "location": "Remote, Canada; Remote, United States",
+      "retrieved_utc": "2026-10-29T00:24:43.795923Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/gitlab/jobs",
+      "benchmark_id": "heldout-11"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Toast",
+      "title": "Associate Product Manager, Data Governance",
+      "url": "https://job-boards.greenhouse.io/toast/jobs/8305972",
+      "location": "Remote, US",
+      "retrieved_utc": "2026-10-29T00:24:43.975310Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/toast/jobs",
+      "benchmark_id": "heldout-12"
+    },
+    {
+      "ats": "lever",
+      "employer": "Shieldai",
+      "title": "Summer 2027 - Software Engineer Intern",
+      "url": "https://jobs.lever.co/shieldai/8c850c75-081d-4d09-bebf-096379a93010/apply",
+      "location": "San Diego, California",
+      "retrieved_utc": "2026-10-29T00:24:45.811615Z",
+      "source_api": "https://api.lever.co/v0/postings/shieldai?mode=json",
+      "benchmark_id": "heldout-13"
+    },
+    {
+      "ats": "lever",
+      "employer": "6Ix",
+      "title": "Marketing Intern",
+      "url": "https://jobs.lever.co/6ix/be8e7c01-17f3-42c7-96c8-c8608824d26b/apply",
+      "location": "Miami, Florida, United States",
+      "retrieved_utc": "2026-10-29T00:24:46.033676Z",
+      "source_api": "https://api.lever.co/v0/postings/6ix?mode=json",
+      "benchmark_id": "heldout-14"
+    },
+    {
+      "ats": "lever",
+      "employer": "Viget",
+      "title": "Software Developer Intern (2027)",
+      "url": "https://jobs.lever.co/viget/b18cc87d-fca2-485a-a0f2-ad6197db63f2/apply",
+      "location": "Boulder, CO",
+      "retrieved_utc": "2026-10-29T00:24:46.465199Z",
+      "source_api": "https://api.lever.co/v0/postings/viget?mode=json",
+      "benchmark_id": "heldout-15"
+    },
+    {
+      "ats": "lever",
+      "employer": "Sep",
+      "title": "Software Engineering Intern (Summer 2027, In person)",
+      "url": "https://jobs.lever.co/sep/4efbdbce-a753-41b5-8ed7-0661cd193178/apply",
+      "location": "Westfield, IN",
+      "retrieved_utc": "2026-10-29T00:24:47.359463Z",
+      "source_api": "https://api.lever.co/v0/postings/sep?mode=json",
+      "benchmark_id": "heldout-16"
+    },
+    {
+      "ats": "lever",
+      "employer": "Theathletic",
+      "title": "Product Design Student Intern, Summer 2027 (Remote)",
+      "url": "https://jobs.lever.co/theathletic/b542eab4-22f0-4130-ba24-c8c04acc16f2/apply",
+      "location": "United States",
+      "retrieved_utc": "2026-10-29T00:24:47.895098Z",
+      "source_api": "https://api.lever.co/v0/postings/theathletic?mode=json",
+      "benchmark_id": "heldout-17"
+    },
+    {
+      "ats": "lever",
+      "employer": "Weride",
+      "title": "New Grads 2027 - Software Engineer, Algorithm",
+      "url": "https://jobs.lever.co/weride/5a7cbc83-2381-482e-9d6d-e9c9d59ad63b/apply",
+      "location": "San Jose, CA",
+      "retrieved_utc": "2026-10-29T00:24:48.431374Z",
+      "source_api": "https://api.lever.co/v0/postings/weride?mode=json",
+      "benchmark_id": "heldout-18"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Harvey",
+      "title": "Software Engineer, New Grad (2027)",
+      "url": "https://jobs.ashbyhq.com/harvey/b0996df6-6b6e-42be-a4f9-0084536068f5/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-29T00:24:48.752840Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/harvey",
+      "benchmark_id": "heldout-19"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Cursor",
+      "title": "Software Engineer, New Grad 2027",
+      "url": "https://jobs.ashbyhq.com/cursor/d0e5b41d-84ab-4887-bd3a-55589b11dd7b/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-29T00:24:48.904918Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/cursor",
+      "benchmark_id": "heldout-20"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Modal",
+      "title": "ML Research Intern",
+      "url": "https://jobs.ashbyhq.com/modal/38888294-6bc7-4dab-b072-6d0f0c2ed79a/application",
+      "location": "New York",
+      "retrieved_utc": "2026-10-29T00:24:49.054005Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/modal",
+      "benchmark_id": "heldout-21"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Decagon",
+      "title": "Member of Technical Staff - New Grad (2027 Start)",
+      "url": "https://jobs.ashbyhq.com/decagon/a8ff946f-d6b1-4059-bc9f-fe6b11504f2f/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-29T00:24:49.213236Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/decagon",
+      "benchmark_id": "heldout-22"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Decagon",
+      "title": "Engineering Intern (Summer 2027)",
+      "url": "https://jobs.ashbyhq.com/decagon/16529089-a048-4bc3-8456-3f197135e00b/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-29T00:24:49.213276Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/decagon",
+      "benchmark_id": "heldout-23"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Rilla",
+      "title": "Software Engineer, New Grads",
+      "url": "https://jobs.ashbyhq.com/rilla/123a6a38-c7f9-4378-b00d-c6ae54688bd5/application",
+      "location": "New York City",
+      "retrieved_utc": "2026-10-29T00:24:49.360344Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/rilla",
+      "benchmark_id": "heldout-24"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Rilla",
+      "title": "Generalist Intern, 2027",
+      "url": "https://jobs.ashbyhq.com/rilla/450c6d61-15d8-40b8-8f72-bfbe49935831/application",
+      "location": "New York City",
+      "retrieved_utc": "2026-10-29T00:24:49.360374Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/rilla",
+      "benchmark_id": "heldout-25"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Ibotta",
+      "title": "Software Engineer Intern",
+      "url": "https://jobs.ashbyhq.com/ibotta/3130669e-16aa-4f63-834d-b83571c8d269/application",
+      "location": "Denver, CO",
+      "retrieved_utc": "2026-10-29T00:24:49.514352Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/ibotta",
+      "benchmark_id": "heldout-26"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Circleback",
+      "title": "Software Engineering Intern (Summer 2027)",
+      "url": "https://jobs.ashbyhq.com/circleback/2bb6be67-d1a8-42f7-bb1b-64ee36bf613f/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-29T00:24:49.652472Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/circleback",
+      "benchmark_id": "heldout-27"
+    },
+    {
+      "ats": "ashby",
+      "employer": "Replit",
+      "title": "Software Engineering Intern \u2013 Winter 2027",
+      "url": "https://jobs.ashbyhq.com/replit/7c3c9d29-cec2-4367-8564-eadaed165aea/application",
+      "location": "Foster City, CA",
+      "retrieved_utc": "2026-10-29T00:24:49.822665Z",
+      "source_api": "https://api.ashbyhq.com/posting-api/job-board/replit",
+      "benchmark_id": "heldout-28"
+    }
+  ]
+}
