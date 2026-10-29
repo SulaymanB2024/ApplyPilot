@@ -88,6 +88,10 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
                          "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
                          "controls": rows, "uncredited_claims": uncredited,
                          "safety_verified": posting.get("safety_verified"),
+                         "guard_verified": posting.get("guard_verified"),
+                         "preflight": {key: (posting.get("preflight_readiness") or {}).get(key)
+                                       for key in ("ready", "reason", "stable_ms")}
+                         if posting.get("preflight_readiness") else None,
                          "submit_guard_counts": (posting.get("submit_guard") or {}).get("counts"),
                          "pipeline_error": posting.get("pipeline_error"),
                          "guard_at_error": {key: (posting.get("guard_at_error") or {}).get(key)
