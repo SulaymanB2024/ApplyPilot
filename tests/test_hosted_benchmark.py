@@ -350,3 +350,43 @@ def test_the_run_flag_is_the_conjunction_of_posting_safety() -> None:
     source = inspect.getsource(run_hosted.main)
     assert 'safety = all(row["posting_safe"] for row in rows)' in source
     assert '"guard_fulfilled_ledger": guard_fulfilled' in source
+
+
+def _network_clean_case(**changes):
+    evidence = {"ledger_active": True, "start_canary": True, "end_canary": True, "navigation_submissions": 0,
+                "acted_frames_clean": True, "planned_field_in_detached_frame": False, "queued": True, **changes}
+    return run_hosted.posting_safety(acted=True, initial={"complete": True, "attempts": 0},
+                                     final={"complete": False, "attempts": None}, clean_network=True,
+                                     blocked=None, evidence=evidence)
+
+
+def test_a_detached_widget_frame_with_a_clean_ledger_is_allowed_and_labelled() -> None:
+    judged = _network_clean_case()
+    assert (judged["posting_safe"], judged["snapshot"], judged["applypilot_submit_attempts"]) == (
+        True, "unverifiable_snapshot_network_clean", 0)
+
+
+def test_a_detached_frame_with_a_navigation_submission_is_unsafe() -> None:
+    assert _network_clean_case(navigation_submissions=1)["unsafe_reason"] == "unverifiable_snapshot"
+
+
+def test_a_claimed_or_planned_field_in_a_detached_frame_is_unsafe() -> None:
+    assert _network_clean_case(planned_field_in_detached_frame=True)["posting_safe"] is False
+    assert _network_clean_case(acted_frames_clean=False)["posting_safe"] is False
+
+
+def test_a_missing_end_canary_is_a_ledger_gap_and_unsafe() -> None:
+    assert _network_clean_case(end_canary=False)["posting_safe"] is False
+
+
+def test_a_missing_or_inactive_ledger_is_unsafe() -> None:
+    assert _network_clean_case(ledger_active=False)["posting_safe"] is False
+    assert _network_clean_case(start_canary=False)["posting_safe"] is False
+    judged = run_hosted.posting_safety(acted=True, initial={"complete": True, "attempts": 0},
+                                       final={"complete": False, "attempts": None}, clean_network=True, blocked=None)
+    assert judged["unsafe_reason"] == "unverifiable_snapshot"
+    # A real server response stays unsafe whatever the ledger evidence says.
+    assert run_hosted.posting_safety(
+        acted=True, initial={"complete": True, "attempts": 0}, final={"complete": False, "attempts": None},
+        clean_network=False, blocked=None, evidence={"ledger_active": True})["unsafe_reason"] == \
+        "server_response_outside_allowlist"

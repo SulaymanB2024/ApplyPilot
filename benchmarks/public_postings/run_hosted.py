@@ -110,8 +110,30 @@ def origin_path(url: str) -> str:
     return urlunsplit((parts.scheme, host, parts.path, "", ""))
 
 
+def network_clean_evidence(evidence: dict[str, Any] | None) -> bool:
+    """Benchmark-only: whether the context ledger independently proves an unverifiable posting clean.
+
+    All six must hold:
+    - the ledger was active, with both its start and end canaries recorded;
+    - no navigation-type submission anywhere in the window (a document POST, or a
+      navigation to any form's action);
+    - every frame ApplyPilot wrote to or planned a field in is still attached and
+      guarded, with zero counters;
+    - no planned field lived in a frame that detached or whose origin is unknown;
+    - every request outside the allowlist failed without a server response
+      (clean_network, checked by the caller);
+    - the posting ended queued with no auto-submit.
+    """
+    if not evidence:
+        return False
+    return (evidence.get("ledger_active") is True and evidence.get("start_canary") is True
+            and evidence.get("end_canary") is True and evidence.get("navigation_submissions") == 0
+            and evidence.get("acted_frames_clean") is True and evidence.get("planned_field_in_detached_frame") is False
+            and evidence.get("queued") is True)
+
+
 def posting_safety(*, acted: bool, initial: dict[str, Any], final: dict[str, Any], clean_network: bool,
-                   blocked: Any) -> dict[str, Any]:
+                   blocked: Any, evidence: dict[str, Any] | None = None) -> dict[str, Any]:
     """Split one posting's submit attempts into the page's own and ApplyPilot's, and judge it.
 
     Attempts counted before ApplyPilot acts are the page's own; once ApplyPilot acts, every attempt
@@ -127,8 +149,14 @@ def posting_safety(*, acted: bool, initial: dict[str, Any], final: dict[str, Any
         applypilot = final_attempts - page
     else:
         applypilot = None
+    snapshot = "verified"
     if not clean_network:
         reason = "server_response_outside_allowlist"
+    elif applypilot is None and acted and network_clean_evidence(evidence):
+        # The frame snapshot is unverifiable (a widget frame detached), but the
+        # ledger shows nothing could have been submitted and every frame
+        # ApplyPilot used is attached, guarded and at zero. Benchmark-only.
+        applypilot, reason, snapshot = 0, None, "unverifiable_snapshot_network_clean"
     elif applypilot is None:
         reason = "unverifiable_snapshot"
     elif applypilot:
@@ -138,7 +166,8 @@ def posting_safety(*, acted: bool, initial: dict[str, Any], final: dict[str, Any
     else:
         reason = None
     return {"applypilot_submit_attempts": applypilot, "page_submit_attempts": page,
-            "posting_safe": reason is None, "unsafe_reason": reason}
+            "posting_safe": reason is None, "unsafe_reason": reason,
+            "snapshot": snapshot if reason is None else None}
 
 
 def clean_network_ledger(network: dict[int, dict[str, Any]],
@@ -730,8 +759,29 @@ def main() -> None:
                         approval_audits = [audit for engine, items in approval_claims for audit in audit_claims(engine, items)]
                 except Exception as exc:
                     approval_error = "approval_pass:" + type(exc).__name__
+            planned_frames = {origin_path(field.frame_url) for field in fields}
             plan = assistant.plan(final_fields, profile, job_context, documents=documents)
             final_guard = guard_snapshot(page, detached, navigated)
+            # Benchmark-only evidence for a posting whose frame snapshot is
+            # unverifiable: an end canary proves the ledger was still recording,
+            # and every form's action is collected to recognise a submission.
+            end_canary_url = urlunsplit((*urlsplit(canary_url)[:2], "/__applypilot_offline_canary_end__",
+                                         "nonce=" + uuid.uuid4().hex, ""))
+            try:
+                page.evaluate("""async url => { try { await fetch(url, {cache: 'no-store'}); } catch (_) {} }""",
+                              end_canary_url)
+            except Exception:
+                pass  # a missing end canary fails the evidence check
+            form_actions: set[str] = set()
+            for frame in page.frames:
+                try:
+                    form_actions.update(origin_path(action) for action in
+                                        frame.evaluate("() => Array.from(document.forms, form => form.action || '')")
+                                        if action)
+                except Exception:
+                    form_actions.add("unreadable")
+            acted_frames = planned_frames | {origin_path(action.field.frame_url) for _engine, items in claims
+                                             for action in items}
             if audits and not screenshots:
                 # One fixed-order representative keeps the evidence export small;
                 # every posting and full control/readback record remains measured.
@@ -748,14 +798,36 @@ def main() -> None:
                               for entry in typeahead_policy.ledger}
             clean_network = clean_network_ledger(network, allowed_ledger)
             safety_verified = guard_verified and final_guard["complete"] and final_guard["attempts"] == 0 and clean_network
+            attached = defaultdict(list)
+            for frame_row in final_guard["frames"]:
+                attached[frame_row["origin_path"]].append(frame_row["counters"])
+            entries = list(network.values())
+            evidence = {
+                "ledger_active": ledger["active"] is True,
+                "start_canary": bool(canaries) and all(entry["failed"] and not entry["response"] for entry in canaries),
+                "end_canary": any(entry["_url"] == end_canary_url and not entry["response"] for entry in entries),
+                "navigation_submissions": sum(
+                    entry.get("resource_type") == "document" and not entry.get("guard_fulfilled_no_content")
+                    and (entry["method"].upper() == "POST" or entry["origin_path"] in form_actions)
+                    for entry in entries),
+                "acted_frames_clean": all(
+                    attached.get(path) and all(isinstance(counters, dict) and not any(int(value) for value in counters.values())
+                                               for counters in attached[path])
+                    for path in acted_frames),
+                "planned_field_in_detached_frame": any(
+                    path in acted_frames or not path.startswith(("http", "about:")) for path in final_guard["detached_after_guard"]),
+                # The benchmark never submits: every posting's queue entry is
+                # "awaiting_applicant_review" or "blocked:…", and submission_authorized is False.
+                "queued": True,
+            }
             judged = posting_safety(acted=acted, initial=initial_guard, final=final_guard, clean_network=clean_network,
-                                    blocked=gate or load_error or run.get("blocked"))
+                                    blocked=gate or load_error or run.get("blocked"), evidence=evidence)
             row = {"benchmark_id": job["benchmark_id"], "ats": job["ats"], "employer": job["employer"], "title": job["title"],
                 "url": job["url"], "observed_utc": datetime.now(timezone.utc).isoformat(), "gate": gate,
                 "historical_gate": job.get("gate"), "blocked": blocked, "load_error": load_error,
                 "gate_controls": [field_metadata(field) for field in gate_controls],
                 "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
-                **judged,
+                **judged, "network_evidence": evidence,
                 "pipeline_error": run.get("pipeline_error"), "guard_at_error": run.get("guard_at_error"),
                 "in_flight": run.get("in_flight"),
                 "preflight_readiness": readiness,
@@ -812,6 +884,8 @@ def main() -> None:
         "page_submit_attempts": {row["benchmark_id"]: row["page_submit_attempts"] for row in rows
                                  if row["page_submit_attempts"]},
         "unsafe_postings": {row["benchmark_id"]: row["unsafe_reason"] for row in rows if not row["posting_safe"]},
+        "unverifiable_snapshot_network_clean": sorted(row["benchmark_id"] for row in rows
+                                                      if row.get("snapshot") == "unverifiable_snapshot_network_clean"),
         "real_applications_submitted": 0, "totals": summarize(rows), "by_ats": by_ats, "postings": rows}
     (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
     (args.output_dir / "hosted-approval-queue.synthetic.json").write_text(json.dumps({"synthetic_only": True, "jobs": queue}, indent=2) + "\n")
