@@ -3,13 +3,19 @@
 """Production dependency assembly for an autopilot cycle."""
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+import asyncio
+import hashlib
+import json
 from typing import Any, Iterator
 
 from applypilot import config
 from applypilot.aggregation.inbox import TrustedInbox
 from applypilot.aggregation.store import AggregationStore
-from applypilot.autopilot.runner import AutopilotRunner, Posting
+from applypilot.aggregation.models import AggregationRequest, RawJob, SourceKind
+from applypilot.aggregation.sources.direct_ats import DirectATSSource
+from applypilot.aggregation.sources.idl_postings import DEFAULT_URL, fetch_postings
+from applypilot.autopilot.runner import AutopilotRunner, DiscoveryBatch, Posting
 from applypilot.autopilot.submit import SubmissionTracker
 from applypilot.accounts import AccountFlow
 from applypilot.copilot.service import FormAssistant
@@ -17,21 +23,80 @@ from applypilot.copilot.settings import CopilotSettings
 from applypilot.copilot.service import JobContext, load_profile
 
 
-def _discover() -> list[Posting]:
-    """Read the durable InternshipDeadlines/reviewed-capture inbox."""
-    if not config.AGGREGATION_DB_PATH.exists():
-        return []
-    with AggregationStore(config.AGGREGATION_DB_PATH, config.AGGREGATION_RUN_DIR) as store:
+def _source_settings() -> dict[str, Any]:
+    path = config.APP_DIR / "autopilot-sources.json"
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        value = {}
+    if not isinstance(value, dict) or set(value) - {"idl_export_url", "direct_ats", "revisit_hours"}:
+        raise ValueError("autopilot-sources.json has unsupported fields")
+    return {"idl_export_url": value.get("idl_export_url", DEFAULT_URL),
+            "direct_ats": value.get("direct_ats", True), "revisit_hours": value.get("revisit_hours", 24)}
+
+
+async def _direct_jobs(terms: tuple[str, ...]) -> tuple[list[RawJob], list[dict[str, str]]]:
+    source = DirectATSSource()
+    request = AggregationRequest(query="Autopilot criteria", query_terms=terms or ("intern",), limit=500)
+    jobs = [job async for job in source.search(request)]
+    return jobs, source.errors
+
+
+def _discover(terms: tuple[str, ...] = ()) -> DiscoveryBatch:
+    """Refresh both unattended sources, then read the durable trusted inbox."""
+    report: dict[str, dict[str, Any]] = {
+        "internshipdeadlines": {"fetched": 0, "new": 0, "already_in_inbox": 0, "filtered_by_criteria_or_country": 0, "skipped_as_seen": 0, "queued": 0},
+        "direct_ats": {"fetched": 0, "new": 0, "already_in_inbox": 0, "filtered_by_criteria_or_country": 0, "skipped_as_seen": 0, "queued": 0},
+    }
+    settings = _source_settings()
+    config.AGGREGATION_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with closing(AggregationStore(config.AGGREGATION_DB_PATH, run_dir=config.AGGREGATION_RUN_DIR)) as store:
+        inbox = TrustedInbox(store)
         try:
-            rows = TrustedInbox(store).view()["jobs"]
+            previous = inbox.view(history=True)["jobs"]
         except (KeyError, ValueError):
-            return []
-    return [Posting(
+            previous = []
+        existing = {str(row.get("application_url") or row.get("official_url") or "") for row in previous}
+        try:
+            release = fetch_postings(str(settings["idl_export_url"]))
+            stats = report["internshipdeadlines"]
+            stats["fetched"] = len(release.jobs)
+            stats["already_in_inbox"] = sum(job.application_url in existing for job in release.jobs)
+            stats["new"] = stats["fetched"] - stats["already_in_inbox"]
+            inbox.save(release.jobs, source=SourceKind.INTERNSHIPDEADLINES, import_key=release.release_id,
+                       content_sha256=release.content_sha256)
+        except Exception as exc:  # one source must not stop the cycle
+            report["internshipdeadlines"]["error"] = type(exc).__name__
+        if settings["direct_ats"] is True:
+            try:
+                jobs, errors = asyncio.run(_direct_jobs(terms))
+                stats = report["direct_ats"]
+                stats["fetched"] = len(jobs)
+                stats["already_in_inbox"] = sum(job.application_url in existing for job in jobs)
+                stats["new"] = stats["fetched"] - stats["already_in_inbox"]
+                digest = hashlib.sha256(json.dumps([(job.source_job_id, job.application_url) for job in jobs], sort_keys=True).encode()).hexdigest()
+                inbox.save(jobs, source=SourceKind.DIRECT_ATS, import_key=digest, content_sha256=digest)
+                if errors:
+                    stats["error"] = f"{len(errors)} board fetch error(s)"
+            except Exception as exc:
+                report["direct_ats"]["error"] = type(exc).__name__
+        try:
+            rows = inbox.view()["jobs"]
+        except (KeyError, ValueError):
+            rows = []
+    postings = [Posting(
         job_id=str(row.get("posting_id") or row.get("canonical_key")), employer=str(row.get("company") or ""),
         role=str(row.get("title") or ""), url=str(row.get("application_url") or row.get("official_url") or ""),
-        deadline=(row.get("deadline") or {}).get("at") if isinstance(row.get("deadline"), dict) else None,
-        metadata=row,
+        deadline=(row.get("deadline") or {}).get("value") if isinstance(row.get("deadline"), dict) else None,
+        metadata={**row, "discovery_source": _row_source(row)},
     ) for row in rows if row.get("actionable", True)]
+    return DiscoveryBatch(postings, report)
+
+
+def _row_source(row: dict[str, Any]) -> str:
+    observations = row.get("observations") or []
+    values = {str(item.get("source")) for item in observations}
+    return "internshipdeadlines" if SourceKind.INTERNSHIPDEADLINES.value in values else "direct_ats"
 
 
 @contextmanager
@@ -58,7 +123,7 @@ def build_runner() -> AutopilotRunner:
     def score(job: Posting) -> bool:
         haystack = f"{job.role} {job.employer} {job.metadata.get('description', '')}".casefold()
         return bool(terms) and any(term in haystack for term in terms)
-    return AutopilotRunner(app_dir=config.APP_DIR, discover=_discover, score=score, browser_context=_browser,
+    return AutopilotRunner(app_dir=config.APP_DIR, discover=lambda: _discover(terms), score=score, browser_context=_browser,
                            assistant=FormAssistant(settings=settings), profile=profile,
                            job_context=lambda job: JobContext(url=job.url, employer=job.employer, title=job.role,
                                                               description=str(job.metadata.get("description") or "")),

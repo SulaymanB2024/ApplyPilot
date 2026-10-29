@@ -84,7 +84,7 @@ class DirectATSSource:
                         description=str(job.get("full_description") or job.get("description") or ""),
                         observed_at=datetime.now(timezone.utc),
                         salary=str(job.get("salary") or ""),
-                        metadata={"ats": ats[:80]},
+                        metadata={"ats": ats[:80], "ats_public_board_api": True},
                     )
                     emitted += 1
                     if emitted >= request.limit:

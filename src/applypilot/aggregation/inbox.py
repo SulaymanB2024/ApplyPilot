@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urlsplit
 
 from applypilot.aggregation.models import RawJob, SourceKind
 from applypilot.aggregation.normalization import current_qualification, normalize_job
@@ -50,11 +51,18 @@ class TrustedInbox:
     def _save(self, jobs: Iterable[RawJob], *, source: SourceKind, import_key: str,
              content_sha256: str, sequence: int = 0) -> dict[str, Any]:
         """Commit the complete validated batch before publishing an immutable view."""
-        if source not in {SourceKind.INTERNSHIPDEADLINES, SourceKind.REVIEWED_CAPTURE}:
+        if source not in {SourceKind.INTERNSHIPDEADLINES, SourceKind.REVIEWED_CAPTURE, SourceKind.DIRECT_ATS}:
             raise ValueError("inbox accepts only qualified releases and reviewed captures")
         observations = tuple(normalize_job(job) for job in jobs)
-        if len(observations) > 2000 or any(row.source is not source for row in observations):
+        if len(observations) > 5000 or any(row.source is not source for row in observations):
             raise ValueError("invalid inbox batch")
+        if source is SourceKind.DIRECT_ATS:
+            allowed = {"greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "smartrecruiters.com"}
+            for row in observations:
+                host = (urlsplit(row.application_url).hostname or "").casefold().rstrip(".")
+                first_party = any(host == suffix or host.endswith("." + suffix) for suffix in allowed)
+                if row.metadata.get("ats_public_board_api") is not True or not first_party:
+                    raise ValueError("direct ATS inbox rows require a recognized first-party public board API")
         token = hashlib.sha256(f"{source.value}:{import_key}".encode()).hexdigest()
         existing = self.store.connection.execute("SELECT * FROM inbox_imports WHERE import_key=?", (token,)).fetchone()
         if existing and existing["content_sha256"] != content_sha256:

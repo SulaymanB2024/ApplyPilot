@@ -47,6 +47,16 @@ class Posting:
     matched: bool = False
 
 
+@dataclass
+class DiscoveryBatch:
+    """Postings plus non-sensitive accounting supplied by discovery adapters."""
+    postings: list[Posting]
+    sources: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+    def __iter__(self):
+        return iter(self.postings)
+
+
 @dataclass(frozen=True)
 class JobResult:
     job_id: str
@@ -132,11 +142,31 @@ class AutopilotRunner:
                 fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as exc:
                 raise RunAlreadyActive("autopilot cycle already running") from exc
-            postings = list(self.discover())
+            discovered = self.discover()
+            discovery = discovered if isinstance(discovered, DiscoveryBatch) else DiscoveryBatch(list(discovered))
+            postings = list(discovery.postings)
             self._submitted = 0
-            queued = sorted((replace(job, matched=True) for job in postings if self.score(job)), key=_deadline)
+            filtered: list[Posting] = []
+            for job in postings:
+                source = str(job.metadata.get("discovery_source") or "inbox")
+                stats = discovery.sources.setdefault(source, {})
+                if not self.score(job):
+                    stats["filtered_by_criteria_or_country"] = int(stats.get("filtered_by_criteria_or_country", 0)) + 1
+                    continue
+                countries = _countries(job.metadata.get("country_codes"))
+                authorized = _work_authorization(self.profile)
+                if countries and authorized and countries.isdisjoint(authorized):
+                    stats["filtered_by_criteria_or_country"] = int(stats.get("filtered_by_criteria_or_country", 0)) + 1
+                    continue
+                if self._seen(job):
+                    stats["skipped_as_seen"] = int(stats.get("skipped_as_seen", 0)) + 1
+                    continue
+                stats["queued"] = int(stats.get("queued", 0)) + 1
+                filtered.append(replace(job, matched=True))
+            queued = sorted(filtered, key=_deadline)
+            self._record_seen(queued)
             results = tuple(self._process(job) for job in queued)
-            return self._write_log(postings, queued, results)
+            return self._write_log(postings, queued, results, discovery.sources)
         finally:
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_UN)
@@ -219,7 +249,51 @@ class AutopilotRunner:
         if self.tracker:
             self.tracker.record_status(job, result.status, reason=result.reason, plan_digest=result.plan_digest)
 
-    def _write_log(self, discovered: list[Posting], queued: list[Posting], jobs: tuple[JobResult, ...]) -> RunSummary:
+    def _profile_digest(self) -> str:
+        path = self.app_dir / "profile.json"
+        return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
+
+    def _seen(self, job: Posting) -> bool:
+        canonical = _canonical(job.url)
+        if self.tracker is not None and hasattr(self.tracker, "records"):
+            if any(str(row.get("job_id")) == job.job_id or (canonical and _canonical(row.get("url")) == canonical)
+                   for row in self.tracker.records):
+                return True
+        path = self.app_dir / "autopilot-seen.json"
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (FileNotFoundError, ValueError):
+            return False
+        if state.get("profile_sha256") != self._profile_digest():
+            return False
+        settings = self.app_dir / "autopilot-sources.json"
+        try:
+            hours = int(json.loads(settings.read_text())["revisit_hours"])
+        except (FileNotFoundError, KeyError, ValueError, TypeError, json.JSONDecodeError):
+            hours = 24
+        cutoff = datetime.now(UTC).timestamp() - max(0, hours) * 3600
+        return any(float(row.get("seen_at", 0)) >= cutoff and
+                   (row.get("job_id") == job.job_id or (canonical and row.get("url") == canonical))
+                   for row in state.get("postings", []))
+
+    def _record_seen(self, jobs: list[Posting]) -> None:
+        if not jobs:
+            return
+        path = self.app_dir / "autopilot-seen.json"
+        try:
+            old = json.loads(path.read_text(encoding="utf-8"))
+            rows = list(old.get("postings", [])) if old.get("profile_sha256") == self._profile_digest() else []
+        except (FileNotFoundError, ValueError):
+            rows = []
+        now = datetime.now(UTC).timestamp()
+        rows.extend({"job_id": job.job_id, "url": _canonical(job.url), "seen_at": now} for job in jobs)
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps({"profile_sha256": self._profile_digest(), "postings": rows[-10000:]}, sort_keys=True) + "\n")
+        os.chmod(temporary, 0o600)
+        os.replace(temporary, path)
+
+    def _write_log(self, discovered: list[Posting], queued: list[Posting], jobs: tuple[JobResult, ...],
+                   discovery: Mapping[str, Mapping[str, Any]] | None = None) -> RunSummary:
         now = datetime.now(UTC)
         counts = Counter({"discovered": len(discovered), "matched": len(queued)})
         counts["filled"] = sum(result.coverage != "0/0" for result in jobs)
@@ -232,13 +306,18 @@ class AutopilotRunner:
             if result.status == "skipped":
                 counts[f"skipped:{result.reason}"] += 1
         data = {"schema_version": "applypilot.autopilot-run.v1", "started_at": now.isoformat(),
-                "counts": dict(counts), "jobs": [asdict(result) for result in jobs]}
+                "counts": dict(counts), "discovery": dict(discovery or {}), "jobs": [asdict(result) for result in jobs]}
         directory = self.app_dir / "runs"
         directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         stem = now.strftime("%Y%m%dT%H%M%S.%fZ")
         json_path, markdown_path = directory / f"{stem}.json", directory / f"{stem}.md"
         json_path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        lines = [f"# Autopilot run {now.isoformat()}", "", "## Counts"]
+        lines = [f"# Autopilot run {now.isoformat()}", "", "## Discovery"]
+        for source, values in sorted((discovery or {}).items()):
+            lines.append(f"- {source}: " + ", ".join(f"{key}={value}" for key, value in sorted(values.items())))
+        if not discovery:
+            lines.append("- No discovery sources reported")
+        lines += ["", "## Counts"]
         lines += [f"- {key}: {value}" for key, value in sorted(counts.items())]
         lines += ["", "## Submitted jobs"]
         lines += [f"- {r.employer} — {r.role}: `{r.receipt_path}`" for r in jobs if r.status == "submitted"] or ["- None"]
@@ -250,3 +329,29 @@ class AutopilotRunner:
         os.chmod(json_path, 0o600)
         os.chmod(markdown_path, 0o600)
         return RunSummary(now.isoformat(), dict(counts), jobs, markdown_path, json_path)
+
+
+def _canonical(value: Any) -> str:
+    return str(value or "").split("#", 1)[0].split("?", 1)[0].rstrip("/").casefold()
+
+
+def _countries(value: Any) -> set[str]:
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except json.JSONDecodeError:
+            value = [value]
+    return {str(item).upper() for item in value or ()}
+
+
+def _work_authorization(profile: Any) -> set[str]:
+    def value(obj: Any, key: str, default: Any = None) -> Any:
+        return obj.get(key, default) if isinstance(obj, Mapping) else getattr(obj, key, default)
+    raw = value(profile, "work_authorization", ())
+    if isinstance(raw, Mapping):
+        raw = raw.get("countries") or raw.get("country_codes") or ()
+    elif hasattr(raw, "countries"):
+        raw = raw.countries
+    if isinstance(raw, str):
+        raw = [raw]
+    return {str(item).upper() for item in raw or ()}
