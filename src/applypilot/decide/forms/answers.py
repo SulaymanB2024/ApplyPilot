@@ -236,7 +236,31 @@ def answer_screening_question(
 
     if control.options:
         matches = [option for option in control.options if option.strip().casefold() == rendered.casefold()]
+        if not matches and slot == "screening.work_authorization" and isinstance(value, bool):
+            combined = _authorization_option(control.options, value, profile)
+            matches = [combined] if combined else []
         if len(matches) != 1:
             return review("profile value does not exactly match one offered option")
         rendered = matches[0]
     return AnswerDecision(AnswerState.FILLED, slot, rendered, prediction.confidence, "explicit reviewed profile fact")
+
+
+_NO_SPONSORSHIP = re.compile(r"no restrictions?|without (?:any )?sponsorship|(?:do not|don't|won't|will not|never) (?:need|require)", re.I)
+_FUTURE_SPONSORSHIP = re.compile(r"\bfuture\b.*\bsponsor|\bsponsor.*\bfuture\b", re.I)
+
+
+def _authorization_option(options: Any, authorized: bool, profile: Mapping[str, Any]) -> str | None:
+    """The one offered answer that states authorization and sponsorship together
+    ("Yes, no restriction." / "Yes, but I will need sponsorship in the future." / "No, I need sponsorship now."),
+    from his authorization and sponsorship facts; None when either fact is missing or no single option fits."""
+    now, future = _get(profile, "sponsorship.requires_now"), _get(profile, "sponsorship.requires_future")
+    if not isinstance(future, bool) or now is True:
+        return None
+    yes = [option for option in options if re.match(r"\s*yes\b", option, re.I)]
+    if not authorized:
+        found = [option for option in options if re.match(r"\s*no\b", option, re.I)]
+    elif future:
+        found = [option for option in yes if _FUTURE_SPONSORSHIP.search(option)]
+    else:
+        found = [option for option in yes if _NO_SPONSORSHIP.search(option) and not _FUTURE_SPONSORSHIP.search(option)]
+    return found[0] if len(found) == 1 else None

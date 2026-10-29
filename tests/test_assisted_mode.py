@@ -185,3 +185,17 @@ def test_us_job_locations_age_and_graduation_term_resolve_from_his_facts() -> No
     assert plan["Are you authorized t"].value == "Yes"
     assert plan["Are you 18 years of "].value == "Yes"
     assert (plan["If you are currently"].value, plan["If you are currently"].tier) == ("Spring 2027", DERIVED)
+
+
+def test_authorization_options_that_state_sponsorship_too_follow_both_facts() -> None:
+    from applypilot.decide.forms import FieldControl, answer_screening_question
+    options = ("Yes, no restriction.", "Yes, but I will need sponsorship in the future.", "No, I need sponsorship now.")
+    control = FieldControl(label="Are you legally authorised to work full-time in the country where this job is based?",
+                           options=options)
+    def answer(authorized, future):
+        profile = {"work_authorization": {"authorized": authorized, "countries": ["US"]},
+                   "sponsorship": {"requires_future": future}}
+        return answer_screening_question(control, profile, job_location="New York, NY").value
+    assert answer(True, False) == "Yes, no restriction."
+    assert answer(True, True) == "Yes, but I will need sponsorship in the future."
+    assert answer(True, None) is None  # a missing sponsorship fact is never guessed
