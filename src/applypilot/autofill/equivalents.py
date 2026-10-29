@@ -19,10 +19,19 @@ _EQUIVALENTS = {
 }
 
 
+# Degree families: "Bachelor of Business Administration" is a bachelor's degree
+# wherever a form offers only the generic level.
+_FAMILIES = (("bachelor of ", "Bachelor's Degree"), ("master of ", "Master's Degree"),
+             ("doctor of ", "Doctorate Degree"))
+
+
 def candidates(value: object) -> list[str]:
     """The profile's wording, then its reviewed equivalents."""
     text = str(value).strip()
-    return [text, *_EQUIVALENTS.get(text.casefold(), ())]
+    listed = _EQUIVALENTS.get(text.casefold())
+    if listed is None:
+        listed = tuple(level for prefix, level in _FAMILIES if text.casefold().startswith(prefix))
+    return [text, *listed]
 
 
 def one_offered(value: object, options: Sequence[str]) -> str | None:

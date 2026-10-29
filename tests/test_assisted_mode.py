@@ -93,3 +93,33 @@ def test_confirm_your_home_address_gets_the_whole_address() -> None:
     proposal = FormAssistant().plan([field], profile, JOB).fields[0]
     assert (proposal.state, proposal.value) == ("ready", "1 Example Way, Austin, TX 78701, United States")
 
+
+
+def test_degree_families_map_to_the_generic_level_only_when_offered_once() -> None:
+    from applypilot.autofill.equivalents import one_offered
+    levels = ("Associate's Degree", "Bachelor's Degree", "Master's Degree", "Other")
+    assert one_offered("Bachelor of Business Administration", levels) == "Bachelor's Degree"
+    assert one_offered("Master of Public Policy", levels) == "Master's Degree"
+    assert one_offered("Bachelor of Business Administration", ("Bachelor's", "Bachelors")) is None
+
+
+def test_assisted_derives_employer_history_enrolment_links_and_the_posting_location() -> None:
+    profile = migrate_legacy_profile({
+        "personal": {"full_name": "Morgan Example", "portfolio_url": "https://example.test/", "country": "United States"},
+        "education": {"school": "Example University", "current_student": True}})
+    def field(name, control, label, options=(), required=True):
+        return FieldState(name, JOB.url, "#" + name, "input", control, label, required, options=options)
+    fields = [field("worked", "select-one", "Have you ever worked for Example Co before?", ("Yes", "No")),
+              field("enrolled", "select-one", "Are you currently enrolled in a university degree program?", ("Yes", "No")),
+              field("url", "text", "Other URL", required=False),
+              field("where", "select-one", "Which location are you applying for?", ("Chicago, IL", "Austin, TX"))]
+    plan = {item.label: item for item in FormAssistant(assisted=AssistedPolicy(use_configured_llm=False))
+            .plan(fields, profile, JOB).fields}
+    assert plan["Have you ever worked for Example Co before?"].value == "No"
+    assert plan["Are you currently enrolled in a university degree program?"].value == "Yes"
+    assert plan["Other URL"].value == "https://example.test/"
+    assert plan["Which location are you applying for?"].value == "Chicago, IL"
+    assert all(item.tier == DERIVED for item in plan.values())
+    worked_there = AssistedPolicy(resume_text="Intern, Example Co, 2025", use_configured_llm=False)
+    again = FormAssistant(assisted=worked_there).plan(fields[:1], profile, JOB).fields[0]
+    assert again.value != "No"  # his résumé names the employer: never derived as No

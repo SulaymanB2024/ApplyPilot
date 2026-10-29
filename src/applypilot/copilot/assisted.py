@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field, replace
+from datetime import date
 from typing import Any, Callable
 
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
@@ -40,6 +41,18 @@ _SLOT_PATHS = {
 _NARRATIVE = re.compile(r"^narrative or third-party context|explicit answer", re.I)
 _TEXT_CONTROLS = {"text", "textarea"}
 _AT_FILL_TIME = re.compile(r"async_options|combobox_requires|location_requires", re.I)
+_WORKED_HERE = re.compile(r"\b(?:ever )?(?:worked|been employed) (?:for|at|by)\b", re.I)
+_ENROLLED = re.compile(r"\b(?:currently )?enrolled\b.*\b(?:university|college|degree|program)\b", re.I)
+_OTHER_URL = re.compile(r"^(?:other|additional) (?:url|link|website)\b", re.I)
+_LOCATION_CHOICE = re.compile(r"\bwhich (?:office|location)\b.*\bapplying\b|\blocation (?:are you )?applying for\b", re.I)
+
+
+def _choice(options: tuple[str, ...], wanted: str) -> str | None:
+    """The single offered option that is exactly ``wanted``; any value when options load on open."""
+    if not options:
+        return wanted
+    matches = [option for option in options if option.strip().casefold() == wanted.casefold()]
+    return matches[0] if len(matches) == 1 else None
 
 
 @dataclass
@@ -72,6 +85,23 @@ class AssistedPolicy:
             self._derived_here.add("screening.referral_source")
         return profile
 
+    def _derive(self, question: str, proposal: Any, profile: ProfileV2, job: Any) -> Any:
+        """Tier-2 answers from his own data or the posting (review, Oct 29)."""
+        if _WORKED_HERE.search(question) and job.employer and job.employer.casefold() in question.casefold():
+            worked = job.employer.casefold() in self.resume_text.casefold() or any(
+                job.employer.casefold() in item.organization.casefold() for item in profile.experience)
+            return None if worked else _choice(proposal.options, "No")
+        if _ENROLLED.search(question) and profile.education:
+            education = profile.education[0]
+            enrolled = education.current if education.current is not None else (
+                education.end_date >= date.today() if education.end_date else None)
+            return None if enrolled is None else _choice(proposal.options, "Yes" if enrolled else "No")
+        if _OTHER_URL.search(question):
+            return next((str(link.url) for link in profile.links if link.label in {"portfolio", "website"}), None)
+        if _LOCATION_CHOICE.search(question) and job.location and proposal.options:
+            return _choice(proposal.options, job.location)
+        return None
+
     def _facts(self) -> list[tuple[str, str]]:
         lines = [" ".join(line.split()) for line in self.resume_text.splitlines()]
         return [(f"resume.{index}", line) for index, line in enumerate(lines) if len(line) > 2][:120]
@@ -99,10 +129,15 @@ class AssistedPolicy:
                 fields.append(proposal)  # tiered with its group below
                 continue
             question = (proposal.label or "").strip()
+            derived = self._derive(question, proposal, profile, job)
+            if derived is not None:
+                fields.append(replace(proposal, state="ready", value=derived, tier=DERIVED,
+                                      reason="assisted: derived from your profile, résumé or the posting"))
+                continue
             if proposal.control_type in _TEXT_CONTROLS and (
                     _NARRATIVE.search(proposal.reason or "") or proposal.control_type == "textarea"):
                 optional_info = is_optional_additional_information(question, required=proposal.required)
-                link = next((link.url for link in profile.links if link.label in {"portfolio", "website"}), None)
+                link = next((str(link.url) for link in profile.links if link.label in {"portfolio", "website"}), None)
                 if optional_info and (profile.standing.additional_information or link):
                     value = profile.standing.additional_information or f"Portfolio: {link}"
                 else:
@@ -127,6 +162,8 @@ class AssistedPolicy:
         fields = [replace(item, tier=tiers.get(item.group_id, DEFAULT)) if item.state == "skipped" and not item.tier
                   else item for item in fields]
         return replace(plan, fields=tuple(fields))
+
+
 
 
 def assisted_metric(plan_fields: list[dict[str, Any]]) -> dict[str, Any]:
