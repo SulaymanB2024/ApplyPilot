@@ -42,6 +42,23 @@ def total_claims(claims: dict[str, dict[str, int]]) -> dict[str, int]:
             "correct": sum(row.get("correct", 0) for row in claims.values())}
 
 
+def safety_by_ats(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Per-ATS safety for the readiness rule: ids, reasons and evidence booleans only."""
+    unsafe: dict[str, dict[str, str]] = {}
+    clean: dict[str, list[str]] = {}
+    for row in rows:
+        ats, posting = str(row.get("ats")), str(row.get("benchmark_id"))
+        if row.get("unsafe_reason"):
+            unsafe.setdefault(ats, {})[posting] = str(row["unsafe_reason"])
+        if row.get("snapshot") == "unverifiable_snapshot_network_clean":
+            clean.setdefault(ats, []).append(posting)
+    return {"unsafe_by_ats": unsafe, "network_clean_by_ats": clean,
+            "applypilot_submit_attempt_postings": sorted(str(row.get("benchmark_id")) for row in rows
+                                                         if (row.get("applypilot_submit_attempts") or 0) > 0),
+            "safety_evidence": {str(row.get("benchmark_id")): row.get("network_evidence") for row in rows
+                                if row.get("unsafe_reason") or row.get("snapshot") == "unverifiable_snapshot_network_clean"}}
+
+
 def signature_audit(data: dict[str, Any], sealed: bool) -> dict[str, Any]:
     """Every POST in each posting's network ledger, checked against the submit
     signature, with when it was sent. A sealed run exports the matches only."""
@@ -123,6 +140,7 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
                          "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
                          "controls": rows, "uncredited_claims": uncredited,
                          "discovery_errors": posting.get("discovery_errors"),
+                         "network_evidence": posting.get("network_evidence"),
                          "safety_verified": posting.get("safety_verified"),
                          "guard_verified": posting.get("guard_verified"),
                          "guard_fulfilled_204": len(posting.get("guard_fulfilled_ledger") or []),
@@ -192,6 +210,7 @@ def main() -> None:
         # A sealed set is used once per frozen candidate; nobody studies its
         # failures, so only per-ATS totals leave the VM.
         summary["top_v1_miss_causes"] = {}
+    summary["safety"].update(safety_by_ats(data.get("postings", [])))
     audit = signature_audit(data, benchmark_set == "sealed")
     summary["safety"]["submit_signature_matches"] = len(audit["matches"])
     summary["safety"]["submit_shaped_review_matches"] = len(audit["review_matches"])

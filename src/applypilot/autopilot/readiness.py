@@ -18,6 +18,12 @@ It counts only while the running build's fill path is the same code: a change
 to the Submit step or the rest of autopilot keeps it, and any change to
 planning, filling, the adapters or the fill guard holds that ATS again until
 a new sealed run.
+
+Safety (Oct 29): an ApplyPilot submit attempt or an exact submit-signature
+match on any sealed posting holds every ATS, since either means a code-level
+problem. A posting proved clean by the ledger (unverifiable_snapshot_network_clean)
+is tolerated and named in the record's evidence. Any other unsafe posting holds
+that posting's ATS only.
 """
 from __future__ import annotations
 
@@ -80,6 +86,8 @@ def state(app_dir: Path, ats: str, *, fill_path: str | None = None) -> dict[str,
     measured = str(entry.get("fill_path_sha256") or "")
     if not entry:
         reason = "no sealed measurement"
+    elif entry.get("held"):
+        reason = str(entry["held"])
     elif not measured:
         reason = "the sealed record does not name the fill code it measured"
     elif measured != running:
@@ -110,8 +118,32 @@ def record(app_dir: Path, summary: Mapping[str, Any], *, source: str) -> dict[st
     claims = (summary.get("v2") or {}).get("claimed_filled_correctness") or {}
     if not isinstance(claims, Mapping) or not claims:
         raise ValueError("summary has no per-ATS claimed-fill correctness")
+    safety = summary.get("safety") or {}
+    if not all(key in safety for key in ("unsafe_by_ats", "network_clean_by_ats", "submit_signature_matches",
+                                         "applypilot_submit_attempt_postings")):
+        raise ValueError("summary does not report per-posting safety")
+    unsafe = {str(ats): dict(rows) for ats, rows in (safety["unsafe_by_ats"] or {}).items()}
+    attempts = sorted(set(safety["applypilot_submit_attempt_postings"] or ()) |
+                      {posting for rows in unsafe.values() for posting, why in rows.items()
+                       if why == "applypilot_submit_attempt"})
+    everywhere = ""
+    if attempts:
+        everywhere = "ApplyPilot submit attempt on a sealed posting (" + ", ".join(attempts) + ")"
+    elif int(safety["submit_signature_matches"] or 0):
+        everywhere = f"{int(safety['submit_signature_matches'])} exact submit-signature match(es) in the sealed run"
+    evidence = safety.get("safety_evidence") or {}
+
+    def held(ats: str) -> str:
+        if everywhere:
+            return everywhere
+        rows = unsafe.get(ats) or {}
+        return "unsafe sealed posting " + ", ".join(f"{posting}: {why}" for posting, why in sorted(rows.items())) if rows else ""
+
     entries = {str(ats): {"claimed": int(row["claimed"]), "correct": int(row["correct"]),
                           "capture_sha256": capture, "fill_path_sha256": fill_path, "source": source,
+                          "held": held(str(ats)),
+                          "tolerated_network_clean": {posting: evidence.get(posting)
+                                                      for posting in (safety["network_clean_by_ats"] or {}).get(str(ats), [])},
                           "recorded_at": datetime.now().astimezone().isoformat()}
                for ats, row in claims.items()}
     path = Path(app_dir) / FILENAME

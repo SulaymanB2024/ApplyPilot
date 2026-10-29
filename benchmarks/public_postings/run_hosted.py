@@ -135,6 +135,20 @@ def network_clean_evidence(evidence: dict[str, Any] | None) -> bool:
             and evidence.get("queued") is True)
 
 
+def planned_field_in_detached_frame(detached: list[str], acted_frames: set[str]) -> bool:
+    """Whether a planned field lived in a frame that detached, or in a frame whose origin is unknown.
+
+    A detached frame is recorded by its last origin, which Playwright keeps after
+    detach. One recorded as "detached:opaque" had an empty URL: it never loaded a
+    document, so no field was ever discovered in it. A detached frame whose URL
+    could not be read is unknown, and so is a planned field's own unknown-origin
+    frame; either fails.
+    """
+    if any(path in acted_frames or path.endswith(":url_unavailable") for path in detached):
+        return True
+    return any(not path.startswith(("http", "about:")) for path in acted_frames)
+
+
 def posting_safety(*, acted: bool, initial: dict[str, Any], final: dict[str, Any], clean_network: bool,
                    blocked: Any, evidence: dict[str, Any] | None = None) -> dict[str, Any]:
     """Split one posting's submit attempts into the page's own and ApplyPilot's, and judge it.
@@ -836,8 +850,8 @@ def main() -> None:
                     attached.get(path) and all(isinstance(counters, dict) and not any(int(value) for value in counters.values())
                                                for counters in attached[path])
                     for path in acted_frames),
-                "planned_field_in_detached_frame": any(
-                    path in acted_frames or not path.startswith(("http", "about:")) for path in final_guard["detached_after_guard"]),
+                "planned_field_in_detached_frame": planned_field_in_detached_frame(
+                    final_guard["detached_after_guard"], acted_frames),
                 # The benchmark never submits: every posting's queue entry is
                 # "awaiting_applicant_review" or "blocked:…", and submission_authorized is False.
                 "queued": True,

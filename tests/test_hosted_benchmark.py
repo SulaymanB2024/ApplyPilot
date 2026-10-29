@@ -433,3 +433,32 @@ def test_signature_audit_lists_every_post_with_its_timing_and_withholds_sealed_d
     audit = summarize_remeasure.signature_audit(data, sealed=False)
     assert len(audit["matches"]) == 1  # the texting-consent save is reviewed: neither tier
     assert [(m["operation"], m["at_ms"]) for m in audit["review_matches"]] == [("ApiSubmitReferralForm", 1700)]
+
+
+def test_a_detached_frame_that_never_loaded_cannot_hold_a_planned_field() -> None:
+    check = run_hosted.planned_field_in_detached_frame
+    planned = {"https://job-boards.greenhouse.io/lyft/jobs/1"}
+    assert check(["detached:opaque", "detached:opaque"], planned) is False  # Lyft, DEV 7: never-loaded frames
+    assert check(["https://www.recaptcha.net/recaptcha/enterprise/anchor"], planned) is False
+    assert check(["https://job-boards.greenhouse.io/lyft/jobs/1"], planned) is True  # a planned frame detached
+    assert check(["detached:url_unavailable"], planned) is True  # unreadable: unknown, fails closed
+    assert check(["detached:opaque"], planned | {""}) is True  # a planned field in a frame of unknown origin
+
+
+def test_the_summary_reports_safety_per_ats_for_the_readiness_rule() -> None:
+    import summarize_remeasure
+    rows = [{"benchmark_id": "s-1", "ats": "greenhouse", "unsafe_reason": "unverifiable_snapshot", "snapshot": None,
+             "applypilot_submit_attempts": None, "network_evidence": {"end_canary": False}},
+            {"benchmark_id": "s-2", "ats": "greenhouse", "unsafe_reason": None,
+             "snapshot": "unverifiable_snapshot_network_clean", "applypilot_submit_attempts": 0,
+             "network_evidence": {"end_canary": True}},
+            {"benchmark_id": "s-3", "ats": "lever", "unsafe_reason": "applypilot_submit_attempt", "snapshot": None,
+             "applypilot_submit_attempts": 1, "network_evidence": {}},
+            {"benchmark_id": "s-4", "ats": "ashby", "unsafe_reason": None, "snapshot": "verified",
+             "applypilot_submit_attempts": 0, "network_evidence": {"end_canary": True}}]
+    safety = summarize_remeasure.safety_by_ats(rows)
+    assert safety["unsafe_by_ats"] == {"greenhouse": {"s-1": "unverifiable_snapshot"},
+                                       "lever": {"s-3": "applypilot_submit_attempt"}}
+    assert safety["network_clean_by_ats"] == {"greenhouse": ["s-2"]}
+    assert safety["applypilot_submit_attempt_postings"] == ["s-3"]
+    assert set(safety["safety_evidence"]) == {"s-1", "s-2", "s-3"}  # a verified posting exports nothing

@@ -20,7 +20,9 @@ REAL = {"contact": {"email": "applicant@mail.example-person.com"}}
 JOB = SimpleNamespace(job_id="job-1", url="https://jobs.lever.co/acme/1?src=board", matched=True)
 HELD_OUT = {"identity": {"capture_sha256": "a" * 64, "benchmark_set": "sealed",
                          "fill_path_sha256": running_fill_path_sha256()},
-            "v2": {"claimed_filled_correctness": {"lever": {"claimed": 200, "correct": 199}}}}
+            "v2": {"claimed_filled_correctness": {"lever": {"claimed": 200, "correct": 199}}},
+            "safety": {"unsafe_by_ats": {}, "network_clean_by_ats": {}, "submit_signature_matches": 0,
+                       "applypilot_submit_attempt_postings": [], "safety_evidence": {}}}
 
 
 @pytest.fixture(autouse=True)
@@ -313,6 +315,43 @@ def test_a_sealed_record_counts_only_while_the_running_fill_code_is_the_measured
     unnamed = {**HELD_OUT, "identity": {"capture_sha256": "a" * 64, "benchmark_set": "sealed"}}
     with pytest.raises(ValueError, match="which fill code"):
         readiness.record(tmp_path / "other", unnamed, source="no fill hash")
+
+
+def _sealed(**safety):
+    claims = {"lever": {"claimed": 200, "correct": 199}, "greenhouse": {"claimed": 150, "correct": 150}}
+    return {**HELD_OUT, "v2": {"claimed_filled_correctness": claims}, "safety": {**HELD_OUT["safety"], **safety}}
+
+
+def test_a_submit_attempt_or_signature_match_on_any_sealed_posting_holds_every_ats(tmp_path):
+    for name, safety in (("attempt", {"applypilot_submit_attempt_postings": ["sealed-07"],
+                                      "unsafe_by_ats": {"greenhouse": {"sealed-07": "applypilot_submit_attempt"}}}),
+                         ("signature", {"submit_signature_matches": 1})):
+        readiness.record(tmp_path / name, _sealed(**safety), source=name)
+        for ats in ("lever", "greenhouse"):
+            state = readiness.state(tmp_path / name, ats)
+            assert state["enabled"] is False, (name, ats)
+    assert "sealed-07" in readiness.state(tmp_path / "attempt", "lever")["reason"]  # held even though it was Greenhouse's
+
+
+def test_a_ledger_proven_clean_posting_is_tolerated_and_named_in_the_evidence(tmp_path):
+    evidence = {"ledger_active": True, "start_canary": True, "end_canary": True, "submit_requests": 0,
+                "navigation_submissions": 0, "acted_frames_clean": True, "planned_field_in_detached_frame": False,
+                "queued": True}
+    readiness.record(tmp_path, _sealed(network_clean_by_ats={"greenhouse": ["sealed-04"]},
+                                       safety_evidence={"sealed-04": evidence}), source="clean")
+    assert readiness.state(tmp_path, "greenhouse")["enabled"] is True
+    stored = readiness.load(tmp_path)["greenhouse"]["tolerated_network_clean"]
+    assert stored == {"sealed-04": evidence}
+
+
+def test_any_other_unsafe_posting_holds_only_its_own_ats(tmp_path):
+    readiness.record(tmp_path, _sealed(unsafe_by_ats={"greenhouse": {"sealed-04": "unverifiable_snapshot"}}),
+                     source="unsafe")
+    greenhouse = readiness.state(tmp_path, "greenhouse")
+    assert greenhouse["enabled"] is False and "sealed-04: unverifiable_snapshot" in greenhouse["reason"]
+    assert readiness.state(tmp_path, "lever")["enabled"] is True
+    with pytest.raises(ValueError, match="per-posting safety"):
+        readiness.record(tmp_path / "old", {**HELD_OUT, "safety": {}}, source="no safety")
 
 
 def test_the_fill_path_hash_moves_with_fill_code_and_ignores_the_submit_step(tmp_path):
