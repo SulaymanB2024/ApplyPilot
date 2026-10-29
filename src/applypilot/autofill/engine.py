@@ -19,6 +19,7 @@ from .labels import LABEL_RESOLVER_JS
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
 from .adapters import adapter_for_url
 from .combobox import committed_value as committed_combobox_value
+from .equivalents import one_offered
 from .combobox import enumerate_options as enumerate_combobox_options, select_option
 
 _DISCOVER_SCRIPT = r"""
@@ -431,8 +432,25 @@ class AutofillEngine:
                 if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "single_select_requires_scalar", expected=value)
                 self._scroll_to_field(frame, field.selector)
-                observed = select_option(frame, field, str(value))
+                # Dynamic combobox options may not exist until opened. Observe
+                # them first and never type free text as an answer.
+                key = (field.frame_index, field.stable_key or field.field_id, field.label)
+                options = self._combobox_options.get(key)
+                if options is None:
+                    options = enumerate_combobox_options(frame, field)
+                    self._combobox_options[key] = options
+                offered = one_offered(value, options)
+                matches = [offered] if offered else []
+                if len(matches) != 1:
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW,
+                                       "combobox_requires_one_exact_observed_option", expected=value)
+                try:
+                    observed = select_option(frame, field, matches[0])
+                except ValueError:
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW,
+                                       "combobox_requires_one_exact_observed_option", expected=value)
                 self._await_native_render(frame)
+                value = matches[0]
                 ok = self._equal(field, value, observed)
             elif field.control_type == "multi-select":
                 if not isinstance(value, Sequence) or isinstance(value, (str, bytes)):

@@ -11,22 +11,22 @@ This report replays the committed captures only. It performs no browser or netwo
 | After FX6 | 97 | 1 |
 | Replay keyed like scoring_v2, documents, wording fixes | 62 | 0 |
 | Standing answers for consents and essays | 67 | 0 |
-| Current (reviewed blanks, posting locations, location question) | 66 | 0 |
+| Current (reviewed blanks, posting locations, location question) | 62 | 0 |
 
-**Current: 66 expected questions remain gaps; 0 are wrong ready plans.** Greenhouse comboboxes (async_options) are only measurable live: the capture never opened them.
+**Current: 62 expected questions remain gaps; 0 are wrong ready plans.** Greenhouse comboboxes (async_options) are only measurable live: the capture never opened them.
 
 ## Gap counts by ATS
 
 | ATS | Gaps |
 | --- | ---: |
 | ashby | 4 |
-| greenhouse | 50 |
+| greenhouse | 46 |
 | lever | 6 |
 | smartrecruiters | 6 |
 
 ## Gaps grouped by plan reason
 
-### async_options (59)
+### async_options (55)
 
 - `public-01` (greenhouse): are you authorized to work in the country for which you applied? — expected `Yes`
 - `public-01` (greenhouse): are you hispanic/latino? — expected `decline`
@@ -36,7 +36,6 @@ This report replays the committed captures only. It performs no browser or netwo
 - `public-01` (greenhouse): phone :: country — expected `United States`
 - `public-01` (greenhouse): veteran status — expected `decline`
 - `public-02` (greenhouse): are you hispanic/latino? — expected `decline`
-- `public-02` (greenhouse): do you now or will you in the future require immigration sponsorship to work at cloudflare? — expected `No`
 - `public-02` (greenhouse): gender — expected `decline`
 - `public-02` (greenhouse): location (city) — expected `San Francisco`
 - `public-02` (greenhouse): phone :: country — expected `United States`
@@ -52,14 +51,11 @@ This report replays the committed captures only. It performs no browser or netwo
 - `public-03` (greenhouse): will you now or in the future require company sponsorship to retain or extend your work authorization in the country where the job is located? — expected `No`
 - `public-04` (greenhouse): are you authorized to work in the location(s) you selected in your previous response? — expected `Yes`
 - `public-04` (greenhouse): are you hispanic/latino? — expected `decline`
-- `public-04` (greenhouse): degree — expected `Bachelor of Science`
 - `public-04` (greenhouse): do you opt-in to receive whatsapp messages from stripe recruiting? — expected `['No', 'No, thank you', 'No thanks']`
 - `public-04` (greenhouse): gender — expected `decline`
 - `public-04` (greenhouse): have you ever been employed by stripe or a stripe affiliate? — expected `No`
 - `public-04` (greenhouse): location (city) — expected `San Francisco`
 - `public-04` (greenhouse): phone :: country — expected `United States`
-- `public-04` (greenhouse): please select the country where you currently reside. — expected `United States`
-- `public-04` (greenhouse): school — expected `University of Oxford`
 - `public-04` (greenhouse): veteran status — expected `decline`
 - `public-04` (greenhouse): will you require stripe to sponsor you for a work permit now or in the future for the location(s) you selected in in your previous response? — expected `No`
 - `public-05` (greenhouse): are you based in japan? — expected `No`

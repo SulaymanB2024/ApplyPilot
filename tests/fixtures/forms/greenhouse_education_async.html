@@ -1,0 +1,49 @@
+<!--
+Copyright (C) 2026 ApplyPilot contributors
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+<!doctype html><meta charset="utf-8"><title>Fictional education form</title>
+<form id="application" onsubmit="event.preventDefault(); submits.textContent++">
+  <fieldset><legend>Education</legend>
+    <label>School <input id="school" name="education[0][school]" aria-autocomplete="list"></label>
+    <label>Degree <span class="Control"><span id="degree-single-value" data-single-value></span>
+      <input id="degree-input" name="education[0][degree]" role="combobox" aria-controls="degree-listbox"></span></label>
+    <label>Discipline <span class="Control"><span id="discipline-single-value" data-single-value></span>
+      <input id="discipline-input" name="education[0][discipline]" role="combobox" aria-controls="discipline-listbox"></span></label>
+    <label>End date month <span class="Control"><span id="end-month-single-value" data-single-value></span>
+      <input id="end-month-input" name="education[0][end_date][month]" role="combobox" aria-controls="end-month-listbox"></span></label>
+    <label>End date year <span class="Control"><span id="end-year-single-value" data-single-value></span>
+      <input id="end-year-input" name="education[0][end_date][year]" role="combobox" aria-controls="end-year-listbox"></span></label>
+    <label>Start date month <input id="start-month" name="education[0][start_date][month]"></label>
+    <label>Start date year <input id="start-year" name="education[0][start_date][year]"></label>
+  </fieldset>
+  <fieldset><legend>Employment</legend>
+    <label>Start date month <input id="work-start-month" name="employment[0][start_date][month]"></label>
+    <label>Start date year <input id="work-start-year" name="employment[0][start_date][year]"></label>
+    <label>End date month <input id="work-end-month" name="employment[0][end_date][month]"></label>
+    <label>End date year <input id="work-end-year" name="employment[0][end_date][year]"></label>
+  </fieldset>
+  <button type="submit">Submit</button><output id="submits">0</output>
+</form>
+<script>
+const offered = {
+  degree: ["Bachelor's Degree", "Master's Degree"],
+  discipline: ["Computer Science", "Computer Science"],
+  "end-month": ["April", "May", "June"], "end-year": ["2026", "2027"]
+};
+for (const input of document.querySelectorAll('[role=combobox]')) {
+  const key = input.id.replace('-input', '');
+  const open = event => {
+    if (event.type === 'keydown' && event.key !== 'ArrowDown') return;
+    if (document.getElementById(key + '-listbox')) return;
+    const list = document.createElement('div'); list.role = 'listbox'; list.id = key + '-listbox';
+    for (const label of offered[key]) {
+      const option = document.createElement('div'); option.role = 'option'; option.textContent = label;
+      option.onclick = () => { document.getElementById(key + '-single-value').textContent = label; list.remove(); };
+      list.append(option);
+    }
+    document.body.append(list); // react-select-style portal
+  };
+  input.onclick = open; input.onkeydown = open;
+}
+</script>

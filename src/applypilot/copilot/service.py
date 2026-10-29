@@ -16,6 +16,7 @@ from applypilot.answers.drafts import build_narrative_draft, is_optional_additio
 from applypilot.answers.standing import standing_consent_choice, standing_essay
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups
+from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.autofill.job_context import page_job_location
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
@@ -217,8 +218,13 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
         if label == "website" and not links:
             links = [str(link.url) for link in profile.links if link.label.casefold() in {"portfolio", "website"}]
         return links[0] if len(links) == 1 else None
-    if slot in {"education.school", "education.degree"} and len(profile.education) == 1:
-        return getattr(profile.education[0], "institution" if slot.endswith("school") else "degree")
+    if slot.startswith("education.") and len(profile.education) == 1:
+        education = profile.education[0]
+        key = slot.removeprefix("education.")
+        attribute = {"school": "institution", "discipline": "field_of_study"}.get(key, key)
+        if _review_pending(profile, f"education.0.{attribute}"):
+            return None
+        return getattr(education, attribute, None)
     if slot in {"employment.company", "employment.title"}:
         current = [item for item in profile.experience if item.current is True]
         if len(current) == 1:
@@ -265,6 +271,42 @@ _STANDING_ATTESTATION = "standing consent answer (attestation)"
 _SECOND_EMAIL = re.compile(r"\b(alternat\w*|secondary|backup|additional|other)\b.*\be-?mail\b", re.I)
 
 
+
+def _education_semantics(field: FieldState, *, repeated_block: bool = False) -> tuple[str, str | None] | None:
+    """Recognize an education child only when its surrounding block says so."""
+    context = " ".join((field.section_heading, field.nearby_text, field.name, field.control_id))
+    education = repeated_block or bool(re.search(r"\beducation\b|education\s*\[\s*\d+\s*\]", context, re.I))
+    employment = bool(re.search(r"\b(?:employment|experience|work history)\b", context, re.I))
+    if not education or employment:
+        return None
+    label = field.label.strip().casefold().rstrip(" *:")
+    if re.search(r"\b(?:school|institution|university|college)\b", label):
+        return "education.school", None
+    if re.search(r"\b(?:discipline|field of study|major)\b", label):
+        return "education.discipline", None
+    if re.search(r"\bdegree\b", label):
+        return "education.degree", None
+    match = re.search(r"\b(start|end)\s*(?:date)?\s*(month|year)\b", label)
+    if match:
+        return f"education.{match.group(1)}_date", match.group(2)
+    return None
+
+
+def _education_value(profile: ProfileV2, slot: str, component: str | None) -> Any:
+    if len(profile.education) != 1:
+        return None
+    value = _profile_value(profile, slot)
+    if value is None:
+        return None
+    if slot == "education.degree":
+        return value  # the engine commits it, or one reviewed equivalent, against the offered options
+    if component == "month":
+        return value.strftime("%B")
+    if component == "year":
+        return str(value.year)
+    return value
+
+
 def _hold_certification(proposal: FieldProposal) -> FieldProposal:
     return replace(proposal, state="held_for_approval", value=None,
                    reason="certification waits until every answer is verified")
@@ -296,6 +338,15 @@ class FormAssistant:
             matches = {item.name: item for item in embedded if item is not None}
             recipe = next(iter(matches.values())) if len(matches) == 1 else None
         results: list[FieldProposal] = []
+        # Some Greenhouse renderers omit the section heading from every child,
+        # but give one repeated block a shared numeric suffix.  A School anchor
+        # establishes that suffix as education; labels still determine slots.
+        education_indexes = {
+            match.group(1)
+            for field in fields
+            if re.search(r"\bschool\b", field.label, re.I)
+            and (match := re.search(r"--(\d+)$", field.control_id))
+        }
         group_answers = answer_groups(fields, profile)
         held_group_ids = {
             field.group_id for field in fields if field.group_id and _LEGAL.search(
@@ -333,6 +384,18 @@ class FormAssistant:
             model = self.classifier.classify(control)
             slot = rule.slot if rule.slot != "unknown" else model.slot
             confidence = rule.confidence if rule.slot != "unknown" else model.confidence
+            repeated = re.search(r"--(\d+)$", field.control_id)
+            education_semantics = _education_semantics(
+                field, repeated_block=bool(repeated and repeated.group(1) in education_indexes),
+            )
+            history_date = bool(
+                re.search(r"\b(?:start|end)\s*(?:date)?\s*(?:month|year)\b", field.label, re.I)
+                and re.search(r"\b(?:education|employment|experience|work history)\b", " ".join(
+                    (field.section_heading, field.nearby_text, field.name, field.control_id)
+                ), re.I)
+            )
+            if education_semantics is not None:
+                slot, confidence = education_semantics[0], 0.99
             value: Any = None
             reason = "no confirmed profile mapping"
             state = "needs_review"
@@ -352,12 +415,20 @@ class FormAssistant:
                 field.control_type in {"location-autocomplete", "custom-dropdown", "text"}
                 and label_core.casefold().rstrip(" *:") == "location"
             )
-            if field.control_type == "location-autocomplete" or plain_location:
+            if education_semantics is not None:
+                value = _education_value(profile, *education_semantics)
+                if value is not None and str(value).strip():
+                    state, reason = "ready", "explicit reviewed single education entry"
+            elif field.control_type == "location-autocomplete" or plain_location:
                 slot, confidence = "contact.location", 0.99
             # Attestations and consents never take a screening answer.
             legal_match = bool(_LEGAL.search(reviewed_text))
             group_consent_hold = field.group_id in held_group_ids
-            if field.control_type == "location-autocomplete" or plain_location:
+            if education_semantics is not None:
+                pass
+            elif history_date:
+                slot, confidence = "unknown", 0.0
+            elif field.control_type == "location-autocomplete" or plain_location:
                 value = _profile_value(profile, "contact.location")
                 if value:
                     state, reason = "ready", "explicit reviewed profile location"
@@ -383,7 +454,7 @@ class FormAssistant:
                     reason = "group contains a consent choice requiring exact-job approval"
                 else:
                     reason = "applicant must review this question explicitly"
-            elif screening_answer.state == "filled":
+            elif screening_answer.state == "filled" and not history_date:
                 slot, confidence = screening_answer.slot, screening_answer.confidence
                 value, reason, state = screening_answer.value, screening_answer.reason, "ready"
             elif _SENSITIVE.search(reviewed_text):
@@ -417,7 +488,7 @@ class FormAssistant:
                 if field.control_type == "file" and kind in document_bindings:
                     value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
             # A model score can prioritize review; it cannot establish a fact.
-            elif rule.slot != "unknown" or (slot == "contact.email" and not _SECOND_EMAIL.search(question)):
+            elif (rule.slot != "unknown" and not history_date) or (slot == "contact.email" and not _SECOND_EMAIL.search(question)):
                 value = _profile_value(profile, slot)
                 if slot == "contact.email" and self.settings.use_application_email and self.settings.application_email.strip():
                     value = self.settings.application_email.strip()
@@ -461,8 +532,18 @@ class FormAssistant:
                     value = field.label in selected or field.option_value in selected
                 else:
                     value, state, reason = None, "needs_review", "checkbox requires an explicit boolean or group selection"
-            if field.control_type == "custom-dropdown" and not field.options:
+            # Options that load only when opened: plan only values that are
+            # themselves options (education entries, a country, a Yes/No fact);
+            # the engine commits one exact observed match. A calling code is
+            # chosen from real options only, never planned blind.
+            lazy_option_value = bool(education_semantics) or slot == "contact.country" \
+                or (rule.slot.startswith("screening.") and str(value).strip() in {"Yes", "No"})
+            if field.control_type == "custom-dropdown" and not field.options and (state != "ready" or not lazy_option_value):
                 value, state, reason = None, "needs_review", "async_options"
+            elif field.control_type == "custom-dropdown" and field.options and education_semantics and state == "ready":
+                offered = one_offered(value, field.options)
+                value, state, reason = (offered, state, reason) if offered else (
+                    None, "needs_review", "profile value does not exactly match one offered option")
             # A supported multi-select decision is all-or-nothing and takes
             # precedence over per-control classification and saved answers.
             group_answer = group_answers.get(field.field_id)
