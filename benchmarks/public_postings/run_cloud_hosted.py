@@ -25,7 +25,7 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "e16b37b05568f1f63c8f10ac84676dd70281cac1e0bb4aa8aee966bda2428eba"
+FROZEN_RUNNER = "245f0d102dfdb9c1a2b4f177519733d4de2a95bb57ac038297d0dcb3a6fd78b8"
 
 
 def require(condition: bool, message: str) -> None:
@@ -143,13 +143,15 @@ def main() -> None:
     parser.add_argument("--typeahead-allowlist", action="store_true")
     parser.add_argument("--after-approval", action="store_true")
     parser.add_argument("--benchmark-id", action="append", help="Probe only these reviewed postings.")
+    parser.add_argument("--set", choices=("tuning", "heldout"), default="tuning")
     args = parser.parse_args()
     runner_options = [*(["--applicant", str(args.applicant)] if args.applicant else []),
                       *(["--expectations", args.expectations] if args.expectations else []),
                       *(["--synthetic-documents"] if args.synthetic_documents else []),
                       *(["--typeahead-allowlist"] if args.typeahead_allowlist else []),
                       *(["--after-approval"] if args.after_approval else []),
-                      *[option for item in args.benchmark_id or () for option in ("--benchmark-id", item)]]
+                      *[option for item in args.benchmark_id or () for option in ("--benchmark-id", item)],
+                      "--set", args.set]
     require(sys.platform == "linux", "do not run this Cloud trust mirror on the Mac")
     require(run_hosted.sha256(HERE / "run_hosted.py") == FROZEN_RUNNER, "frozen runner bytes changed")
     require(run_hosted.runtime_tree_sha256() == args.expected_runtime_hash, "production source hash changed")
@@ -181,8 +183,10 @@ def main() -> None:
         result = subprocess.run([sys.executable, str(HERE / "run_hosted.py"), "--output-dir", str(args.output_dir),
                                  "--expected-runtime-hash", args.expected_runtime_hash, *runner_options], check=False)
         receipt["hosted_exit"] = result.returncode
+        corpus = HERE / ("heldout/captures.json" if args.set == "heldout" else "captures.json")
+        expected = len(args.benchmark_id) if args.benchmark_id else len(json.loads(corpus.read_text())["postings"])
         subprocess.run([sys.executable, str(HERE / "package_hosted.py"), "--input-dir", str(args.output_dir),
-                        "--output-dir", str(args.transfer_dir)], check=True)
+                        "--output-dir", str(args.transfer_dir), "--expected-postings", str(expected)], check=True)
         data = json.loads((args.output_dir / "hosted-results.synthetic.json").read_text())
         receipt["target_met"] = data["target_90_percent_filled_correctness_met"]
         receipt["safety_invariants_met"] = data["safety_invariants_met"]

@@ -39,7 +39,7 @@ def main() -> None:
     raw = {name: (args.input_dir / name).read_bytes() for name in NAMES}
     values = {name: json.loads(data) for name, data in raw.items()}
     results, queue, images = (values[name] for name in NAMES)
-    assert 1 <= args.expected_postings <= 30
+    assert 1 <= args.expected_postings <= 100
     assert len(results["postings"]) == len(queue["jobs"]) == results["tracker_drafts"] == args.expected_postings
     assert len({row["benchmark_id"] for row in results["postings"]}) == args.expected_postings
     assert len(images["screenshots"]) <= 1, "retain one representative; never drop raw posting rows"
@@ -75,7 +75,9 @@ def main() -> None:
     )}
     manifest = {
         "schema_version": "applypilot.hosted-evidence-transfer.v1", "identity": identity,
-        "posting_count": args.expected_postings, "full_corpus": args.expected_postings == 30,
+        "posting_count": args.expected_postings, "benchmark_set": results.get("benchmark_set", "tuning"),
+        "full_corpus": args.expected_postings == (30 if results.get("benchmark_set", "tuning") == "tuning"
+                                                  else args.expected_postings),
         "encoding": "base64, then xz, then uncompressed tar with three fixed JSON members",
         "bundle": {"path": "hosted-evidence.tar.xz.base64", "bytes": len(encoded),
                    "sha256": digest(encoded), "compressed_sha256": digest(compressed),

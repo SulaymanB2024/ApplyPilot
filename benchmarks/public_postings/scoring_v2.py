@@ -17,6 +17,20 @@ except ImportError:
     from expectations_v2 import EXPECTATIONS, normalize_question
 
 CATEGORIES = ("correct", "correct_unselected", "held_for_approval", "drafted", "gated", "missed")
+HELDOUT_EXPECTATIONS_PATH = Path(__file__).resolve().parent / "heldout" / "expectations.py"
+
+
+def expectations_for(benchmark_set: str) -> Mapping[tuple[str, str], Mapping[str, Any]]:
+    """The reviewed answer key for the tuning postings or the held-out set."""
+    if benchmark_set == "tuning":
+        return EXPECTATIONS
+    if benchmark_set != "heldout":
+        raise ValueError(f"unknown benchmark set {benchmark_set!r}")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("applypilot_heldout_expectations", HELDOUT_EXPECTATIONS_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)  # type: ignore[union-attr]
+    return module.EXPECTATIONS
 DECLINE_PHRASES = (
     "Decline to self-identify",
     "Decline To Self Identify",

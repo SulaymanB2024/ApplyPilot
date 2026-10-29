@@ -16,7 +16,7 @@ from applypilot.copilot.settings import CopilotSettings
 
 REAL = {"contact": {"email": "applicant@mail.example-person.com"}}
 JOB = SimpleNamespace(job_id="job-1", url="https://jobs.lever.co/acme/1?src=board", matched=True)
-HELD_OUT = {"identity": {"capture_sha256": "a" * 64},
+HELD_OUT = {"identity": {"capture_sha256": "a" * 64, "benchmark_set": "heldout"},
             "v2": {"claimed_filled_correctness": {"lever": {"claimed": 200, "correct": 199}}}}
 
 
@@ -229,8 +229,10 @@ def test_an_ats_submits_only_after_a_held_out_measurement_meets_99_percent(tmp_p
     reason = pre_submit_reason(JOB, _output(), settings, SubmissionTracker(tmp_path), REAL)
     assert reason == "ats_held:lever"
     with pytest.raises(ValueError, match="tuning postings"):
-        readiness.record(tmp_path, {**HELD_OUT, "identity": {"capture_sha256": next(iter(readiness.TUNING_CAPTURE_SHA256))}},
-                         source="tuning")
+        readiness.record(tmp_path, {**HELD_OUT, "identity": {"capture_sha256": next(iter(readiness.TUNING_CAPTURE_SHA256)),
+                                                             "benchmark_set": "heldout"}}, source="tuning")
+    with pytest.raises(ValueError, match="tuning postings"):
+        readiness.record(tmp_path, {**HELD_OUT, "identity": {"capture_sha256": "b" * 64}}, source="unlabelled")
     for claimed, correct in ((264, 256), (60, 60)):
         readiness.record(tmp_path, {**HELD_OUT, "v2": {"claimed_filled_correctness": {
             "lever": {"claimed": claimed, "correct": correct}}}}, source="held-out")

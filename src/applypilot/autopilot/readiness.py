@@ -76,7 +76,7 @@ def record(app_dir: Path, summary: Mapping[str, Any], *, source: str) -> dict[st
     capture = str(identity.get("capture_sha256") or "")
     if not capture:
         raise ValueError("summary does not identify its postings")
-    if capture in TUNING_CAPTURE_SHA256:
+    if capture in TUNING_CAPTURE_SHA256 or identity.get("benchmark_set") != "heldout":
         raise ValueError("summary measures the tuning postings, not a held-out set")
     claims = (summary.get("v2") or {}).get("claimed_filled_correctness") or {}
     if not isinstance(claims, Mapping) or not claims:

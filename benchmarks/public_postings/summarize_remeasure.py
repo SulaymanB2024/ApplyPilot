@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from coverage_breakdown import breakdown
-from scoring_v2 import _question, score_results
+from scoring_v2 import _question, expectations_for, score_results
 
 ATS_ORDER = ("greenhouse", "lever", "ashby", "smartrecruiters", "workday")
 
@@ -47,7 +47,8 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
     attempt status, attempt reason, final audit reason, oracle key (90 chars),
     nearby text (60 chars)]. Labels are public; values are never exported.
     """
-    categories = {(row["benchmark_id"], row["field_id_sha256"]): row["category"] for row in score_results(data)["controls"]}
+    scored = score_results(data, expectations_for(str(data.get("benchmark_set") or "tuning")))
+    categories = {(row["benchmark_id"], row["field_id_sha256"]): row["category"] for row in scored["controls"]}
     postings = []
     for posting in data["postings"]:
         attempts = {a["field"]["field_id_sha256"]: a for a in posting.get("attempts", [])}
@@ -104,7 +105,7 @@ def main() -> None:
         summary = {"number": n, "launcher_exit": args.exit_code, "measured": False, "failure": reason}
         (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
         args.report.write_text(f"<!-- SPDX-License-Identifier: AGPL-3.0-only -->\n# ApplyPilot re-measure {n}: not measured\n\nLauncher exit {args.exit_code}. Failure: `{reason}`.\n")
-        print(f"TITLE: R{n} failed: {reason[:120]}")
+        print(f"TITLE: R{n} failed: {reason[:120]}")  # a failed run has no results to name its set
         return
     data = json.loads(results_path.read_text())
     totals, v2 = data["totals"], data.get("measurement_v2", {})
@@ -118,7 +119,7 @@ def main() -> None:
         top[row["cause"]] = top.get(row["cause"], 0) + 1
     summary = {
         "number": n, "launcher_exit": args.exit_code, "measured": True,
-        "identity": {key: data.get(key) for key in ("source_sha", "runtime_tree_sha256", "runner_sha256", "capture_sha256",
+        "identity": {key: data.get(key) for key in ("benchmark_set", "source_sha", "runtime_tree_sha256", "runner_sha256", "capture_sha256",
                                                     "synthetic_applicant_sha256", "expectations_version", "expectations_sha256")},
         "safety": {key: data.get(key) for key in ("safety_invariants_met", "real_applications_submitted",
                                                   "tracker_submission_snapshots", "tracker_drafts", "strict_tls")},
@@ -133,16 +134,20 @@ def main() -> None:
     (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
     (args.transfer_dir / "controls.json").write_text(json.dumps(control_diagnostics(data), separators=(",", ":")) + "\n")
     after = v2.get("after_approval") or {}
-    title = (f"R{n} automatic {pct(v2_summary.get('coverage'))} | after approval {pct(after.get('coverage'))} | "
+    tag = "H" if data.get("benchmark_set") == "heldout" else "R"
+    title = (f"{tag}{n} automatic {pct(v2_summary.get('coverage'))} | after approval {pct(after.get('coverage'))} | "
              f"per-question {pct(question_cov)} | v1 {totals['correct_final_verified']}/{totals['observed_controls']} | "
              f"review {pct(totals['review_rate'])} | exit {args.exit_code}")
     lines = [
         "<!-- SPDX-License-Identifier: AGPL-3.0-only -->",
-        f"# ApplyPilot re-measure {n}",
+        f"# ApplyPilot {'held-out measure' if tag == 'H' else 're-measure'} {n}",
         "",
         f"**{title}**",
         "",
-        f"Guarded dry run on the same 30 public postings with the fictional applicant. Source `{data.get('source_sha')}`, "
+        (f"Guarded dry run on the {len(data.get('postings', []))} held-out public postings (employers the planner was "
+         f"never tuned on) with the fictional applicant. Source `{data.get('source_sha')}`, "
+         if data.get("benchmark_set") == "heldout" else
+         f"Guarded dry run on the same 30 public postings with the fictional applicant. Source `{data.get('source_sha')}`, ") +
         f"runtime `{data.get('runtime_tree_sha256')}`, runner `{data.get('runner_sha256')}`, expectations "
         f"{data.get('expectations_version')} `{data.get('expectations_sha256')}`. Baseline: 124/642 (19.31%) at `2b0e265`.",
         "",

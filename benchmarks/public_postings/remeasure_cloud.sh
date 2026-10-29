@@ -3,13 +3,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 #
 # One-command guarded re-measure for the personal Codex Cloud VM:
-#   bash benchmarks/public_postings/remeasure_cloud.sh <number> <expected-runtime-sha256>
+#   bash benchmarks/public_postings/remeasure_cloud.sh <number> <expected-runtime-sha256> [tuning|heldout]
 # Installs prerequisites, verifies them, runs the strict-TLS launcher once with
 # the v2 applicant and expectations, then writes a compact summary and report.
 # Never run on the Mac. Nothing is submitted; see run_cloud_hosted.py.
 set -euo pipefail
 N=${1:?re-measure number}
 EXPECTED=${2:?expected runtime tree sha256}
+SET=${3:-tuning}
+case "$SET" in tuning) PREFIX=remeasure; LABEL=REMEASURE ;; heldout) PREFIX=heldout; LABEL=HELDOUT ;; *) echo "unknown set $SET" >&2; exit 2 ;; esac
 cd "$(git rev-parse --show-toplevel)"
 [ "$(uname -s)" = Linux ] || { echo "Cloud VM only" >&2; exit 2; }
 SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO=sudo
@@ -25,13 +27,13 @@ with sync_playwright() as p:
     print("chromium", browser.version)
     browser.close()
 PY
-OUT=/tmp/applypilot-remeasure-$N
-TRANSFER=docs/validation/remeasure-$N-transfer
-REPORT=docs/validation/APPLYPILOT_REMEASURE_$N.md
+OUT=/tmp/applypilot-$PREFIX-$N
+TRANSFER=docs/validation/$PREFIX-$N-transfer
+REPORT=docs/validation/APPLYPILOT_${LABEL}_$N.md
 set +e
 python benchmarks/public_postings/run_cloud_hosted.py --output-dir "$OUT" --transfer-dir "$TRANSFER" \
   --expected-runtime-hash "$EXPECTED" --applicant benchmarks/public_postings/synthetic-applicant-v2.json \
-  --expectations v2 --synthetic-documents --typeahead-allowlist --after-approval
+  --expectations v2 --synthetic-documents --typeahead-allowlist --after-approval --set "$SET"
 CODE=$?
 set -e
 # Keep the Git export small: the lossless bundle stays in the VM, recorded by hash.

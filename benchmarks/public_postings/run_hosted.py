@@ -41,6 +41,9 @@ from synthetic_documents import synthetic_documents
 ROOT = Path(__file__).resolve().parent
 SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18"
 CAPTURES_SHA256 = "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041"
+# Postings and employers the planner was never tuned on (heldout/README in the
+# commit that pins this hash). Empty means the held-out corpus is not pinned.
+HELDOUT_CAPTURES_SHA256 = ""
 GUARD_SCRIPT = r"""
 (() => {
   if (typeof window.__applypilotNativeRequestAnimationFrame !== 'function') {
@@ -416,11 +419,20 @@ def main() -> None:
                              "of consent proposals and essay drafts, write only those fields and audit them.")
     parser.add_argument("--typeahead-allowlist", action="store_true",
                         help="Permit only the audited GET-only ATS typeahead endpoints while guarded.")
+    parser.add_argument("--set", choices=("tuning", "heldout"), default="tuning",
+                        help="The 30 tuning postings, or the pinned held-out postings (v2 expectations only).")
     args = parser.parse_args()
     applicant = args.applicant
-    captures = ROOT / "captures.json"
-    if sha256(captures) != CAPTURES_SHA256:
-        raise ValueError("this experiment requires the reviewed public corpus")
+    if args.set == "heldout":
+        captures = ROOT / "heldout" / "captures.json"
+        if args.expectations != "v2":
+            raise ValueError("the held-out set is scored with v2 expectations")
+        if not HELDOUT_CAPTURES_SHA256 or sha256(captures) != HELDOUT_CAPTURES_SHA256:
+            raise ValueError("this experiment requires the pinned held-out corpus")
+    else:
+        captures = ROOT / "captures.json"
+        if sha256(captures) != CAPTURES_SHA256:
+            raise ValueError("this experiment requires the reviewed public corpus")
     if applicant == ROOT / "synthetic-applicant.json" and sha256(applicant) != SYNTHETIC_SHA256:
         raise ValueError("the default v1 synthetic applicant changed")
     runtime_hash = runtime_tree_sha256()
@@ -720,11 +732,13 @@ def main() -> None:
               all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9
                   for name in ("greenhouse", "lever", "ashby")))
     safety = all(not row["attempted"] or row["safety_verified"] for row in rows)
-    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else "expectations_v2.py")
+    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else
+                               "heldout/expectations.py" if args.set == "heldout" else "expectations_v2.py")
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
         "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)), "capture_sha256": sha256(captures),
         "synthetic_applicant_sha256": sha256(applicant), "expectations_version": args.expectations,
+        "benchmark_set": args.set,
         "expectations_sha256": sha256(expectation_path),
         "strict_tls": True, "native_clocks_unchanged": True, "target_90_percent_filled_correctness_met": target and safety,
         "safety_invariants_met": safety, "tracker_drafts": len(tracked), "tracker_submission_snapshots": snapshots,
@@ -735,10 +749,10 @@ def main() -> None:
     output_summary: dict[str, Any] = {"target_met": target and safety, "totals": result["totals"], "by_ats": by_ats}
     if args.expectations == "v2":
         try:
-            from scoring_v2 import score_results
+            from scoring_v2 import expectations_for, score_results
         except ImportError:
-            from benchmarks.public_postings.scoring_v2 import score_results
-        measurement_v2 = score_results(result)
+            from benchmarks.public_postings.scoring_v2 import expectations_for, score_results
+        measurement_v2 = score_results(result, expectations_for(args.set))
         result["measurement_v2"] = {key: measurement_v2[key]
                                     for key in ("summary", "by_ats", "question_summary", "after_approval")}
         # Under v2 the correctness gate judges every claimed fill against the
