@@ -100,7 +100,7 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--number", type=int, required=True)
+    parser.add_argument("--number", required=True, help="run label, for example 14 or 1b")
     parser.add_argument("--output-dir", type=Path, required=True, help="runner output directory")
     parser.add_argument("--transfer-dir", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
@@ -140,22 +140,32 @@ def main() -> None:
         "raw_files": [file_facts(args.output_dir / name) for name in
                       ("hosted-results.synthetic.json", "hosted-approval-queue.synthetic.json", "hosted-screenshots.base64.json")],
     }
+    benchmark_set = str(data.get("benchmark_set") or "tuning")
+    if benchmark_set == "sealed":
+        # A sealed set is used once per frozen candidate; nobody studies its
+        # failures, so only per-ATS totals leave the VM.
+        summary["top_v1_miss_causes"] = {}
     (args.transfer_dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str) + "\n")
-    (args.transfer_dir / "controls.json").write_text(json.dumps(control_diagnostics(data), separators=(",", ":")) + "\n")
+    if benchmark_set == "sealed":
+        (args.transfer_dir / "controls.json").write_text(json.dumps(
+            {"sealed": True, "note": "per-control results withheld; per-ATS totals are in summary.json"}) + "\n")
+    else:
+        (args.transfer_dir / "controls.json").write_text(json.dumps(control_diagnostics(data), separators=(",", ":")) + "\n")
     after = v2.get("after_approval") or {}
-    tag = "H" if data.get("benchmark_set") == "heldout" else "R"
+    tag = {"dev": "D", "sealed": "S"}.get(benchmark_set, "R")
     title = (f"{tag}{n} automatic {pct(v2_summary.get('coverage'))} | after approval {pct(after.get('coverage'))} | "
              f"per-question {pct(question_cov)} | v1 {totals['correct_final_verified']}/{totals['observed_controls']} | "
              f"review {pct(totals['review_rate'])} | exit {args.exit_code}")
     lines = [
         "<!-- SPDX-License-Identifier: AGPL-3.0-only -->",
-        f"# ApplyPilot {'held-out measure' if tag == 'H' else 're-measure'} {n}",
+        f"# ApplyPilot {({'D': 'DEV measure', 'S': 'sealed measure'}).get(tag, 're-measure')} {n}",
         "",
         f"**{title}**",
         "",
-        (f"Guarded dry run on the {len(data.get('postings', []))} held-out public postings (employers the planner was "
-         f"never tuned on) with the fictional applicant. Source `{data.get('source_sha')}`, "
-         if data.get("benchmark_set") == "heldout" else
+        (f"Guarded dry run on the {len(data.get('postings', []))} {benchmark_set.upper()} public postings (employers "
+         f"outside the tuning set{'; DEV failures are studied, so it cannot lift an ATS hold' if tag == 'D' else ''}) "
+         f"with the fictional applicant. Source `{data.get('source_sha')}`, "
+         if tag in {"D", "S"} else
          f"Guarded dry run on the same 30 public postings with the fictional applicant. Source `{data.get('source_sha')}`, ") +
         f"runtime `{data.get('runtime_tree_sha256')}`, runner `{data.get('runner_sha256')}`, expectations "
         f"{data.get('expectations_version')} `{data.get('expectations_sha256')}`. Baseline: 124/642 (19.31%) at `2b0e265`.",
@@ -165,7 +175,7 @@ def main() -> None:
         "readback equals the approved value. Same denominator for both.",
         "",
         "Claimed fills correct is the share of fields ApplyPilot wrote whose answer matches the expected "
-        "answer (not only its own readback); auto-submit stays held for an ATS until a held-out set reaches 99%.",
+        "answer (not only its own readback); auto-submit stays held for an ATS until a sealed set reaches 99%.",
         "",
         "| ATS | Observed | Automatic | After approval | Claimed fills correct |",
         "| --- | ---: | ---: | ---: | ---: |",

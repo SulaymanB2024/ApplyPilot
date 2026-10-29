@@ -55,9 +55,9 @@ def status() -> None:
 @autopilot_app.command("record-readiness")
 def record_readiness(
     summary: Path = typer.Option(..., "--summary", exists=True, dir_okay=False,
-                                 help="summary.json from a held-out re-measure."),
+                                 help="summary.json from a sealed measurement."),
 ) -> None:
-    """Record per-ATS claimed-fill correctness from a held-out re-measure."""
+    """Record per-ATS claimed-fill correctness from a sealed measurement (the only kind that can lift a hold)."""
     import json
 
     from applypilot.autopilot import readiness

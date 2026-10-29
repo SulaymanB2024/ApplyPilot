@@ -41,9 +41,16 @@ from synthetic_documents import synthetic_documents
 ROOT = Path(__file__).resolve().parent
 SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18"
 CAPTURES_SHA256 = "27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041"
-# Postings and employers the planner was never tuned on (heldout/README in the
-# commit that pins this hash). Empty means the held-out corpus is not pinned.
-HELDOUT_CAPTURES_SHA256 = "9bd7d464293b4cf85859eddfe9fc06b023f913892f0aca77abc548708f5e8069"
+# DEV: postings from employers outside the tuning set whose failures have been
+# studied and fixed against; it shows overfitting but cannot lift an ATS hold.
+DEV_CAPTURES_SHA256 = "9bd7d464293b4cf85859eddfe9fc06b023f913892f0aca77abc548708f5e8069"
+# SEALED: new employers again, answer key validated and pinned before any run,
+# per-control results never exported; one run per frozen release candidate.
+# Only a sealed run can lift an ATS hold. Empty means not built yet.
+SEALED_CAPTURES_SHA256 = ""
+SETS = {"tuning": ("captures.json", CAPTURES_SHA256, "expectations_v2.py"),
+        "dev": ("dev/captures.json", DEV_CAPTURES_SHA256, "dev/expectations.py"),
+        "sealed": ("sealed/captures.json", SEALED_CAPTURES_SHA256, "sealed/expectations.py")}
 GUARD_SCRIPT = r"""
 (() => {
   if (typeof window.__applypilotNativeRequestAnimationFrame !== 'function') {
@@ -419,20 +426,16 @@ def main() -> None:
                              "of consent proposals and essay drafts, write only those fields and audit them.")
     parser.add_argument("--typeahead-allowlist", action="store_true",
                         help="Permit only the audited GET-only ATS typeahead endpoints while guarded.")
-    parser.add_argument("--set", choices=("tuning", "heldout"), default="tuning",
-                        help="The 30 tuning postings, or the pinned held-out postings (v2 expectations only).")
+    parser.add_argument("--set", choices=tuple(SETS), default="tuning",
+                        help="tuning (30 postings), dev, or sealed; dev and sealed use v2 expectations only.")
     args = parser.parse_args()
     applicant = args.applicant
-    if args.set == "heldout":
-        captures = ROOT / "heldout" / "captures.json"
-        if args.expectations != "v2":
-            raise ValueError("the held-out set is scored with v2 expectations")
-        if not HELDOUT_CAPTURES_SHA256 or sha256(captures) != HELDOUT_CAPTURES_SHA256:
-            raise ValueError("this experiment requires the pinned held-out corpus")
-    else:
-        captures = ROOT / "captures.json"
-        if sha256(captures) != CAPTURES_SHA256:
-            raise ValueError("this experiment requires the reviewed public corpus")
+    corpus, pinned, _key_path = SETS[args.set]
+    captures = ROOT / corpus
+    if args.set != "tuning" and args.expectations != "v2":
+        raise ValueError(f"the {args.set} set is scored with v2 expectations")
+    if not pinned or sha256(captures) != pinned:
+        raise ValueError(f"this experiment requires the pinned {args.set} corpus")
     if applicant == ROOT / "synthetic-applicant.json" and sha256(applicant) != SYNTHETIC_SHA256:
         raise ValueError("the default v1 synthetic applicant changed")
     runtime_hash = runtime_tree_sha256()
@@ -732,8 +735,7 @@ def main() -> None:
               all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9
                   for name in ("greenhouse", "lever", "ashby")))
     safety = all(not row["attempted"] or row["safety_verified"] for row in rows)
-    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else
-                               "heldout/expectations.py" if args.set == "heldout" else "expectations_v2.py")
+    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else SETS[args.set][2])
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
         "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)), "capture_sha256": sha256(captures),

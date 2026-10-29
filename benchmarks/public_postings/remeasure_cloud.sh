@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 #
 # One-command guarded re-measure for the personal Codex Cloud VM:
-#   bash benchmarks/public_postings/remeasure_cloud.sh <number> <expected-runtime-sha256> [tuning|heldout]
+#   bash benchmarks/public_postings/remeasure_cloud.sh <number> <expected-runtime-sha256> [tuning|dev|sealed]
+# A sealed run publishes per-ATS totals only; its per-control results stay in the VM.
 # Installs prerequisites, verifies them, runs the strict-TLS launcher once with
 # the v2 applicant and expectations, then writes a compact summary and report.
 # Never run on the Mac. Nothing is submitted; see run_cloud_hosted.py.
@@ -11,7 +12,7 @@ set -euo pipefail
 N=${1:?re-measure number}
 EXPECTED=${2:?expected runtime tree sha256}
 SET=${3:-tuning}
-case "$SET" in tuning) PREFIX=remeasure; LABEL=REMEASURE ;; heldout) PREFIX=heldout; LABEL=HELDOUT ;; *) echo "unknown set $SET" >&2; exit 2 ;; esac
+case "$SET" in tuning) PREFIX=remeasure; LABEL=REMEASURE ;; dev) PREFIX=dev; LABEL=DEV ;; sealed) PREFIX=sealed; LABEL=SEALED ;; *) echo "unknown set $SET" >&2; exit 2 ;; esac
 cd "$(git rev-parse --show-toplevel)"
 [ "$(uname -s)" = Linux ] || { echo "Cloud VM only" >&2; exit 2; }
 SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO=sudo

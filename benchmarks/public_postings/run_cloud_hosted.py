@@ -25,7 +25,7 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "059aba520db8e068ba45f9e470b4634ef7786daf9e73600cbffb9018995b681d"
+FROZEN_RUNNER = "28542cdcd5756b0a21d806c07435ae235a0b30571e47ce94a2dafc23958c0f99"
 
 
 def require(condition: bool, message: str) -> None:
@@ -143,7 +143,7 @@ def main() -> None:
     parser.add_argument("--typeahead-allowlist", action="store_true")
     parser.add_argument("--after-approval", action="store_true")
     parser.add_argument("--benchmark-id", action="append", help="Probe only these reviewed postings.")
-    parser.add_argument("--set", choices=("tuning", "heldout"), default="tuning")
+    parser.add_argument("--set", choices=("tuning", "dev", "sealed"), default="tuning")
     args = parser.parse_args()
     runner_options = [*(["--applicant", str(args.applicant)] if args.applicant else []),
                       *(["--expectations", args.expectations] if args.expectations else []),
@@ -183,7 +183,7 @@ def main() -> None:
         result = subprocess.run([sys.executable, str(HERE / "run_hosted.py"), "--output-dir", str(args.output_dir),
                                  "--expected-runtime-hash", args.expected_runtime_hash, *runner_options], check=False)
         receipt["hosted_exit"] = result.returncode
-        corpus = HERE / ("heldout/captures.json" if args.set == "heldout" else "captures.json")
+        corpus = HERE / ("captures.json" if args.set == "tuning" else f"{args.set}/captures.json")
         expected = len(args.benchmark_id) if args.benchmark_id else len(json.loads(corpus.read_text())["postings"])
         subprocess.run([sys.executable, str(HERE / "package_hosted.py"), "--input-dir", str(args.output_dir),
                         "--output-dir", str(args.transfer_dir), "--expected-postings", str(expected)], check=True)

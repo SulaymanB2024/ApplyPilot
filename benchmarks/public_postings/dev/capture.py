@@ -1,6 +1,6 @@
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Read-only capture of the held-out public ATS application forms.
+"""Read-only capture of public ATS application forms for the DEV or sealed set.
 
 POST is denied by default.  The sole currently documented read-only POST API is
 Ashby's hosted-board GraphQL endpoint; its query text is inspected before the

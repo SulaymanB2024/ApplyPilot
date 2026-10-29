@@ -1,6 +1,7 @@
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Independently reviewed held-out expectations.
+"""Independently reviewed DEV-set expectations (built as the held-out set; relabelled DEV on Oct 28
+once its failures were studied, so it cannot lift an ATS hold).
 
 Postings: 28 total (12 Greenhouse, 6 Lever, 10 Ashby). The literal below was
 decided only from captured question text, synthetic-applicant-v2.json, and each

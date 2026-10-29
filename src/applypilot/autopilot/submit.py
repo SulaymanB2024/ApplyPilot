@@ -6,7 +6,7 @@ This is the only ApplyPilot module that activates a final submit control. It
 submits a job only when the applicant's criteria matched it, at most
 ``daily_submit_cap`` times per local day, never twice, and only when every
 required field was filled from verified profile facts, standing answers or
-approved templates and read back, only on an ATS whose held-out claimed fills
+approved templates and read back, only on an ATS whose sealed-set claimed fills
 are at least 99% correct, and only when the values the form will actually send
 match the plan. Anything else waits in the applicant's queue with its reason.
 It never sends an employer message.

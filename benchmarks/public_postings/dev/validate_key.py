@@ -1,13 +1,13 @@
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Check the held-out answer key against the captures the way scoring_v2 reads it.
+"""Check a DEV or sealed answer key against its captures the way scoring_v2 reads it.
 
 Reports every captured control the scorer would find no row for, radio and
 checkbox answers without a state for each option, expected answers whose type
 cannot match their control, and the expected-claim count per ATS (the per-ATS
 hold needs at least 100). Exit status 1 when anything needs fixing.
 
-    python benchmarks/public_postings/heldout/validate_key.py
+    python benchmarks/public_postings/dev/validate_key.py [set-directory]   # default: dev
 """
 from __future__ import annotations
 
@@ -21,16 +21,16 @@ HERE = Path(__file__).resolve().parent
 MIN_CLAIMS = 100
 
 
-def _load_key():
-    spec = importlib.util.spec_from_file_location("heldout_expectations", HERE / "expectations.py")
+def _load_key(directory: Path):
+    spec = importlib.util.spec_from_file_location("set_expectations", directory / "expectations.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)  # type: ignore[union-attr]
     return module.EXPECTATIONS, module.normalize_question
 
 
-def check() -> dict:
-    key, normalize = _load_key()
-    captures = json.loads((HERE / "captures.json").read_text())
+def check(directory: Path = HERE) -> dict:
+    key, normalize = _load_key(directory)
+    captures = json.loads((directory / "captures.json").read_text())
     unkeyed, no_members, wrong_type = [], [], []
     claims: Counter[str] = Counter()
     for posting in captures["postings"]:
@@ -71,7 +71,7 @@ def check() -> dict:
 
 
 def main() -> int:
-    result = check()
+    result = check(Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE)
     for name in ("unkeyed", "radio_or_checkbox_without_member_state", "wrong_type"):
         print(f"{name}: {len(result[name])}")
         for row in result[name]:

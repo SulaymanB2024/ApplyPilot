@@ -16,12 +16,17 @@ from applypilot.copilot.settings import CopilotSettings
 
 REAL = {"contact": {"email": "applicant@mail.example-person.com"}}
 JOB = SimpleNamespace(job_id="job-1", url="https://jobs.lever.co/acme/1?src=board", matched=True)
-HELD_OUT = {"identity": {"capture_sha256": "a" * 64, "benchmark_set": "heldout"},
+HELD_OUT = {"identity": {"capture_sha256": "a" * 64, "benchmark_set": "sealed"},
             "v2": {"claimed_filled_correctness": {"lever": {"claimed": 200, "correct": 199}}}}
 
 
+@pytest.fixture(autouse=True)
+def _sealed_fixture_pin(monkeypatch):
+    monkeypatch.setattr(readiness, "SEALED_CAPTURE_SHA256", frozenset({"a" * 64}))
+
+
 def _settings(tmp_path, **values):
-    readiness.record(tmp_path, HELD_OUT, source="held-out fixture")
+    readiness.record(tmp_path, HELD_OUT, source="sealed fixture")
     return SimpleNamespace(**{"auto_submit": True, "daily_submit_cap": 10, "app_dir": tmp_path, **values})
 
 
@@ -228,10 +233,10 @@ def test_an_ats_submits_only_after_a_held_out_measurement_meets_99_percent(tmp_p
     settings = SimpleNamespace(auto_submit=True, daily_submit_cap=10, app_dir=tmp_path)
     reason = pre_submit_reason(JOB, _output(), settings, SubmissionTracker(tmp_path), REAL)
     assert reason == "ats_held:lever"
-    with pytest.raises(ValueError, match="tuning postings"):
+    with pytest.raises(ValueError, match="pinned sealed-set"):
         readiness.record(tmp_path, {**HELD_OUT, "identity": {"capture_sha256": next(iter(readiness.TUNING_CAPTURE_SHA256)),
-                                                             "benchmark_set": "heldout"}}, source="tuning")
-    with pytest.raises(ValueError, match="tuning postings"):
+                                                             "benchmark_set": "sealed"}}, source="tuning")
+    with pytest.raises(ValueError, match="pinned sealed-set"):
         readiness.record(tmp_path, {**HELD_OUT, "identity": {"capture_sha256": "b" * 64}}, source="unlabelled")
     for claimed, correct in ((264, 256), (60, 60)):
         readiness.record(tmp_path, {**HELD_OUT, "v2": {"claimed_filled_correctness": {
@@ -326,3 +331,13 @@ def test_a_frame_the_fill_guard_does_not_cover_sends_the_job_to_the_queue(tmp_pa
         assert (result.status, result.reason) == ("waiting", "fill_guard_unverified")
         assert ledger.records == []
         browser.close()
+
+
+def test_only_a_pinned_sealed_measurement_lifts_a_hold(tmp_path):
+    dev = {**HELD_OUT, "identity": {"capture_sha256": "9bd7d464293b4cf85859eddfe9fc06b023f913892f0aca77abc548708f5e8069",
+                                    "benchmark_set": "dev"}}
+    unpinned = {**HELD_OUT, "identity": {"capture_sha256": "c" * 64, "benchmark_set": "sealed"}}
+    for summary in (dev, unpinned):
+        with pytest.raises(ValueError, match="pinned sealed-set"):
+            readiness.record(tmp_path, summary, source="not sealed")
+    assert readiness.state(tmp_path, "lever")["enabled"] is False

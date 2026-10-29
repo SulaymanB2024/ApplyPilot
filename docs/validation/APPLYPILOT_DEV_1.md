@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# ApplyPilot held-out measure 1
+# ApplyPilot DEV measure 1 (run as held-out measure 1)
+
+> Relabelled DEV on Oct 28: its failures have since been studied and fixed against, so it no longer counts as unseen and cannot lift an ATS hold. Only a sealed set can.
 
 **H1 automatic 32.0% | after approval 32.0% | per-question 38.6% | v1 115/794 | review 54.5% | exit 1**
 

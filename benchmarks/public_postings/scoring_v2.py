@@ -17,17 +17,18 @@ except ImportError:
     from expectations_v2 import EXPECTATIONS, normalize_question
 
 CATEGORIES = ("correct", "correct_unselected", "held_for_approval", "drafted", "gated", "missed")
-HELDOUT_EXPECTATIONS_PATH = Path(__file__).resolve().parent / "heldout" / "expectations.py"
+_HERE = Path(__file__).resolve().parent
 
 
 def expectations_for(benchmark_set: str) -> Mapping[tuple[str, str], Mapping[str, Any]]:
-    """The reviewed answer key for the tuning postings or the held-out set."""
+    """The reviewed answer key for the tuning postings, the dev set or the sealed set."""
     if benchmark_set == "tuning":
         return EXPECTATIONS
-    if benchmark_set != "heldout":
+    if benchmark_set not in {"dev", "sealed"}:
         raise ValueError(f"unknown benchmark set {benchmark_set!r}")
     import importlib.util
-    spec = importlib.util.spec_from_file_location("applypilot_heldout_expectations", HELDOUT_EXPECTATIONS_PATH)
+    spec = importlib.util.spec_from_file_location(f"applypilot_{benchmark_set}_expectations",
+                                                  _HERE / benchmark_set / "expectations.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)  # type: ignore[union-attr]
     return {(benchmark_id, _key(question)): _rekey(row) for (benchmark_id, question), row in module.EXPECTATIONS.items()}
