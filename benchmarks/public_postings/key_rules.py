@@ -86,7 +86,7 @@ def apply_dialing_country(text: str, rows: list[tuple[str, str, str]], answer: s
         text = text[:start] + segment + text[end:]
         report["changed"].append((benchmark_id, question, label))
     after = _load(text)
-    selected = {(b, q): l for b, q, l in report["changed"]}
+    selected = {(benchmark_id, question): label for benchmark_id, question, label in report["changed"]}
     for row_key in before.keys() | after.keys():
         old, new = before.get(row_key), after.get(row_key)
         if row_key in selected:
