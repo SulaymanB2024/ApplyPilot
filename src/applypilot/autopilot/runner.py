@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Callable, ContextManager, Iterable, Mapping, Protocol
 
 from applypilot.autofill.models import AutofillSettings
+from applypilot.autopilot import fill_guard
 from applypilot.copilot.settings import CopilotSettings
 
 
@@ -154,6 +155,9 @@ class AutopilotRunner:
         for _attempt in range(self.retries + 1):
             try:
                 with _time_budget(self.job_timeout_seconds), self.browser_context() as page:
+                    # Before any write: nothing may submit the form until the
+                    # submit gate's own click.
+                    fill_guard.install(page)
                     page.goto(job.url, wait_until="load")
                     try:
                         page.wait_for_selector("input, textarea, select", timeout=15000)

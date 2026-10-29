@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
 
-from applypilot.autopilot import readiness
+from applypilot.autopilot import fill_guard, readiness
 
 _CONFIRMATION = re.compile(
     r"(thank you for (?:your )?(?:applying|application|interest)|application (?:has been |was )?(?:submitted|received)|"
@@ -294,6 +294,11 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     reason = pre_submit_reason(job, output, settings, tracker, profile)
     if reason:
         return SubmissionResult("waiting", reason)
+    stopped = fill_guard.blocked_attempts(page)
+    if stopped is None:
+        return SubmissionResult("waiting", "fill_guard_unverified")
+    if stopped:
+        return SubmissionResult("waiting", "premature_submit_blocked")
     if _captcha_visible(page):
         return SubmissionResult("waiting", "captcha_skipped")
     found = _submit_control(page)
@@ -330,6 +335,7 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     assert tracker is not None  # pre_submit_reason refuses a missing ledger
     tracker.record(job, status="submit_attempted", reason="clicking_final_submit")
     before_url, before_text = page.url, page.locator("body").inner_text()
+    fill_guard.allow(frame)
     control.click()
     try:
         page.wait_for_function("before => location.href + '\\n' + document.body.innerText !== before",

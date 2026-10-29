@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from applypilot.autopilot import readiness
+from applypilot.autopilot import fill_guard, readiness
 from applypilot.autopilot.runner import AutopilotRunner, Posting
 from applypilot.autopilot.submit import (SubmissionTracker, _payload_matches, _today, pre_submit_reason,
                                          submit_application)
@@ -116,6 +116,10 @@ def test_optional_blanks_and_approved_text_do_not_block_submission(tmp_path):
 
 class _Page:
     url = "https://jobs.lever.co/acme/1"
+    frames = ()
+
+    def add_init_script(self, _script):
+        return None
 
     def goto(self, url, **_kwargs):
         self.url = url
@@ -184,6 +188,7 @@ def test_the_real_gate_clicks_once_and_keeps_a_receipt(tmp_path):
         browser = playwright.chromium.launch()
         page = browser.new_page()
         page.set_content(form)
+        fill_guard.install(page)
         ledger = SubmissionTracker(tmp_path)
         result = submit_application(page, JOB, _output(), _settings(tmp_path), ledger, REAL)
         assert (result.status, result.reason) == ("submitted", "confirmation_detected")
@@ -191,6 +196,7 @@ def test_the_real_gate_clicks_once_and_keeps_a_receipt(tmp_path):
         assert (tmp_path / "receipts" / "job-1.png").stat().st_mode & 0o777 == 0o600
         assert [row["status"] for row in ledger.records] == ["submit_attempted", "submitted"]
         page.set_content(form)
+        fill_guard.install(page)
         again = submit_application(page, JOB, _output(), _settings(tmp_path), SubmissionTracker(tmp_path), REAL)
         assert (again.status, again.reason) == ("waiting", "duplicate")
         browser.close()
@@ -210,6 +216,7 @@ def test_the_real_gate_refuses_captchas_messages_and_ambiguous_buttons(tmp_path)
         page = browser.new_page()
         for reason, html in cases.items():
             page.set_content(html)
+            fill_guard.install(page)
             ledger = SubmissionTracker(tmp_path / reason)
             result = submit_application(page, JOB, _output(), _settings(tmp_path / reason), ledger, REAL)
             assert (result.status, result.reason) == ("waiting", reason)
@@ -269,8 +276,32 @@ def test_the_real_gate_refuses_a_form_that_would_send_something_else(tmp_path):
         page = browser.new_page()
         for name, html in cases.items():
             page.set_content(html)
+            fill_guard.install(page)
             ledger = SubmissionTracker(tmp_path / name)
             result = submit_application(page, JOB, _output(), _settings(tmp_path / name), ledger, REAL)
             assert (result.status, result.reason) == ("waiting", "payload_mismatch")
             assert ledger.records == []
+        browser.close()
+
+
+def test_a_submit_triggered_while_filling_is_stopped_and_keeps_the_job_waiting(tmp_path):
+    playwright_api = pytest.importorskip("playwright.sync_api")
+    form = """<form onsubmit="event.preventDefault(); document.body.dataset.sent = 'yes'">
+                <input id="first" value="Pat"><button id="yes">Yes</button>
+                <button type="submit">Submit application</button></form>"""
+    with playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.set_content(form)
+        assert fill_guard.blocked_attempts(page) is None  # an unguarded form fails closed
+        fill_guard.install(page)
+        page.click("#yes")  # a button whose type defaults to submit
+        page.press("#first", "Enter")  # implicit submission
+        page.evaluate("() => document.forms[0].requestSubmit()")
+        assert fill_guard.blocked_attempts(page) == 3
+        assert page.evaluate("() => document.body.dataset.sent") is None
+        ledger = SubmissionTracker(tmp_path)
+        result = submit_application(page, JOB, _output(), _settings(tmp_path), ledger, REAL)
+        assert (result.status, result.reason) == ("waiting", "premature_submit_blocked")
+        assert ledger.records == []
         browser.close()
