@@ -31,6 +31,20 @@ _MULTI_CONTROL_TYPES = {"custom-dropdown", "combobox", "multi-select"}
 # Residence is the contact country, not a work-authorization list.
 _RESIDENCE = re.compile(r"\b(?:reside|residence|currently live|based in)\b", re.I)
 _YES_NO = re.compile(r"^(?:yes|no)\b", re.I)
+# Reasons the run loop uses to gate the follow-up on its parent's verified readback.
+SANCTIONS_PARENT_REASON = "explicit citizenship and residence facts exclude listed sanctions jurisdictions"
+SANCTIONS_FOLLOW_UP_REASON = "prior sanctions group selected none; explicit not-applicable follow-up"
+_SANCTIONS_QUESTION = re.compile(r"\b(?:sanctions?|export controls?)\b|\bany of (?:the )?(?:below|following) applies?\b", re.I)
+_FOLLOW_UP = re.compile(r"\bprior question\b.*\bother than\b.*\bnone of the above\b", re.I)
+_NONE = re.compile(r"^none of (?:the )?(?:above|these)(?: apply(?: to me)?)?[.! ]*$", re.I)
+_NOT_APPLICABLE = re.compile(
+    r"^not applicable\b.*\bselected\b.*\bnone of the above\b.*\bprior question\b", re.I,
+)
+_SANCTIONED = re.compile(
+    r"\b(?:cuba|cuban|iran|iranian|north korea|north korean|syria|syrian|crimea|crimean|"
+    r"donetsk|luhansk|lugansk|russia|russian|belarus|belarusian|venezuela|venezuelan|"
+    r"zaporizhzhia|kherson)\b", re.I,
+)
 
 
 def _is_yes_no(options: Iterable[str]) -> bool:
@@ -121,7 +135,7 @@ def answer_groups(fields: Iterable[FieldState], profile: ProfileV2) -> dict[str,
     fields = list(fields)
     buckets: dict[tuple[str, ...], list[FieldState]] = {}
     for field in fields:
-        if field.control_type != "checkbox":
+        if field.control_type not in {"checkbox", "radio"}:
             continue
         if field.group_id:
             key = ("id", field.group_id)
@@ -132,8 +146,46 @@ def answer_groups(fields: Iterable[FieldState], profile: ProfileV2) -> dict[str,
         buckets.setdefault(key, []).append(field)
 
     answers: dict[str, GroupAnswer] = {}
+    prior_none_selected = False
     for members in buckets.values():
         if len(members) < 2:
+            continue
+        question = _question(members[0])
+        labels = [member.label or member.option_value for member in members]
+        if _FOLLOW_UP.search(question):
+            matches = [label for label in labels if _NOT_APPLICABLE.search(label.strip())]
+            ready = prior_none_selected and len(matches) == 1
+            reason = SANCTIONS_FOLLOW_UP_REASON if ready else "conditional sanctions follow-up requires review"
+            values = {
+                member.field_id: labels[index] == matches[0]
+                for index, member in enumerate(members)
+            } if ready else {}
+            decision = GroupAnswer(ready, values, reason)
+            answers.update({member.field_id: decision for member in members})
+            continue
+        none_matches = [label for label in labels if _NONE.fullmatch(label.strip())]
+        jurisdiction_options = [label for label in labels if _SANCTIONED.search(label)]
+        if _SANCTIONS_QUESTION.search(question) and jurisdiction_options:
+            facts = list(profile.screening.citizenships)
+            locations = facts + list(profile.screening.permanent_residencies)
+            if profile.contact.country:
+                locations.append(profile.contact.country)
+            conflicts = any(_SANCTIONED.search(location) for location in locations)
+            # A legal attestation: every option must be a recognised listed
+            # jurisdiction or the single "none" choice. A vague or unrecognised
+            # option ("Other", "Prefer not to say") sends the group to review.
+            recognised = all(_NONE.fullmatch(label.strip()) or _SANCTIONED.search(label) for label in labels)
+            ready = bool(facts) and not conflicts and recognised and len(none_matches) == 1
+            reason = SANCTIONS_PARENT_REASON if ready else "sanctions screening group requires review"
+            values = {
+                member.field_id: labels[index] == none_matches[0]
+                for index, member in enumerate(members)
+            } if ready else {}
+            decision = GroupAnswer(ready, values, reason)
+            answers.update({member.field_id: decision for member in members})
+            prior_none_selected = ready
+            continue
+        if members[0].control_type == "radio":
             continue
         kind = _kind(_question(members[0]))
         if kind is None or _is_yes_no(member.label for member in members):
@@ -141,7 +193,6 @@ def answer_groups(fields: Iterable[FieldState], profile: ProfileV2) -> dict[str,
         # Browser values are frequently opaque database ids (notably
         # Greenhouse).  The visible label is the offered option applicants can
         # compare with a profile fact; use the value only when no label exists.
-        labels = [member.label or member.option_value for member in members]
         selected, reason = _resolve(labels, _wanted(profile, kind), kind)
         ready = selected is not None
         values = {member.field_id: (labels[index] in selected) for index, member in enumerate(members)} if ready else {}

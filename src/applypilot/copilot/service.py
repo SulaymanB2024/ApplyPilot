@@ -15,7 +15,7 @@ from applypilot.answers import AnswerBank, AnswerService
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
 from applypilot.answers.standing import standing_consent_choice, standing_essay
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
-from applypilot.copilot.groups import answer_groups
+from applypilot.copilot.groups import answer_groups, SANCTIONS_FOLLOW_UP_REASON, SANCTIONS_PARENT_REASON
 from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.autofill.job_context import page_job_location
@@ -215,6 +215,8 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
                     return parts[0]
             return None
         links = [str(link.url) for link in profile.links if link.label.casefold() == label]
+        if label == "twitter":
+            links = [str(link.url) for link in profile.links if link.label.casefold() in {"x", "twitter"}]
         if label == "website" and not links:
             links = [str(link.url) for link in profile.links if link.label.casefold() in {"portfolio", "website"}]
         return links[0] if len(links) == 1 else None
@@ -269,6 +271,20 @@ def _field_category(slot: str, text: str, control_type: str) -> str:
 _STANDING_ATTESTATION = "standing consent answer (attestation)"
 # A second address the profile does not have; it never repeats the primary one.
 _SECOND_EMAIL = re.compile(r"\b(alternat\w*|secondary|backup|additional|other)\b.*\be-?mail\b", re.I)
+
+
+def _social_link_slot(field: FieldState) -> str | None:
+    """Recognize an applicant's X/Twitter field without mapping company links."""
+    if field.control_type not in {"text", "url"}:
+        return None
+    label = " ".join(field.label.split())
+    if re.search(r"\b(?:company|employer|organization|organisation|corporate)\b", label, re.I):
+        return None
+    twitter = re.search(r"\btwitter\b", label, re.I)
+    x_profile = re.search(r"\bX\b(?:\s*\([^)]*twitter[^)]*\))?\s*(?:profile|url|link|account)?\b", label, re.I)
+    if twitter or x_profile:
+        return "links.twitter"
+    return None
 
 
 
@@ -384,6 +400,9 @@ class FormAssistant:
             model = self.classifier.classify(control)
             slot = rule.slot if rule.slot != "unknown" else model.slot
             confidence = rule.confidence if rule.slot != "unknown" else model.confidence
+            social_slot = _social_link_slot(field)
+            if social_slot is not None:
+                slot, confidence = social_slot, 0.99
             repeated = re.search(r"--(\d+)$", field.control_id)
             education_semantics = _education_semantics(
                 field, repeated_block=bool(repeated and repeated.group(1) in education_indexes),
@@ -432,6 +451,10 @@ class FormAssistant:
                 value = _profile_value(profile, "contact.location")
                 if value:
                     state, reason = "ready", "explicit reviewed profile location"
+            elif social_slot is not None:
+                value = _profile_value(profile, social_slot)
+                if value:
+                    state, reason = "ready", "exactly one applicant X/Twitter profile link"
             elif legal_match or group_consent_hold:
                 hold = classify_consent(
                     field.field_id, reviewed_text, required=field.required,
@@ -649,6 +672,12 @@ class FormAssistant:
                 if write_only is not None:
                     identity = {f.field_id: (f.frame_index, f.stable_key or f.field_id) for f in fields}
                     ready = {key: value for key, value in ready.items() if identity.get(key) in write_only}
+                # A sanctions follow-up ("Not applicable…") is written only after its
+                # parent's "None of the above" was committed and read back.
+                follow_ups = {f.field_id for f in plan.fields if f.reason == SANCTIONS_FOLLOW_UP_REASON}
+                parents = {f.field_id for f in plan.fields if f.reason == SANCTIONS_PARENT_REASON and f.value is True}
+                if follow_ups and not parents & {claimed.field_id for claimed, _value in claims}:
+                    ready = {key: value for key, value in ready.items() if key not in follow_ups}
                 field = next((f for f in fields if f.field_id in ready and (f.frame_index, f.stable_key or f.field_id) not in attempted), None)
                 if field is None:
                     break

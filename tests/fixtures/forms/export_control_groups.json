@@ -1,0 +1,15 @@
+{
+  "primary_question": "Please confirm whether any of the below applies to you. Select all that apply. Note: This information will only be used to ensure compliance with U.S. sanctions and export controls.",
+  "primary_options": [
+    "Citizen or permanent resident of Cuba, Iran, North Korea, or Syria",
+    "Ordinarily a resident of Cuba, Iran, North Korea, Syria or the Crimea, Donetsk, Luhansk, Zaporizhzhia, or Kherson regions of Ukraine",
+    "Ordinarily a resident of Russia or Belarus and not willing to relocate for this role",
+    "None of the above"
+  ],
+  "follow_up_question": "If you selected a response to the prior question other than ‘none of the above,’ please confirm whether any of the following also applies to you. Select all that apply.",
+  "follow_up_options": [
+    "U.S. citizen",
+    "None of these apply to me",
+    "Not applicable (i.e., I selected ‘none of the above’ for the prior question)"
+  ]
+}
