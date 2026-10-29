@@ -414,8 +414,10 @@ def test_the_submit_signature_reads_only_the_operation_name():
     assert graphql_operation(_SubmitRequest()) == "ApiSubmitSingleApplicationFormAction"
     assert looks_like_submit("POST", "https://jobs.ashbyhq.com/api/non-user-graphql", "ApiSubmitSingleApplicationFormAction")
     assert not looks_like_submit("POST", "https://jobs.ashbyhq.com/api/non-user-graphql", "ApiJobPosting")
-    assert looks_like_submit("POST", "https://jobs.lever.co/acme/123/apply")
-    assert not looks_like_submit("GET", "https://jobs.lever.co/acme/123/apply")
+    lever = "https://jobs.lever.co/acme/0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0/apply"
+    assert looks_like_submit("POST", lever)
+    assert not looks_like_submit("GET", lever)
+    assert not looks_like_submit("POST", "https://attacker.example/acme/0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0/apply")
 
 
 @pytest.mark.parametrize("url, operation", [
@@ -424,6 +426,14 @@ def test_the_submit_signature_reads_only_the_operation_name():
     ("https://jobs.ashbyhq.com/api/non-user-graphql", "ApiSetFormValue"),
     ("https://jobs.ashbyhq.com/api/non-user-graphql", "ApiAutocompleteGeoLocation"),
     ("https://jobs.ashbyhq.com/api/non-user-graphql", "ApiCreateFileUploadHandle"),
+    # Seen in R18 and DEV 5 with operation names recorded: the SMS-consent
+    # choice (it matched the old "submit" substring) and a school lookup.
+    ("https://jobs.ashbyhq.com/api/non-user-graphql", "ApiSubmitCandidateTextingConsent"),
+    ("https://jobs.ashbyhq.com/api/non-user-graphql", "ApiSearchSchoolByCanonicalName"),
+    # Paths the old segment rule would have matched, none an application submit.
+    ("https://wd1.myworkdaysite.com/en-US/recruiting/example/job/123/apply", ""),
+    ("https://jobs.lever.co/parseResume", ""),
+    ("https://example.test/api/applications/123/draft", ""),
     # ... Greenhouse's résumé upload to its S3 bucket, the LinkedIn apply widget, analytics.
     ("https://grnhse-prod-jben-us-east-1.s3.amazonaws.com/", ""),
     ("https://www.linkedin.com/talentwidgets/apply-with-linkedin", ""),

@@ -224,6 +224,7 @@ class AutofillEngine:
         self.settings = settings or AutofillSettings()
         self.actions: list[FieldAction] = []
         self.discovery_errors: list[str] = []
+        self.discovery_gates: list[str] = []  # gate codes behind skipped frames
         self._location_bindings: dict[tuple[int, str], tuple[str, str]] = {}
         self._combobox_options: dict[tuple[int, str, str], tuple[str, ...]] = {}
 
@@ -231,6 +232,7 @@ class AutofillEngine:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
         fields: list[FieldState] = []
         self.discovery_errors = []
+        self.discovery_gates = []
         for index, frame in enumerate(self.page.frames):
             try:
                 if not self._frame_chain_visible(frame):
@@ -241,6 +243,7 @@ class AutofillEngine:
                     gate = adapter.gate(frame)
                     if gate:
                         self.discovery_errors.append(adapter.describe_gate(frame.url, gate).message)
+                        self.discovery_gates.append(gate)
                         continue
                     raw_fields = adapter.discover(frame, raw_fields)
             except Exception:  # inaccessible or detached cross-origin frame

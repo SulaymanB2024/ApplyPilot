@@ -847,6 +847,7 @@ def main() -> None:
                 "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
                 **judged, "network_evidence": evidence,
                 "pipeline_error": run.get("pipeline_error"), "guard_at_error": run.get("guard_at_error"),
+                "discovery_errors": run.get("discovery_errors"),
                 "in_flight": run.get("in_flight"),
                 "preflight_readiness": readiness,
                 "counter_window": "immediately before first synthetic value write through final same-engine audits",

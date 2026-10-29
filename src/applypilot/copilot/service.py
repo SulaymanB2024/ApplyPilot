@@ -662,7 +662,10 @@ class FormAssistant:
                             continue
                     break
                 if not fields:
-                    blocked = "no_application_fields_observed"
+                    # A frame an adapter held (a visible CAPTCHA, a sign-in
+                    # page) is the reason, not an empty form.
+                    gates = getattr(engine, "discovery_gates", None) or []
+                    blocked = gates[0] if gates else "no_application_fields_observed"
                     break
                 fields = engine.enumerate_options(fields)
                 if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):

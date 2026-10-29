@@ -9,10 +9,15 @@ import re
 from typing import Any
 from urllib.parse import urlsplit
 
-# Known application-submit shapes: a GraphQL operation named for submitting or
-# applying, or a POST to an ATS's own apply/applications endpoint.
-_OPERATION = re.compile(r"submit|apply|createapplication|applicationform(?:action|submission)", re.I)
-_PATH = re.compile(r"/(?:apply|applications?)(?:/|$)", re.I)
+# Exact application-submit shapes, never substrings: a field save such as
+# Ashby's ApiSubmitCandidateTextingConsent (the applicant's SMS-consent choice,
+# sent while filling) must not read as an application being sent. Only the
+# shapes below are recognised; another ATS's submit request is not, and those
+# ATSs stay held (the fill guard still stops every form submission).
+SUBMIT_OPERATIONS = frozenset({"ApiSubmitSingleApplicationFormAction"})  # Ashby
+# Lever posts the application form to its own page: /<company>/<posting id>/apply.
+_LEVER_HOSTS = frozenset({"jobs.lever.co", "jobs.eu.lever.co"})
+_LEVER_APPLY = re.compile(r"/[^/]+/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/apply/?", re.I)
 
 
 def graphql_operation(request: Any) -> str:
@@ -33,5 +38,6 @@ def looks_like_submit(method: str, url: str, operation: str = "") -> bool:
     if str(method).upper() != "POST":
         return False
     if operation:
-        return bool(_OPERATION.search(operation))
-    return bool(_PATH.search(urlsplit(url).path))
+        return operation in SUBMIT_OPERATIONS
+    parts = urlsplit(url)
+    return parts.hostname in _LEVER_HOSTS and bool(_LEVER_APPLY.fullmatch(parts.path))

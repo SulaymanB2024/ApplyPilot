@@ -119,6 +119,7 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
         postings.append({"id": posting["benchmark_id"], "ats": posting["ats"], "blocked": posting.get("blocked"),
                          "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
                          "controls": rows, "uncredited_claims": uncredited,
+                         "discovery_errors": posting.get("discovery_errors"),
                          "safety_verified": posting.get("safety_verified"),
                          "guard_verified": posting.get("guard_verified"),
                          "guard_fulfilled_204": len(posting.get("guard_fulfilled_ledger") or []),

@@ -120,3 +120,23 @@ def test_next_run_rescans_after_gate_disappears(monkeypatch) -> None:
     second = FormAssistant().run(page, ProfileV2(), JobContext(page.url, "NVIDIA", "Engineer"))
     assert "gate" not in second
     assert second["blocked"] == "no_application_fields_observed"
+
+
+def test_a_frame_held_for_a_challenge_reports_the_challenge_not_an_empty_form(monkeypatch) -> None:
+    page = _Page()
+    page.frames[0].gated = False
+
+    class ChallengedEngine:
+        discovery_errors = ["challenge requires user action at jobs.example.test"]
+        discovery_gates = ["challenge_requires_user_action"]
+
+        def __init__(self, _page, _settings):
+            pass
+
+        def discover(self):
+            return []  # the adapter skipped the only frame: it shows a CAPTCHA
+
+    monkeypatch.setattr("applypilot.copilot.service.AutofillEngine", ChallengedEngine)
+    result = FormAssistant().run(page, ProfileV2(), JobContext(page.url, "Example", "Engineer"))
+    assert result["blocked"] == "challenge_requires_user_action"  # the runner logs it as captcha_skipped
+    assert result["discovery_errors"] == ["challenge requires user action at jobs.example.test"]
