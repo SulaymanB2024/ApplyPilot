@@ -3558,9 +3558,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                                                                                      'answers.',
                                                                                                                                                                                                            'category': 'expected',
                                                                                                                                                                                                            'source': 'standing:essay_templates.ai_use'},
- ('heldout-16', 'what is your compensation expectation?'): {'category': 'drafted',
-                                                            'source': 'reviewed: required answer is not a verified '
-                                                                      'applicant fact or unique standing essay'},
+ ('heldout-16', 'what is your compensation expectation?'): {'answer': '$90,000 annually',
+                                                            'category': 'expected',
+                                                            'source': 'salary.expectation (DEV key fix after DEV 2)'},
  ('heldout-16', 'years of relevant experience?'): {'answer': '2.8',
                                                    'category': 'expected',
                                                    'source': 'screening.years_relevant_experience'},
@@ -3978,10 +3978,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-19', 'where was your last internship?'): {'category': 'drafted',
                                                      'source': 'reviewed: required answer is not a verified applicant '
                                                                'fact or unique standing essay'},
- ('heldout-19', 'why are you interested in working at harvey?'): {'category': 'drafted',
-                                                                  'source': 'reviewed: required answer is not a '
-                                                                            'verified applicant fact or unique '
-                                                                            'standing essay'},
+ ('heldout-19', 'why are you interested in working at harvey?'): {'answer_prefix': 'I want to join Harvey',
+                                                                  'category': 'expected',
+                                                                  'source': 'standing essay template why_company (the '
+                                                                            'only match) (DEV key fix after DEV 2)'},
  ('heldout-19', 'will you now or will you in the future require employment visa sponsorship?'): {'answer': 'no, i do '
                                                                                                            'not '
                                                                                                            'require '
@@ -4137,10 +4137,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-20', 'where was your last internship?'): {'category': 'drafted',
                                                      'source': 'reviewed: required answer is not a verified applicant '
                                                                'fact or unique standing essay'},
- ('heldout-20', 'why are you interested in working at harvey?'): {'category': 'drafted',
-                                                                  'source': 'reviewed: required answer is not a '
-                                                                            'verified applicant fact or unique '
-                                                                            'standing essay'},
+ ('heldout-20', 'why are you interested in working at harvey?'): {'answer_prefix': 'I want to join Harvey',
+                                                                  'category': 'expected',
+                                                                  'source': 'standing essay template why_company (the '
+                                                                            'only match) (DEV key fix after DEV 2)'},
  ('heldout-20', 'will you now or will you in the future require employment visa sponsorship?'): {'answer': 'no, i do '
                                                                                                            'not '
                                                                                                            'require '
@@ -4177,15 +4177,15 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                          'source': 'reviewed from captured '
                                                                                    'question/options and synthetic '
                                                                                    'profile'},
- ('heldout-22', 'are you legally authorized to work in the country where this role is located?'): {'category': 'drafted',
-                                                                                                   'source': 'reviewed: '
-                                                                                                             'answer '
-                                                                                                             'is '
-                                                                                                             'applicant-provided '
-                                                                                                             'or not '
-                                                                                                             'settled '
-                                                                                                             'by the '
-                                                                                                             'profile'},
+ ('heldout-22', 'are you legally authorized to work in the country where this role is located?'): {'answer': 'Yes',
+                                                                                                   'category': 'expected',
+                                                                                                   'source': 'US job, '
+                                                                                                             'US-only '
+                                                                                                             'authorization '
+                                                                                                             '(DEV key '
+                                                                                                             'fix '
+                                                                                                             'after '
+                                                                                                             'DEV 2)'},
  ('heldout-22', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
@@ -4193,9 +4193,10 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                          'category': 'expected',
                                          'source': 'reviewed: captured question/options and synthetic applicant '
                                                    'profile'},
- ('heldout-22', 'github or personal website'): {'blank': True,
+ ('heldout-22', 'github or personal website'): {'answer': ['https://github.com/example-candidate',
+                                                           'https://example.test/'],
                                                 'category': 'expected',
-                                                'source': 'reviewed: optional field remains empty'},
+                                                'source': 'links (DEV key fix after DEV 2)'},
  ('heldout-22', 'have you attended one of our recent events? if so, please note which event.'): {'blank': True,
                                                                                                  'category': 'expected',
                                                                                                  'source': 'reviewed: '
@@ -4308,32 +4309,33 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                'summer 2027 (june or later)': 'unselected'},
                                                    'source': 'reviewed: captured question/options and synthetic '
                                                              'applicant profile'},
- ('heldout-22', 'will you now or in the future require visa sponsorship to work in the country where this role is located?'): {'category': 'drafted',
-                                                                                                                               'source': 'reviewed: '
-                                                                                                                                         'answer '
-                                                                                                                                         'is '
-                                                                                                                                         'applicant-provided '
-                                                                                                                                         'or '
-                                                                                                                                         'not '
-                                                                                                                                         'settled '
-                                                                                                                                         'by '
-                                                                                                                                         'the '
-                                                                                                                                         'profile'},
+ ('heldout-22', 'will you now or in the future require visa sponsorship to work in the country where this role is located?'): {'answer': 'No',
+                                                                                                                               'category': 'expected',
+                                                                                                                               'source': 'US '
+                                                                                                                                         'job, '
+                                                                                                                                         'sponsorship '
+                                                                                                                                         'facts '
+                                                                                                                                         '(DEV '
+                                                                                                                                         'key '
+                                                                                                                                         'fix '
+                                                                                                                                         'after '
+                                                                                                                                         'DEV '
+                                                                                                                                         '2)'},
  ('heldout-23', ''): {'blank': True, 'category': 'expected', 'source': 'reviewed: optional field remains empty'},
  ('heldout-23', 'are you excited to work in-office five days a week?'): {'answer': 'Yes',
                                                                          'category': 'expected',
                                                                          'source': 'reviewed from captured '
                                                                                    'question/options and synthetic '
                                                                                    'profile'},
- ('heldout-23', 'are you legally authorized to work in the country where this role is located?'): {'category': 'drafted',
-                                                                                                   'source': 'reviewed: '
-                                                                                                             'answer '
-                                                                                                             'is '
-                                                                                                             'applicant-provided '
-                                                                                                             'or not '
-                                                                                                             'settled '
-                                                                                                             'by the '
-                                                                                                             'profile'},
+ ('heldout-23', 'are you legally authorized to work in the country where this role is located?'): {'answer': 'Yes',
+                                                                                                   'category': 'expected',
+                                                                                                   'source': 'US job, '
+                                                                                                             'US-only '
+                                                                                                             'authorization '
+                                                                                                             '(DEV key '
+                                                                                                             'fix '
+                                                                                                             'after '
+                                                                                                             'DEV 2)'},
  ('heldout-23', 'email'): {'answer': 'morgan@example.test',
                            'category': 'expected',
                            'source': 'profile:synthetic-applicant-v2'},
@@ -4792,9 +4794,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
                                                                                                                                                             'synthetic '
                                                                                                                                                             'applicant '
                                                                                                                                                             'profile'},
- ('heldout-26', 'what are your compensation expectations?'): {'category': 'drafted',
-                                                              'source': 'reviewed: required answer is not a verified '
-                                                                        'applicant fact or unique standing essay'},
+ ('heldout-26', 'what are your compensation expectations?'): {'answer': '$90,000 annually',
+                                                              'category': 'expected',
+                                                              'source': 'salary.expectation (DEV key fix after DEV 2)'},
  ('heldout-26', 'will you now or in the future require ibotta to commence ("sponsor") an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called "sponsorship" for an employment-based visa status.'): {'answer': 'No',
                                                                                                                                                                                                                                                                                  'category': 'expected',
                                                                                                                                                                                                                                                                                  'source': 'reviewed '
@@ -4953,9 +4955,9 @@ EXPECTATIONS: dict[tuple[str, str], dict[str, Any]] = {('heldout-01', ''): {'bla
  ('heldout-28', 'what excites you about replit?'): {'category': 'drafted',
                                                     'source': 'reviewed: required answer is not a verified applicant '
                                                               'fact or unique standing essay'},
- ('heldout-28', 'what is your desired salary range?'): {'category': 'drafted',
-                                                        'source': 'reviewed: required answer is not a verified '
-                                                                  'applicant fact or unique standing essay'},
+ ('heldout-28', 'what is your desired salary range?'): {'answer': '$90,000 annually',
+                                                        'category': 'expected',
+                                                        'source': 'salary.expectation (DEV key fix after DEV 2)'},
  ('heldout-28', 'will you now, or in the future, require sponsorship for employment visa status (e.g. h-1b visa status)?'): {'answer': 'No',
                                                                                                                              'category': 'expected',
                                                                                                                              'source': 'reviewed '
