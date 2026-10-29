@@ -271,6 +271,10 @@ def _field_category(slot: str, text: str, control_type: str) -> str:
 _STANDING_ATTESTATION = "standing consent answer (attestation)"
 # A second address the profile does not have; it never repeats the primary one.
 _SECOND_EMAIL = re.compile(r"\b(alternat\w*|secondary|backup|additional|other)\b.*\be-?mail\b", re.I)
+# An email box for a newsletter or marketing updates is a subscription the
+# applicant never asked for, not the application's contact address.
+_EMAIL_SUBSCRIPTION = re.compile(
+    r"\bnewsletters?\b|\bsubscri(?:be|ption)\b|\bmarketing\b|\b(?:industry|product|company)\s+(?:insights|updates|news)\b", re.I)
 
 
 def _social_link_slot(field: FieldState) -> str | None:
@@ -511,7 +515,8 @@ class FormAssistant:
                 if field.control_type == "file" and kind in document_bindings:
                     value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
             # A model score can prioritize review; it cannot establish a fact.
-            elif (rule.slot != "unknown" and not history_date) or (slot == "contact.email" and not _SECOND_EMAIL.search(question)):
+            elif ((rule.slot != "unknown" and not history_date) or (slot == "contact.email" and not _SECOND_EMAIL.search(question))) \
+                    and not (slot == "contact.email" and _EMAIL_SUBSCRIPTION.search(question)):
                 value = _profile_value(profile, slot)
                 if slot == "contact.email" and self.settings.use_application_email and self.settings.application_email.strip():
                     value = self.settings.application_email.strip()

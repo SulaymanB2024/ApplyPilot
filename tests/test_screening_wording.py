@@ -109,6 +109,23 @@ def test_name_and_email_variants_map_to_the_right_fact_or_stay_empty() -> None:
                       "Email": "morgan@example.test", "Last Name": "Example"}
 
 
+def test_a_marketing_email_box_is_not_the_application_email() -> None:
+    import json as _json
+    from pathlib import Path
+
+    from applypilot.autofill import FieldState
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.copilot.service import load_profile
+    profile = load_profile(_json.loads(Path("benchmarks/public_postings/synthetic-applicant-v2.json").read_text()))
+    job = JobContext("https://jobs.example.test/1", "Example Co", "Engineer")
+    labels = ["Get industry insights and updates from Example Co", "Subscribe to our newsletter", "Email"]
+    fields = [FieldState(field_id=f"f{index}", frame_url=job.url, selector=f"#f{index}", tag="input",
+                         control_type="email", label=label, required=False) for index, label in enumerate(labels)]
+    values = {proposal.label: proposal.value for proposal in FormAssistant().plan(fields, profile, job).fields}
+    assert values == {"Get industry insights and updates from Example Co": None,
+                      "Subscribe to our newsletter": None, "Email": "morgan@example.test"}
+
+
 def test_search_boxes_history_dates_graduation_format_and_plain_location() -> None:
     import json as _json
     from pathlib import Path
