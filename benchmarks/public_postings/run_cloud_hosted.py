@@ -25,7 +25,7 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "294d465d72814a245430e24326ad1715cfc5bd1604b6f429ea0ef30ee945ba08"
+FROZEN_RUNNER = "e16b37b05568f1f63c8f10ac84676dd70281cac1e0bb4aa8aee966bda2428eba"
 
 
 def require(condition: bool, message: str) -> None:
@@ -142,12 +142,14 @@ def main() -> None:
     parser.add_argument("--synthetic-documents", action="store_true")
     parser.add_argument("--typeahead-allowlist", action="store_true")
     parser.add_argument("--after-approval", action="store_true")
+    parser.add_argument("--benchmark-id", action="append", help="Probe only these reviewed postings.")
     args = parser.parse_args()
     runner_options = [*(["--applicant", str(args.applicant)] if args.applicant else []),
                       *(["--expectations", args.expectations] if args.expectations else []),
                       *(["--synthetic-documents"] if args.synthetic_documents else []),
                       *(["--typeahead-allowlist"] if args.typeahead_allowlist else []),
-                      *(["--after-approval"] if args.after_approval else [])]
+                      *(["--after-approval"] if args.after_approval else []),
+                      *[option for item in args.benchmark_id or () for option in ("--benchmark-id", item)]]
     require(sys.platform == "linux", "do not run this Cloud trust mirror on the Mac")
     require(run_hosted.sha256(HERE / "run_hosted.py") == FROZEN_RUNNER, "frozen runner bytes changed")
     require(run_hosted.runtime_tree_sha256() == args.expected_runtime_hash, "production source hash changed")

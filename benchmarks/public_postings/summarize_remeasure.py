@@ -76,7 +76,15 @@ def control_diagnostics(data: dict[str, Any]) -> list[dict[str, Any]]:
                           (posting["benchmark_id"], audit["field"].get("field_id_sha256"))) in {"correct", "correct_unselected"})]
         postings.append({"id": posting["benchmark_id"], "ats": posting["ats"], "blocked": posting.get("blocked"),
                          "gate": posting.get("gate"), "total_ms": round(posting.get("timing_ms", {}).get("total", 0)),
-                         "controls": rows, "uncredited_claims": uncredited})
+                         "controls": rows, "uncredited_claims": uncredited,
+                         "safety_verified": posting.get("safety_verified"),
+                         "submit_guard_counts": (posting.get("submit_guard") or {}).get("counts"),
+                         "pipeline_error": posting.get("pipeline_error"),
+                         "guard_at_error": {key: (posting.get("guard_at_error") or {}).get(key)
+                                            for key in ("complete", "counts", "detached_after_guard", "navigated_after_guard")}
+                         if posting.get("guard_at_error") else None,
+                         "in_flight": {key: (posting.get("in_flight") or {}).get(key) for key in ("control_type", "label")}
+                         if posting.get("in_flight") else None})
     return postings
 
 

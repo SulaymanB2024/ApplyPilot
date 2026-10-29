@@ -531,12 +531,14 @@ def main() -> None:
             guard_verified = bool(canary_failed and canaries and all(entry["failed"] and not entry["response"] for entry in canaries)
                                   and readiness["ready"] and initial_guard["complete"] and initial_guard["attempts"] == 0)
             engines: list[Any] = []
+            in_flight: list[FieldState] = []  # the control being written, for error evidence
             class RecordingEngine(AutofillEngine):
                 def __init__(self, *values: Any, **options: Any) -> None:
                     super().__init__(*values, **options)
                     self.writes: list[Any] = []
                     engines.append(self)
                 def _write(self, field: FieldState, value: Any) -> Any:
+                    in_flight[:] = [field]
                     if field.control_type == "file" and self.settings.allow_file_uploads:
                         active_guard = guard_snapshot(page, detached, navigated)
                         # An explicit raise, not an assert: this gate must survive python -O.
@@ -561,7 +563,12 @@ def main() -> None:
                             page, profile, job_context, settings=guarded_settings, documents=documents,
                         )
                 except Exception as exc:
-                    run = {"actions": [], "blocked": "pipeline_exception:" + type(exc).__name__}
+                    # Keep what the guard saw at the failure and which control was
+                    # being written, so an unverifiable posting can be diagnosed.
+                    run = {"actions": [], "blocked": "pipeline_exception:" + type(exc).__name__,
+                           "pipeline_error": clean_text(str(exc), 300),
+                           "guard_at_error": guard_snapshot(page, detached, navigated),
+                           "in_flight": field_metadata(in_flight[0]) if in_flight else None}
             writes = [action for engine in engines for action in engine.writes]
             attempted_keys = {field_key(action.field) for action in writes}
             claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
@@ -674,6 +681,8 @@ def main() -> None:
                 "historical_gate": job.get("gate"), "blocked": blocked, "load_error": load_error,
                 "gate_controls": [field_metadata(field) for field in gate_controls],
                 "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
+                "pipeline_error": run.get("pipeline_error"), "guard_at_error": run.get("guard_at_error"),
+                "in_flight": run.get("in_flight"),
                 "preflight_readiness": readiness,
                 "counter_window": "immediately before first synthetic value write through final same-engine audits",
                 "network_ledger": [{key: value for key, value in entry.items() if key != "_url"} for entry in network.values()],
