@@ -39,6 +39,7 @@ _SLOT_PATHS = {
 }
 _NARRATIVE = re.compile(r"^narrative or third-party context|explicit answer", re.I)
 _TEXT_CONTROLS = {"text", "textarea"}
+_AT_FILL_TIME = re.compile(r"async_options|combobox_requires|location_requires", re.I)
 
 
 @dataclass
@@ -114,6 +115,9 @@ class AssistedPolicy:
                     fields.append(replace(proposal, state="ready", value=value, tier=DRAFTED,
                                           reason="assisted: drafted from your résumé and profile"))
                     continue
+            if proposal.slot not in ("", "unknown") and _AT_FILL_TIME.search(proposal.reason or ""):
+                fields.append(proposal)  # a known fact whose options load when opened: the run fills it
+                continue
             if not proposal.required and not proposal.group_required:
                 fields.append(replace(proposal, tier=DEFAULT, reason=proposal.reason or "optional, left empty"))
                 continue

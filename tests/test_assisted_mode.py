@@ -73,3 +73,23 @@ def test_the_metric_counts_tiers_1_to_4_over_all_fields_and_reports_tier_5() -> 
 def test_the_submit_gate_never_takes_an_assisted_plan() -> None:
     plan = FormAssistant(assisted=AssistedPolicy(use_configured_llm=False)).plan(_fields(), PROFILE, JOB).to_dict()
     assert _plan_reason(plan, SimpleNamespace()) == "assisted_plan_needs_applicant_review"
+
+
+def test_a_known_fact_whose_options_load_on_open_is_not_asked() -> None:
+    policy = AssistedPolicy(use_configured_llm=False)
+    degree = FieldState("degree", JOB.url, "#degree", "input", "custom-dropdown", "Degree", True)
+    plan = FormAssistant(assisted=policy).plan([degree], PROFILE, JOB)
+    assert plan.fields[0].tier == 0 and policy.asked == {}  # filled at fill time, never put to him
+
+
+def test_confirm_your_home_address_gets_the_whole_address() -> None:
+    from applypilot.decide.forms import FieldControl, rules_baseline
+    assert rules_baseline(FieldControl(label="Please confirm your current home address.")).slot == "contact.full_address"
+    assert rules_baseline(FieldControl(label="Street address line 1")).slot != "contact.full_address"
+    profile = migrate_legacy_profile({"personal": {"full_name": "Morgan Example", "address": "1 Example Way",
+                                                   "city": "Austin", "province_state": "TX", "postal_code": "78701",
+                                                   "country": "United States"}})
+    field = FieldState("addr", JOB.url, "#addr", "input", "text", "Please confirm your current home address.", True)
+    proposal = FormAssistant().plan([field], profile, JOB).fields[0]
+    assert (proposal.state, proposal.value) == ("ready", "1 Example Way, Austin, TX 78701, United States")
+

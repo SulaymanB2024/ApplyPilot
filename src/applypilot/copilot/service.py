@@ -205,6 +205,12 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
             if all(not _review_pending(profile, "contact." + item) and getattr(profile.contact, item) for item in keys):
                 return ", ".join(getattr(profile.contact, item) for item in keys)
             return None
+        if key == "full_address":
+            parts = [profile.contact.address_line, profile.contact.city,
+                     " ".join(filter(None, (profile.contact.region, profile.contact.postal_code))), profile.contact.country]
+            if any(_review_pending(profile, "contact." + item) for item in ("address_line", "city", "region", "postal_code")):
+                return None
+            return ", ".join(part for part in parts if part) if profile.contact.address_line and profile.contact.city else None
         key = "address_line" if key == "address" else key
         return getattr(profile.contact, key, None)
     if slot.startswith("links."):

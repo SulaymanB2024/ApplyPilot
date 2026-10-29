@@ -210,6 +210,10 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         return SlotPrediction("links.github_username", 0.95)
     if (control.control_id == "country" and control.control_type == "custom-dropdown") or re.search(r"\bcountry code\b", control.label, re.I):
         return SlotPrediction("contact.phone_country_code", 0.95)
+    # "Please confirm your current home address" asks for the whole address, not one line.
+    if re.search(r"\b(?:current|home|permanent|mailing) (?:home )?address\b", control.label, re.I) and \
+            not re.search(r"\b(?:line|street|e-?mail)\b", control.label, re.I):
+        return SlotPrediction("contact.full_address", 0.95)
     if re.search(r"\bcity and state\b", control.label, re.I):
         return SlotPrediction("contact.city_region", 0.95)
     if re.search(r"\bcurrent location\b", control.label, re.I):
