@@ -1,0 +1,78 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+# DEV-2 log
+
+DEV-2 replaces the old DEV set, which joined tuning. The review session
+approved it on 10-30 at 06:58, in two employer-disjoint parts built in this
+order:
+
+- **DEV-2 check** (`check/`) gates Sealed-2. A candidate must clear 99% of
+  claims per ATS here before the review is asked to spend Sealed-2. Totals only,
+  never studied. If it is ever studied, it becomes study data, and a new check
+  set is drawn.
+- **DEV-2 study** (`study/`) is where errors are studied. Its fixes must be
+  general field-type or ATS rules, each with a regression count, with no
+  per-employer rules. If postings run short, the study part takes the
+  shortfall.
+
+This log is written before any DEV-2 posting is chosen. Nothing in the
+commitment below changes after that.
+
+## Commitment
+
+**Layout.** One directory per part and ATS, in the format of `../dev/`:
+`check/greenhouse/`, `check/lever/`, `check/ashby/`, then `study/greenhouse/`,
+`study/lever/`, `study/ashby/`. Benchmark ids are `d2c-g01`… and `d2s-g01`…
+(`g`, `l`, `a` for the ATS).
+
+**Employers.** A posting is excluded when its employer name (case-insensitive,
+ignoring punctuation and suffixes such as Inc or Labs) or its board token
+matches any of these:
+- any posting in tuning (`../captures.json`), the old DEV set
+  (`../dev/captures.json`), Sealed-1 (`../sealed/captures.json`) or Sealed-2
+  (`../sealed2/*/captures.json`);
+- for the study part, any posting in DEV-2 check;
+- one of the employers ApplyPilot has planned for Sulayman's own applications:
+  Enova, Figma, TPG, AccuWeather, Waabi, Instawork, Anthropic, Datadog and
+  Scale AI.
+
+At most 2 postings per employer. Postings gated by a CAPTCHA, an account or an
+applicant challenge are skipped, and pages that submit on load are kept.
+
+**Kind.** US internship, new-grad or entry-level roles in software, data,
+product, analytics, marketing/SEO, or operations and strategy, the same as
+Sealed-2's first builds. A follow-up build that runs short may widen to
+entry-level US roles in any function, as Sealed-2's Lever part did, and records
+that here.
+
+**Stopping rules.** These are expected claims from `../dev/validate_key.py`
+(submit-on-load included), scaled by S3's ratio of claims to expected claims
+(Greenhouse and Lever 0.67, Ashby 1.33), with the same margin as Sealed-2:
+
+| Part | ATS | Expected claims | And at least | Claims this predicts | Review's floor |
+| --- | --- | ---: | ---: | ---: | ---: |
+| check | Greenhouse | 260 | 12 postings | about 175 | 150 |
+| check | Lever | 260 | 16 postings | about 175 | 150 |
+| check | Ashby | 150 | 9 postings | about 200 | 150 |
+| study | Greenhouse | 500 | 24 postings | about 335 | 300 |
+| study | Lever | 500 | 31 postings | about 335 | 300 |
+| study | Ashby | 300 | 17 postings | about 400 | 300 |
+
+Postings are added one at a time, in the order each board's public API returns
+them. A build stops at the first posting where both columns hold. A captured
+posting is never dropped. A build that runs out of time or postings reports the
+shortfall, and a follow-up continues under the same rule.
+
+**Keying.** DEV-2 check is keyed twice, independently, and disagreements are
+settled by the written rules, as for Sealed-2. The key is then hashed here. A
+key error in a set nobody studies would read as a false failure. DEV-2 study is
+keyed once: its errors are studied, so key errors surface there, and each key
+fix is recorded with the rule that justifies it.
+
+**Who sees what.** No build or keying task runs ApplyPilot's planner or a
+runner. For DEV-2 check, the ApplyPilot lane sees totals and hashes only. For
+DEV-2 study, it sees everything.
+
+## Builds
+
+| Build | Part | ATS | Task | Launched | Outcome |
+| --- | --- | --- | --- | --- | --- |
