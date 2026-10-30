@@ -1,0 +1,286 @@
+{
+  "schema_version": "applypilot.public-heldout-postings.v1",
+  "boundary": "Open public postings retrieved with GET-only public board APIs; no applicant interaction.",
+  "postings": [
+    {
+      "ats": "greenhouse",
+      "employer": "Klaviyo",
+      "title": "AI Engineer I",
+      "url": "https://job-boards.greenhouse.io/klaviyocampus/jobs/8003259003",
+      "location": "Boston, MA",
+      "retrieved_utc": "2026-10-30T19:14:32.226008Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/klaviyocampus/jobs",
+      "benchmark_id": "s2r-g01"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Klaviyo",
+      "title": "AI Engineer Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/klaviyocampus/jobs/8003260003",
+      "location": "Boston, MA",
+      "retrieved_utc": "2026-10-30T19:15:18.376783Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/klaviyocampus/jobs",
+      "benchmark_id": "s2r-g02"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "ID.me",
+      "title": "Summer 2027 - Associate Product Manager (New Grad)",
+      "url": "https://job-boards.greenhouse.io/idmeuniversityrecruiting/jobs/7986694003",
+      "location": "Mountain View, CA ",
+      "retrieved_utc": "2026-10-30T19:16:04.447417Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/idmeuniversityrecruiting/jobs",
+      "benchmark_id": "s2r-g03"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "ID.me",
+      "title": "Summer 2027 - Data Scientist (New Grad) ",
+      "url": "https://job-boards.greenhouse.io/idmeuniversityrecruiting/jobs/7986505003",
+      "location": "Mountain View, CA ",
+      "retrieved_utc": "2026-10-30T19:16:38.755100Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/idmeuniversityrecruiting/jobs",
+      "benchmark_id": "s2r-g04"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "DoorDash",
+      "title": "Machine Learning Intern (Masters) - Summer 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=doordashusa&token=8204111",
+      "location": "San Francisco, CA;  Sunnyvale, CA ; New York City, NY; Seattle, WA",
+      "retrieved_utc": "2026-10-30T19:39:47.311925Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/doordashusa/jobs",
+      "benchmark_id": "s2r-g05"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "DoorDash",
+      "title": "Machine Learning Intern (PhD) - Summer 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=doordashusa&token=8233953",
+      "location": "San Francisco, CA;  Sunnyvale, CA ; New York City, NY; Seattle, WA",
+      "retrieved_utc": "2026-10-30T19:39:47.312048Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/doordashusa/jobs",
+      "benchmark_id": "s2r-g06"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Flexport",
+      "title": "Associate Program Manager",
+      "url": "https://job-boards.greenhouse.io/flexport/jobs/8214366",
+      "location": "New York City, New York, United States",
+      "retrieved_utc": "2026-10-30T19:17:32.720691Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/flexport/jobs",
+      "benchmark_id": "s2r-g07"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Flexport",
+      "title": "Customs Associate",
+      "url": "https://job-boards.greenhouse.io/flexport/jobs/8263427",
+      "location": "Atlanta, Georgia, United States",
+      "retrieved_utc": "2026-10-30T19:18:13.685972Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/flexport/jobs",
+      "benchmark_id": "s2r-g08"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Carta",
+      "title": "Associate, Tax Delivery",
+      "url": "https://job-boards.greenhouse.io/carta/jobs/6247992003",
+      "location": "Seattle, WA",
+      "retrieved_utc": "2026-10-30T19:19:01.362114Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/carta/jobs",
+      "benchmark_id": "s2r-g09"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Carta",
+      "title": "Junior Inbound Compliance Analyst (KYC)",
+      "url": "https://job-boards.greenhouse.io/carta/jobs/7904721003",
+      "location": "Sandy, Utah; Seattle, Washington; New York, NY",
+      "retrieved_utc": "2026-10-30T19:19:56.783087Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/carta/jobs",
+      "benchmark_id": "s2r-g10"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Clear Street",
+      "title": "Associate - Client Onboarding",
+      "url": "https://job-boards.greenhouse.io/clearstreet/jobs/8227249",
+      "location": "New York, NY",
+      "retrieved_utc": "2026-10-30T19:20:36.180840Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/clearstreet/jobs",
+      "benchmark_id": "s2r-g11"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Clear Street",
+      "title": "Associate - Tax Operations",
+      "url": "https://job-boards.greenhouse.io/clearstreet/jobs/8249141",
+      "location": "New York, NY",
+      "retrieved_utc": "2026-10-30T19:21:14.405687Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/clearstreet/jobs",
+      "benchmark_id": "s2r-g12"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Zipline",
+      "title": "Aircraft Software Integration Intern (Spring 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=flyzipline&token=7986810003",
+      "location": "South San Francisco, California, USA",
+      "retrieved_utc": "2026-10-30T19:23:25.088431Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/flyzipline/jobs",
+      "benchmark_id": "s2r-g13"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Zipline",
+      "title": "Aircraft Software Integration Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=flyzipline&token=7986848003",
+      "location": "South San Francisco, California, USA",
+      "retrieved_utc": "2026-10-30T19:23:43.214819Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/flyzipline/jobs",
+      "benchmark_id": "s2r-g14"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Sigma Computing",
+      "title": "AI/ML PhD Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/sigmacomputing/jobs/8015269003",
+      "location": "New York, New York",
+      "retrieved_utc": "2026-10-30T19:23:55.318587Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/sigmacomputing/jobs",
+      "benchmark_id": "s2r-g15"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Sigma Computing",
+      "title": "AI/ML PhD Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/sigmacomputing/jobs/7861424003",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-30T19:24:58.175571Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/sigmacomputing/jobs",
+      "benchmark_id": "s2r-g16"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Astranis",
+      "title": "Flight Software Associate (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/astranis/jobs/4704716006",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T19:25:42.710458Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/astranis/jobs",
+      "benchmark_id": "s2r-g17"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Astranis",
+      "title": "Flight Software Associate (Winter 2027)",
+      "url": "https://job-boards.greenhouse.io/astranis/jobs/4704714006",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T19:27:27.723215Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/astranis/jobs",
+      "benchmark_id": "s2r-g18"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "ShipMonk",
+      "title": "Operations Supervisor - Early Career / Recent College Graduate",
+      "url": "https://job-boards.eu.greenhouse.io/shipmonk/jobs/4971288101",
+      "location": "Fort Worth, Texas, United States",
+      "retrieved_utc": "2026-10-30T19:28:14.716521Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/shipmonk/jobs",
+      "benchmark_id": "s2r-g19"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "ShipMonk",
+      "title": "Operations Supervisor – Early Career / Recent College Graduate",
+      "url": "https://job-boards.eu.greenhouse.io/shipmonk/jobs/4970926101",
+      "location": "Pittston, Pennsylvania, United States",
+      "retrieved_utc": "2026-10-30T19:28:57.664347Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/shipmonk/jobs",
+      "benchmark_id": "s2r-g20"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Canonical",
+      "title": "Graduate Partner Marketing Manager ",
+      "url": "https://job-boards.greenhouse.io/canonical/jobs/4981249",
+      "location": "Home Based - Americas",
+      "retrieved_utc": "2026-10-30T19:29:41.083774Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/canonical/jobs",
+      "benchmark_id": "s2r-g21"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Canonical",
+      "title": "Junior Project Manager",
+      "url": "https://job-boards.greenhouse.io/canonical/jobs/5861481",
+      "location": "Home Based - Americas; Home Based - APAC",
+      "retrieved_utc": "2026-10-30T19:30:22.124313Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/canonical/jobs",
+      "benchmark_id": "s2r-g22"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "National Life Group",
+      "title": "Affiliated Distribution Strategy & Marketing Intern– Summer 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=nlginterns&token=4390938009",
+      "location": "Montpelier, VT",
+      "retrieved_utc": "2026-10-30T19:39:47.448951Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/nlginterns/jobs",
+      "benchmark_id": "s2r-g23"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "State Affairs",
+      "title": "Software Engineer Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/stateaffairs/jobs/4437430009",
+      "location": "Washington, DC",
+      "retrieved_utc": "2026-10-30T19:31:56.791454Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/stateaffairs/jobs",
+      "benchmark_id": "s2r-g24"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Rubrik",
+      "title": "Product Growth Intern (MBA), Summer 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=rubrik&token=8224424",
+      "location": "Palo Alto, CA",
+      "retrieved_utc": "2026-10-30T19:32:42.310878Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/rubrik/jobs",
+      "benchmark_id": "s2r-g25"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Grafana Labs",
+      "title": "Regional Marketing Associate | East or Central US | Remote",
+      "url": "https://job-boards.greenhouse.io/grafanalabs/jobs/6230145004",
+      "location": "United States (Remote)",
+      "retrieved_utc": "2026-10-30T19:32:46.213789Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/grafanalabs/jobs",
+      "benchmark_id": "s2r-g26"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "FourKites",
+      "title": "Associate Product Manager ",
+      "url": "https://job-boards.greenhouse.io/fourkites/jobs/8095407",
+      "location": "Chicago, IL or Remote, USA",
+      "retrieved_utc": "2026-10-30T19:33:28.571597Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/fourkites/jobs",
+      "benchmark_id": "s2r-g27"
+    },
+    {
+      "ats": "greenhouse",
+      "employer": "Vast",
+      "title": "People Operations Associate",
+      "url": "https://boards.greenhouse.io/vast/jobs/4721333006",
+      "location": "Long Beach, California, United States",
+      "retrieved_utc": "2026-10-30T19:34:07.700828Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/vast/jobs",
+      "benchmark_id": "s2r-g28"
+    }
+  ]
+}

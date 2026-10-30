@@ -59,3 +59,6 @@ employers, logged here before the draw.
 | --- | --- | --- | --- | --- |
 | S2Rl | Lever | `task_e_6ae4e97f5cc48333be9e348dc5667237` | 14:01, ready 14:22 | Count met: 40 postings, 27 employers (at most 2 each), 17 submit on load; 0 overlap with tuning, old DEV, Sealed-1, any Sealed-2 part, any DEV-2 check part or his 9. postings `9a1d2ade…`, captures `381b1103…`. Captures only; the keyer session keys them. |
 | S2Ra | Ashby | `task_e_6ae4e984b2408333b6421abf81e58357` | 14:01, ready 14:27 | Count met: 30 postings, 22 employers (at most 2 each), 0 submit on load; 0 overlap with every excluded set or the Lever part. postings `14e66e00…`, captures `3f716fa6…`. Captures only; the keyer session keys them. |
+| S2Rg | Greenhouse | `task_e_6ae4e97811ec8333afedd2a88b574b7e` | 14:01, ready 14:44 | Count met: 28 postings, 17 employers (at most 2 each), 0 submit on load; 0 overlap with every excluded set or the other parts. postings `a5df951d…`, captures `054a9c28…`. Captures only; the keyer session keys them. |
+
+**All three parts captured** (10-30 14:46): 98 postings from 66 employers new to every set, with no employer shared between parts. `dev/capture.py` opened each custom-dropdown menu read-only and recorded the options (`enumerate_options`, P8D's method). Rows whose answer depends on options that weren't captured are unscorable under the review's 16:00 ruling.
