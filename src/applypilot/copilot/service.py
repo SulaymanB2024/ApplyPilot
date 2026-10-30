@@ -251,7 +251,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
 
 _ABOUT_A_LOCATION = re.compile(r"\b(?:authori[sz]ed|sponsor\w*|eligib\w*|willing|open to|relocat\w*|previous (?:response|answer)|you selected)\b", re.I)
 _CONDITIONAL_FOLLOW_UP = re.compile(r"^\s*if (?:you (?:chose|selected|picked|answered|checked)|(?:you )?(?:other|yes|no|so)\b)", re.I)
-_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
+_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|text messages?|whats\s*app|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
 _JOB_SPECIFIC_SUBMISSION = re.compile(
     r"\b(submission|exercise|assignment|take[ -]?home|work sample|writing sample|case stud(?:y|ies))\b",
@@ -675,6 +675,8 @@ class FormAssistant:
         page_plans = []
         blocked = None
         gate = None
+        visited_tabs: set[str] = set()  # in-page tabs opened on the current step
+        done_on_step: set[tuple[int, str]] = set()  # verified on this step, so a later tab pass skips them
         for page_number in range(options.max_pages):
             attempted = set()
             review_after_attempt: dict[str, str] = {}
@@ -719,7 +721,8 @@ class FormAssistant:
                 parents = {f.field_id for f in plan.fields if f.reason == SANCTIONS_PARENT_REASON and f.value is True}
                 if follow_ups and not parents & {claimed.field_id for claimed, _value in claims}:
                     ready = {key: value for key, value in ready.items() if key not in follow_ups}
-                field = next((f for f in fields if f.field_id in ready and (f.frame_index, f.stable_key or f.field_id) not in attempted), None)
+                field = next((f for f in fields if f.field_id in ready and (f.frame_index, f.stable_key or f.field_id) not in attempted
+                              and (f.frame_index, f.stable_key or f.field_id) not in done_on_step), None)
                 if field is None:
                     break
                 attempted.add((field.frame_index, field.stable_key or field.field_id))
@@ -775,6 +778,8 @@ class FormAssistant:
                         audit = FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected)
                     else:
                         audit = engine.verify(current, expected)
+                        if audit.status == FieldStatus.FILLED:
+                            done_on_step.add((old.frame_index, old.stable_key or old.field_id))
                     final_audits.append(asdict(audit))
                     if audit.status != FieldStatus.FILLED:
                         actions.append(audit)
@@ -789,9 +794,14 @@ class FormAssistant:
             if page_number + 1 == options.max_pages:
                 blocked = "page_limit_requires_review"
                 break
+            # Every in-page tab's panel is filled before the step's Next: each tab is a pass of its own.
+            if engine._open_next_tab(visited_tabs):
+                continue
             before = page.evaluate("() => location.href + document.body.innerText")
             if not engine._click_named_button(("continue", "next")):
                 break
+            visited_tabs.clear()
+            done_on_step.clear()
             try:
                 page.wait_for_function("before => location.href + document.body.innerText !== before", arg=before, timeout=options.page_change_timeout_ms)
             except Exception:

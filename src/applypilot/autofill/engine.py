@@ -624,6 +624,38 @@ class AutofillEngine:
                 return True
         return False
 
+    def _open_next_tab(self, visited: set[str]) -> bool:
+        """Open the next visible, unselected in-page tab (role=tab) so its panel's fields can be filled.
+
+        Only an explicit non-submitting button or a non-button element qualifies; a tab is never a
+        submission control. ``visited`` holds the tabs already opened on this page, keyed by the panel
+        each controls.
+        """
+        if self.settings.dry_run:
+            return False
+        tabs = self.page.get_by_role("tab")
+        for index in range(tabs.count()):
+            tab = tabs.nth(index)
+            try:
+                if not tab.is_visible():
+                    continue
+                key = tab.get_attribute("aria-controls") or tab.get_attribute("id") or " ".join(tab.inner_text().split())
+                if tab.get_attribute("aria-selected") == "true":
+                    visited.add(key)
+                    continue
+                if key in visited:
+                    continue
+                submits = tab.evaluate("el => el.tagName === 'BUTTON' ? el.type !== 'button' : el.type === 'submit'")
+                if submits:
+                    continue
+                visited.add(key)
+                tab.click()
+                self.page.wait_for_timeout(200)
+                return True
+            except Exception:
+                continue
+        return False
+
     @staticmethod
     def _is_resume_parse_input(field: FieldState) -> bool:
         """Recognize résumé-to-form import controls, which are never document uploads."""

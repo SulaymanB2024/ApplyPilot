@@ -200,12 +200,18 @@ def answer_screening_question(
     elif slot == "screening.relocation":
         if not re.search(r"(?:willing|open|able).{0,25}(?:relocate|moving|move)", label):
             return review("unsupported relocation wording")
-        if re.search(r"(?:relocate|move|moving)\s+to\b", label):
-            return review("destination-specific relocation requires review")
         source_paths = ("relocation.willing", "preferences.willing_to_relocate", "availability.willing_to_relocate")
         value = _get(profile, *source_paths)
         if not isinstance(value, bool):
             return review("explicit relocation boolean is missing")
+        destination = re.search(r"(?:relocate|move|moving)\s+to\s+(.+?)[?.*]*$", label)
+        if destination:
+            # A named destination: yes when he is willing and lists no destinations (anywhere) or lists
+            # this one; otherwise his answer for this place is unknown (keying rules v4, section 3).
+            listed = [str(item).casefold() for item in (_get(profile, "relocation.destinations") or [])]
+            place = destination.group(1).casefold()
+            if value is True and listed and not any(item in place or place in item for item in listed):
+                return review("destination-specific relocation requires review")
     elif slot == "screening.start_date":
         source_paths = ("start_date.earliest", "availability.earliest_start_date", "availability.start_date")
         value = _get(profile, *source_paths)

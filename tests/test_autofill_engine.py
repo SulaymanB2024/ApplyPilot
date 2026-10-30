@@ -620,3 +620,41 @@ def test_option_probe_waits_for_a_late_menu_and_opens_multi_selects():
         assert enriched["Which languages do you speak fluently?"].options == ("English", "French", "Spanish")
         assert not page.evaluate("window.__submitted || false")
         browser.close()
+
+
+def test_assisted_run_fills_every_step_and_tab_panel_without_submitting():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2.migration import migrate_legacy_profile
+    profile = migrate_legacy_profile({"personal": {"full_name": "Morgan Example", "email": "morgan@example.test",
+                                                   "phone": "+14155550139", "country": "United States"}})
+    html = (Path(__file__).parent / "fixtures" / "autofill" / "multistep_tabs.html").read_text()
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route("https://example.test/apply", lambda route: route.fulfill(status=200, content_type="text/html", body=html))
+        page.goto("https://example.test/apply")
+        job = JobContext("https://example.test/apply", "Example Co", "Analyst", location="Remote")
+        output = FormAssistant().run(page, profile, job, settings=AutofillSettings(
+            dry_run=False, fill_all_pages=True, auto_continue=True))
+        values = page.evaluate("() => ['first', 'last', 'email', 'phone'].map(id => document.getElementById(id).value)")
+        assert values == ["Morgan", "Example", "morgan@example.test", "+14155550139"], output.get("blocked")
+        assert page.evaluate("window.__tabsOpened()") == "true"  # the second tab was opened to fill its panel
+        assert not page.evaluate("window.__submitted || false")  # Next and tabs only; never Submit
+        verified = [a for a in output["final_audits"] if a["status"] == "filled"]
+        assert len(verified) == 4  # each field once, though the step was passed twice
+        browser.close()
+
+
+def test_page_location_line_is_read_when_no_ats_header_or_structured_data():
+    from playwright.sync_api import sync_playwright
+    from applypilot.autofill.job_context import page_job_location
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content("<h1>Data Analyst</h1><p>Location: London, United Kingdom</p>"
+                         "<form><label for='l'>Current location *</label><input id='l'></form>")
+        assert page_job_location(page) == "London, United Kingdom"
+        page.set_content("<p>Location: London, United Kingdom</p><p>Location: Paris, France</p>")
+        assert page_job_location(page) is None  # two places: unclear
+        browser.close()

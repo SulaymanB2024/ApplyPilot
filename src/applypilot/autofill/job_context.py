@@ -37,6 +37,11 @@ _READ_SCRIPT = r"""
   jsonld: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map(s => s.textContent || ''),
   header: Array.from(document.querySelectorAll(selectors))
     .map(el => (el.innerText || el.textContent || '').trim()).filter(Boolean),
+  // A page-level "Location: City, Country" line, outside the form and its labels.
+  labelled: Array.from(document.querySelectorAll('p, li, dd, span, div'))
+    .filter(el => !el.closest('form, label') && el.children.length === 0)
+    .map(el => (el.innerText || el.textContent || '').trim())
+    .map(text => (text.match(/^Location\s*:\s*(.+)$/i) || [])[1]).filter(Boolean).slice(0, 5),
 })
 """
 
@@ -119,4 +124,7 @@ def page_job_location(page: Any) -> str | None:
     if location:
         return location
     headers = sorted(set(found.get("header") or []))
-    return location_from_text(headers[0]) if len(headers) == 1 else None
+    if headers:
+        return location_from_text(headers[0]) if len(headers) == 1 else None
+    labelled = sorted(set(found.get("labelled") or []))
+    return location_from_text(labelled[0]) if len(labelled) == 1 else None

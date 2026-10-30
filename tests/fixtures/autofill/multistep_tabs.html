@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Copyright (C) 2026 ApplyPilot contributors. SPDX-License-Identifier: AGPL-3.0-only.
+     Invented data. A two-step application: step 1 behind a Next button (type=button), step 2 with
+     an in-page tab strip whose second panel is hidden until its tab is opened, then Submit. -->
+<html><body>
+<form id="application" onsubmit="event.preventDefault(); window.__submitted = true;">
+  <section class="step" data-index="0">
+    <label for="first">First Name</label><input id="first" name="first" required>
+    <label for="last">Last Name</label><input id="last" name="last" required>
+    <button type="button" class="next" data-step="0">Next</button>
+  </section>
+  <section class="step" data-index="1" hidden>
+    <div role="tablist">
+      <button type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">Contact</button>
+      <button type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false">More</button>
+    </div>
+    <div role="tabpanel" id="panel-a"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+    <div role="tabpanel" id="panel-b" hidden><label for="phone">Phone</label><input id="phone" name="phone" type="tel"></div>
+    <button type="submit" id="submit">Submit application</button>
+  </section>
+</form>
+<script>
+const steps = [...document.querySelectorAll('.step')];
+document.querySelectorAll('.next').forEach(b => b.onclick = () => {
+  steps.forEach((s, j) => s.hidden = j !== +b.dataset.step + 1);
+});
+document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
+  document.querySelectorAll('[role=tab]').forEach(x => {
+    x.setAttribute('aria-selected', String(x === t));
+    document.getElementById(x.getAttribute('aria-controls')).hidden = x !== t;
+  });
+});
+window.__tabsOpened = () => document.getElementById('tab-b').getAttribute('aria-selected');
+</script>
+</body></html>

@@ -57,8 +57,6 @@ _START = re.compile(r"\bearliest (?:start|available|possible)\b|\bwhen (?:can|co
                     r"|\bstart(?:ing)? date\b.*\b(?:role|position|internship|job|with us|program)\b", re.I)
 _RESIDE_STATE = re.compile(r"^(?:in )?(?:which|what)\b(?!.*\bcity\b).*\bstate\b.*\b(?:reside|live|be based|be located)\b"
                           r"|^(?:your )?state of residence\b", re.I)
-_AVAILABLE_CITIES = re.compile(r"^(?:in )?(?:which|what) (?:cities|city|locations?|offices?)\b.*\b(?:available|willing|able|open) to work\b",
-                               re.I)
 _LANGUAGES = re.compile(r"\blanguages?\b.*\b(?:speak|fluent(?:ly)?|proficien\w*)\b|\blanguage skills?\b", re.I)
 _IN_PERSON = re.compile(r"\b(?:in[- ]person|on[- ]?site|in[- ]office|in the office|from (?:the|our|one of our) offices?)\b", re.I)
 _RELOCATE = re.compile(r"\b(?:open|willing|able) to relocat\w*\b", re.I)
@@ -184,11 +182,8 @@ class AssistedPolicy:
         # asked, never filled with a guessed option.
         if proposal.control_type == "multi-select" and not proposal.options:
             return None
-        if _AVAILABLE_CITIES.search(question) and proposal.options and job.location and profile.relocation.willing:
-            # The offered city the posting itself is in.
-            offered = [option for option in proposal.options
-                       if option.strip() and option.strip().casefold() in job.location.casefold()]
-            return offered[0] if len(offered) == 1 else None
+        # "In what cities are you available to work?" asks for his choice of places, which the profile
+        # doesn't state: keying addendum v4c (A10) leaves it for him, so it isn't derived.
         if _LANGUAGES.search(question) and proposal.options and profile.screening.languages:
             # The language he lists, when the list offers it.
             return _choice(proposal.options, profile.screening.languages[0])

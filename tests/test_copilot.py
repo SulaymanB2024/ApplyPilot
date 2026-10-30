@@ -398,3 +398,13 @@ def test_document_classifier_cannot_choose_an_unlabeled_or_photo_upload(tmp_path
     plan=FormAssistant().plan(fields,ProfileV2(),job,documents=[variant])
     assert plan.fields[0].state=='needs_review' and plan.fields[0].value is None
     assert plan.fields[1].state=='ready' and plan.fields[1].value==str(document)
+
+
+def test_relocation_to_a_named_place_follows_his_stated_willingness_and_destinations():
+    ask = lambda label, data: answer_screening_question(FieldControl(label=label), data)
+    anywhere = {"relocation": {"willing": True}}
+    assert ask("Are you willing to relocate to New York?", anywhere).value == "Yes"  # willing, no destinations listed
+    listed = {"relocation": {"willing": True, "destinations": ["Chicago"]}}
+    assert ask("Are you willing to relocate to New York?", listed).value is None  # a place he hasn't named: his call
+    assert ask("Are you willing to relocate to Chicago, IL?", listed).value == "Yes"
+    assert ask("Are you willing to relocate to New York?", {"relocation": {"willing": False}}).value == "No"

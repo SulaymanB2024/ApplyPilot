@@ -257,9 +257,8 @@ def test_assisted_derives_availability_residence_state_and_the_postings_city() -
                    location="Remote").value == "California"
     # "City and state" asks for more than a state; left to the location rules.
     assert planned("In what city and state do you reside?", control="text").tier != DERIVED
-    cities = planned("In what cities are you available to work?", options=("Boston", "New York", "Denver"))
-    assert (cities.value, cities.tier) == ("New York", DERIVED)
-    assert planned("In what cities are you available to work?", options=("Boston", "Denver")).tier == ASK
+    # A choice of places is his preference, which the profile doesn't state (keying addendum v4c, A10).
+    assert planned("In what cities are you available to work?", options=("Boston", "New York", "Denver")).tier == ASK
 
 
 def test_assisted_asks_multi_selects_whose_options_were_not_captured() -> None:
@@ -276,8 +275,8 @@ def test_assisted_asks_multi_selects_whose_options_were_not_captured() -> None:
     # Accuracy before coverage: no guessed option for a list whose options weren't captured.
     assert planned("In what cities are you available to work? *").tier == ASK
     assert planned("Please select all the languages you speak fluently. *").tier == ASK
-    # Captured options: the posting's city and his language, matched exactly.
-    assert planned("In what cities are you available to work? *", ("Boston", "New York")).value == "New York"
+    # Captured options: his language, matched exactly; cities stay his choice (A10).
+    assert planned("In what cities are you available to work? *", ("Boston", "New York")).tier == ASK
     assert planned("Please select all the languages you speak fluently. *", ("English", "French")).value == ["English"]
 
 
@@ -313,3 +312,15 @@ def test_notice_period_reads_in_weeks_when_whole_weeks() -> None:
     assert FormAssistant().plan([field], profile, JOB).fields[0].value == "2 weeks"  # keying rules v4, section 3
     odd = profile.model_copy(update={"start_date": profile.start_date.model_copy(update={"notice_period_days": 10})})
     assert FormAssistant().plan([field], odd, JOB).fields[0].value == "10 days"
+
+
+def test_text_message_opt_in_takes_his_standing_no():
+    profile = PROFILE.model_copy(update={"standing": PROFILE.standing.model_copy(update={
+        "consents": PROFILE.standing.consents.model_copy(update={"marketing_opt_in": False})})})
+    options = ("Yes - text me updates", "No - do not text me")
+    fields = [FieldState(f"sms-{i}", JOB.url, f"#sms-{i}", "input", "radio", option, True, group_id="sms",
+                         section_heading="Text messages", option_value=option, group_required=True, options=options)
+              for i, option in enumerate(options)]
+    plan = FormAssistant().plan(fields, profile, JOB)
+    chosen = [item.option_label for item in plan.fields if item.state == "ready" and item.value is True]
+    assert chosen == ["No - do not text me"]  # keying rule 2.5: SMS opt-ins are "No"
