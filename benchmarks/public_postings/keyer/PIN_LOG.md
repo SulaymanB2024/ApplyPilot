@@ -335,3 +335,8 @@ keys reused; two fresh v4 + v4a + v4c keys for the other 695 rows), then one fre
 
 **Sealed-2 Greenhouse audit: 126/126 (100%)** on agreement; shared-error check running.
 
+**DEV-2 check Lever: rekeyed fully adjudicated (review, after the Sealed-2 Lever audit).** v2's keyword misfires
+(about 2.4% on Sealed-2 Lever) could move a 99% gate. The 160 blind-measured rows keep their adjudicated
+answers; the other 286 get two fresh independent keys (v4 + v4a + v4c) and the adjudicator, then one fresh
+20% audit with the agreed-row check. The new hash will supersede `42cc4755…`.
+
