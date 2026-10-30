@@ -103,3 +103,25 @@ Before the recapture, counts of choice controls without captured options were: G
 custom dropdowns and 3 multi-selects, Lever 1, Ashby 4. The keys settled under the old prose rules
 (`expectations*.py` here) are superseded: the keyer session keys these parts afresh, fully
 adjudicated (review 15:00). Greenhouse and Ashby first, then Lever.
+
+## Scoring run against the keyer's frozen keys (10-30, review's request)
+
+The keyer session holds DEV-2 check's adjudicated keys and scores them; this lane
+sees totals only. The run is pinned here before it happens.
+
+- **Fill code:** commit `01089d3` (`fb138ec` fill path plus the runner's custom mode),
+  `fill_path_sha256` `89772859d8445956d3c165ba4d1147268dda66bf44cb78f3b608e499f65f36c9`,
+  `runtime_tree_sha256` `720a361a7ba76f03129e1b6455bdf569837abd5cfd98759760518bc2a06aa6d5`.
+- **Runner:** `run_hosted.py` `25de7de52be45cba27014d3a0d65d4ed58bfc62aa808bd604632b00ed30dc6a0`,
+  `--set custom`: the same guarded, read-only pass as every hosted run, for the fictional
+  applicant (`synthetic-applicant-v2.json`), with no v2 key read or scored. Nothing is submitted.
+- **Captures** (the menu-opened recapture): Greenhouse
+  `672b025b2760f3e2792f799bc750655da9720ece241a21a2b0a0783ce7247a90`, Lever
+  `12d4c3c0514495d07ba34872443f6dcd9947221a1106373887e434c2c10109b7`, Ashby
+  `404bea90ea2d9d8692d55ae7d8116a81e6fa63854f1cda31deb703b52726d784`.
+- **Run from** a detached, locked worktree at `01089d3`
+  (`/Users/sulaymanbowles/Projects/CodexWork/applypilot-dev2-score-01089d3`), so later work on
+  the branch can't change what is scored. `--expected-runtime-hash` refuses any other source.
+- **Outputs** go to a keyer-owned folder this lane never reads. In each posting row, the
+  `correct` fields and the summary's correctness come from the tuning set's v1 heuristic and
+  mean nothing here; the keyer scores `postings[].audits` and `postings[].controls`.
