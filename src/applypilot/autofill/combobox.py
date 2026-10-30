@@ -36,9 +36,19 @@ def _open(frame: Any, field: FieldState) -> tuple[Any, Any]:
     control.press("ArrowDown")
     listbox_id = control.get_attribute("aria-controls")
     listbox = frame.locator("[role='listbox']" + (f"#{listbox_id}" if listbox_id else ""))
-    if listbox.count() == 0 or not listbox.first.is_visible():
+    if not _shown(frame, listbox):
         control.click()
+        _shown(frame, listbox)
     return control, listbox
+
+
+def _shown(frame: Any, listbox: Any, wait_ms: int = 600, step_ms: int = 150) -> bool:
+    """Whether the menu is visible, allowing a menu that renders a moment after opening."""
+    for _ in range(wait_ms // step_ms + 1):
+        if listbox.count() and listbox.first.is_visible():
+            return True
+        frame.wait_for_timeout(step_ms)
+    return False
 
 
 def enumerate_options(frame: Any, field: FieldState) -> tuple[str, ...]:

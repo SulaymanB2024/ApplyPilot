@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 ApplyPilot contributors. SPDX-License-Identifier: AGPL-3.0-only.
      Invented data. Behaves like Greenhouse's current job-boards react-select fields: a provider search
      (data-kind="async") lists options only after key input, never for a pasted value; a static choice
-     (data-kind="static") lists all its options as soon as it opens; a choice shows beside the input,
+     (data-kind="static") lists all its options as soon as it opens, a delayed one (data-kind="delayed") 400 ms later, and a multi-select (data-kind="multi") like a static one; a choice shows beside the input,
      which empties; and a closed phone-country list elsewhere also carries role="option". -->
 <html><body>
 <form id="application" onsubmit="event.preventDefault(); window.__submitted = true;">
@@ -25,6 +25,12 @@
   <div class="field"><label for="office">Which office city would you work from?</label>
     <div class="css-fixture-control select__control"><div class="select__value-container"></div>
       <input id="office" data-kind="static" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"></div></div>
+  <div class="field"><label for="worked">Have you worked for this company before?</label>
+    <div class="css-fixture-control select__control"><div class="select__value-container"></div>
+      <input id="worked" data-kind="delayed" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off"></div></div>
+  <div class="field"><label for="languages">Which languages do you speak fluently?</label>
+    <div class="css-fixture-control select__control"><div class="select__value-container"></div>
+      <input id="languages" data-kind="multi" role="combobox" aria-multiselectable="true" aria-autocomplete="list" aria-expanded="false" autocomplete="off"></div></div>
   <button type="submit">Submit application</button>
 </form>
 <script>
@@ -36,6 +42,8 @@ window.__lists = {
                 "Example State University", "University of Elsewhere"],
   "question_9": ["Yes", "No"],
   "office": ["Springfield", "Shelbyville", "Capital City"],
+  "worked": ["Yes", "No"],
+  "languages": ["English", "French", "Spanish"],
 };
 for (const input of document.querySelectorAll('input[aria-autocomplete=list]')) {
   const control = input.closest('.select__control');
@@ -50,7 +58,7 @@ for (const input of document.querySelectorAll('input[aria-autocomplete=list]')) 
     menu.className = 'css-fixture-menu select__menu';
     menu.setAttribute('role', 'listbox');
     const all = window.__lists[input.id];
-    const found = kind === 'static' ? all.filter(name => name.toLowerCase().startsWith(query))
+    const found = kind !== 'async' ? all.filter(name => name.toLowerCase().startsWith(query))
                                     : (query ? all.filter(name => name.toLowerCase().startsWith(query)) : []);
     if (!found.length) {
       const notice = document.createElement('div');
@@ -81,9 +89,9 @@ for (const input of document.querySelectorAll('input[aria-autocomplete=list]')) 
   input.addEventListener('keydown', event => {
     if (event.key === 'Escape') { close(); return; }
     opened = true;  // key input opens the menu; a pasted value does not
-    if (event.key === 'ArrowDown') render();
+    if (event.key === 'ArrowDown') kind === 'delayed' ? setTimeout(render, 400) : render();  // a menu that renders late
   });
-  input.addEventListener('mousedown', () => { opened = true; setTimeout(render, 0); });
+  input.addEventListener('mousedown', () => { opened = true; setTimeout(render, kind === 'delayed' ? 400 : 0); });
   input.addEventListener('input', render);
 }
 </script>

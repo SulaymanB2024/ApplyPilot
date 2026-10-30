@@ -318,7 +318,7 @@ class AutofillEngine:
                     field = replace(field, control_type="custom-dropdown", options=options)
                 enriched.append(field)
                 continue
-            if field.control_type != "custom-dropdown" or field.options:
+            if field.control_type not in ("custom-dropdown", "multi-select") or field.options:
                 enriched.append(field)
                 continue
             # Labels disambiguate controls on hosts that reuse generated ids.

@@ -608,3 +608,15 @@ def test_typeahead_shaped_controls_are_classified_by_their_options_first():
         current = next(field for field in engine.discover() if field.label.startswith("Will you now or in the future"))
         assert engine.verify(current, "No").status == FieldStatus.FILLED  # the committed-value readback
         browser.close()
+
+
+def test_option_probe_waits_for_a_late_menu_and_opens_multi_selects():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser, page, engine, fields = _greenhouse_typeahead(playwright)
+        assert fields["Which languages do you speak fluently?"].control_type == "multi-select"
+        enriched = {field.label.rstrip(" *"): field for field in engine.enumerate_options(list(fields.values()))}
+        assert enriched["Have you worked for this company before?"].options == ("Yes", "No")  # rendered 400 ms late
+        assert enriched["Which languages do you speak fluently?"].options == ("English", "French", "Spanish")
+        assert not page.evaluate("window.__submitted || false")
+        browser.close()
