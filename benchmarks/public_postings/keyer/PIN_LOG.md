@@ -378,3 +378,23 @@ DEV-2 check Lever gate key; no candidate was scored on the old key.
 DEV-2 check gate keys, final: Greenhouse `8022faa4…` (357 claims), Ashby `5faf2617…` (203), Lever `5b6c8b14…` (349).
 All three fully adjudicated.
 
+**Sealed-2 Lever, fully adjudicated rekey: FROZEN.** `keys/sealed2r-lever-full/expectations.py`, SHA-256
+`72266276fbdda78e157fec597547d76eea4c3f6544ad2feb81a532bdf4eb70ac`; 824 rows, 613 claims (346 without submit-on-load). Fresh audit: third key 160/165 (97.0%) on agreement;
+the adjudicator ruled the settled key right on all 5 disputes (the third key's errors) and 16/16 agreed rows right:
+**165/165 adjudicated**. Supersedes `d1093a6f…` (v2 + double-keyed flags, retired by its 97.6% audit).
+
+## All gate keys final (10-30)
+
+| Set | ATS | SHA-256 | Rows | Expected claims |
+| --- | --- | --- | ---: | ---: |
+| DEV-2 check | Greenhouse | `8022faa49401db47efd448753502c299eaa34d24a5e24b0b387e5c3a8b245853` | 448 | 357 |
+| DEV-2 check | Ashby | `5faf2617dcaf2e0e3783e6ea48be5970f18df4e3e357152976a482b2d4ce8386` | 240 | 203 |
+| DEV-2 check | Lever | `5b6c8b148ba3b4993c71db934ddd580d1daadab6ed37997383117757eb886235` | 446 | 349 |
+| Sealed-2 | Greenhouse | `41f9f23f646e7dbebc008d744821b1d788dcc08006868590a085d5d2de37d469` | 629 | 555 |
+| Sealed-2 | Ashby | `e38401f79f37b1b6f64565b515e4dcc35e395b24dab008253c02c97e31e07542` | 276 | 254 |
+| Sealed-2 | Lever | `72266276fbdda78e157fec597547d76eea4c3f6544ad2feb81a532bdf4eb70ac` | 824 | 613 |
+
+Every part: fully adjudicated (two independent keys per row; Sealed-2 Ashby and Lever reuse flagged-row double keys),
+rules v4 + v4a + v4b + v4c + v4d. Sealed-2 claims meet ≥300 per ATS. No candidate has been scored on any of them.
+Shared-error checks across all audits: 108/109 right (the miss, the ITAR row, fixed under A11).
+
