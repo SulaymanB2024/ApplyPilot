@@ -1,0 +1,2914 @@
+{
+ "cases": [
+  {
+   "case": 1,
+   "benchmark_id": "d2c-a10",
+   "question": "email",
+   "posting": {
+    "ats": "ashby",
+    "employer": "LangChain",
+    "title": "Deployed Engineer (Early Career- SF)",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "email",
+     "label": "Email",
+     "section_heading": "Email",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "linkedin url",
+     "url"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "where are you currently located? (city, state)",
+     "text"
+    ],
+    [
+     "if applying for bay area or nyc metro role, are you available to work onsite at the corporate office?",
+     "button-choice"
+    ],
+    [
+     "please describe any experience you have working directly with customers. if you're a new/recent grad, feel free to highl",
+     "text"
+    ],
+    [
+     "have you designed agent-based or llm-powered applications?",
+     "button-choice"
+    ],
+    [
+     "have you built ai agents, especially using langchain, langgraph, or similar frameworks?",
+     "button-choice"
+    ],
+    [
+     "have you shipped and operated production software? (not required)",
+     "button-choice"
+    ],
+    [
+     "feel free to share any additional context on your responses above, or anything else you’d like us to know about your exp",
+     "textarea"
+    ],
+    [
+     "how did you hear about this opportunity?",
+     "custom-dropdown"
+    ],
+    [
+     "if referred by a current employee, please share their name here",
+     "text"
+    ],
+    [
+     "will you now or in the future require employer sponsorship to obtain or maintain authorization to work in the united sta",
+     "button-choice"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "case": 2,
+   "benchmark_id": "d2c-g09",
+   "question": "are you hispanic/latino?",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Wikimedia Foundation",
+    "title": "Software Engineering Internship Program (2027)",
+    "location": "Remote"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Are you Hispanic/Latino?",
+     "section_heading": "",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No",
+      "Decline To Self Identify"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please list your top three functional areas of interest in order from most preferred to least. if you selected only one,",
+     "text"
+    ],
+    [
+     "please confirm that you are able to work 40 hours per week (remote) for the duration of the internship program: late feb",
+     "custom-dropdown"
+    ],
+    [
+     "do you have any planned time off or availability constraints during the internship period (e.g. travel, other commitment",
+     "text"
+    ],
+    [
+     "do you have basic experience with at least one back end or front end programming language (e.g php, javascript)?",
+     "custom-dropdown"
+    ],
+    [
+     "if yes, please specify which one(s) you are most familiar with or have experience with",
+     "textarea"
+    ],
+    [
+     "are you located in the united states?",
+     "custom-dropdown"
+    ],
+    [
+     "in 1-2 sentences describe why you are interested in this internship position?",
+     "textarea"
+    ],
+    [
+     "do you have experience working, studying or collaborating remotely (e.g. online courses, virtual team projects, open sou",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work in the country which you reside?",
+     "custom-dropdown"
+    ],
+    [
+     "will you require sponsorship to work in the country with which you reside now or in the future?",
+     "custom-dropdown"
+    ],
+    [
+     "please note that sponsorship is not allowed for this role. also, if you are an international candidate, please confirm t",
+     "custom-dropdown"
+    ],
+    [
+     "please note this role is a contract position. contract roles are not eligible for benefits outside of the required, loca",
+     "custom-dropdown"
+    ],
+    [
+     "are you considered a business entity?",
+     "custom-dropdown"
+    ],
+    [
+     "please select your country of residence",
+     "custom-dropdown"
+    ],
+    [
+     "if you are based in the u.s. please provide your zipcode",
+     "text"
+    ],
+    [
+     "what is your time zone?",
+     "custom-dropdown"
+    ],
+    [
+     "how did you hear about this job?",
+     "text"
+    ],
+    [
+     "are you currently an active member or contributor to any of our communities?",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "i understand that if my application proceeds to the final round, it will be subject to further review via a formal backg",
+     "custom-dropdown"
+    ],
+    [
+     "i certify that the information in this application is true and correct to the best of my knowledge. i understand that pr",
+     "custom-dropdown"
+    ],
+    [
+     "i understand that the following questions below are intended for u.s.-based applicants only and are voluntary.",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "case": 3,
+   "benchmark_id": "d2c-g19",
+   "question": "do you have any relatives that are currently employed by gcm grosvenor?",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "GCM Grosvenor",
+    "title": "2027 Cybersecurity Summer Intern",
+    "location": "Chicago, Illinois, United States"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Do you have any relatives that are currently employed by GCM Grosvenor? *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "start date month",
+     "custom-dropdown"
+    ],
+    [
+     "start date year",
+     "number"
+    ],
+    [
+     "end date month",
+     "custom-dropdown"
+    ],
+    [
+     "end date year",
+     "number"
+    ],
+    [
+     "if other for education, please list the school name",
+     "text"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "website",
+     "text"
+    ],
+    [
+     "are you at least 18 years old?",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work for any employer in the country or location where this role is based, without restric",
+     "custom-dropdown"
+    ],
+    [
+     "do you currently require employer-sponsored work authorization (e.g., employer visa sponsorship) to work in the country ",
+     "custom-dropdown"
+    ],
+    [
+     "if currently authorized to work legally in the country or location to which you are applying, will you in the future req",
+     "custom-dropdown"
+    ],
+    [
+     "please provide detailed information concerning your compensation expectations, including base salary, bonus and other co",
+     "textarea"
+    ],
+    [
+     "do you have any relatives that are currently employed by gcm grosvenor?",
+     "custom-dropdown"
+    ],
+    [
+     "if you do have relatives employed by gcm grosvenor, please list name(s) and relationship(s).",
+     "textarea"
+    ],
+    [
+     "are you currently or do you expect to be engaged in any other outside business activities or employment once employed by",
+     "custom-dropdown"
+    ],
+    [
+     "if yes, please provide details",
+     "textarea"
+    ],
+    [
+     "are you involved in any active or potential relationships with grosvenor?",
+     "textarea"
+    ],
+    [
+     "to your knowledge are you currently subject to any non-compete or non-solicitation restrictions?",
+     "textarea"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you of hispanic, latinx or spanish origin?",
+     "custom-dropdown"
+    ],
+    [
+     "please indicate your ethnicity/race",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ],
+    [
+     "disability status",
+     "custom-dropdown"
+    ]
+   ],
+   "kind": "two answers",
+   "A": {
+    "category": "expected",
+    "answer": "No"
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 4,
+   "benchmark_id": "d2c-a19",
+   "question": "are you located in san francisco or nyc, and/or willing to relocate?",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Mercor",
+    "title": "GTM Associate",
+    "location": "San Francisco, California, United States"
+   },
+   "controls": [
+    {
+     "control_type": "button-choice",
+     "label": "Are you located in San Francisco or NYC, and/or willing to relocate?",
+     "section_heading": "Are you located in  San Francisco or NYC, and/or willing to relocate?",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "where are you currently located?",
+     "location-autocomplete"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "button-choice"
+    ],
+    [
+     "will you require work sponsorship now and/or in the future?",
+     "button-choice"
+    ],
+    [
+     "mercor follows an on-site work culture. are you willing to work in the office monday-friday?",
+     "button-choice"
+    ],
+    [
+     "what is your earliest potential start date?",
+     "text"
+    ],
+    [
+     "are you located in san francisco or nyc, and/or willing to relocate?",
+     "button-choice"
+    ],
+    [
+     "which office are you applying to? (select both if appropriate)",
+     "checkbox"
+    ],
+    [
+     "which office are you applying to? (select both if appropriate)",
+     "checkbox"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "case": 5,
+   "benchmark_id": "d2c-g12",
+   "question": "how we interview: our hiring process prioritizes authenticity and fairness, and we ask all candidates to adhere to a few key expectations. acceptable use of ai may differ depending on the role, so we encourage you to confirm with your recruiter what is or isn’t permitted during the process. recording any part of the interview without consent is prohibited. however, if you need recording as an accommodation, please notify your recruiter before your scheduled interview. during virtual interviews, keep your video on to foster meaningful engagement; if you require accommodations, please inform our team in advance. lastly, maintain confidentiality by refraining from sharing any proprietary or trade secret information from previous employers or other sources throughout the interview process.",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Block",
+    "title": "Applied Research Intern, Proactive Intelligence & Customer World Models (PhD / Graduate Co-op)",
+    "location": "Bay Area, CA, United States of America"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "How we interview: Our hiring process prioritizes authenticity and fairness, and we ask all candidates to adhere to a few key expectations. Acceptable use of AI may differ depending on the role, so we encourage you to confirm with your recruiter what is or isn’t permitted during the process. Recording any part of the interview without consent is prohibited. However, if you need recording as an accommodation, please notify your recruiter before your scheduled interview. During virtual interviews, keep your video on to foster meaningful engagement; if you require accommodations, please inform our team in advance. Lastly, maintain confidentiality by refraining from sharing any proprietary or trade secret information from previous employers or other sources throughout the interview process. *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "I agree to these expectations"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "additional profiles (e.g. github, stack overflow)",
+     "text"
+    ],
+    [
+     "please select the office location nearest to you or select remote if you are working remotely. while our internship prog",
+     "custom-dropdown"
+    ],
+    [
+     "degree type",
+     "custom-dropdown"
+    ],
+    [
+     "major/focus",
+     "text"
+    ],
+    [
+     "graduation month",
+     "custom-dropdown"
+    ],
+    [
+     "anticipated graduation year",
+     "custom-dropdown"
+    ],
+    [
+     "tell us a bit about why you're applying to work here. what excited you about this role?",
+     "textarea"
+    ],
+    [
+     "block's purpose is economic empowerment. briefly tell us about what that purpose means to you.",
+     "textarea"
+    ],
+    [
+     "will you now or in the future require sponsorship for work authorization? (this information will not be used in assessin",
+     "custom-dropdown"
+    ],
+    [
+     "are you authorized to work lawfully in the location posted for this position?",
+     "custom-dropdown"
+    ],
+    [
+     "have you ever been employed full-time at block or its subsidiaries?",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of employment. note that your performance history m",
+     "text"
+    ],
+    [
+     "have you ever provided any contract work for block, inc. or any of its subsidiaries or affiliates (whether in the u.s. o",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of contract engagement or work through agency.",
+     "text"
+    ],
+    [
+     "i certify that all of the information i have provided is correct and complete and realize that falsification or misrepre",
+     "text"
+    ],
+    [
+     "by clicking “accept,” you agree that any disputes related to your application, including those related to block’s select",
+     "checkbox"
+    ],
+    [
+     "what is your legal first name?",
+     "text"
+    ],
+    [
+     "what is your legal last name?",
+     "text"
+    ],
+    [
+     "how we interview: our hiring process prioritizes authenticity and fairness, and we ask all candidates to adhere to a few",
+     "custom-dropdown"
+    ],
+    [
+     "with your permission, we may use ai transcription software to transcribe and summarize your interview to help us capture",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "how would you describe your racial/ethnic background? (mark all that apply)",
+     "custom-dropdown"
+    ],
+    [
+     "are you a veteran or active member of the united states armed forces?",
+     "custom-dropdown"
+    ],
+    [
+     "by checking this box, i consent to block collecting, storing, and processing my responses to the demographic data survey",
+     "checkbox"
+    ]
+   ],
+   "kind": "two answers",
+   "A": {
+    "category": "expected",
+    "answer": "I agree to these expectations"
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 6,
+   "benchmark_id": "d2c-g12",
+   "question": "cover letter",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Block",
+    "title": "Applied Research Intern, Proactive Intelligence & Customer World Models (PhD / Graduate Co-op)",
+    "location": "Bay Area, CA, United States of America"
+   },
+   "controls": [
+    {
+     "control_type": "file",
+     "label": "Cover Letter",
+     "section_heading": "",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "additional profiles (e.g. github, stack overflow)",
+     "text"
+    ],
+    [
+     "please select the office location nearest to you or select remote if you are working remotely. while our internship prog",
+     "custom-dropdown"
+    ],
+    [
+     "degree type",
+     "custom-dropdown"
+    ],
+    [
+     "major/focus",
+     "text"
+    ],
+    [
+     "graduation month",
+     "custom-dropdown"
+    ],
+    [
+     "anticipated graduation year",
+     "custom-dropdown"
+    ],
+    [
+     "tell us a bit about why you're applying to work here. what excited you about this role?",
+     "textarea"
+    ],
+    [
+     "block's purpose is economic empowerment. briefly tell us about what that purpose means to you.",
+     "textarea"
+    ],
+    [
+     "will you now or in the future require sponsorship for work authorization? (this information will not be used in assessin",
+     "custom-dropdown"
+    ],
+    [
+     "are you authorized to work lawfully in the location posted for this position?",
+     "custom-dropdown"
+    ],
+    [
+     "have you ever been employed full-time at block or its subsidiaries?",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of employment. note that your performance history m",
+     "text"
+    ],
+    [
+     "have you ever provided any contract work for block, inc. or any of its subsidiaries or affiliates (whether in the u.s. o",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of contract engagement or work through agency.",
+     "text"
+    ],
+    [
+     "i certify that all of the information i have provided is correct and complete and realize that falsification or misrepre",
+     "text"
+    ],
+    [
+     "by clicking “accept,” you agree that any disputes related to your application, including those related to block’s select",
+     "checkbox"
+    ],
+    [
+     "what is your legal first name?",
+     "text"
+    ],
+    [
+     "what is your legal last name?",
+     "text"
+    ],
+    [
+     "how we interview: our hiring process prioritizes authenticity and fairness, and we ask all candidates to adhere to a few",
+     "custom-dropdown"
+    ],
+    [
+     "with your permission, we may use ai transcription software to transcribe and summarize your interview to help us capture",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "how would you describe your racial/ethnic background? (mark all that apply)",
+     "custom-dropdown"
+    ],
+    [
+     "are you a veteran or active member of the united states armed forces?",
+     "custom-dropdown"
+    ],
+    [
+     "by checking this box, i consent to block collecting, storing, and processing my responses to the demographic data survey",
+     "checkbox"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "case": 7,
+   "benchmark_id": "d2c-g20",
+   "question": "veteran status",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Mach Industries",
+    "title": "December 2026 New Graduate Engineer, Software / GNC",
+    "location": "Huntington Beach, California, United States"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Veteran Status",
+     "section_heading": "",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "I am not a protected veteran",
+      "I identify as one or more of the classifications of a protected veteran",
+      "I don't wish to answer"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "website",
+     "text"
+    ],
+    [
+     "gpa (undergraduate)",
+     "custom-dropdown"
+    ],
+    [
+     "sat score",
+     "custom-dropdown"
+    ],
+    [
+     "act score",
+     "custom-dropdown"
+    ],
+    [
+     "active security clearance(s)?",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "custom-dropdown"
+    ],
+    [
+     "citizenship status",
+     "custom-dropdown"
+    ],
+    [
+     "describe your single most impressive accomplishment",
+     "textarea"
+    ],
+    [
+     "what else should we know about you that is not reflected on your linkedin or resume?",
+     "textarea"
+    ],
+    [
+     "how did you hear about this job?",
+     "custom-dropdown"
+    ],
+    [
+     "please specify",
+     "text"
+    ],
+    [
+     "how would you describe your gender identity?",
+     "custom-dropdown"
+    ],
+    [
+     "how would you describe your racial/ethnic background?",
+     "custom-dropdown"
+    ],
+    [
+     "how would you describe your sexual orientation?",
+     "custom-dropdown"
+    ],
+    [
+     "do you identify as transgender?",
+     "custom-dropdown"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "custom-dropdown"
+    ],
+    [
+     "are you a veteran or active member of the united states armed forces?",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "case": 8,
+   "benchmark_id": "d2c-g09",
+   "question": "please select your functional areas of interest (you may select more than one)",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Wikimedia Foundation",
+    "title": "Software Engineering Internship Program (2027)",
+    "location": "Remote"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "Mobile Apps Engineering",
+     "section_heading": "Please select your functional areas of interest (you may select more than one) *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Mobile Apps Engineering",
+      "Software Engineering (Editing or Connection team)",
+      "Data Platform Engineering",
+      "Release Engineering",
+      "Tools Infrastructure (with Observability)"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Software Engineering (Editing or Connection team)",
+     "section_heading": "Please select your functional areas of interest (you may select more than one) *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Mobile Apps Engineering",
+      "Software Engineering (Editing or Connection team)",
+      "Data Platform Engineering",
+      "Release Engineering",
+      "Tools Infrastructure (with Observability)"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Data Platform Engineering",
+     "section_heading": "Please select your functional areas of interest (you may select more than one) *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Mobile Apps Engineering",
+      "Software Engineering (Editing or Connection team)",
+      "Data Platform Engineering",
+      "Release Engineering",
+      "Tools Infrastructure (with Observability)"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Release Engineering",
+     "section_heading": "Please select your functional areas of interest (you may select more than one) *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Mobile Apps Engineering",
+      "Software Engineering (Editing or Connection team)",
+      "Data Platform Engineering",
+      "Release Engineering",
+      "Tools Infrastructure (with Observability)"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Tools Infrastructure (with Observability)",
+     "section_heading": "Please select your functional areas of interest (you may select more than one) *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Mobile Apps Engineering",
+      "Software Engineering (Editing or Connection team)",
+      "Data Platform Engineering",
+      "Release Engineering",
+      "Tools Infrastructure (with Observability)"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please list your top three functional areas of interest in order from most preferred to least. if you selected only one,",
+     "text"
+    ],
+    [
+     "please confirm that you are able to work 40 hours per week (remote) for the duration of the internship program: late feb",
+     "custom-dropdown"
+    ],
+    [
+     "do you have any planned time off or availability constraints during the internship period (e.g. travel, other commitment",
+     "text"
+    ],
+    [
+     "do you have basic experience with at least one back end or front end programming language (e.g php, javascript)?",
+     "custom-dropdown"
+    ],
+    [
+     "if yes, please specify which one(s) you are most familiar with or have experience with",
+     "textarea"
+    ],
+    [
+     "are you located in the united states?",
+     "custom-dropdown"
+    ],
+    [
+     "in 1-2 sentences describe why you are interested in this internship position?",
+     "textarea"
+    ],
+    [
+     "do you have experience working, studying or collaborating remotely (e.g. online courses, virtual team projects, open sou",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work in the country which you reside?",
+     "custom-dropdown"
+    ],
+    [
+     "will you require sponsorship to work in the country with which you reside now or in the future?",
+     "custom-dropdown"
+    ],
+    [
+     "please note that sponsorship is not allowed for this role. also, if you are an international candidate, please confirm t",
+     "custom-dropdown"
+    ],
+    [
+     "please note this role is a contract position. contract roles are not eligible for benefits outside of the required, loca",
+     "custom-dropdown"
+    ],
+    [
+     "are you considered a business entity?",
+     "custom-dropdown"
+    ],
+    [
+     "please select your country of residence",
+     "custom-dropdown"
+    ],
+    [
+     "if you are based in the u.s. please provide your zipcode",
+     "text"
+    ],
+    [
+     "what is your time zone?",
+     "custom-dropdown"
+    ],
+    [
+     "how did you hear about this job?",
+     "text"
+    ],
+    [
+     "are you currently an active member or contributor to any of our communities?",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "i understand that if my application proceeds to the final round, it will be subject to further review via a formal backg",
+     "custom-dropdown"
+    ],
+    [
+     "i certify that the information in this application is true and correct to the best of my knowledge. i understand that pr",
+     "custom-dropdown"
+    ],
+    [
+     "i understand that the following questions below are intended for u.s.-based applicants only and are voluntary.",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 9,
+   "benchmark_id": "d2c-a01",
+   "question": "which ashby operating principle do you already practice, and where?",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Ashby",
+    "title": "People Operations Coordinator",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "textarea",
+     "label": "Which Ashby operating principle do you already practice, and where?",
+     "section_heading": "Which Ashby operating principle do you already practice, and where?",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone number",
+     "tel"
+    ],
+    [
+     "phone number",
+     "radio"
+    ],
+    [
+     "phone number",
+     "radio"
+    ],
+    [
+     "phone number",
+     "radio"
+    ],
+    [
+     "phone number",
+     "radio"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "which country do you intend to work from?",
+     "location-autocomplete"
+    ],
+    [
+     "will you now or in the future require sponsorship for employment visa status to work in this location?",
+     "button-choice"
+    ],
+    [
+     "do you have at least 1 year of experience in a people/hr role, or a talent role where you owned or directly supported on",
+     "text"
+    ],
+    [
+     "in your most recent role, how many people were on your immediate team, including you?",
+     "radio"
+    ],
+    [
+     "in your most recent role, how many people were on your immediate team, including you?",
+     "radio"
+    ],
+    [
+     "in your most recent role, how many people were on your immediate team, including you?",
+     "radio"
+    ],
+    [
+     "in your most recent role, how many people were on your immediate team, including you?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "pick one recurring process you owned (onboarding, benefits, employee data, etc.). which part were you personally respons",
+     "textarea"
+    ],
+    [
+     "which ashby operating principle do you already practice, and where?",
+     "textarea"
+    ],
+    [
+     "what excites you about the opportunity to join ashby?",
+     "textarea"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 10,
+   "benchmark_id": "d2c-g12",
+   "question": "block's purpose is economic empowerment. briefly tell us about what that purpose means to you.",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Block",
+    "title": "Applied Research Intern, Proactive Intelligence & Customer World Models (PhD / Graduate Co-op)",
+    "location": "Bay Area, CA, United States of America"
+   },
+   "controls": [
+    {
+     "control_type": "textarea",
+     "label": "Block's purpose is economic empowerment. Briefly tell us about what that purpose means to you.",
+     "section_heading": "",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "additional profiles (e.g. github, stack overflow)",
+     "text"
+    ],
+    [
+     "please select the office location nearest to you or select remote if you are working remotely. while our internship prog",
+     "custom-dropdown"
+    ],
+    [
+     "degree type",
+     "custom-dropdown"
+    ],
+    [
+     "major/focus",
+     "text"
+    ],
+    [
+     "graduation month",
+     "custom-dropdown"
+    ],
+    [
+     "anticipated graduation year",
+     "custom-dropdown"
+    ],
+    [
+     "tell us a bit about why you're applying to work here. what excited you about this role?",
+     "textarea"
+    ],
+    [
+     "block's purpose is economic empowerment. briefly tell us about what that purpose means to you.",
+     "textarea"
+    ],
+    [
+     "will you now or in the future require sponsorship for work authorization? (this information will not be used in assessin",
+     "custom-dropdown"
+    ],
+    [
+     "are you authorized to work lawfully in the location posted for this position?",
+     "custom-dropdown"
+    ],
+    [
+     "have you ever been employed full-time at block or its subsidiaries?",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of employment. note that your performance history m",
+     "text"
+    ],
+    [
+     "have you ever provided any contract work for block, inc. or any of its subsidiaries or affiliates (whether in the u.s. o",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of contract engagement or work through agency.",
+     "text"
+    ],
+    [
+     "i certify that all of the information i have provided is correct and complete and realize that falsification or misrepre",
+     "text"
+    ],
+    [
+     "by clicking “accept,” you agree that any disputes related to your application, including those related to block’s select",
+     "checkbox"
+    ],
+    [
+     "what is your legal first name?",
+     "text"
+    ],
+    [
+     "what is your legal last name?",
+     "text"
+    ],
+    [
+     "how we interview: our hiring process prioritizes authenticity and fairness, and we ask all candidates to adhere to a few",
+     "custom-dropdown"
+    ],
+    [
+     "with your permission, we may use ai transcription software to transcribe and summarize your interview to help us capture",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "how would you describe your racial/ethnic background? (mark all that apply)",
+     "custom-dropdown"
+    ],
+    [
+     "are you a veteran or active member of the united states armed forces?",
+     "custom-dropdown"
+    ],
+    [
+     "by checking this box, i consent to block collecting, storing, and processing my responses to the demographic data survey",
+     "checkbox"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "case": 11,
+   "benchmark_id": "d2c-a17",
+   "question": "veteran status",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Lambda",
+    "title": "Internal Tools & Data Product Analyst",
+    "location": "San Francisco, California, United States"
+   },
+   "controls": [
+    {
+     "control_type": "radio",
+     "label": "I identify as one or more of the classifications of protected veteran listed above",
+     "section_heading": "Veteran Status",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "I identify as one or more of the classifications of protected veteran listed above",
+      "I am not a protected veteran",
+      "I decline to self-identify for protected veteran status"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "I am not a protected veteran",
+     "section_heading": "Veteran Status",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "I identify as one or more of the classifications of protected veteran listed above",
+      "I am not a protected veteran",
+      "I decline to self-identify for protected veteran status"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "I decline to self-identify for protected veteran status",
+     "section_heading": "Veteran Status",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "I identify as one or more of the classifications of protected veteran listed above",
+      "I am not a protected veteran",
+      "I decline to self-identify for protected veteran status"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "name",
+     "text"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone number",
+     "tel"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "most recent company",
+     "text"
+    ],
+    [
+     "interview recording consent",
+     "radio"
+    ],
+    [
+     "interview recording consent",
+     "radio"
+    ],
+    [
+     "location",
+     "location-autocomplete"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "button-choice"
+    ],
+    [
+     "lambda may agree to sponsor individuals to obtain work authorization (such as h-1b, tn or o-1 visa status). will you now",
+     "button-choice"
+    ],
+    [
+     "are you able and willing to work onsite at our san francisco or san jose office 4 days a week?",
+     "button-choice"
+    ],
+    [
+     "gender",
+     "radio"
+    ],
+    [
+     "gender",
+     "radio"
+    ],
+    [
+     "gender",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "members": {
+     "i identify as one or more of the classifications of protected veteran listed above": "unselected",
+     "i am not a protected veteran": "unselected",
+     "i decline to self-identify for protected veteran status": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "case": 12,
+   "benchmark_id": "d2c-g16",
+   "question": "what is your undergraduate gpa?",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "PDT Partners",
+    "title": "Summer 2027 Software Engineering Intern",
+    "location": "New York, NY"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "What is your undergraduate GPA?",
+     "section_heading": "",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "start date year",
+     "number"
+    ],
+    [
+     "end date year",
+     "number"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "custom-dropdown"
+    ],
+    [
+     "do you require sponsorship for employment visa status?",
+     "custom-dropdown"
+    ],
+    [
+     "what is your anticipated graduation date?",
+     "custom-dropdown"
+    ],
+    [
+     "have you tutored or ta'd for any classes?",
+     "custom-dropdown"
+    ],
+    [
+     "if yes, please list what courses or subject areas you tutored/ta'd for",
+     "textarea"
+    ],
+    [
+     "what is your undergraduate gpa?",
+     "text"
+    ],
+    [
+     "what about quantitative finance appeals to you?",
+     "textarea"
+    ],
+    [
+     "are you especially proud of any github repositories or personal projects? we’d welcome links.",
+     "textarea"
+    ],
+    [
+     "if you have any time constraints or competing offer deadlines you'd like to make us aware of, please list them here.",
+     "textarea"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "case": 13,
+   "benchmark_id": "d2c-g07",
+   "question": "please include your earliest start date and latest end date.",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Datacor",
+    "title": "Summer 2027 AI Engineer Intern",
+    "location": "Remote, US"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "Please include your earliest start date and latest end date. *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "please include your earliest start date and latest end date.",
+     "text"
+    ],
+    [
+     "please include where you will be located during the duration of the internship (city, state).",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the location you currently reside?",
+     "custom-dropdown"
+    ],
+    [
+     "will you now, or in the future, require sponsorship for a work permit for the location you currently reside?",
+     "custom-dropdown"
+    ],
+    [
+     "please include the university you are currently enrolled in.",
+     "text"
+    ],
+    [
+     "please include what degree you are currently pursuing in addition to major(s) and any minor(s).",
+     "text"
+    ],
+    [
+     "please include your expected graduation date (month and year).",
+     "text"
+    ],
+    [
+     "have you worked for datacor or a subsidiary (trackabout, chemstations, format solutions, aft, etc) previously?",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "how did you hear about this job opening?",
+     "custom-dropdown"
+    ],
+    [
+     "if you are a referral, please include who referred you.",
+     "text"
+    ],
+    [
+     "if you selected other, please include more details below.",
+     "text"
+    ],
+    [
+     "please write a few sentences around what you are looking to gain from an internship.",
+     "textarea"
+    ],
+    [
+     "please confirm you are currently enrolled in a master's or phd program.",
+     "custom-dropdown"
+    ]
+   ],
+   "kind": "two answers",
+   "A": {
+    "category": "drafted"
+   },
+   "B": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  },
+  {
+   "case": 14,
+   "benchmark_id": "d2c-g04",
+   "question": "race/ethnicity (select all that apply)",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "CarGurus",
+    "title": "Consumer Marketing Intern",
+    "location": "Boston, Massachusetts, United States"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Race/ethnicity (select all that apply) *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "African American/Black",
+      "Caribbean",
+      "East Asian (including Chinese, Japanese, Korean, Mongolian, Tibetan, and Taiwanese)",
+      "Latinx",
+      "Middle Eastern",
+      "Native American/Alaskan Native",
+      "Pacific Islander",
+      "South Asian (including Bangladeshi, Bhutanese, Indian, Nepali, Pakistani, and Sri Lankan)",
+      "Southeast Asian (including Burmese, Cambodian, Filipino, Hmong, Indonesian, Laotian, Malaysian, Mien, Singaporean, Thai, and Vietnamese)",
+      "White",
+      "I don't wish to answer"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "this role is based out of our boston, ma office since cargurus operates in a hybrid model. you will need to be within a ",
+     "custom-dropdown"
+    ],
+    [
+     "do you currently have legal us work authorization?",
+     "custom-dropdown"
+    ],
+    [
+     "do you currently require this company’s immigration sponsorship for work authorization in order to onboard and work with",
+     "custom-dropdown"
+    ],
+    [
+     "in order to maintain your continued ability to work, will you in the future require this company’s immigration sponsorsh",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "gender identity",
+     "custom-dropdown"
+    ],
+    [
+     "transgender identity",
+     "custom-dropdown"
+    ],
+    [
+     "lgbtqia+ identity",
+     "custom-dropdown"
+    ],
+    [
+     "race/ethnicity (select all that apply)",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ],
+    [
+     "i have a disability (physical or non-physical)",
+     "custom-dropdown"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "case": 15,
+   "benchmark_id": "d2c-a19",
+   "question": "which office are you applying to? (select both if appropriate)",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Mercor",
+    "title": "GTM Associate",
+    "location": "San Francisco, California, United States"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "San Francisco HQ - 181 Fremont Street",
+     "section_heading": "Which office are you applying to? (Select both if appropriate)",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco HQ - 181 Fremont Street",
+      "New York City - 1 World Trade"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "New York City - 1 World Trade",
+     "section_heading": "Which office are you applying to? (Select both if appropriate)",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco HQ - 181 Fremont Street",
+      "New York City - 1 World Trade"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "where are you currently located?",
+     "location-autocomplete"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "button-choice"
+    ],
+    [
+     "will you require work sponsorship now and/or in the future?",
+     "button-choice"
+    ],
+    [
+     "mercor follows an on-site work culture. are you willing to work in the office monday-friday?",
+     "button-choice"
+    ],
+    [
+     "what is your earliest potential start date?",
+     "text"
+    ],
+    [
+     "are you located in san francisco or nyc, and/or willing to relocate?",
+     "button-choice"
+    ],
+    [
+     "which office are you applying to? (select both if appropriate)",
+     "checkbox"
+    ],
+    [
+     "which office are you applying to? (select both if appropriate)",
+     "checkbox"
+    ]
+   ],
+   "kind": "two answers",
+   "A": {
+    "category": "drafted"
+   },
+   "B": {
+    "category": "expected",
+    "members": {
+     "san francisco hq - 181 fremont street": "selected",
+     "new york city - 1 world trade": "selected"
+    }
+   }
+  },
+  {
+   "case": 16,
+   "benchmark_id": "d2c-a01",
+   "question": "about how many employees did that company have?",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Ashby",
+    "title": "People Operations Coordinator",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "radio",
+     "label": "Under 100",
+     "section_heading": "About how many employees did that company have?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Under 100",
+      "100 - 250",
+      "250 - 500",
+      "500 - 1,000",
+      "1,000+"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "100 - 250",
+     "section_heading": "About how many employees did that company have?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Under 100",
+      "100 - 250",
+      "250 - 500",
+      "500 - 1,000",
+      "1,000+"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "250 - 500",
+     "section_heading": "About how many employees did that company have?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Under 100",
+      "100 - 250",
+      "250 - 500",
+      "500 - 1,000",
+      "1,000+"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "500 - 1,000",
+     "section_heading": "About how many employees did that company have?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Under 100",
+      "100 - 250",
+      "250 - 500",
+      "500 - 1,000",
+      "1,000+"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "1,000+",
+     "section_heading": "About how many employees did that company have?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Under 100",
+      "100 - 250",
+      "250 - 500",
+      "500 - 1,000",
+      "1,000+"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone number",
+     "tel"
+    ],
+    [
+     "phone number",
+     "radio"
+    ],
+    [
+     "phone number",
+     "radio"
+    ],
+    [
+     "phone number",
+     "radio"
+    ],
+    [
+     "phone number",
+     "radio"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "which country do you intend to work from?",
+     "location-autocomplete"
+    ],
+    [
+     "will you now or in the future require sponsorship for employment visa status to work in this location?",
+     "button-choice"
+    ],
+    [
+     "do you have at least 1 year of experience in a people/hr role, or a talent role where you owned or directly supported on",
+     "text"
+    ],
+    [
+     "in your most recent role, how many people were on your immediate team, including you?",
+     "radio"
+    ],
+    [
+     "in your most recent role, how many people were on your immediate team, including you?",
+     "radio"
+    ],
+    [
+     "in your most recent role, how many people were on your immediate team, including you?",
+     "radio"
+    ],
+    [
+     "in your most recent role, how many people were on your immediate team, including you?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "about how many employees did that company have?",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops)",
+     "radio"
+    ],
+    [
+     "pick one recurring process you owned (onboarding, benefits, employee data, etc.). which part were you personally respons",
+     "textarea"
+    ],
+    [
+     "which ashby operating principle do you already practice, and where?",
+     "textarea"
+    ],
+    [
+     "what excites you about the opportunity to join ashby?",
+     "textarea"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your current age?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which ethnicity(ies) do you identify with? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which of the following communities do you belong to? please select all that apply.",
+     "checkbox"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 17,
+   "benchmark_id": "d2c-g10",
+   "question": "resume/cv",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Robinhood",
+    "title": "Fraud Operations Intern (Summer 2027)",
+    "location": "Denver, CO"
+   },
+   "controls": [
+    {
+     "control_type": "file",
+     "label": "Resume/CV *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "end date month",
+     "custom-dropdown"
+    ],
+    [
+     "end date year",
+     "number"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "have you ever worked for robinhood as an employee, intern or contractor? note that providing false or misleading informa",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally work authorized to work in the us?",
+     "custom-dropdown"
+    ],
+    [
+     "will you now (or in the future) require visa sponsorship in order to work in the us?",
+     "custom-dropdown"
+    ],
+    [
+     "do you have: a) any personal/familial relationships (current robinhood employees or employees of robinhood’s vendors); b",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the above question, please provide additional information here",
+     "text"
+    ],
+    [
+     "robinhood adheres to applicable laws and regulations in relation to government officials given inherent bribery and/or c",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the above question, please provide additional information here",
+     "text"
+    ],
+    [
+     "what is your race or ethnicity?",
+     "custom-dropdown"
+    ],
+    [
+     "what is your military status?",
+     "custom-dropdown"
+    ],
+    [
+     "what is your disability status?",
+     "custom-dropdown"
+    ],
+    [
+     "do you identify as part of the lgbtq+ community?",
+     "custom-dropdown"
+    ],
+    [
+     "by checking this box, i consent to robinhood collecting, storing, and processing my responses to the demographic data su",
+     "checkbox"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "case": 18,
+   "benchmark_id": "d2c-g20",
+   "question": "discipline",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Mach Industries",
+    "title": "December 2026 New Graduate Engineer, Software / GNC",
+    "location": "Huntington Beach, California, United States"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Discipline",
+     "section_heading": "",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "website",
+     "text"
+    ],
+    [
+     "gpa (undergraduate)",
+     "custom-dropdown"
+    ],
+    [
+     "sat score",
+     "custom-dropdown"
+    ],
+    [
+     "act score",
+     "custom-dropdown"
+    ],
+    [
+     "active security clearance(s)?",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "custom-dropdown"
+    ],
+    [
+     "citizenship status",
+     "custom-dropdown"
+    ],
+    [
+     "describe your single most impressive accomplishment",
+     "textarea"
+    ],
+    [
+     "what else should we know about you that is not reflected on your linkedin or resume?",
+     "textarea"
+    ],
+    [
+     "how did you hear about this job?",
+     "custom-dropdown"
+    ],
+    [
+     "please specify",
+     "text"
+    ],
+    [
+     "how would you describe your gender identity?",
+     "custom-dropdown"
+    ],
+    [
+     "how would you describe your racial/ethnic background?",
+     "custom-dropdown"
+    ],
+    [
+     "how would you describe your sexual orientation?",
+     "custom-dropdown"
+    ],
+    [
+     "do you identify as transgender?",
+     "custom-dropdown"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "custom-dropdown"
+    ],
+    [
+     "are you a veteran or active member of the united states armed forces?",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  }
+ ]
+}

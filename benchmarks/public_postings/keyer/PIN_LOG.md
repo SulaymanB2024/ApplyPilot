@@ -228,3 +228,21 @@ byte-identical). Lever: 446 rows, keyer v2 384 / hand 62, 353 expected claims (2
 submit-on-load), 0 unscorable, `validate_key` clean, `key_lint` none. `keys/dev2-check-lever/expectations.py`
 SHA-256 `3ffabbc9d7aa0011f8c5d35dad4b86ae6a643e380cc9b25d8ce25628776e67da`. The blind measurement's candidate rows are this key's rows for the 160 drawn keys.
 
+### DEV-2 check Greenhouse and Ashby third-key audits: both below 98%, not frozen
+
+Third keys (fresh subagents, v4 + v4a; each read only its own directory) and one unlabelled
+adjudicator over every disagreement plus a seeded 10% of agreeing rows (`audits/`):
+
+| Part | `audit_keys` agreement | Disputes ruled against this key | Shared-error check |
+| --- | --- | --- | --- |
+| Greenhouse | 87/90 (96.7%), below 98% | 3 of 3 | 9/9 agreed rows right |
+| Ashby | 47/48 (97.9%), below 98% | 1 of 1 | 5/5 agreed rows right |
+
+The four: keyer v1 routed "relatives currently employed by <company>" to worked-here-before ("No";
+2.7, drafted) and an AI-interview-policy agreement to 2.4 because its text mentions accommodation
+(2.5 accept); two hand-keyed rows (earliest start and latest end date: "June 1, 2027"; "which office
+are you applying to (select both if appropriate)": drafted). The last contradicts the measurement's
+adjudicator, which ruled the same pattern "select every office" three times: the rules don't settle
+"which office(s)" questions. Proposed to the review: fully adjudicated keying for these parts and an
+A10 ruling on office questions.
+

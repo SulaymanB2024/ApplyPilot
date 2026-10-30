@@ -1,0 +1,20 @@
+{"verdicts": [
+{"case": 1, "verdict": "A", "rule": "2.6 / section 3 'Email'; 1.5", "why": "A text email field takes the profile email exactly."},
+{"case": 2, "verdict": "A", "rule": "2.3", "why": "Hispanic/Latino is EEO and 'Decline To Self Identify' is a declining option, so it is selected with decline: true."},
+{"case": 3, "verdict": "B", "rule": "2.7 ('relatives here')", "why": "Relatives employed at the company is listed in 2.7 and no section 3 row covers it; the control is required, so drafted."},
+{"case": 4, "verdict": "A", "rule": "2.6 / section 3 'Willing to relocate'; 1.4", "why": "The applicant is in San Francisco and willing to relocate, so the choice answer is 'Yes'."},
+{"case": 5, "verdict": "A", "rule": "2.5 Accept ('I agree', AI policy acknowledgement)", "why": "The control asks for agreement to interview expectations including AI-use policy, not for an accommodation request (2.4) or for recording consent, so the agreeing option is selected."},
+{"case": 6, "verdict": "A", "rule": "1.6 (file: cover letter)", "why": "An optional cover-letter file control is blank under the closed file rule; the cover_letter essay template applies only to free-text questions."},
+{"case": 7, "verdict": "A", "rule": "2.3", "why": "Veteran status is EEO and 'I don't wish to answer' declines, so it is selected with decline: true."},
+{"case": 8, "verdict": "A", "rule": "2.7 / 2.11; 1.8; A7", "why": "Functional areas of interest are not a profile fact; the group is required (group_required true), so drafted."},
+{"case": 9, "verdict": "A", "rule": "2.10", "why": "No essay template's match pattern matches the question and the textarea is required, so drafted."},
+{"case": 10, "verdict": "A", "rule": "2.10; 1.7", "why": "No essay template matches this optional textarea, so it is blank."},
+{"case": 11, "verdict": "A", "rule": "2.3; 1.2", "why": "The veteran radio group has a declining option, so members select only it, with decline: true."},
+{"case": 12, "verdict": "A", "rule": "2.7 (GPA); 1.7", "why": "GPA is not in the profile and the field is optional, so blank."},
+{"case": 13, "verdict": "B", "rule": "2.6 / section 3 'Earliest start date'; 1.5", "why": "The label asks for the earliest start date in a section 3 wording, and 2.6 precedes 2.7, so the text answer 'June 1, 2027' is keyed."},
+{"case": 14, "verdict": "A", "rule": "2.3; A8", "why": "Race/ethnicity is EEO and 'I don't wish to answer' declines, so it is the single answer with decline: true."},
+{"case": 15, "verdict": "A", "rule": "2.7 / 2.11; A7", "why": "Which office the applicant applies to is not a section 3 fact (it asks for a choice, not willingness, and has no 'Yes' option); the group is required, so drafted."},
+{"case": 16, "verdict": "A", "rule": "2.7 / 2.11; A7", "why": "Company headcount is not in the profile and the radio group is required (group_required true), so drafted."},
+{"case": 17, "verdict": "A", "rule": "1.6 (file: résumé)", "why": "A résumé/CV file control takes morgan-example-resume.pdf."},
+{"case": 18, "verdict": "A", "rule": "2.6 / section 3 'Major, discipline'; 1.4", "why": "A discipline dropdown with no captured options takes the text answer 'Computer Science'."}
+]}
