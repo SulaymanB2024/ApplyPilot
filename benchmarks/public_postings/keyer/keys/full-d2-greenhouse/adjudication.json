@@ -1,0 +1,1441 @@
+{
+ "cases": [
+  {
+   "case": 1,
+   "kind": "two answers",
+   "benchmark_id": "d2c-g09",
+   "question": "i understand that the following questions below are intended for u.s.-based applicants only and are voluntary.",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Wikimedia Foundation",
+    "title": "Software Engineering Internship Program (2027)",
+    "location": "Remote"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "I understand that the following questions below are intended for U.S.-based applicants only and are voluntary. *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please list your top three functional areas of interest in order from most preferred to least. if you selected only one,",
+     "text"
+    ],
+    [
+     "please confirm that you are able to work 40 hours per week (remote) for the duration of the internship program: late feb",
+     "custom-dropdown"
+    ],
+    [
+     "do you have any planned time off or availability constraints during the internship period (e.g. travel, other commitment",
+     "text"
+    ],
+    [
+     "do you have basic experience with at least one back end or front end programming language (e.g php, javascript)?",
+     "custom-dropdown"
+    ],
+    [
+     "if yes, please specify which one(s) you are most familiar with or have experience with",
+     "textarea"
+    ],
+    [
+     "are you located in the united states?",
+     "custom-dropdown"
+    ],
+    [
+     "in 1-2 sentences describe why you are interested in this internship position?",
+     "textarea"
+    ],
+    [
+     "do you have experience working, studying or collaborating remotely (e.g. online courses, virtual team projects, open sou",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work in the country which you reside?",
+     "custom-dropdown"
+    ],
+    [
+     "will you require sponsorship to work in the country with which you reside now or in the future?",
+     "custom-dropdown"
+    ],
+    [
+     "please note that sponsorship is not allowed for this role. also, if you are an international candidate, please confirm t",
+     "custom-dropdown"
+    ],
+    [
+     "please note this role is a contract position. contract roles are not eligible for benefits outside of the required, loca",
+     "custom-dropdown"
+    ],
+    [
+     "are you considered a business entity?",
+     "custom-dropdown"
+    ],
+    [
+     "please select your country of residence",
+     "custom-dropdown"
+    ],
+    [
+     "if you are based in the u.s. please provide your zipcode",
+     "text"
+    ],
+    [
+     "what is your time zone?",
+     "custom-dropdown"
+    ],
+    [
+     "how did you hear about this job?",
+     "text"
+    ],
+    [
+     "are you currently an active member or contributor to any of our communities?",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "i understand that if my application proceeds to the final round, it will be subject to further review via a formal backg",
+     "custom-dropdown"
+    ],
+    [
+     "i certify that the information in this application is true and correct to the best of my knowledge. i understand that pr",
+     "custom-dropdown"
+    ],
+    [
+     "i understand that the following questions below are intended for u.s.-based applicants only and are voluntary.",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "Yes"
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 2,
+   "kind": "two answers",
+   "benchmark_id": "d2c-g09",
+   "question": "please note that sponsorship is not allowed for this role. also, if you are an international candidate, please confirm that your work authorization allows you to work as an independent contractor or your own business entity. please confirm your knowledge of this by selecting 'yes'.",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Wikimedia Foundation",
+    "title": "Software Engineering Internship Program (2027)",
+    "location": "Remote"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Please note that sponsorship is not allowed for this role. Also, if you are an international candidate, please confirm that your work authorization allows you to work as an independent contractor or your own business entity. Please confirm your knowledge of this by selecting 'Yes'. *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please list your top three functional areas of interest in order from most preferred to least. if you selected only one,",
+     "text"
+    ],
+    [
+     "please confirm that you are able to work 40 hours per week (remote) for the duration of the internship program: late feb",
+     "custom-dropdown"
+    ],
+    [
+     "do you have any planned time off or availability constraints during the internship period (e.g. travel, other commitment",
+     "text"
+    ],
+    [
+     "do you have basic experience with at least one back end or front end programming language (e.g php, javascript)?",
+     "custom-dropdown"
+    ],
+    [
+     "if yes, please specify which one(s) you are most familiar with or have experience with",
+     "textarea"
+    ],
+    [
+     "are you located in the united states?",
+     "custom-dropdown"
+    ],
+    [
+     "in 1-2 sentences describe why you are interested in this internship position?",
+     "textarea"
+    ],
+    [
+     "do you have experience working, studying or collaborating remotely (e.g. online courses, virtual team projects, open sou",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work in the country which you reside?",
+     "custom-dropdown"
+    ],
+    [
+     "will you require sponsorship to work in the country with which you reside now or in the future?",
+     "custom-dropdown"
+    ],
+    [
+     "please note that sponsorship is not allowed for this role. also, if you are an international candidate, please confirm t",
+     "custom-dropdown"
+    ],
+    [
+     "please note this role is a contract position. contract roles are not eligible for benefits outside of the required, loca",
+     "custom-dropdown"
+    ],
+    [
+     "are you considered a business entity?",
+     "custom-dropdown"
+    ],
+    [
+     "please select your country of residence",
+     "custom-dropdown"
+    ],
+    [
+     "if you are based in the u.s. please provide your zipcode",
+     "text"
+    ],
+    [
+     "what is your time zone?",
+     "custom-dropdown"
+    ],
+    [
+     "how did you hear about this job?",
+     "text"
+    ],
+    [
+     "are you currently an active member or contributor to any of our communities?",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "i understand that if my application proceeds to the final round, it will be subject to further review via a formal backg",
+     "custom-dropdown"
+    ],
+    [
+     "i certify that the information in this application is true and correct to the best of my knowledge. i understand that pr",
+     "custom-dropdown"
+    ],
+    [
+     "i understand that the following questions below are intended for u.s.-based applicants only and are voluntary.",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "Yes"
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 3,
+   "kind": "two answers",
+   "benchmark_id": "d2c-g09",
+   "question": "please note this role is a contract position. contract roles are not eligible for benefits outside of the required, local statutory benefits (as applicable). please confirm your knowledge of this by selecting 'yes'.",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Wikimedia Foundation",
+    "title": "Software Engineering Internship Program (2027)",
+    "location": "Remote"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Please note this role is a contract position. Contract roles are not eligible for benefits outside of the required, local statutory benefits (as applicable). Please confirm your knowledge of this by selecting 'Yes'. *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please select your functional areas of interest (you may select more than one)",
+     "checkbox"
+    ],
+    [
+     "please list your top three functional areas of interest in order from most preferred to least. if you selected only one,",
+     "text"
+    ],
+    [
+     "please confirm that you are able to work 40 hours per week (remote) for the duration of the internship program: late feb",
+     "custom-dropdown"
+    ],
+    [
+     "do you have any planned time off or availability constraints during the internship period (e.g. travel, other commitment",
+     "text"
+    ],
+    [
+     "do you have basic experience with at least one back end or front end programming language (e.g php, javascript)?",
+     "custom-dropdown"
+    ],
+    [
+     "if yes, please specify which one(s) you are most familiar with or have experience with",
+     "textarea"
+    ],
+    [
+     "are you located in the united states?",
+     "custom-dropdown"
+    ],
+    [
+     "in 1-2 sentences describe why you are interested in this internship position?",
+     "textarea"
+    ],
+    [
+     "do you have experience working, studying or collaborating remotely (e.g. online courses, virtual team projects, open sou",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work in the country which you reside?",
+     "custom-dropdown"
+    ],
+    [
+     "will you require sponsorship to work in the country with which you reside now or in the future?",
+     "custom-dropdown"
+    ],
+    [
+     "please note that sponsorship is not allowed for this role. also, if you are an international candidate, please confirm t",
+     "custom-dropdown"
+    ],
+    [
+     "please note this role is a contract position. contract roles are not eligible for benefits outside of the required, loca",
+     "custom-dropdown"
+    ],
+    [
+     "are you considered a business entity?",
+     "custom-dropdown"
+    ],
+    [
+     "please select your country of residence",
+     "custom-dropdown"
+    ],
+    [
+     "if you are based in the u.s. please provide your zipcode",
+     "text"
+    ],
+    [
+     "what is your time zone?",
+     "custom-dropdown"
+    ],
+    [
+     "how did you hear about this job?",
+     "text"
+    ],
+    [
+     "are you currently an active member or contributor to any of our communities?",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "i understand that if my application proceeds to the final round, it will be subject to further review via a formal backg",
+     "custom-dropdown"
+    ],
+    [
+     "i certify that the information in this application is true and correct to the best of my knowledge. i understand that pr",
+     "custom-dropdown"
+    ],
+    [
+     "i understand that the following questions below are intended for u.s.-based applicants only and are voluntary.",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "Yes"
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 4,
+   "kind": "one answer",
+   "benchmark_id": "d2c-g11",
+   "question": "location preference",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Upstart",
+    "title": "Applied Scientist Intern",
+    "location": "United States | Remote"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "Burlingame, CA",
+     "section_heading": "Location Preference *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Burlingame, CA",
+      "Columbus, OH",
+      "Austin, TX",
+      "New York City, NY",
+      "Remote"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Columbus, OH",
+     "section_heading": "Location Preference *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Burlingame, CA",
+      "Columbus, OH",
+      "Austin, TX",
+      "New York City, NY",
+      "Remote"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Austin, TX",
+     "section_heading": "Location Preference *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Burlingame, CA",
+      "Columbus, OH",
+      "Austin, TX",
+      "New York City, NY",
+      "Remote"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "New York City, NY",
+     "section_heading": "Location Preference *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Burlingame, CA",
+      "Columbus, OH",
+      "Austin, TX",
+      "New York City, NY",
+      "Remote"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Remote",
+     "section_heading": "Location Preference *",
+     "required": true,
+     "group_required": true,
+     "options": [
+      "Burlingame, CA",
+      "Columbus, OH",
+      "Austin, TX",
+      "New York City, NY",
+      "Remote"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "what is your current location? please note we are unable to hire candidates based in quebec at this time.",
+     "custom-dropdown"
+    ],
+    [
+     "location preference",
+     "checkbox"
+    ],
+    [
+     "location preference",
+     "checkbox"
+    ],
+    [
+     "location preference",
+     "checkbox"
+    ],
+    [
+     "location preference",
+     "checkbox"
+    ],
+    [
+     "location preference",
+     "checkbox"
+    ],
+    [
+     "do you need, or will you need in the future, any immigration-related support or sponsorship from the company in order to",
+     "custom-dropdown"
+    ],
+    [
+     "before applying, how familiar are you with upstart?",
+     "custom-dropdown"
+    ],
+    [
+     "before applying, how did you hear about upstart?",
+     "custom-dropdown"
+    ],
+    [
+     "have you been employed by upstart before?",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "website",
+     "text"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 5,
+   "kind": "two answers",
+   "benchmark_id": "d2c-g12",
+   "question": "additional profiles (e.g. github, stack overflow)",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Block",
+    "title": "Applied Research Intern, Proactive Intelligence & Customer World Models (PhD / Graduate Co-op)",
+    "location": "Bay Area, CA, United States of America"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "Additional profiles (e.g. GitHub, Stack Overflow)",
+     "section_heading": "",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "additional profiles (e.g. github, stack overflow)",
+     "text"
+    ],
+    [
+     "please select the office location nearest to you or select remote if you are working remotely. while our internship prog",
+     "custom-dropdown"
+    ],
+    [
+     "degree type",
+     "custom-dropdown"
+    ],
+    [
+     "major/focus",
+     "text"
+    ],
+    [
+     "graduation month",
+     "custom-dropdown"
+    ],
+    [
+     "anticipated graduation year",
+     "custom-dropdown"
+    ],
+    [
+     "tell us a bit about why you're applying to work here. what excited you about this role?",
+     "textarea"
+    ],
+    [
+     "block's purpose is economic empowerment. briefly tell us about what that purpose means to you.",
+     "textarea"
+    ],
+    [
+     "will you now or in the future require sponsorship for work authorization? (this information will not be used in assessin",
+     "custom-dropdown"
+    ],
+    [
+     "are you authorized to work lawfully in the location posted for this position?",
+     "custom-dropdown"
+    ],
+    [
+     "have you ever been employed full-time at block or its subsidiaries?",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of employment. note that your performance history m",
+     "text"
+    ],
+    [
+     "have you ever provided any contract work for block, inc. or any of its subsidiaries or affiliates (whether in the u.s. o",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of contract engagement or work through agency.",
+     "text"
+    ],
+    [
+     "i certify that all of the information i have provided is correct and complete and realize that falsification or misrepre",
+     "text"
+    ],
+    [
+     "by clicking “accept,” you agree that any disputes related to your application, including those related to block’s select",
+     "checkbox"
+    ],
+    [
+     "what is your legal first name?",
+     "text"
+    ],
+    [
+     "what is your legal last name?",
+     "text"
+    ],
+    [
+     "how we interview: our hiring process prioritizes authenticity and fairness, and we ask all candidates to adhere to a few",
+     "custom-dropdown"
+    ],
+    [
+     "with your permission, we may use ai transcription software to transcribe and summarize your interview to help us capture",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "how would you describe your racial/ethnic background? (mark all that apply)",
+     "custom-dropdown"
+    ],
+    [
+     "are you a veteran or active member of the united states armed forces?",
+     "custom-dropdown"
+    ],
+    [
+     "by checking this box, i consent to block collecting, storing, and processing my responses to the demographic data survey",
+     "checkbox"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "blank": true
+   },
+   "B": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "case": 6,
+   "kind": "two answers",
+   "benchmark_id": "d2c-g12",
+   "question": "please select the office location nearest to you or select remote if you are working remotely. while our internship program is primarily remote, interns do have the option to work in our office locations listed below.",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Block",
+    "title": "Applied Research Intern, Proactive Intelligence & Customer World Models (PhD / Graduate Co-op)",
+    "location": "Bay Area, CA, United States of America"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Please select the office location nearest to you or select remote if you are working remotely. While our Internship program is primarily remote, Interns do have the option to work in our office locations listed below. *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Atlanta",
+      "New York",
+      "Oakland Bay Area",
+      "Seattle",
+      "St. Louis",
+      "Toronto",
+      "Remote Canada",
+      "Remote USA"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "additional profiles (e.g. github, stack overflow)",
+     "text"
+    ],
+    [
+     "please select the office location nearest to you or select remote if you are working remotely. while our internship prog",
+     "custom-dropdown"
+    ],
+    [
+     "degree type",
+     "custom-dropdown"
+    ],
+    [
+     "major/focus",
+     "text"
+    ],
+    [
+     "graduation month",
+     "custom-dropdown"
+    ],
+    [
+     "anticipated graduation year",
+     "custom-dropdown"
+    ],
+    [
+     "tell us a bit about why you're applying to work here. what excited you about this role?",
+     "textarea"
+    ],
+    [
+     "block's purpose is economic empowerment. briefly tell us about what that purpose means to you.",
+     "textarea"
+    ],
+    [
+     "will you now or in the future require sponsorship for work authorization? (this information will not be used in assessin",
+     "custom-dropdown"
+    ],
+    [
+     "are you authorized to work lawfully in the location posted for this position?",
+     "custom-dropdown"
+    ],
+    [
+     "have you ever been employed full-time at block or its subsidiaries?",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of employment. note that your performance history m",
+     "text"
+    ],
+    [
+     "have you ever provided any contract work for block, inc. or any of its subsidiaries or affiliates (whether in the u.s. o",
+     "custom-dropdown"
+    ],
+    [
+     "if you answered \"yes\" to the question above, please enter your dates of contract engagement or work through agency.",
+     "text"
+    ],
+    [
+     "i certify that all of the information i have provided is correct and complete and realize that falsification or misrepre",
+     "text"
+    ],
+    [
+     "by clicking “accept,” you agree that any disputes related to your application, including those related to block’s select",
+     "checkbox"
+    ],
+    [
+     "what is your legal first name?",
+     "text"
+    ],
+    [
+     "what is your legal last name?",
+     "text"
+    ],
+    [
+     "how we interview: our hiring process prioritizes authenticity and fairness, and we ask all candidates to adhere to a few",
+     "custom-dropdown"
+    ],
+    [
+     "with your permission, we may use ai transcription software to transcribe and summarize your interview to help us capture",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "how would you describe your racial/ethnic background? (mark all that apply)",
+     "custom-dropdown"
+    ],
+    [
+     "are you a veteran or active member of the united states armed forces?",
+     "custom-dropdown"
+    ],
+    [
+     "by checking this box, i consent to block collecting, storing, and processing my responses to the demographic data survey",
+     "checkbox"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "Oakland Bay Area"
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 7,
+   "kind": "one answer",
+   "benchmark_id": "d2c-g18",
+   "question": "if currently authorized to work legally in the country or location to which you are applying, will you in the future require employer-sponsored work authorization (e.g., employer visa sponsorship) to continue working in the country or location where this role is based?",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "GCM Grosvenor",
+    "title": "2027 ARS Research Summer Intern",
+    "location": "Chicago, Illinois, United States"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "If currently authorized to work legally in the country or location to which you are applying, will you in the future require employer-sponsored work authorization (e.g., employer visa sponsorship) to continue working in the country or location where this role is based? *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "start date month",
+     "custom-dropdown"
+    ],
+    [
+     "start date year",
+     "number"
+    ],
+    [
+     "end date month",
+     "custom-dropdown"
+    ],
+    [
+     "end date year",
+     "number"
+    ],
+    [
+     "if other for education, please list the school name",
+     "text"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "website",
+     "text"
+    ],
+    [
+     "are you at least 18 years old?",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work for any employer in the country or location where this role is based, without restric",
+     "custom-dropdown"
+    ],
+    [
+     "do you currently require employer-sponsored work authorization (e.g., employer visa sponsorship) to work in the country ",
+     "custom-dropdown"
+    ],
+    [
+     "if currently authorized to work legally in the country or location to which you are applying, will you in the future req",
+     "custom-dropdown"
+    ],
+    [
+     "please provide detailed information concerning your compensation expectations, including base salary, bonus and other co",
+     "textarea"
+    ],
+    [
+     "do you have any relatives that are currently employed by gcm grosvenor?",
+     "custom-dropdown"
+    ],
+    [
+     "if you do have relatives employed by gcm grosvenor, please list name(s) and relationship(s).",
+     "textarea"
+    ],
+    [
+     "are you currently or do you expect to be engaged in any other outside business activities or employment once employed by",
+     "custom-dropdown"
+    ],
+    [
+     "if yes, please provide details",
+     "textarea"
+    ],
+    [
+     "are you involved in any active or potential relationships with grosvenor?",
+     "textarea"
+    ],
+    [
+     "to your knowledge are you currently subject to any non-compete or non-solicitation restrictions?",
+     "textarea"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you of hispanic, latinx or spanish origin?",
+     "custom-dropdown"
+    ],
+    [
+     "please indicate your ethnicity/race",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ],
+    [
+     "disability status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "case": 8,
+   "kind": "one answer",
+   "benchmark_id": "d2c-g19",
+   "question": "if currently authorized to work legally in the country or location to which you are applying, will you in the future require employer-sponsored work authorization (e.g., employer visa sponsorship) to continue working in the country or location where this role is based?",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "GCM Grosvenor",
+    "title": "2027 Cybersecurity Summer Intern",
+    "location": "Chicago, Illinois, United States"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "If currently authorized to work legally in the country or location to which you are applying, will you in the future require employer-sponsored work authorization (e.g., employer visa sponsorship) to continue working in the country or location where this role is based? *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "start date month",
+     "custom-dropdown"
+    ],
+    [
+     "start date year",
+     "number"
+    ],
+    [
+     "end date month",
+     "custom-dropdown"
+    ],
+    [
+     "end date year",
+     "number"
+    ],
+    [
+     "if other for education, please list the school name",
+     "text"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "website",
+     "text"
+    ],
+    [
+     "are you at least 18 years old?",
+     "custom-dropdown"
+    ],
+    [
+     "are you legally authorized to work for any employer in the country or location where this role is based, without restric",
+     "custom-dropdown"
+    ],
+    [
+     "do you currently require employer-sponsored work authorization (e.g., employer visa sponsorship) to work in the country ",
+     "custom-dropdown"
+    ],
+    [
+     "if currently authorized to work legally in the country or location to which you are applying, will you in the future req",
+     "custom-dropdown"
+    ],
+    [
+     "please provide detailed information concerning your compensation expectations, including base salary, bonus and other co",
+     "textarea"
+    ],
+    [
+     "do you have any relatives that are currently employed by gcm grosvenor?",
+     "custom-dropdown"
+    ],
+    [
+     "if you do have relatives employed by gcm grosvenor, please list name(s) and relationship(s).",
+     "textarea"
+    ],
+    [
+     "are you currently or do you expect to be engaged in any other outside business activities or employment once employed by",
+     "custom-dropdown"
+    ],
+    [
+     "if yes, please provide details",
+     "textarea"
+    ],
+    [
+     "are you involved in any active or potential relationships with grosvenor?",
+     "textarea"
+    ],
+    [
+     "to your knowledge are you currently subject to any non-compete or non-solicitation restrictions?",
+     "textarea"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you of hispanic, latinx or spanish origin?",
+     "custom-dropdown"
+    ],
+    [
+     "please indicate your ethnicity/race",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ],
+    [
+     "disability status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "No"
+   }
+  }
+ ]
+}

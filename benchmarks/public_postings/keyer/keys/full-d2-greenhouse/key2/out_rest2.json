@@ -1,0 +1,1410 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "act score",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "citizenship status",
+   "row": {
+    "category": "expected",
+    "answer": "(a) U.S. citizen or national of the United States"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "gpa (doctorate)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "gpa (undergraduate)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "gre score",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "how did you hear about this job?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "if (f) other, please explain",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "please specify",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "sat score",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "anything else you want us to know?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "are you located in or willing to relocate to the nyc area?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "do you now, or will you in the future, require sponsorship for employment visa status?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "please provide a brief description (a few sentences or bullets) of a project or two you have worked on that demonstrate(s) your data analysis experience/skills (optional for those from more theoretical fields)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "please provide a brief description (a few sentences or bullets) of a project or two you have worked on that demonstrate(s) your experience building and working with models (optional for those from more theoretical fields",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "please provide a brief description (a few sentences or bullets) of a project or two you have worked on that demonstrate(s) your technical (coding) experience/skills (optional for those from more theoretical fields",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "please provide a list of your publications, ranked (not necessarily chronologically) in order of greatest contribution to the scientific community. please note which one you think best exemplifies your research style and capabilities and, if possible, link to it or attach it below (if we are going to read one, which would it be?)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "please share code you have written or a complicated system you built. github profile (optional)",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "start date month",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "start date year",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "what other companies are you currently or planning to interview with? please note any upcoming deadlines or time constraints.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "why are you interested in quantitative finance? why are you interested in pdt?",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join PDT Partners as a Summer 2027 Quantitative Re"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "are you especially proud of any github repositories or personal projects? we’d welcome links.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor's Degree"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "do you require sponsorship for employment visa status?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "if yes, please list what courses or subject areas you tutored/ta'd for",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "if you have any time constraints or competing offer deadlines you'd like to make us aware of, please list them here.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "start date year",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "what about quantitative finance appeals to you?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "what is your undergraduate gpa?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "desired salary",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "home address",
+   "row": {
+    "category": "expected",
+    "answer": "1 Example Street"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "security clearance type",
+   "row": {
+    "category": "expected",
+    "answer": "No Clearance"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "this position requires u.s. citizenship pursuant to a government contract. are you a u.s. citizen?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "are you at least 18 years old?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "are you involved in any active or potential relationships with grosvenor?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "are you of hispanic, latinx or spanish origin?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "do you have any relatives that are currently employed by gcm grosvenor?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "if other for education, please list the school name",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "if yes, please provide details",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "if you do have relatives employed by gcm grosvenor, please list name(s) and relationship(s).",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "please indicate your ethnicity/race",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "please provide detailed information concerning your compensation expectations, including base salary, bonus and other compensation components",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "start date month",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "start date year",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "are you at least 18 years old?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "are you involved in any active or potential relationships with grosvenor?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "are you of hispanic, latinx or spanish origin?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "do you have any relatives that are currently employed by gcm grosvenor?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "if other for education, please list the school name",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "if yes, please provide details",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "if you do have relatives employed by gcm grosvenor, please list name(s) and relationship(s).",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "please indicate your ethnicity/race",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "please provide detailed information concerning your compensation expectations, including base salary, bonus and other compensation components",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "start date month",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "start date year",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "act score",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "are you a veteran or active member of the united states armed forces?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "citizenship status",
+   "row": {
+    "category": "expected",
+    "answer": "(a) U.S. citizen or national of the United States"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "describe your single most impressive accomplishment",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that substantially limits one or more of your major life activities, including mobility, communication (seeing, hearing, speaking), and learning?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "do you identify as transgender?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "gpa (undergraduate)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "how did you hear about this job?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "how would you describe your gender identity?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "how would you describe your racial/ethnic background?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "how would you describe your sexual orientation?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "please specify",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "sat score",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "what else should we know about you that is not reflected on your linkedin or resume?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  }
+ ]
+}

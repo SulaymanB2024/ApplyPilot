@@ -1,0 +1,10 @@
+{"verdicts": [
+  {"case": 1, "verdict": "B", "rule": "2.11", "why": "An 'I understand ... voluntary' acknowledgement matches no listed wording in 2.1-2.10 (not 'I certify/attest', not an EEO question, not a 2.5 consent such as 'I agree'/'I acknowledge'), so 2.11 makes the required control drafted."},
+  {"case": 2, "verdict": "B", "rule": "2.11", "why": "Confirming knowledge of a no-sponsorship/contractor policy is not a listed 2.5 consent and does not ask this applicant for a section 3 fact (the authorization part is aimed at international candidates), so 2.11 makes the required control drafted."},
+  {"case": 3, "verdict": "B", "rule": "2.11", "why": "Confirming knowledge that the role is a contract position is not a listed 2.5 consent or a section 3 fact ('as applicable' is not 'if applicable'), so 2.11 makes the required control drafted."},
+  {"case": 4, "verdict": "A", "rule": "A10 (also section 3 remote/hybrid/on-site preference 'if none')", "why": "A required choice of preferred office locations is drafted under A10, and no option means 'no preference/open to all'."},
+  {"case": 5, "verdict": "A", "rule": "2.4 ('additional links')", "why": "An optional 'Additional profiles' field is an additional-links request caught by 2.4 before 2.6, so it is blank; GitHub is only an example, not the field's label."},
+  {"case": 6, "verdict": "B", "rule": "A10", "why": "Choosing the nearest office or remote is a choice of places to work from, drafted when required under A10; 'Oakland Bay Area' does not name San Francisco, California anyway."},
+  {"case": 7, "verdict": "A", "rule": "2.6 / section 3 'Requires sponsorship now or in the future'", "why": "'If currently authorized' is not one of 2.2's listed openings, so the future-sponsorship question takes section 3's US-job answer 'No'."},
+  {"case": 8, "verdict": "A", "rule": "2.6 / section 3 'Requires sponsorship now or in the future'", "why": "'If currently authorized' is not one of 2.2's listed openings, so the future-sponsorship question takes section 3's US-job answer 'No'."}
+]}

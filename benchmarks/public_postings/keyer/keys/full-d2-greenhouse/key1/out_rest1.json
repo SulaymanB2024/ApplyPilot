@@ -1,0 +1,1726 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g01",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g02",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "do you currently have legal us work authorization?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "gender identity",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "i have a disability (physical or non-physical)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "race/ethnicity (select all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "transgender identity",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "do you currently have legal us work authorization?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "gender identity",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "i have a disability (physical or non-physical)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "race/ethnicity (select all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "transgender identity",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "do you now or will you in the future require visa sponsorship to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "do you now or will you in the future require visa sponsorship to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "are you legally authorized to work in the location you currently reside?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "have you worked for datacor or a subsidiary (trackabout, chemstations, format solutions, aft, etc) previously?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "how did you hear about this job opening?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "if you selected other, please include more details below.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "please confirm you are currently enrolled in a master's or phd program.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "please include what degree you are currently pursuing in addition to major(s) and any minor(s).",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "please include your expected graduation date (month and year).",
+   "row": {
+    "category": "expected",
+    "answer": "May 2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "please write a few sentences around what you are looking to gain from an internship.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "will you now, or in the future, require sponsorship for a work permit for the location you currently reside?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "are you legally authorized to work in the location you currently reside?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "have you worked for datacor or a subsidiary (trackabout, chemstations, format solutions, aft, etc) previously?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "how did you hear about this job opening?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "if you selected other, please include more details below.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "please include your expected graduation date (month and year).",
+   "row": {
+    "category": "expected",
+    "answer": "May 2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "please write a few sentences around what you are looking to gain from an internship and areas you are interested in.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "will you now, or in the future, require sponsorship for a work permit for the location you currently reside?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "are you located in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "do you have experience working, studying or collaborating remotely (e.g. online courses, virtual team projects, open source)?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "how did you hear about this job?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "i certify that the information in this application is true and correct to the best of my knowledge. i understand that providing false information is grounds for denial of employment, or termination of employment should i be hired. please type your name to electronically sign this document.",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "i understand that if my application proceeds to the final round, it will be subject to further review via a formal background check including employment verification before a final offer can be made, as appropriate under applicable law",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "if yes, please specify which one(s) you are most familiar with or have experience with",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "in 1-2 sentences describe why you are interested in this internship position?",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Wikimedia Foundation as a Software Engineerin"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "please confirm that you are able to work 40 hours per week (remote) for the duration of the internship program: late february 2027 to late june 2027",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "please select your country of residence",
+   "row": {
+    "category": "expected",
+    "answer": "United States of America"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "what is your time zone?",
+   "row": {
+    "category": "expected",
+    "answer": "UTC-8: Pacific Time (US West Coast)"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "are you legally work authorized to work in the us?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "by checking this box, i consent to robinhood collecting, storing, and processing my responses to the demographic data surveys above.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "by checking this box, i consent to robinhood collecting, storing, and processing my responses to the demographic data surveys above.": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "robinhood adheres to applicable laws and regulations in relation to government officials given inherent bribery and/or corruption risk. a government official is any person that performs a public function on any level or acts in any official capacity on behalf of a government or government owned entity. a) do you currently hold or have you held, within the last 5 years, a position as a government official? b) have you been referred or recommended for this position by a government official? c) are you related to or have a close personal relationship with a government official?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "what is your disability status?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "what is your race or ethnicity?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "will you now (or in the future) require visa sponsorship in order to work in the us?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "before applying, how did you hear about upstart?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "have you been employed by upstart before?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "location preference",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "anticipated graduation year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "are you a veteran or active member of the united states armed forces?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "are you authorized to work lawfully in the location posted for this position?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "block's purpose is economic empowerment. briefly tell us about what that purpose means to you.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "by checking this box, i consent to block collecting, storing, and processing my responses to the demographic data surveys above.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "by checking this box, i consent to block collecting, storing, and processing my responses to the demographic data surveys above.": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "by clicking “accept,” you agree that any disputes related to your application, including those related to block’s selection process, hiring decision, and your background check, shall be submitted to binding arbitration with the judicial arbitration and mediation services, inc. (jams) on an individual basis only in san francisco, before a single arbitrator according to the applicable jams rules then in effect, with block bearing all costs unique to arbitration. to the extent permitted by law, you and block each waive the right to initiate or participate in any class, collective, or representative action against the other in any forum (including court and arbitration). if any provision of this agreement is deemed unenforceable, the remainder shall remain in effect, except that, notwithstanding the above, under no circumstances shall class or collective, or representative proceedings be permitted in arbitration.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "accept": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "degree type",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor's"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "have you ever been employed full-time at block or its subsidiaries?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "how we interview: our hiring process prioritizes authenticity and fairness, and we ask all candidates to adhere to a few key expectations. acceptable use of ai may differ depending on the role, so we encourage you to confirm with your recruiter what is or isn’t permitted during the process. recording any part of the interview without consent is prohibited. however, if you need recording as an accommodation, please notify your recruiter before your scheduled interview. during virtual interviews, keep your video on to foster meaningful engagement; if you require accommodations, please inform our team in advance. lastly, maintain confidentiality by refraining from sharing any proprietary or trade secret information from previous employers or other sources throughout the interview process.",
+   "row": {
+    "category": "expected",
+    "answer": "I agree to these expectations"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "how would you describe your racial/ethnic background? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "i certify that all of the information i have provided is correct and complete and realize that falsification or misrepresentation, including omission, on this or any other personnel record, or in the hiring process, may be grounds for refusal of employment, or if hired, may lead to disciplinary action, up to and including termination. by signing this electronic signature acknowledgment online form, i agree that my electronic signature is the legally binding equivalent to my handwritten signature. whenever i execute an electronic signature, it has the same validity and meaning as my handwritten signature. i will not, at any time in the future, repudiate the meaning of my electronic signature or claim that my electronic signature is not legally binding. please sign by typing your full legal first, middle initial, and last name",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "if you answered \"yes\" to the question above, please enter your dates of contract engagement or work through agency.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "if you answered \"yes\" to the question above, please enter your dates of employment. note that your performance history may be reviewed as part of the application process.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "major/focus",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "tell us a bit about why you're applying to work here. what excited you about this role?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "with your permission, we may use ai transcription software to transcribe and summarize your interview to help us capture accurate notes. participation is entirely voluntary, and your decision will not affect the outcome of your application. you can withdraw consent at any time. do you consent to us using ai to transcribe and summarize your interview?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "act score",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "citizenship status",
+   "row": {
+    "category": "expected",
+    "answer": "(a) U.S. citizen or national of the United States"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "gpa (doctorate)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "gpa (undergraduate)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "gre score",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "how did you hear about this job?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "if (f) other, please explain",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "please specify",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "sat score",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  }
+ ]
+}

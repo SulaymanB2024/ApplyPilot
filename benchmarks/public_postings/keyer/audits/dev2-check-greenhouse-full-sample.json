@@ -1,0 +1,368 @@
+{
+ "part": "dev2-check-greenhouse-full",
+ "settled_key_sha256": "8022faa49401db47efd448753502c299eaa34d24a5e24b0b387e5c3a8b245853",
+ "seed": "8022faa49401db47",
+ "rows_in_key": 448,
+ "rows": [
+  [
+   "d2c-g01",
+   "last name"
+  ],
+  [
+   "d2c-g02",
+   "email"
+  ],
+  [
+   "d2c-g02",
+   "first name"
+  ],
+  [
+   "d2c-g03",
+   "email"
+  ],
+  [
+   "d2c-g03",
+   "in order to maintain your continued ability to work, will you in the future require this company\u2019s immigration sponsorship for work authorization? this includes if you will in the future require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar."
+  ],
+  [
+   "d2c-g03",
+   "location (city)"
+  ],
+  [
+   "d2c-g04",
+   "location (city)"
+  ],
+  [
+   "d2c-g04",
+   "this role is based out of our boston, ma office since cargurus operates in a hybrid model. you will need to be within a commutable distance to the office. are you comfortable with this requirement?"
+  ],
+  [
+   "d2c-g04",
+   "veteran status"
+  ],
+  [
+   "d2c-g05",
+   "last name"
+  ],
+  [
+   "d2c-g06",
+   "do you now or will you in the future require visa sponsorship to work in the united states?"
+  ],
+  [
+   "d2c-g06",
+   "last name"
+  ],
+  [
+   "d2c-g06",
+   "resume/cv"
+  ],
+  [
+   "d2c-g07",
+   "first name"
+  ],
+  [
+   "d2c-g07",
+   "please include the university you are currently enrolled in."
+  ],
+  [
+   "d2c-g07",
+   "please include your earliest start date and latest end date."
+  ],
+  [
+   "d2c-g08",
+   "first name"
+  ],
+  [
+   "d2c-g08",
+   "how did you hear about this job opening?"
+  ],
+  [
+   "d2c-g08",
+   "if you are a referral, please include who referred you."
+  ],
+  [
+   "d2c-g08",
+   "please confirm you are currently enrolled as a sophomore or junior pursuing an undergraduate degree (rising junior/senior during summer 2027 intern program)."
+  ],
+  [
+   "d2c-g08",
+   "please confirm you will be able to commit to the following dates: may 18th-july 31st (june 29th-july 3rd will be an unpaid week off)"
+  ],
+  [
+   "d2c-g08",
+   "please include the university you are currently enrolled in."
+  ],
+  [
+   "d2c-g09",
+   "do you have basic experience with at least one back end or front end programming language (e.g php, javascript)?"
+  ],
+  [
+   "d2c-g09",
+   "do you have experience working, studying or collaborating remotely (e.g. online courses, virtual team projects, open source)?"
+  ],
+  [
+   "d2c-g09",
+   "email"
+  ],
+  [
+   "d2c-g09",
+   "i understand that the following questions below are intended for u.s.-based applicants only and are voluntary."
+  ],
+  [
+   "d2c-g09",
+   "last name"
+  ],
+  [
+   "d2c-g09",
+   "veteran status"
+  ],
+  [
+   "d2c-g10",
+   "do you identify as part of the lgbtq+ community?"
+  ],
+  [
+   "d2c-g10",
+   "email"
+  ],
+  [
+   "d2c-g10",
+   "end date year"
+  ],
+  [
+   "d2c-g10",
+   "have you ever worked for robinhood as an employee, intern or contractor? note that providing false or misleading information may result in disqualification from the hiring process."
+  ],
+  [
+   "d2c-g10",
+   "if you answered \"yes\" to the above question, please provide additional information here"
+  ],
+  [
+   "d2c-g10",
+   "location (city)"
+  ],
+  [
+   "d2c-g11",
+   "before applying, how did you hear about upstart?"
+  ],
+  [
+   "d2c-g11",
+   "cover letter"
+  ],
+  [
+   "d2c-g11",
+   "do you need, or will you need in the future, any immigration-related support or sponsorship from the company in order to begin or continue employment with the company? this includes support (such as j-1, f-1 cpt letter or stem opt training plan), visa sponsorship for employment (h-1b, h-1b1, e-3, o-1, or tn), and any ead holders that will need longer term employment authorization (temporary work visa or permanent residency)."
+  ],
+  [
+   "d2c-g11",
+   "location preference"
+  ],
+  [
+   "d2c-g11",
+   "veteran status"
+  ],
+  [
+   "d2c-g12",
+   "block's purpose is economic empowerment. briefly tell us about what that purpose means to you."
+  ],
+  [
+   "d2c-g12",
+   "gender"
+  ],
+  [
+   "d2c-g12",
+   "how would you describe your racial/ethnic background? (mark all that apply)"
+  ],
+  [
+   "d2c-g12",
+   "last name"
+  ],
+  [
+   "d2c-g12",
+   "linkedin profile"
+  ],
+  [
+   "d2c-g12",
+   "location (city)"
+  ],
+  [
+   "d2c-g12",
+   "resume/cv"
+  ],
+  [
+   "d2c-g12",
+   "what is your legal first name?"
+  ],
+  [
+   "d2c-g13",
+   "active security clearance(s)"
+  ],
+  [
+   "d2c-g13",
+   "degree"
+  ],
+  [
+   "d2c-g13",
+   "first name"
+  ],
+  [
+   "d2c-g13",
+   "gpa (undergraduate)"
+  ],
+  [
+   "d2c-g13",
+   "preferred first name"
+  ],
+  [
+   "d2c-g13",
+   "resume/cv"
+  ],
+  [
+   "d2c-g13",
+   "school"
+  ],
+  [
+   "d2c-g14",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "d2c-g14",
+   "if (f) other, please explain"
+  ],
+  [
+   "d2c-g14",
+   "linkedin profile"
+  ],
+  [
+   "d2c-g14",
+   "location (city)"
+  ],
+  [
+   "d2c-g14",
+   "resume/cv"
+  ],
+  [
+   "d2c-g15",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "d2c-g15",
+   "location (city)"
+  ],
+  [
+   "d2c-g15",
+   "school"
+  ],
+  [
+   "d2c-g15",
+   "start date year"
+  ],
+  [
+   "d2c-g16",
+   "discipline"
+  ],
+  [
+   "d2c-g16",
+   "email"
+  ],
+  [
+   "d2c-g16",
+   "if yes, please list what courses or subject areas you tutored/ta'd for"
+  ],
+  [
+   "d2c-g16",
+   "what is your anticipated graduation date?"
+  ],
+  [
+   "d2c-g17",
+   "cover letter"
+  ],
+  [
+   "d2c-g17",
+   "employment eligibility information"
+  ],
+  [
+   "d2c-g17",
+   "first name"
+  ],
+  [
+   "d2c-g17",
+   "phone"
+  ],
+  [
+   "d2c-g17",
+   "preferred first name"
+  ],
+  [
+   "d2c-g17",
+   "veteran status"
+  ],
+  [
+   "d2c-g17",
+   "visa requirement status"
+  ],
+  [
+   "d2c-g18",
+   "start date month"
+  ],
+  [
+   "d2c-g19",
+   "are you at least 18 years old?"
+  ],
+  [
+   "d2c-g19",
+   "are you of hispanic, latinx or spanish origin?"
+  ],
+  [
+   "d2c-g19",
+   "end date year"
+  ],
+  [
+   "d2c-g19",
+   "first name"
+  ],
+  [
+   "d2c-g19",
+   "school"
+  ],
+  [
+   "d2c-g19",
+   "start date month"
+  ],
+  [
+   "d2c-g19",
+   "to your knowledge are you currently subject to any non-compete or non-solicitation restrictions?"
+  ],
+  [
+   "d2c-g20",
+   "act score"
+  ],
+  [
+   "d2c-g20",
+   "discipline"
+  ],
+  [
+   "d2c-g20",
+   "email"
+  ],
+  [
+   "d2c-g20",
+   "gpa (undergraduate)"
+  ],
+  [
+   "d2c-g20",
+   "how would you describe your racial/ethnic background?"
+  ],
+  [
+   "d2c-g20",
+   "resume/cv"
+  ],
+  [
+   "d2c-g20",
+   "sat score"
+  ],
+  [
+   "d2c-g20",
+   "school"
+  ]
+ ]
+}

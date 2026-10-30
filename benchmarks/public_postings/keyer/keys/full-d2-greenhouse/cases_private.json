@@ -1,0 +1,98 @@
+[
+ {
+  "case": 1,
+  "row": [
+   "d2c-g09",
+   "i understand that the following questions below are intended for u.s.-based applicants only and are voluntary."
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 2,
+  "row": [
+   "d2c-g09",
+   "please note that sponsorship is not allowed for this role. also, if you are an international candidate, please confirm that your work authorization allows you to work as an independent contractor or your own business entity. please confirm your knowledge of this by selecting 'yes'."
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 3,
+  "row": [
+   "d2c-g09",
+   "please note this role is a contract position. contract roles are not eligible for benefits outside of the required, local statutory benefits (as applicable). please confirm your knowledge of this by selecting 'yes'."
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 4,
+  "row": [
+   "d2c-g11",
+   "location preference"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 5,
+  "row": [
+   "d2c-g12",
+   "additional profiles (e.g. github, stack overflow)"
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 6,
+  "row": [
+   "d2c-g12",
+   "please select the office location nearest to you or select remote if you are working remotely. while our internship program is primarily remote, interns do have the option to work in our office locations listed below."
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 7,
+  "row": [
+   "d2c-g18",
+   "if currently authorized to work legally in the country or location to which you are applying, will you in the future require employer-sponsored work authorization (e.g., employer visa sponsorship) to continue working in the country or location where this role is based?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 8,
+  "row": [
+   "d2c-g19",
+   "if currently authorized to work legally in the country or location to which you are applying, will you in the future require employer-sponsored work authorization (e.g., employer visa sponsorship) to continue working in the country or location where this role is based?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ }
+]
