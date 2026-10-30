@@ -120,3 +120,23 @@ Fixed before any third key exists:
 
 | Part | Third-keying task | Agreement | Verdict |
 | --- | --- | ---: | --- |
+| Greenhouse | `task_e_6ae4ad89683883338906215ab11e44dc` | 103 of 144 (71.5%) | **Retired as a gate** |
+| Lever | `task_e_6ae4ad8cc5f483339f31fb0a26916dfc` | 99 of 144 (68.8%) | **Retired as a gate** |
+| Ashby | `task_e_6ae4ad9094148333880aa775013a55f3` | 79 of 90 (87.8%) | **Retired as a gate** |
+
+Kinds of disagreement (counts only, by `audit_keys.py`'s fields):
+
+| Kind | Greenhouse | Lever | Ashby | All |
+| --- | ---: | ---: | ---: | ---: |
+| Category: settled drafted, third key expected | 19 | 17 | 0 | 36 |
+| Category: settled expected, third key drafted | 1 | 8 | 0 | 9 |
+| Optional field: answered in one key, blank in the other | 9 | 3 | 6 | 18 |
+| Answer text, same category | 8 | 6 | 1 | 15 |
+| Group structure (`by_label` / `members`) | 4 | 11 | 4 | 19 |
+| Total disagreeing rows | 41 | 45 | 11 | 97 |
+
+Result: all three parts are retired as gates. They keep their hashes here and are
+never spent. The written rules leave too much open, chiefly drafted against
+expected, when an optional field stays blank, and how grouped controls are
+recorded, so independent keyers disagree on about a fifth of rows. Replacement
+parts need tightened written rules and employers new to every set.
