@@ -171,3 +171,27 @@ flagged. Nothing is frozen or rekeyed; DEV-2 check, the Sealed-2 rebuild and the
 for the review's go. Addendum v4b (unscorable rows; review ruling) is logged separately in
 `RULES_ADDENDUM_v4b.md`, SHA-256 `fe1a7847d7a2d6ccea2787658c435d56e1ae53651d6fda24a19c9973758b3425`.
 
+## Review go (10-30, after the result): Greenhouse and Ashby pass; Lever gets one keyer v2
+
+**Keyer v1 (`9f545c38…`) is frozen for Greenhouse and Ashby.** Keys built with it stay valid
+whatever v2 does.
+
+### DEV-2 check, Greenhouse and Ashby keys
+
+Captures as committed on the ApplyPilot branch (unchanged since the morning; captured with menus
+opened read-only, per the ApplyPilot session). Built with `finalize_key.py` (`c1907b53…`): keyer v1
+rows plus hand-keyed flagged rows (`keys/hand/`), addendum v4b unscorable marks.
+
+| Part | Rows | Keyer / hand | Expected claims | Unscorable | `validate_key` | `key_lint` | `expectations.py` SHA-256 |
+| --- | ---: | --- | ---: | ---: | --- | --- | --- |
+| Greenhouse | 448 | 385 / 63 | 357 | 3 | clean | none | `52057dcec54490a98f8a6942659c8e6de332a7ab78eb5d813dd7f0db7663fdf6` |
+| Ashby | 240 | 212 / 28 | 210 | 2 | clean | one L6* | `39d50806cdf590c7e421ef38b874069941f3029c0afa51b99476b4da8a369427` |
+
+\* `d2c-a01 | phone number` holds two consent radio pairs (SMS and WhatsApp) under one key; 2.5
+gives "No" to both, so two radios are selected.
+
+Third-key audit samples (`audit_keys.py sample`, unchanged): Greenhouse 90 of 448 rows (seed
+`52057dcec54490a9`), Ashby 48 of 240 (seed `39d50806cdf590c7`), in `audits/`. Freeze needs ≥98%
+agreement; disagreements and a seeded 10% of agreeing rows also go to the adjudicator (review's
+shared-error check).
+
