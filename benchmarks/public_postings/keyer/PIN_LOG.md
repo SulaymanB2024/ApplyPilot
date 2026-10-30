@@ -83,3 +83,19 @@ Procedure, fixed now:
 4. A sampled row counts as right for this key when the two keys agree or the adjudicator rules this
    key's answer right. Pass: ≥98% per ATS (at most 3 wrong rows of 160). Deterministic and
    hand-keyed rows are reported separately; "both allowed" rows are counted and listed apart.
+
+### Candidate key (committed before the independent key was opened)
+
+`blind/candidate_key.py`, SHA-256 `95bb73e41a46e055e4ed149c30acbe2dc474af12239afbda2ae2d098c9d0be9c`, 10-30 ~14:45: 480 rows.
+Deterministic (keyer v1): Greenhouse 140, Lever 137, Ashby 143. Hand-keyed from the written rules
+(`source: manual`): Greenhouse 20, Lever 23, Ashby 17. `key_lint.py`: one L7, on `heldout-26 |
+education history`, where two controls share the label "End Date" (month and year menus), so one
+`by_label` entry can't hold both; it keeps the month ("May").
+
+Readings applied while hand-keying, for the adjudication to judge:
+- Rule 1.4 against 2.8: a referral menu whose options weren't captured is answered "LinkedIn"
+  (1.4: "never drafted just because the options weren't captured"). Keyer v1 applies 2.8's
+  "otherwise blank/drafted" to such menus instead; those deterministic rows stand as frozen.
+- A question naming non-US countries as relocation choices takes the named-country "No" (the
+  "not open to other locations" option).
+
