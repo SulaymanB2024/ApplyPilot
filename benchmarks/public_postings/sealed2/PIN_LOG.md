@@ -88,3 +88,5 @@ After that nothing in it changes, and ApplyPilot sees only its totals.
 | Greenhouse | 10-30 09:02 | 29 | 16 | 556 | `9fac35c0643f003d7af566a01ad5d2019be1173ae7ca2e2268cb6186db8dd80f` | `42fecf24e9e6856cf93b2ecb905ad32df5d6b2801cfc3cacd6b798bc9f2c0d54` | `12b01afdd55081a8260a5cd8d06ebe99cee9722ac8b98592521c1f8dbac98385` |
 
 **Sealed-2 is frozen** (10-30 09:02): 104 postings from 63 employers, every one new to ApplyPilot and none shared between parts. Each part reached its stopping rule and was keyed twice independently, with every disagreement settled by the written rules. Nothing in it changes from here. The runner does not read it yet: pointing the runner at it, with these hashes pinned, comes with the first run, which needs a candidate that clears 99% of claims per ATS on DEV-2 check and the review's go.
+
+Stopping-rule check, after the freeze (counts only, re-running the validator on each part's postings in order with the first key as built): Greenhouse met its rule at posting 29 of 29 (503 expected claims), Lever at 42 of 42 (517), Ashby at 33 of 33 (302). No part overshot.

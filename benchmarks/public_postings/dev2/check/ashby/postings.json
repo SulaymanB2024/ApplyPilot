@@ -1,0 +1,195 @@
+{
+  "schema_version": "applypilot.public-heldout-postings.v1",
+  "boundary": "Open public postings retrieved with GET-only public board APIs; no applicant interaction.",
+  "postings": [
+    {
+      "benchmark_id": "d2c-a01",
+      "ats": "ashby",
+      "employer": "Ashby",
+      "title": "People Operations Coordinator",
+      "url": "https://jobs.ashbyhq.com/ashby/20155359-0ef1-4d45-9b64-acc9a54f1ceb/application",
+      "location": "Remote - US",
+      "retrieved_utc": "2026-10-30T14:08:37.989863Z"
+    },
+    {
+      "benchmark_id": "d2c-a02",
+      "ats": "ashby",
+      "employer": "Distyl",
+      "title": "People Operations & Recruiting Coordinator ",
+      "url": "https://jobs.ashbyhq.com/distyl/0b73232e-313e-497b-82a2-76cd1f8b57d8/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T14:13:38.231549Z"
+    },
+    {
+      "benchmark_id": "d2c-a03",
+      "ats": "ashby",
+      "employer": "Kalshi",
+      "title": "Surveillance Analyst",
+      "url": "https://jobs.ashbyhq.com/kalshi/72111d46-0815-47bf-bad2-152cf530b010/application",
+      "location": "New York Office",
+      "retrieved_utc": "2026-10-30T14:13:46.746153Z"
+    },
+    {
+      "benchmark_id": "d2c-a04",
+      "ats": "ashby",
+      "employer": "Kalshi",
+      "title": "Growth Politics Intern",
+      "url": "https://jobs.ashbyhq.com/kalshi/5f00f02c-002e-4e93-891f-650a0c296e15/application",
+      "location": "New York Office",
+      "retrieved_utc": "2026-10-30T14:13:55.505101Z"
+    },
+    {
+      "benchmark_id": "d2c-a05",
+      "ats": "ashby",
+      "employer": "Polymarket",
+      "title": "Recruiting Coordinator",
+      "url": "https://jobs.ashbyhq.com/polymarket/b6924b15-9208-4dc2-b48d-569bd90e15af/application",
+      "location": "New York",
+      "retrieved_utc": "2026-10-30T14:14:04.096838Z"
+    },
+    {
+      "benchmark_id": "d2c-a06",
+      "ats": "ashby",
+      "employer": "Opal",
+      "title": "Product Marketing & Content Associate",
+      "url": "https://jobs.ashbyhq.com/opal/8031f556-bb3b-4d89-92ad-034d1a24783e/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T14:14:13.310595Z"
+    },
+    {
+      "benchmark_id": "d2c-a07",
+      "ats": "ashby",
+      "employer": "Baseten",
+      "title": "Recruiting Coordinator",
+      "url": "https://jobs.ashbyhq.com/baseten/b6dc9f81-ba0c-4c6a-9844-97be9f5c9e69/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T14:14:22.312549Z"
+    },
+    {
+      "benchmark_id": "d2c-a08",
+      "ats": "ashby",
+      "employer": "Baseten",
+      "title": "Office Coordinator",
+      "url": "https://jobs.ashbyhq.com/baseten/5368c7ea-17d0-4927-9fa7-320feec2e836/application",
+      "location": "New York",
+      "retrieved_utc": "2026-10-30T14:14:32.255054Z"
+    },
+    {
+      "benchmark_id": "d2c-a09",
+      "ats": "ashby",
+      "employer": "LangChain",
+      "title": "Deployed Engineer (Early Career-NYC)",
+      "url": "https://jobs.ashbyhq.com/langchain/dfbba971-a7e2-4feb-a0d9-8e38a1155134/application",
+      "location": "New York, NY",
+      "retrieved_utc": "2026-10-30T14:14:42.678626Z"
+    },
+    {
+      "benchmark_id": "d2c-a10",
+      "ats": "ashby",
+      "employer": "LangChain",
+      "title": "Deployed Engineer (Early Career- SF)",
+      "url": "https://jobs.ashbyhq.com/langchain/0f35c8e1-9318-411d-929b-04c60e6d8522/application",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-30T14:16:07.038904Z"
+    },
+    {
+      "benchmark_id": "d2c-a11",
+      "ats": "ashby",
+      "employer": "Factory",
+      "title": "Recruiting Coordinator",
+      "url": "https://jobs.ashbyhq.com/factory/62dc232f-34b7-4bc6-ab76-7b0d38e63e8d/application",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-30T14:16:27.339992Z"
+    },
+    {
+      "benchmark_id": "d2c-a12",
+      "ats": "ashby",
+      "employer": "Factory",
+      "title": "People Ops Coordinator",
+      "url": "https://jobs.ashbyhq.com/factory/8d367991-e8f3-4e1c-be1d-2ffc129a385b/application",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-30T14:16:48.798840Z"
+    },
+    {
+      "benchmark_id": "d2c-a13",
+      "ats": "ashby",
+      "employer": "Pika",
+      "title": "Research Intern (BS/MS/PhD)",
+      "url": "https://jobs.ashbyhq.com/pika/e135acb1-2a0b-47b4-81b2-3cb0f787657a/application",
+      "location": "Palo Alto HQ",
+      "retrieved_utc": "2026-10-30T14:16:54.321564Z"
+    },
+    {
+      "benchmark_id": "d2c-a14",
+      "ats": "ashby",
+      "employer": "Crusoe",
+      "title": "Contracts Coordinator",
+      "url": "https://jobs.ashbyhq.com/crusoe/690d374c-c23e-4e91-9c1a-2a675fa37ed0/application",
+      "location": "San Francisco, CA - US",
+      "retrieved_utc": "2026-10-30T14:17:00.112953Z"
+    },
+    {
+      "benchmark_id": "d2c-a15",
+      "ats": "ashby",
+      "employer": "Crusoe",
+      "title": "Associate, Capital Markets",
+      "url": "https://jobs.ashbyhq.com/crusoe/f581dfe7-d2c4-4a22-9974-b9d93e8c3293/application",
+      "location": "New York, NY - US",
+      "retrieved_utc": "2026-10-30T14:17:05.909382Z"
+    },
+    {
+      "benchmark_id": "d2c-a16",
+      "ats": "ashby",
+      "employer": "Lambda",
+      "title": "Corporate Development Associate - Digital Infrastructure M&A",
+      "url": "https://jobs.ashbyhq.com/lambda/20738542-164f-45b6-a822-f54c11b5fc60/application",
+      "location": "San Francisco Office (Second St)",
+      "retrieved_utc": "2026-10-30T14:17:32.859457Z"
+    },
+    {
+      "benchmark_id": "d2c-a17",
+      "ats": "ashby",
+      "employer": "Lambda",
+      "title": "Internal Tools & Data Product Analyst",
+      "url": "https://jobs.ashbyhq.com/lambda/c0116ab6-9ec2-4189-9f07-e9dd284222b6/application",
+      "location": "San Francisco Office (Fremont St)",
+      "retrieved_utc": "2026-10-30T14:17:38.614189Z"
+    },
+    {
+      "benchmark_id": "d2c-a18",
+      "ats": "ashby",
+      "employer": "Mercor",
+      "title": "Strategic Project Associate",
+      "url": "https://jobs.ashbyhq.com/mercor/b560990b-6743-4db3-8953-98d5f55e4af1/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T14:17:44.232920Z"
+    },
+    {
+      "benchmark_id": "d2c-a19",
+      "ats": "ashby",
+      "employer": "Mercor",
+      "title": "GTM Associate",
+      "url": "https://jobs.ashbyhq.com/mercor/2d252cf2-649b-4cbd-a943-baf6a042dde1/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T14:17:49.552411Z"
+    },
+    {
+      "benchmark_id": "d2c-a20",
+      "ats": "ashby",
+      "employer": "Valon",
+      "title": "Software Engineer Intern",
+      "url": "https://jobs.ashbyhq.com/valon/b5a62c0c-823c-42dd-8cb5-e4b1455bcc64/application",
+      "location": "New York",
+      "retrieved_utc": "2026-10-30T14:17:55.151508Z"
+    },
+    {
+      "benchmark_id": "d2c-a21",
+      "ats": "ashby",
+      "employer": "Valon",
+      "title": "Software Engineer New Grad",
+      "url": "https://jobs.ashbyhq.com/valon/e08ad09a-4408-4210-8c1b-da6510f83324/application",
+      "location": "New York",
+      "retrieved_utc": "2026-10-30T14:18:00.879542Z"
+    }
+  ]
+}
