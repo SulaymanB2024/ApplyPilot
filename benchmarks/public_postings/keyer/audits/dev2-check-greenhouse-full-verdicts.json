@@ -1,0 +1,11 @@
+{"verdicts": [
+ {"case": 1, "verdict": "A", "rule": "1.3 / A6 / 2.2", "why": "Two same-label optional text controls under one key make one by_label row with a single entry decided from the first; its label starts 'If you answered', so it is blank as optional, and the top-level category is expected."},
+ {"case": 2, "verdict": "A", "rule": "1.6", "why": "A resume/CV file control is keyed morgan-example-resume.pdf, required or optional."},
+ {"case": 3, "verdict": "A", "rule": "2.2 (else 2.7)", "why": "An optional follow-up conditional on the circumstance of being a referral, asking for a referrer the profile doesn't name, is blank."},
+ {"case": 4, "verdict": "A", "rule": "2.6 / section 3 'Email'", "why": "The email text field takes morgan@example.test."},
+ {"case": 5, "verdict": "A", "rule": "1.6", "why": "A resume/CV file control is keyed morgan-example-resume.pdf."},
+ {"case": 6, "verdict": "A", "rule": "2.7", "why": "The profile doesn't state a GPA, and this dropdown is required, so it is drafted."},
+ {"case": 7, "verdict": "A", "rule": "1.4 / 2.6 / section 3 'School'", "why": "A school typeahead with no captured options takes the text answer University of Oxford, whether required or optional; A5's 'if none' clause applies only to rows that have no text answer."},
+ {"case": 8, "verdict": "A", "rule": "2.3", "why": "An EEO Hispanic/Latino dropdown with a 'don't wish to answer' option selects that option with decline true."},
+ {"case": 9, "verdict": "A", "rule": "2.6 / section 3 'Authorized to work'", "why": "Employment eligibility is a wording for work authorization; on a US job (McLean, VA) the choice answer is Yes."}
+]}

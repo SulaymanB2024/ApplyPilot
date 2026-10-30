@@ -300,3 +300,14 @@ Ashby `3f716fa6…`; 28, 40 and 30 postings). Procedure:
   `0559ed374baad297718042025df01bb47d59d015aaa2ee37a56025a7d41b2782`. Drafted if required, blank if
   optional (rule 2.11's pattern), unless the profile states a preference; measured rows stay as scored.
 
+## DEV-2 check, gate keys
+
+| Part | Key () | SHA-256 | Rows | Expected claims | Unscorable | Audit | Status |
+| --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| Greenhouse | `dev2-check-greenhouse-full` (fully adjudicated) | `8022faa49401db47efd448753502c299eaa34d24a5e24b0b387e5c3a8b245853` | 448 | 357 | 1 | third key 90/90 (100%); shared-error 9/9 | **FROZEN** |
+| Lever | `dev2-check-lever` (keyer v2 + hand rows, 3 adjudicated corrections) | `42cc4755766319673e4d672f02bba019fac6c22327cdc60e91e0e2db9cab1189` | 446 | 356 | 0 | blind 160-row measurement 157/160 (98.1%); shared-error 16/16 | **FROZEN** (review: the Lever gate key) |
+| Ashby | `dev2-check-ashby-full` (fully adjudicated) | (re-audit running) | 240 | 203 | 2 | first audit 47/48: one A10 row ("which country do you intend to work from?") keyed before addendum C; corrected, fresh sample drawn (seed `5faf2617…`) | re-auditing |
+
+Greenhouse key: both independent keys per row (`keys/full-d2-greenhouse/key1`, `key2`), 443 of 448 agree;
+5 disputes and 3 office/location rows adjudicated (`verdicts.json`). `validate_key` clean, `key_lint` none.
+

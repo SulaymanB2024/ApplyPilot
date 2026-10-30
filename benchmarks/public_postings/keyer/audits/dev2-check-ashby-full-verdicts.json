@@ -1,0 +1,8 @@
+{"verdicts": [
+{"case": 1, "verdict": "A", "rule": "2.6 / section 3 'Willing to relocate'; A10 yes/no carve-out", "why": "The label starts \"If you're not\", which is none of 2.2's listed openings (\"If not\" etc.), so the yes/no willingness-to-relocate row in section 3 decides: \"Yes\", even though the control is required."},
+{"case": 2, "verdict": "A", "rule": "A10 (addendum C)", "why": "\"Which country do you intend to work from?\" asks where the applicant would work, which is a choice of places and not country of residence; A10 makes that drafted when required, so B's \"United States\" is wrong."},
+{"case": 3, "verdict": "A", "rule": "2.3 / 1.2", "why": "Race is EEO and \"Decline to self-identify\" is a declining option, so the group's members select only that option, with decline true."},
+{"case": 4, "verdict": "A", "rule": "2.6 / section 3 'Email'", "why": "A required email field takes the profile email \"morgan@example.test\"."},
+{"case": 5, "verdict": "A", "rule": "2.6 / section 3 'Authorized to work ... in the US'", "why": "This is a work-authorization question about the US on a US job, so the answer is \"Yes\"."},
+{"case": 6, "verdict": "A", "rule": "2.4 ('anything else we should know') / 2.10", "why": "The field is an optional catch-all that no essay template matches, so it is blank whether 2.4 or 2.10 decides."}
+]}
