@@ -1,0 +1,303 @@
+{
+  "schema_version": "applypilot.public-heldout-postings.v1",
+  "boundary": "Open public postings retrieved with GET-only public board APIs; no applicant interaction.",
+  "postings": [
+    {
+      "benchmark_id": "s2a-01",
+      "ats": "ashby",
+      "employer": "Cursor",
+      "title": "Software Engineer, New Grad 2027",
+      "url": "https://jobs.ashbyhq.com/cursor/d0e5b41d-84ab-4887-bd3a-55589b11dd7b/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-02",
+      "ats": "ashby",
+      "employer": "Gecko Robotics",
+      "title": "Test & Reliability Engineering Intern",
+      "url": "https://jobs.ashbyhq.com/gecko-robotics/07b4bc1b-500f-493c-ab28-383b543a3e85/application",
+      "location": "Pittsburgh",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-03",
+      "ats": "ashby",
+      "employer": "Gecko Robotics",
+      "title": "AI/Machine Learning Engineering Intern",
+      "url": "https://jobs.ashbyhq.com/gecko-robotics/c097505b-0a28-4a33-a917-268f463641e8/application",
+      "location": "New York City",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-04",
+      "ats": "ashby",
+      "employer": "Hex",
+      "title": "AI Engineer Intern",
+      "url": "https://jobs.ashbyhq.com/hex/f2562cd7-abf2-434b-85ff-0a5016fbf0d6/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-05",
+      "ats": "ashby",
+      "employer": "Hex",
+      "title": "Product Engineer Intern",
+      "url": "https://jobs.ashbyhq.com/hex/45022740-b0ca-4a54-a98b-b90f9b4a9a30/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-06",
+      "ats": "ashby",
+      "employer": "Skydio",
+      "title": "Autonomy Engineer Intern, Computer Vision / Deep Learning, 2027",
+      "url": "https://jobs.ashbyhq.com/skydio/ae4a6f7d-a240-4fa2-8c8e-04cc906e4ef9/application",
+      "location": "San Mateo, California, United States",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-07",
+      "ats": "ashby",
+      "employer": "Skydio",
+      "title": "PhD Autonomy Engineer Intern - Deep Learning / Computer Vision, 2027",
+      "url": "https://jobs.ashbyhq.com/skydio/f1a72f5b-6157-47c1-8de9-379a32c7419f/application",
+      "location": "San Mateo, California, United States",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-08",
+      "ats": "ashby",
+      "employer": "Nooks",
+      "title": "Software Engineer, New Grad",
+      "url": "https://jobs.ashbyhq.com/nooks/311d6e70-5cfa-4e80-89f6-fe00ac1f9f53/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-09",
+      "ats": "ashby",
+      "employer": "Amplitude",
+      "title": "Software Engineer I",
+      "url": "https://jobs.ashbyhq.com/amplitude/9c43576b-d16f-4192-a366-7c9eb689c4be/application",
+      "location": "San Francisco ",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-10",
+      "ats": "ashby",
+      "employer": "Pinecone",
+      "title": "Associate Field Engineer",
+      "url": "https://jobs.ashbyhq.com/pinecone/2cf3b58f-a912-497f-9bfe-84144c4a1e3d/application",
+      "location": "New York City",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-11",
+      "ats": "ashby",
+      "employer": "Webflow",
+      "title": "Financial Analyst, GTM",
+      "url": "https://jobs.ashbyhq.com/webflow/3548f980-3426-4a0a-9016-d0934b9985c2/application",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-12",
+      "ats": "ashby",
+      "employer": "Benchling",
+      "title": "Strategic Financial Analyst, GTM",
+      "url": "https://jobs.ashbyhq.com/benchling/49454722-ea62-41da-80f8-864ff06e9265/application",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-13",
+      "ats": "ashby",
+      "employer": "Benchling",
+      "title": "Product Support Analyst",
+      "url": "https://jobs.ashbyhq.com/benchling/ab7ea47a-c9af-4d2d-9ba3-002a556a7686/application",
+      "location": "Boston, MA",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-14",
+      "ats": "ashby",
+      "employer": "Plaid",
+      "title": "Business Operations",
+      "url": "https://jobs.ashbyhq.com/plaid/6b08e0e9-2159-4002-bf54-b30dd5bda80c/application",
+      "location": "San Francisco HQ",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-15",
+      "ats": "ashby",
+      "employer": "Plaid",
+      "title": "Business Operations",
+      "url": "https://jobs.ashbyhq.com/plaid/bf4450b7-6ed5-49ec-a2ad-a1e0ffbcbe50/application",
+      "location": "New York City Office",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-16",
+      "ats": "ashby",
+      "employer": "Unstructured",
+      "title": "Software Engineer - Public Sector",
+      "url": "https://jobs.ashbyhq.com/unstructured/8db76ba9-7c3a-451c-8e6d-c3447e6cbe75/application",
+      "location": "Remote",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-17",
+      "ats": "ashby",
+      "employer": "Unstructured",
+      "title": "AI Engineer - Public Sector",
+      "url": "https://jobs.ashbyhq.com/unstructured/9df95483-7177-4f98-850e-4abbdf530434/application",
+      "location": "Remote",
+      "retrieved_utc": "2026-10-30T12:50:03.141658Z"
+    },
+    {
+      "benchmark_id": "s2a-18",
+      "ats": "ashby",
+      "employer": "Cursor",
+      "title": "Deal Desk Analyst - Americas",
+      "url": "https://jobs.ashbyhq.com/cursor/4a1f9223-627b-4582-a038-0d7005d7a31d/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T12:58:53.584958Z"
+    },
+    {
+      "benchmark_id": "s2a-19",
+      "ats": "ashby",
+      "employer": "Airbyte",
+      "title": "Customer Support Developer (Databases)",
+      "url": "https://jobs.ashbyhq.com/airbyte/9d81a132-966b-4f37-b198-d950e23a7765/application",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T12:58:59.602829Z"
+    },
+    {
+      "benchmark_id": "s2a-20",
+      "ats": "ashby",
+      "employer": "Watershed",
+      "title": "Customer data specialist, US (fixed-term)",
+      "url": "https://jobs.ashbyhq.com/watershed/94a4a3bf-5a8c-44e4-ab78-de855d875d23/application",
+      "location": "New York City",
+      "retrieved_utc": "2026-10-30T12:59:06.747386Z"
+    },
+    {
+      "benchmark_id": "s2a-21",
+      "ats": "ashby",
+      "employer": "Alloy",
+      "title": "Technical Support Engineer, Triage & Discovery",
+      "url": "https://jobs.ashbyhq.com/alloy/ffc4e82a-a1c0-42cb-a571-ac6b90f1ca9d/application",
+      "location": "Alloy New York",
+      "retrieved_utc": "2026-10-30T12:59:12.998742Z"
+    },
+    {
+      "benchmark_id": "s2a-22",
+      "ats": "ashby",
+      "employer": "Alloy",
+      "title": "Deal Desk Analyst",
+      "url": "https://jobs.ashbyhq.com/alloy/39b084b4-f223-4df4-8a01-f4635e101305/application",
+      "location": "Alloy New York",
+      "retrieved_utc": "2026-10-30T12:59:19.879397Z"
+    },
+    {
+      "benchmark_id": "s2a-23",
+      "ats": "ashby",
+      "employer": "fal",
+      "title": "Software Engineer, Applied Machine Learning",
+      "url": "https://jobs.ashbyhq.com/fal-ai/c351a0de-1826-4968-a023-a5243aba2ec6/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T12:59:25.556827Z"
+    },
+    {
+      "benchmark_id": "s2a-24",
+      "ats": "ashby",
+      "employer": "Hightouch",
+      "title": "Backend Engineer, Platform",
+      "url": "https://jobs.ashbyhq.com/hightouch/7f302222-2e06-4e37-8766-87b3bf6068e6/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T12:59:30.789141Z"
+    },
+    {
+      "benchmark_id": "s2a-25",
+      "ats": "ashby",
+      "employer": "Headway",
+      "title": "Field Growth Associate, Care Partnerships",
+      "url": "https://jobs.ashbyhq.com/headway/77019d1e-1410-47ff-954c-03f280725155/application",
+      "location": "New York, NY",
+      "retrieved_utc": "2026-10-30T12:59:35.918997Z"
+    },
+    {
+      "benchmark_id": "s2a-26",
+      "ats": "ashby",
+      "employer": "Runpod",
+      "title": "Technical Support Engineer (L2)",
+      "url": "https://jobs.ashbyhq.com/runpod/4843a2de-5094-4157-b2b1-ab7bb8876f67/application",
+      "location": "Remote - USA",
+      "retrieved_utc": "2026-10-30T12:59:41.095773Z"
+    },
+    {
+      "benchmark_id": "s2a-27",
+      "ats": "ashby",
+      "employer": "Runpod",
+      "title": "Technical Support Engineer (L1)",
+      "url": "https://jobs.ashbyhq.com/runpod/f9f9e6f1-4203-4ea9-a9b4-4a108e684372/application",
+      "location": "Remote - USA",
+      "retrieved_utc": "2026-10-30T12:59:46.288559Z"
+    },
+    {
+      "benchmark_id": "s2a-28",
+      "ats": "ashby",
+      "employer": "Harmonic",
+      "title": "Software Engineer",
+      "url": "https://jobs.ashbyhq.com/harmonic/288d8cce-929a-4ed6-920e-4e80ecaf457a/application",
+      "location": "Palo Alto",
+      "retrieved_utc": "2026-10-30T12:59:52.245023Z"
+    },
+    {
+      "benchmark_id": "s2a-29",
+      "ats": "ashby",
+      "employer": "Harmonic",
+      "title": "Research Engineer, Training & Inference",
+      "url": "https://jobs.ashbyhq.com/harmonic/a936691b-d40e-439c-a551-a7e5bebab5d6/application",
+      "location": "Palo Alto",
+      "retrieved_utc": "2026-10-30T12:59:58.556953Z"
+    },
+    {
+      "benchmark_id": "s2a-30",
+      "ats": "ashby",
+      "employer": "Persona",
+      "title": "Field Product Engineer",
+      "url": "https://jobs.ashbyhq.com/persona/fe95a1b5-de1a-4b7f-9637-eeddc4c31b1d/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T13:00:55.537114Z"
+    },
+    {
+      "benchmark_id": "s2a-31",
+      "ats": "ashby",
+      "employer": "Persona",
+      "title": "Product Deployment Strategist",
+      "url": "https://jobs.ashbyhq.com/persona/a587a272-adf1-4805-9047-2ba9608f9e51/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T13:01:06.397126Z"
+    },
+    {
+      "benchmark_id": "s2a-32",
+      "ats": "ashby",
+      "employer": "Browserbase",
+      "title": "Sales Engineer",
+      "url": "https://jobs.ashbyhq.com/browserbase/9df2fe4b-0efc-40c4-9aaf-bbe3a67849c7/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T13:01:12.600127Z"
+    },
+    {
+      "benchmark_id": "s2a-33",
+      "ats": "ashby",
+      "employer": "Cognition",
+      "title": "Product Engineer",
+      "url": "https://jobs.ashbyhq.com/cognition/439404bb-3185-4d22-b6df-4a5e39a510d6/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T13:01:19.214449Z"
+    }
+  ]
+}

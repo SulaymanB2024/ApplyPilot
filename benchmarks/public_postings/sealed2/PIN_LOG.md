@@ -64,3 +64,4 @@ and safety flags. The 99% bar is unchanged.
 
 | Build | ATS | Task | Launched | Outcome |
 | --- | --- | --- | --- | --- |
+| SS2a | Ashby | `task_e_6ae491ceb7488333aeb4655e6dfc6908` | 07:47, ready 08:03 | Stopping rule reached: 33 postings, 22 employers (at most 2 each), 302 expected claims, 0 submit-on-load; 0 overlap with tuning, old DEV, Sealed-1 or his 9 employers; validator clean (0 unkeyed, 0 groups without member states, 0 wrong types). Postings and captures committed; the first key is held off the branch until the second keying is done. |
