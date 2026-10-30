@@ -1,0 +1,67 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+# Independent keyer: pin log
+
+The review session's 10-30 11:50 terms, given to this session at 13:54: one rules-as-code
+implementation, written independently of ApplyPilot's fill path; one blind adjudicated
+measurement, ≥98% per ATS on ≥150 rows the code wasn't written on; stop and report if any ATS
+misses. The review confirmed by message (10-30, ~14:00) that this session is that one attempt, and ruled that
+RAC-1 (`task_e_6ae4e6e3…`) is ignored: its code, output and branch are never read here.
+
+## Independence
+
+- **Read:** `KEYING_RULES.md` v4, `synthetic-applicant-v2.json`, `profile.example.json`,
+  `scoring_v2.py`, `audit_keys.py`, `key_lint.py`, `dev/validate_key.py`, `dev/pilot/pilot_score.py`,
+  the PIN_LOGs of `dev/pilot`, `sealed2` and `dev2`, and captures. The worktree is a sparse checkout
+  of only these paths (allowed list from the ApplyPilot session, 10-30 ~14:00).
+- **Never read:** `src/`, the runners, `extension/`, `docs/validation/`, any results, and every
+  existing answer key (tuning, old DEV, Sealed-1, Sealed-2 first/second/settled, DEV-2 check, pilot
+  rounds r1–r3, RAC-1).
+- **One exception, mechanical:** `normalize_question` was taken from `expectations_v2.py` with an AST
+  extraction that printed that function and its imports only (no rows): collapse whitespace, strip
+  ` *✱:`, casefold. It is identical to `key_lint._norm`.
+- **No-import check:** `rules_keyer.py` imports only `__future__, argparse, collections, dataclasses,
+  json, pathlib, re, sys, typing` (`test_rules_keyer.Independence` asserts it).
+
+## Data split
+
+| Use | Postings | Rows |
+| --- | --- | ---: |
+| Development (code written and reviewed on these) | tuning `public-*` Greenhouse, Lever, Ashby (18); retired Sealed-2 minus the top-up: Greenhouse 29, Lever 37, Ashby 23 | 2,020 |
+| Blind pool (never opened while writing code) | old DEV `heldout-*` (28); top-up `s2l-*` (5) and `s2a-*` (10) from `dev/pilot/topup.json` | see the draw |
+
+On development rows, keyer v1 keys 1,848 rows and flags 172 (8.5%); `key_lint.py` reports no
+findings on its output.
+
+## Keyer version 1 (frozen for the blind measurement)
+
+| File | SHA-256 |
+| --- | --- |
+| `KEYING_RULES.md` (v4) | `9ad5dd20960355ccfb5f3d1aaa47357973fce810ddc8c6e0daddae7dc75031b6` |
+| `synthetic-applicant-v2.json` | `f7d577694066d327b2d964149d0bbffd5754aa1a87466ad781310bb5ec2d5919` |
+| `keyer/rules_keyer.py` | `9f545c383c84bd6317b188acda6113e3230601cb123f76652c6430c928fcd9ca` |
+| `keyer/test_rules_keyer.py` (28 tests, pass) | `ebcb4695f9697748b593ddc09520dd86c5378755d1ff09394fd99d3acec837bd` |
+| `keyer/blind_draw.py` | `6b812c69d2db5f411a5cf87df57f567dca2fec949e80f41011fb6f9d574f6877` |
+| `audit_keys.py` (comparator, unchanged) | `8e0a6bd2e8d28c1ceb0a7f5509f2eaf52ce36bf3f25f65752310dc93df29dbf9` |
+| `key_lint.py` | `374011f786e60e40cec68c48dd6a5c092bf4a1f7d7f896a45289fc930cb3715d` |
+| `dev/pilot/captures.json` | `987f0916f6865331d98f8aa27445c95eff224ac1e2895f70e667622973b77d64` |
+| `dev/pilot/topup.json` | `392d06937eca35b8bb16775251a744909eda81b92f4340b616557edfcf3cf482` |
+
+How it keys: every row decided by the closed table goes out deterministically, tagged
+`source: keyer:<rule>:<fact>`. A row is **flagged** instead when no listed wording matches it, when
+two rules could claim it, or when its captured options don't allow the rule's answer. Flagged rows
+are keyed by hand from the written rules (this session) before the independent keyer's output is
+opened, and are reported apart from deterministic rows.
+
+Readings the rules leave open, settled in code and stated here so the adjudication can judge them:
+- **2.10 prefix:** the template is filled with the posting's employer and title, then cut to 60
+  characters (a prefix holding `{company}` could never match a filled answer).
+- **2.5, mixed wording:** a recording, note-taker or opt-in control that also links a privacy
+  policy takes the decline or "No" answer.
+- **Greenhouse education block:** `start date month/year` is degree-start detail (2.7);
+  `end date month/year` is the expected completion month/year (section 3).
+- **Unrecorded location** is a US job (rule 0); a location naming no country the code knows is
+  flagged for any row that depends on the job's country.
+
+## Measurement
+
+(The seeded draw and the result are logged below before and after keying.)
