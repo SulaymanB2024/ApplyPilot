@@ -133,8 +133,12 @@ globalThis.ApplyPilotDiscover = () => {
       // "remote location" while using the same combobox-shaped markup.  It
       // is a choice question, not a provider-backed place lookup.
       const remoteWorkQuestion = /\b(?:do you plan|would you|will you|are you)\b[^?]*\bwork remotely\b/i.test(providerQuestion);
+      // The label only breaks ties: sponsorship, authorization and visa questions that mention a
+      // place are never place lookups. Static choices are told apart by their options
+      // (AutofillEngine.enumerate_options), not by the wording.
+      const placeVeto = /\b(?:sponsor\w*|authori[sz]\w*|visa)\b/i.test(label);
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
-        !remoteWorkQuestion && /\b(location|city|school)\b/i.test(providerQuestion);
+        !remoteWorkQuestion && !placeVeto && /\b(location|located|city|school)\b/i.test(providerQuestion);
       const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
         (el.getAttribute('aria-multiselectable') === 'true' || /\[\]$/.test(el.id || el.name || '') ||
          el.closest('[aria-multiselectable="true"]') ||

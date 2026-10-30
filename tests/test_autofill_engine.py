@@ -585,3 +585,26 @@ def test_greenhouse_typeahead_ignores_hidden_options_and_a_pasted_value_opens_no
         assert action.status == FieldStatus.NEEDS_REVIEW  # no visible option fits; hidden ones never count
         assert _committed(page, "#school--0") == ""
         browser.close()
+
+
+def test_typeahead_shaped_controls_are_classified_by_their_options_first():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as playwright:
+        browser, page, engine, fields = _greenhouse_typeahead(playwright)
+        enriched = {field.label.rstrip(" *"): field for field in engine.enumerate_options(list(fields.values()))}
+        sponsorship = next(field for label, field in enriched.items() if label.startswith("Will you now or in the future"))
+        assert (sponsorship.control_type, sponsorship.options) == ("custom-dropdown", ("Yes", "No"))  # heldout-11's shape
+        office = enriched["Which office city would you work from?"]
+        assert (office.control_type, office.options) == ("custom-dropdown", ("Springfield", "Shelbyville", "Capital City"))
+        for place in ("Where are you currently located?", "Location (City)", "School"):  # options only after typing
+            assert enriched[place].control_type == "location-autocomplete", place
+        # Rediscovery keeps the classification, so the final audit compares like with like.
+        rediscovered = {field.label.rstrip(" *"): field for field in engine.discover()}
+        assert rediscovered["Which office city would you work from?"].control_type == "custom-dropdown"
+        assert rediscovered["Location (City)"].control_type == "location-autocomplete"
+        action = engine._write(sponsorship, "No")
+        assert action.status == FieldStatus.FILLED, action.reason
+        assert _committed(page, "#question_9") == "No"
+        current = next(field for field in engine.discover() if field.label.startswith("Will you now or in the future"))
+        assert engine.verify(current, "No").status == FieldStatus.FILLED  # the committed-value readback
+        browser.close()

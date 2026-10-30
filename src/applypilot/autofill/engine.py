@@ -23,6 +23,7 @@ from .equivalents import one_offered
 from .combobox import enumerate_options as enumerate_combobox_options, select_option
 from applypilot.us_states import US_STATES as _US_STATES
 
+_STATIC_CHOICES_MAX = 20  # options listed before any typing that make a typeahead-shaped control a plain choice
 _SCHOOL_STOPWORDS = {"the", "of", "at", "and", "in", "for"}
 
 
@@ -120,8 +121,12 @@ _DISCOVER_SCRIPT = r"""
       // "remote location" while using the same combobox-shaped markup.  It
       // is a choice question, not a provider-backed place lookup.
       const remoteWorkQuestion = /\b(?:do you plan|would you|will you|are you)\b[^?]*\bwork remotely\b/i.test(providerQuestion);
+      // The label only breaks ties: sponsorship, authorization and visa questions that mention a
+      // place are never place lookups. Static choices are told apart by their options
+      // (AutofillEngine.enumerate_options), not by the wording.
+      const placeVeto = /\b(?:sponsor\w*|authori[sz]\w*|visa)\b/i.test(label);
       const providerTypeahead = el.tagName === 'INPUT' && el.getAttribute('aria-autocomplete') === 'list' &&
-        !remoteWorkQuestion && /\b(location|city|school)\b/i.test(providerQuestion);
+        !remoteWorkQuestion && !placeVeto && /\b(location|located|city|school)\b/i.test(providerQuestion);
       const multiCombobox = el.getAttribute('role') === 'combobox' && el.tagName !== 'SELECT' &&
         (el.getAttribute('aria-multiselectable') === 'true' || /\[\]$/.test(el.id || el.name || '') ||
          el.closest('[aria-multiselectable="true"]') ||
@@ -263,6 +268,8 @@ class AutofillEngine:
         self.discovery_gates: list[str] = []  # gate codes behind skipped frames
         self._location_bindings: dict[tuple[int, str], tuple[str, str]] = {}
         self._combobox_options: dict[tuple[int, str, str], tuple[str, ...]] = {}
+        # Typeahead-shaped controls that showed a short static list before any typing.
+        self._static_choices: set[tuple[int, str]] = set()
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -286,12 +293,31 @@ class AutofillEngine:
                 self.discovery_errors.append(f"frame_{index}_unavailable")
                 continue
             fields.extend(FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields)
-        return fields
+        return [replace(field, control_type="custom-dropdown")
+                if field.control_type == "location-autocomplete"
+                and (field.frame_index, field.stable_key or field.field_id) in self._static_choices else field
+                for field in fields]
 
     def enumerate_options(self, fields: Sequence[FieldState]) -> list[FieldState]:
         """Actively expose options for custom dropdowns after passive discovery."""
         enriched = []
         for field in fields:
+            if field.control_type == "location-autocomplete" and not field.options:
+                # Options decide first: a short list present before any typing (Yes/No, a few office
+                # cities) is an ordinary combobox whatever the label says; a provider lookup shows
+                # its options only after typing.
+                key = (field.frame_index, field.stable_key or field.field_id, field.label)
+                if key not in self._combobox_options:
+                    try:
+                        self._combobox_options[key] = enumerate_combobox_options(self._frame(field), field)
+                    except Exception:
+                        self._combobox_options[key] = ()
+                options = self._combobox_options[key]
+                if 0 < len(options) <= _STATIC_CHOICES_MAX:
+                    self._static_choices.add((field.frame_index, field.stable_key or field.field_id))
+                    field = replace(field, control_type="custom-dropdown", options=options)
+                enriched.append(field)
+                continue
             if field.control_type != "custom-dropdown" or field.options:
                 enriched.append(field)
                 continue
