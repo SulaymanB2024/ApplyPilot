@@ -212,3 +212,12 @@ Written and checked on studied rows only (the development pool and the 480 measu
 v2 changes 2 keyed rows (both v1 errors, now right) and flags 91 more (Greenhouse 45, Lever 27, Ashby
 19); it unflags none.
 
+### Lever v2 blind draw (logged before any DEV-2 check Lever row is keyed)
+
+DEV-2 check Lever captures (SHA-256 `9b7763da…`, the frozen part's captures; never seen by this
+session before this draw). `draw_rows.py` (seed from the captures' sorted row list): seed
+`b3e93ba4e8c3062b`, pool 446 rows, 160 drawn from 23 postings (`blind/lever-v2/sample.json`,
+SHA-256 `2da8a427…`). Procedure as before: keyer v2 keys the whole part; flagged rows are hand-keyed;
+the 160 sampled rows' candidate key is committed before the independent key is opened; disagreements
+plus a seeded 10% of agreeing rows go to the adjudicator. Pass: ≥98% on these 160.
+

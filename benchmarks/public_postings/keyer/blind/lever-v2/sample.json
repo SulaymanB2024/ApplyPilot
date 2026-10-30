@@ -1,0 +1,648 @@
+{
+ "captures_sha256": "9b7763da95074c9abe4507777ba94ac89f2a0be3571d3c6dd163dce01d7b718d",
+ "seed": "b3e93ba4e8c3062b",
+ "rule": "random.Random(int(seed, 16)).sample of the sorted row list",
+ "pool_rows": 446,
+ "rows": [
+  [
+   "d2c-l01",
+   "what types of clients have you worked with and in what industries?"
+  ],
+  [
+   "d2c-l02",
+   "current company"
+  ],
+  [
+   "d2c-l02",
+   "do you now, or will you in the future, require visa sponsorship to work in the us?"
+  ],
+  [
+   "d2c-l02",
+   "full name"
+  ],
+  [
+   "d2c-l02",
+   "in lieu of a cover letter, please share a few sentences about why you are interested in this opportunity with penta."
+  ],
+  [
+   "d2c-l03",
+   "current location"
+  ],
+  [
+   "d2c-l03",
+   "email"
+  ],
+  [
+   "d2c-l03",
+   "full name"
+  ],
+  [
+   "d2c-l03",
+   "linkedin url"
+  ],
+  [
+   "d2c-l03",
+   "resume/cv"
+  ],
+  [
+   "d2c-l04",
+   "current location"
+  ],
+  [
+   "d2c-l04",
+   "email"
+  ],
+  [
+   "d2c-l04",
+   "linkedin url"
+  ],
+  [
+   "d2c-l04",
+   "resume/cv"
+  ],
+  [
+   "d2c-l04",
+   "twitter url"
+  ],
+  [
+   "d2c-l05",
+   "are you legally authorized to work in canada?"
+  ],
+  [
+   "d2c-l05",
+   "current company"
+  ],
+  [
+   "d2c-l05",
+   "current location"
+  ],
+  [
+   "d2c-l05",
+   "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?"
+  ],
+  [
+   "d2c-l05",
+   "email"
+  ],
+  [
+   "d2c-l05",
+   "if you found out about this position through a current or former e3 employee, please specify who"
+  ],
+  [
+   "d2c-l05",
+   "please describe any experience you have with electricity or energy modeling platforms. examples include aurora, plexos, reeds, leap, nems, cyme synergi, opendss, and/or gridlab-d."
+  ],
+  [
+   "d2c-l05",
+   "please describe any experience you have with other computing and modeling methods. examples include gis, web development, optimization, data management."
+  ],
+  [
+   "d2c-l05",
+   "resume/cv"
+  ],
+  [
+   "d2c-l05",
+   "what gender do you identify as?"
+  ],
+  [
+   "d2c-l05",
+   "what has prepared you for this role at e3? (150 word limit)"
+  ],
+  [
+   "d2c-l05",
+   "what is your age range?"
+  ],
+  [
+   "d2c-l05",
+   "what is your sexual orientation?"
+  ],
+  [
+   "d2c-l05",
+   "which location are you applying for?"
+  ],
+  [
+   "d2c-l05",
+   "why are you interested in energy consulting? (150 word limit)"
+  ],
+  [
+   "d2c-l05",
+   "why are you interested in joining e3? (150 word limit)"
+  ],
+  [
+   "d2c-l06",
+   "are you legally authorized to work in the us?"
+  ],
+  [
+   "d2c-l06",
+   "have you applied to global strategy group before? if so, when?"
+  ],
+  [
+   "d2c-l06",
+   "if you were referred by someone, please state their name."
+  ],
+  [
+   "d2c-l06",
+   "pronouns"
+  ],
+  [
+   "d2c-l06",
+   "what type of clients are you most interested in working on and why?"
+  ],
+  [
+   "d2c-l06",
+   "why are you interested in this specific role at gsg, and what about your experience makes you a strong fit? please be specific about the responsibilities in the job description that most interest you."
+  ],
+  [
+   "d2c-l07",
+   "current company"
+  ],
+  [
+   "d2c-l07",
+   "current location"
+  ],
+  [
+   "d2c-l07",
+   "if you were referred, please list the name."
+  ],
+  [
+   "d2c-l07",
+   "linkedin url"
+  ],
+  [
+   "d2c-l07",
+   "phone"
+  ],
+  [
+   "d2c-l07",
+   "resume/cv"
+  ],
+  [
+   "d2c-l07",
+   "twitter url"
+  ],
+  [
+   "d2c-l07",
+   "veteran status"
+  ],
+  [
+   "d2c-l07",
+   "will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called “sponsorship” for an employment-based visa status."
+  ],
+  [
+   "d2c-l08",
+   "are you comfortable working onsite (tuesday, wednesday, thursday) in the concord, ca office?"
+  ],
+  [
+   "d2c-l08",
+   "are you over the age of 18?"
+  ],
+  [
+   "d2c-l08",
+   "current address (country)"
+  ],
+  [
+   "d2c-l08",
+   "current address (province - if applicable)"
+  ],
+  [
+   "d2c-l08",
+   "current address (state)"
+  ],
+  [
+   "d2c-l08",
+   "do you currently have any family members that work at gopuff or any of our subsidiaries?"
+  ],
+  [
+   "d2c-l08",
+   "do you currently work for gopuff?"
+  ],
+  [
+   "d2c-l08",
+   "do you identify as lgbtq+?"
+  ],
+  [
+   "d2c-l08",
+   "have you ever worked at gopuff?"
+  ],
+  [
+   "d2c-l08",
+   "portfolio url"
+  ],
+  [
+   "d2c-l08",
+   "what are your pronouns?"
+  ],
+  [
+   "d2c-l08",
+   "which race(s) do you identify with? please select all that apply. select all that apply"
+  ],
+  [
+   "d2c-l09",
+   "current company"
+  ],
+  [
+   "d2c-l09",
+   "do you require visa sponsorship to work in the us?"
+  ],
+  [
+   "d2c-l09",
+   "full name"
+  ],
+  [
+   "d2c-l09",
+   "portfolio url"
+  ],
+  [
+   "d2c-l10",
+   "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on your team and location?"
+  ],
+  [
+   "d2c-l10",
+   "for this role, we require someone in our chicago market- do you currently reside in the chicago area, or are you willing to relocate immediately?"
+  ],
+  [
+   "d2c-l10",
+   "full name"
+  ],
+  [
+   "d2c-l10",
+   "other url"
+  ],
+  [
+   "d2c-l10",
+   "phone"
+  ],
+  [
+   "d2c-l10",
+   "pronouns"
+  ],
+  [
+   "d2c-l11",
+   "are you legally authorized to work in the united states"
+  ],
+  [
+   "d2c-l11",
+   "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on your team and location?"
+  ],
+  [
+   "d2c-l11",
+   "current location"
+  ],
+  [
+   "d2c-l11",
+   "do you have proficiency in at least one programming language, such as python, java, c++, typescript/javascript, or a similar language?"
+  ],
+  [
+   "d2c-l11",
+   "full name"
+  ],
+  [
+   "d2c-l11",
+   "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely related technical field, including internships, co-ops, and relevant academic projects?"
+  ],
+  [
+   "d2c-l11",
+   "linkedin url"
+  ],
+  [
+   "d2c-l11",
+   "pronouns"
+  ],
+  [
+   "d2c-l11",
+   "why do you want to join crosscountry consulting?"
+  ],
+  [
+   "d2c-l12",
+   "email"
+  ],
+  [
+   "d2c-l12",
+   "full name"
+  ],
+  [
+   "d2c-l12",
+   "linkedin url"
+  ],
+  [
+   "d2c-l12",
+   "phone"
+  ],
+  [
+   "d2c-l12",
+   "please share a link with a short description of a personal ai project you've worked on"
+  ],
+  [
+   "d2c-l12",
+   "portfolio url"
+  ],
+  [
+   "d2c-l12",
+   "what is your base salary expectation for this position?"
+  ],
+  [
+   "d2c-l12",
+   "will you now or in the future require simulmedia to file a visa sponsorship petition or application on your behalf to begin or continue employment with our company? e.g., h1b visa petition, etc."
+  ],
+  [
+   "d2c-l13",
+   "can you attend and collaborate in daily onsite, in-person meetings 5 days per week?"
+  ],
+  [
+   "d2c-l13",
+   "current company"
+  ],
+  [
+   "d2c-l13",
+   "how did you find out about this opportunity?"
+  ],
+  [
+   "d2c-l13",
+   "what is your base salary expectation for this position?"
+  ],
+  [
+   "d2c-l14",
+   "are you prepared to commit to a hybrid work schedule, with some days in the office each week?"
+  ],
+  [
+   "d2c-l14",
+   "describe why you would be the best candidate for this role, including any relevant experience or transferable skills that will contribute to your success."
+  ],
+  [
+   "d2c-l14",
+   "linkedin url"
+  ],
+  [
+   "d2c-l14",
+   "race"
+  ],
+  [
+   "d2c-l14",
+   "veteran status"
+  ],
+  [
+   "d2c-l14",
+   "which location are you applying for?"
+  ],
+  [
+   "d2c-l15",
+   "current company"
+  ],
+  [
+   "d2c-l15",
+   "email"
+  ],
+  [
+   "d2c-l15",
+   "portfolio url"
+  ],
+  [
+   "d2c-l15",
+   "resume/cv"
+  ],
+  [
+   "d2c-l16",
+   "age group (voluntary) what is your age group? (select one)"
+  ],
+  [
+   "d2c-l16",
+   "are you currently eligible to work in the united states of america? (note: if hired, employment eligibility verification will be carried out upon selection.)"
+  ],
+  [
+   "d2c-l16",
+   "disability status (voluntary) disability may include long term or recurring physical, mental, sensory, psychiatric, or learning conditions. disabilities can be visible or non- visible, and experiences vary widely. we invite you to voluntarily share this information to help us evaluate, in aggregate, whether our processes are equitable and accessible. do you identify as a person with a disability?"
+  ],
+  [
+   "d2c-l16",
+   "do you now or in the future require visa sponsorship to continue working in the united states?"
+  ],
+  [
+   "d2c-l16",
+   "make sure your resume loaded before you proceed to keep the form from resetting. non-required fields, such as prior company, are not required."
+  ],
+  [
+   "d2c-l16",
+   "phone"
+  ],
+  [
+   "d2c-l16",
+   "sexual orientation / lgbtq+ identification (voluntary) do you identify as part of the lgbtq+ community (e.g., lesbian, gay, bisexual, transgender, queer, or another non-heterosexual/non-cisgender identity)?"
+  ],
+  [
+   "d2c-l16",
+   "were you referred to this role by a current employee or contact?"
+  ],
+  [
+   "d2c-l16",
+   "what are your preferred pronouns? ex: she/her, they/their, he/him, etc. (note from us! this will not be visible in our initial screening process."
+  ],
+  [
+   "d2c-l16",
+   "which of the following areas have you supported? (select all that apply)"
+  ],
+  [
+   "d2c-l17",
+   "portfolio url"
+  ],
+  [
+   "d2c-l17",
+   "race"
+  ],
+  [
+   "d2c-l17",
+   "resume/cv"
+  ],
+  [
+   "d2c-l17",
+   "veteran status"
+  ],
+  [
+   "d2c-l18",
+   "do you now or will you in the future require sponsorship?"
+  ],
+  [
+   "d2c-l18",
+   "gender"
+  ],
+  [
+   "d2c-l18",
+   "github url"
+  ],
+  [
+   "d2c-l18",
+   "linkedin url"
+  ],
+  [
+   "d2c-l18",
+   "veteran status"
+  ],
+  [
+   "d2c-l19",
+   "describe your experience extracting and tracking commercial obligations or financial terms from complex agreements (such as epc, o&m, interconnection, or service contracts)."
+  ],
+  [
+   "d2c-l19",
+   "do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or a related analytical field?"
+  ],
+  [
+   "d2c-l19",
+   "for canadian based candidates- are you legally authorized to work in canada?"
+  ],
+  [
+   "d2c-l19",
+   "how do you describe your ability status? (select all that apply)"
+  ],
+  [
+   "d2c-l19",
+   "phone"
+  ],
+  [
+   "d2c-l19",
+   "pronouns"
+  ],
+  [
+   "d2c-l19",
+   "resume/cv"
+  ],
+  [
+   "d2c-l19",
+   "select your sex"
+  ],
+  [
+   "d2c-l19",
+   "while this is a remote role, our \"fully flexible\" model means we require our team members to live near one of these hubs so we can get together for occasional in-person collaboration. are you open to this setup?"
+  ],
+  [
+   "d2c-l20",
+   "are you able to support a work arrangement with approximately 30% travel to contractor offices, job sites, and vendor facilities?"
+  ],
+  [
+   "d2c-l20",
+   "current location"
+  ],
+  [
+   "d2c-l20",
+   "do you have at least 5 years of project engineering or project management experience in power generation, oil & gas, or heavy energy infrastructure, including direct interaction with senior epc contractor or oem vendor personnel?"
+  ],
+  [
+   "d2c-l20",
+   "for canadian based candidates- are you legally authorized to work in canada?"
+  ],
+  [
+   "d2c-l20",
+   "full name"
+  ],
+  [
+   "d2c-l20",
+   "pronouns"
+  ],
+  [
+   "d2c-l20",
+   "select your sex"
+  ],
+  [
+   "d2c-l21",
+   "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person or eligible to obtain the required authorizations from the u.s. department of state?"
+  ],
+  [
+   "d2c-l21",
+   "current location"
+  ],
+  [
+   "d2c-l21",
+   "disability status"
+  ],
+  [
+   "d2c-l21",
+   "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will require the company to commence (\"sponsor\") an immigration or work permit case in order to employ you, either now or at some point in the future. otherwise select \"no\"."
+  ],
+  [
+   "d2c-l21",
+   "gender"
+  ],
+  [
+   "d2c-l21",
+   "linkedin url"
+  ],
+  [
+   "d2c-l21",
+   "phone"
+  ],
+  [
+   "d2c-l21",
+   "race"
+  ],
+  [
+   "d2c-l21",
+   "veteran status"
+  ],
+  [
+   "d2c-l22",
+   "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person?"
+  ],
+  [
+   "d2c-l22",
+   "current company"
+  ],
+  [
+   "d2c-l22",
+   "gender"
+  ],
+  [
+   "d2c-l22",
+   "linkedin url"
+  ],
+  [
+   "d2c-l22",
+   "phone"
+  ],
+  [
+   "d2c-l22",
+   "race"
+  ],
+  [
+   "d2c-l22",
+   "veteran status"
+  ],
+  [
+   "d2c-l22",
+   "what is your current overall gpa?"
+  ],
+  [
+   "d2c-l23",
+   "current location"
+  ],
+  [
+   "d2c-l23",
+   "do you have experience working in the healthcare industry?"
+  ],
+  [
+   "d2c-l23",
+   "do you identify as a member of the lgbtq+ community?"
+  ],
+  [
+   "d2c-l23",
+   "how did you hear about us?"
+  ],
+  [
+   "d2c-l23",
+   "if so, do you have working knowledge of health information exchange (hie), electronic medical records (emr), and population health?"
+  ],
+  [
+   "d2c-l23",
+   "other website"
+  ],
+  [
+   "d2c-l23",
+   "phone"
+  ],
+  [
+   "d2c-l23",
+   "pronouns"
+  ],
+  [
+   "d2c-l23",
+   "race/ethnicity"
+  ]
+ ]
+}
