@@ -242,7 +242,10 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
             return getattr(current[0], "organization" if slot.endswith("company") else "title")
     if slot == "availability.notice_period" and not _review_pending(profile, "start_date.notice_period_days"):
         days = profile.start_date.notice_period_days
-        return f"{days} days" if days is not None else None
+        if days is None:
+            return None
+        weeks, rest = divmod(days, 7)
+        return f"{days} days" if rest or not weeks else f"{weeks} week{'s' if weeks > 1 else ''}"
     return None
 
 

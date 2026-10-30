@@ -46,7 +46,7 @@ def test_typed_profile_screening_and_pending_facts():
     data = profile.model_dump(mode="json")
     assert answer_screening_question(FieldControl(label="Will you now or in the future require sponsorship?"), data).value == "Yes"
     assert answer_screening_question(FieldControl(label="Are you willing to relocate?"), data).value == "Yes"
-    assert answer_screening_question(FieldControl(label="Earliest start date?"), data).value == "2027-06-01"
+    assert answer_screening_question(FieldControl(label="Earliest start date?"), data).value == "June 1, 2027"
     data["review_required"] = ["relocation"]
     assert answer_screening_question(FieldControl(label="Are you willing to relocate?"), data).state == "needs_review"
 

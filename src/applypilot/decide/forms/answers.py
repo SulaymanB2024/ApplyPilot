@@ -41,8 +41,11 @@ def _get(profile: Mapping[str, Any], *paths: str) -> Any:
     return None
 
 
-def _as_asked(value: Any, control: FieldControl) -> Any:
-    """A graduation date in the form the question asks for; a date input keeps ISO."""
+def _as_asked(value: Any, control: FieldControl, *, day: bool = False) -> Any:
+    """A date in the form the question asks for; a date input keeps ISO.
+
+    Graduation reads "May 2027"; a start date (``day``) keeps its day: "June 1, 2027".
+    """
     try:
         when = date.fromisoformat(str(value)[:10])
     except ValueError:
@@ -54,7 +57,7 @@ def _as_asked(value: Any, control: FieldControl) -> Any:
         return when.strftime("%m/%d/%Y")
     if re.search(r"mm\s*/\s*yyyy", label, re.I):
         return when.strftime("%m/%Y")
-    return when.strftime("%B %Y")
+    return f"{when.strftime('%B')} {when.day}, {when.year}" if day else when.strftime("%B %Y")
 
 
 def _country(text: str) -> str | None:
@@ -206,6 +209,8 @@ def answer_screening_question(
     elif slot == "screening.start_date":
         source_paths = ("start_date.earliest", "availability.earliest_start_date", "availability.start_date")
         value = _get(profile, *source_paths)
+        if value and not control.options:
+            value = _as_asked(value, control, day=True)
     elif slot == "screening.salary_expectations":
         if _get(profile, "salary.disclosure") == "needs_review":
             return review("salary disclosure needs review")

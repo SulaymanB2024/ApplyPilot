@@ -305,3 +305,11 @@ def test_assisted_answers_attendance_relocation_and_term_confirmations_from_stat
     assert answer("I'm a current student aiming to complete my degree in either Fall 2027 or Spring 2028. *").value == "No"
     assert answer("I'm a current student aiming to complete my degree in Spring 2027.").value == "Yes"
     assert answer("Are you open to working in person?").tier == ASK  # no number to compare
+
+
+def test_notice_period_reads_in_weeks_when_whole_weeks() -> None:
+    profile = PROFILE.model_copy(update={"start_date": PROFILE.start_date.model_copy(update={"notice_period_days": 14})})
+    field = FieldState("n", JOB.url, "#n", "input", "text", "Notice Period", True)
+    assert FormAssistant().plan([field], profile, JOB).fields[0].value == "2 weeks"  # keying rules v4, section 3
+    odd = profile.model_copy(update={"start_date": profile.start_date.model_copy(update={"notice_period_days": 10})})
+    assert FormAssistant().plan([field], odd, JOB).fields[0].value == "10 days"

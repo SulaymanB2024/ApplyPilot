@@ -76,7 +76,7 @@ def test_common_screening_answers_require_explicit_profile_facts() -> None:
         ("Are you legally authorized to work?", "Yes"),
         ("Will you now or in the future require visa sponsorship?", "No"),
         ("Are you willing to relocate?", "Yes"),
-        ("What is your earliest start date?", "2027-06-01"),
+        ("What is your earliest start date?", "June 1, 2027"),  # keying rules v4, section 3
         ("What are your salary expectations?", "90000–110000"),
         # Asked as text, a graduation date is month and year; a date input keeps ISO.
         ("What is your expected graduation date?", "May 2027"),
@@ -92,3 +92,10 @@ def test_missing_sensitive_or_novel_answer_needs_review() -> None:
     novel = answer_screening_question(FieldControl(label="What is your race?"), {})
     assert missing.state is AnswerState.NEEDS_REVIEW and missing.value is None
     assert novel.state is AnswerState.NEEDS_REVIEW and novel.value is None
+
+
+def test_start_date_keeps_iso_for_a_date_input_and_follows_a_stated_format() -> None:
+    from applypilot.decide.forms.answers import _as_asked
+    assert _as_asked("2027-06-01", FieldControl(label="Start date", control_type="date"), day=True) == "2027-06-01"
+    assert _as_asked("2027-06-01", FieldControl(label="Start date (mm/dd/yyyy)"), day=True) == "06/01/2027"
+    assert _as_asked("2027-06-01", FieldControl(label="When can you start?"), day=True) == "June 1, 2027"
