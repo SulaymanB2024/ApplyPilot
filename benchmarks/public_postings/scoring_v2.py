@@ -240,6 +240,9 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
                    member_checked: bool | None = None, left_empty: bool | None = None) -> str:
     expectation = expectation_row(expectations, benchmark_id, _question(control)) or {"category": "no_expectation"}
     override = expectation.get("by_label", {}).get(_key(control.get("label")))
+    if expectation.get("unscorable") or (override or {}).get("unscorable"):
+        # Addendum v4b B1: the right answer depends on menu options the capture did not record.
+        return "unscorable"
     if override is not None:
         expectation = override
     category = expectation["category"]
@@ -322,6 +325,7 @@ def score_results(data: Mapping[str, Any],
     controls_out: list[dict[str, Any]] = []
     question_groups: dict[tuple[str, str], list[str]] = defaultdict(list)
     by_ats: dict[str, Counter[str]] = defaultdict(Counter)
+    unscorable: Counter[str] = Counter()  # left out of every numerator and denominator, counted per ATS
     needs_review = 0
     timings: list[float] = []
     for posting in data.get("postings", []):
@@ -352,6 +356,9 @@ def score_results(data: Mapping[str, Any],
                                  "after_approval": after})
         answered = {row["question"] for row in posting_rows if row["category"] == "correct"}
         for row in posting_rows:
+            if row["category"] == "unscorable":
+                unscorable[ats] += 1
+                continue
             if row["category"] == "pending_unselected":
                 row["category"] = "correct_unselected" if row["question"] in answered else "missed"
                 row["after_approval"] = row["category"]
@@ -373,7 +380,7 @@ def score_results(data: Mapping[str, Any],
     totals = Counter(row["category"] for row in controls_out)
     observed = len(controls_out)
     summary = {name: totals[name] for name in CATEGORIES}
-    summary.update({"observed": observed,
+    summary.update({"observed": observed, "unscorable": sum(unscorable.values()),
                     "coverage": (totals["correct"] + totals["correct_unselected"]) / observed if observed else None,
                     "needs_review": needs_review,
                     "needs_review_rate": needs_review / observed if observed else None,
@@ -393,8 +400,9 @@ def score_results(data: Mapping[str, Any],
                       "coverage": after_covered / observed if observed else None,
                       "by_ats": dict(sorted(after_by_ats.items()))}
     return {"schema_version": "applypilot.measurement-v2.2", "summary": summary, "after_approval": after_approval,
-            "by_ats": {ats: {name: counts[name] for name in CATEGORIES} | {"observed": sum(counts.values())}
-                       for ats, counts in sorted(by_ats.items())},
+            "by_ats": {ats: {name: by_ats[ats][name] for name in CATEGORIES}
+                       | {"observed": sum(by_ats[ats].values()), "unscorable": unscorable[ats]}
+                       for ats in sorted(set(by_ats) | set(unscorable))},
             "question_summary": {name: question_totals[name] for name in CATEGORIES} | {"observed": len(questions_out)},
             "controls": controls_out, "questions": questions_out}
 

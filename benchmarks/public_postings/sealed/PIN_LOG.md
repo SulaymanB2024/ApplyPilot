@@ -81,6 +81,8 @@ without a re-pin, so a sealed run always scores with code the pins name.
 | Commit | Runner SHA-256 | Scorer SHA-256 | Change |
 | --- | --- | --- | --- |
 | this commit | `e7e1a9309e7b822e3eb15cccc1c3292663341fbff3ef25a031bfff5c998aa7c0` (unchanged) | `6df78e5bc0f31782ed0ba9cbe2776a82837b543bd2b3626d62589a18a36a7833` | First scorer pin, at 78a0804's location-identity rule |
+| `01089d3` | `25de7de52be45cba27014d3a0d65d4ed58bfc62aa808bd604632b00ed30dc6a0` | `6df78e5b…` (unchanged) | Runner: `--set custom` runs a pinned captures file unscored, so a key held by the keyer session scores it (DEV-2 check) |
+| this commit | `25de7de5…` (unchanged) | `a2290b43c4d494f2a3072900eb873e6a650ac267b24499e0e3ed65018a74cdf6` | Scorer: addendum v4b B1, rows marked `unscorable` leave every numerator and denominator and are counted per ATS (`summary.unscorable`, `by_ats[ats].unscorable`) |
 
 ## Sealed attempts
 

@@ -44,7 +44,7 @@ def test_scores_verified_group_states_categories_and_missing_readbacks() -> None
 
     assert scored["summary"] == {
         "correct": 2, "correct_unselected": 1, "held_for_approval": 1, "drafted": 1,
-        "gated": 1, "missed": 1, "observed": 7, "coverage": 3 / 7,
+        "gated": 1, "missed": 1, "observed": 7, "unscorable": 0, "coverage": 3 / 7,
         "needs_review": 3, "needs_review_rate": 3 / 7, "median_time_per_application_ms": 1200.0,
     }
     assert scored["question_summary"] == {
@@ -272,3 +272,22 @@ def test_a_location_typeahead_is_scored_by_place_identity_not_by_string() -> Non
     assert scored("Location", "San Francisco, CA, USA") == "correct"
     assert scored("Location (City)", "San Francisco") == "missed"  # a city alone does not identify the place
     assert scored("Location", "San Francisco, TX, USA") == "missed"  # a prefix match is not enough
+
+
+def test_unscorable_rows_leave_every_rate_and_are_counted_per_ats() -> None:
+    # Addendum v4b B1: a row whose answer depends on uncaptured menu options is reported, not scored.
+    scorable, uncaptured = control("a", "Question"), control("b", "Other question")
+    scorable["options"], uncaptured["options"] = ["Yes", "No"], []
+    data = {"postings": [{
+        "benchmark_id": "tiny-1", "ats": "greenhouse", "controls": [scorable, uncaptured],
+        "audits": [{"field": {"field_id_sha256": "a"}, "final_verified": True,
+                    "final_readback": {"found": True, "selected_label": "Yes"}}],
+    }]}
+    expectations = {("tiny-1", "question"): {"category": "expected", "answer": "Yes"},
+                    ("tiny-1", "other question"): {"category": "expected", "answer": "Decline",
+                                                   "unscorable": "options not captured"}}
+    scored = score_results(data, expectations)
+    assert [row["category"] for row in scored["controls"]] == ["correct"]
+    assert scored["summary"]["observed"] == 1 and scored["summary"]["unscorable"] == 1
+    assert scored["summary"]["coverage"] == 1.0
+    assert scored["by_ats"]["greenhouse"]["unscorable"] == 1 and scored["by_ats"]["greenhouse"]["observed"] == 1

@@ -27,7 +27,7 @@ import run_hosted
 HERE = Path(__file__).resolve().parent
 FROZEN_RUNNER = "25de7de52be45cba27014d3a0d65d4ed58bfc62aa808bd604632b00ed30dc6a0"
 # The scorer the runner imports to score inside the VM; re-pinned and logged in sealed/PIN_LOG.md on every change.
-FROZEN_SCORER = "6df78e5bc0f31782ed0ba9cbe2776a82837b543bd2b3626d62589a18a36a7833"
+FROZEN_SCORER = "a2290b43c4d494f2a3072900eb873e6a650ac267b24499e0e3ed65018a74cdf6"
 
 
 def require(condition: bool, message: str) -> None:
