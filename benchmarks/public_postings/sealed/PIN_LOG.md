@@ -102,3 +102,7 @@ new set is sealed for it. Postings were selected by ATS from the sealed
 captures' ids only; no result was read.
 
 As committed above, no split task was relaunched, and every ATS stays held until a new set is sealed for it. The split tasks errored after 22 to 38 minutes, about as long as the successful tuning and DEV runs that night (R24, DEV11: 16 to 22 minutes). So the cause looks specific to the sealed runs rather than long-run cloud flakiness. Not diagnosed: doing so would mean reading a sealed task log.
+
+### Cause, found on DEV only
+
+D12r ran S1's prompt verbatim on the DEV set and also ended in "error". D12a ran the same prompt at the branch head, with code identical to 5bff012 and no checkout: it completed (DEV 44.0% automatic, claims 302/302, safety clean). D12b ran the ordinary DEV prompt with `git checkout 5bff012` forced from a later head: it ended in "error". So the sealed attempts failed because each one checked out an older commit inside the Codex Cloud task, not because of the sealed data or the sealed path. No sealed content was read to find this.
