@@ -1,0 +1,40 @@
+{
+ "part": "dev2-check-ashby-supp",
+ "settled_key_sha256": "fc050507e9894fd1bec0c25b128413493e575454bdbbed8c63da47eb9f8da5aa",
+ "seed": "fc050507e9894fd1",
+ "rows_in_key": 38,
+ "rows": [
+  [
+   "d2c-a03",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "d2c-a03",
+   "resume"
+  ],
+  [
+   "d2c-a04",
+   "name"
+  ],
+  [
+   "d2c-a06",
+   "email"
+  ],
+  [
+   "d2c-a06",
+   "resume"
+  ],
+  [
+   "d2c-a08",
+   "email address"
+  ],
+  [
+   "d2c-a08",
+   "our offices are located in san francisco, ca and new york city. please indicate which location you are interested in?"
+  ],
+  [
+   "d2c-a08",
+   "race"
+  ]
+ ]
+}

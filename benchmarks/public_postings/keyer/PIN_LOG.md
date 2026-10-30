@@ -398,3 +398,30 @@ Every part: fully adjudicated (two independent keys per row; Sealed-2 Ashby and 
 rules v4 + v4a + v4b + v4c + v4d. Sealed-2 claims meet ≥300 per ATS. No candidate has been scored on any of them.
 Shared-error checks across all audits: 108/109 right (the miss, the ITAR row, fixed under A11).
 
+
+## DEV-2 check scoring (10-30, review 15:57)
+
+**Pinned by ApplyPilot** (`dev2/PIN_LOG.md` at `e922a6c`): commit `01089d3`, fill path `89772859…`, runtime
+`720a361a…`, runner `run_hosted.py` `25de7de5…` (hash checked here), `--set custom` from the locked worktree
+`applypilot-dev2-score-01089d3`, fictional applicant `synthetic-applicant-v2.json`. Captures: the 15:41
+menu-opened recapture (Greenhouse `672b025b…`, Lever `12d4c3c0…`, Ashby `404bea90…`).
+
+**Recapture drift.** The frozen keys were keyed from the 09:50 captures (`4de4eac6…`, `9b7763da…`, `9e5c1d64…`).
+The recapture has the same 64 postings, but live pages changed: Greenhouse is unchanged apart from options on 2
+rows; Lever d2c-l06/l07 gained an opt-in and l10/l11 changed their experience questions (15 new rows, 14 gone);
+Ashby d2c-a03/a04/a06/a08 now show forms (38 new rows) and a09/a10/a15/a19 show none (56 rows gone). The frozen
+keys are not edited. The 53 new rows are keyed in a separate supplement, fully adjudicated (`supplement.py`;
+keyer 2 is a different model, Sonnet, per the review's 15:57 note), audited at 20%, and frozen before any score.
+Rows a run finds with no key row are counted as unkeyed and left out of both accuracy and automatic %.
+
+**Rehearsal draw (logged before any run).** 10% per ATS, rounded up. Seed `6265fdedf832f335` = first 16 hex of
+SHA-256 of the 64 sorted benchmark ids joined by newlines. Greenhouse d2c-g14, d2c-g19; Lever d2c-l08, d2c-l10,
+d2c-l13 (l10 and l13 submit on load); Ashby d2c-a10 (no fields in the recapture), d2c-a11, d2c-a21.
+
+**Rehearsal command** (ApplyPilot's flag list asked for, not yet received; flags chosen here are the guarded
+ones the keys need, résumé upload and location typeahead, and get rerun if ApplyPilot names others): per posting,
+from the locked worktree, `run_hosted.py --set custom --corpus dev2/check/<ats>/captures.json --corpus-sha256
+<pinned> --expected-runtime-hash 720a361a… --applicant synthetic-applicant-v2.json --synthetic-documents
+--typeahead-allowlist --benchmark-id <id>`, with `PYTHONPATH` set to the worktree's `src` (the shared venv's
+editable install points at the moving branch). One posting at a time, waiting while the 5-minute load is ≥20.
+Outputs and per-row scores stay in this session's scratch folder; only per-ATS totals leave it.

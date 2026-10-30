@@ -1,0 +1,20 @@
+{
+ "part": "dev2-check-lever-supp",
+ "settled_key_sha256": "5614e2a8fc7ff82315a761ece3e10078839b6609896adb7aef8f5bfa96286eab",
+ "seed": "5614e2a8fc7ff823",
+ "rows_in_key": 15,
+ "rows": [
+  [
+   "d2c-l10",
+   "how much combined engineering or technical experience do you have, including internships, co-ops, and professional employment?"
+  ],
+  [
+   "d2c-l10",
+   "this role requires candidates to be based in one of our designated markets. which option best describes your location or relocation plans?"
+  ],
+  [
+   "d2c-l10",
+   "which option best describes your proficiency with python, java, c++, typescript/javascript, or a similar programming language?"
+  ]
+ ]
+}
