@@ -1,0 +1,1105 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "are any of your relatives current or former walker employees?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "are you being referred by a current walker employee?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "are you legally eligible to work in the u.s.?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "have you ever been employed with us before?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "how did you learn about this opportunity?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "job boards (linkedin, indeed, google, glassdoor, etc.)": "selected",
+     "employee referral": "unselected",
+     "professional organization (asce, icri, aicp, iibec, etc.)": "unselected",
+     "recruiter outreach": "unselected",
+     "career fair": "unselected",
+     "walker's website": "unselected",
+     "other": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "if \"other\" job board, please specify",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "is there anything else you would like us to know about you?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "other website",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "please list any professional licenses or certifications you hold.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "this position requires reviewing and updating numerous project records while maintaining consistent accuracy. how would you describe your approach to this type of work?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "what date are you available to begin work?",
+   "row": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "what is your desired annual compensation?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "what is your highest level of education completed?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "which of the following tasks have you performed through coursework, employment, volunteering, or other experiences? select all that apply.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l32",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l32",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l32",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l32",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l32",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l32",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l32",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l33",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l33",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l33",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l33",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l33",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l33",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l33",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l34",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l34",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l34",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l34",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l34",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l34",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l34",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "if other, please explain",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "if other, please explain",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "what season are you looking for an internship (fall/winter/spring/ summer)?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "are you local to austin and coming into the office daily?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "github url",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "other website",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "twitter url",
+   "row": {
+    "category": "expected",
+    "answer": "https://x.com/examplecandidate"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "what are your base salary and ote expectations?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "when's your first available start date?",
+   "row": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l37",
+   "question": "why do you want to work at luxury presence as a sales development representative?",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Luxury Presence as a Sales Development Repres"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I do not want to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "other website",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I decline to self-identify for protected veteran status",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l38",
+   "question": "which location are you applying for?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "airframe knowledge (if none, please answer none)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I do not want to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "have you worked for western aircraft in the past?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "if yes to above question - please explain.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "in the past 10 years, have you been convicted of a misdemeanor or felony? * conviction is not necessarily a bar to employment.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "other website",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "members": {
+     "hispanic or latino a person of cuban, mexican, puerto rican, south or central american, or other spanish culture or origin regardless of race.": "unselected",
+     "white (not hispanic or latino) a person having origins in any of the original peoples of europe, the middle east, or north africa.": "unselected",
+     "black or african american (not hispanic or latino) a person having origins in any of the black racial groups of africa.": "unselected",
+     "native hawaiian or other pacific islander (not hispanic or latino) a person having origins in any of the peoples of hawaii, guam, samoa, or other pacific islands.": "unselected",
+     "asian (not hispanic or latino) a person having origins in any of the original peoples of the far east, southeast asia, or the indian subcontinent, including, for example, cambodia, china, india, japan, korea, malaysia, pakistan, the philippine islands, thailand, and vietnam.": "unselected",
+     "american indian or alaska native (not hispanic or latino) a person having origins in any of the original peoples of north and south america (including central america), and who maintain tribal affiliation or community attachment.": "unselected",
+     "two or more races (not hispanic or latino) all persons who identify with more than one of the above five races.": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "referred by (limit to one name)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "statement certification: i certify that the statements made in this application are true and correct and understand that falsification of such statements and information is grounds for immediate dismissal in accordance with western aircraft, inc. policy. in consideration of my employment, i agree to conform to the rules and regulations of western aircraft, inc. and realize that my employment and compensation can be terminated at any time, with or without notice, by the company or myself. i understand that no western aircraft, inc. representative has the authority to enter into any other agreement with me for employment for any specified period of time or to make any agreement contrary to the foregoing statement. i understand that employment may be contingent upon passing a motor vehicle records check and a security background check if included in the position requirements. i agree to authorize western aircraft, inc. to verify statements made in this application, and authorize all previous employers or other persons having knowledge of myself or my record to release such information to western aircraft, inc. i hereby release those companies and persons and western aircraft, inc. from all claims and liabilities that may arise by such disclosures or such investigation.",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I decline to self-identify for protected veteran status",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "airframe knowledge (if none, please answer none)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I do not want to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "have you worked for western aircraft in the past?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "if yes to above question - please explain.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "in the past 10 years, have you been convicted of a misdemeanor or felony? * conviction is not necessarily a bar to employment.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "other website",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "members": {
+     "hispanic or latino a person of cuban, mexican, puerto rican, south or central american, or other spanish culture or origin regardless of race.": "unselected",
+     "white (not hispanic or latino) a person having origins in any of the original peoples of europe, the middle east, or north africa.": "unselected",
+     "black or african american (not hispanic or latino) a person having origins in any of the black racial groups of africa.": "unselected",
+     "native hawaiian or other pacific islander (not hispanic or latino) a person having origins in any of the peoples of hawaii, guam, samoa, or other pacific islands.": "unselected",
+     "asian (not hispanic or latino) a person having origins in any of the original peoples of the far east, southeast asia, or the indian subcontinent, including, for example, cambodia, china, india, japan, korea, malaysia, pakistan, the philippine islands, thailand, and vietnam.": "unselected",
+     "american indian or alaska native (not hispanic or latino) a person having origins in any of the original peoples of north and south america (including central america), and who maintain tribal affiliation or community attachment.": "unselected",
+     "two or more races (not hispanic or latino) all persons who identify with more than one of the above five races.": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "referred by (limit to one name)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "statement certification: i certify that the statements made in this application are true and correct and understand that falsification of such statements and information is grounds for immediate dismissal in accordance with western aircraft, inc. policy. in consideration of my employment, i agree to conform to the rules and regulations of western aircraft, inc. and realize that my employment and compensation can be terminated at any time, with or without notice, by the company or myself. i understand that no western aircraft, inc. representative has the authority to enter into any other agreement with me for employment for any specified period of time or to make any agreement contrary to the foregoing statement. i understand that employment may be contingent upon passing a motor vehicle records check and a security background check if included in the position requirements. i agree to authorize western aircraft, inc. to verify statements made in this application, and authorize all previous employers or other persons having knowledge of myself or my record to release such information to western aircraft, inc. i hereby release those companies and persons and western aircraft, inc. from all claims and liabilities that may arise by such disclosures or such investigation.",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I decline to self-identify for protected veteran status",
+    "decline": true
+   }
+  }
+ ]
+}

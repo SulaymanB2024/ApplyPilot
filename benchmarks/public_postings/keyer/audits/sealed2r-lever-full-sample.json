@@ -1,0 +1,668 @@
+{
+ "part": "sealed2r-lever-full",
+ "settled_key_sha256": "72266276fbdda78e157fec597547d76eea4c3f6544ad2feb81a532bdf4eb70ac",
+ "seed": "72266276fbdda78e",
+ "rows_in_key": 824,
+ "rows": [
+  [
+   "s2r-l01",
+   "full name"
+  ],
+  [
+   "s2r-l01",
+   "gender"
+  ],
+  [
+   "s2r-l01",
+   "our interview process includes a required in-person interview in cottonwood heights, utah. are you able to attend?"
+  ],
+  [
+   "s2r-l01",
+   "resume/cv"
+  ],
+  [
+   "s2r-l01",
+   "where do you live?"
+  ],
+  [
+   "s2r-l01",
+   "which platforms do you use most actively?"
+  ],
+  [
+   "s2r-l02",
+   "current location"
+  ],
+  [
+   "s2r-l02",
+   "other website"
+  ],
+  [
+   "s2r-l02",
+   "phone"
+  ],
+  [
+   "s2r-l02",
+   "race"
+  ],
+  [
+   "s2r-l03",
+   "are you over the age of 18?"
+  ],
+  [
+   "s2r-l03",
+   "current company"
+  ],
+  [
+   "s2r-l03",
+   "gender"
+  ],
+  [
+   "s2r-l04",
+   "current company"
+  ],
+  [
+   "s2r-l04",
+   "current location"
+  ],
+  [
+   "s2r-l04",
+   "what is your expected graduation date?"
+  ],
+  [
+   "s2r-l04",
+   "what is your location?"
+  ],
+  [
+   "s2r-l04",
+   "which college or university are you attending?"
+  ],
+  [
+   "s2r-l05",
+   "full name"
+  ],
+  [
+   "s2r-l05",
+   "race"
+  ],
+  [
+   "s2r-l06",
+   "are you currently legally authorized to work in the us?"
+  ],
+  [
+   "s2r-l06",
+   "disability status"
+  ],
+  [
+   "s2r-l06",
+   "github url"
+  ],
+  [
+   "s2r-l06",
+   "linkedin url"
+  ],
+  [
+   "s2r-l06",
+   "what is your current gpa?"
+  ],
+  [
+   "s2r-l07",
+   "gender"
+  ],
+  [
+   "s2r-l07",
+   "portfolio url"
+  ],
+  [
+   "s2r-l08",
+   "are you willing to consider travel if the job requires?"
+  ],
+  [
+   "s2r-l08",
+   "current location"
+  ],
+  [
+   "s2r-l08",
+   "do you have the legal right to work in the united states?"
+  ],
+  [
+   "s2r-l08",
+   "race"
+  ],
+  [
+   "s2r-l09",
+   "are you 18 years of age or older?"
+  ],
+  [
+   "s2r-l09",
+   "email"
+  ],
+  [
+   "s2r-l10",
+   "if yes, which branch?"
+  ],
+  [
+   "s2r-l10",
+   "other website"
+  ],
+  [
+   "s2r-l10",
+   "please indicate your eligibility to work in the united states."
+  ],
+  [
+   "s2r-l10",
+   "portfolio url"
+  ],
+  [
+   "s2r-l11",
+   "are you a us citizen, national, lawful permanent resident (i.e. green card holder), refugee, or asylee?"
+  ],
+  [
+   "s2r-l11",
+   "are you at least 18 years old? if under 18, hire is subject to verification that you are of minimum legal age."
+  ],
+  [
+   "s2r-l11",
+   "are you presently authorized to work for our organization without the need of any us employment sponsorship by our organization?"
+  ],
+  [
+   "s2r-l11",
+   "if hired, would you have a reliable means of transportation to and from work?"
+  ],
+  [
+   "s2r-l11",
+   "is your overall gpa a 3.00 or above?"
+  ],
+  [
+   "s2r-l11",
+   "what is your permanent address? please list your full address including apartment number, city, state, and zip code."
+  ],
+  [
+   "s2r-l11",
+   "why are you interested in this position?"
+  ],
+  [
+   "s2r-l11",
+   "will you or is there a chance you may require our organization to sponsor you now or anytime in the future to obtain, maintain, or extend your us employment authorization?"
+  ],
+  [
+   "s2r-l12",
+   "are you able to perform the essential functions of the job for which you are applying, either with or without reasonable accommodation?"
+  ],
+  [
+   "s2r-l12",
+   "are you presently authorized to work for our organization without the need of any us employment sponsorship by our organization?"
+  ],
+  [
+   "s2r-l12",
+   "email"
+  ],
+  [
+   "s2r-l12",
+   "have you ever applied to hcvt before?"
+  ],
+  [
+   "s2r-l12",
+   "how many years of experience do you have in this area?"
+  ],
+  [
+   "s2r-l12",
+   "if hired, would you have a reliable means of transportation to and from work?"
+  ],
+  [
+   "s2r-l12",
+   "what is your permanent address? please list your full address including apartment number, city, state, and zip code."
+  ],
+  [
+   "s2r-l12",
+   "will you meet the educational requirements for sitting for the cpa exam and licensure upon your graduation according to your state cpa board requirements? if not, what are your plans for completing your additional coursework to become cpa eligible?"
+  ],
+  [
+   "s2r-l13",
+   "4. employer name"
+  ],
+  [
+   "s2r-l13",
+   "5. employer name"
+  ],
+  [
+   "s2r-l13",
+   "city"
+  ],
+  [
+   "s2r-l13",
+   "degree or certification earned"
+  ],
+  [
+   "s2r-l13",
+   "employment end date (mm/yyyy)"
+  ],
+  [
+   "s2r-l13",
+   "employment start date (mm/yyyy)"
+  ],
+  [
+   "s2r-l13",
+   "how long have you know this reference?"
+  ],
+  [
+   "s2r-l13",
+   "if you are hired by d.a. davidson companies, do you acknowledge that you will be required, in accordance with firm policy and as a condition of employment, to move your securities accounts (limited exceptions for certain account types) to d.a. davidson companies within 60 days of your hire?"
+  ],
+  [
+   "s2r-l13",
+   "linkedin url"
+  ],
+  [
+   "s2r-l13",
+   "phone number"
+  ],
+  [
+   "s2r-l13",
+   "please provide your employment history below. if you have not had 5 employers, please fill what you can and write \"n/a\" for the remainder of your answers. if you have had more than 5 employers, please enter the 5 that are most recent."
+  ],
+  [
+   "s2r-l13",
+   "what college/university are you currently attending?"
+  ],
+  [
+   "s2r-l14",
+   "email"
+  ],
+  [
+   "s2r-l14",
+   "if you answered \"yes\" to the previous question, please explain. conviction will not necessarily disqualify an applicant from being considered. if you answered \"no\", please type \"n/a\"."
+  ],
+  [
+   "s2r-l14",
+   "this is an entry-level role but involves tasks like title research and landowner relations for our clients, with support from a mentor and subject matter expert. can you share an example from your past where you were coachable and took initiative to learn independently, helping you succeed in a fast-paced environment?"
+  ],
+  [
+   "s2r-l14",
+   "what best describes the highest level of education that you have attained? (high school diploma, some college, bachelor's degree, etc.)"
+  ],
+  [
+   "s2r-l15",
+   "current location"
+  ],
+  [
+   "s2r-l15",
+   "disability status"
+  ],
+  [
+   "s2r-l16",
+   "are you enrolled in a bachelor's, master\u2019s or phd program from an accredited college or university?"
+  ],
+  [
+   "s2r-l16",
+   "email"
+  ],
+  [
+   "s2r-l16",
+   "github url"
+  ],
+  [
+   "s2r-l16",
+   "please share your previous internship, co-curricular, research and/or hands-on engineering experience"
+  ],
+  [
+   "s2r-l16",
+   "xcimer energy"
+  ],
+  [
+   "s2r-l17",
+   "are you enrolled in a bachelor's, master\u2019s or phd program from an accredited college or university?"
+  ],
+  [
+   "s2r-l17",
+   "do you now, or will you in the future, require sponsorship for employment visa status (e.g., h-1b visa status, etc.) to work legally for any company in the united states?"
+  ],
+  [
+   "s2r-l17",
+   "linkedin url"
+  ],
+  [
+   "s2r-l17",
+   "phone"
+  ],
+  [
+   "s2r-l17",
+   "please share your previous internship, co-curricular, research and/or hands-on engineering experience"
+  ],
+  [
+   "s2r-l17",
+   "veteran status"
+  ],
+  [
+   "s2r-l18",
+   "are you currently attending a life.church location?"
+  ],
+  [
+   "s2r-l18",
+   "are you currently serving at a life.church location, at the central offices, or with youversion? if so, what area(s)?"
+  ],
+  [
+   "s2r-l18",
+   "briefly share your salvation experience with jesus."
+  ],
+  [
+   "s2r-l18",
+   "how did you hear about this position?"
+  ],
+  [
+   "s2r-l18",
+   "if yes, please provide the name of the person who referred you."
+  ],
+  [
+   "s2r-l18",
+   "if you attend a life.church location, which one?"
+  ],
+  [
+   "s2r-l18",
+   "other website"
+  ],
+  [
+   "s2r-l18",
+   "portfolio url"
+  ],
+  [
+   "s2r-l18",
+   "select country"
+  ],
+  [
+   "s2r-l18",
+   "street address"
+  ],
+  [
+   "s2r-l18",
+   "were you referred by a staff member at life.church?"
+  ],
+  [
+   "s2r-l19",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "s2r-l19",
+   "linkedin url"
+  ],
+  [
+   "s2r-l19",
+   "race/ethnicity"
+  ],
+  [
+   "s2r-l19",
+   "resume/cv"
+  ],
+  [
+   "s2r-l19",
+   "this is a hybrid position, are you able to commute to las vegas at least 3 days out of the week?"
+  ],
+  [
+   "s2r-l19",
+   "this position is between $22-28 an hour, are you comfortable with that range?"
+  ],
+  [
+   "s2r-l20",
+   "current company"
+  ],
+  [
+   "s2r-l20",
+   "how did you hear about thea energy?"
+  ],
+  [
+   "s2r-l20",
+   "what is your work authorization in the united states? do you require sponsorship? (if yes, please specify)"
+  ],
+  [
+   "s2r-l21",
+   "full name"
+  ],
+  [
+   "s2r-l21",
+   "veteran status"
+  ],
+  [
+   "s2r-l21",
+   "what is your work authorization in the united states? do you require sponsorship? (if yes, please specify)"
+  ],
+  [
+   "s2r-l22",
+   "if selected for this position, would you relocate to chicagoland if not already local?"
+  ],
+  [
+   "s2r-l22",
+   "please provide your cumulative gpa (on a 4.0 scale)."
+  ],
+  [
+   "s2r-l22",
+   "portfolio url"
+  ],
+  [
+   "s2r-l23",
+   "resume/cv"
+  ],
+  [
+   "s2r-l23",
+   "veteran status"
+  ],
+  [
+   "s2r-l24",
+   "by applying for this position, your data will be processed as per avalere health 's privacy policy ."
+  ],
+  [
+   "s2r-l24",
+   "current location"
+  ],
+  [
+   "s2r-l24",
+   "do you require any adjustments or accommodations to participate in our recruitment process? if yes, please specify."
+  ],
+  [
+   "s2r-l25",
+   "email"
+  ],
+  [
+   "s2r-l25",
+   "google scholar url"
+  ],
+  [
+   "s2r-l25",
+   "please enter your personal email id (if you havent already)"
+  ],
+  [
+   "s2r-l26",
+   "current location"
+  ],
+  [
+   "s2r-l26",
+   "gender"
+  ],
+  [
+   "s2r-l26",
+   "google scholar url"
+  ],
+  [
+   "s2r-l26",
+   "linkedin url"
+  ],
+  [
+   "s2r-l26",
+   "other url"
+  ],
+  [
+   "s2r-l27",
+   "full name"
+  ],
+  [
+   "s2r-l27",
+   "how did you hear about this opportunity?"
+  ],
+  [
+   "s2r-l27",
+   "select your university/college if you are currently enrolled or recently graduated. if unavailable choose \"other\"."
+  ],
+  [
+   "s2r-l28",
+   "will you now or in the future require sponsorship for employment visa status (e.g., h-1b visa status)?"
+  ],
+  [
+   "s2r-l28",
+   "yes, spawglass can contact me about future job opportunities for up to 2 years"
+  ],
+  [
+   "s2r-l29",
+   "portfolio url"
+  ],
+  [
+   "s2r-l29",
+   "resume/cv"
+  ],
+  [
+   "s2r-l29",
+   "what are your salary expectations ?"
+  ],
+  [
+   "s2r-l30",
+   "are you legally eligible to work in the u.s.?"
+  ],
+  [
+   "s2r-l30",
+   "have you ever been employed with us before?"
+  ],
+  [
+   "s2r-l30",
+   "what is your desired annual compensation?"
+  ],
+  [
+   "s2r-l31",
+   "gender"
+  ],
+  [
+   "s2r-l31",
+   "have you ever been employed with us before?"
+  ],
+  [
+   "s2r-l31",
+   "other website"
+  ],
+  [
+   "s2r-l31",
+   "phone"
+  ],
+  [
+   "s2r-l31",
+   "please list any professional licenses or certifications you hold."
+  ],
+  [
+   "s2r-l31",
+   "resume/cv"
+  ],
+  [
+   "s2r-l31",
+   "when entering project information from source documents into a database, what approach would you typically take to ensure accuracy?"
+  ],
+  [
+   "s2r-l31",
+   "will you now, or in the future, require sponsorship for employment visa status (e.g., h-1b, tn, etc.)? you deserve a company that sees your talent, not just your paperwork. we offer visa sponsorship and are proud to support international professionals who bring unique perspectives to our work."
+  ],
+  [
+   "s2r-l32",
+   "current company"
+  ],
+  [
+   "s2r-l32",
+   "full name"
+  ],
+  [
+   "s2r-l33",
+   "current location"
+  ],
+  [
+   "s2r-l34",
+   "full name"
+  ],
+  [
+   "s2r-l35",
+   "linkedin url"
+  ],
+  [
+   "s2r-l35",
+   "phone"
+  ],
+  [
+   "s2r-l36",
+   "what season are you looking for an internship (fall/winter/spring/ summer)?"
+  ],
+  [
+   "s2r-l37",
+   "github url"
+  ],
+  [
+   "s2r-l37",
+   "linkedin url"
+  ],
+  [
+   "s2r-l37",
+   "twitter url"
+  ],
+  [
+   "s2r-l38",
+   "linkedin url"
+  ],
+  [
+   "s2r-l38",
+   "race"
+  ],
+  [
+   "s2r-l38",
+   "resume/cv"
+  ],
+  [
+   "s2r-l39",
+   "gender"
+  ],
+  [
+   "s2r-l39",
+   "have you obtained your a & p certifications?"
+  ],
+  [
+   "s2r-l39",
+   "have you worked for western aircraft in the past?"
+  ],
+  [
+   "s2r-l39",
+   "if yes to above question - please explain."
+  ],
+  [
+   "s2r-l39",
+   "in the past 10 years, have you been convicted of a misdemeanor or felony? * conviction is not necessarily a bar to employment."
+  ],
+  [
+   "s2r-l39",
+   "notice to applicants - drug free workplace western aircraft, inc. has a drug free workplace policy which strictly prohibits the use, purchase, sale or distribution of illegal drugs (meaning those drugs for which there is no generally accepted medical use, e.g., marijuana, cocaine, opiates, phencyclidine (pcp), amphetamines, or a metabolite of those drugs), drug paraphernalia, or use of alcohol by an employee in company vehicle, at a job site, on company property, without company approval, or during work hours. a requirement for consideration of employment with western aircraft inc. is the passing of a pre-employment test for the presence of illegal drugs. any prospective employee who tests positive for the presence of illegal drugs will not be offered employment with the company. applicants who become employees of western aircraft inc. will be required to comply with the company\u2019s drug free workplace policy which also includes random, reasonable cause, reasonable suspicion and post-accident testing"
+  ],
+  [
+   "s2r-l39",
+   "race"
+  ],
+  [
+   "s2r-l39",
+   "veteran status"
+  ],
+  [
+   "s2r-l40",
+   "can you, after employment, submit verification of your legal right to work in the u.s.? **only u.s. citizens or aliens who hav ea legal right to work in the u.s. are eligible for employment."
+  ],
+  [
+   "s2r-l40",
+   "current location"
+  ],
+  [
+   "s2r-l40",
+   "gender"
+  ],
+  [
+   "s2r-l40",
+   "linkedin url"
+  ]
+ ]
+}

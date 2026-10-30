@@ -3,6 +3,121 @@
   {
    "case": 1,
    "kind": "one answer",
+   "benchmark_id": "s2r-l02",
+   "question": "which location are you applying for?",
+   "posting": {
+    "ats": "lever",
+    "employer": "SunSource",
+    "title": "Industrial Automation Account Manager Trainee – Sales Development Program",
+    "location": "Pittsburgh, PA 15642 / Youngstown, PA 15696"
+   },
+   "controls": [
+    {
+     "control_type": "select-one",
+     "label": "",
+     "section_heading": "Which location are you applying for?",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "Pittsburgh, PA 15642",
+      "Youngstown, PA 15696"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "are you over the age of 18?",
+     "select-one"
+    ],
+    [
+     "do you currently require this company’s immigration sponsorship for work authorization in order to onboard and work with",
+     "select-one"
+    ],
+    [
+     "in order to maintain your continued ability to work, will you in the future require this company’s immigration sponsorsh",
+     "select-one"
+    ],
+    [
+     "what is your desired annual salary or hourly rate of pay?",
+     "text"
+    ],
+    [
+     "were you referred by a current employee?",
+     "select-one"
+    ],
+    [
+     "if you were referred by a current employee, who referred you?",
+     "text"
+    ],
+    [
+     "text messaging opt in: do you opt in and provide your express written consent to receive informational text messages fro",
+     "checkbox"
+    ],
+    [
+     "applicant statement: i certify that all information i have provided in order to apply for and secure work with sunsource",
+     "checkbox"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "select-one"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "case": 2,
+   "kind": "one answer",
    "benchmark_id": "s2r-l04",
    "question": "what is your location?",
    "posting": {
@@ -186,7 +301,503 @@
    }
   },
   {
-   "case": 2,
+   "case": 3,
+   "kind": "one answer",
+   "benchmark_id": "s2r-l11",
+   "question": "what is your permanent address? please list your full address including apartment number, city, state, and zip code.",
+   "posting": {
+    "ats": "lever",
+    "employer": "HCVT",
+    "title": "Audit Internship - Summer 2027",
+    "location": "Camarillo, CA"
+   },
+   "controls": [
+    {
+     "control_type": "textarea",
+     "label": "",
+     "section_heading": "What is your permanent address? Please list your full address including apartment number, city, state, and zip code.\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "please upload an unofficial copy of your transcript. you must include undergraduate, community college, masters, mba, an",
+     "file"
+    ],
+    [
+     "what is your legal first and last name?",
+     "text"
+    ],
+    [
+     "what is your preferred first name and last name?",
+     "text"
+    ],
+    [
+     "what is your permanent address? please list your full address including apartment number, city, state, and zip code.",
+     "textarea"
+    ],
+    [
+     "what is your permanent e-mail address? please list a non-school (.edu) e-mail address.",
+     "textarea"
+    ],
+    [
+     "have you ever applied to hcvt before?",
+     "radio"
+    ],
+    [
+     "have you ever applied to hcvt before?",
+     "radio"
+    ],
+    [
+     "if yes, give locations and dates.",
+     "text"
+    ],
+    [
+     "how did you learn about hcvt? who referred you to the firm?",
+     "text"
+    ],
+    [
+     "do you have any friends or family members working for the firm?",
+     "radio"
+    ],
+    [
+     "do you have any friends or family members working for the firm?",
+     "radio"
+    ],
+    [
+     "if yes, state names and relationships.",
+     "text"
+    ],
+    [
+     "if hired, would you have a reliable means of transportation to and from work?",
+     "radio"
+    ],
+    [
+     "if hired, would you have a reliable means of transportation to and from work?",
+     "radio"
+    ],
+    [
+     "are you at least 18 years old? if under 18, hire is subject to verification that you are of minimum legal age.",
+     "radio"
+    ],
+    [
+     "are you at least 18 years old? if under 18, hire is subject to verification that you are of minimum legal age.",
+     "radio"
+    ],
+    [
+     "why are you interested in this position?",
+     "textarea"
+    ],
+    [
+     "are you able to perform the essential functions of the job for which you are applying, either with or without reasonable",
+     "radio"
+    ],
+    [
+     "are you able to perform the essential functions of the job for which you are applying, either with or without reasonable",
+     "radio"
+    ],
+    [
+     "if no, describe the functions that cannot be performed.",
+     "textarea"
+    ],
+    [
+     "how many years of experience do you have in this area?",
+     "text"
+    ],
+    [
+     "are you available to work overtime?",
+     "radio"
+    ],
+    [
+     "are you available to work overtime?",
+     "radio"
+    ],
+    [
+     "are you a us citizen, national, lawful permanent resident (i.e. green card holder), refugee, or asylee?",
+     "radio"
+    ],
+    [
+     "are you a us citizen, national, lawful permanent resident (i.e. green card holder), refugee, or asylee?",
+     "radio"
+    ],
+    [
+     "are you presently authorized to work for our organization without the need of any us employment sponsorship by our organ",
+     "radio"
+    ],
+    [
+     "are you presently authorized to work for our organization without the need of any us employment sponsorship by our organ",
+     "radio"
+    ],
+    [
+     "will you or is there a chance you may require our organization to sponsor you now or anytime in the future to obtain, ma",
+     "radio"
+    ],
+    [
+     "will you or is there a chance you may require our organization to sponsor you now or anytime in the future to obtain, ma",
+     "radio"
+    ],
+    [
+     "which university did you most recently attend? if your university is not listed, please select \"other.\"",
+     "custom-dropdown"
+    ],
+    [
+     "major(s)",
+     "text"
+    ],
+    [
+     "minor(s) and/or specialization(s)",
+     "text"
+    ],
+    [
+     "is your overall gpa a 3.00 or above?",
+     "radio"
+    ],
+    [
+     "is your overall gpa a 3.00 or above?",
+     "radio"
+    ],
+    [
+     "will you meet the educational requirements for sitting for the cpa exam and licensure upon your graduation according to ",
+     "text"
+    ],
+    [
+     "please list the most applicable month and year of when you will be cpa eligible.",
+     "text"
+    ],
+    [
+     "i fully understand that if i should be considered for association or employment with hcvt that false, misleading, or omi",
+     "text"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "1 Example Street"
+   }
+  },
+  {
+   "case": 4,
+   "kind": "one answer",
+   "benchmark_id": "s2r-l12",
+   "question": "what is your permanent address? please list your full address including apartment number, city, state, and zip code.",
+   "posting": {
+    "ats": "lever",
+    "employer": "HCVT",
+    "title": "Audit Internship - Summer 2027",
+    "location": "Long Beach, CA"
+   },
+   "controls": [
+    {
+     "control_type": "textarea",
+     "label": "",
+     "section_heading": "What is your permanent address? Please list your full address including apartment number, city, state, and zip code.\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "please upload an unofficial copy of your transcript. you must include undergraduate, community college, masters, mba, an",
+     "file"
+    ],
+    [
+     "what is your legal first and last name?",
+     "text"
+    ],
+    [
+     "what is your preferred first name and last name?",
+     "text"
+    ],
+    [
+     "what is your permanent address? please list your full address including apartment number, city, state, and zip code.",
+     "textarea"
+    ],
+    [
+     "what is your permanent e-mail address? please list a non-school (.edu) e-mail address.",
+     "textarea"
+    ],
+    [
+     "have you ever applied to hcvt before?",
+     "radio"
+    ],
+    [
+     "have you ever applied to hcvt before?",
+     "radio"
+    ],
+    [
+     "if yes, give locations and dates.",
+     "text"
+    ],
+    [
+     "how did you learn about hcvt? who referred you to the firm?",
+     "text"
+    ],
+    [
+     "do you have any friends or family members working for the firm?",
+     "radio"
+    ],
+    [
+     "do you have any friends or family members working for the firm?",
+     "radio"
+    ],
+    [
+     "if yes, state names and relationships.",
+     "text"
+    ],
+    [
+     "if hired, would you have a reliable means of transportation to and from work?",
+     "radio"
+    ],
+    [
+     "if hired, would you have a reliable means of transportation to and from work?",
+     "radio"
+    ],
+    [
+     "are you at least 18 years old? if under 18, hire is subject to verification that you are of minimum legal age.",
+     "radio"
+    ],
+    [
+     "are you at least 18 years old? if under 18, hire is subject to verification that you are of minimum legal age.",
+     "radio"
+    ],
+    [
+     "why are you interested in this position?",
+     "textarea"
+    ],
+    [
+     "are you able to perform the essential functions of the job for which you are applying, either with or without reasonable",
+     "radio"
+    ],
+    [
+     "are you able to perform the essential functions of the job for which you are applying, either with or without reasonable",
+     "radio"
+    ],
+    [
+     "if no, describe the functions that cannot be performed.",
+     "textarea"
+    ],
+    [
+     "how many years of experience do you have in this area?",
+     "text"
+    ],
+    [
+     "are you available to work overtime?",
+     "radio"
+    ],
+    [
+     "are you available to work overtime?",
+     "radio"
+    ],
+    [
+     "are you a us citizen, national, lawful permanent resident (i.e. green card holder), refugee, or asylee?",
+     "radio"
+    ],
+    [
+     "are you a us citizen, national, lawful permanent resident (i.e. green card holder), refugee, or asylee?",
+     "radio"
+    ],
+    [
+     "are you presently authorized to work for our organization without the need of any us employment sponsorship by our organ",
+     "radio"
+    ],
+    [
+     "are you presently authorized to work for our organization without the need of any us employment sponsorship by our organ",
+     "radio"
+    ],
+    [
+     "will you or is there a chance you may require our organization to sponsor you now or anytime in the future to obtain, ma",
+     "radio"
+    ],
+    [
+     "will you or is there a chance you may require our organization to sponsor you now or anytime in the future to obtain, ma",
+     "radio"
+    ],
+    [
+     "which university did you most recently attend? if your university is not listed, please select \"other.\"",
+     "custom-dropdown"
+    ],
+    [
+     "major(s)",
+     "text"
+    ],
+    [
+     "minor(s) and/or specialization(s)",
+     "text"
+    ],
+    [
+     "is your overall gpa a 3.00 or above?",
+     "radio"
+    ],
+    [
+     "is your overall gpa a 3.00 or above?",
+     "radio"
+    ],
+    [
+     "will you meet the educational requirements for sitting for the cpa exam and licensure upon your graduation according to ",
+     "text"
+    ],
+    [
+     "please list the most applicable month and year of when you will be cpa eligible.",
+     "text"
+    ],
+    [
+     "i fully understand that if i should be considered for association or employment with hcvt that false, misleading, or omi",
+     "text"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "1 Example Street"
+   }
+  },
+  {
+   "case": 5,
    "kind": "two answers",
    "benchmark_id": "s2r-l13",
    "question": "1. employer name",
@@ -769,15 +1380,15 @@
     ]
    ],
    "A": {
-    "category": "drafted"
-   },
-   "B": {
     "category": "expected",
     "answer": "Example Labs"
+   },
+   "B": {
+    "category": "drafted"
    }
   },
   {
-   "case": 3,
+   "case": 6,
    "kind": "two answers",
    "benchmark_id": "s2r-l13",
    "question": "is this your current employer?",
@@ -1473,7 +2084,7 @@
    }
   },
   {
-   "case": 4,
+   "case": 7,
    "kind": "two answers",
    "benchmark_id": "s2r-l13",
    "question": "job title",
@@ -2088,6 +2699,14 @@
     ]
    ],
    "A": {
+    "category": "drafted",
+    "by_label": {
+     "": {
+      "category": "drafted"
+     }
+    }
+   },
+   "B": {
     "category": "expected",
     "by_label": {
      "": {
@@ -2095,18 +2714,274 @@
       "answer": "Engineer"
      }
     }
-   },
-   "B": {
-    "category": "drafted",
-    "by_label": {
-     "": {
-      "category": "drafted"
-     }
-    }
    }
   },
   {
-   "case": 5,
+   "case": 8,
+   "kind": "one answer",
+   "benchmark_id": "s2r-l24",
+   "question": "preferred location",
+   "posting": {
+    "ats": "lever",
+    "employer": "Avalere Health",
+    "title": "Medical Writer - Medical Communications (Entry-Level)",
+    "location": "Philadelphia, PA / Chicago, IL / New York, NY / Toronto, ON / Washington DC"
+   },
+   "controls": [
+    {
+     "control_type": "select-one",
+     "label": "",
+     "section_heading": "Preferred location\n✱",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Philadelphia, PA",
+      "Chicago, IL",
+      "New York, NY",
+      "Toronto, ON",
+      "Washington DC"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "preferred location",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "how did you hear about us?",
+     "select-one"
+    ],
+    [
+     "will you now, or in the future, require sponsorship for employment visa status?",
+     "radio"
+    ],
+    [
+     "will you now, or in the future, require sponsorship for employment visa status?",
+     "radio"
+    ],
+    [
+     "i acknowledge and understand that consideration for employment is contingent upon the results of a pre-hire reference ch",
+     "radio"
+    ],
+    [
+     "i acknowledge and understand that consideration for employment is contingent upon the results of a pre-hire reference ch",
+     "radio"
+    ],
+    [
+     "do you require any adjustments or accommodations to participate in our recruitment process? if yes, please specify.",
+     "textarea"
+    ],
+    [
+     "by applying for this position, your data will be processed as per avalere health 's privacy policy .",
+     "checkbox"
+    ],
+    [
+     "avalere health has my consent to contact me about future job opportunities.",
+     "checkbox"
+    ]
+   ],
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 9,
+   "kind": "one answer",
+   "benchmark_id": "s2r-l38",
+   "question": "which location are you applying for?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Sales Demo - Juliet Rausch",
+    "title": "Marketing Analyst Intern",
+    "location": "San Francisco, CA / Los Angeles, CA"
+   },
+   "controls": [
+    {
+     "control_type": "select-one",
+     "label": "",
+     "section_heading": "Which location are you applying for?",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "San Francisco, CA",
+      "Los Angeles, CA"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "select-one"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "case": 10,
    "kind": "one answer",
    "benchmark_id": "s2r-l39",
    "question": "notice to applicants - drug free workplace western aircraft, inc. has a drug free workplace policy which strictly prohibits the use, purchase, sale or distribution of illegal drugs (meaning those drugs for which there is no generally accepted medical use, e.g., marijuana, cocaine, opiates, phencyclidine (pcp), amphetamines, or a metabolite of those drugs), drug paraphernalia, or use of alcohol by an employee in company vehicle, at a job site, on company property, without company approval, or during work hours. a requirement for consideration of employment with western aircraft inc. is the passing of a pre-employment test for the presence of illegal drugs. any prospective employee who tests positive for the presence of illegal drugs will not be offered employment with the company. applicants who become employees of western aircraft inc. will be required to comply with the company’s drug free workplace policy which also includes random, reasonable cause, reasonable suspicion and post-accident testing",
@@ -2278,7 +3153,7 @@
    }
   },
   {
-   "case": 6,
+   "case": 11,
    "kind": "one answer",
    "benchmark_id": "s2r-l40",
    "question": "notice to applicants - drug free workplace western aircraft, inc. has a drug free workplace policy which strictly prohibits the use, purchase, sale or distribution of illegal drugs (meaning those drugs for which there is no generally accepted medical use, e.g., marijuana, cocaine, opiates, phencyclidine (pcp), amphetamines, or a metabolite of those drugs), drug paraphernalia, or use of alcohol by an employee in company vehicle, at a job site, on company property, without company approval, or during work hours. a requirement for consideration of employment with western aircraft inc. is the passing of a pre-employment test for the presence of illegal drugs. any prospective employee who tests positive for the presence of illegal drugs will not be offered employment with the company. applicants who become employees of western aircraft inc. will be required to comply with the company’s drug free workplace policy which also includes random, reasonable cause, reasonable suspicion and post-accident testing",

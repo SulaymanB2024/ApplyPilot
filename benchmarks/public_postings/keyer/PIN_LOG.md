@@ -358,3 +358,15 @@ is "Yes"). Swept every key for export-control, ITAR, EAR and U.S.-person questio
 No part changes more than 1% of its rows, so no fresh audit. Sealed-2 Greenhouse is re-frozen at the new hash
 (629 rows, 555 claims). From here, no rule change touches a frozen part once scoring has started on it.
 
+**Lever rekeys, fully adjudicated (keys in `keys/full-d2-lever`, `keys/full-s2-lever`):**
+- DEV-2 check Lever: the 160 blind rows keep their adjudicated answers; the other 286 got two fresh keys; 446/446
+  agree; 5 office/location and certification rows adjudicated (all upheld). `keys/dev2-check-lever-full`, 446 rows,
+  349 claims. Fresh audit drawn (90 rows, seed `5b6c8b14…`).
+- Sealed-2 Lever: flagged rows' two keys reused, 695 other rows got two fresh keys; 821/824 agree; 3 disputes and 8
+  office/location rows adjudicated. `keys/sealed2r-lever-full`, 824 rows, 613 claims (346 without submit-on-load);
+  A11 rows already the U.S.-citizen option. Fresh audit drawn (165 rows, seed `72266276…`).
+- Independence note: several keyers wrote helper scripts outside their own directories (packet viewers, and each
+  keyer's own answer builder in its own scratch folder); transcripts show no keyer read another's answers or
+  output. Two keyers on the same part sometimes produced byte-identical outputs (the same model reading the same
+  packet), which is why the shared-error check on agreeing rows is reported with every audit.
+
