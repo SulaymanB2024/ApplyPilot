@@ -80,3 +80,14 @@ DEV-2 study, it sees everything.
 | D2Cl | check | Lever | `task_e_6ae4a3e678548333aa6efe646fef0143` | 09:04, ready 09:27 | Stopping rule met exactly at `d2c-l23`: 23 postings, 15 employers (at most 2 each), 268 expected claims (179 without submit-on-load), submit-on-load 7 of 23; 0 overlap with tuning, old DEV, Sealed-1, Sealed-2, his 9 or the Ashby part; validator clean. Postings and captures committed; first key held back. |
 | D2Ca-key2 | check | Ashby | `task_e_6ae4a99c63448333b63fb473097d8347` | 09:28, ready 09:35 | Independent second key: 240 rows, the same keys. Identical on 229 (95.4%); 11 differ (category 8: 5 drafted→expected, 3 expected→drafted; blank 6, by_label 3, members 2, answer 2). Both keys committed for settling. |
 | D2Cl-key2 | check | Lever | `task_e_6ae4a99fe61483338ac77e6ee2917868` | 09:28, ready 09:33 | Independent second key: 446 rows, the same keys. Identical on 222 (49.8%); 224 differ, mostly one systematic split: the first key drafted 183 rows and the second 30 (155 drafted→expected, 4 the reverse, 2 drafted→held); answer 194, members 124, by_label 119, decline 63, blank 60. Both keys committed for settling. |
+| D2Ca-settle | check | Ashby | `task_e_6ae4ab61efa48333879979b99b6f4238` | 09:36, ready 09:41 | Final key: 240 rows; 229 kept (both keys agreed, none changed); 11 settled by the written rules (4 match the first key, 4 the second, 3 neither): experience 3, consents 3, applicant-only 2, optional fields 1, screening 1, work authorization 1. Validator clean; 190 expected claims (rule needed 150). |
+
+## Frozen parts
+
+A part is frozen when its postings, captures and final key are hashed here.
+After that nothing in it changes. For DEV-2 check, ApplyPilot sees only its
+totals.
+
+| Part | Frozen | Postings | Employers | Expected claims | postings.json | captures.json | expectations.py |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| check / Ashby | 10-30 09:41 | 21 | 13 | 190 | `074735db1844c1855f70aa99340b3e6c887e5565229efbfb62a58bda7158d92c` | `9e5c1d64786fa6e0edf0a98bda8f680a07d521eb23b3146fef7f48c65a2a91d4` | `f276630eaf24b297fb4535eb2728e246cc9af5578f5530f87fa4da37aad1ee8d` |
