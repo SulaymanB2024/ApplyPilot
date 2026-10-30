@@ -60,6 +60,13 @@ _RESIDE_STATE = re.compile(r"^(?:in )?(?:which|what)\b(?!.*\bcity\b).*\bstate\b.
 _AVAILABLE_CITIES = re.compile(r"^(?:in )?(?:which|what) (?:cities|city|locations?|offices?)\b.*\b(?:available|willing|able|open) to work\b",
                                re.I)
 _LANGUAGES = re.compile(r"\blanguages?\b.*\b(?:speak|fluent(?:ly)?|proficien\w*)\b|\blanguage skills?\b", re.I)
+_IN_PERSON = re.compile(r"\b(?:in[- ]person|on[- ]?site|in[- ]office|in the office|from (?:the|our|one of our) offices?)\b", re.I)
+_RELOCATE = re.compile(r"\b(?:open|willing|able) to relocat\w*\b", re.I)
+_TERM = re.compile(r"\b(spring|summer|fall|autumn|winter)\s+(\d{4})\b", re.I)
+_SEASON_MONTHS = {"spring": (1, 5), "summer": (5, 8), "fall": (8, 12), "autumn": (8, 12), "winter": (12, 12)}
+_AVAILABLE_FOR = re.compile(r"\b(?:confirm|available|availability)\b", re.I)
+_COMPLETE_IN = re.compile(r"\b(?:complete|completing|finish|finishing|graduat\w*)\b", re.I)
+_DAY_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
            "November", "December")
 
@@ -185,6 +192,35 @@ class AssistedPolicy:
         if _LANGUAGES.search(question) and proposal.options and profile.screening.languages:
             # The language he lists, when the list offers it.
             return _choice(proposal.options, profile.screening.languages[0])
+        yes_no = {option.strip().casefold() for option in proposal.options} == {"yes", "no"}
+        if yes_no and _IN_PERSON.search(question) and profile.screening.max_in_office_days_per_week is not None:
+            # "In person 25% of the time" or "3 days a week", against the days he says he can be in.
+            percent = re.search(r"(\d{1,3})\s*%", question)
+            days = re.search(r"\b(\d|one|two|three|four|five)\s+days?\b", question, re.I)
+            needed = (-(-int(percent.group(1)) * 5 // 100) if percent else
+                      int(_DAY_WORDS.get(days.group(1).casefold(), days.group(1))) if days else None)
+            if needed is not None:
+                return _choice(proposal.options, "Yes" if needed <= profile.screening.max_in_office_days_per_week else "No")
+        if yes_no and _RELOCATE.search(question) and profile.relocation.willing is not None:
+            return _choice(proposal.options, "Yes" if profile.relocation.willing else "No")
+        terms = [(season.casefold(), int(year)) for season, year in _TERM.findall(question)]
+        if yes_no and len(terms) == 1 and _AVAILABLE_FOR.search(question) and profile.start_date.earliest:
+            # "Available for a Summer 2027 (May/June start) internship": his earliest start falls by then.
+            season, year = terms[0]
+            months = [index + 1 for index, name in enumerate(_MONTHS) if re.search(rf"\b{name}\b", question, re.I)]
+            last = max(months) if months else _SEASON_MONTHS[season][1]
+            start = profile.start_date.earliest
+            return _choice(proposal.options, "Yes" if (start.year, start.month) <= (year, last) else "No")
+        if yes_no and terms and _COMPLETE_IN.search(question) and profile.education:
+            # "Complete my degree in Fall 2027 or Spring 2028": his own graduation term is, or isn't, listed.
+            education = profile.education[0]
+            enrolled = education.current if education.current is not None else (
+                education.end_date >= date.today() if education.end_date else None)
+            if enrolled and education.end_date:
+                month = education.end_date.month
+                own = ("spring" if month <= 5 else "summer" if month <= 8 else "fall", education.end_date.year)
+                listed = {("fall" if season == "autumn" else season, year) for season, year in terms}
+                return _choice(proposal.options, "Yes" if own in listed else "No")
         return None
 
     def _facts(self) -> list[tuple[str, str]]:

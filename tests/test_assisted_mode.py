@@ -3,6 +3,7 @@
 """Assisted mode fills every field the applicant reviews; strict mode is unchanged."""
 from __future__ import annotations
 
+from datetime import date
 from types import SimpleNamespace
 
 from applypilot.autofill import FieldState
@@ -278,3 +279,29 @@ def test_assisted_asks_multi_selects_whose_options_were_not_captured() -> None:
     # Captured options: the posting's city and his language, matched exactly.
     assert planned("In what cities are you available to work? *", ("Boston", "New York")).value == "New York"
     assert planned("Please select all the languages you speak fluently. *", ("English", "French")).value == ["English"]
+
+
+def test_assisted_answers_attendance_relocation_and_term_confirmations_from_stated_facts() -> None:
+    profile = migrate_legacy_profile({
+        "personal": {"full_name": "Morgan Example", "email": "morgan@example.test", "country": "United States"},
+        "availability": {"earliest_start_date": "2027-06-01"},
+        "education": {"school": "Example University", "primary_degree": "Bachelor of Science"},
+    })
+    education = profile.education[0].model_copy(update={"end_date": date(2027, 5, 15), "current": True})
+    profile = profile.model_copy(update={
+        "education": [education],
+        "relocation": profile.relocation.model_copy(update={"willing": True}),
+        "screening": profile.screening.model_copy(update={"max_in_office_days_per_week": 3})})
+
+    def answer(label):
+        field = FieldState("q", JOB.url, "#q", "input", "custom-dropdown", label, True, options=("Yes", "No"))
+        return FormAssistant(assisted=AssistedPolicy(use_configured_llm=False)).plan([field], profile, JOB).fields[0]
+
+    assert answer("Are you open to working in-person in one of our offices 25% of the time? *").value == "Yes"
+    assert answer("Are you able to come into the office four days per week?").value == "No"  # he says 3
+    assert answer("Are you open to relocation for this role? *").value == "Yes"
+    assert answer("I confirm my availability for a Summer 2027 (May/June start) Internship *").value == "Yes"
+    assert answer("I confirm my availability for a Spring 2027 (January start) Internship").value == "No"
+    assert answer("I'm a current student aiming to complete my degree in either Fall 2027 or Spring 2028. *").value == "No"
+    assert answer("I'm a current student aiming to complete my degree in Spring 2027.").value == "Yes"
+    assert answer("Are you open to working in person?").tier == ASK  # no number to compare
