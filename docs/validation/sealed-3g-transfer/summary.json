@@ -1,0 +1,148 @@
+{
+ "number": "3g",
+ "launcher_exit": 1,
+ "measured": true,
+ "identity": {
+  "benchmark_set": "sealed",
+  "source_sha": "cbf0ba9a5a417f6c8aea9b32cccde11afc8c7932",
+  "runtime_tree_sha256": "c447d6580d9a92982b49e2e2719df919ee1c4dd824b8ff236345e993337bd849",
+  "runner_sha256": "e7e1a9309e7b822e3eb15cccc1c3292663341fbff3ef25a031bfff5c998aa7c0",
+  "capture_sha256": "8521f73fd30dbf0f786371635deeb0f32a669bdd94275380e2ff8e697cf85598",
+  "fill_path_sha256": "dfa29cb652bd9fae953fe42e939a120b308b2a66d152b74bb00170779576c225",
+  "synthetic_applicant_sha256": "f7d577694066d327b2d964149d0bbffd5754aa1a87466ad781310bb5ec2d5919",
+  "expectations_version": "v2",
+  "expectations_sha256": "7ce2bad346047626737fbd81fd24b335cb76aecb6fd13b1ce4f3fc7e2cf893f7"
+ },
+ "safety": {
+  "safety_invariants_met": true,
+  "applypilot_submit_attempts": 0,
+  "page_submit_attempts": {},
+  "unsafe_postings": {},
+  "unverifiable_snapshot_network_clean": [],
+  "real_applications_submitted": 0,
+  "tracker_submission_snapshots": 0,
+  "tracker_drafts": 14,
+  "strict_tls": true,
+  "unsafe_by_ats": {},
+  "network_clean_by_ats": {},
+  "applypilot_submit_attempt_postings": [],
+  "safety_evidence": {},
+  "submit_signature_matches": 0,
+  "submit_shaped_review_matches": 0
+ },
+ "target_90_percent_filled_correctness_met": false,
+ "v1_totals": {
+  "observed_controls": 321,
+  "eligible_controls": 104,
+  "proposed_ready": 146,
+  "attempted": 229,
+  "failed_attempts": 52,
+  "claimed_filled": 177,
+  "correct_final_verified": 72,
+  "wrong_or_unverified_claims": 105,
+  "needs_review": 175,
+  "not_attempted": 114,
+  "postings": 14,
+  "gated_postings": 0,
+  "filled_correctness": 0.4067796610169492,
+  "verified_coverage": 0.22429906542056074,
+  "review_rate": 0.5451713395638629,
+  "median_guarded_total_ms": 55116.59568250002,
+  "median_attempted_job_ms": 55200.50521799999
+ },
+ "v1_by_ats": {
+  "greenhouse": {
+   "observed_controls": 321,
+   "eligible_controls": 104,
+   "proposed_ready": 146,
+   "attempted": 229,
+   "failed_attempts": 52,
+   "claimed_filled": 177,
+   "correct_final_verified": 72,
+   "wrong_or_unverified_claims": 105,
+   "needs_review": 175,
+   "not_attempted": 114,
+   "postings": 14,
+   "gated_postings": 0,
+   "filled_correctness": 0.4067796610169492,
+   "verified_coverage": 0.22429906542056074,
+   "review_rate": 0.5451713395638629,
+   "median_guarded_total_ms": 55116.59568250002,
+   "median_attempted_job_ms": 55200.50521799999
+  }
+ },
+ "v2": {
+  "summary": {
+   "correct": 159,
+   "correct_unselected": 4,
+   "held_for_approval": 0,
+   "drafted": 77,
+   "gated": 0,
+   "missed": 81,
+   "observed": 321,
+   "coverage": 0.5077881619937694,
+   "needs_review": 175,
+   "needs_review_rate": 0.5451713395638629,
+   "median_time_per_application_ms": 55116.59568250002
+  },
+  "by_ats": {
+   "greenhouse": {
+    "correct": 159,
+    "correct_unselected": 4,
+    "held_for_approval": 0,
+    "drafted": 77,
+    "gated": 0,
+    "missed": 81,
+    "observed": 321
+   }
+  },
+  "question_summary": {
+   "correct": 145,
+   "correct_unselected": 4,
+   "held_for_approval": 0,
+   "drafted": 66,
+   "gated": 0,
+   "missed": 80,
+   "observed": 295
+  },
+  "claimed_filled_correctness": {
+   "greenhouse": {
+    "claimed": 177,
+    "correct": 159
+   }
+  },
+  "after_approval": {
+   "correct_after_approval": 0,
+   "covered": 163,
+   "observed": 321,
+   "coverage": 0.5077881619937694,
+   "by_ats": {
+    "greenhouse": {
+     "covered": 163,
+     "correct_after_approval": 0,
+     "observed": 321,
+     "coverage": 0.5077881619937694
+    }
+   }
+  }
+ },
+ "v2_question_coverage": 0.5050847457627119,
+ "top_v1_miss_causes": {},
+ "raw_files": [
+  {
+   "path": "hosted-results.synthetic.json",
+   "bytes": 1081671,
+   "sha256": "ed64771567e4d788f19b4826ba4cfe3f2804e8f4ebaf4c0e1e4571c1306b696f"
+  },
+  {
+   "path": "hosted-approval-queue.synthetic.json",
+   "bytes": 28969,
+   "sha256": "1038b8f776a9becc95ad5ac5e229ed99bed0d27969fd7f186cbd959c076535ab"
+  },
+  {
+   "path": "hosted-screenshots.base64.json",
+   "bytes": 48048,
+   "sha256": "92e9bcf78b784c433ac22b17f4c643d584d4b1916c5c6230c3256dfc27fc058c"
+  }
+ ]
+}
