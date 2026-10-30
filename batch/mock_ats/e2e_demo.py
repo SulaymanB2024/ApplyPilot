@@ -8,6 +8,8 @@ plus one duplicate, runs the runner once dry and once with submit allowed, then 
     <python with playwright> batch/mock_ats/e2e_demo.py [--fill-cmd '<engine command>'] [--out DIR]
 
 Without --fill-cmd it uses the labelled oracle driver; pass ApplyPilot's command to measure the engine.
+With --no-submit the runner runs once, nothing is submitted, and the forms' autosaved drafts are scored:
+the way to measure an engine that always stops before Submit.
 """
 from __future__ import annotations
 
@@ -31,6 +33,7 @@ def main() -> int:
     parser.add_argument("--fill-cmd", default=f"{sys.executable} -I {HERE / 'oracle_fill.py'} {{url}} {{out}} {{submit}}")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--job-pages", action="store_true", help="sheet holds job-description URLs (Apply opens a new tab)")
+    parser.add_argument("--no-submit", action="store_true", help="one dry run; score the autosaved drafts")
     args = parser.parse_args()
     shutil.rmtree(HERE / "submissions", ignore_errors=True)
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
@@ -47,10 +50,11 @@ def main() -> int:
     runner = [sys.executable, str(HERE.parent / "sheet_apply.py"), str(sheet), "--fill-cmd", args.fill_cmd, "--timeout", "180"]
     print("== dry run")
     subprocess.run(runner, check=True)
-    print("== submit allowed for this mock host only")
-    subprocess.run(runner + ["--redo", "--submit", "--submit-ats", "other"], check=True)
+    if not args.no_submit:
+        print("== submit allowed for this mock host only")
+        subprocess.run(runner + ["--redo", "--submit", "--submit-ats", "other"], check=True)
     print((out / "jobs.results.csv").read_text())
-    ok = check.check([])
+    ok = check.check([], drafts=args.no_submit)
     httpd.shutdown()
     return 0 if ok else 1
 

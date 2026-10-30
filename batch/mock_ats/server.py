@@ -5,7 +5,9 @@
 Nothing leaves this machine. Jobs are listed at /; each "Apply" link opens the application in a NEW
 TAB (target=_blank). An application has three steps behind Next buttons, and its last step hides
 fields inside an in-page tab strip (role=tablist) that must be clicked to reveal them. Submit POSTs
-to /submit/<job>, which stores the values in `submissions/<job>.json`. `check.py` scores them.
+to /submit/<job>, which stores the values in `submissions/<job>.json`. Like real ATSs, every form also
+autosaves a draft (`submissions/<job>.draft.json`) as values change, so a fill that never submits can be
+scored too. `check.py` scores submissions, or drafts with `--drafts`.
 
     python batch/mock_ats/server.py --port 0        # then open http://127.0.0.1:<port>/
     python batch/mock_ats/server.py --list-urls         # print the job URLs (one per line, for a sheet)
@@ -72,6 +74,7 @@ def page(title: str, body: str) -> bytes:
 
 
 APPS: dict[str, dict[str, list[str]]] = {}  # multipage applications in progress
+DRAFTS: dict[tuple[str, str], dict[str, dict[str, list[str]]]] = {}  # autosaved values: (job, app) -> step -> values
 
 
 def multipage_step(job: dict, index: int, app: str) -> bytes:
@@ -84,7 +87,8 @@ def multipage_step(job: dict, index: int, app: str) -> bytes:
     progress = " › ".join(("<b>" + html.escape(s["title"]) + "</b>") if i == index else html.escape(s["title"])
                           for i, s in enumerate(job["steps"]))
     body = (f'<h1>{html.escape(job["title"])} — {html.escape(job["employer"])}</h1><nav>{progress}</nav>'
-            f'<form method="post" action="/jobs/{job["id"]}/step/{index}?app={app}" enctype="multipart/form-data">'
+            f'<form method="post" action="/jobs/{job["id"]}/step/{index}?app={app}" enctype="multipart/form-data" '
+            f'data-draft="/draft/{job["id"]}?app={app}&amp;step={index}">'
             f'<section class="step active" data-index="{index}"><h2>{html.escape(step["title"])}</h2>{fields}<p>{button}</p></section>'
             f'</form>{SCRIPT}')
     return page(f'{step["title"]}: {job["title"]}', body)
@@ -111,13 +115,15 @@ def application(job: dict) -> bytes:
                      f'{inner}<p>{back} {nav}</p></section>')
     script = SCRIPT
     body = (f'<h1>{html.escape(job["title"])} — {html.escape(job["employer"])}</h1><p>Location: {html.escape(job["location"])}</p>'
-            f'<form method="post" action="/submit/{job["id"]}" enctype="multipart/form-data">{"".join(parts)}</form>{script}')
+            f'<form method="post" action="/submit/{job["id"]}" enctype="multipart/form-data" data-draft="/draft/{job["id"]}">'
+            f'{"".join(parts)}</form>{script}')
     return page(f'Apply: {job["title"]}', body)
 
 
 SCRIPT = """
 <script>
 const steps=[...document.querySelectorAll('.step')];
+function changed(h){h.dispatchEvent(new Event('input',{bubbles:true}));}
 function show(i){steps.forEach((s,j)=>s.classList.toggle('active',i===j));}
 function invalid(s){return [...s.querySelectorAll('input,select,textarea')].filter(e=>!e.closest('[hidden]')&&(e.type==='hidden'?(e.required&&!e.value):!e.checkValidity()));}
 document.querySelectorAll('.next').forEach(b=>b.onclick=()=>{const bad=invalid(steps[+b.dataset.step]);
@@ -128,17 +134,22 @@ document.querySelectorAll('.continue').forEach(b=>b.onclick=()=>{const f=b.form,
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show(+b.dataset.step-1));
 document.querySelectorAll('.combo').forEach(c=>{const b=c.querySelector('[role=combobox]'),l=c.querySelector('[role=listbox]'),h=c.querySelector('input[type=hidden]');
   b.onclick=()=>{l.hidden=!l.hidden;b.setAttribute('aria-expanded',!l.hidden);};
-  l.querySelectorAll('[role=option]').forEach(o=>o.onclick=()=>{h.value=o.dataset.value;b.textContent=o.dataset.value;l.hidden=true;b.setAttribute('aria-expanded','false');});});
+  l.querySelectorAll('[role=option]').forEach(o=>o.onclick=()=>{h.value=o.dataset.value;b.textContent=o.dataset.value;l.hidden=true;b.setAttribute('aria-expanded','false');changed(h);});});
 document.querySelectorAll('.typeahead').forEach(t=>{const i=t.querySelector('input[role=combobox]'),l=t.querySelector('[role=listbox]'),h=t.querySelector('input[type=hidden]'),all=JSON.parse(t.dataset.options);
   i.oninput=()=>{h.value='';l.innerHTML='';const q=i.value.toLowerCase();if(q.length<2){l.hidden=true;return;}
     all.filter(o=>o.toLowerCase().includes(q)).forEach(o=>{const li=document.createElement('li');li.setAttribute('role','option');li.textContent=o;
-      li.onclick=()=>{h.value=o;i.value=o;l.hidden=true;i.setAttribute('aria-expanded','false');};l.appendChild(li);});
+      li.onclick=()=>{h.value=o;i.value=o;l.hidden=true;i.setAttribute('aria-expanded','false');changed(h);};l.appendChild(li);});
     l.hidden=!l.children.length;i.setAttribute('aria-expanded',!l.hidden);};});
 document.querySelectorAll('.buttons').forEach(g=>{const h=g.querySelector('input[type=hidden]');g.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));h.value=b.dataset.value;});});
+  g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));h.value=b.dataset.value;changed(h);});});
 document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{const list=t.parentElement;
   list.querySelectorAll('[role=tab]').forEach(x=>{x.setAttribute('aria-selected',x===t);
   document.getElementById(x.getAttribute('aria-controls')).hidden=(x!==t);});});
+document.querySelectorAll('form[data-draft]').forEach(f=>{let last='';const save=()=>{
+  const pairs=[...new FormData(f).entries()].map(([k,v])=>[k,v instanceof File?v.name:v]),sig=JSON.stringify(pairs);
+  if(sig!==last){last=sig;fetch(f.dataset.draft,{method:'POST',body:new URLSearchParams(pairs),keepalive:true});}};
+  f.addEventListener('input',save);f.addEventListener('change',save);f.addEventListener('click',()=>setTimeout(save,0));
+  setInterval(save,200);});
 </script>"""
 
 
@@ -212,6 +223,19 @@ class Handler(BaseHTTPRequestHandler):
                 values.setdefault(name, []).append(value)
         else:
             values = urllib.parse.parse_qs(raw.decode(), keep_blank_values=True)
+        if parsed.path.startswith("/draft/"):  # autosave: never a submission
+            query = urllib.parse.parse_qs(parsed.query)
+            app, step = query.get("app", [""])[0], query.get("step", ["all"])[0]
+            steps = DRAFTS.setdefault((job_id, app), {})
+            steps[step] = values
+            merged: dict[str, list[str]] = {}
+            for key in sorted(steps):
+                merged.update(steps[key])
+            out = HERE / "submissions"
+            out.mkdir(exist_ok=True)
+            (out / f"{job_id}.draft.json").write_text(json.dumps(merged, indent=1) + "\n")
+            self._send(b"saved", 200, "text/plain")
+            return
         if "/step/" in parsed.path:
             parts = parsed.path.split("/")
             job = next(j for j in JOBS if j["id"] == parts[2])

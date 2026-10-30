@@ -9,6 +9,7 @@ expected `held` (an attestation) is right when left unticked: it waits for the a
 
     python batch/mock_ats/check.py            # every job; exits 1 unless all are 100% right
     python batch/mock_ats/check.py gh-1 ab-1
+    python batch/mock_ats/check.py --drafts   # score the autosaved drafts (a fill that stops before Submit)
 """
 from __future__ import annotations
 
@@ -50,14 +51,14 @@ def judge(field: dict, values: list[str]) -> tuple[bool, str]:
     return ok, "" if ok else f"should be {expect!r}, got {got}"
 
 
-def check(job_ids: list[str]) -> bool:
+def check(job_ids: list[str], drafts: bool = False) -> bool:
     jobs = {j["id"]: j for j in json.loads((HERE / "jobs.json").read_text())}
     all_ok = True
     total = right = 0
     for job_id in job_ids or list(jobs):
-        job, path = jobs[job_id], HERE / "submissions" / f"{job_id}.json"
+        job, path = jobs[job_id], HERE / "submissions" / f"{job_id}{'.draft' if drafts else ''}.json"
         if not path.exists():
-            print(f"{job_id}: not submitted")
+            print(f"{job_id}: {'no draft' if drafts else 'not submitted'}")
             all_ok = False
             continue
         submitted = json.loads(path.read_text())
@@ -83,4 +84,5 @@ def check(job_ids: list[str]) -> bool:
 
 
 if __name__ == "__main__":
-    sys.exit(0 if check(sys.argv[1:]) else 1)
+    args = sys.argv[1:]
+    sys.exit(0 if check([a for a in args if a != "--drafts"], "--drafts" in args) else 1)
