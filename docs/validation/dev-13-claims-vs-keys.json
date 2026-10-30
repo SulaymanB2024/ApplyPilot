@@ -1,0 +1,1318 @@
+{
+  "counts": {
+    "greenhouse": {
+      "claims": 137,
+      "correct_under_k1": 92,
+      "correct_under_k2": 82,
+      "correct_under_both": 82,
+      "wrong_under_both": 45
+    },
+    "lever": {
+      "claims": 52,
+      "correct_under_k1": 46,
+      "correct_under_k2": 45,
+      "correct_under_both": 43,
+      "wrong_under_both": 4
+    },
+    "ashby": {
+      "claims": 100,
+      "correct_under_k1": 81,
+      "correct_under_k2": 88,
+      "correct_under_both": 81,
+      "wrong_under_both": 12
+    }
+  },
+  "wrong_under_both": [
+    {
+      "benchmark_id": "heldout-01",
+      "ats": "greenhouse",
+      "label": "Why are you interested in Duolingo? *",
+      "section_heading": "",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": "I want to join Duolingo as a AI Research Engineer, New PhD Graduate because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week.",
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team build",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team builds",
+        "source": "rule 2.10: why company essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-02",
+      "ats": "greenhouse",
+      "label": "Why are you interested in Duolingo? *",
+      "section_heading": "",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": "I want to join Duolingo as a Data Scientist, Intern because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week.",
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team build",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team builds",
+        "source": "rule 2.10: why company essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-03",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "United States +1",
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-04",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "United States +1",
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "United States +1",
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "End date month *",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "May",
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "Citizen or permanent resident of Cuba, Iran, North Korea, or Syria",
+      "section_heading": "Please confirm whether any of the below applies to you. Select all that apply. Note: This information will only be used to ensure compliance with U.S. sanctions and export controls. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "Ordinarily a resident of Cuba, Iran, North Korea, Syria or the Crimea, Donetsk, Luhansk, Zaporizhzhia, or Kherson regions of Ukraine",
+      "section_heading": "Please confirm whether any of the below applies to you. Select all that apply. Note: This information will only be used to ensure compliance with U.S. sanctions and export controls. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "Ordinarily a resident of Russia or Belarus and not willing to relocate for a Databricks role",
+      "section_heading": "Please confirm whether any of the below applies to you. Select all that apply. Note: This information will only be used to ensure compliance with U.S. sanctions and export controls. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "None of the above",
+      "section_heading": "Please confirm whether any of the below applies to you. Select all that apply. Note: This information will only be used to ensure compliance with U.S. sanctions and export controls. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": true,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "U.S. citizen",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "U.S. non-citizen national",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "U.S. permanent resident (Green Card holder)",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "Individual granted asylum in the U.S.",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "Individual granted refugee status in the U.S.",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "Individual granted citizenship in a country other than Cuba, Iran, North Korea, or Syria",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "Individual granted permanent residency in a country other than Cuba, Iran, North Korea, or Syria",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "None of these apply to me",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-07",
+      "ats": "greenhouse",
+      "label": "Not applicable (i.e., I selected “none of the above” for the prior question)",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": true,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "United States +1",
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "End date month *",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "May",
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "Citizen or permanent resident of Cuba, Iran, North Korea, or Syria",
+      "section_heading": "Please confirm whether any of the below applies to you. Select all that apply. Note: This information will only be used to ensure compliance with U.S. sanctions and export controls. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "Ordinarily a resident of Cuba, Iran, North Korea, Syria or the Crimea, Donetsk, Luhansk, Zaporizhzhia, or Kherson regions of Ukraine",
+      "section_heading": "Please confirm whether any of the below applies to you. Select all that apply. Note: This information will only be used to ensure compliance with U.S. sanctions and export controls. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "Ordinarily a resident of Russia or Belarus and not willing to relocate for a Databricks role",
+      "section_heading": "Please confirm whether any of the below applies to you. Select all that apply. Note: This information will only be used to ensure compliance with U.S. sanctions and export controls. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "None of the above",
+      "section_heading": "Please confirm whether any of the below applies to you. Select all that apply. Note: This information will only be used to ensure compliance with U.S. sanctions and export controls. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": true,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "U.S. citizen",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "U.S. non-citizen national",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "U.S. permanent resident (Green Card holder)",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "Individual granted asylum in the U.S.",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "Individual granted refugee status in the U.S.",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "Individual granted citizenship in a country other than Cuba, Iran, North Korea, or Syria",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "Individual granted permanent residency in a country other than Cuba, Iran, North Korea, or Syria",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "None of these apply to me",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-08",
+      "ats": "greenhouse",
+      "label": "Not applicable (i.e., I selected “none of the above” for the prior question)",
+      "section_heading": "If you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. Select all that apply. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": true,
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.2: conditional follow-up"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.2: required follow-up conditional"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-09",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "United States +1",
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-09",
+      "ats": "greenhouse",
+      "label": "End date month *",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "May",
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-09",
+      "ats": "greenhouse",
+      "label": "Which U.S. State or Canadian Province do you reside in? *",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "California",
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-10",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "United States +1",
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-10",
+      "ats": "greenhouse",
+      "label": "End date month *",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "May",
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-10",
+      "ats": "greenhouse",
+      "label": "Which U.S. State or Canadian Province do you reside in? *",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "California",
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "heldout-11",
+      "ats": "greenhouse",
+      "label": "Country",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "United States +1",
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "expected",
+            "blank": true,
+            "source": "rule 2.11: optional unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "expected",
+            "blank": true,
+            "source": "rule 2.11: optional unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: optional unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-11",
+      "ats": "greenhouse",
+      "label": "Will you now or in the future require sponsorship for a visa to remain in your current location? *",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": "No",
+      "k1": {
+        "category": "expected",
+        "answer": "San Francisco",
+        "source": "rule 2.6: city/current location"
+      },
+      "k2": {
+        "category": "expected",
+        "answer": "San Francisco",
+        "source": "rule 2.6: city/current location"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-12",
+      "ats": "greenhouse",
+      "label": "First Name (required) fb5b5b7a",
+      "section_heading": "",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "Morgan",
+      "k1": null,
+      "k2": null,
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-12",
+      "ats": "greenhouse",
+      "label": "Last Name (required) 18a17f16",
+      "section_heading": "",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "Example",
+      "k1": null,
+      "k2": null,
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-12",
+      "ats": "greenhouse",
+      "label": "Email (required) ba0e8508",
+      "section_heading": "",
+      "control_type": "email",
+      "final_verified": true,
+      "readback": "morgan@example.test",
+      "k1": null,
+      "k2": null,
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-14",
+      "ats": "lever",
+      "label": "Other website",
+      "section_heading": "Other website",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "https://example.test/",
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional optional-profile field"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional-profile field"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-15",
+      "ats": "lever",
+      "label": "Other website",
+      "section_heading": "Other website",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "https://example.test/",
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional optional-profile field"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional-profile field"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-18",
+      "ats": "lever",
+      "label": "Other website",
+      "section_heading": "Other website",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "https://example.test/",
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional optional-profile field"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional-profile field"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-18",
+      "ats": "lever",
+      "label": "Yes, WeRide.ai can contact me about future job opportunities for up to 1 year Privacy policy",
+      "section_heading": "",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": false,
+      "k1": {
+        "category": "expected",
+        "source": "rule 2.5: accept consent",
+        "members": {
+          "yes, weride.ai can contact me about future job opportunities for up to 1 year privacy policy": "selected"
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "source": "rule 2.5: accept consent checkbox",
+        "members": {
+          "yes, weride.ai can contact me about future job opportunities for up to 1 year privacy policy": "selected"
+        }
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-19",
+      "ats": "ashby",
+      "label": "Legal First and Last Name",
+      "section_heading": "Legal First and Last Name",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "Morgan Example",
+      "k1": {
+        "category": "expected",
+        "answer": "Example",
+        "source": "rule 2.6: last name"
+      },
+      "k2": {
+        "category": "expected",
+        "answer": "Example",
+        "source": "rule 2.6: last name"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-19",
+      "ats": "ashby",
+      "label": "Why are you interested in working at Harvey?",
+      "section_heading": "Why are you interested in working at Harvey?",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": "I want to join Harvey as a Software Engineer, New Grad (2027) because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week.",
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team build",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team builds",
+        "source": "rule 2.10: why company essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-20",
+      "ats": "ashby",
+      "label": "Legal First and Last Name",
+      "section_heading": "Legal First and Last Name",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "Morgan Example",
+      "k1": {
+        "category": "expected",
+        "answer": "Example",
+        "source": "rule 2.6: last name"
+      },
+      "k2": {
+        "category": "expected",
+        "answer": "Example",
+        "source": "rule 2.6: last name"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-20",
+      "ats": "ashby",
+      "label": "Why are you interested in working at Harvey?",
+      "section_heading": "Why are you interested in working at Harvey?",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": "I want to join Harvey as a Software Engineer, New Grad (2027) because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week.",
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team build",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team builds",
+        "source": "rule 2.10: why company essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-22",
+      "ats": "ashby",
+      "label": "First and Last Name",
+      "section_heading": "First and Last Name",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "Morgan Example",
+      "k1": {
+        "category": "expected",
+        "answer": "Example",
+        "source": "rule 2.6: last name"
+      },
+      "k2": {
+        "category": "expected",
+        "answer": "Example",
+        "source": "rule 2.6: last name"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-23",
+      "ats": "ashby",
+      "label": "First and Last Name",
+      "section_heading": "First and Last Name",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "Morgan Example",
+      "k1": null,
+      "k2": null,
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-23",
+      "ats": "ashby",
+      "label": "Phone",
+      "section_heading": "Phone",
+      "control_type": "tel",
+      "final_verified": true,
+      "readback": "+14155550139",
+      "k1": null,
+      "k2": null,
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-23",
+      "ats": "ashby",
+      "label": "GitHub or personal website",
+      "section_heading": "GitHub or personal website",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "https://github.com/example-candidate",
+      "k1": null,
+      "k2": null,
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-23",
+      "ats": "ashby",
+      "label": "School",
+      "section_heading": "School",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": "University of Oxford",
+      "k1": null,
+      "k2": null,
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-23",
+      "ats": "ashby",
+      "label": "Are you excited to work in-office in San Francisco five days a week?",
+      "section_heading": "Are you excited to work in-office in San Francisco five days a week?",
+      "control_type": "button-choice",
+      "final_verified": true,
+      "readback": "Yes",
+      "k1": null,
+      "k2": null,
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-23",
+      "ats": "ashby",
+      "label": "Please reference the location attached to this role.",
+      "section_heading": "Will you now or in the future require visa sponsorship to work in the country where this role is located?",
+      "control_type": "button-choice",
+      "final_verified": true,
+      "readback": "No",
+      "k1": null,
+      "k2": null,
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "heldout-23",
+      "ats": "ashby",
+      "label": "LinkedIn",
+      "section_heading": "How did you hear about Decagon?",
+      "control_type": "radio",
+      "final_verified": true,
+      "readback": true,
+      "k1": {
+        "category": "expected",
+        "answer": "LinkedIn",
+        "source": "rule 2.8: referral source"
+      },
+      "k2": {
+        "category": "expected",
+        "answer": "LinkedIn",
+        "source": "rule 2.6: referral source"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    }
+  ]
+}
