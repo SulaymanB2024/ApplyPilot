@@ -274,3 +274,16 @@ expected claims, `validate_key` clean, `key_lint` none; SHA-256
 `42cc4755766319673e4d672f02bba019fac6c22327cdc60e91e0e2db9cab1189`. The 160-row blind sample (36% of the
 part) stands in for its 20% audit: 98.1%.
 
+## Sealed-2 rebuild keying (logged before the flagged rows' keys are opened)
+
+Captures from the ApplyPilot branch at 7c41b69 (SHA-256 Greenhouse `054a9c28…`, Lever `381b1103…`,
+Ashby `3f716fa6…`; 28, 40 and 30 postings). Procedure:
+- **Deterministic rows: keyer v2 for every ATS.** On these captures v2 changes no keyed answer of v1 for
+  Greenhouse or Ashby; it only flags more (Greenhouse 66 → 93, Ashby 24 → 39), and it never unflags. So
+  v2 is v1 plus more rows sent to the independent keyers. Lever: 129 flagged of 824.
+- **Flagged rows are not hand-keyed here** (hand-keying measured 92% on the Lever blind sample). Each is
+  keyed by two fresh independent subagents (v4 + v4a, captures and profile only), and every
+  disagreement goes to an unlabelled adjudicator.
+- Then the 20% third-key audit per ATS, with disagreements and a seeded 10% of agreeing rows
+  adjudicated. Freeze at ≥98%.
+
