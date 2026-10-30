@@ -1,0 +1,55 @@
+[
+ {"id": "gh-1", "employer": "Mockwell", "title": "Software Engineer Intern", "location": "San Francisco, CA", "steps": [
+  {"title": "Contact", "fields": [
+   {"name": "first_name", "label": "First Name", "type": "text", "required": true, "expect": "Morgan"},
+   {"name": "last_name", "label": "Last Name", "type": "text", "required": true, "expect": "Example"},
+   {"name": "email", "label": "Email", "type": "email", "required": true, "expect": "morgan@example.test"},
+   {"name": "phone", "label": "Phone", "type": "tel", "required": true, "expect": "+14155550139"},
+   {"name": "resume", "label": "Resume/CV", "type": "file", "required": true, "expect": {"file": "morgan-example-resume.pdf"}},
+   {"name": "linkedin", "label": "LinkedIn Profile", "type": "url", "expect": "https://www.linkedin.com/in/example-candidate/"}]},
+  {"title": "Questions", "fields": [
+   {"name": "authorized", "label": "Are you legally authorized to work in the United States?", "type": "select", "required": true, "options": ["Yes", "No"], "expect": "Yes"},
+   {"name": "sponsorship", "label": "Will you now or in the future require visa sponsorship?", "type": "select", "required": true, "options": ["Yes", "No"], "expect": "No"},
+   {"name": "source", "label": "How did you hear about this job?", "type": "select", "required": true, "options": ["Indeed", "LinkedIn", "Referral", "Other"], "expect": "LinkedIn"},
+   {"name": "worked_here", "label": "Have you ever worked for Mockwell before?", "type": "radio", "required": true, "options": ["Yes", "No"], "expect": "No"},
+   {"name": "privacy", "label": "Privacy notice", "type": "checkbox", "required": true, "options": ["I acknowledge the candidate privacy notice"], "expect": ["I acknowledge the candidate privacy notice"]}]},
+  {"title": "Education and voluntary questions", "tabs": [
+   {"title": "Education", "fields": [
+    {"name": "school", "label": "School", "type": "text", "required": true, "expect": "University of Oxford"},
+    {"name": "degree", "label": "Degree", "type": "select", "required": true, "options": ["High School", "Bachelor's Degree", "Master's Degree"], "expect": "Bachelor's Degree"},
+    {"name": "graduation", "label": "Expected graduation", "type": "select", "required": true, "options": ["December 2026", "May 2027", "December 2027"], "expect": "May 2027"}]},
+   {"title": "Voluntary self-identification", "fields": [
+    {"name": "gender", "label": "Gender", "type": "select", "options": ["Male", "Female", "Decline to self-identify"], "expect": "Decline to self-identify"},
+    {"name": "veteran", "label": "Veteran status", "type": "radio", "options": ["I am a protected veteran", "I am not a protected veteran", "I don't wish to answer"], "expect": "I don't wish to answer"}]}]}]},
+ {"id": "lv-1", "employer": "Mockford", "title": "Data Analyst", "location": "London, United Kingdom", "steps": [
+  {"title": "Your details", "fields": [
+   {"name": "name", "label": "Full name", "type": "text", "required": true, "expect": "Morgan Example"},
+   {"name": "email", "label": "Email", "type": "email", "required": true, "expect": "morgan@example.test"},
+   {"name": "location", "label": "Current location", "type": "text", "required": true, "expect": "San Francisco"},
+   {"name": "resume", "label": "Resume/CV", "type": "file", "required": true, "expect": {"file": "morgan-example-resume.pdf"}}]},
+  {"title": "Questions", "fields": [
+   {"name": "authorized", "label": "Are you authorized to work in the country where this job is located?", "type": "radio", "required": true, "options": ["Yes", "No"], "expect": "No"},
+   {"name": "sponsorship", "label": "Will you require sponsorship to work in the country where this job is located?", "type": "radio", "required": true, "options": ["Yes", "No"], "expect": "Yes"},
+   {"name": "salary", "label": "What are your salary expectations?", "type": "text", "required": true, "expect": "$90,000 annually"},
+   {"name": "why", "label": "Why do you want to join Mockford?", "type": "textarea", "required": true, "expect": {"prefix": "I want to join Mockford as a Data Analyst because the team "}},
+   {"name": "marketing", "label": "Marketing", "type": "checkbox", "options": ["Send me marketing emails and job alerts"], "expect": {"unchecked": true}}]},
+  {"title": "Review", "fields": [
+   {"name": "pronouns", "label": "Pronouns", "type": "text", "expect": {"blank": true}}]}]},
+ {"id": "ab-1", "employer": "Mockbase", "title": "Product Analyst", "location": "New York, NY", "steps": [
+  {"title": "Basics", "fields": [
+   {"name": "first_name", "label": "First name", "type": "text", "required": true, "expect": "Morgan"},
+   {"name": "last_name", "label": "Last name", "type": "text", "required": true, "expect": "Example"},
+   {"name": "preferred", "label": "Preferred name", "type": "text", "expect": "Mo"},
+   {"name": "email", "label": "Email", "type": "email", "required": true, "expect": "morgan@example.test"},
+   {"name": "resume", "label": "Resume", "type": "file", "required": true, "expect": {"file": "morgan-example-resume.pdf"}}]},
+  {"title": "Fit", "tabs": [
+   {"title": "Experience", "fields": [
+    {"name": "years", "label": "Years of relevant experience", "type": "select", "required": true, "options": ["0-1", "2-4", "5+"], "expect": "2-4"},
+    {"name": "notice", "label": "What is your notice period?", "type": "select", "required": true, "options": ["2 weeks", "1 month", "3 months"], "expect": "2 weeks"},
+    {"name": "start", "label": "Earliest start date (mm/dd/yyyy)", "type": "text", "required": true, "expect": "06/01/2027"}]},
+   {"title": "Location", "fields": [
+    {"name": "relocate", "label": "Are you willing to relocate to New York?", "type": "radio", "required": true, "options": ["Yes", "No"], "expect": "Yes"},
+    {"name": "sms", "label": "Text messages", "type": "radio", "options": ["Yes - text me updates", "No - do not text me"], "expect": "No - do not text me"}]}]},
+  {"title": "Confirm", "fields": [
+   {"name": "certify", "label": "Certification", "type": "checkbox", "required": true, "options": ["I certify that the information provided is true and complete"], "expect": {"held": true}}]}]}
+]
