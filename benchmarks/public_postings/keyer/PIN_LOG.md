@@ -84,7 +84,7 @@ Procedure, fixed now:
    key's answer right. Pass: ≥98% per ATS (at most 3 wrong rows of 160). Deterministic and
    hand-keyed rows are reported separately; "both allowed" rows are counted and listed apart.
 
-### Candidate key (committed before the independent key was opened)
+### Candidate key, first version (superseded below)
 
 `blind/candidate_key.py`, SHA-256 `95bb73e41a46e055e4ed149c30acbe2dc474af12239afbda2ae2d098c9d0be9c`, 10-30 ~14:45: 480 rows.
 Deterministic (keyer v1): Greenhouse 140, Lever 137, Ashby 143. Hand-keyed from the written rules
@@ -98,4 +98,34 @@ Readings applied while hand-keying, for the adjudication to judge:
   "otherwise blank/drafted" to such menus instead; those deterministic rows stand as frozen.
 - A question naming non-US countries as relocation choices takes the named-country "No" (the
   "not open to other locations" option).
+
+### Rules addendum v4a (review session, 10-30 ~14:45: shared readings before the blind keying)
+
+The review asked that the readings above go into the written rules, given to the independent
+keyer, the adjudicator and the fill path alike. `RULES_ADDENDUM_v4a.md`, SHA-256
+`c0574a2a53b611044c246b71f0e6cf3f84c0513ba66a9a0f118ccd36efcf64f1`: A1 essay prefix filled then cut,
+A2 decline and "No" wordings over a privacy mention, A3 Greenhouse education dates, A4 a location
+naming no place is a US job, A5 choices without captured options (1.4's fallback is for section 3
+and 2.5; 2.3, 2.8 and 2.9 take their own "otherwise"), A6 two controls with one label, A7 a
+group's required flag, A8 multi-select keyed like a dropdown, A9 several agreement boxes.
+
+- **Keyer behaviour unchanged:** keyer v1 (`9f545c38…`) already does A1–A3, A5, A7 and A9, and flags
+  the rows A4, A6 and A8 cover. No re-freeze.
+- **Pre-addendum independent keys discarded unopened:** the three independent keyers launched at
+  14:33 had version 4 only. Their outputs were hashed and deleted without being read
+  (`out_greenhouse.json` `3c2081b0…`, `out_lever.json` `2be63dfd…`, `out_ashby.json` `a3d4e525…`). The
+  independent keying is rerun with version 4 plus v4a.
+- **Candidate key, final:** two hand-keyed rows change under A5 and A8 (referral multi-selects
+  without captured options: `heldout-06` required → drafted, `heldout-07` optional → blank). The
+  rule 1.4-over-2.8 reading logged above is withdrawn. `blind/candidate_key.py`, SHA-256
+  `79c74ae86d70b4c8655f2255ba23718c3dd3d2c8296e68fd4795b1ee56ed2aee`: 420 deterministic rows, 60 hand-keyed,
+  `key_lint` the same single L7.
+
+### Data-split correction (ApplyPilot session's corrected path list, 10-30 ~14:45)
+
+The first allowed list included `sealed2/greenhouse/{captures,postings}.json`; the corrected list
+forbids `sealed2/greenhouse/`. Keyer v1 was developed on those 29 Greenhouse captures (captures
+only; no key, result or log under that directory was opened). They are removed from this
+checkout. Raised with the ApplyPilot session and the review: any of those postings should be kept
+out of every gate set this key is used to build.
 
