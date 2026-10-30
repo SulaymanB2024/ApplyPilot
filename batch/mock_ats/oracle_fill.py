@@ -29,7 +29,7 @@ JOBS = {j["id"]: j for j in json.loads((HERE / "jobs.json").read_text())}
 
 def main() -> int:
     url, out, submit = sys.argv[1], Path(sys.argv[2]), "--submit" in sys.argv
-    job = JOBS[url.rstrip("/").split("/")[-2]]
+    job = JOBS[url.split("?")[0].split("/jobs/")[1].split("/")[0]]
     held = [f["name"] for f in check.fields_of(job) if isinstance(f["expect"], dict) and f["expect"].get("held")]
     fields = list(check.fields_of(job))
     scratch = Path(tempfile.mkdtemp())
@@ -38,8 +38,14 @@ def main() -> int:
     result = {"status": "filled", "fields": len(fields), "filled": 0, "verified": 0, "left": [], "detail": "", "receipt": ""}
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, executable_path=os.environ.get("MOCK_CHROME") or None)
-        tab = browser.new_page()
+        context = browser.new_context()
+        tab = context.new_page()
         tab.goto(url)
+        if not url.split("?")[0].rstrip("/").endswith("/apply"):  # a job page: Apply opens the form in a new tab
+            with context.expect_page() as new_tab:
+                tab.click(".apply-button")
+            tab = new_tab.value
+            tab.wait_for_load_state()
         scope = tab.frame_locator("#ats_iframe") if job.get("embed") == "iframe" else tab
         for index, step in enumerate(job["steps"]):
             fillable = [f for f in step.get("fields", []) if f["name"] not in held]

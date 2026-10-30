@@ -152,6 +152,13 @@ class Handler(BaseHTTPRequestHandler):
             items = "".join(f'<li>{html.escape(j["title"])} — {html.escape(j["employer"])} '
                             f'<a href="/jobs/{j["id"]}/apply" target="_blank" rel="opener">Apply</a></li>' for j in JOBS)
             self._send(page("Mock ATS jobs", f"<h1>Open roles</h1><ul>{items}</ul>"))
+        elif path.startswith("/jobs/") and path.count("/") == 2:  # a job-description page: Apply opens a new tab
+            job = next((j for j in JOBS if j["id"] == path.split("/")[2]), None)
+            self._send(page(f'{job["title"]} — {job["employer"]}',
+                            f'<h1>{html.escape(job["title"])}</h1><p>{html.escape(job["employer"])} · {html.escape(job["location"])}</p>'
+                            f'<p>About the role: build and ship things with a small team.</p>'
+                            f'<a class="apply-button" href="/jobs/{job["id"]}/apply" target="_blank" rel="opener">Apply for this job</a>')
+                       if job else b"not found", 200 if job else 404)
         elif path.startswith("/jobs/") and path.endswith("/apply"):
             job = next((j for j in JOBS if j["id"] == path.split("/")[2]), None)
             if not job:
@@ -224,11 +231,13 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, default=0)
-    parser.add_argument("--list-urls", action="store_true")
+    parser.add_argument("--list-urls", action="store_true", help="print application-form URLs")
+    parser.add_argument("--job-pages", action="store_true", help="with --list-urls: print job-description URLs "
+                        "(Apply opens the form in a new tab), as a real sheet of job links would hold")
     args = parser.parse_args()
     if args.list_urls:
         for job in JOBS:
-            print(f"http://127.0.0.1:{args.port}/jobs/{job['id']}/apply")
+            print(f"http://127.0.0.1:{args.port}/jobs/{job['id']}" + ("" if args.job_pages else "/apply"))
         return
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()
 

@@ -30,6 +30,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--fill-cmd", default=f"{sys.executable} -I {HERE / 'oracle_fill.py'} {{url}} {{out}} {{submit}}")
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--job-pages", action="store_true", help="sheet holds job-description URLs (Apply opens a new tab)")
     args = parser.parse_args()
     shutil.rmtree(HERE / "submissions", ignore_errors=True)
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
@@ -38,8 +39,11 @@ def main() -> int:
     out = args.out or Path(tempfile.mkdtemp())
     out.mkdir(parents=True, exist_ok=True)
     sheet = out / "jobs.csv"
-    sheet.write_text("Company,Job link\n" + "".join(f"{j['employer']},{base}/jobs/{j['id']}/apply\n" for j in server.JOBS)
-                     + f"{server.JOBS[0]['employer']},{base}/jobs/{server.JOBS[0]['id']}/apply?ref=duplicate\n")
+    suffix = "" if args.job_pages else "/apply"
+    sheet.write_text("Company,Title,Location,Job link\n" + "".join(
+        f"{j['employer']},{j['title'].replace(',', ' ')},{j['location'].replace(',', ' ')},{base}/jobs/{j['id']}{suffix}\n"
+        for j in server.JOBS)
+                     + f"{server.JOBS[0]['employer']},x,x,{base}/jobs/{server.JOBS[0]['id']}{suffix}?ref=duplicate\n")
     runner = [sys.executable, str(HERE.parent / "sheet_apply.py"), str(sheet), "--fill-cmd", args.fill_cmd, "--timeout", "180"]
     print("== dry run")
     subprocess.run(runner, check=True)
