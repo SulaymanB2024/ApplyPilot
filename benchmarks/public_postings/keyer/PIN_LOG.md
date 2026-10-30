@@ -466,3 +466,10 @@ other country: No") gives "No" and ApplyPilot answered "Yes" (for v5: that claus
 questions); (2) an optional opt-in checkbox ApplyPilot explicitly unchecked, which scoring_v2 counts as a write
 into a blank row although the box ends unchecked. Counting both for ApplyPilot, Lever would be 311/316 (98.4%),
 still under 99%. Key noise: shared-error checks 110/111 across all audits; most keyers were the same model.
+
+**Flag correction, logged before the rerun.** ApplyPilot's flags arrived after the run (its `dev2/PIN_LOG.md`,
+`d9de81f`): `--synthetic-documents --typeahead-allowlist --after-approval`, load timeout 60 s. The run above
+lacked `--after-approval` and the 60 s load timeout. The scorer reads only the automatic pass (`audits`), and no
+posting failed to load, so the totals should not move. The score of record is still a rerun of all 64 postings
+with ApplyPilot's exact flags (`--navigation-timeout-ms 60000`), scored the same way. If its totals differ from
+the first run, the rerun stands and both are reported.
