@@ -81,3 +81,19 @@ without a re-pin, so a sealed run always scores with code the pins name.
 | Commit | Runner SHA-256 | Scorer SHA-256 | Change |
 | --- | --- | --- | --- |
 | this commit | `e7e1a9309e7b822e3eb15cccc1c3292663341fbff3ef25a031bfff5c998aa7c0` (unchanged) | `6df78e5bc0f31782ed0ba9cbe2776a82837b543bd2b3626d62589a18a36a7833` | First scorer pin, at 78a0804's location-identity rule |
+
+## Sealed attempts
+
+| Attempt | Release candidate | Task | Times (Chicago, 10-30) | Outcome |
+| --- | --- | --- | --- | --- |
+| S1 | 5bff012 | `task_e_6ae43840ac9c8333ab341b616578e8a1` | launched 01:25, last update 02:22 | Codex Cloud status "error", 1 attempt, 0 files, no diff. No output was observed, and the task log was not opened. |
+
+Commitment, made before any relaunch with the review session's approval: the
+sealed set is measured again at 5bff012 on the same pinned launcher, split by
+ATS into three tasks (S2g Greenhouse, S2l Lever, S2a Ashby). Each commits its
+per-ATS summary (totals only; the summarizer withholds per-posting rows) as
+soon as its script finishes. Each ATS's first completed result is accepted,
+whatever it is, and recorded under the readiness rule as set. A split task
+that errors the same way is not relaunched, and its ATS stays held until a
+new set is sealed for it. Postings were selected by ATS from the sealed
+captures' ids only; no result was read.
