@@ -1,0 +1,1210 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "github url",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "will you require relocation for this position?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "are you currently in possession of unrestricted us work authorization?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "will you now or in the future require simulmedia to file a visa sponsorship petition or application on your behalf to begin or continue employment with our company? e.g., h1b visa petition, etc.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "twitter url",
+   "row": {
+    "category": "expected",
+    "answer": "https://x.com/examplecandidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "github url",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "other website",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "please attach your cover letter.",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-cover-letter.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "do you have a bachelor's degree?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "would you at any point require sponsorship from your employer to remain legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I do not want to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "callan has my consent to contact me about future job opportunities.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "twitter url",
+   "row": {
+    "category": "expected",
+    "answer": "https://x.com/examplecandidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "github url",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "vitana pediatric dso llc",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "will you now or in the future need sponsorship?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "what interests you in this particular position? please provide a brief summary to help us understand your interest in this opportunity.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "if you have any degrees or certifications, please list here.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "tell us about a project where you were responsible for keeping multiple people, deadlines, and deliverables organized. what was your role?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "do you have experience working remotely? if so, please describe your work environment and how you stay productive and engaged.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "required: please upload your cover letter here.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "if yes, please provide the full name of the person who referred you.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "space for you! use this if there's anything else you'd like us to know about you or what you filled in above. it's ok to leave this blank too!",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently based on race, ethnicity, and cultural background. to help us assess equity and fairness in our recruiting and hiring processes, we invite you to voluntarily share how you identify. how do you identify? (select all that apply. you may skip any question.)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "american indian or alaska native": "unselected",
+     "asian": "unselected",
+     "black or african american": "unselected",
+     "hispanic or latino": "unselected",
+     "middle eastern or north african": "unselected",
+     "native hawaiian or other pacific islander": "unselected",
+     "white": "unselected",
+     "another group not listed": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "gender identity (voluntary) gender identity refers to a person’s internal sense of their gender, which may or may not align with sex assigned at birth. how do you identify? (select one)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "woman": "unselected",
+     "man": "unselected",
+     "non-binary": "unselected",
+     "another gender not listed": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "veteran status (voluntary) veteran status refers to individuals who have served in the united states armed forces. are you a veteran of the united states armed forces?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "yes, the battery network can contact me about future job opportunities for up to 2 years",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "twitter url",
+   "row": {
+    "category": "expected",
+    "answer": "https://x.com/examplecandidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "github url",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "other website",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "note: at this time, we are not able to offer visa sponsorship. candidates must be authorized to work in the united states without the need for current or future sponsorship. this includes student visas. will you now, or in the future, require visa sponsorship for employment?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "what are your salary expectations?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "why do you want to work at n1 health?",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join N1 Health as a Associate Data Ops Engineer be"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "are you currently authorized to work in the us?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, I am legally authorized to work in the United States and do not require future sponsorship"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "our approved hiring hubs are the sf bay area, austin, denver, the nyc metro area, calgary, and toronto. are you located within 60 miles of any of these areas?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, San Francisco Bay Area"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "have you reviewed the role requirements and compensation range for this position? please carefully review these details before submitting your application.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "how have you used google suite (particularly sheets) and ai tools to improve the speed, accuracy, or structure of your analytical and reporting workflows?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "what is your age range?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "select the race or ancestry that best describes you (select all that apply)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "black / african american": "unselected",
+     "central asian": "unselected",
+     "east asian": "unselected",
+     "south asian": "unselected",
+     "southeast asian": "unselected",
+     "indigenous / first nation": "unselected",
+     "middle eastern": "unselected",
+     "pacific islander": "unselected",
+     "hispanic / latino": "unselected",
+     "multiracial / biracial": "unselected",
+     "white / caucasian": "unselected",
+     "not listed": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "what is your military status (select all that apply)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, I am legally authorized to work in the United States and do not require future sponsorship"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "our approved hiring hubs are the sf bay area, austin, denver, the nyc metro area, calgary, and toronto. are you located within 60 miles of any of these areas?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, San Francisco Bay Area"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "while this is a remote role, our \"fully flexible\" model means we require our team members to live near one of these hubs so we can get together for occasional in-person collaboration. are you open to this setup?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, I am in a Hub"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "have you reviewed the role requirements and compensation range for this position? please carefully review these details before submitting your application.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "describe your hands-on experience with natural gas power generation equipment (gas turbines or reciprocating engines), balance of plant (bop) systems, or bess/mv switchgear integration across the project lifecycle (fel 1–3 through commissioning).",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "what is your age range?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "select the race or ancestry that best describes you (select all that apply)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "black / african american": "unselected",
+     "central asian": "unselected",
+     "east asian": "unselected",
+     "south asian": "unselected",
+     "southeast asian": "unselected",
+     "indigenous / first nation": "unselected",
+     "middle eastern": "unselected",
+     "pacific islander": "unselected",
+     "hispanic / latino": "unselected",
+     "multiracial / biracial": "unselected",
+     "white / caucasian": "unselected",
+     "not listed": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "what is your military status (select all that apply)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "how do you describe your ability status? (select all that apply)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i have a disability or impairment that affects me mentally": "unselected",
+     "i have a disability or impairment that affects me physically": "unselected",
+     "i have a disability or impairment that affects me mentally and physically": "unselected",
+     "i do not identify with a disability or impairment": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "do you have a family member that is currently employed with cesiumastro?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "if yes, please specify the individual(s) and the department or location in which they work",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "": {
+      "category": "expected",
+      "blank": true
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "what is your current overall gpa?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "what is your current academic year?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "by submitting your application you hereby certify that the facts set forth in the above employment application are true and complete to the best of your knowledge. i certify that the information on this application is accurate and complete to the best of my knowledge and agree to have any of the information verified by cesiumastro (the “company”). by my signature below, i authorize any references submitted by me to the company in support of this application to provide any and all information concerning my previous employment and any other pertinent information that they may have. i understand that i may be required to authorize the company to obtain a consumer report or investigative consumer report, in accordance with applicable law, which authorization is contained in a separate document. further, i release the company and any other parties, agents, or persons from any and all liability or claims arising out of the disclosure or use of references or other information provided to the company during the process of verifying the statements made in this application. i understand that any misrepresentation, falsification, or material omission of information on this application may result in my failure to receive an offer or, if i am hired, will result in my dismissal from employment. furthermore, if hired, in consideration of my employment i agree to conform to the policies, rules and standards of the company, including applicable safety rules, and agree that my employment can be terminated “at will” at any time, with or without cause, and with or without notice, either at my option or at the option of the company. i understand that no employee or representative of the company to which i am applying, has the authority to enter into any agreement for employment for any specified period of time, or to enter into any express or implied agreement to the contrary of at-will employment, except for a written agreement signed by me and the chief executive office of the company. i agree that this shall constitute a final and fully binding integrated agreement regarding the at-will nature of my employment relationship if i am hired. in addition, i understand that, if hired, i may be required as a condition of employment to take and pass drug and alcohol tests during employment to the extent required by policies of the company consistent with applicable law. i acknowledge that i have personally completed this application, i have read all of the above statements, and understand them and agree to the terms and conditions therein. i confirm that i understand that my application may be subject to security checks under government regulations applicable in the aerospace and defense industry sectors.",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "i have applied for employment with cesiumastro, inc. (the “company”). in consideration of the company's accepting and evaluating my application for employment, i hereby agree that i will comply with and be legally bound by the following terms and condition of this agreement: 1. maintaining the confidentiality of company proprietary information. i understand that cesiumastro, inc. is an innovative company engaged in research and development, and that the company's innovations and other proprietary information (as defined below) provide the company with a competitive advantage in the marketplace. accordingly, i agree to hold in strictest confidence, and not to disclose or make any use of at any time, any of the company’s proprietary information which i may acquire or learn during my interview(s) or the application process for employment. the term “proprietary information” shall mean any and all trade secrets, confidential knowledge, data or any other proprietary information pertaining to any business of the company or any of its customers, vendors, consultants, licensees or affiliates. 2. maintaining confidentiality of proprietary information of former employers or otherwise acquired by me prior to my employment with the company. i represent and agree that i will not breach any agreement to keep in confidence any third-party proprietary information, knowledge or data acquired by me in confidence or in trust prior to my application for employment with the company. i will not improperly use, disclose or bring to the company, or induce the company to use, any confidential or proprietary information, documents or materials belonging to any previous employer or third parties. 3. new employee proprietary information and invention agreement. i understand that if i am offered employment by the company, and as a condition of my new employment, i will be required to enter into an attached new employee proprietary information and invention agreement. prior to any future employment with the company, i acknowledge the opportunity to consult with legal counsel or other necessary advisors regarding the agreement.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i agree with the above obligations related to protection of proprietary information.": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will require the company to commence (\"sponsor\") an immigration or work permit case in order to employ you, either now or at some point in the future. otherwise select \"no\".",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "do you have a family member that is currently employed with cesiumastro?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "if yes, please specify the individual(s) and the department or location in which they work",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "": {
+      "category": "expected",
+      "blank": true
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "what is your current academic year?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person or eligible to obtain the required authorizations from the u.s. department of state?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "by submitting your application you hereby certify that the facts set forth in the above employment application are true and complete to the best of your knowledge. i certify that the information on this application is accurate and complete to the best of my knowledge and agree to have any of the information verified by cesiumastro (the “company”). by my signature below, i authorize any references submitted by me to the company in support of this application to provide any and all information concerning my previous employment and any other pertinent information that they may have. i understand that i may be required to authorize the company to obtain a consumer report or investigative consumer report, in accordance with applicable law, which authorization is contained in a separate document. further, i release the company and any other parties, agents, or persons from any and all liability or claims arising out of the disclosure or use of references or other information provided to the company during the process of verifying the statements made in this application. i understand that any misrepresentation, falsification, or material omission of information on this application may result in my failure to receive an offer or, if i am hired, will result in my dismissal from employment. furthermore, if hired, in consideration of my employment i agree to conform to the policies, rules and standards of the company, including applicable safety rules, and agree that my employment can be terminated “at will” at any time, with or without cause, and with or without notice, either at my option or at the option of the company. i understand that no employee or representative of the company to which i am applying, has the authority to enter into any agreement for employment for any specified period of time, or to enter into any express or implied agreement to the contrary of at-will employment, except for a written agreement signed by me and the chief executive office of the company. i agree that this shall constitute a final and fully binding integrated agreement regarding the at-will nature of my employment relationship if i am hired. in addition, i understand that, if hired, i may be required as a condition of employment to take and pass drug and alcohol tests during employment to the extent required by policies of the company consistent with applicable law. i acknowledge that i have personally completed this application, i have read all of the above statements, and understand them and agree to the terms and conditions therein. i confirm that i understand that my application may be subject to security checks under government regulations applicable in the aerospace and defense industry sectors.",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "i have applied for employment with cesiumastro, inc. (the “company”). in consideration of the company's accepting and evaluating my application for employment, i hereby agree that i will comply with and be legally bound by the following terms and condition of this agreement: 1. maintaining the confidentiality of company proprietary information. i understand that cesiumastro, inc. is an innovative company engaged in research and development, and that the company's innovations and other proprietary information (as defined below) provide the company with a competitive advantage in the marketplace. accordingly, i agree to hold in strictest confidence, and not to disclose or make any use of at any time, any of the company’s proprietary information which i may acquire or learn during my interview(s) or the application process for employment. the term “proprietary information” shall mean any and all trade secrets, confidential knowledge, data or any other proprietary information pertaining to any business of the company or any of its customers, vendors, consultants, licensees or affiliates. 2. maintaining confidentiality of proprietary information of former employers or otherwise acquired by me prior to my employment with the company. i represent and agree that i will not breach any agreement to keep in confidence any third-party proprietary information, knowledge or data acquired by me in confidence or in trust prior to my application for employment with the company. i will not improperly use, disclose or bring to the company, or induce the company to use, any confidential or proprietary information, documents or materials belonging to any previous employer or third parties. 3. new employee proprietary information and invention agreement. i understand that if i am offered employment by the company, and as a condition of my new employment, i will be required to enter into an attached new employee proprietary information and invention agreement. prior to any future employment with the company, i acknowledge the opportunity to consult with legal counsel or other necessary advisors regarding the agreement.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i agree with the above obligations related to protection of proprietary information.": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I do not want to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "additional information",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "gender identity",
+   "row": {
+    "category": "expected",
+    "members": {
+     "female": "unselected",
+     "male": "unselected",
+     "gender non-binary": "unselected",
+     "not listed": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i am a veteran": "unselected",
+     "i am not a veteran": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "disability",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i have a disability, or have a history/record of having a disability": "unselected",
+     "no, i don’t have a disability, or a history/record of having a disability": "unselected",
+     "i don’t wish to answer": "selected"
+    },
+    "decline": true
+   }
+  }
+ ]
+}
