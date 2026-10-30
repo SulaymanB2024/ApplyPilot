@@ -1,0 +1,176 @@
+{
+  "schema_version": "applypilot.public-benchmark.v1",
+  "postings": [
+    {
+      "benchmark_id": "s2l-01",
+      "ats": "lever",
+      "employer": "Neighbor",
+      "title": "Data Science Internship (Current PhD) - Summer 2027",
+      "url": "https://jobs.lever.co/neighbor/b5f73774-1d5a-4edc-a184-d1734731cd9c/apply",
+      "location": "Lehi, UT",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-02",
+      "ats": "lever",
+      "employer": "Neighbor",
+      "title": "Marketing Operations Intern (part-time)",
+      "url": "https://jobs.lever.co/neighbor/303c50a4-5f32-4d4c-86fc-2baeb9d9a3ac/apply",
+      "location": "Lehi, UT",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-03",
+      "ats": "lever",
+      "employer": "Too Lost",
+      "title": "A&R Research Intern (Spring 2027)",
+      "url": "https://jobs.lever.co/too-lost/a0b30b48-3a7d-4c68-925a-1a3f93324e37/apply",
+      "location": "Los Angeles",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-04",
+      "ats": "lever",
+      "employer": "Too Lost",
+      "title": "Business Development Intern (Spring 2027)",
+      "url": "https://jobs.lever.co/too-lost/2908d91b-cd85-4072-ba6b-4552b2c09ae7/apply",
+      "location": "Los Angeles",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-05",
+      "ats": "lever",
+      "employer": "Complex",
+      "title": "Social Media Analytics Intern (Fall 2026/Spring 2027)",
+      "url": "https://jobs.lever.co/Complex/8c18af44-e83a-4137-88aa-26952e5a1d67/apply",
+      "location": "New York",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-06",
+      "ats": "lever",
+      "employer": "Stand Together",
+      "title": "KIP Spring 2027 - Analytics Intern - Illinois Policy Institute",
+      "url": "https://jobs.lever.co/standtogether/2d8f9d0f-9218-4936-8f39-dfb729db830b/apply",
+      "location": "Chicago, Illinois",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-07",
+      "ats": "lever",
+      "employer": "Stand Together",
+      "title": "KIP Spring 2027 - Associate Policy Analyst Intern - National Taxpayers Union Foundation",
+      "url": "https://jobs.lever.co/standtogether/d9dd2700-19dc-46f5-9590-773634f55836/apply",
+      "location": "Washington, DC",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-08",
+      "ats": "lever",
+      "employer": "Crest Industries",
+      "title": "Enterprise Technology Operations Intern",
+      "url": "https://jobs.lever.co/crestoperations/79751f7f-fd05-4b5a-8154-f8f2819cf900/apply",
+      "location": "Ruston, Louisiana",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-09",
+      "ats": "lever",
+      "employer": "Azul",
+      "title": "IT Intern, AI and Operations",
+      "url": "https://jobs.lever.co/azul/8f41ceaf-8835-4fc7-ba57-9384487d59db/apply",
+      "location": "Sunnyvale, CA",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-10",
+      "ats": "lever",
+      "employer": "Hermeus",
+      "title": "Flight Operations & Airworthiness Engineering Intern - Spring/Summer/Fall 2027",
+      "url": "https://jobs.lever.co/hermeus/944918b0-17ca-46ec-9413-5acd7086addf/apply",
+      "location": "Atlanta, GA",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-11",
+      "ats": "lever",
+      "employer": "Hermeus",
+      "title": "Flight Software & GNC Intern - Spring/Summer 2027",
+      "url": "https://jobs.lever.co/hermeus/555263f6-c5ec-4489-ab07-1aea546b70e7/apply",
+      "location": "Atlanta, GA",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-12",
+      "ats": "lever",
+      "employer": "Multiply Labs",
+      "title": "Robotics Software Intern",
+      "url": "https://jobs.lever.co/multiplylabs/acca98ab-c206-4f71-b7a5-6977e4828586/apply",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-13",
+      "ats": "lever",
+      "employer": "Multiply Labs",
+      "title": "Software Intern",
+      "url": "https://jobs.lever.co/multiplylabs/8203fbb3-4d42-4f6a-ae64-f05c3dcf0e9b/apply",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-14",
+      "ats": "lever",
+      "employer": "Commonwealth Fusion Systems",
+      "title": "Intern - Scientific Software Engineer - Summer 2027",
+      "url": "https://jobs.lever.co/cfsenergy/912d6878-25dd-4bdc-8df8-8f7002999619/apply",
+      "location": "Devens, MA",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-15",
+      "ats": "lever",
+      "employer": "Lightcast",
+      "title": "Associate Product Manager (Data) - 1072 (Moscow, ID)",
+      "url": "https://jobs.lever.co/economicmodeling/621be872-fa3b-4b20-ac6c-0f4c37c8dc5c/apply",
+      "location": "Moscow, ID",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-16",
+      "ats": "lever",
+      "employer": "Lightcast",
+      "title": "Economic Research Analyst / Junior Data Scientist - 1089",
+      "url": "https://jobs.lever.co/economicmodeling/33baa88b-3388-4402-9a5c-b00914351277/apply",
+      "location": "Moscow, ID",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-17",
+      "ats": "lever",
+      "employer": "Filevine",
+      "title": "Associate Product Manager - LO\\S",
+      "url": "https://jobs.lever.co/filevine/ed65234c-4916-4adc-9c31-a41df8022e88/apply",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-18",
+      "ats": "lever",
+      "employer": "Bisnow",
+      "title": "Entry Level Business Development Representative",
+      "url": "https://jobs.lever.co/bisnow/3a8329f5-b5d0-4910-b9b1-9410aa4a06a1/apply",
+      "location": "Houston",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-19",
+      "ats": "lever",
+      "employer": "Bisnow",
+      "title": "Entry Level Business Development Representative",
+      "url": "https://jobs.lever.co/bisnow/4dc74ab1-2a90-417f-9e46-e0733265d316/apply",
+      "location": "Los Angeles",
+      "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    }
+  ]
+}
