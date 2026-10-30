@@ -340,3 +340,21 @@ keys reused; two fresh v4 + v4a + v4c keys for the other 695 rows), then one fre
 answers; the other 286 get two fresh independent keys (v4 + v4a + v4c) and the adjudicator, then one fresh
 20% audit with the agreed-row check. The new hash will supersede `42cc4755…`.
 
+## Addendum D (A11) and its sweep (review, before any candidate is scored on any key)
+
+`RULES_ADDENDUM_v4d.md`, SHA-256 `4d9f71815c71cb0802eb36e0d464536d2c04005cc0b815714f29ec3be20de4ee`: an export-control, ITAR or
+"U.S. person" question takes the option naming or including U.S. citizens or nationals (a yes/no "U.S. person?"
+is "Yes"). Swept every key for export-control, ITAR, EAR and U.S.-person questions:
+
+| Part | Rows matched | Changed | Old SHA-256 | New SHA-256 |
+| --- | ---: | ---: | --- | --- |
+| DEV-2 check Greenhouse | 0 | 0 | `8022faa4…` | unchanged |
+| DEV-2 check Ashby | 0 | 0 | `5faf2617…` | unchanged |
+| DEV-2 check Lever | 4 (all already "Yes") | 0 | being rekeyed | — |
+| Sealed-2 Greenhouse | 3 | 1 (`s2r-g28 itar compliance`: drafted → the "U.S. person …" option) | `ea7a1740f9ef125c50dee8fd7b7c32cc26238c6332167cf9733e1e7800da5e03` | `41f9f23f646e7dbebc008d744821b1d788dcc08006868590a085d5d2de37d469` |
+| Sealed-2 Ashby | 0 | 0 | `e38401f7…` | unchanged |
+| Sealed-2 Lever | 2 (both already the U.S.-citizen option) | 0 | being rekeyed | — |
+
+No part changes more than 1% of its rows, so no fresh audit. Sealed-2 Greenhouse is re-frozen at the new hash
+(629 rows, 555 claims). From here, no rule change touches a frozen part once scoring has started on it.
+
