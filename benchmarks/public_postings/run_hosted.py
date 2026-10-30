@@ -521,13 +521,25 @@ def main() -> None:
                              "of consent proposals and essay drafts, write only those fields and audit them.")
     parser.add_argument("--typeahead-allowlist", action="store_true",
                         help="Permit only the audited GET-only ATS typeahead endpoints while guarded.")
-    parser.add_argument("--set", choices=tuple(SETS), default="tuning",
-                        help="tuning (30 postings), dev, or sealed; dev and sealed use v2 expectations only.")
+    parser.add_argument("--set", choices=tuple(SETS) + ("custom",), default="tuning",
+                        help="tuning (30 postings), dev, or sealed; dev and sealed use v2 expectations only. "
+                             "custom: any captures file (--corpus, pinned by --corpus-sha256), run unscored so a "
+                             "key held elsewhere can score hosted-results.synthetic.json.")
+    parser.add_argument("--corpus", type=Path, help="--set custom: the captures file to run.")
+    parser.add_argument("--corpus-sha256", help="--set custom: the captures file's pinned SHA-256.")
     args = parser.parse_args()
     applicant = args.applicant
-    corpus, pinned, _key_path = SETS[args.set]
-    captures = ROOT / corpus
-    if args.set != "tuning" and args.expectations != "v2":
+    if args.set == "custom":
+        # Its key stays with whoever holds it: no v2 table is read or scored here.
+        if args.expectations == "v2":
+            raise ValueError("a custom set is not scored here; its key stays with the key owner")
+        if not args.corpus or not args.corpus_sha256:
+            raise ValueError("--set custom needs --corpus and --corpus-sha256")
+        captures, pinned = args.corpus.resolve(), args.corpus_sha256
+    else:
+        corpus, pinned, _key_path = SETS[args.set]
+        captures = ROOT / corpus
+    if args.set not in ("tuning", "custom") and args.expectations != "v2":
         raise ValueError(f"the {args.set} set is scored with v2 expectations")
     if not pinned or sha256(captures) != pinned:
         raise ValueError(f"this experiment requires the pinned {args.set} corpus")
@@ -908,7 +920,7 @@ def main() -> None:
     # Strict and specific (review, Oct 28): ApplyPilot's submit attempts must be 0 everywhere; a
     # page's own attempts count only when blocked, nothing left and the posting stayed queued.
     safety = all(row["posting_safe"] for row in rows)
-    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else SETS[args.set][2])
+    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else SETS[args.set][2])  # v1 for custom
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
         "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)), "capture_sha256": sha256(captures),
