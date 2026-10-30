@@ -199,3 +199,18 @@ def test_authorization_options_that_state_sponsorship_too_follow_both_facts() ->
     assert answer(True, False) == "Yes, no restriction."
     assert answer(True, True) == "Yes, but I will need sponsorship in the future."
     assert answer(True, None) is None  # a missing sponsorship fact is never guessed
+
+
+def test_a_conditional_follow_up_is_never_filled_from_its_parents_fact() -> None:
+    profile = migrate_legacy_profile({"personal": {"full_name": "Morgan Example", "country": "United States"}})
+    def field(name, label, control="text", required=False, options=()):
+        return FieldState(name, JOB.url, "#" + name, "input", control, label, required, options=options)
+    fields = [field("heard", "How did you hear about this job?", "select-one", True, ("LinkedIn", "Example Co Career Site", "Other")),
+              field("other", "If you chose Other to the above question, please list where you heard about the job"),
+              field("yes", "If yes, please explain"),
+              field("why", "If yes, please describe the circumstances", "textarea")]
+    plan = {item.field_id: item for item in FormAssistant(assisted=AssistedPolicy(use_configured_llm=False))
+            .plan(fields, profile, JOB).fields}
+    assert plan["heard"].value == "Example Co Career Site"
+    for follow_up in ("other", "yes", "why"):  # left empty, never drafted
+        assert (plan[follow_up].state != "ready", plan[follow_up].value, plan[follow_up].tier) == (True, None, DEFAULT)

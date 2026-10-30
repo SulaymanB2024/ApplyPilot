@@ -246,6 +246,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
     return None
 
 
+_CONDITIONAL_FOLLOW_UP = re.compile(r"^\s*if (?:you (?:chose|selected|picked|answered|checked)|(?:you )?(?:other|yes|no|so)\b)", re.I)
 _LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
 _JOB_SPECIFIC_SUBMISSION = re.compile(
@@ -546,6 +547,11 @@ class FormAssistant:
                 )
                 if saved is not None:
                     value, state, reason = saved.value, "ready", "exact-context user-approved answer"
+            # "If you chose Other above, please list where you heard about us" answers only its
+            # parent's trigger choice; a fact for the parent never fills the follow-up.
+            if state in {"ready", "needs_review"} and field.control_type in {"text", "textarea"} \
+                    and _CONDITIONAL_FOLLOW_UP.search(field.label):
+                value, state, reason = None, "needs_review", "conditional follow-up answered only after its parent's trigger choice"
             if state == "ready" and field.options and field.control_type not in {"radio", "checkbox"}:
                 if slot == "contact.phone_country_code":
                     phone = re.match(r"^\s*\+(\d+)", str(value))

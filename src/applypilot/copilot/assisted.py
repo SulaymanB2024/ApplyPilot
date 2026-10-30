@@ -160,7 +160,7 @@ class AssistedPolicy:
                 fields.append(replace(proposal, state="ready", value=derived, tier=DERIVED,
                                       reason="assisted: derived from your profile, résumé or the posting"))
                 continue
-            if proposal.control_type in _TEXT_CONTROLS and (
+            if proposal.control_type in _TEXT_CONTROLS and not (proposal.reason or "").startswith("conditional follow-up") and (
                     _NARRATIVE.search(proposal.reason or "") or proposal.control_type == "textarea"):
                 optional_info = is_optional_additional_information(question, required=proposal.required)
                 link = next((str(link.url) for link in profile.links if link.label in {"portfolio", "website"}), None)
