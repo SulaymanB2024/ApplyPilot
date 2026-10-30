@@ -171,6 +171,114 @@
       "url": "https://jobs.lever.co/bisnow/4dc74ab1-2a90-417f-9e46-e0733265d316/apply",
       "location": "Los Angeles",
       "retrieved_utc": "2026-10-30T12:52:55.746905Z"
+    },
+    {
+      "benchmark_id": "s2l-20",
+      "ats": "lever",
+      "employer": "Zoox",
+      "title": "Contract  Student Worker - Data Analyst (Part-time)",
+      "url": "https://jobs.lever.co/zoox/5e03b357-0cc1-4194-9488-14f85044f4f9/apply",
+      "location": "Foster City, CA",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-21",
+      "ats": "lever",
+      "employer": "Zoox",
+      "title": "Contract Student  Worker: Analyst (Full-time)",
+      "url": "https://jobs.lever.co/zoox/737259b5-4258-4557-b7e0-0627b3d870a5/apply",
+      "location": "Foster City, CA",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-22",
+      "ats": "lever",
+      "employer": "Spotify",
+      "title": "Associate – Audiobook Licensing & Author Partnerships",
+      "url": "https://jobs.lever.co/spotify/4310f31c-90e1-4e8d-bdcf-dce39c145b8c/apply",
+      "location": "New York, NY",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-23",
+      "ats": "lever",
+      "employer": "Spotify",
+      "title": "Performance Marketing Activation Specialist",
+      "url": "https://jobs.lever.co/spotify/29252640-3fc6-4ba9-8dac-2838093bab96/apply",
+      "location": "New York, NY",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-24",
+      "ats": "lever",
+      "employer": "Loadsmart",
+      "title": "Product Marketing Specialist",
+      "url": "https://jobs.lever.co/loadsmart/2a4d0def-e98e-44e3-8793-c54a31b23218/apply",
+      "location": "Chicago",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-25",
+      "ats": "lever",
+      "employer": "Loadsmart",
+      "title": "Sales Development Representative",
+      "url": "https://jobs.lever.co/loadsmart/6de2da48-6156-48ff-a44f-ab0ae4abbc5c/apply",
+      "location": "Chicago",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-26",
+      "ats": "lever",
+      "employer": "Ro",
+      "title": "Fulfillment Associate - Boynton Beach, FL",
+      "url": "https://jobs.lever.co/ro/8eb28ce3-d850-4a0a-8bbf-ff7452e80803/apply",
+      "location": "Boynton Beach, FL",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-27",
+      "ats": "lever",
+      "employer": "Ro",
+      "title": "Fulfillment Associate - Romeoville, IL",
+      "url": "https://jobs.lever.co/ro/edbf68c7-2f6c-46cb-ae16-9695e1e47323/apply",
+      "location": "Romeoville, IL",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-28",
+      "ats": "lever",
+      "employer": "AngelList",
+      "title": "KYC Operations Associate",
+      "url": "https://jobs.lever.co/angellist/264ac469-4b44-4c53-934a-be52bd8a4091/apply",
+      "location": "New York City, NY",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-29",
+      "ats": "lever",
+      "employer": "AngelList",
+      "title": "Limited Partner Relations Specialist",
+      "url": "https://jobs.lever.co/angellist/f8c25e74-d369-40be-bf61-3248567325e8/apply",
+      "location": "New York City, NY",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-30",
+      "ats": "lever",
+      "employer": "Velo3D",
+      "title": "Inventory Specialist",
+      "url": "https://jobs.lever.co/velo3d/f6f2ad8f-f621-4507-8e0e-06e6fd419472/apply",
+      "location": "Fremont, CA",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-31",
+      "ats": "lever",
+      "employer": "Velo3D",
+      "title": "Software Engineer II, Web Front End",
+      "url": "https://jobs.lever.co/velo3d/ba88bb6a-27fa-425f-87c9-f679b3bd6b9c/apply",
+      "location": "Fremont, CA",
+      "retrieved_utc": "2026-10-30T13:11:43.270104Z"
     }
   ]
 }
