@@ -106,3 +106,9 @@ As committed above, no split task was relaunched, and every ATS stays held until
 ### Cause, found on DEV only
 
 D12r ran S1's prompt verbatim on the DEV set and also ended in "error". D12a ran the same prompt at the branch head, with code identical to 5bff012 and no checkout: it completed (DEV 44.0% automatic, claims 302/302, safety clean). D12b ran the ordinary DEV prompt with `git checkout 5bff012` forced from a later head: it ended in "error". So the sealed attempts failed because each one checked out an older commit inside the Codex Cloud task, not because of the sealed data or the sealed path. No sealed content was read to find this.
+
+### Attempt S3
+
+Approved by the review session at 05:48 on 10-30 (board, For Claude). The same three per-ATS tasks run again at the branch head this entry's commit creates, whose code is byte-identical to 5bff012, with no checkout of another commit. Each prompt carries that head's full hash and stops unless `git rev-parse HEAD` equals it. Nothing is pushed to the branch while the tasks run. Each ATS's first completed result is accepted, whatever it is, and a completed ATS is not rerun. Results are per-ATS totals only. The bar is unchanged: at least 99% of claims correct over at least 100 claims, and an ATS that clears becomes eligible only (no autopilot, schedule, fills or submits). An ATS whose task errors again stops here and goes back to the review before any S4. Task ids and times are added to the table above after the run.
+
+Found before launch: deriving the S3 prompts from the S2 ones by renaming "2" to "3" had also renumbered posting ids (sealed-20 to sealed-29 became sealed-30 to sealed-39), which would have measured Lever postings under Greenhouse and one posting twice. The posting lists were restored from the S2 prompts, and each was checked against the `ats` and `benchmark_id` fields of the sealed captures (14 Greenhouse, 27 Lever, 19 Ashby, all 60 distinct). No result was read.
