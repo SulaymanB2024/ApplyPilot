@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# Keying rules, version 3
+# Keying rules, version 4
 
 These rules key answer rows for every benchmark set built after 10-30, from the
 captured control, the posting's location and `synthetic-applicant-v2.json`.
@@ -24,8 +24,9 @@ reach different rows, the rule is wrong and is fixed here, not by judgment.
   whose options are separate controls). A single checkbox is a group of one.
 - **Required:** the captured `required` flag, or `group_required` for a group.
 - **Option text:** a captured option's text, character for character.
-- **US job:** the posting's location is in the United States, US-remote or
-  blank. Otherwise it is a non-US job.
+- **US job:** the posting's location is in the United States, US-remote,
+  blank or not recorded. Otherwise it is a non-US job. A posting listing several
+  locations is a US job if any of them is in the United States.
 - **Profile:** `synthetic-applicant-v2.json`.
 
 ## 1. Row shape
@@ -42,9 +43,11 @@ reach different rows, the rule is wrong and is fixed here, not by judgment.
    at the top level of the same row. The top-level `category` is `expected`
    if any entry or the group is `expected`, otherwise their shared category.
 4. **Dropdown and typeahead:** `answer` is exactly one option text. If no
-   options were captured, `answer` is the choice answer in section 3 as written
-   there (for example "Yes", "United States +1", "California"). Never `members`,
-   and never `drafted` just because the options weren't captured.
+   options were captured, `answer` is the **text answer** column of section 3
+   (for example "San Francisco", "University of Oxford", "United States",
+   "California"), or "Yes"/"No" where section 3 gives only a choice answer, or
+   "United States +1" for a dialing code. Never `members`, and never `drafted`
+   just because the options weren't captured.
 5. **Text and textarea:** `answer` is the exact text answer in section 3. If
    the label states a format ("mm/yy", "MM/YYYY", "yyyy", "mm/dd/yyyy"), write
    the same fact in that format. Use `answer_prefix` only for an essay template
@@ -56,7 +59,8 @@ reach different rows, the rule is wrong and is fixed here, not by judgment.
    documents", letters) → rule 2.7.
 7. **Blank:** `{"category": "expected", "blank": True}` and nothing else. An
    optional group left empty is blank, never `members` with every option
-   unselected.
+   unselected. A checkbox whose answer is to leave it unticked (rule 2.5's "No"
+   for a box) is blank.
 8. **Drafted / held:** `{"category": "drafted"}` or
    `{"category": "held_for_approval"}`, with no answer.
 
@@ -83,7 +87,7 @@ States as stated below, any other country "No".
 
 | Asks for (any of these wordings) | Text answer | Choice answer |
 |---|---|---|
-| Full name, "Name" alone, "First and last name", legal name | "Morgan Example" | — |
+| Full name, "Name" alone, "First and last name", "legal first and last name", legal name | "Morgan Example" | — |
 | First name / given name | "Morgan" | — |
 | Last name / surname / family name | "Example" | — |
 | Preferred name, preferred first name, "what should we call you" | "Mo" | — |
@@ -104,7 +108,7 @@ States as stated below, any other country "No".
 | Currently enrolled in or pursuing a degree (bachelor's or unspecified) | — | "Yes" |
 | Currently enrolled in a master's, MBA, PhD or other graduate program | — | "No" |
 | Degrees already completed | — | blank if optional; "No"/none option if offered, else `drafted` |
-| Current employer / current title | "Example Labs" / "Engineer" | — |
+| Current employer or current company / current title | "Example Labs" / "Engineer" | — |
 | "Current role" or "I currently work here" checkbox | — | `selected` |
 | Currently employed | — | "Yes" |
 | Worked, consulted or been employed at this company or its affiliates before | — | "No" (unless the employer is Example Labs) |
@@ -129,6 +133,11 @@ States as stated below, any other country "No".
 
 - `dev/validate_key.py` reports 0 unkeyed controls, 0 groups without member
   states and 0 wrong types.
+- `key_lint.py <captures.json> <key.py>` reports no findings. It checks the
+  shape rules mechanically: L1 category, L2 answer with members, L3 and L4
+  drafted, held and blank rows, L5 groups in `by_label`, L6 an expected radio
+  group selecting exactly one option and a checkbox group at least one, and L7
+  choice answers among the captured options.
 - Every dropdown, radio and group answer with captured options equals one of
   them.
 - No row has both `answer` and `members`, no group uses `by_label`, and no row
@@ -148,3 +157,13 @@ States as stated below, any other country "No".
   rows for "Name" alone, preferred name, start month and year, notice period,
   named countries, graduate programs, prior employment here, the "current role"
   box, office attendance and EU time zones.
+
+## Changes from version 3
+
+- Rule 0: an unrecorded or multi-location posting is a US job if any location
+  is in the US.
+- Rule 1.4: without captured options, use the text answer column, or
+  "Yes"/"No".
+- Rule 1.7: an unticked checkbox is blank.
+- Section 3: added "current company" and "legal first and last name".
+- Section 4: `key_lint.py` must report no findings.

@@ -29,6 +29,15 @@ Old DEV and tuning together hold too few Lever and Ashby rows. Round 1 runs on
 all of them. How to top up Lever and Ashby before a passing round counts is
 the review session's call.
 
+**Defect in rounds 1 and 2 (my error):** merging the two sets kept only the
+old DEV set's `option_sets` table. So 289 option references in the 18 tuning
+postings pointed at nothing, and keyers saw no options for those choices. The
+tuning postings also carry no recorded location. From round 3, both option
+tables are merged (their ids are content hashes, and the 7 shared ids hold
+identical lists): 0 of 1,520 references are missing. Rules version 4 makes an
+unrecorded location a US job. Rounds 1 and 2 understate the rules' agreement
+for this reason.
+
 ## Scoring
 
 `pilot_score.py` reports, per ATS, the share of rows (the union of both keys'
@@ -39,11 +48,14 @@ key has disagrees.
 | --- | --- |
 | `audit_keys.py` (comparator, unchanged) | `8e0a6bd2e8d28c1ceb0a7f5509f2eaf52ce36bf3f25f65752310dc93df29dbf9` |
 | `dev/pilot/pilot_score.py` | `de53d0023e59260663517168f1b38622c6e2ab6135890266743abe967c0802d5` |
-| `dev/pilot/captures.json` | `8f27a4333c66246787422aa3263f59b7914c12ced4e624d4494982aa9a979b19` |
+| `dev/pilot/captures.json`, rounds 1–2 (defective, below) | `8f27a4333c66246787422aa3263f59b7914c12ced4e624d4494982aa9a979b19` |
+| `dev/pilot/captures.json`, from round 3 | `987f0916f6865331d98f8aa27445c95eff224ac1e2895f70e667622973b77d64` |
+| `key_lint.py`, from round 3 (part of rules version 4) | `374011f786e60e40cec68c48dd6a5c092bf4a1f7d7f896a45289fc930cb3715d` |
 
 ## Rounds
 
 | Round | Rules version | `KEYING_RULES.md` SHA-256 | Keyer tasks | Greenhouse | Lever | Ashby | Result |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- |
 | 1 | 2 | `4c740fa3f9cdc9c06b1ee5208197d082fda2ccd3a7e0ab493714ebbe30c594fd` | `task_e_6ae4bb5fc46c833399df74c62a3d216e`, `task_e_6ae4bb629544833387cfbb90e37d63ce` (keys in `r1/`) | 349/423 (82.5%) | 246/282 (87.2%) | 198/254 (78.0%) | Below 98%. 166 rows differ: 101 on category (25 group options handled two ways, 35 a profile fact matched by one keyer only, 26 a choice whose options weren't captured, 6 consents not listed), 65 on answers (15 from version 2's wrong last name "Morgan", the rest optional facts, group structure and files). Version 3 settles each kind. |
-| 2 | 3 | `c8309d2298d191579d1d4d1d8d47a2ac5727824dfcfb41fccc8c437ad3733610` | (launching) | | | | |
+| 2 | 3 | `c8309d2298d191579d1d4d1d8d47a2ac5727824dfcfb41fccc8c437ad3733610` | `task_e_6ae4bd8ad6f48333b6853912d86a281a`, `task_e_6ae4bd8e32888333851f98a111cfd000` (keys in `r2/`) | 376/423 (88.9%) | 212/282 (75.2%) | 215/254 (84.6%) | Below 98% (overall 803/959, 83.7%). Most of Lever's drop is keyer error, not ambiguity: keyer 1 wrote 43 group rows with both an answer and members, every option unselected; `key_lint.py` now catches this (L2 43, L6 52 on keyer 1; L7 5 on keyer 2). Remaining splits: a typeahead with no options answered "San Francisco, California" against "San Francisco", optional stated facts left blank, and authorization flips on tuning postings with no recorded location. |
+| 3 | 4 | `9ad5dd20960355ccfb5f3d1aaa47357973fce810ddc8c6e0daddae7dc75031b6` | (launching) | | | | |
