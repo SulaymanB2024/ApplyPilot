@@ -26,6 +26,8 @@ import run_hosted
 
 HERE = Path(__file__).resolve().parent
 FROZEN_RUNNER = "e7e1a9309e7b822e3eb15cccc1c3292663341fbff3ef25a031bfff5c998aa7c0"
+# The scorer the runner imports to score inside the VM; re-pinned and logged in sealed/PIN_LOG.md on every change.
+FROZEN_SCORER = "6df78e5bc0f31782ed0ba9cbe2776a82837b543bd2b3626d62589a18a36a7833"
 
 
 def require(condition: bool, message: str) -> None:
@@ -154,12 +156,14 @@ def main() -> None:
                       "--set", args.set]
     require(sys.platform == "linux", "do not run this Cloud trust mirror on the Mac")
     require(run_hosted.sha256(HERE / "run_hosted.py") == FROZEN_RUNNER, "frozen runner bytes changed")
+    require(run_hosted.sha256(HERE / "scoring_v2.py") == FROZEN_SCORER, "frozen scorer bytes changed")
     require(run_hosted.runtime_tree_sha256() == args.expected_runtime_hash, "production source hash changed")
     require(not args.output_dir.exists(), "use a fresh owned output directory; never overwrite a prior run")
     args.output_dir.mkdir(parents=True)
     receipt = {"schema_version": "applypilot.cloud-tls-gate.v1", "preflight_passed": False, "hosted_invocations": 0,
                "wrapper_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                "runtime_tree_sha256": args.expected_runtime_hash, "runner_sha256": FROZEN_RUNNER,
+               "scorer_sha256": FROZEN_SCORER,
                "runner_options": runner_options}
     imported = None
     try:

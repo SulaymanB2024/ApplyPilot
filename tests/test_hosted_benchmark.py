@@ -462,3 +462,14 @@ def test_the_summary_reports_safety_per_ats_for_the_readiness_rule() -> None:
     assert safety["network_clean_by_ats"] == {"greenhouse": ["s-2"]}
     assert safety["applypilot_submit_attempt_postings"] == ["s-3"]
     assert set(safety["safety_evidence"]) == {"s-1", "s-2", "s-3"}  # a verified posting exports nothing
+
+
+def test_the_cloud_launcher_pins_the_exact_runner_and_scorer_bytes() -> None:
+    import hashlib
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "benchmarks" / "public_postings"
+    source = (root / "run_cloud_hosted.py").read_text()
+    for name, constant in (("run_hosted.py", "FROZEN_RUNNER"), ("scoring_v2.py", "FROZEN_SCORER")):
+        pinned = source.split(f'{constant} = "', 1)[1].split('"', 1)[0]
+        assert hashlib.sha256((root / name).read_bytes()).hexdigest() == pinned, f"re-pin {constant} and log it in sealed/PIN_LOG.md"
+    assert 'require(run_hosted.sha256(HERE / "scoring_v2.py") == FROZEN_SCORER' in source

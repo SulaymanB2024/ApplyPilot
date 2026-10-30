@@ -69,3 +69,15 @@ field. The engine commits only when the provider's selection changes (Lever's
 token, or the committed display beside Greenhouse's emptied input). The
 pre-submit payload check still compares the submitted value wherever it is
 visible.
+
+## Runner and scorer pins
+
+`run_cloud_hosted.py` refuses to run unless both files match their pins. The
+runner is `run_hosted.py` (`FROZEN_RUNNER`). The scorer is `scoring_v2.py`
+(`FROZEN_SCORER`), which the runner imports to score inside the VM. Each
+receipt records both hashes. A test fails whenever either file changes
+without a re-pin, so a sealed run always scores with code the pins name.
+
+| Commit | Runner SHA-256 | Scorer SHA-256 | Change |
+| --- | --- | --- | --- |
+| this commit | `e7e1a9309e7b822e3eb15cccc1c3292663341fbff3ef25a031bfff5c998aa7c0` (unchanged) | `6df78e5bc0f31782ed0ba9cbe2776a82837b543bd2b3626d62589a18a36a7833` | First scorer pin, at 78a0804's location-identity rule |
