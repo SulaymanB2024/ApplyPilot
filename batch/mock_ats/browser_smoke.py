@@ -30,19 +30,30 @@ import server  # noqa: E402
 def fill_step(page, fields, files):
     for field in fields:
         expect, name, kind = field["expect"], field["name"], field["type"]
+        if kind == "combobox":
+            page.locator(f"#{name}").click()
+            page.locator(f'.combo[data-name="{name}"] [role=option][data-value="{expect}"]').click()
+            continue
+        if kind == "typeahead":
+            page.locator(f"#{name}").press_sequentially(expect.split(",")[0])
+            page.locator(f'.typeahead[data-name="{name}"] [role=option]', has_text=expect).click()
+            continue
+        if kind == "buttons":
+            page.locator(f'.buttons[data-name="{name}"] button[data-value="{expect}"]').click()
+            continue
         if isinstance(expect, dict):
             if "file" in expect:
-                page.set_input_files(f"#{name}", files[expect["file"]])
+                page.locator(f"#{name}").set_input_files(files[expect["file"]])
             elif "prefix" in expect:
-                page.fill(f"#{name}", expect["prefix"] + "and more.")
+                page.locator(f"#{name}").fill(expect["prefix"] + "and more.")
             continue
         if kind == "select":
-            page.select_option(f"#{name}", expect)
+            page.locator(f"#{name}").select_option(expect)
         elif kind in {"radio", "checkbox"}:
             for value in (expect if isinstance(expect, list) else [expect]):
-                page.check(f'input[name="{name}"][value="{value}"]')
+                page.locator(f'input[name="{name}"][value="{value}"]').check()
         else:
-            page.fill(f"#{name}", expect)
+            page.locator(f"#{name}").fill(expect)
 
 
 def main() -> int:
@@ -66,16 +77,20 @@ def main() -> int:
                 listing.click(f'a[href="/jobs/{job["id"]}/apply"]')
             tab = new_tab.value
             tab.wait_for_load_state()
+            scope = tab.frame_locator("#ats_iframe") if job.get("embed") == "iframe" else tab
             for index, step in enumerate(job["steps"]):
-                fill_step(tab, step.get("fields", []), files)
+                fill_step(scope, step.get("fields", []), files)
                 for t, panel in enumerate(step.get("tabs", [])):
-                    tab.click(f"#tab-{index}-{t}")
-                    fill_step(tab, panel["fields"], files)
-                if index < len(job["steps"]) - 1:
-                    tab.click(f'.step[data-index="{index}"] .next')
+                    scope.locator(f"#tab-{index}-{t}").click()
+                    fill_step(scope, panel["fields"], files)
+                if job.get("multipage") and index < len(job["steps"]) - 1:
+                    with tab.expect_navigation():
+                        tab.click(".continue")
+                elif index < len(job["steps"]) - 1:
+                    scope.locator(f'.step[data-index="{index}"] .next').click()
                 else:
-                    tab.click("#submit")
-            tab.wait_for_selector("#confirmation")
+                    scope.locator("#submit").click()
+            (scope.locator("#confirmation") if job.get("embed") == "iframe" else tab.locator("#confirmation")).wait_for()
             tab.close()
         browser.close()
     httpd.shutdown()

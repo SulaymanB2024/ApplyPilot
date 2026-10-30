@@ -76,13 +76,19 @@ class MockATS(unittest.TestCase):
         self.assertIn(" hidden>", form)            # a tab panel starts hidden
         self.assertEqual(form.count('class="next"'), 2)
         self.assertIn('id="submit"', form)
+        self.assertIn('<iframe id="ats_iframe"', self.get("/jobs/gh-2/apply"))
+        embedded = self.get("/embed/gh-2")
+        self.assertIn('role="combobox"', embedded)
+        self.assertIn('aria-autocomplete="list"', embedded)
+        first = self.get("/jobs/wd-1/apply")                 # redirected to step 0 of a page-per-step flow
+        self.assertIn("Save and Continue", first)
 
     def test_perfect_submissions_score_100(self):
         for job in server.JOBS:
             self.assertIn("confirmation", self.post(job["id"], perfect(job)))
         with redirect_stdout(io.StringIO()) as out:
             self.assertTrue(check.check([]))
-        self.assertIn("automatic: 37/37 (100.0%)", out.getvalue())
+        self.assertIn("automatic: 54/54 (100.0%)", out.getvalue())
 
     def test_mistakes_are_named(self):
         job = next(j for j in server.JOBS if j["id"] == "ab-1")

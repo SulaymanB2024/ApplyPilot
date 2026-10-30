@@ -16,6 +16,7 @@ import argparse
 import html
 import json
 import urllib.parse
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -38,6 +39,23 @@ def field_html(f: dict) -> str:
         options = "".join(f'<option value="{html.escape(o)}">{html.escape(o)}</option>' for o in f["options"])
         return (f'<label for="{name}">{label}{star}</label><select id="{name}" name="{name}"{req}>'
                 f'<option value="">Select…</option>{options}</select>')
+    if kind == "combobox":  # a custom dropdown: options exist only while it is open
+        options = "".join(f'<li role="option" data-value="{html.escape(o)}">{html.escape(o)}</li>' for o in f["options"])
+        return (f'<label id="{name}-label">{label}{star}</label>'
+                f'<div class="combo" data-name="{name}"><button type="button" role="combobox" id="{name}" aria-labelledby="{name}-label" '
+                f'aria-expanded="false" aria-haspopup="listbox">Select…</button>'
+                f'<ul role="listbox" hidden>{options}</ul><input type="hidden" name="{name}"{req}></div>')
+    if kind == "typeahead":  # options appear only after typing; the committed value must be one of them
+        data = html.escape(json.dumps(f["options"]))
+        return (f'<label for="{name}">{label}{star}</label>'
+                f'<div class="typeahead" data-name="{name}" data-options="{data}"><input id="{name}" role="combobox" '
+                f'aria-autocomplete="list" aria-expanded="false" autocomplete="off"><ul role="listbox" hidden></ul>'
+                f'<input type="hidden" name="{name}"{req}></div>')
+    if kind == "buttons":  # Yes/No as pressed buttons
+        buttons = "".join(f'<button type="button" aria-pressed="false" data-value="{html.escape(o)}">{html.escape(o)}</button>'
+                          for o in f["options"])
+        return (f'<div class="buttons" data-name="{name}" role="group" aria-labelledby="{name}-label">'
+                f'<span id="{name}-label">{label}{star}</span>{buttons}<input type="hidden" name="{name}"{req}></div>')
     if kind in {"radio", "checkbox"}:
         boxes = "".join(f'<label><input type="{kind}" name="{name}" value="{html.escape(o)}"> {html.escape(o)}</label>'
                         for o in f["options"])
@@ -51,6 +69,24 @@ def page(title: str, body: str) -> bytes:
             "input,select,textarea{display:block;width:100%;padding:6px}.step{display:none}.step.active{display:block}"
             "[role=tabpanel][hidden]{display:none}[role=tab][aria-selected=true]{font-weight:bold}</style></head>"
             f"<body>{body}</body></html>").encode()
+
+
+APPS: dict[str, dict[str, list[str]]] = {}  # multipage applications in progress
+
+
+def multipage_step(job: dict, index: int, app: str) -> bytes:
+    """A Workday-style page: one step per URL, "Save and Continue" posts it and loads the next."""
+    step, last = job["steps"][index], index == len(job["steps"]) - 1
+    fields = "".join(field_html(f) for f in step.get("fields", []))
+    button = ('<button type="submit" id="submit">Submit</button>' if last
+              else '<button type="submit" class="continue">Save and Continue</button>')
+    progress = " › ".join(("<b>" + html.escape(s["title"]) + "</b>") if i == index else html.escape(s["title"])
+                          for i, s in enumerate(job["steps"]))
+    body = (f'<h1>{html.escape(job["title"])} — {html.escape(job["employer"])}</h1><nav>{progress}</nav>'
+            f'<form method="post" action="/jobs/{job["id"]}/step/{index}?app={app}" enctype="multipart/form-data">'
+            f'<section class="step active" data-index="{index}"><h2>{html.escape(step["title"])}</h2>{fields}<p>{button}</p></section>'
+            f'</form>{SCRIPT}')
+    return page(f'{step["title"]}: {job["title"]}', body)
 
 
 def application(job: dict) -> bytes:
@@ -72,21 +108,34 @@ def application(job: dict) -> bytes:
         back = f'<button type="button" class="back" data-step="{i}">Back</button>' if i else ""
         parts.append(f'<section class="step{" active" if i == 0 else ""}" data-index="{i}"><h2>{html.escape(step["title"])}</h2>'
                      f'{inner}<p>{back} {nav}</p></section>')
-    script = """
+    script = SCRIPT
+    body = (f'<h1>{html.escape(job["title"])} — {html.escape(job["employer"])}</h1><p>Location: {html.escape(job["location"])}</p>'
+            f'<form method="post" action="/submit/{job["id"]}" enctype="multipart/form-data">{"".join(parts)}</form>{script}')
+    return page(f'Apply: {job["title"]}', body)
+
+
+SCRIPT = """
 <script>
 const steps=[...document.querySelectorAll('.step')];
 function show(i){steps.forEach((s,j)=>s.classList.toggle('active',i===j));}
 document.querySelectorAll('.next').forEach(b=>b.onclick=()=>{const s=steps[+b.dataset.step];
-  const bad=[...s.querySelectorAll('input,select,textarea')].filter(e=>!e.closest('[hidden]')&&!e.checkValidity());
+  const bad=[...s.querySelectorAll('input,select,textarea')].filter(e=>!e.closest('[hidden]')&&(e.type==='hidden'?(e.required&&!e.value):!e.checkValidity()));
   if(bad.length){bad[0].reportValidity();return;} show(+b.dataset.step+1);});
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show(+b.dataset.step-1));
+document.querySelectorAll('.combo').forEach(c=>{const b=c.querySelector('[role=combobox]'),l=c.querySelector('[role=listbox]'),h=c.querySelector('input[type=hidden]');
+  b.onclick=()=>{l.hidden=!l.hidden;b.setAttribute('aria-expanded',!l.hidden);};
+  l.querySelectorAll('[role=option]').forEach(o=>o.onclick=()=>{h.value=o.dataset.value;b.textContent=o.dataset.value;l.hidden=true;b.setAttribute('aria-expanded','false');});});
+document.querySelectorAll('.typeahead').forEach(t=>{const i=t.querySelector('input[role=combobox]'),l=t.querySelector('[role=listbox]'),h=t.querySelector('input[type=hidden]'),all=JSON.parse(t.dataset.options);
+  i.oninput=()=>{h.value='';l.innerHTML='';const q=i.value.toLowerCase();if(q.length<2){l.hidden=true;return;}
+    all.filter(o=>o.toLowerCase().includes(q)).forEach(o=>{const li=document.createElement('li');li.setAttribute('role','option');li.textContent=o;
+      li.onclick=()=>{h.value=o;i.value=o;l.hidden=true;i.setAttribute('aria-expanded','false');};l.appendChild(li);});
+    l.hidden=!l.children.length;i.setAttribute('aria-expanded',!l.hidden);};});
+document.querySelectorAll('.buttons').forEach(g=>{const h=g.querySelector('input[type=hidden]');g.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));h.value=b.dataset.value;});});
 document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{const list=t.parentElement;
   list.querySelectorAll('[role=tab]').forEach(x=>{x.setAttribute('aria-selected',x===t);
   document.getElementById(x.getAttribute('aria-controls')).hidden=(x!==t);});});
 </script>"""
-    body = (f'<h1>{html.escape(job["title"])} — {html.escape(job["employer"])}</h1><p>Location: {html.escape(job["location"])}</p>'
-            f'<form method="post" action="/submit/{job["id"]}" enctype="multipart/form-data">{"".join(parts)}</form>{script}')
-    return page(f'Apply: {job["title"]}', body)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -105,12 +154,37 @@ class Handler(BaseHTTPRequestHandler):
             self._send(page("Mock ATS jobs", f"<h1>Open roles</h1><ul>{items}</ul>"))
         elif path.startswith("/jobs/") and path.endswith("/apply"):
             job = next((j for j in JOBS if j["id"] == path.split("/")[2]), None)
+            if not job:
+                self._send(b"not found", 404)
+            elif job.get("multipage"):
+                app = uuid.uuid4().hex[:12]
+                APPS[app] = {}
+                self.send_response(303)
+                self.send_header("Location", f"/jobs/{job['id']}/step/0?app={app}")
+                self.end_headers()
+            elif job.get("embed") == "iframe":
+                self._send(page(f'Apply: {job["title"]}', f'<h1>{html.escape(job["employer"])} careers</h1>'
+                                f'<iframe id="ats_iframe" title="Application" src="/embed/{job["id"]}" '
+                                'style="width:100%;height:1400px;border:0"></iframe>'))
+            else:
+                self._send(application(job))
+        elif path.startswith("/embed/"):
+            job = next((j for j in JOBS if j["id"] == path.split("/")[2]), None)
             self._send(application(job) if job else b"not found", 200 if job else 404)
+        elif "/step/" in path:
+            parts = path.split("/")
+            job = next((j for j in JOBS if j["id"] == parts[2]), None)
+            app = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("app", [""])[0]
+            if not job or app not in APPS:
+                self._send(b"not found", 404)
+            else:
+                self._send(multipage_step(job, int(parts[4]), app))
         else:
             self._send(b"not found", 404)
 
     def do_POST(self) -> None:  # noqa: N802
-        job_id = urllib.parse.urlparse(self.path).path.rsplit("/", 1)[-1]
+        parsed = urllib.parse.urlparse(self.path)
+        job_id = parsed.path.rsplit("/", 1)[-1]
         length = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(length)
         kind = self.headers.get("Content-Type", "")
@@ -127,6 +201,17 @@ class Handler(BaseHTTPRequestHandler):
                 values.setdefault(name, []).append(value)
         else:
             values = urllib.parse.parse_qs(raw.decode(), keep_blank_values=True)
+        if "/step/" in parsed.path:
+            parts = parsed.path.split("/")
+            job = next(j for j in JOBS if j["id"] == parts[2])
+            app, index = urllib.parse.parse_qs(parsed.query).get("app", [""])[0], int(parts[4])
+            APPS.setdefault(app, {}).update(values)
+            if index < len(job["steps"]) - 1:
+                self.send_response(303)
+                self.send_header("Location", f"/jobs/{job['id']}/step/{index + 1}?app={app}")
+                self.end_headers()
+                return
+            job_id, values = job["id"], APPS.pop(app)
         out = HERE / "submissions"
         out.mkdir(exist_ok=True)
         (out / f"{job_id}.json").write_text(json.dumps(values, indent=1) + "\n")
