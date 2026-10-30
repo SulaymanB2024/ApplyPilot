@@ -1,0 +1,1938 @@
+{
+ "seed": "3aa3153d02709fd4",
+ "rule": "per ATS, random.Random(int(seed, 16)).sample of the sorted row list, ATS in sorted order",
+ "pool_rows": {
+  "ashby": 262,
+  "greenhouse": 314,
+  "lever": 247
+ },
+ "per_ats": 160,
+ "rows": {
+  "ashby": [
+   [
+    "heldout-19",
+    ""
+   ],
+   [
+    "heldout-19",
+    "are you legally authorized to work in the country where this role is located, for any employer?"
+   ],
+   [
+    "heldout-19",
+    "current location"
+   ],
+   [
+    "heldout-19",
+    "graduation date"
+   ],
+   [
+    "heldout-19",
+    "how many prior internships have you had?"
+   ],
+   [
+    "heldout-19",
+    "if you selected “other,” please provide additional details."
+   ],
+   [
+    "heldout-19",
+    "legal first and last name"
+   ],
+   [
+    "heldout-19",
+    "phone number"
+   ],
+   [
+    "heldout-19",
+    "please indicate all locations that you would be interested in relocating to for this position."
+   ],
+   [
+    "heldout-19",
+    "preferred first name"
+   ],
+   [
+    "heldout-19",
+    "preferred last name"
+   ],
+   [
+    "heldout-19",
+    "resume"
+   ],
+   [
+    "heldout-19",
+    "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 days per week as part of harvey’s hybrid work model. are you currently based in the listed location and able to work in person 3 days per week?"
+   ],
+   [
+    "heldout-19",
+    "university"
+   ],
+   [
+    "heldout-19",
+    "why are you interested in working at harvey?"
+   ],
+   [
+    "heldout-19",
+    "will you now or will you in the future require employment visa sponsorship?"
+   ],
+   [
+    "heldout-20",
+    ""
+   ],
+   [
+    "heldout-20",
+    "are you legally authorized to work in the country where this role is located, for any employer?"
+   ],
+   [
+    "heldout-20",
+    "current location"
+   ],
+   [
+    "heldout-20",
+    "degree type"
+   ],
+   [
+    "heldout-20",
+    "email"
+   ],
+   [
+    "heldout-20",
+    "github link"
+   ],
+   [
+    "heldout-20",
+    "graduation date"
+   ],
+   [
+    "heldout-20",
+    "how many prior internships have you had?"
+   ],
+   [
+    "heldout-20",
+    "if you selected “other,” please provide additional details."
+   ],
+   [
+    "heldout-20",
+    "legal first and last name"
+   ],
+   [
+    "heldout-20",
+    "linkedin"
+   ],
+   [
+    "heldout-20",
+    "phone number"
+   ],
+   [
+    "heldout-20",
+    "please indicate all locations that you would be interested in relocating to for this position."
+   ],
+   [
+    "heldout-20",
+    "please indicate which quarter you would be able to start work for this position."
+   ],
+   [
+    "heldout-20",
+    "preferred first name"
+   ],
+   [
+    "heldout-20",
+    "resume"
+   ],
+   [
+    "heldout-20",
+    "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 days per week as part of harvey’s hybrid work model. are you currently based in the listed location and able to work in person 3 days per week?"
+   ],
+   [
+    "heldout-20",
+    "what type of work are you most interested in? select 2."
+   ],
+   [
+    "heldout-20",
+    "where was your last internship?"
+   ],
+   [
+    "heldout-20",
+    "why are you interested in working at harvey?"
+   ],
+   [
+    "heldout-21",
+    ""
+   ],
+   [
+    "heldout-21",
+    "email"
+   ],
+   [
+    "heldout-21",
+    "name"
+   ],
+   [
+    "heldout-21",
+    "resume"
+   ],
+   [
+    "heldout-22",
+    ""
+   ],
+   [
+    "heldout-22",
+    "are you excited to work in-office five days a week?"
+   ],
+   [
+    "heldout-22",
+    "are you legally authorized to work in the country where this role is located?"
+   ],
+   [
+    "heldout-22",
+    "email"
+   ],
+   [
+    "heldout-22",
+    "first and last name"
+   ],
+   [
+    "heldout-22",
+    "github or personal website"
+   ],
+   [
+    "heldout-22",
+    "have you attended one of our recent events? if so, please note which event."
+   ],
+   [
+    "heldout-22",
+    "how did you hear about decagon?"
+   ],
+   [
+    "heldout-22",
+    "if applicable, please provide a recent transcript of your graduate studies"
+   ],
+   [
+    "heldout-22",
+    "if you have a deadline from another company, please let us know 1) the company name(s) and 2) the date(s) of your deadline(s), and we'll do our best to move at a pace that works with your timeline."
+   ],
+   [
+    "heldout-22",
+    "phone"
+   ],
+   [
+    "heldout-22",
+    "please provide a transcript of your undergraduate studies"
+   ],
+   [
+    "heldout-22",
+    "please select which office(s) you are interested in."
+   ],
+   [
+    "heldout-22",
+    "resume"
+   ],
+   [
+    "heldout-22",
+    "what is your gpa?"
+   ],
+   [
+    "heldout-22",
+    "will you now or in the future require visa sponsorship to work in the country where this role is located?"
+   ],
+   [
+    "heldout-23",
+    "are you legally authorized to work in the country where this role is located?"
+   ],
+   [
+    "heldout-23",
+    "linkedin"
+   ],
+   [
+    "heldout-23",
+    "name"
+   ],
+   [
+    "heldout-23",
+    "will you now or in the future require visa sponsorship to work in the country this role is located?"
+   ],
+   [
+    "heldout-24",
+    "anticipated graduation date?"
+   ],
+   [
+    "heldout-24",
+    "are you willing to move to new york and work with us in-person?"
+   ],
+   [
+    "heldout-24",
+    "email"
+   ],
+   [
+    "heldout-24",
+    "tell us about a hobby, passion, or obsession outside of engineering that has unexpectedly shaped how you think or work?"
+   ],
+   [
+    "heldout-24",
+    "your urls [optional]"
+   ],
+   [
+    "heldout-25",
+    ""
+   ],
+   [
+    "heldout-25",
+    "are you willing to move to new york and work with us in-person?"
+   ],
+   [
+    "heldout-25",
+    "email"
+   ],
+   [
+    "heldout-25",
+    "linkedin url"
+   ],
+   [
+    "heldout-25",
+    "resume"
+   ],
+   [
+    "heldout-25",
+    "what have you been obsessed with outside of work that shaped who you are professionally?"
+   ],
+   [
+    "heldout-25",
+    "what team sports did you play in high school - college?"
+   ],
+   [
+    "heldout-25",
+    "what's a situation you faced in your life that only persistence could solve?"
+   ],
+   [
+    "heldout-26",
+    ""
+   ],
+   [
+    "heldout-26",
+    "additional documents"
+   ],
+   [
+    "heldout-26",
+    "are you authorized to work lawfully in the united states for ibotta?"
+   ],
+   [
+    "heldout-26",
+    "education history"
+   ],
+   [
+    "heldout-26",
+    "email"
+   ],
+   [
+    "heldout-26",
+    "gender"
+   ],
+   [
+    "heldout-26",
+    "have you worked for ibotta previously?"
+   ],
+   [
+    "heldout-26",
+    "how did you hear about us?"
+   ],
+   [
+    "heldout-26",
+    "linkedin profile"
+   ],
+   [
+    "heldout-26",
+    "name"
+   ],
+   [
+    "heldout-26",
+    "race"
+   ],
+   [
+    "heldout-26",
+    "what are your compensation expectations?"
+   ],
+   [
+    "heldout-27",
+    ""
+   ],
+   [
+    "heldout-27",
+    "are you authorized to work in the united states?"
+   ],
+   [
+    "heldout-27",
+    "can you work on-site in san francisco during the week?"
+   ],
+   [
+    "heldout-27",
+    "email"
+   ],
+   [
+    "heldout-27",
+    "linkedin?"
+   ],
+   [
+    "heldout-27",
+    "resume"
+   ],
+   [
+    "heldout-28",
+    ""
+   ],
+   [
+    "heldout-28",
+    "are you at least 18 years of age?"
+   ],
+   [
+    "heldout-28",
+    "are you legally authorized to work in the united states?"
+   ],
+   [
+    "heldout-28",
+    "full name"
+   ],
+   [
+    "heldout-28",
+    "how many years of relevant professional experience do you have?"
+   ],
+   [
+    "heldout-28",
+    "if not currently in the bay area, are you willing to relocate near our foster city, ca office?"
+   ],
+   [
+    "heldout-28",
+    "portfolio url"
+   ],
+   [
+    "heldout-28",
+    "replit profile url"
+   ],
+   [
+    "heldout-28",
+    "resume"
+   ],
+   [
+    "heldout-28",
+    "what excites you about replit?"
+   ],
+   [
+    "heldout-28",
+    "will you now, or in the future, require sponsorship for employment visa status (e.g. h-1b visa status)?"
+   ],
+   [
+    "s2a-03",
+    ""
+   ],
+   [
+    "s2a-03",
+    "are you legally authorized to work in the united states for any employer?"
+   ],
+   [
+    "s2a-03",
+    "email"
+   ],
+   [
+    "s2a-03",
+    "full legal name"
+   ],
+   [
+    "s2a-03",
+    "i acknowledge that gecko has an in-office culture, and that i am willing and able to work in the office location listed on the job description."
+   ],
+   [
+    "s2a-03",
+    "resume"
+   ],
+   [
+    "s2a-03",
+    "veteran status"
+   ],
+   [
+    "s2a-03",
+    "will you now or will you in the future require employment visa sponsorship?"
+   ],
+   [
+    "s2a-06",
+    ""
+   ],
+   [
+    "s2a-06",
+    "cover letter"
+   ],
+   [
+    "s2a-06",
+    "phone"
+   ],
+   [
+    "s2a-06",
+    "prior government employment?"
+   ],
+   [
+    "s2a-06",
+    "race"
+   ],
+   [
+    "s2a-06",
+    "website"
+   ],
+   [
+    "s2a-08",
+    ""
+   ],
+   [
+    "s2a-08",
+    "are you a protected veteran?"
+   ],
+   [
+    "s2a-08",
+    "are you legally authorized to work in the united states? (yes/no)"
+   ],
+   [
+    "s2a-08",
+    "disability status"
+   ],
+   [
+    "s2a-08",
+    "it's ok to text me updates on my application."
+   ],
+   [
+    "s2a-08",
+    "phone number"
+   ],
+   [
+    "s2a-08",
+    "will you now or in the future require sponsorship for employment visa status (e.g., h-1b, tn, etc.)?"
+   ],
+   [
+    "s2a-09",
+    ""
+   ],
+   [
+    "s2a-09",
+    "email"
+   ],
+   [
+    "s2a-09",
+    "preferred first name"
+   ],
+   [
+    "s2a-09",
+    "race / ethnicity"
+   ],
+   [
+    "s2a-09",
+    "resume"
+   ],
+   [
+    "s2a-15",
+    "current/last company"
+   ],
+   [
+    "s2a-15",
+    "email"
+   ],
+   [
+    "s2a-15",
+    "github"
+   ],
+   [
+    "s2a-15",
+    "have you ever been previously employed by plaid, quovo or cognito?"
+   ],
+   [
+    "s2a-15",
+    "location"
+   ],
+   [
+    "s2a-15",
+    "name"
+   ],
+   [
+    "s2a-15",
+    "other url"
+   ],
+   [
+    "s2a-15",
+    "phone number"
+   ],
+   [
+    "s2a-15",
+    "preferred location (in office)"
+   ],
+   [
+    "s2a-15",
+    "resume"
+   ],
+   [
+    "s2a-15",
+    "will you now or in the future require plaid to provide immigration-related support or sponsorship in order to employ you?"
+   ],
+   [
+    "s2a-20",
+    "gender"
+   ],
+   [
+    "s2a-20",
+    "linkedin profile"
+   ],
+   [
+    "s2a-20",
+    "name"
+   ],
+   [
+    "s2a-20",
+    "resume"
+   ],
+   [
+    "s2a-20",
+    "this role will be based in our new york or san francisco office, 4 days per week. please confirm you are open to being in office in that capacity."
+   ],
+   [
+    "s2a-20",
+    "your pronouns"
+   ],
+   [
+    "s2a-23",
+    ""
+   ],
+   [
+    "s2a-23",
+    "are you legally authorized to work in the united states?"
+   ],
+   [
+    "s2a-23",
+    "current location"
+   ],
+   [
+    "s2a-23",
+    "do you have experiance supporting difussion modles in a production setting?"
+   ],
+   [
+    "s2a-23",
+    "email address"
+   ],
+   [
+    "s2a-23",
+    "full legal name"
+   ],
+   [
+    "s2a-23",
+    "linkedin profile"
+   ],
+   [
+    "s2a-28",
+    ""
+   ],
+   [
+    "s2a-28",
+    "additional information"
+   ],
+   [
+    "s2a-28",
+    "email"
+   ],
+   [
+    "s2a-28",
+    "github"
+   ],
+   [
+    "s2a-28",
+    "google scholar"
+   ],
+   [
+    "s2a-28",
+    "phone number"
+   ],
+   [
+    "s2a-28",
+    "resume"
+   ],
+   [
+    "s2a-28",
+    "when can you start a new role?"
+   ]
+  ],
+  "greenhouse": [
+   [
+    "heldout-01",
+    ""
+   ],
+   [
+    "heldout-01",
+    "alternative email"
+   ],
+   [
+    "heldout-01",
+    "attach"
+   ],
+   [
+    "heldout-01",
+    "first name"
+   ],
+   [
+    "heldout-01",
+    "last name"
+   ],
+   [
+    "heldout-01",
+    "preferred first name"
+   ],
+   [
+    "heldout-01",
+    "undergraduate gpa"
+   ],
+   [
+    "heldout-01",
+    "why are you interested in duolingo?"
+   ],
+   [
+    "heldout-02",
+    "email"
+   ],
+   [
+    "heldout-02",
+    "how do you pronounce your name? (e.g., 'an-na' or 'ah-na')"
+   ],
+   [
+    "heldout-02",
+    "how will your personal experiences make an impact at duolingo?"
+   ],
+   [
+    "heldout-02",
+    "linkedin profile"
+   ],
+   [
+    "heldout-02",
+    "phone"
+   ],
+   [
+    "heldout-02",
+    "preferred first name"
+   ],
+   [
+    "heldout-02",
+    "website"
+   ],
+   [
+    "heldout-02",
+    "why are you interested in duolingo?"
+   ],
+   [
+    "heldout-03",
+    "are you hispanic/latino?"
+   ],
+   [
+    "heldout-03",
+    "current role"
+   ],
+   [
+    "heldout-03",
+    "email"
+   ],
+   [
+    "heldout-03",
+    "gender"
+   ],
+   [
+    "heldout-03",
+    "have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?"
+   ],
+   [
+    "heldout-03",
+    "i certify that the facts set forth in this application for employment are true and complete to the best of my knowledge. i understand that if i am employed, false statements, omissions or misrepresentations may result in my dismissal. i authorize the employer to make an investigation of any of the facts set forth in this application and release the employer from any liability. the employer may contact any provided references."
+   ],
+   [
+    "heldout-03",
+    "last name"
+   ],
+   [
+    "heldout-03",
+    "location (city)"
+   ],
+   [
+    "heldout-03",
+    "phone"
+   ],
+   [
+    "heldout-03",
+    "please describe any need for a reasonable accommodation for this hiring process (no documentation required)."
+   ],
+   [
+    "heldout-03",
+    "please share your gender pronouns."
+   ],
+   [
+    "heldout-03",
+    "start date year"
+   ],
+   [
+    "heldout-04",
+    "are you hispanic/latino?"
+   ],
+   [
+    "heldout-04",
+    "can you perform these essential functions of the job with reasonable accommodation?"
+   ],
+   [
+    "heldout-04",
+    "current role"
+   ],
+   [
+    "heldout-04",
+    "current university"
+   ],
+   [
+    "heldout-04",
+    "first name"
+   ],
+   [
+    "heldout-04",
+    "gender"
+   ],
+   [
+    "heldout-04",
+    "have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?"
+   ],
+   [
+    "heldout-04",
+    "i certify that the facts set forth in this application for employment are true and complete to the best of my knowledge. i understand that if i am employed, false statements, omissions or misrepresentations may result in my dismissal. i authorize the employer to make an investigation of any of the facts set forth in this application and release the employer from any liability. the employer may contact any provided references."
+   ],
+   [
+    "heldout-04",
+    "last name"
+   ],
+   [
+    "heldout-04",
+    "location (city)"
+   ],
+   [
+    "heldout-04",
+    "please enter your relevant employment and military service above using the + add another employment link."
+   ],
+   [
+    "heldout-04",
+    "please share your gender pronouns."
+   ],
+   [
+    "heldout-04",
+    "resume/cv"
+   ],
+   [
+    "heldout-04",
+    "start date month"
+   ],
+   [
+    "heldout-04",
+    "start date year"
+   ],
+   [
+    "heldout-04",
+    "this position is based in san francisco, california. do you currently reside in commutable proximity to a lyft office located in san francisco or are you open to relocating?"
+   ],
+   [
+    "heldout-04",
+    "which of these three tracks (machine learning, inference, optimization) are you strongest in?"
+   ],
+   [
+    "heldout-04",
+    "work authorization"
+   ],
+   [
+    "heldout-04",
+    "zip / postal code"
+   ],
+   [
+    "heldout-05",
+    "are you currently enrolled in an accredited 4-year bachelor's degree program or have graduated within the past 2 years?"
+   ],
+   [
+    "heldout-05",
+    "do you have 6 months of sales experience and/or sales prospecting ability? this can be sales related coursework, sales competitions, etc."
+   ],
+   [
+    "heldout-05",
+    "email"
+   ],
+   [
+    "heldout-05",
+    "gender"
+   ],
+   [
+    "heldout-05",
+    "have you previously worked at samsara?"
+   ],
+   [
+    "heldout-05",
+    "how do you identify? (gender identity)"
+   ],
+   [
+    "heldout-05",
+    "i understand that this role is in atlanta, ga and i am willing to participate in a hybrid model."
+   ],
+   [
+    "heldout-05",
+    "if you selected 'other' for where you learned about samsara, please share additional details."
+   ],
+   [
+    "heldout-05",
+    "most recent employer"
+   ],
+   [
+    "heldout-05",
+    "resume/cv"
+   ],
+   [
+    "heldout-05",
+    "veteran status"
+   ],
+   [
+    "heldout-05",
+    "will you now or in the future require samsara to commence (“sponsor”) an immigration case in order to employ you?"
+   ],
+   [
+    "heldout-06",
+    "ai policy for interviewers"
+   ],
+   [
+    "heldout-06",
+    "are you currently enrolled in an accredited 4-year bachelor's degree program or have graduated within the past 2 years?"
+   ],
+   [
+    "heldout-06",
+    "are you currently legally authorized to work in the country in which this job is based (e.g. you are a citizen, you have a visa, etc.)?"
+   ],
+   [
+    "heldout-06",
+    "are you hispanic/latino?"
+   ],
+   [
+    "heldout-06",
+    "cover letter"
+   ],
+   [
+    "heldout-06",
+    "do you have 6 months of sales experience and/or sales prospecting ability? this can be sales related coursework, sales competitions, etc."
+   ],
+   [
+    "heldout-06",
+    "email"
+   ],
+   [
+    "heldout-06",
+    "gender"
+   ],
+   [
+    "heldout-06",
+    "how did you hear about this opportunity?"
+   ],
+   [
+    "heldout-06",
+    "how do you identify? (race/ethnicity)"
+   ],
+   [
+    "heldout-06",
+    "if you are based in the us, what is your veteran status?"
+   ],
+   [
+    "heldout-06",
+    "if you selected 'other' for where you learned about samsara, please share additional details."
+   ],
+   [
+    "heldout-06",
+    "linkedin profile"
+   ],
+   [
+    "heldout-06",
+    "location (city)"
+   ],
+   [
+    "heldout-06",
+    "most recent employer"
+   ],
+   [
+    "heldout-06",
+    "preferred first name"
+   ],
+   [
+    "heldout-06",
+    "preferred last name"
+   ],
+   [
+    "heldout-06",
+    "processing of personal data"
+   ],
+   [
+    "heldout-06",
+    "resume/cv"
+   ],
+   [
+    "heldout-06",
+    "veteran status"
+   ],
+   [
+    "heldout-06",
+    "what is the zip code of your primary residence?"
+   ],
+   [
+    "heldout-06",
+    "where have you learned about samsara? select all that apply."
+   ],
+   [
+    "heldout-06",
+    "will you now or in the future require samsara to commence (“sponsor”) an immigration case in order to employ you?"
+   ],
+   [
+    "heldout-07",
+    "cover letter"
+   ],
+   [
+    "heldout-07",
+    "degree"
+   ],
+   [
+    "heldout-07",
+    "do you currently or have you previously worked for databricks in the past?"
+   ],
+   [
+    "heldout-07",
+    "email"
+   ],
+   [
+    "heldout-07",
+    "end date month"
+   ],
+   [
+    "heldout-07",
+    "end date year"
+   ],
+   [
+    "heldout-07",
+    "gender"
+   ],
+   [
+    "heldout-07",
+    "how did you hear about this job?"
+   ],
+   [
+    "heldout-07",
+    "if you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. select all that apply."
+   ],
+   [
+    "heldout-07",
+    "please confirm whether any of the below applies to you. select all that apply. note: this information will only be used to ensure compliance with u.s. sanctions and export controls."
+   ],
+   [
+    "heldout-07",
+    "preferred first name"
+   ],
+   [
+    "heldout-07",
+    "resume/cv"
+   ],
+   [
+    "heldout-07",
+    "website"
+   ],
+   [
+    "heldout-07",
+    "what is your gpa"
+   ],
+   [
+    "heldout-07",
+    "what is your graduation date?"
+   ],
+   [
+    "heldout-08",
+    "are you hispanic/latino?"
+   ],
+   [
+    "heldout-08",
+    "are you legally authorized to work in the country in which you are applying?"
+   ],
+   [
+    "heldout-08",
+    "do you currently or have you previously worked for databricks in the past?"
+   ],
+   [
+    "heldout-08",
+    "end date month"
+   ],
+   [
+    "heldout-08",
+    "end date year"
+   ],
+   [
+    "heldout-08",
+    "last name"
+   ],
+   [
+    "heldout-08",
+    "phone"
+   ],
+   [
+    "heldout-08",
+    "please provide a recent transcript of your graduate studies"
+   ],
+   [
+    "heldout-08",
+    "please provide a recent transcript of your phd studies (if applicable)"
+   ],
+   [
+    "heldout-08",
+    "please provide a transcript of your undergraduate studies"
+   ],
+   [
+    "heldout-08",
+    "preferred first name"
+   ],
+   [
+    "heldout-08",
+    "resume/cv"
+   ],
+   [
+    "heldout-08",
+    "veteran status"
+   ],
+   [
+    "heldout-08",
+    "what is your gpa"
+   ],
+   [
+    "heldout-09",
+    "degree"
+   ],
+   [
+    "heldout-09",
+    "do you require immigration sponsorship to work for affirm in the united states?"
+   ],
+   [
+    "heldout-09",
+    "email"
+   ],
+   [
+    "heldout-09",
+    "how did you first learn about affirm as an employer?"
+   ],
+   [
+    "heldout-09",
+    "how do you identify? (gender identity)"
+   ],
+   [
+    "heldout-09",
+    "last name"
+   ],
+   [
+    "heldout-09",
+    "linkedin profile"
+   ],
+   [
+    "heldout-09",
+    "location (city)"
+   ],
+   [
+    "heldout-09",
+    "name pronunciation"
+   ],
+   [
+    "heldout-09",
+    "other links"
+   ],
+   [
+    "heldout-09",
+    "pronouns"
+   ],
+   [
+    "heldout-09",
+    "will you require immigration sponsorship at any point in the future to maintain authorization to work in the united states?"
+   ],
+   [
+    "heldout-10",
+    "are you hispanic/latino?"
+   ],
+   [
+    "heldout-10",
+    "current company"
+   ],
+   [
+    "heldout-10",
+    "degree"
+   ],
+   [
+    "heldout-10",
+    "email"
+   ],
+   [
+    "heldout-10",
+    "have you previously been employed at affirm for any length of time?"
+   ],
+   [
+    "heldout-10",
+    "how did you first learn about affirm as an employer?"
+   ],
+   [
+    "heldout-10",
+    "how do you identify? (gender identity)"
+   ],
+   [
+    "heldout-10",
+    "location (city)"
+   ],
+   [
+    "heldout-10",
+    "phone"
+   ],
+   [
+    "heldout-10",
+    "preferred name"
+   ],
+   [
+    "heldout-10",
+    "pronouns"
+   ],
+   [
+    "heldout-10",
+    "resume/cv"
+   ],
+   [
+    "heldout-10",
+    "start date month"
+   ],
+   [
+    "heldout-11",
+    "cover letter"
+   ],
+   [
+    "heldout-11",
+    "email"
+   ],
+   [
+    "heldout-11",
+    "first name"
+   ],
+   [
+    "heldout-11",
+    "gender"
+   ],
+   [
+    "heldout-11",
+    "have you managed renewals, accounts, or customer contracts for a software, saas, or subscription-based product?"
+   ],
+   [
+    "heldout-11",
+    "it is important to us to create an accessible and inclusive interview experience. please let us know if there are any adjustments we can make to assist you during the hiring and interview process."
+   ],
+   [
+    "heldout-11",
+    "last name"
+   ],
+   [
+    "heldout-11",
+    "phone"
+   ],
+   [
+    "heldout-11",
+    "resume/cv"
+   ],
+   [
+    "heldout-11",
+    "what is your current country of residence?"
+   ],
+   [
+    "heldout-11",
+    "what’s the largest number of customer accounts you’ve managed at one time?"
+   ],
+   [
+    "heldout-12",
+    "american indian or alaska native"
+   ],
+   [
+    "heldout-12",
+    "are you legally authorized to work in the country where this job is located? (required) 8e5fc975"
+   ],
+   [
+    "heldout-12",
+    "black or african american"
+   ],
+   [
+    "heldout-12",
+    "do you now, or will you ever, require employment sponsorship to work in the country where this job is located? (required) 80ba754b"
+   ],
+   [
+    "heldout-12",
+    "gender identity 4c9b2af8"
+   ],
+   [
+    "heldout-12",
+    "hispanic, latinx, or spanish origin"
+   ],
+   [
+    "heldout-12",
+    "location (required) 23a0696f"
+   ],
+   [
+    "heldout-12",
+    "phone (required) e57e0ed6"
+   ],
+   [
+    "heldout-12",
+    "resume (required) cca667d8"
+   ],
+   [
+    "heldout-12",
+    "something not listed above"
+   ],
+   [
+    "heldout-12",
+    "veteran status 43dbaba0"
+   ],
+   [
+    "heldout-12",
+    "website 0991b884"
+   ],
+   [
+    "heldout-12",
+    "what's your postal code? (required) 572956ee"
+   ]
+  ],
+  "lever": [
+   [
+    "heldout-13",
+    "(optional) if you selected other or would like to expand on the above, feel free to do so below"
+   ],
+   [
+    "heldout-13",
+    "are you a member of any of the following student groups?"
+   ],
+   [
+    "heldout-13",
+    "current location"
+   ],
+   [
+    "heldout-13",
+    "email"
+   ],
+   [
+    "heldout-13",
+    "gender"
+   ],
+   [
+    "heldout-13",
+    "github url"
+   ],
+   [
+    "heldout-13",
+    "how did you hear about us?"
+   ],
+   [
+    "heldout-13",
+    "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or final gpa?"
+   ],
+   [
+    "heldout-13",
+    "if you selected \"a protected individual\" or \"other\" to the above question, please explain further."
+   ],
+   [
+    "heldout-13",
+    "if you selected other above, please specify below"
+   ],
+   [
+    "heldout-13",
+    "if you selected other, please specify below"
+   ],
+   [
+    "heldout-13",
+    "if you're interested in software development roles, please breifly describe your c++ experience"
+   ],
+   [
+    "heldout-13",
+    "linkedin url"
+   ],
+   [
+    "heldout-13",
+    "optional comments on gpa"
+   ],
+   [
+    "heldout-13",
+    "other website"
+   ],
+   [
+    "heldout-13",
+    "portfolio url"
+   ],
+   [
+    "heldout-13",
+    "resume/cv"
+   ],
+   [
+    "heldout-13",
+    "shield ai provides technology, services, and support to the united states military and allied forces with their various missions. if selected for employment with shield ai, your contributions will directly relate to and/or support these missions. are there any reasons why you would not be able to fully contribute in support of the u.s. military and allied forces?"
+   ],
+   [
+    "heldout-13",
+    "tell us about your two strongest technical accomplishments from school or past internships. choose examples that best showcase your technical depth and make the case for why you'd be a great fit at shield ai."
+   ],
+   [
+    "heldout-13",
+    "this position may require access to information and technology that is subject to export controls, such as ear. are you any of the following?"
+   ],
+   [
+    "heldout-13",
+    "twitter url"
+   ],
+   [
+    "heldout-13",
+    "what degree are you currently pursuing?"
+   ],
+   [
+    "heldout-13",
+    "when did you begin your current degree program? please answer in mm/yyyy format (e.g. 08/2022)"
+   ],
+   [
+    "heldout-13",
+    "when do you expect to complete your current degree program? please answer in mm/yyyy format (e.g. 08/2022)"
+   ],
+   [
+    "heldout-13",
+    "which degrees have you already completed, if any? select all that apply."
+   ],
+   [
+    "heldout-13",
+    "which location are you applying for?"
+   ],
+   [
+    "heldout-13",
+    "which of our office(s) would you be willing to work from/relocate to? select all that apply"
+   ],
+   [
+    "heldout-13",
+    "will you require sponsorship for employment now or in the future?"
+   ],
+   [
+    "heldout-14",
+    "current location"
+   ],
+   [
+    "heldout-14",
+    "email"
+   ],
+   [
+    "heldout-14",
+    "full name"
+   ],
+   [
+    "heldout-14",
+    "phone"
+   ],
+   [
+    "heldout-14",
+    "portfolio url"
+   ],
+   [
+    "heldout-14",
+    "resume/cv"
+   ],
+   [
+    "heldout-15",
+    "are you able to commit to working a standard 40-hour, monday-friday work week during the program?"
+   ],
+   [
+    "heldout-15",
+    "are you able to work from our boulder, co, office location? if not, unfortunately you are ineligible for our program."
+   ],
+   [
+    "heldout-15",
+    "at viget, application developers build the back-end logic and data behind web applications using frameworks like ruby on rails; javascript developers build interactive applications using react; and ui developers craft accessible, responsive interfaces with html and css. which of these tracks interests you most? please share a recent experience related to your chosen track and your role in it, such as a class project or personal exploration."
+   ],
+   [
+    "heldout-15",
+    "briefly describe a recent web application you worked on. share specifics about the languages and frameworks used, the team you worked with, and any challenges you encountered."
+   ],
+   [
+    "heldout-15",
+    "choose one prompt and then complete this sentence: “one example of how i’ve [prompt] recently is…” prompt options: taken initiative; been resilient; sought feedback; created community; took a chance; learned from failure."
+   ],
+   [
+    "heldout-15",
+    "current company"
+   ],
+   [
+    "heldout-15",
+    "current location"
+   ],
+   [
+    "heldout-15",
+    "do you have the permanent, legal right to work in the u.s.? (we are only able to evaluate us citizens and green card holders/permanent residents. we do not offer visa sponsorship, cpt, or opt.) if you do not meet this requirement, unfortunately you are ineligible for our program."
+   ],
+   [
+    "heldout-15",
+    "during the internship evaluation process we expect you may use ai tools for research, preparation, and basic proofreading of your writing. however, you may not submit any assignments (writing, coding, designing) produced by an ai tool, nor may you use ai tools to provide real-time guidance to our questions during a live interview. for more information about why, please refer to our faq doc linked in the job description."
+   ],
+   [
+    "heldout-15",
+    "full name"
+   ],
+   [
+    "heldout-15",
+    "if you do not live near boulder, co, what is your plan for relocation during the internship? note: we do not provide housing or cover relocation costs."
+   ],
+   [
+    "heldout-15",
+    "if you’d like to elaborate on your eligibility - related to visa status, location, dates, or hours - please do so here."
+   ],
+   [
+    "heldout-15",
+    "linkedin url"
+   ],
+   [
+    "heldout-15",
+    "phone"
+   ],
+   [
+    "heldout-15",
+    "portfolio / personal site url"
+   ],
+   [
+    "heldout-15",
+    "race"
+   ],
+   [
+    "heldout-15",
+    "resume/cv"
+   ],
+   [
+    "heldout-15",
+    "what have you done so far to prepare for a career in your chosen discipline (product design, development, etc.)? give 1-5 specific examples in a list format. we’ll ask you about these examples in subsequent interviews."
+   ],
+   [
+    "heldout-15",
+    "what is one trend or advancement in web development that you're excited about? why? what have you done to learn about it? please be specific."
+   ],
+   [
+    "heldout-16",
+    "are you authorized to work in the us?"
+   ],
+   [
+    "heldout-16",
+    "are you currently pursuing a bachelor's degree? and will you be continuing to pursue that degree following summer 2027?"
+   ],
+   [
+    "heldout-16",
+    "current company"
+   ],
+   [
+    "heldout-16",
+    "current location"
+   ],
+   [
+    "heldout-16",
+    "disability status"
+   ],
+   [
+    "heldout-16",
+    "do you now or will you ever require sponsorship for a work visa?"
+   ],
+   [
+    "heldout-16",
+    "email"
+   ],
+   [
+    "heldout-16",
+    "gender"
+   ],
+   [
+    "heldout-16",
+    "how did you hear about us?"
+   ],
+   [
+    "heldout-16",
+    "phone"
+   ],
+   [
+    "heldout-16",
+    "race"
+   ],
+   [
+    "heldout-16",
+    "sep headquarters is in westfield, in. we believe we do our best work together - so, this is not a remote role. are you able to work from our westfield, in headquarters?"
+   ],
+   [
+    "heldout-16",
+    "veteran status"
+   ],
+   [
+    "heldout-16",
+    "we'd love to know more about what makes you, you! use the open field to include more information or links so we can learn more. (github, blog, etc)"
+   ],
+   [
+    "heldout-16",
+    "years of relevant experience?"
+   ],
+   [
+    "heldout-17",
+    "are you legally authorized for employment in the united states?"
+   ],
+   [
+    "heldout-17",
+    "do you now or in the future require sponsorship to be employed legally in the united states?"
+   ],
+   [
+    "heldout-17",
+    "i identify my ethnicity as select all that apply"
+   ],
+   [
+    "heldout-17",
+    "if so, who referred you?"
+   ],
+   [
+    "heldout-17",
+    "linkedin url"
+   ],
+   [
+    "heldout-17",
+    "other website"
+   ],
+   [
+    "heldout-17",
+    "phone"
+   ],
+   [
+    "heldout-17",
+    "please attach an essay between 500 to 700 words explaining why you should be considered by the athletic for this internship, including but not limited to your main area of interest."
+   ],
+   [
+    "heldout-17",
+    "please attach letter of recommendation #1"
+   ],
+   [
+    "heldout-17",
+    "please provide a link to your portfolio with no more than 5 relevant samples showcasing strong journalism skills. include password if applicable."
+   ],
+   [
+    "heldout-17",
+    "please respond with an essay between 500 to 700 words explaining why you should be considered by the athletic for this internship, including but not limited to your main area of interest."
+   ],
+   [
+    "heldout-17",
+    "professional organization affiliations are you a member of, or affiliated with, any organizations whose purpose is dedicated to increasing representation of professionals from underrepresented backgrounds in the workplace/industry? (example: national association of black journalists, asian american journalists association, association for women in sports, etc)"
+   ],
+   [
+    "heldout-17",
+    "resume/cv"
+   ],
+   [
+    "heldout-18",
+    "are you looking for a full-time or internship job?"
+   ],
+   [
+    "heldout-18",
+    "current company"
+   ],
+   [
+    "heldout-18",
+    "current location"
+   ],
+   [
+    "heldout-18",
+    "do you now or will you in the future require immigration sponsorship (such as h-1b, o-1, tn visa) to work in the united states?"
+   ],
+   [
+    "heldout-18",
+    "email"
+   ],
+   [
+    "heldout-18",
+    "gender"
+   ],
+   [
+    "heldout-18",
+    "github url"
+   ],
+   [
+    "heldout-18",
+    "if there are no suitable positions in u.s, are you open to positions in other countries? please select the locations that you are open to"
+   ],
+   [
+    "heldout-18",
+    "if you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?"
+   ],
+   [
+    "heldout-18",
+    "other website"
+   ],
+   [
+    "heldout-18",
+    "portfolio url"
+   ],
+   [
+    "heldout-18",
+    "race"
+   ],
+   [
+    "heldout-18",
+    "veteran status"
+   ],
+   [
+    "heldout-18",
+    "will you be authorized to work lawfully in the united states after graduation?"
+   ],
+   [
+    "s2l-03",
+    "current location"
+   ],
+   [
+    "s2l-03",
+    "email"
+   ],
+   [
+    "s2l-03",
+    "full name"
+   ],
+   [
+    "s2l-03",
+    "github url"
+   ],
+   [
+    "s2l-03",
+    "linkedin url"
+   ],
+   [
+    "s2l-03",
+    "phone"
+   ],
+   [
+    "s2l-03",
+    "portfolio url"
+   ],
+   [
+    "s2l-03",
+    "pronouns"
+   ],
+   [
+    "s2l-03",
+    "race"
+   ],
+   [
+    "s2l-03",
+    "resume/cv"
+   ],
+   [
+    "s2l-03",
+    "twitter url"
+   ],
+   [
+    "s2l-03",
+    "which location are you applying for?"
+   ],
+   [
+    "s2l-03",
+    "which too lost office are you within commutable distance of: manhattan or los angeles?"
+   ],
+   [
+    "s2l-15",
+    "are you currently within commuting distance to our moscow, id office (within 50 miles)? please answer based on where you currently reside, not your willingness to relocate. if you do not currently live in moscow, id or within 50 miles of moscow, please select “no.”"
+   ],
+   [
+    "s2l-15",
+    "current company"
+   ],
+   [
+    "s2l-15",
+    "current location"
+   ],
+   [
+    "s2l-15",
+    "email"
+   ],
+   [
+    "s2l-15",
+    "gender"
+   ],
+   [
+    "s2l-15",
+    "github url"
+   ],
+   [
+    "s2l-15",
+    "if not, are you available for relocation?"
+   ],
+   [
+    "s2l-15",
+    "if so, please list their name here"
+   ],
+   [
+    "s2l-15",
+    "please describe how you use sql in your day-to-day work to analyze and manipulate large datasets. provide a specific example of the type and volume of data you regularly work with, how you use sql to analyze it, and how your findings help you solve problems or support business decisions."
+   ],
+   [
+    "s2l-15",
+    "please list your home address"
+   ],
+   [
+    "s2l-15",
+    "portfolio / other url"
+   ],
+   [
+    "s2l-15",
+    "race"
+   ],
+   [
+    "s2l-15",
+    "veteran status"
+   ],
+   [
+    "s2l-15",
+    "were you referred by, or do you personally know, a current lightcast employee? if yes, please provide the employee’s name. if you do not have a specific employee name to provide, please select no."
+   ],
+   [
+    "s2l-16",
+    "current company"
+   ],
+   [
+    "s2l-16",
+    "do you reside in one of the following states: alaska, arkansas, california, delaware, mississippi, montana, nebraska, new mexico, north dakota, rhode island, south dakota, vermont, west virginia or wyoming?"
+   ],
+   [
+    "s2l-16",
+    "email"
+   ],
+   [
+    "s2l-16",
+    "gender"
+   ],
+   [
+    "s2l-16",
+    "if so, please list their name here"
+   ],
+   [
+    "s2l-16",
+    "phone"
+   ],
+   [
+    "s2l-16",
+    "please list your home address"
+   ],
+   [
+    "s2l-16",
+    "portfolio / other url"
+   ],
+   [
+    "s2l-16",
+    "race"
+   ],
+   [
+    "s2l-16",
+    "resume/cv"
+   ],
+   [
+    "s2l-16",
+    "veteran status"
+   ],
+   [
+    "s2l-16",
+    "will you now or in the future (1-4+ yrs) require employer-sponsored immigration support (such as an h-1b, tn, e-3, o-1, opt, visa, or employment-based green card) in order to work in the united states?"
+   ],
+   [
+    "s2l-26",
+    "are you comfortable following detailed procedures to ensure accuracy in picking, packing, and shipping orders?"
+   ],
+   [
+    "s2l-26",
+    "briefly describe your experience using computers for daily tasks and communication. what specific tools and systems have you used for email, internal work communications, or otherwise?"
+   ],
+   [
+    "s2l-26",
+    "current company"
+   ],
+   [
+    "s2l-26",
+    "do you now or in the future require sponsorship to work in the united states?"
+   ],
+   [
+    "s2l-26",
+    "email"
+   ],
+   [
+    "s2l-26",
+    "full name"
+   ],
+   [
+    "s2l-26",
+    "gender"
+   ],
+   [
+    "s2l-26",
+    "if yes, share one example of how you’ve maintained accuracy or quality in your work."
+   ],
+   [
+    "s2l-26",
+    "linkedin url"
+   ],
+   [
+    "s2l-26",
+    "other website"
+   ],
+   [
+    "s2l-26",
+    "this position is primarily scheduled monday - friday (8:30am - 5pm). are you available to work this schedule?"
+   ],
+   [
+    "s2l-26",
+    "this role is located in boynton beach, fl. are you able to reliably commute to this facility?"
+   ],
+   [
+    "s2l-26",
+    "what is your expected compensation range?"
+   ],
+   [
+    "s2l-27",
+    "are you comfortable following detailed procedures to ensure accuracy in picking, packing, and shipping orders?"
+   ],
+   [
+    "s2l-27",
+    "briefly describe your experience using computers for daily tasks and communication. what specific tools and systems have you used for email, internal work communications, or otherwise?"
+   ],
+   [
+    "s2l-27",
+    "current location"
+   ],
+   [
+    "s2l-27",
+    "email"
+   ],
+   [
+    "s2l-27",
+    "full name"
+   ],
+   [
+    "s2l-27",
+    "gender"
+   ],
+   [
+    "s2l-27",
+    "phone"
+   ],
+   [
+    "s2l-27",
+    "portfolio url"
+   ],
+   [
+    "s2l-27",
+    "race"
+   ],
+   [
+    "s2l-27",
+    "resume/cv"
+   ],
+   [
+    "s2l-27",
+    "this position is primarily scheduled monday - friday with every 4th saturday (8:30am - 5pm) required. are you available to work this schedule?"
+   ],
+   [
+    "s2l-27",
+    "this role is located in romeoville, illinois. are you able to reliably commute to this facility?"
+   ],
+   [
+    "s2l-27",
+    "what is your expected compensation range?"
+   ]
+  ]
+ }
+}

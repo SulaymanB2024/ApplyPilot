@@ -64,4 +64,22 @@ Readings the rules leave open, settled in code and stated here so the adjudicati
 
 ## Measurement
 
-(The seeded draw and the result are logged below before and after keying.)
+### Draw (logged before any sampled row is keyed)
+
+`keyer/blind_draw.py` at keyer v1, 10-30 14:24. Seed `3aa3153d02709fd4` (first 16 hex of the
+SHA-256 of the pool's sorted row list). Pool rows: Greenhouse 314, Lever 247, Ashby 262. Sampled
+160 per ATS (`blind/sample.json`, SHA-256 `eff7ad6a…`), from 12 Greenhouse, 11 Lever and 18 Ashby
+postings. Merged pool captures SHA-256 `24e2b0fd4dc827e93b0488f38da549257b71affa5a78c5a424513ea6cb14e9ed`.
+
+Procedure, fixed now:
+1. Keyer v1 keys the sample; flagged rows are keyed by hand here from the written rules, before the
+   independent key is opened. That is the settled candidate key.
+2. An independent keyer (fresh subagents, one per ATS) keys the same rows from the captures, the
+   written rules and the profile only. It never sees this key, the code or its output.
+3. Rows where `audit_keys.agrees` (unchanged comparator) says the two keys differ go to a separate
+   adjudicator subagent. It sees both answers unlabelled, in random order, and decides by the
+   written rules: A right, B right, both allowed by the rules as written, or neither (with the
+   right answer).
+4. A sampled row counts as right for this key when the two keys agree or the adjudicator rules this
+   key's answer right. Pass: ≥98% per ATS (at most 3 wrong rows of 160). Deterministic and
+   hand-keyed rows are reported separately; "both allowed" rows are counted and listed apart.
