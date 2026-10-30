@@ -1,0 +1,368 @@
+{
+ "part": "ashby",
+ "settled_key_sha256": "4e0d9cfe3063ec6c4168f7a56ff10d31ec6f707ea36e19376033a549d7a122b1",
+ "seed": "4e0d9cfe3063ec6c",
+ "rows_in_key": 446,
+ "rows": [
+  [
+   "s2a-02",
+   ""
+  ],
+  [
+   "s2a-02",
+   "email"
+  ],
+  [
+   "s2a-02",
+   "gender"
+  ],
+  [
+   "s2a-02",
+   "resume"
+  ],
+  [
+   "s2a-03",
+   ""
+  ],
+  [
+   "s2a-04",
+   "email"
+  ],
+  [
+   "s2a-04",
+   "phone"
+  ],
+  [
+   "s2a-04",
+   "resume"
+  ],
+  [
+   "s2a-05",
+   "email"
+  ],
+  [
+   "s2a-05",
+   "gender"
+  ],
+  [
+   "s2a-05",
+   "phone number"
+  ],
+  [
+   "s2a-05",
+   "resume"
+  ],
+  [
+   "s2a-05",
+   "veteran status"
+  ],
+  [
+   "s2a-05",
+   "what is your expected year of graduation?"
+  ],
+  [
+   "s2a-06",
+   "linkedin profile"
+  ],
+  [
+   "s2a-07",
+   "email"
+  ],
+  [
+   "s2a-08",
+   "if yes, please let us know what kind and the expiration date."
+  ],
+  [
+   "s2a-08",
+   "resume"
+  ],
+  [
+   "s2a-10",
+   ""
+  ],
+  [
+   "s2a-10",
+   "how would you describe your racial/ethnic background? (mark all that apply)"
+  ],
+  [
+   "s2a-10",
+   "location"
+  ],
+  [
+   "s2a-11",
+   "cover letter"
+  ],
+  [
+   "s2a-11",
+   "phone number"
+  ],
+  [
+   "s2a-12",
+   ""
+  ],
+  [
+   "s2a-12",
+   "are you able to work from our office monday, tuesday, and thursday, in alignment with our hybrid work model?"
+  ],
+  [
+   "s2a-12",
+   "disability"
+  ],
+  [
+   "s2a-12",
+   "email"
+  ],
+  [
+   "s2a-12",
+   "ethnicity"
+  ],
+  [
+   "s2a-12",
+   "name"
+  ],
+  [
+   "s2a-12",
+   "veteran status"
+  ],
+  [
+   "s2a-12",
+   "will you now, or sometime in the future, require visa sponsorship?"
+  ],
+  [
+   "s2a-13",
+   "ethnicity"
+  ],
+  [
+   "s2a-13",
+   "phone"
+  ],
+  [
+   "s2a-13",
+   "veteran status"
+  ],
+  [
+   "s2a-13",
+   "will you now, or sometime in the future, require visa sponsorship?"
+  ],
+  [
+   "s2a-14",
+   "email"
+  ],
+  [
+   "s2a-14",
+   "name"
+  ],
+  [
+   "s2a-14",
+   "preferred location (in office)"
+  ],
+  [
+   "s2a-14",
+   "will you now or in the future require plaid to provide immigration-related support or sponsorship in order to employ you?"
+  ],
+  [
+   "s2a-15",
+   ""
+  ],
+  [
+   "s2a-15",
+   "name"
+  ],
+  [
+   "s2a-15",
+   "phone number"
+  ],
+  [
+   "s2a-16",
+   "additional information"
+  ],
+  [
+   "s2a-16",
+   "twitter"
+  ],
+  [
+   "s2a-17",
+   "phone"
+  ],
+  [
+   "s2a-17",
+   "twitter"
+  ],
+  [
+   "s2a-19",
+   ""
+  ],
+  [
+   "s2a-19",
+   "email"
+  ],
+  [
+   "s2a-19",
+   "in the last week, how have you leveraged ai in your personal life?"
+  ],
+  [
+   "s2a-20",
+   "email"
+  ],
+  [
+   "s2a-20",
+   "gender"
+  ],
+  [
+   "s2a-21",
+   "cover letter"
+  ],
+  [
+   "s2a-21",
+   "phone number"
+  ],
+  [
+   "s2a-21",
+   "resume"
+  ],
+  [
+   "s2a-22",
+   "how did you hear about this position?"
+  ],
+  [
+   "s2a-22",
+   "hybrid work environment: our employees local to nyc are expected to work tuesdays through thursdays from our hq in union square, manhattan. are you able to attend the office on these days?"
+  ],
+  [
+   "s2a-22",
+   "name"
+  ],
+  [
+   "s2a-23",
+   ""
+  ],
+  [
+   "s2a-23",
+   "email address"
+  ],
+  [
+   "s2a-23",
+   "linkedin profile"
+  ],
+  [
+   "s2a-25",
+   ""
+  ],
+  [
+   "s2a-25",
+   "cover letter"
+  ],
+  [
+   "s2a-25",
+   "email"
+  ],
+  [
+   "s2a-25",
+   "linkedin profile url"
+  ],
+  [
+   "s2a-25",
+   "name pronunciation / preferred name"
+  ],
+  [
+   "s2a-25",
+   "personal website/portfolio"
+  ],
+  [
+   "s2a-25",
+   "please enter your current working location"
+  ],
+  [
+   "s2a-25",
+   "who is your current or previous employer?"
+  ],
+  [
+   "s2a-26",
+   ""
+  ],
+  [
+   "s2a-26",
+   "i agree"
+  ],
+  [
+   "s2a-26",
+   "name"
+  ],
+  [
+   "s2a-26",
+   "resume"
+  ],
+  [
+   "s2a-26",
+   "veteran status"
+  ],
+  [
+   "s2a-26",
+   "which one are you most familiar with: inference, fine-tuning, llm-based applications, or agentic systems? please explain."
+  ],
+  [
+   "s2a-27",
+   ""
+  ],
+  [
+   "s2a-27",
+   "location"
+  ],
+  [
+   "s2a-27",
+   "name"
+  ],
+  [
+   "s2a-27",
+   "race"
+  ],
+  [
+   "s2a-27",
+   "resume"
+  ],
+  [
+   "s2a-27",
+   "why are you interested in runpod?"
+  ],
+  [
+   "s2a-28",
+   "phone number"
+  ],
+  [
+   "s2a-29",
+   "email"
+  ],
+  [
+   "s2a-30",
+   "other website"
+  ],
+  [
+   "s2a-30",
+   "phone"
+  ],
+  [
+   "s2a-31",
+   "current location"
+  ],
+  [
+   "s2a-31",
+   "other url"
+  ],
+  [
+   "s2a-31",
+   "resume"
+  ],
+  [
+   "s2a-32",
+   "where are you currently based?"
+  ],
+  [
+   "s2a-33",
+   "is there anything else you'd like to add in support of your application?"
+  ],
+  [
+   "s2a-33",
+   "race"
+  ]
+ ]
+}

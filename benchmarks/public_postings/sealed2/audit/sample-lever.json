@@ -1,0 +1,584 @@
+{
+ "part": "lever",
+ "settled_key_sha256": "21234b4d571cd36a912017ca8d32c610fcfa12eaa0aaf99639d6d95137f04241",
+ "seed": "21234b4d571cd36a",
+ "rows_in_key": 718,
+ "rows": [
+  [
+   "s2l-01",
+   "current location"
+  ],
+  [
+   "s2l-02",
+   "are you authorized to work in the united states?"
+  ],
+  [
+   "s2l-02",
+   "when is your anticipated graduation date?"
+  ],
+  [
+   "s2l-03",
+   "veteran status"
+  ],
+  [
+   "s2l-04",
+   "email"
+  ],
+  [
+   "s2l-04",
+   "phone"
+  ],
+  [
+   "s2l-04",
+   "pronouns"
+  ],
+  [
+   "s2l-04",
+   "which too lost office are you within commutable distance of: manhattan or los angeles?"
+  ],
+  [
+   "s2l-05",
+   "email"
+  ],
+  [
+   "s2l-05",
+   "gender"
+  ],
+  [
+   "s2l-05",
+   "other website"
+  ],
+  [
+   "s2l-05",
+   "portfolio url"
+  ],
+  [
+   "s2l-06",
+   "email"
+  ],
+  [
+   "s2l-06",
+   "would you like to participate in the koch internship program (kip) part time or full time? part-time participants will dedicate approximately 24 hours per week to working with the partner organization while full-time participants will dedicate approximately 32 hours per week to working with the partner organization. both part-time and full-time participants must attend all kip programming."
+  ],
+  [
+   "s2l-07",
+   "koch internship program (kip) participants attend programming hosted online by stand together fellowships on thursdays from 1-4 pm et, attend an on-site summit in arlington, va, and work with one of stand together fellowships\u2019 non-profit partner organizations (national think tanks or state policy organizations). are you available to attend all online and on-site kip programming and work with a partner organization either part time or full time for the duration of the program as required for participation?"
+  ],
+  [
+   "s2l-07",
+   "will you be geographically located within the united states through the duration of the program?"
+  ],
+  [
+   "s2l-08",
+   "phone"
+  ],
+  [
+   "s2l-09",
+   "linkedin url"
+  ],
+  [
+   "s2l-09",
+   "other website"
+  ],
+  [
+   "s2l-10",
+   "current company"
+  ],
+  [
+   "s2l-10",
+   "disability status"
+  ],
+  [
+   "s2l-10",
+   "have you completed at least one previous internship? please provide details."
+  ],
+  [
+   "s2l-10",
+   "linkedin url"
+  ],
+  [
+   "s2l-10",
+   "will you now or will you in the future require employment visa sponsorship?"
+  ],
+  [
+   "s2l-11",
+   "are you legally authorized to work for any employer in the united states?"
+  ],
+  [
+   "s2l-11",
+   "current location"
+  ],
+  [
+   "s2l-11",
+   "gender"
+  ],
+  [
+   "s2l-11",
+   "have you completed your junior year of study (i.e., are you entering your senior year) or are you a graduate student?"
+  ],
+  [
+   "s2l-11",
+   "linkedin url"
+  ],
+  [
+   "s2l-11",
+   "phone"
+  ],
+  [
+   "s2l-11",
+   "veteran status"
+  ],
+  [
+   "s2l-11",
+   "which semester(s) are you interested in?"
+  ],
+  [
+   "s2l-12",
+   "current company"
+  ],
+  [
+   "s2l-12",
+   "full name"
+  ],
+  [
+   "s2l-13",
+   "linkedin url"
+  ],
+  [
+   "s2l-14",
+   "email"
+  ],
+  [
+   "s2l-14",
+   "if offered a position at cfs, will you be able to start within 3 weeks?"
+  ],
+  [
+   "s2l-14",
+   "most positions require the intern to be onsite at one of our locations. will you be available to work onsite for the duration of the internship?"
+  ],
+  [
+   "s2l-14",
+   "optional: additional information may be added in reference to a start date."
+  ],
+  [
+   "s2l-14",
+   "please tell us what interested you to apply to cfs"
+  ],
+  [
+   "s2l-14",
+   "please upload a cover letter"
+  ],
+  [
+   "s2l-14",
+   "pronouns"
+  ],
+  [
+   "s2l-14",
+   "resume/cv"
+  ],
+  [
+   "s2l-14",
+   "twitter url"
+  ],
+  [
+   "s2l-15",
+   "please list your home address"
+  ],
+  [
+   "s2l-15",
+   "were you referred by, or do you personally know, a current lightcast employee? if yes, please provide the employee\u2019s name. if you do not have a specific employee name to provide, please select no."
+  ],
+  [
+   "s2l-15",
+   "what are your salary requirements?"
+  ],
+  [
+   "s2l-16",
+   "current location"
+  ],
+  [
+   "s2l-16",
+   "full name"
+  ],
+  [
+   "s2l-16",
+   "veteran status"
+  ],
+  [
+   "s2l-17",
+   "portfolio url"
+  ],
+  [
+   "s2l-17",
+   "what is your location?"
+  ],
+  [
+   "s2l-18",
+   "full name"
+  ],
+  [
+   "s2l-18",
+   "github url"
+  ],
+  [
+   "s2l-19",
+   "linkedin url"
+  ],
+  [
+   "s2l-19",
+   "what is your location?"
+  ],
+  [
+   "s2l-20",
+   "current location"
+  ],
+  [
+   "s2l-20",
+   "do you currently receive any active funding (e.g., grants, sponsorships)?"
+  ],
+  [
+   "s2l-20",
+   "do you have a school schedule that allows you to work part-time from our foster city office during normal business hours?"
+  ],
+  [
+   "s2l-20",
+   "other website"
+  ],
+  [
+   "s2l-21",
+   "current location"
+  ],
+  [
+   "s2l-21",
+   "race"
+  ],
+  [
+   "s2l-21",
+   "resume/cv"
+  ],
+  [
+   "s2l-22",
+   "current company"
+  ],
+  [
+   "s2l-22",
+   "other website"
+  ],
+  [
+   "s2l-22",
+   "spotify has my consent to contact me about future job opportunities."
+  ],
+  [
+   "s2l-23",
+   "github url"
+  ],
+  [
+   "s2l-23",
+   "portfolio url"
+  ],
+  [
+   "s2l-24",
+   "any limitations or concerns you\u2019ve encountered"
+  ],
+  [
+   "s2l-24",
+   "are you open to being onsite?"
+  ],
+  [
+   "s2l-24",
+   "other website"
+  ],
+  [
+   "s2l-24",
+   "will you now or in the future require sponsorship for employment visa status (e.g., h-1b visa status)?"
+  ],
+  [
+   "s2l-25",
+   "are you located in the chicagoland area?"
+  ],
+  [
+   "s2l-25",
+   "other website"
+  ],
+  [
+   "s2l-25",
+   "phone"
+  ],
+  [
+   "s2l-25",
+   "we like to know where great talent comes from. please select the option that best applies to how you heard about our company or this opportunity."
+  ],
+  [
+   "s2l-25",
+   "what is your target compensation (usd/year)?"
+  ],
+  [
+   "s2l-25",
+   "will you now or in the future require sponsorship for employment visa status (e.g., h-1b visa status)?"
+  ],
+  [
+   "s2l-26",
+   "are you comfortable following detailed procedures to ensure accuracy in picking, packing, and shipping orders?"
+  ],
+  [
+   "s2l-26",
+   "current company"
+  ],
+  [
+   "s2l-26",
+   "gender"
+  ],
+  [
+   "s2l-26",
+   "portfolio url"
+  ],
+  [
+   "s2l-27",
+   "how did you hear about us?"
+  ],
+  [
+   "s2l-27",
+   "race"
+  ],
+  [
+   "s2l-27",
+   "what is your expected compensation range?"
+  ],
+  [
+   "s2l-29",
+   "current company"
+  ],
+  [
+   "s2l-30",
+   "full name"
+  ],
+  [
+   "s2l-30",
+   "github url"
+  ],
+  [
+   "s2l-30",
+   "other website"
+  ],
+  [
+   "s2l-30",
+   "portfolio url"
+  ],
+  [
+   "s2l-30",
+   "resume/cv"
+  ],
+  [
+   "s2l-30",
+   "this position requires a background check as part of the hiring process. are you willing to undergo a background check, in accordance with applicable laws and regulations?"
+  ],
+  [
+   "s2l-30",
+   "twitter url"
+  ],
+  [
+   "s2l-30",
+   "which is your preferred work location?"
+  ],
+  [
+   "s2l-31",
+   "other website"
+  ],
+  [
+   "s2l-31",
+   "portfolio url"
+  ],
+  [
+   "s2l-31",
+   "veteran status"
+  ],
+  [
+   "s2l-32",
+   "current location"
+  ],
+  [
+   "s2l-32",
+   "email"
+  ],
+  [
+   "s2l-32",
+   "i identify my ethnicity as select all that apply"
+  ],
+  [
+   "s2l-32",
+   "pronouns"
+  ],
+  [
+   "s2l-32",
+   "what gender do you identify as?"
+  ],
+  [
+   "s2l-33",
+   "gender"
+  ],
+  [
+   "s2l-33",
+   "linkedin url"
+  ],
+  [
+   "s2l-33",
+   "veteran status"
+  ],
+  [
+   "s2l-33",
+   "where are you located?"
+  ],
+  [
+   "s2l-34",
+   "current location"
+  ],
+  [
+   "s2l-34",
+   "email"
+  ],
+  [
+   "s2l-34",
+   "github url"
+  ],
+  [
+   "s2l-34",
+   "phone"
+  ],
+  [
+   "s2l-34",
+   "race"
+  ],
+  [
+   "s2l-35",
+   "are you a dynamic catholic ambassador?"
+  ],
+  [
+   "s2l-35",
+   "current company"
+  ],
+  [
+   "s2l-35",
+   "email"
+  ],
+  [
+   "s2l-35",
+   "full name"
+  ],
+  [
+   "s2l-36",
+   "email"
+  ],
+  [
+   "s2l-36",
+   "have you been convicted of a crime?"
+  ],
+  [
+   "s2l-36",
+   "phone"
+  ],
+  [
+   "s2l-37",
+   "age bracket"
+  ],
+  [
+   "s2l-37",
+   "email"
+  ],
+  [
+   "s2l-37",
+   "resume/cv"
+  ],
+  [
+   "s2l-37",
+   "where did you hear about ekimetrics?"
+  ],
+  [
+   "s2l-38",
+   "age bracket"
+  ],
+  [
+   "s2l-39",
+   "do you now or will you in the future, require kitware to sponsor an immigration case in order to employ you?"
+  ],
+  [
+   "s2l-39",
+   "due to contractual restrictions, only us citizens will be considered for this position."
+  ],
+  [
+   "s2l-39",
+   "please upload an unofficial transcript"
+  ],
+  [
+   "s2l-39",
+   "race"
+  ],
+  [
+   "s2l-39",
+   "resume/cv"
+  ],
+  [
+   "s2l-40",
+   "current location"
+  ],
+  [
+   "s2l-40",
+   "do you now or will you in the future, require kitware to sponsor an immigration case in order to employ you?"
+  ],
+  [
+   "s2l-40",
+   "gender"
+  ],
+  [
+   "s2l-40",
+   "please share about a recent and aligned project that is physics-based modeling research related."
+  ],
+  [
+   "s2l-40",
+   "please upload an unofficial transcript"
+  ],
+  [
+   "s2l-41",
+   "email"
+  ],
+  [
+   "s2l-41",
+   "full name"
+  ],
+  [
+   "s2l-41",
+   "when would you like to intern with us?"
+  ],
+  [
+   "s2l-42",
+   "current location"
+  ],
+  [
+   "s2l-42",
+   "email"
+  ],
+  [
+   "s2l-42",
+   "gender"
+  ],
+  [
+   "s2l-42",
+   "if \"other\" for the above question"
+  ],
+  [
+   "s2l-42",
+   "if you are offered a full-time role following a successful internship, when is the earliest you would be able to start full-time work?"
+  ],
+  [
+   "s2l-42",
+   "phone"
+  ],
+  [
+   "s2l-42",
+   "please provide your mailing home address"
+  ],
+  [
+   "s2l-42",
+   "what is your current degree program?"
+  ]
+ ]
+}

@@ -1,0 +1,584 @@
+{
+ "part": "greenhouse",
+ "settled_key_sha256": "12b01afdd55081a8260a5cd8d06ebe99cee9722ac8b98592521c1f8dbac98385",
+ "seed": "12b01afdd55081a8",
+ "rows_in_key": 720,
+ "rows": [
+  [
+   "s2g-01",
+   "gender"
+  ],
+  [
+   "s2g-01",
+   "if you're not authorized to work at the stated location, what sponsorship would you require for the role?"
+  ],
+  [
+   "s2g-01",
+   "phone"
+  ],
+  [
+   "s2g-01",
+   "this role requires in-office work three days per week (mon, wed, thurs). do you acknowledge and agree to this requirement?"
+  ],
+  [
+   "s2g-01",
+   "website or github"
+  ],
+  [
+   "s2g-02",
+   "cover letter"
+  ],
+  [
+   "s2g-02",
+   "email"
+  ],
+  [
+   "s2g-02",
+   "if you heard about us through a referral, please state the brex employee's name."
+  ],
+  [
+   "s2g-02",
+   "resume/cv"
+  ],
+  [
+   "s2g-02",
+   "this role requires in-office work three days per week (mon, wed, thurs). do you acknowledge and agree to this requirement?"
+  ],
+  [
+   "s2g-03",
+   "end date month"
+  ],
+  [
+   "s2g-03",
+   "how did you hear about this opportunity?"
+  ],
+  [
+   "s2g-03",
+   "last name"
+  ],
+  [
+   "s2g-03",
+   "please indicate your race / ethnic group (choose all that apply)"
+  ],
+  [
+   "s2g-03",
+   "please provide the state/region in which you currently reside."
+  ],
+  [
+   "s2g-04",
+   "discipline"
+  ],
+  [
+   "s2g-04",
+   "end date year"
+  ],
+  [
+   "s2g-04",
+   "first name"
+  ],
+  [
+   "s2g-04",
+   "please provide your full legal name as it appears on your government id"
+  ],
+  [
+   "s2g-04",
+   "start date month"
+  ],
+  [
+   "s2g-04",
+   "to ensure a fair and accurate assessment of each candidate's unique capabilities, waymo prohibits the use of unauthorized outside assistance during the interview process. this includes, but is not limited to, artificial intelligence (ai) tools, generative software, or third-party resources, unless explicitly authorized by the hiring team. by submitting this application, you acknowledge and agree to adhere to these guidelines."
+  ],
+  [
+   "s2g-05",
+   "are you able to work an average of 40 hours per week, monday through friday?"
+  ],
+  [
+   "s2g-05",
+   "by checking this box, i consent to epic games collecting, storing, and processing my responses to the demographic data surveys above."
+  ],
+  [
+   "s2g-05",
+   "cover letter"
+  ],
+  [
+   "s2g-05",
+   "current job title"
+  ],
+  [
+   "s2g-05",
+   "end date year"
+  ],
+  [
+   "s2g-05",
+   "race/ethnicity"
+  ],
+  [
+   "s2g-06",
+   "are you able to work an average of 40 hours per week, monday through friday?"
+  ],
+  [
+   "s2g-06",
+   "gender identity"
+  ],
+  [
+   "s2g-06",
+   "have you previously worked for epic games or any of its subsidiaries in any capacity (e.g., full-time employee, contractor, intern, etc.)?"
+  ],
+  [
+   "s2g-06",
+   "i acknowledge that i have read and understand the epic games candidate privacy notice."
+  ],
+  [
+   "s2g-06",
+   "transgender status"
+  ],
+  [
+   "s2g-07",
+   "are you authorized to work in the country in which you are applying?"
+  ],
+  [
+   "s2g-07",
+   "first name"
+  ],
+  [
+   "s2g-08",
+   "linkedin profile"
+  ],
+  [
+   "s2g-08",
+   "this position is hybrid and requires 4 days a week in office, including thursdays in our mountain view, ca headquarters and the remaining 3 days in either mountain view or our san francisco, ca office. are you able to meet this requirement?"
+  ],
+  [
+   "s2g-09",
+   "email"
+  ],
+  [
+   "s2g-09",
+   "export controls - this position requires access to information and technology that is subject to u.s. export controls. your responses to the questions below will be used solely to determine your eligibility under u.s. law to receive information and materials subject to u.s. export controls."
+  ],
+  [
+   "s2g-09",
+   "gender"
+  ],
+  [
+   "s2g-09",
+   "history with anduril"
+  ],
+  [
+   "s2g-09",
+   "if other, please specify"
+  ],
+  [
+   "s2g-09",
+   "school"
+  ],
+  [
+   "s2g-09",
+   "veteran status"
+  ],
+  [
+   "s2g-09",
+   "website"
+  ],
+  [
+   "s2g-10",
+   "discipline"
+  ],
+  [
+   "s2g-10",
+   "resume/cv"
+  ],
+  [
+   "s2g-10",
+   "school"
+  ],
+  [
+   "s2g-10",
+   "veteran status"
+  ],
+  [
+   "s2g-10",
+   "website"
+  ],
+  [
+   "s2g-11",
+   "by checking this box, i consent to imc collecting, storing, and processing my responses to the demographic data surveys above."
+  ],
+  [
+   "s2g-11",
+   "is there any other context you\u2019d like to share about your u.s. immigration sponsorship needs?"
+  ],
+  [
+   "s2g-11",
+   "what is your preferred work location?"
+  ],
+  [
+   "s2g-11",
+   "what is your race/ethnicity?"
+  ],
+  [
+   "s2g-12",
+   "if you answered \"yes\" above, please specify relevant details (company name, job title, deadline date)."
+  ],
+  [
+   "s2g-12",
+   "is there any other context you\u2019d like to share about your u.s. immigration sponsorship needs?"
+  ],
+  [
+   "s2g-12",
+   "phone"
+  ],
+  [
+   "s2g-12",
+   "when did you graduate from high school?"
+  ],
+  [
+   "s2g-13",
+   "cover letter"
+  ],
+  [
+   "s2g-13",
+   "do you currently have any offers from other firms or deadlines we should be aware of?"
+  ],
+  [
+   "s2g-13",
+   "location (city)"
+  ],
+  [
+   "s2g-13",
+   "non-compete/notice period comments"
+  ],
+  [
+   "s2g-14",
+   "if you said yes above, please tell us about your offers and deadlines."
+  ],
+  [
+   "s2g-14",
+   "if you selected \"other\" above, please specify"
+  ],
+  [
+   "s2g-14",
+   "linkedin profile"
+  ],
+  [
+   "s2g-14",
+   "will you require sponsorship for work authorization in the future?"
+  ],
+  [
+   "s2g-15",
+   "active security clearance(s)"
+  ],
+  [
+   "s2g-15",
+   "are you a participant of the following scholarship, fellowships, or initiatives we support?"
+  ],
+  [
+   "s2g-15",
+   "citizenship status"
+  ],
+  [
+   "s2g-15",
+   "do you meet all the essential qualifications that are listed under the \"you'll bring these qualifications\" section?"
+  ],
+  [
+   "s2g-15",
+   "gender"
+  ],
+  [
+   "s2g-15",
+   "preferred internship/co-op start date"
+  ],
+  [
+   "s2g-16",
+   "are you a participant of the following scholarship, fellowships, or initiatives we support?"
+  ],
+  [
+   "s2g-16",
+   "doctorate gpa: please convert your gpa to a 4.0 scale. select \"not applicable\" if you do not have a doctorate gpa"
+  ],
+  [
+   "s2g-16",
+   "have you previously interviewed at rocket lab?"
+  ],
+  [
+   "s2g-17",
+   "are you currently based in any of these countries? please note these are the only countries where we are accepting applications"
+  ],
+  [
+   "s2g-17",
+   "do you live in one of the following states? alabama, alaska, delaware, kansas, maine, mississippi, montana, nebraska, new mexico, north dakota, south dakota, west virginia, or wyoming."
+  ],
+  [
+   "s2g-17",
+   "first name"
+  ],
+  [
+   "s2g-17",
+   "github"
+  ],
+  [
+   "s2g-17",
+   "please double-check all the information provided above. ensuring accuracy is crucial, as any errors or omissions may impact the review of your application."
+  ],
+  [
+   "s2g-17",
+   "twitter"
+  ],
+  [
+   "s2g-17",
+   "what\u2019s your favorite or most technically challenging project you\u2019ve built?"
+  ],
+  [
+   "s2g-17",
+   "why are you interested in interning at vercel? what about us, our products, and/or the way we build interests you?"
+  ],
+  [
+   "s2g-18",
+   "phone"
+  ],
+  [
+   "s2g-18",
+   "please confirm which term (winter 2027 vs. summer 2027) works for you - we will not account for duplicated applications if you've applied to both and that will not impact your candidacy."
+  ],
+  [
+   "s2g-18",
+   "resume/cv"
+  ],
+  [
+   "s2g-18",
+   "website"
+  ],
+  [
+   "s2g-18",
+   "where did you first hear about this role?"
+  ],
+  [
+   "s2g-19",
+   "cover letter"
+  ],
+  [
+   "s2g-19",
+   "phone"
+  ],
+  [
+   "s2g-19",
+   "what is your highest level of completed education?"
+  ],
+  [
+   "s2g-20",
+   "applicant privacy statement"
+  ],
+  [
+   "s2g-20",
+   "cover letter"
+  ],
+  [
+   "s2g-20",
+   "last name"
+  ],
+  [
+   "s2g-20",
+   "phone"
+  ],
+  [
+   "s2g-20",
+   "website"
+  ],
+  [
+   "s2g-20",
+   "what is your highest level of completed education?"
+  ],
+  [
+   "s2g-21",
+   "are you legally authorized to work in the country where this job is located?"
+  ],
+  [
+   "s2g-21",
+   "location (city)"
+  ],
+  [
+   "s2g-21",
+   "phone"
+  ],
+  [
+   "s2g-21",
+   "will you be able to regularly commute and work in an office in job posting location?"
+  ],
+  [
+   "s2g-22",
+   "are you a veteran or active member of the united states armed forces? (select one)"
+  ],
+  [
+   "s2g-22",
+   "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that substantially limits one or more of your major life activities, including mobility, communication (seeing, hearing, speaking), and learning? (select one)"
+  ],
+  [
+   "s2g-22",
+   "email"
+  ],
+  [
+   "s2g-22",
+   "how would you describe your racial/ethnic background? (mark all that apply)"
+  ],
+  [
+   "s2g-23",
+   "degree"
+  ],
+  [
+   "s2g-23",
+   "how would you describe your racial/ethnic background? (mark all that apply)"
+  ],
+  [
+   "s2g-23",
+   "resume/cv"
+  ],
+  [
+   "s2g-23",
+   "will you now or in the future require company sponsorship to retain or extend your work authorization in the country where the job is located?"
+  ],
+  [
+   "s2g-24",
+   "act score"
+  ],
+  [
+   "s2g-24",
+   "full legal name"
+  ],
+  [
+   "s2g-24",
+   "last name"
+  ],
+  [
+   "s2g-24",
+   "linkedin profile"
+  ],
+  [
+   "s2g-24",
+   "please provide a summary highlighting your top two exceptional academic and/or professional accomplishments. ideally, the examples you share will be a reflection of your most highly technical accomplishments and demonstrate why you are a top candidate for spacexsi."
+  ],
+  [
+   "s2g-24",
+   "please select the month you will be able to start your internship."
+  ],
+  [
+   "s2g-24",
+   "veteran status"
+  ],
+  [
+   "s2g-25",
+   "cover letter"
+  ],
+  [
+   "s2g-25",
+   "degree"
+  ],
+  [
+   "s2g-25",
+   "discipline"
+  ],
+  [
+   "s2g-25",
+   "gpa (undergraduate)"
+  ],
+  [
+   "s2g-25",
+   "if working in the us, will you now, or in the future, require sponsorship for employment visa status (e.g., h-1b visa) to legally work in the us?"
+  ],
+  [
+   "s2g-25",
+   "location (city)"
+  ],
+  [
+   "s2g-25",
+   "start date month"
+  ],
+  [
+   "s2g-26",
+   "are you hispanic/latino?"
+  ],
+  [
+   "s2g-26",
+   "are you now authorized to work for new relic in the country where this position is located?"
+  ],
+  [
+   "s2g-26",
+   "cover letter"
+  ],
+  [
+   "s2g-26",
+   "current country of residence"
+  ],
+  [
+   "s2g-26",
+   "do you have hands-on experience with ci/cd tooling (e.g., github actions, jenkins) and building pipelines?"
+  ],
+  [
+   "s2g-26",
+   "phone"
+  ],
+  [
+   "s2g-26",
+   "preferred first name"
+  ],
+  [
+   "s2g-26",
+   "resume/cv"
+  ],
+  [
+   "s2g-27",
+   "first name"
+  ],
+  [
+   "s2g-27",
+   "gender"
+  ],
+  [
+   "s2g-27",
+   "linkedin url or personal website"
+  ],
+  [
+   "s2g-27",
+   "resume/cv"
+  ],
+  [
+   "s2g-27",
+   "state"
+  ],
+  [
+   "s2g-28",
+   "are you authorized to work in the country you are applying to work in?"
+  ],
+  [
+   "s2g-28",
+   "discipline"
+  ],
+  [
+   "s2g-28",
+   "does the deemed export rule affect your employment by everpure?"
+  ],
+  [
+   "s2g-28",
+   "have you previously worked for everpure (formerly pure storage)?"
+  ],
+  [
+   "s2g-28",
+   "personal information policy"
+  ],
+  [
+   "s2g-28",
+   "phone"
+  ],
+  [
+   "s2g-28",
+   "resume/cv"
+  ],
+  [
+   "s2g-29",
+   "linkedin profile"
+  ],
+  [
+   "s2g-29",
+   "location (city)"
+  ]
+ ]
+}

@@ -90,3 +90,33 @@ After that nothing in it changes, and ApplyPilot sees only its totals.
 **Sealed-2 is frozen** (10-30 09:02): 104 postings from 63 employers, every one new to ApplyPilot and none shared between parts. Each part reached its stopping rule and was keyed twice independently, with every disagreement settled by the written rules. Nothing in it changes from here. The runner does not read it yet: pointing the runner at it, with these hashes pinned, comes with the first run, which needs a candidate that clears 99% of claims per ATS on DEV-2 check and the review's go.
 
 Stopping-rule check, after the freeze (counts only, re-running the validator on each part's postings in order with the first key as built): Greenhouse met its rule at posting 29 of 29 (503 expected claims), Lever at 42 of 42 (517), Ashby at 33 of 33 (302). No part overshot.
+
+## Third-keying audit
+
+The review session set a condition at 08:50: a third independent keying of 20%
+of rows, at least 98% agreement with the settled key, before Lever and
+Greenhouse froze. Lever froze at 08:55 and Greenhouse at 09:02 without it,
+because the condition didn't reach this lane in time. At 09:12 the review kept
+the freeze and turned the check into an audit of all three parts. A part at 98%
+or more is a valid 99% gate. A part below 98% is retired as a gate, keeps its
+hash, and is replaced by a fresh part built under tightened written rules, with
+employers new to every set. Sealed-2 is not spent until all three parts pass.
+
+Fixed before any third key exists:
+- **Sample.** `../audit_keys.py sample` takes a seeded 20% of each settled
+  key's rows, by row key only (seed: the first 16 hex digits of the settled
+  key's SHA-256), in `audit/sample-<ats>.json`. Greenhouse: 144 of 720 rows.
+  Lever: 144 of 718. Ashby: 90 of 446. Passing needs at most 2 disagreeing rows
+  for Greenhouse and Lever, and at most 1 for Ashby.
+- **Third key.** One cloud task per part keys only the sampled rows, from the
+  captures and the written rules. Before reading anything, it deletes the
+  part's first, second and settled keys from its working copy, never opening
+  them.
+- **Score.** `../audit_keys.py score` (SHA-256
+  `8e0a6bd2e8d28c1ceb0a7f5509f2eaf52ce36bf3f25f65752310dc93df29dbf9`)
+  reports one number per part: agreement with the settled key after
+  normalization. Its docstring defines a matching row. The lane sees that
+  number only.
+
+| Part | Third-keying task | Agreement | Verdict |
+| --- | --- | ---: | --- |
