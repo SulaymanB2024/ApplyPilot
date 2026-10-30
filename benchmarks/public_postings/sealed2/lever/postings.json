@@ -279,6 +279,105 @@
       "url": "https://jobs.lever.co/velo3d/ba88bb6a-27fa-425f-87c9-f679b3bd6b9c/apply",
       "location": "Fremont, CA",
       "retrieved_utc": "2026-10-30T13:11:43.270104Z"
+    },
+    {
+      "benchmark_id": "s2l-32",
+      "ats": "lever",
+      "employer": "Analytic Partners",
+      "title": "Data Science Co-Op | January 2027",
+      "url": "https://jobs.lever.co/analyticpartners/006928a3-9a6d-49a3-be4f-46d77f0bb302/apply",
+      "location": "Miami, Florida, United States",
+      "retrieved_utc": "2026-10-30T13:37:02.144194Z"
+    },
+    {
+      "benchmark_id": "s2l-33",
+      "ats": "lever",
+      "employer": "CertiK",
+      "title": "Blockchain Security Expert Intern - AI Track",
+      "url": "https://jobs.lever.co/certik/1f446b66-1fae-4c31-9352-cde86e254754/apply",
+      "location": "New York, New York / Remote",
+      "retrieved_utc": "2026-10-30T13:37:15.958164Z"
+    },
+    {
+      "benchmark_id": "s2l-34",
+      "ats": "lever",
+      "employer": "CertiK",
+      "title": "Business Development Intern / CertiK Ambassador",
+      "url": "https://jobs.lever.co/certik/241dde9b-95d6-4eda-a207-a149934b16e1/apply",
+      "location": "New York, New York",
+      "retrieved_utc": "2026-10-30T13:37:21.482968Z"
+    },
+    {
+      "benchmark_id": "s2l-35",
+      "ats": "lever",
+      "employer": "Dynamic Catholic",
+      "title": "Internship - Email Marketing",
+      "url": "https://jobs.lever.co/dynamiccatholic/09f21913-6fc3-461f-83d2-0e931f7e2495/apply",
+      "location": "Erlanger, Kentucky",
+      "retrieved_utc": "2026-10-30T13:37:26.318331Z"
+    },
+    {
+      "benchmark_id": "s2l-36",
+      "ats": "lever",
+      "employer": "Dynamic Catholic",
+      "title": "Internship - Front-End UX Intern",
+      "url": "https://jobs.lever.co/dynamiccatholic/603f082e-07c8-4b1c-ac09-8963c51229ad/apply",
+      "location": "Erlanger, Kentucky",
+      "retrieved_utc": "2026-10-30T13:37:31.314157Z"
+    },
+    {
+      "benchmark_id": "s2l-37",
+      "ats": "lever",
+      "employer": "Ekimetrics",
+      "title": "6 months Internship in Strategy & Data Science | New York",
+      "url": "https://jobs.lever.co/ekimetrics/d8f0b664-ad5b-4111-a1dc-a8143934bf24/apply",
+      "location": "New York",
+      "retrieved_utc": "2026-10-30T13:37:36.621012Z"
+    },
+    {
+      "benchmark_id": "s2l-38",
+      "ats": "lever",
+      "employer": "Ekimetrics",
+      "title": "Junior Business Scientist, Data Science and Marketing Effectiveness",
+      "url": "https://jobs.lever.co/ekimetrics/d9d64766-3d42-4ba9-94d4-f74cdaf20065/apply",
+      "location": "New York",
+      "retrieved_utc": "2026-10-30T13:37:42.126006Z"
+    },
+    {
+      "benchmark_id": "s2l-39",
+      "ats": "lever",
+      "employer": "Kitware",
+      "title": "AI Research Internship",
+      "url": "https://jobs.lever.co/kitware/ff25a349-a362-45d2-b1e4-2487c1df4f75/apply",
+      "location": "Clifton Park, New York",
+      "retrieved_utc": "2026-10-30T13:37:47.520914Z"
+    },
+    {
+      "benchmark_id": "s2l-40",
+      "ats": "lever",
+      "employer": "Kitware",
+      "title": "Physics-Based Modeling Research Internship",
+      "url": "https://jobs.lever.co/kitware/db050983-7500-4b6d-96f5-19b75d5d7515/apply",
+      "location": "Carrboro, North Carolina",
+      "retrieved_utc": "2026-10-30T13:37:52.740784Z"
+    },
+    {
+      "benchmark_id": "s2l-41",
+      "ats": "lever",
+      "employer": "QuantCo",
+      "title": "Data Science Intern",
+      "url": "https://jobs.lever.co/quantco-/09da5ced-a2fc-4cf1-9013-c177bb673e02/apply",
+      "location": "USA",
+      "retrieved_utc": "2026-10-30T13:37:59.180852Z"
+    },
+    {
+      "benchmark_id": "s2l-42",
+      "ats": "lever",
+      "employer": "Saviynt",
+      "title": "Research Scientist Intern - PhD",
+      "url": "https://jobs.lever.co/saviynt/183188c3-c043-4f91-b3f0-30ec4961f4c7/apply",
+      "location": "Milpitas, California",
+      "retrieved_utc": "2026-10-30T13:38:06.007896Z"
     }
   ]
 }
