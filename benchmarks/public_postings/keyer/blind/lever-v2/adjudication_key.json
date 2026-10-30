@@ -1,0 +1,198 @@
+[
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l07",
+   "resume/cv"
+  ],
+  "source": "",
+  "case": 1
+ },
+ {
+  "kind": "dispute",
+  "who": {
+   "A": "candidate",
+   "B": "independent"
+  },
+  "row": [
+   "d2c-l16",
+   "make sure your resume loaded before you proceed to keep the form from resetting. non-required fields, such as prior company, are not required."
+  ],
+  "source": "manual",
+  "case": 2
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l07",
+   "twitter url"
+  ],
+  "source": "keyer:2.6:x",
+  "case": 3
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l04",
+   "linkedin url"
+  ],
+  "source": "keyer:2.6:linkedin",
+  "case": 4
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l11",
+   "full name"
+  ],
+  "source": "keyer:2.6:full name",
+  "case": 5
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l13",
+   "how did you find out about this opportunity?"
+  ],
+  "source": "keyer:2.8:referral",
+  "case": 6
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l05",
+   "what has prepared you for this role at e3? (150 word limit)"
+  ],
+  "source": "keyer:2.10:default",
+  "case": 7
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l05",
+   "if you found out about this position through a current or former e3 employee, please specify who"
+  ],
+  "source": "manual",
+  "case": 8
+ },
+ {
+  "kind": "dispute",
+  "who": {
+   "A": "independent",
+   "B": "candidate"
+  },
+  "row": [
+   "d2c-l19",
+   "do you have 0\u20133 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or a related analytical field?"
+  ],
+  "source": "manual",
+  "case": 9
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l09",
+   "do you require visa sponsorship to work in the us?"
+  ],
+  "source": "keyer:2.6:sponsorship (US)",
+  "case": 10
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l09",
+   "portfolio url"
+  ],
+  "source": "keyer:2.6:website",
+  "case": 11
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l08",
+   "do you currently have any family members that work at gopuff or any of our subsidiaries?"
+  ],
+  "source": "keyer:2.7:default",
+  "case": 12
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l08",
+   "portfolio url"
+  ],
+  "source": "keyer:2.6:website",
+  "case": 13
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l11",
+   "pronouns"
+  ],
+  "source": "keyer:2.4:default",
+  "case": 14
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l05",
+   "please describe any experience you have with other computing and modeling methods. examples include gis, web development, optimization, data management."
+  ],
+  "source": "keyer:2.2:default",
+  "case": 15
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l07",
+   "will you now or in the future require gsg to commence (\u201csponsor\u201d) an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called \u201csponsorship\u201d for an employment-based visa status."
+  ],
+  "source": "manual",
+  "case": 16
+ },
+ {
+  "kind": "dispute",
+  "who": {
+   "A": "independent",
+   "B": "candidate"
+  },
+  "row": [
+   "d2c-l20",
+   "do you have at least 5 years of project engineering or project management experience in power generation, oil & gas, or heavy energy infrastructure, including direct interaction with senior epc contractor or oem vendor personnel?"
+  ],
+  "source": "manual",
+  "case": 17
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l22",
+   "linkedin url"
+  ],
+  "source": "keyer:2.6:linkedin",
+  "case": 18
+ },
+ {
+  "kind": "dispute",
+  "who": {
+   "A": "independent",
+   "B": "candidate"
+  },
+  "row": [
+   "d2c-l19",
+   "how do you describe your ability status? (select all that apply)"
+  ],
+  "source": "keyer:2.7:default",
+  "case": 19
+ },
+ {
+  "kind": "shared",
+  "row": [
+   "d2c-l14",
+   "which location are you applying for?"
+  ],
+  "source": "keyer:2.7:default",
+  "case": 20
+ }
+]

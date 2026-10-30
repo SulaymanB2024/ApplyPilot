@@ -246,3 +246,31 @@ adjudicator, which ruled the same pattern "select every office" three times: the
 "which office(s)" questions. Proposed to the review: fully adjudicated keying for these parts and an
 A10 ruling on office questions.
 
+### Lever v2 blind result: 157/160 (98.1%), passes. Keyer v2 frozen for Lever.
+
+Independent key (fresh subagent, v4 + v4a; read only its own directory): `blind/lever-v2/independent_out_lever.json`
+(`91e03893…`). `audit_keys.agrees`: 156 of 160 agree. Adjudicator (unlabelled; read only its own
+directory) on the 4 disputes plus a seeded 10% (16) of agreeing rows: `blind/lever-v2/verdicts.json` (`0bfcecbe…`).
+
+| | Rows | Right |
+| --- | ---: | ---: |
+| All sampled Lever rows | 160 | **157 (98.1%)** |
+| Keyer v2 (deterministic) | 134 | 133 (99.3%) |
+| Hand-keyed | 26 | 24 (92.3%) |
+| Shared-error check (agreeing rows adjudicated) | 16 | 16 |
+
+Wrong: keyer v2 keyed "how do you describe your ability status? (select all that apply)" as 2.7 (its
+"disability" wording is only in the options; it is EEO: decline). Hand-keyed: two years-of-experience
+yes/no questions about a named field ("0–3 years … in energy", "at least 5 years …"), where the
+adjudicator applies section 3's 2.8 years ("Yes", "No") rather than 2.7.
+
+**Regression on the 320 measured Greenhouse and Ashby rows:** v2 newly flags 11; hand-keyed under v2,
+10 keep their v1 answers and 1 (`heldout-20`, "based in this location") changes to the answer the first
+measurement's adjudicator ruled right. No row changes for the worse, so the Greenhouse and Ashby passes
+stand (Ashby 160/160 under v2).
+
+**DEV-2 check Lever key:** the three adjudicated rows are corrected (`source: adjudicated`); 356
+expected claims, `validate_key` clean, `key_lint` none; SHA-256
+`42cc4755766319673e4d672f02bba019fac6c22327cdc60e91e0e2db9cab1189`. The 160-row blind sample (36% of the
+part) stands in for its 20% audit: 98.1%.
+

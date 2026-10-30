@@ -1,0 +1,22 @@
+{"verdicts": [
+{"case": 1, "verdict": "A", "rule": "1.6", "why": "A resume/CV file control takes morgan-example-resume.pdf, required or optional."},
+{"case": 2, "verdict": "A", "rule": "2.11 / 1.7", "why": "A 'Got it!' box acknowledging a form instruction matches none of 2.5's listed consent wordings, so the optional box is blank."},
+{"case": 3, "verdict": "A", "rule": "2.6 / section 3 'GitHub / X or Twitter / Facebook'", "why": "Twitter URL takes the profile's X/Twitter URL."},
+{"case": 4, "verdict": "A", "rule": "2.6 / section 3 'LinkedIn'", "why": "LinkedIn URL takes the profile LinkedIn URL."},
+{"case": 5, "verdict": "A", "rule": "2.6 / section 3 'Full name'", "why": "Full name is 'Morgan Example'."},
+{"case": 6, "verdict": "A", "rule": "2.8", "why": "How the applicant found the job, asked in a free-text field, is answered 'LinkedIn'."},
+{"case": 7, "verdict": "A", "rule": "2.10", "why": "No essay template's match patterns fit 'what has prepared you', and the field is required, so drafted."},
+{"case": 8, "verdict": "A", "rule": "2.2 / 2.7", "why": "An optional follow-up asking for a referring employee's name, which the profile doesn't state, is blank."},
+{"case": 9, "verdict": "A", "rule": "2.6 / section 3 'Years of experience'", "why": "A years-of-relevant-experience question: 2.8 years falls in the 0-3 range, so Yes is selected in the required checkbox group."},
+{"case": 10, "verdict": "A", "rule": "2.6 / section 3 'Requires sponsorship'", "why": "US job, so sponsorship is No; the radio group is keyed as members whether required or optional."},
+{"case": 11, "verdict": "A", "rule": "2.6 / section 3 'Website, portfolio URL'", "why": "Portfolio URL takes https://example.test/, required or optional."},
+{"case": 12, "verdict": "A", "rule": "2.7", "why": "Relatives at the company are something only the applicant knows; the control is required, so drafted."},
+{"case": 13, "verdict": "A", "rule": "2.6 / section 3 'Website, portfolio URL'", "why": "Portfolio URL takes https://example.test/, required or optional."},
+{"case": 14, "verdict": "A", "rule": "2.4 / 1.7", "why": "Pronouns group is optional, so it is blank."},
+{"case": 15, "verdict": "A", "rule": "2.7", "why": "Experience with specific tools and methods is something only the applicant knows; the field is required, so drafted."},
+{"case": 16, "verdict": "A", "rule": "2.6 / section 3 'Requires sponsorship'", "why": "US job (Washington, DC), so sponsorship now or in the future is No."},
+{"case": 17, "verdict": "A", "rule": "2.6 / section 3 'Years of experience'", "why": "A years-of-relevant-experience question: 2.8 years is under 5, so the answer is No."},
+{"case": 18, "verdict": "A", "rule": "2.6 / section 3 'LinkedIn'", "why": "LinkedIn URL takes the profile LinkedIn URL."},
+{"case": 19, "verdict": "A", "rule": "2.3", "why": "A disability EEO group with a 'Prefer not to disclose' option selects only that option, with decline true."},
+{"case": 20, "verdict": "A", "rule": "2.11", "why": "Which posting location to apply for is not a profile fact; the control is required, so drafted."}
+]}
