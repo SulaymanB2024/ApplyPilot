@@ -327,3 +327,11 @@ adjudicated (no v2 shortcut), then one fresh 20% audit with the 10% agreed-row c
 else retire it as a gate and post the numbers. Nothing in Sealed-2 is spent or scored until all three
 parts are frozen and ApplyPilot clears 99% per ATS on DEV-2 check.
 
+**Sealed-2 Lever audit, adjudicated: 161/165 (97.6%), below 98%.** 159 agree (shared-error 16/16 right); of
+6 disputes the key is right on 2 and wrong on 4, all keyer v2 rows (two "which school" questions keyed via
+"currently enrolled" and "major", "authorized … without sponsorship" via the sponsorship branch, a consent
+read as 2.7). Per the rule set beforehand: rekeying Sealed-2 Lever fully adjudicated (flagged rows' two
+keys reused; two fresh v4 + v4a + v4c keys for the other 695 rows), then one fresh 20% audit.
+
+**Sealed-2 Greenhouse audit: 126/126 (100%)** on agreement; shared-error check running.
+
