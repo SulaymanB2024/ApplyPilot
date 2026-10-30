@@ -688,3 +688,54 @@ def test_navigation_presses_save_and_continue_but_never_a_submission_name():
     engine = AutofillEngine(object(), AutofillSettings(dry_run=False))
     with pytest.raises(ValueError):
         engine._click_named_button(("submit application",))
+
+
+def test_a_form_group_of_pressed_buttons_is_one_choice_question():
+    from playwright.sync_api import sync_playwright
+    html = """<form><div role="group" aria-labelledby="q" class="b"><span id="q">Are you bound by a non-compete agreement? *</span>
+      <button type="button" aria-pressed="false">Yes</button><button type="button" aria-pressed="false">No</button>
+      <input type="hidden" name="nc" required></div><button type="submit">Submit application</button></form>
+      <div role="group" aria-label="Formatting"><button type="button" aria-pressed="false">B</button>
+      <button type="button" aria-pressed="false">I</button></div>
+      <script>window.__submitted = false; document.querySelector('form').onsubmit = e => { e.preventDefault(); window.__submitted = true; };
+      document.querySelectorAll('.b button').forEach(b => b.onclick = () => { document.querySelectorAll('.b button')
+        .forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelector('[name=nc]').value = b.textContent; });</script>"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content(html)
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        choices = [field for field in engine.discover() if field.control_type == "button-choice"]
+        # The toolbar outside the form is not a question.
+        assert [(field.label.rstrip(" *"), field.options, field.required) for field in choices] == [
+            ("Are you bound by a non-compete agreement?", ("Yes", "No"), True)]
+        assert engine._write(choices[0], "No").status == FieldStatus.FILLED
+        assert page.evaluate("document.querySelector('[name=nc]').value") == "No"
+        assert not page.evaluate("window.__submitted")
+        browser.close()
+
+
+def test_assisted_run_follows_a_step_button_that_loads_the_next_step_url():
+    from playwright.sync_api import sync_playwright
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2.migration import migrate_legacy_profile
+    profile = migrate_legacy_profile({"personal": {"full_name": "Morgan Example", "email": "morgan@example.test"}})
+    steps = {
+        "https://example.test/step/0": "<form><label for='first'>First Name *</label><input id='first' required>"
+                                       "<button type='button' onclick=\"location.href='/step/1'\">Save and Continue</button></form>",
+        "https://example.test/step/1": "<form><label for='email'>Email *</label><input id='email' type='email' required>"
+                                       "<button type='submit'>Submit application</button></form>",
+    }
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.route("https://example.test/step/*", lambda route: route.fulfill(
+            status=200, content_type="text/html", body=steps[route.request.url]))
+        page.goto("https://example.test/step/0")
+        job = JobContext("https://example.test/step/0", "Example Co", "Analyst", location="Remote")
+        output = FormAssistant().run(page, profile, job, settings=AutofillSettings(
+            dry_run=False, fill_all_pages=True, auto_continue=True))
+        assert page.url == "https://example.test/step/1", output.get("blocked")
+        assert page.evaluate("document.getElementById('email').value") == "morgan@example.test"
+        assert "blocked" not in output  # the final step's Submit is his to press
+        browser.close()

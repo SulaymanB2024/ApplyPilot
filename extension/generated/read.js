@@ -26,7 +26,7 @@ globalThis.ApplyPilotRead = ([selector]) => {
     }
     return {found: true, value, selection_confirmed: Boolean(token.trim()), selection_token: token};
   }
-  if (el.matches('.ashby-application-form-input-yesno')) {
+  if (el.matches('.ashby-application-form-input-yesno, [role="group"]')) {
     const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
     return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
   }

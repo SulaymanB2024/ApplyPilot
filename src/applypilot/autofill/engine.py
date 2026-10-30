@@ -90,7 +90,10 @@ _DISCOVER_SCRIPT = r"""
     root.querySelectorAll('*').forEach(el => {
       if (el.shadowRoot) roots.push({root: el.shadowRoot, prefix: selectorFor(el, entry.prefix)});
     });
-    root.querySelectorAll('input, textarea, select, [role="combobox"], [contenteditable="true"], .ashby-application-form-input-yesno').forEach((el, index) => {
+    // A choice made by pressing one of a group's buttons: Ashby's yes/no, or any form group of
+    // aria-pressed buttons (a Workday-style Yes/No).
+    const CHOICE_GROUP = '.ashby-application-form-input-yesno, form [role="group"]:has(> button[aria-pressed][type="button"] ~ button[aria-pressed][type="button"])';
+    root.querySelectorAll('input, textarea, select, [role="combobox"], [contenteditable="true"], ' + CHOICE_GROUP).forEach((el, index) => {
       if (el.disabled || el.readOnly || (['password', 'hidden', 'submit', 'reset', 'button', 'image'].includes(el.type) && el.getAttribute('role') !== 'combobox') || el.getAttribute('aria-hidden') === 'true') return;
       if (el.type !== 'file' && (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden')) return;
       const selector = selectorFor(el, entry.prefix);
@@ -103,7 +106,8 @@ _DISCOVER_SCRIPT = r"""
       // Lever marks every input required while its multiple-select question
       // requires a selection from the group, rather than every offered language.
       const logicalMultiple = el.type === 'checkbox' && peers.length > 1 && (group?.querySelector('.application-label.multiple-select') || group?.matches('.ashby-application-form-input-checkbox-group'));
-      const yesno = el.matches('.ashby-application-form-input-yesno');
+      const yesno = el.matches(CHOICE_GROUP);
+      const ashbyYesno = el.matches('.ashby-application-form-input-yesno');
       const locationBinding = el.matches('input[data-qa="location-input"]') &&
         el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"]');
       const locationChoices = locationBinding && el.parentElement?.querySelector(
@@ -144,7 +148,7 @@ _DISCOVER_SCRIPT = r"""
         group_id: peers.length > 1 && group ? groupKey + '|' + el.type : '',
         group_required: Boolean(peers.length > 1 && (el.closest('.required-field') ||
           /[*✱]\s*$/.test(groupLabel) || ashbyRequired || (el.type === 'radio' && peers.some(peer => peer.required)))),
-        options: locationChoices ? Array.from(new Set(Array.from(locationChoices.children).filter(o => o.getClientRects().length).map(text).filter(Boolean))) : yesno ? Array.from(el.querySelectorAll('button[data-option]')).map(text) : el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : peers.map(peer => labelFor(peer, root)),
+        options: locationChoices ? Array.from(new Set(Array.from(locationChoices.children).filter(o => o.getClientRects().length).map(text).filter(Boolean))) : yesno ? Array.from(el.querySelectorAll(ashbyYesno ? 'button[data-option]' : ':scope > button[aria-pressed]')).map(text) : el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : peers.map(peer => labelFor(peer, root)),
         name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
         option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
         section_heading: groupLabel,
@@ -247,7 +251,7 @@ _READ_SCRIPT = r"""
     }
     return {found: true, value, selection_confirmed: Boolean(token.trim()), selection_token: token};
   }
-  if (el.matches('.ashby-application-form-input-yesno')) {
+  if (el.matches('.ashby-application-form-input-yesno, [role="group"]')) {
     const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
     return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
   }
@@ -406,18 +410,31 @@ class AutofillEngine:
             self.fill(values)
             if not self.settings.fill_all_pages or not self.settings.auto_continue:
                 break
-            before = self.page.evaluate("() => location.href + document.body.innerText")
+            before = self._observed_page()
             if not self._click_named_button(NAVIGATION_BUTTONS):
                 break
-            try:
-                self.page.wait_for_function(
-                    "before => location.href + document.body.innerText !== before",
-                    arg=before, timeout=self.settings.page_change_timeout_ms,
-                )
-            except Exception:
+            if not self._await_page_change(before, self.settings.page_change_timeout_ms):
                 self.discovery_errors.append("navigation_did_not_change_the_observed_page")
                 break
         return list(self.actions)
+
+    _OBSERVED_PAGE = "() => location.href + document.body.innerText"
+
+    def _observed_page(self) -> str:
+        return self.page.evaluate(self._OBSERVED_PAGE)
+
+    def _await_page_change(self, before: str, timeout_ms: int) -> bool:
+        """Whether the step changed: in place, or by loading a new document (a Workday step URL)."""
+        try:
+            self.page.wait_for_function(f"before => ({self._OBSERVED_PAGE})() !== before", arg=before, timeout=timeout_ms)
+            return True
+        except Exception:
+            # A full navigation destroys the waiting context; judge the document that replaced it.
+            try:
+                self.page.wait_for_load_state("domcontentloaded", timeout=timeout_ms)
+                return self._observed_page() != before
+            except Exception:
+                return False
 
     def _frame(self, field: FieldState) -> Any:
         frame = self.page.frames[field.frame_index]

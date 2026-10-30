@@ -797,14 +797,12 @@ class FormAssistant:
             # Every in-page tab's panel is filled before the step's Next: each tab is a pass of its own.
             if engine._open_next_tab(visited_tabs):
                 continue
-            before = page.evaluate("() => location.href + document.body.innerText")
+            before = engine._observed_page()
             if not engine._click_named_button(NAVIGATION_BUTTONS):
                 break
             visited_tabs.clear()
             done_on_step.clear()
-            try:
-                page.wait_for_function("before => location.href + document.body.innerText !== before", arg=before, timeout=options.page_change_timeout_ms)
-            except Exception:
+            if not engine._await_page_change(before, options.page_change_timeout_ms):
                 blocked = "navigation_did_not_change_the_observed_page"
                 break
         output = {"actions": [asdict(action) for action in actions], "filled_claims": filled_claims,
