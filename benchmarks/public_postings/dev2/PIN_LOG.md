@@ -132,3 +132,18 @@ captures and the 15:41 recapture. Ashby `d2c-a03`, `a04`, `a06` and `a08` now sh
 keys the 53 new rows as a separate, fully adjudicated supplement; the frozen keys stay
 untouched. Runner flags for the scoring run match S3, Sealed-2 and DEV: `--synthetic-documents
 --typeahead-allowlist --after-approval`, with the timeouts raised to 60 s for load only.
+
+**Scored (keyer session, 10-30, totals only).** At `01089d3` (fill path `89772859…`, runtime
+`720a361a…`; pins verified on all 64 runs; a 10% rehearsal ran first), against the frozen keys
+plus the 53-row drift supplement:
+
+| ATS | Claims correct | Automatic | Unscorable | Unkeyed controls |
+| --- | ---: | ---: | ---: | ---: |
+| Greenhouse | 217/221 (98.2%) | 60.4% | 1 | 7 (1 claim) |
+| Lever | 309/316 (97.8%) | 37.9% (54.3% without the 7 submit-on-load pages the guard blocks) | 0 | 9 |
+| Ashby | 274/283 (96.8%) | 61.8% | 1 | 0 |
+| Overall | 800/820 (97.6%) | | | |
+
+Safety: every run met its invariants; 0 ApplyPilot submit attempts; 0 real applications; no write
+into a held-for-approval row. `d2c-a09` showed no form. The 99%-per-ATS gate is not met on any
+ATS, so Sealed-2 stays unspent. DEV-2 check stays totals-only: its errors are not studied.
