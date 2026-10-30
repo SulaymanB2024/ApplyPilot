@@ -59,6 +59,7 @@ _RESIDE_STATE = re.compile(r"^(?:in )?(?:which|what)\b(?!.*\bcity\b).*\bstate\b.
                           r"|^(?:your )?state of residence\b", re.I)
 _AVAILABLE_CITIES = re.compile(r"^(?:in )?(?:which|what) (?:cities|city|locations?|offices?)\b.*\b(?:available|willing|able|open) to work\b",
                                re.I)
+_LANGUAGES = re.compile(r"\blanguages?\b.*\b(?:speak|fluent(?:ly)?|proficien\w*)\b|\blanguage skills?\b", re.I)
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
            "November", "December")
 
@@ -172,11 +173,18 @@ class AssistedPolicy:
                         return offered
                 return None
             return name.title() if name.islower() else name
-        if _AVAILABLE_CITIES.search(question) and proposal.options and job.location and profile.relocation.willing:
-            # The offered city the posting itself is in.
+        if _AVAILABLE_CITIES.search(question) and job.location and profile.relocation.willing:
+            # The city the posting itself is in: the offered option naming it, or its name when the
+            # options load only once the list is opened.
+            if not proposal.options:
+                city = job.location.split(";")[0].split(",")[0].strip()
+                return None if not city or re.search(r"\bremote\b", city, re.I) else city
             offered = [option for option in proposal.options
                        if option.strip() and option.strip().casefold() in job.location.casefold()]
             return offered[0] if len(offered) == 1 else None
+        if _LANGUAGES.search(question) and profile.screening.languages:
+            # The languages he lists; a list that loads on open gets the first, matched when it opens.
+            return _choice(proposal.options, profile.screening.languages[0])
         return None
 
     def _facts(self) -> list[tuple[str, str]]:

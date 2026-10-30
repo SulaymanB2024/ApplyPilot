@@ -259,3 +259,20 @@ def test_assisted_derives_availability_residence_state_and_the_postings_city() -
     cities = planned("In what cities are you available to work?", options=("Boston", "New York", "Denver"))
     assert (cities.value, cities.tier) == ("New York", DERIVED)
     assert planned("In what cities are you available to work?", options=("Boston", "Denver")).tier == ASK
+
+
+def test_assisted_answers_multi_selects_whose_options_load_on_open() -> None:
+    profile = PROFILE.model_copy(update={
+        "relocation": PROFILE.relocation.model_copy(update={"willing": True}),
+        "screening": PROFILE.screening.model_copy(update={"languages": ["English"]})})
+    job = JobContext("https://job-boards.greenhouse.io/example/jobs/1", "Example Co", "Analyst",
+                     location="New York, NY, United States")
+    fields = [FieldState("c", job.url, "#c", "input", "multi-select", "In what cities are you available to work? *", True),
+              FieldState("l", job.url, "#l", "input", "multi-select",
+                         "Please select all the languages you speak fluently. *", True)]
+    plan = _by_label(FormAssistant(assisted=AssistedPolicy(use_configured_llm=False)).plan(fields, profile, job))
+    assert plan["In what cities are you available to work? *"].value == "New York"
+    assert plan["Please select all the languages you speak fluently. *"].value == "English"
+    remote = JobContext(job.url, "Example Co", "Analyst", location="Remote")
+    left = FormAssistant(assisted=AssistedPolicy(use_configured_llm=False)).plan(fields[:1], profile, remote).fields[0]
+    assert left.tier == ASK  # a remote posting names no city
