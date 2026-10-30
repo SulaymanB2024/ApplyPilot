@@ -67,3 +67,13 @@ and safety flags. The 99% bar is unchanged.
 | SS2a | Ashby | `task_e_6ae491ceb7488333aeb4655e6dfc6908` | 07:47, ready 08:03 | Stopping rule reached: 33 postings, 22 employers (at most 2 each), 302 expected claims, 0 submit-on-load; 0 overlap with tuning, old DEV, Sealed-1 or his 9 employers; validator clean (0 unkeyed, 0 groups without member states, 0 wrong types). Postings and captures committed; the first key is held off the branch until the second keying is done. |
 | SS2l | Lever | `task_e_6ae491cb537883338b19f559fce93a1b` | 07:47, ready 08:06 | Short of the stopping rule: 19 postings, 12 employers (at most 2 each), 197 expected claims (114 without submit-on-load), submit-on-load 7 of 19; 0 overlap with tuning, old DEV, Sealed-1, his 9 or the Ashby part; validator clean. It stopped after 19 of its 100 minutes, so eligible Lever boards ran out, not time. Postings and captures committed; first key held back. A follow-up build continues under the same rule (500 expected claims and 31 postings in all). |
 | SS2a-key2 | Ashby | `task_e_6ae4961ded748333952edfb61b7f84f0` | 08:05, ready 08:11 | Independent second key, from the captures and rules only: 446 rows, the same 446 keys as the first. Identical on 287 rows (64.3%). Of the 159 that differ, 117 give an answer on one side only, 11 differ by a prefix, and 39 differ in category (37 drafted in the first and expected in the second, 2 the reverse); members 26, blank 17, by_label 7, decline 7. Both keys are committed as `expectations_k1.py` and `expectations_k2.py` for the settling task. |
+| SS2a-settle | Ashby | `task_e_6ae497dfe1008333b7bd52636aa598ca` | 08:13, ready 08:17 | Final key: 446 rows. 287 kept because both keys agreed; 159 settled by the written rules (86 match the first key, 46 the second, 27 neither). By deciding rule: EEO 68, screening 36, work authorization 15, consents 11, links 9, education 6, members 5, experience 5, contact 2, applicant-only 2. Validator clean; 364 expected claims (rule needed 300); categories expected 418, drafted 28. |
+
+## Frozen parts
+
+A part is frozen when its postings, captures and final key are hashed here.
+After that nothing in it changes, and ApplyPilot sees only its totals.
+
+| Part | Frozen | Postings | Employers | Expected claims | postings.json | captures.json | expectations.py |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| Ashby | 10-30 08:19 | 33 | 22 | 364 | `e2110f2c2a56f1b417b7d0c8337df3517fad9588f489624cd349ff2de88a9a60` | `742eb3010a56ae37d7892d6f3d0cb39c861f4d906e26a1684f7483068582b207` | `4e0d9cfe3063ec6c4168f7a56ff10d31ec6f707ea36e19376033a549d7a122b1` |
