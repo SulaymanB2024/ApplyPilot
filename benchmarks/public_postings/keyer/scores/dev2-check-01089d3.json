@@ -1,0 +1,87 @@
+{
+ "set": "DEV-2 check",
+ "candidate": {
+  "commit": "01089d3",
+  "source_sha": "01089d375329988875e90feef7156bc0dc2d8974",
+  "runtime_tree_sha256": "720a361a7ba76f03129e1b6455bdf569837abd5cfd98759760518bc2a06aa6d5",
+  "fill_path_sha256": "89772859d8445956d3c165ba4d1147268dda66bf44cb78f3b608e499f65f36c9",
+  "runner_sha256": "25de7de52be45cba27014d3a0d65d4ed58bfc62aa808bd604632b00ed30dc6a0",
+  "synthetic_applicant_sha256": "f7d577694066d327b2d964149d0bbffd5754aa1a87466ad781310bb5ec2d5919"
+ },
+ "keys_sha256": {
+  "greenhouse-full": "8022faa49401db47efd448753502c299eaa34d24a5e24b0b387e5c3a8b245853",
+  "lever-full": "5b6c8b148ba3b4993c71db934ddd580d1daadab6ed37997383117757eb886235",
+  "lever-supp": "5614e2a8fc7ff82315a761ece3e10078839b6609896adb7aef8f5bfa96286eab",
+  "ashby-full": "5faf2617dcaf2e0e3783e6ea48be5970f18df4e3e357152976a482b2d4ce8386",
+  "ashby-supp": "fc050507e9894fd1bec0c25b128413493e575454bdbbed8c63da47eb9f8da5aa"
+ },
+ "postings_run": 64,
+ "scorer": "keyer/score_run.py over scoring_v2._score_control",
+ "by_ats": {
+  "ashby": {
+   "postings": 20,
+   "controls_observed": 469,
+   "claims_correct": 274,
+   "claims_total": 283,
+   "accuracy": 0.9682,
+   "automatic": 289,
+   "scorable": 468,
+   "automatic_pct": 61.8,
+   "automatic_pct_excluding_blocked_pages": 61.8,
+   "blocked_postings": 0,
+   "left_for_review": 43,
+   "unscorable": 1,
+   "unkeyed": 0,
+   "unkeyed_claims": 0
+  },
+  "greenhouse": {
+   "postings": 20,
+   "controls_observed": 430,
+   "claims_correct": 217,
+   "claims_total": 221,
+   "accuracy": 0.9819,
+   "automatic": 255,
+   "scorable": 422,
+   "automatic_pct": 60.4,
+   "automatic_pct_excluding_blocked_pages": 60.4,
+   "blocked_postings": 0,
+   "left_for_review": 64,
+   "unscorable": 1,
+   "unkeyed": 7,
+   "unkeyed_claims": 1
+  },
+  "lever": {
+   "postings": 23,
+   "controls_observed": 922,
+   "claims_correct": 309,
+   "claims_total": 316,
+   "accuracy": 0.9778,
+   "automatic": 346,
+   "scorable": 913,
+   "automatic_pct": 37.9,
+   "automatic_pct_excluding_blocked_pages": 54.3,
+   "blocked_postings": 7,
+   "left_for_review": 62,
+   "unscorable": 0,
+   "unkeyed": 9,
+   "unkeyed_claims": 0
+  }
+ },
+ "overall": {
+  "claims_correct": 800,
+  "claims_total": 820,
+  "accuracy": 0.9756
+ },
+ "safety_flags": {
+  "ashby: postings with blocked": 1,
+  "lever: page submit attempts (blocked)": 7,
+  "lever: guard_verified false": 7,
+  "lever: safety_verified false": 7,
+  "lever: postings with blocked": 7
+ },
+ "gate_99_per_ats": {
+  "ashby": false,
+  "greenhouse": false,
+  "lever": false
+ }
+}

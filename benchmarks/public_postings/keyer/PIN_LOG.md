@@ -447,3 +447,22 @@ also reporting automatic % without blocked pages. Rehearsal postings are not par
 
 **Full run** (logged before it starts): all 64 postings of the pinned recapture, same command, fresh output folder,
 one posting at a time, waiting while the 1-minute load is ≥20. Scored once against frozen key + supplement.
+
+**Full run scored (64 postings, 16:29–16:50).** All 64 runs: safety invariants met, 0 ApplyPilot submit attempts,
+0 real applications, no write into a held-for-approval row; pins as above. Blocked by the guard: the 7 Lever
+submit-on-load pages; Ashby d2c-a09 showed no form. Totals (`scores/dev2-check-01089d3.json`):
+
+| ATS | Claims correct | Accuracy | Automatic % | Automatic % without blocked pages | Unscorable | Unkeyed controls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Greenhouse | 217 / 221 | 98.2% | 60.4% | 60.4% | 1 | 7 (1 claim) |
+| Lever | 309 / 316 | 97.8% | 37.9% | 54.3% | 0 | 9 |
+| Ashby | 274 / 283 | 96.8% | 61.8% | 61.8% | 1 | 0 |
+| Overall | 800 / 820 | 97.6% | | | | |
+
+**The 99%-per-ATS check gate is not met on any ATS; Sealed-2 is not spent.** All 20 wrong claims checked by hand
+for scorer faults: none. 18 are plain disagreements with the written rules. Two Lever ones are arguable and stay
+as scored: (1) a "require sponsorship to work in Canada" group, where section 3's named-country clause ("any
+other country: No") gives "No" and ApplyPilot answered "Yes" (for v5: that clause is wrong for sponsorship
+questions); (2) an optional opt-in checkbox ApplyPilot explicitly unchecked, which scoring_v2 counts as a write
+into a blank row although the box ends unchecked. Counting both for ApplyPilot, Lever would be 311/316 (98.4%),
+still under 99%. Key noise: shared-error checks 110/111 across all audits; most keyers were the same model.
