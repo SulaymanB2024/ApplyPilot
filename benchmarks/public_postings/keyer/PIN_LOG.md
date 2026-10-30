@@ -370,3 +370,11 @@ No part changes more than 1% of its rows, so no fresh audit. Sealed-2 Greenhouse
   output. Two keyers on the same part sometimes produced byte-identical outputs (the same model reading the same
   packet), which is why the shared-error check on agreeing rows is reported with every audit.
 
+**DEV-2 check Lever, fully adjudicated: FROZEN.** `keys/dev2-check-lever-full/expectations.py`, SHA-256
+`5b6c8b148ba3b4993c71db934ddd580d1daadab6ed37997383117757eb886235`; 446 rows, 349 claims (255 without
+submit-on-load), 0 unscorable. Third key 90/90 (100%); shared-error 9/9. **Supersedes `42cc4755…`** as the
+DEV-2 check Lever gate key; no candidate was scored on the old key.
+
+DEV-2 check gate keys, final: Greenhouse `8022faa4…` (357 claims), Ashby `5faf2617…` (203), Lever `5b6c8b14…` (349).
+All three fully adjudicated.
+

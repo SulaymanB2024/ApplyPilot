@@ -1,0 +1,751 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "d2c-l01",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l01",
+   "question": "do you now, or will you in the future, require visa sponsorship to work in the us?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l01",
+   "question": "if you are presently on a work visa in the us, what type of visa are you on and when does it expire?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l03",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l03",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l03",
+   "question": "humble robotics",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l03",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l04",
+   "question": "github url",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l04",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he/him, she/her, they/them.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "other website",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "what has prepared you for this role at e3? (150 word limit)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "when would you be able to start?",
+   "row": {
+    "category": "expected",
+    "answer": "June 2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "why are you interested in energy consulting? (150 word limit)",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Energy and Environmental Economics as a 2027 "
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "have you applied to global strategy group before? if so, when?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "if you were referred by someone, please state their name.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "what is your earliest available start date?",
+   "row": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I decline to self-identify for protected veteran status",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "are you a veteran?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i identify as a u.s. veteran": "unselected",
+     "i am not a u.s. veteran": "unselected",
+     "prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "do you consent to texts from the recruiting team at gopuff regarding nexts steps and the status of the role you are applying to, along with future positions?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such as walking, talking, seeing, hearing, or learning, or operation of a major bodily function).\"",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i have a disability, or have a history/record of having a disability": "unselected",
+     "no, i do not have a disability, or have a history/record of having a disability": "unselected",
+     "prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "have you ever worked at gopuff?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "what is your age range?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l09",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l10",
+   "question": "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on your team and location?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l10",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l10",
+   "question": "for this role, we require someone in our chicago market- do you currently reside in the chicago area, or are you willing to relocate immediately?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "are you legally authorized to work in the united states",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on your team and location?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "do you have proficiency in at least one programming language, such as python, java, c++, typescript/javascript, or a similar language?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "if you require sponsorship or visa-related assistance, please specify your current visa type and any future sponsorship needs.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "github url",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "please share a link with a short description of a personal ai project you've worked on",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "will you now or in the future require simulmedia to file a visa sponsorship petition or application on your behalf to begin or continue employment with our company? e.g., h1b visa petition, etc.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "will you require relocation for this position?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "are you prepared to commit to a hybrid work schedule, with some days in the office each week?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "twitter url",
+   "row": {
+    "category": "expected",
+    "answer": "https://x.com/examplecandidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "do you have experience working remotely? if so, please describe your work environment and how you stay productive and engaged.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "yes, the battery network can contact me about future job opportunities for up to 2 years",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "note: at this time, we are not able to offer visa sponsorship. candidates must be authorized to work in the united states without the need for current or future sponsorship. this includes student visas. will you now, or in the future, require visa sponsorship for employment?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "describe your experience extracting and tracking commercial obligations or financial terms from complex agreements (such as epc, o&m, interconnection, or service contracts).",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, I am legally authorized to work in the United States and do not require future sponsorship"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "describe your hands-on experience with natural gas power generation equipment (gas turbines or reciprocating engines), balance of plant (bop) systems, or bess/mv switchgear integration across the project lifecycle (fel 1–3 through commissioning).",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "our approved hiring hubs are the sf bay area, austin, denver, the nyc metro area, calgary, and toronto. are you located within 60 miles of any of these areas?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, San Francisco Bay Area"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person or eligible to obtain the required authorizations from the u.s. department of state?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "if yes, please specify the individual(s) and the department or location in which they work",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "": {
+      "category": "expected",
+      "blank": true
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I decline to self-identify for protected veteran status",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "what is your current overall gpa?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "what is your current overall gpa?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "if so, do you have working knowledge of health information exchange (hie), electronic medical records (emr), and population health?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  }
+ ]
+}
