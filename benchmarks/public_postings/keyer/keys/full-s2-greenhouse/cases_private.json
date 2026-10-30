@@ -1,0 +1,62 @@
+[
+ {
+  "case": 1,
+  "row": [
+   "s2r-g10",
+   "which is your preferred office location(s)?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 2,
+  "row": [
+   "s2r-g13",
+   "are you available for a full-time onsite internship next spring (january 2027 - april/may 2027)?"
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 3,
+  "row": [
+   "s2r-g17",
+   "please confirm the season you are applying for."
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 4,
+  "row": [
+   "s2r-g23",
+   "have you executed any agreement with your current or prior employer which imposes any restriction, limitation or condition on your work activities or employment (e.g. non-compete, non-solicitation, confidentiality)? if yes, please explain in the space provided here. if no or not applicable, type n/a."
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 5,
+  "row": [
+   "s2r-g27",
+   "what is your current location? are you open to relocation to our chicago office (relocation support provided)?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ }
+]
