@@ -1,0 +1,322 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "about how many employees did that company have?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "do you have at least 1 year of experience in a people/hr role, or a talent role where you owned or directly supported onboarding. if you don't, please do not apply.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "in your most recent role, how many people were on your immediate team, including you?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "phone number": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    },
+    "members": {
+     "yes - i consent to receiving sms text messages": "unselected",
+     "no - i do not consent to receiving sms text messages": "selected",
+     "yes - i consent to receiving whatsapp messages": "unselected",
+     "no - i do not consent to receiving whatsapp messages": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops). which best describes your role in it?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "what is your current age?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "which country do you intend to work from?",
+   "row": {
+    "category": "expected",
+    "answer": "United States"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "which of the following communities do you belong to? please select all that apply.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "person with disability": "unselected",
+     "neurodivergent": "unselected",
+     "veteran": "unselected",
+     "parent": "unselected",
+     "refugee or immigrant": "unselected",
+     "none of the above": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a02",
+   "question": "this role requires commuting to our new york or san francisco office three days per week. which location would you be able to work from or relocate to?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "san francisco": "selected",
+     "new york": "unselected",
+     "i would not be able to work from or relocate to either office location": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-a02",
+   "question": "will you now, or in the future, require sponsorship for an immigration-related employment benefit (e.g., h-1b, o-1, tn, e-3, etc.) to legally work for distyl in the u.s.?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-a07",
+   "question": "this role is based out of our san francisco or new york office and is required to be onsite monday-friday. will you be able to accommodate this?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a09",
+   "question": "where are you currently located? (city, state)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco, California"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a09",
+   "question": "have you designed agent-based or llm-powered applications?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a09",
+   "question": "have you built ai agents, especially using langchain, langgraph, or similar frameworks?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a09",
+   "question": "have you shipped and operated production software? (not required)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a09",
+   "question": "will you now or in the future require employer sponsorship to obtain or maintain authorization to work in the united states (e.g., h-1b, tn, o-1, etc.)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "where are you currently located? (city, state)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco, California"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "have you designed agent-based or llm-powered applications?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "have you built ai agents, especially using langchain, langgraph, or similar frameworks?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "have you shipped and operated production software? (not required)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "will you now or in the future require employer sponsorship to obtain or maintain authorization to work in the united states (e.g., h-1b, tn, o-1, etc.)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a13",
+   "question": "do you have any other deadlines or timeline considerations we need to be aware of?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a14",
+   "question": "which state, province, or region do you currently live in?",
+   "row": {
+    "category": "expected",
+    "answer": "California"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "which state, province, or region do you currently live in?",
+   "row": {
+    "category": "expected",
+    "answer": "California"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "lambda may agree to sponsor individuals to obtain work authorization (such as h-1b, tn or o-1 visa status). will you now or in the future require sponsorship from lambda to maintain your work authorization in the u.s.?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "have you completed a data center acquisition?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "have you raised capital for a data center development project before?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "have you built a data center development project finance model?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a17",
+   "question": "lambda may agree to sponsor individuals to obtain work authorization (such as h-1b, tn or o-1 visa status). will you now or in the future require sponsorship from lambda to maintain your work authorization in the u.s.?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a18",
+   "question": "which office are you applying to? (select both if appropriate)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "san francisco hq - 181 fremont street": "selected",
+     "new york city - 1 world trade": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-a19",
+   "question": "which office are you applying to? (select both if appropriate)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "san francisco hq - 181 fremont street": "selected",
+     "new york city - 1 world trade": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-a20",
+   "question": "what is your current age?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a20",
+   "question": "which of the following communities do you belong to? please select all that apply.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "person with disability": "unselected",
+     "neurodiverse": "unselected",
+     "veteran": "unselected",
+     "parent": "unselected",
+     "refugee or immigrant": "unselected",
+     "none of the above": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a21",
+   "question": "what is your current age?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a21",
+   "question": "which of the following communities do you belong to? please select all that apply.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "person with disability": "unselected",
+     "neurodiverse": "unselected",
+     "veteran": "unselected",
+     "parent": "unselected",
+     "refugee or immigrant": "unselected",
+     "none of the above": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  }
+ ]
+}

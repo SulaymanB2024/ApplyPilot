@@ -1,0 +1,7 @@
+{"verdicts": [
+  {"case": 1, "verdict": "neither", "correct": {"category": "drafted"}, "rule": "A10 / A7 / 1.8", "why": "Asking which office location the applicant could work from or relocate to is a choice of places, not a yes/no on willingness; the group is required (group_required true), so A10 makes it drafted."},
+  {"case": 2, "verdict": "B", "rule": "2.6 / section 3 'City, current location' / 1.5", "why": "Section 3's text answer for current location is exactly \"San Francisco\"; rule 1.5's format clause covers the listed date formats (change log: 'dates follow a format stated in the label'), and 'San Francisco, California' is only the choice-answer wording."},
+  {"case": 3, "verdict": "A", "rule": "2.6 / section 3 'City, current location' / 1.5", "why": "Section 3's text answer for current location is exactly \"San Francisco\"; rule 1.5's format clause covers the listed date formats, and 'San Francisco, California' is only the choice-answer wording."},
+  {"case": 4, "verdict": "neither", "correct": {"category": "drafted"}, "rule": "A10 / A7 / 1.8", "why": "'Which office are you applying to?' is an office choice, and the group is required (group_required true), so A10 makes it drafted; neither members row applies."},
+  {"case": 5, "verdict": "neither", "correct": {"category": "drafted"}, "rule": "A10 / A7 / 1.8", "why": "'Which office are you applying to?' is an office choice, and the group is required (group_required true), so A10 makes it drafted; neither members row applies."}
+]}

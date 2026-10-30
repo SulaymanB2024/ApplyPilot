@@ -1,0 +1,528 @@
+{
+ "cases": [
+  {
+   "case": 1,
+   "kind": "one answer",
+   "benchmark_id": "d2c-a02",
+   "question": "this role requires commuting to our new york or san francisco office three days per week. which location would you be able to work from or relocate to?",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Distyl",
+    "title": "People Operations & Recruiting Coordinator ",
+    "location": "San Francisco, California, USA"
+   },
+   "controls": [
+    {
+     "control_type": "radio",
+     "label": "San Francisco",
+     "section_heading": "This role requires commuting to our New York or San Francisco office three days per week. Which location would you be able to work from or relocate to?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco",
+      "New York",
+      "I would not be able to work from or relocate to either office location"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "New York",
+     "section_heading": "This role requires commuting to our New York or San Francisco office three days per week. Which location would you be able to work from or relocate to?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco",
+      "New York",
+      "I would not be able to work from or relocate to either office location"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "I would not be able to work from or relocate to either office location",
+     "section_heading": "This role requires commuting to our New York or San Francisco office three days per week. Which location would you be able to work from or relocate to?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco",
+      "New York",
+      "I would not be able to work from or relocate to either office location"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "name pronunciation",
+     "text"
+    ],
+    [
+     "preferred pronouns",
+     "radio"
+    ],
+    [
+     "preferred pronouns",
+     "radio"
+    ],
+    [
+     "preferred pronouns",
+     "radio"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "linkedin",
+     "text"
+    ],
+    [
+     "github",
+     "text"
+    ],
+    [
+     "personal website",
+     "text"
+    ],
+    [
+     "this role requires commuting to our new york or san francisco office three days per week. which location would you be ab",
+     "radio"
+    ],
+    [
+     "this role requires commuting to our new york or san francisco office three days per week. which location would you be ab",
+     "radio"
+    ],
+    [
+     "this role requires commuting to our new york or san francisco office three days per week. which location would you be ab",
+     "radio"
+    ],
+    [
+     "are you authorized to work in the u.s.?",
+     "radio"
+    ],
+    [
+     "are you authorized to work in the u.s.?",
+     "radio"
+    ],
+    [
+     "will you now, or in the future, require sponsorship for an immigration-related employment benefit (e.g., h-1b, o-1, tn, ",
+     "radio"
+    ],
+    [
+     "will you now, or in the future, require sponsorship for an immigration-related employment benefit (e.g., h-1b, o-1, tn, ",
+     "radio"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "members": {
+     "san francisco": "selected",
+     "new york": "unselected",
+     "i would not be able to work from or relocate to either office location": "unselected"
+    }
+   }
+  },
+  {
+   "case": 2,
+   "kind": "two answers",
+   "benchmark_id": "d2c-a09",
+   "question": "where are you currently located? (city, state)",
+   "posting": {
+    "ats": "ashby",
+    "employer": "LangChain",
+    "title": "Deployed Engineer (Early Career-NYC)",
+    "location": "New York, New York, United States"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "Where are you currently located? (City, State)",
+     "section_heading": "Where are you currently located? (City, State)",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "linkedin url",
+     "url"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "where are you currently located? (city, state)",
+     "text"
+    ],
+    [
+     "if applying for bay area or nyc metro role, are you available to work onsite at the corporate office?",
+     "button-choice"
+    ],
+    [
+     "please describe any experience you have working directly with customers. if you're a new/recent grad, feel free to highl",
+     "text"
+    ],
+    [
+     "have you designed agent-based or llm-powered applications?",
+     "button-choice"
+    ],
+    [
+     "have you built ai agents, especially using langchain, langgraph, or similar frameworks?",
+     "button-choice"
+    ],
+    [
+     "have you shipped and operated production software? (not required)",
+     "button-choice"
+    ],
+    [
+     "feel free to share any additional context on your responses above, or anything else you’d like us to know about your exp",
+     "textarea"
+    ],
+    [
+     "how did you hear about this opportunity?",
+     "custom-dropdown"
+    ],
+    [
+     "if referred by a current employee, please share their name here",
+     "text"
+    ],
+    [
+     "will you now or in the future require employer sponsorship to obtain or maintain authorization to work in the united sta",
+     "button-choice"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "San Francisco, California"
+   },
+   "B": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "case": 3,
+   "kind": "two answers",
+   "benchmark_id": "d2c-a10",
+   "question": "where are you currently located? (city, state)",
+   "posting": {
+    "ats": "ashby",
+    "employer": "LangChain",
+    "title": "Deployed Engineer (Early Career- SF)",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "Where are you currently located? (City, State)",
+     "section_heading": "Where are you currently located? (City, State)",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "linkedin url",
+     "url"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "where are you currently located? (city, state)",
+     "text"
+    ],
+    [
+     "if applying for bay area or nyc metro role, are you available to work onsite at the corporate office?",
+     "button-choice"
+    ],
+    [
+     "please describe any experience you have working directly with customers. if you're a new/recent grad, feel free to highl",
+     "text"
+    ],
+    [
+     "have you designed agent-based or llm-powered applications?",
+     "button-choice"
+    ],
+    [
+     "have you built ai agents, especially using langchain, langgraph, or similar frameworks?",
+     "button-choice"
+    ],
+    [
+     "have you shipped and operated production software? (not required)",
+     "button-choice"
+    ],
+    [
+     "feel free to share any additional context on your responses above, or anything else you’d like us to know about your exp",
+     "textarea"
+    ],
+    [
+     "how did you hear about this opportunity?",
+     "custom-dropdown"
+    ],
+    [
+     "if referred by a current employee, please share their name here",
+     "text"
+    ],
+    [
+     "will you now or in the future require employer sponsorship to obtain or maintain authorization to work in the united sta",
+     "button-choice"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "San Francisco"
+   },
+   "B": {
+    "category": "expected",
+    "answer": "San Francisco, California"
+   }
+  },
+  {
+   "case": 4,
+   "kind": "two answers",
+   "benchmark_id": "d2c-a18",
+   "question": "which office are you applying to? (select both if appropriate)",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Mercor",
+    "title": "Strategic Project Associate",
+    "location": "San Francisco, California, United States"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "San Francisco HQ - 181 Fremont Street",
+     "section_heading": "Which office are you applying to? (Select both if appropriate)",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco HQ - 181 Fremont Street",
+      "New York City - 1 World Trade"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "New York City - 1 World Trade",
+     "section_heading": "Which office are you applying to? (Select both if appropriate)",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco HQ - 181 Fremont Street",
+      "New York City - 1 World Trade"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "where are you currently located?",
+     "location-autocomplete"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "button-choice"
+    ],
+    [
+     "will you require work sponsorship now and/or in the future?",
+     "button-choice"
+    ],
+    [
+     "mercor follows an on-site work culture. are you willing to work in the office monday-friday?",
+     "button-choice"
+    ],
+    [
+     "what is your earliest potential start date?",
+     "text"
+    ],
+    [
+     "are you located in san francisco or nyc, and/or willing to relocate?",
+     "button-choice"
+    ],
+    [
+     "which office are you applying to? (select both if appropriate)",
+     "checkbox"
+    ],
+    [
+     "which office are you applying to? (select both if appropriate)",
+     "checkbox"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "members": {
+     "san francisco hq - 181 fremont street": "selected",
+     "new york city - 1 world trade": "selected"
+    }
+   },
+   "B": {
+    "category": "expected",
+    "members": {
+     "san francisco hq - 181 fremont street": "selected",
+     "new york city - 1 world trade": "unselected"
+    }
+   }
+  },
+  {
+   "case": 5,
+   "kind": "two answers",
+   "benchmark_id": "d2c-a19",
+   "question": "which office are you applying to? (select both if appropriate)",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Mercor",
+    "title": "GTM Associate",
+    "location": "San Francisco, California, United States"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "San Francisco HQ - 181 Fremont Street",
+     "section_heading": "Which office are you applying to? (Select both if appropriate)",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco HQ - 181 Fremont Street",
+      "New York City - 1 World Trade"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "New York City - 1 World Trade",
+     "section_heading": "Which office are you applying to? (Select both if appropriate)",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco HQ - 181 Fremont Street",
+      "New York City - 1 World Trade"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "where are you currently located?",
+     "location-autocomplete"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "button-choice"
+    ],
+    [
+     "will you require work sponsorship now and/or in the future?",
+     "button-choice"
+    ],
+    [
+     "mercor follows an on-site work culture. are you willing to work in the office monday-friday?",
+     "button-choice"
+    ],
+    [
+     "what is your earliest potential start date?",
+     "text"
+    ],
+    [
+     "are you located in san francisco or nyc, and/or willing to relocate?",
+     "button-choice"
+    ],
+    [
+     "which office are you applying to? (select both if appropriate)",
+     "checkbox"
+    ],
+    [
+     "which office are you applying to? (select both if appropriate)",
+     "checkbox"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "members": {
+     "san francisco hq - 181 fremont street": "selected",
+     "new york city - 1 world trade": "selected"
+    }
+   },
+   "B": {
+    "category": "expected",
+    "members": {
+     "san francisco hq - 181 fremont street": "selected",
+     "new york city - 1 world trade": "unselected"
+    }
+   }
+  }
+ ]
+}
