@@ -75,11 +75,12 @@ APPS: dict[str, dict[str, list[str]]] = {}  # multipage applications in progress
 
 
 def multipage_step(job: dict, index: int, app: str) -> bytes:
-    """A Workday-style page: one step per URL, "Save and Continue" posts it and loads the next."""
+    """A Workday-style page: one step per URL. "Save and Continue" is a type="button" whose script saves the step
+    and loads the next, as on real Workday; only the last step's Submit is a submit control."""
     step, last = job["steps"][index], index == len(job["steps"]) - 1
     fields = "".join(field_html(f) for f in step.get("fields", []))
     button = ('<button type="submit" id="submit">Submit</button>' if last
-              else '<button type="submit" class="continue">Save and Continue</button>')
+              else '<button type="button" class="continue">Save and Continue</button>')
     progress = " › ".join(("<b>" + html.escape(s["title"]) + "</b>") if i == index else html.escape(s["title"])
                           for i, s in enumerate(job["steps"]))
     body = (f'<h1>{html.escape(job["title"])} — {html.escape(job["employer"])}</h1><nav>{progress}</nav>'
@@ -118,9 +119,12 @@ SCRIPT = """
 <script>
 const steps=[...document.querySelectorAll('.step')];
 function show(i){steps.forEach((s,j)=>s.classList.toggle('active',i===j));}
-document.querySelectorAll('.next').forEach(b=>b.onclick=()=>{const s=steps[+b.dataset.step];
-  const bad=[...s.querySelectorAll('input,select,textarea')].filter(e=>!e.closest('[hidden]')&&(e.type==='hidden'?(e.required&&!e.value):!e.checkValidity()));
+function invalid(s){return [...s.querySelectorAll('input,select,textarea')].filter(e=>!e.closest('[hidden]')&&(e.type==='hidden'?(e.required&&!e.value):!e.checkValidity()));}
+document.querySelectorAll('.next').forEach(b=>b.onclick=()=>{const bad=invalid(steps[+b.dataset.step]);
   if(bad.length){bad[0].reportValidity();return;} show(+b.dataset.step+1);});
+document.querySelectorAll('.continue').forEach(b=>b.onclick=()=>{const f=b.form,bad=invalid(f);
+  if(bad.length){bad[0].reportValidity();return;}
+  fetch(f.action,{method:'POST',body:new FormData(f)}).then(r=>{location.href=r.url;});});
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show(+b.dataset.step-1));
 document.querySelectorAll('.combo').forEach(c=>{const b=c.querySelector('[role=combobox]'),l=c.querySelector('[role=listbox]'),h=c.querySelector('input[type=hidden]');
   b.onclick=()=>{l.hidden=!l.hidden;b.setAttribute('aria-expanded',!l.hidden);};

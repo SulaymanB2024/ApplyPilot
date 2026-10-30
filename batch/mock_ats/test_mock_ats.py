@@ -81,7 +81,8 @@ class MockATS(unittest.TestCase):
         self.assertIn('role="combobox"', embedded)
         self.assertIn('aria-autocomplete="list"', embedded)
         first = self.get("/jobs/wd-1/apply")                 # redirected to step 0 of a page-per-step flow
-        self.assertIn("Save and Continue", first)
+        self.assertIn('<button type="button" class="continue">Save and Continue</button>', first)
+        self.assertNotIn('type="submit"', first)            # as on real Workday, only the final Submit submits
 
     def test_perfect_submissions_score_100(self):
         for job in server.JOBS:
