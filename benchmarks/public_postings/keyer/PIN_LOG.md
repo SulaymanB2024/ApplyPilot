@@ -287,3 +287,16 @@ Ashby `3f716fa6…`; 28, 40 and 30 postings). Procedure:
 - Then the 20% third-key audit per ATS, with disagreements and a seeded 10% of agreeing rows
   adjudicated. Freeze at ≥98%.
 
+## Review rulings (10-30, ~15:00 Mac time): fully adjudicated gate keys for Greenhouse and Ashby; A10
+
+- **DEV-2 check Greenhouse and Ashby: fully adjudicated.** Every row keyed by two independent subagents
+  plus an unlabelled adjudicator; no keyer row and no hand row in the gate key. The two keys per row
+  come from (i) the flagged-row double keying already running (v4 + v4a) and (ii) fresh full-coverage
+  keyers for every other row (v4 + v4a + v4c). Rows naming office or location choices are always sent
+  to the adjudicator, so A10 decides them whichever keyers saw it. Sealed-2 Greenhouse and Ashby follow
+  the same mode (v1 alone is not a gate key); Sealed-2 Lever keeps v2 + double-keyed flagged rows.
+- **Lever:** v2 accepted at 98.1%; the DEV-2 check Lever key `42cc4755…` is the gate key.
+- **Addendum C (A10, office and location choices):** `RULES_ADDENDUM_v4c.md`, SHA-256
+  `0559ed374baad297718042025df01bb47d59d015aaa2ee37a56025a7d41b2782`. Drafted if required, blank if
+  optional (rule 2.11's pattern), unless the profile states a preference; measured rows stay as scored.
+

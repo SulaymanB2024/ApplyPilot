@@ -177,6 +177,64 @@ def command_driver(template: str, timeout: int) -> Driver:
     return run
 
 
+def _column(row: dict, *names: str) -> str:
+    for key, value in row.items():
+        if re.sub(r"[^a-z]", "", key.casefold()) in names and value:
+            return value
+    return ""
+
+
+def _queue_rows(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text())
+    if isinstance(data, dict):
+        data = data.get("rows") or data.get("queue") or list(data.values())
+    return [row for row in data if isinstance(row, dict)]
+
+
+def assist_driver(python: str, assist: str, queue: Path, mode: str, fictional: bool, plan: bool, timeout: int) -> Driver:
+    """Drives ApplyPilot's assist.py per URL (contract from the ApplyPilot session, 10-30).
+
+    `plan-url URL --employer E --title T --location L --json OUT` (read-only, headless) or
+    `afill-url URL ... offline|model` (fills one posting in its own background tab, never submits, and
+    appends a row to the queue: fields, filled_verified, left_for_you, problems, ...). `--fictional` uses
+    the fictional applicant and its own browser profile. assist.py never submits, so neither does this
+    driver: a submitted row can only come from the applicant.
+    """
+    def run(url: str, row: dict, submit: bool) -> Fill:
+        context = ["--employer", _column(row, "employer", "company", "companyname") or "unknown",
+                   "--title", _column(row, "title", "role", "position", "jobtitle") or "unknown",
+                   "--location", _column(row, "location", "city", "joblocation") or ""]
+        extra = ["--fictional"] if fictional else []
+        with tempfile.TemporaryDirectory() as scratch:
+            out = Path(scratch) / "plan.json"
+            command = ([python, assist, "plan-url", url, *context, "--json", str(out), *extra] if plan
+                       else [python, assist, "afill-url", url, *context, mode, *extra])
+            try:
+                done = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+            except subprocess.TimeoutExpired:
+                return Fill("error", detail=f"timed out after {timeout}s")
+            if done.returncode != 0:
+                tail = (done.stderr or done.stdout or "").strip().splitlines()[-1:] or [""]
+                return Fill("error", detail=f"exit {done.returncode}: {tail[0][:200]}")
+            if plan:
+                fields = json.loads(out.read_text()) if out.exists() else []
+                fields = fields.get("fields", fields) if isinstance(fields, dict) else fields
+                auto = [f for f in fields if str(f.get("state", "")).casefold() in {"planned", "fillable", "filled", "automatic"}]
+                left = [str(f.get("label", "")) for f in fields if f.get("required") and f not in auto]
+                return Fill("filled", len(fields), len(auto), 0, left, detail="plan only (read-only)")
+        rows = [r for r in _queue_rows(queue) if canonical(str(r.get("url", ""))) == canonical(url)]
+        if not rows:
+            return Fill("error", detail="afill-url wrote no queue row for this URL")
+        last = max(rows, key=lambda r: str(r.get("filled_at", "")))
+        left = [str(x) for x in (last.get("left_for_you") or [])]
+        problems = "; ".join(str(x) for x in (last.get("problems") or []))[:300]
+        filled = int(last.get("filled_verified", 0))
+        return Fill("filled", int(last.get("fields", 0)), filled, filled, left, detail=problems)
+    return run
+
+
 # --------------------------------------------------------------------------- the run
 
 @dataclass
@@ -277,7 +335,14 @@ def summary(results: list[Result]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("sheet", type=Path)
-    parser.add_argument("--fill-cmd", required=True, help="command template with {url}, {out} and optional {submit}")
+    parser.add_argument("--fill-cmd", help="command template with {url}, {out} and optional {submit}")
+    parser.add_argument("--assist", help="path to ApplyPilot's assist.py (instead of --fill-cmd)")
+    parser.add_argument("--assist-python", default=sys.executable)
+    parser.add_argument("--assist-queue", type=Path,
+                        default=Path.home() / "Library/Application Support/applypilot/assist-queue.json")
+    parser.add_argument("--assist-mode", choices=("offline", "model"), default="offline")
+    parser.add_argument("--fictional", action="store_true", help="assist: the fictional applicant and its own profile")
+    parser.add_argument("--plan", action="store_true", help="assist: read-only plan-url, nothing typed")
     parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--submit", action="store_true", help="allow submitting when every gate passes")
     parser.add_argument("--submit-ats", default="", help="comma-separated ATS names allowed to submit")
@@ -285,7 +350,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--redo", action="store_true", help="re-run jobs already ready for review")
     args = parser.parse_args(argv)
     args.submit_ats = {name.strip() for name in args.submit_ats.split(",") if name.strip()}
-    results = run(args.sheet, command_driver(args.fill_cmd, args.timeout), args)
+    if bool(args.fill_cmd) == bool(args.assist):
+        parser.error("give exactly one of --fill-cmd or --assist")
+    driver = (command_driver(args.fill_cmd, args.timeout) if args.fill_cmd else
+              assist_driver(args.assist_python, args.assist, args.assist_queue, args.assist_mode, args.fictional,
+                            args.plan, args.timeout))
+    results = run(args.sheet, driver, args)
     print(summary(results))
     return 0
 
