@@ -173,17 +173,17 @@ class AssistedPolicy:
                         return offered
                 return None
             return name.title() if name.islower() else name
-        if _AVAILABLE_CITIES.search(question) and job.location and profile.relocation.willing:
-            # The city the posting itself is in: the offered option naming it, or its name when the
-            # options load only once the list is opened.
-            if not proposal.options:
-                city = job.location.split(";")[0].split(",")[0].strip()
-                return None if not city or re.search(r"\bremote\b", city, re.I) else city
+        # Accuracy before coverage (review, Oct 30): a multi-select whose options weren't captured is
+        # asked, never filled with a guessed option.
+        if proposal.control_type == "multi-select" and not proposal.options:
+            return None
+        if _AVAILABLE_CITIES.search(question) and proposal.options and job.location and profile.relocation.willing:
+            # The offered city the posting itself is in.
             offered = [option for option in proposal.options
                        if option.strip() and option.strip().casefold() in job.location.casefold()]
             return offered[0] if len(offered) == 1 else None
-        if _LANGUAGES.search(question) and profile.screening.languages:
-            # The languages he lists; a list that loads on open gets the first, matched when it opens.
+        if _LANGUAGES.search(question) and proposal.options and profile.screening.languages:
+            # The language he lists, when the list offers it.
             return _choice(proposal.options, profile.screening.languages[0])
         return None
 
