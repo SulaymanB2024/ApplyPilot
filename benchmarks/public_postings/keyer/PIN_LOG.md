@@ -195,3 +195,20 @@ Third-key audit samples (`audit_keys.py sample`, unchanged): Greenhouse 90 of 44
 agreement; disagreements and a seeded 10% of agreeing rows also go to the adjudicator (review's
 shared-error check).
 
+### Keyer version 2 (Lever), frozen before its blind draw
+
+`rules_keyer_v2.py` SHA-256 `d18e583db350fd0c473953330daf83ac5494731cbd507c7ac0a3ca9b0ddb2cf9`; tests `test_rules_keyer_v2.py`
+`ae64e31ec57f773d306b9dfb3688449e1c8da222d34ed678bdc8b88f7af0860e` (34 pass: every v1 test run against v2, plus 8 for the changes). Keyer v1 is untouched
+(`9f545c38…`). Changes, all precision:
+- a section 3 answer on a question over 120 characters, or one asking two questions, is flagged;
+- permanent or legal right to work is decided before sponsorship;
+- a completion date ("when do you expect to complete your degree") is graduation, before the degree rows;
+- a relocation plan is 2.7; commuting distance and "where you currently reside" questions are flagged;
+- a "Yes" option that asserts where the applicant lives is flagged;
+- sharing the resume with other teams, offices or companies is a 2.5 opt-in ("No");
+- v1's extra 2.2 wording "If you are … other/yes/no" (not in 2.2's list) is removed; "N/A" no longer counts as "No".
+
+Written and checked on studied rows only (the development pool and the 480 measured rows). On those,
+v2 changes 2 keyed rows (both v1 errors, now right) and flags 91 more (Greenhouse 45, Lever 27, Ashby
+19); it unflags none.
+
