@@ -1,0 +1,1387 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "heldout-19",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "are you legally authorized to work in the country where this role is located, for any employer?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "graduation date",
+   "row": {
+    "category": "expected",
+    "answer": "May 2027"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "how many prior internships have you had?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "if you selected “other,” please provide additional details.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "legal first and last name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "please indicate all locations that you would be interested in relocating to for this position.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "preferred last name",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 days per week as part of harvey’s hybrid work model. are you currently based in the listed location and able to work in person 3 days per week?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i’m based in this location and able to work from the office 3 days per week": "selected",
+     "no, i’m not based in this location but willing to relocate": "unselected",
+     "no, i’m only able to work remotely": "unselected",
+     "other (optional context)": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "university",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "why are you interested in working at harvey?",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Harvey as a Software Engineer, New Grad (2027"
+   }
+  },
+  {
+   "benchmark_id": "heldout-19",
+   "question": "will you now or will you in the future require employment visa sponsorship?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i will require harvey to sponsor my employment": "unselected",
+     "no, i do not require sponsorship to work in the country where this role is located": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "are you legally authorized to work in the country where this role is located, for any employer?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "degree type",
+   "row": {
+    "category": "expected",
+    "members": {
+     "undergraduate/bachelor's": "selected",
+     "master's": "unselected",
+     "phd": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "github link",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "graduation date",
+   "row": {
+    "category": "expected",
+    "answer": "May 2027"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "how many prior internships have you had?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "if you selected “other,” please provide additional details.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "legal first and last name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "linkedin",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "please indicate all locations that you would be interested in relocating to for this position.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "please indicate which quarter you would be able to start work for this position.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "q1: january 2027 - march 2027": "unselected",
+     "q2: april 2027 - june 2027": "selected",
+     "q3: july 2027 - september 2027": "unselected",
+     "q4: october 2027 - december 2027": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 days per week as part of harvey’s hybrid work model. are you currently based in the listed location and able to work in person 3 days per week?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i’m based in this location and able to work from the office 3 days per week": "unselected",
+     "no, i’m not based in this location but willing to relocate": "selected",
+     "no, i’m only able to work remotely": "unselected",
+     "other (optional context)": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "what type of work are you most interested in? select 2.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "where was your last internship?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-20",
+   "question": "why are you interested in working at harvey?",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Harvey as a Software Engineer, New Grad (2027"
+   }
+  },
+  {
+   "benchmark_id": "heldout-21",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-21",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-21",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-21",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "are you excited to work in-office five days a week?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "are you legally authorized to work in the country where this role is located?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "first and last name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "github or personal website",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "have you attended one of our recent events? if so, please note which event.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "how did you hear about decagon?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "blog or news article": "unselected",
+     "career center": "unselected",
+     "company website": "unselected",
+     "current employee": "unselected",
+     "event": "unselected",
+     "linkedin": "selected",
+     "other": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "if applicable, please provide a recent transcript of your graduate studies",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "if you have a deadline from another company, please let us know 1) the company name(s) and 2) the date(s) of your deadline(s), and we'll do our best to move at a pace that works with your timeline.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "please provide a transcript of your undergraduate studies",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "please select which office(s) you are interested in.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "what is your gpa?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-22",
+   "question": "will you now or in the future require visa sponsorship to work in the country where this role is located?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-23",
+   "question": "are you legally authorized to work in the country where this role is located?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-23",
+   "question": "linkedin",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-23",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-23",
+   "question": "will you now or in the future require visa sponsorship to work in the country this role is located?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-24",
+   "question": "anticipated graduation date?",
+   "row": {
+    "category": "expected",
+    "answer": "May 2027"
+   }
+  },
+  {
+   "benchmark_id": "heldout-24",
+   "question": "are you willing to move to new york and work with us in-person?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-24",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-24",
+   "question": "tell us about a hobby, passion, or obsession outside of engineering that has unexpectedly shaped how you think or work?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-24",
+   "question": "your urls [optional]",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-25",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-25",
+   "question": "are you willing to move to new york and work with us in-person?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-25",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-25",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-25",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-25",
+   "question": "what have you been obsessed with outside of work that shaped who you are professionally?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-25",
+   "question": "what team sports did you play in high school - college?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-25",
+   "question": "what's a situation you faced in your life that only persistence could solve?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "additional documents",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "are you authorized to work lawfully in the united states for ibotta?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "education history",
+   "row": {
+    "category": "expected",
+    "members": {
+     "still student?": "selected"
+    },
+    "by_label": {
+     "school": {
+      "category": "expected",
+      "answer": "University of Oxford"
+     },
+     "field of study": {
+      "category": "expected",
+      "answer": "Computer Science"
+     },
+     "end date": {
+      "category": "expected",
+      "answer": "May"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "members": {
+     "male": "unselected",
+     "female": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "have you worked for ibotta previously?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "how did you hear about us?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "members": {
+     "hispanic or latino": "unselected",
+     "white (not hispanic or latino)": "unselected",
+     "black or african american (not hispanic or latino)": "unselected",
+     "native hawaiian or other pacific islander (not hispanic or latino)": "unselected",
+     "asian (not hispanic or latino)": "unselected",
+     "american indian or alaska native (not hispanic or latino)": "unselected",
+     "two or more races (not hispanic or latino)": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-26",
+   "question": "what are your compensation expectations?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "heldout-27",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-27",
+   "question": "are you authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, but i will need visa sponsorship in the future": "unselected",
+     "yes, but i will need a visa transfer": "unselected",
+     "yes": "selected",
+     "no, i can't legally work in the us yet": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-27",
+   "question": "can you work on-site in san francisco during the week?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-27",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-27",
+   "question": "linkedin?",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-27",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "are you at least 18 years of age?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "how many years of relevant professional experience do you have?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "if not currently in the bay area, are you willing to relocate near our foster city, ca office?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "replit profile url",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "what excites you about replit?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-28",
+   "question": "will you now, or in the future, require sponsorship for employment visa status (e.g. h-1b visa status)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2a-03",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-03",
+   "question": "are you legally authorized to work in the united states for any employer?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2a-03",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2a-03",
+   "question": "full legal name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2a-03",
+   "question": "i acknowledge that gecko has an in-office culture, and that i am willing and able to work in the office location listed on the job description.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i am able and willing to work in the office location listed in the job description.": "selected",
+     "no, i am unable and/or unwilling to work in the office location listed in the job description.": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2a-03",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-03",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i identify as one or more of the classifications of protected veteran listed above": "unselected",
+     "i am not a protected veteran": "unselected",
+     "i decline to self-identify for protected veteran status": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-03",
+   "question": "will you now or will you in the future require employment visa sponsorship?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2a-06",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-06",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-06",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2a-06",
+   "question": "prior government employment?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2a-06",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "members": {
+     "hispanic or latino": "unselected",
+     "white (not hispanic or latino)": "unselected",
+     "black or african american (not hispanic or latino)": "unselected",
+     "native hawaiian or other pacific islander (not hispanic or latino)": "unselected",
+     "asian (not hispanic or latino)": "unselected",
+     "american indian or alaska native (not hispanic or latino)": "unselected",
+     "two or more races (not hispanic or latino)": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-06",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "s2a-08",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-08",
+   "question": "are you a protected veteran?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "no, i am not a protected veteran": "unselected",
+     "yes, i identify as one or more of the classifications of a protected veteran": "unselected",
+     "i don't wish to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-08",
+   "question": "are you legally authorized to work in the united states? (yes/no)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2a-08",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i have a disability, or have had one in the past": "unselected",
+     "i do not have a disability and have not had one in the past": "unselected",
+     "i do not want to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-08",
+   "question": "it's ok to text me updates on my application.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2a-08",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "s2a-08",
+   "question": "will you now or in the future require sponsorship for employment visa status (e.g., h-1b, tn, etc.)?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2a-09",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-09",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2a-09",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2a-09",
+   "question": "race / ethnicity",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-09",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "current/last company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "github",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "have you ever been previously employed by plaid, quovo or cognito?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "other url",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes - i consent to receiving text messages": "unselected",
+     "no - i do not consent to receiving text messages": "selected"
+    },
+    "by_label": {
+     "phone number": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "preferred location (in office)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-15",
+   "question": "will you now or in the future require plaid to provide immigration-related support or sponsorship in order to employ you?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2a-20",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "members": {
+     "male": "unselected",
+     "female": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-20",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2a-20",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2a-20",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-20",
+   "question": "this role will be based in our new york or san francisco office, 4 days per week. please confirm you are open to being in office in that capacity.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2a-20",
+   "question": "your pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-23",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-23",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2a-23",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2a-23",
+   "question": "do you have experiance supporting difussion modles in a production setting?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2a-23",
+   "question": "email address",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2a-23",
+   "question": "full legal name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "s2a-23",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2a-28",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-28",
+   "question": "additional information",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-28",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2a-28",
+   "question": "github",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "s2a-28",
+   "question": "google scholar",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2a-28",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes - i consent to receiving text messages": "unselected",
+     "no - i do not consent to receiving text messages": "selected"
+    },
+    "by_label": {
+     "phone number": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2a-28",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2a-28",
+   "question": "when can you start a new role?",
+   "row": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  }
+ ]
+}

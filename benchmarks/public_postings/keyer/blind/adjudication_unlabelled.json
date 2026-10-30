@@ -1,0 +1,2488 @@
+{
+ "seed": "79c74ae86d70b4c8",
+ "cases": [
+  {
+   "case": 1,
+   "benchmark_id": "heldout-13",
+   "question": "if you selected other, please specify below",
+   "posting": {
+    "ats": "lever",
+    "employer": "Shieldai",
+    "title": "Summer 2027 - Software Engineer Intern",
+    "location": "San Diego, California / Washington, D.C. / Dallas, Texas / Seattle, Washington"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "",
+     "section_heading": "If you selected Other, please specify below:\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    },
+    {
+     "control_type": "text",
+     "label": "",
+     "section_heading": "If you selected Other, please specify below:",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "are you authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "will you require sponsorship for employment now or in the future?",
+     "radio"
+    ],
+    [
+     "will you require sponsorship for employment now or in the future?",
+     "radio"
+    ],
+    [
+     "if yes, what type of sponsorship?",
+     "textarea"
+    ],
+    [
+     "this position may require access to information and technology that is subject to export controls, such as ear. are you ",
+     "radio"
+    ],
+    [
+     "this position may require access to information and technology that is subject to export controls, such as ear. are you ",
+     "radio"
+    ],
+    [
+     "this position may require access to information and technology that is subject to export controls, such as ear. are you ",
+     "radio"
+    ],
+    [
+     "this position may require access to information and technology that is subject to export controls, such as ear. are you ",
+     "radio"
+    ],
+    [
+     "if you selected \"a protected individual\" or \"other\" to the above question, please explain further.",
+     "textarea"
+    ],
+    [
+     "please state your full legal name",
+     "text"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "if \"industry conference\" or \"other,\" please provide more details",
+     "textarea"
+    ],
+    [
+     "shield ai provides technology, services, and support to the united states military and allied forces with their various ",
+     "radio"
+    ],
+    [
+     "shield ai provides technology, services, and support to the united states military and allied forces with their various ",
+     "radio"
+    ],
+    [
+     "shield ai provides technology, services, and support to the united states military and allied forces with their various ",
+     "radio"
+    ],
+    [
+     "(optional) if you selected other or would like to expand on the above, feel free to do so below",
+     "textarea"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "optional comments on gpa",
+     "textarea"
+    ],
+    [
+     "current school or university",
+     "custom-dropdown"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "if you selected other, please specify below",
+     "text"
+    ],
+    [
+     "when did you begin your current degree program? please answer in mm/yyyy format (e.g. 08/2022)",
+     "text"
+    ],
+    [
+     "when do you expect to complete your current degree program? please answer in mm/yyyy format (e.g. 08/2022)",
+     "text"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "if you selected other, please specify below",
+     "text"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "if you selected other above, please specify below",
+     "text"
+    ],
+    [
+     "tell us about your two strongest technical accomplishments from school or past internships. choose examples that best sh",
+     "textarea"
+    ],
+    [
+     "shield ai's mission is to protect service members and civilians with intelligent systems, and our values center on doing",
+     "textarea"
+    ],
+    [
+     "which of our office(s) would you be willing to work from/relocate to? select all that apply",
+     "radio"
+    ],
+    [
+     "which of our office(s) would you be willing to work from/relocate to? select all that apply",
+     "radio"
+    ],
+    [
+     "which of our office(s) would you be willing to work from/relocate to? select all that apply",
+     "radio"
+    ],
+    [
+     "which of our office(s) would you be willing to work from/relocate to? select all that apply",
+     "radio"
+    ],
+    [
+     "if you're interested in software development roles, please breifly describe your c++ experience",
+     "textarea"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "drafted",
+    "by_label": {
+     "": {
+      "category": "drafted"
+     }
+    }
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 2,
+   "benchmark_id": "heldout-13",
+   "question": "when do you expect to complete your current degree program? please answer in mm/yyyy format (e.g. 08/2022)",
+   "posting": {
+    "ats": "lever",
+    "employer": "Shieldai",
+    "title": "Summer 2027 - Software Engineer Intern",
+    "location": "San Diego, California / Washington, D.C. / Dallas, Texas / Seattle, Washington"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "",
+     "section_heading": "When do you expect to complete your current degree program? Please answer in MM/YYYY format (e.g. 08/2022)\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "are you authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "will you require sponsorship for employment now or in the future?",
+     "radio"
+    ],
+    [
+     "will you require sponsorship for employment now or in the future?",
+     "radio"
+    ],
+    [
+     "if yes, what type of sponsorship?",
+     "textarea"
+    ],
+    [
+     "this position may require access to information and technology that is subject to export controls, such as ear. are you ",
+     "radio"
+    ],
+    [
+     "this position may require access to information and technology that is subject to export controls, such as ear. are you ",
+     "radio"
+    ],
+    [
+     "this position may require access to information and technology that is subject to export controls, such as ear. are you ",
+     "radio"
+    ],
+    [
+     "this position may require access to information and technology that is subject to export controls, such as ear. are you ",
+     "radio"
+    ],
+    [
+     "if you selected \"a protected individual\" or \"other\" to the above question, please explain further.",
+     "textarea"
+    ],
+    [
+     "please state your full legal name",
+     "text"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "how did you hear about us?",
+     "radio"
+    ],
+    [
+     "if \"industry conference\" or \"other,\" please provide more details",
+     "textarea"
+    ],
+    [
+     "shield ai provides technology, services, and support to the united states military and allied forces with their various ",
+     "radio"
+    ],
+    [
+     "shield ai provides technology, services, and support to the united states military and allied forces with their various ",
+     "radio"
+    ],
+    [
+     "shield ai provides technology, services, and support to the united states military and allied forces with their various ",
+     "radio"
+    ],
+    [
+     "(optional) if you selected other or would like to expand on the above, feel free to do so below",
+     "textarea"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "if you are currently enrolled in or have graduated from a university within the past 24 months, what is your current or ",
+     "radio"
+    ],
+    [
+     "optional comments on gpa",
+     "textarea"
+    ],
+    [
+     "current school or university",
+     "custom-dropdown"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you currently pursuing?",
+     "radio"
+    ],
+    [
+     "if you selected other, please specify below",
+     "text"
+    ],
+    [
+     "when did you begin your current degree program? please answer in mm/yyyy format (e.g. 08/2022)",
+     "text"
+    ],
+    [
+     "when do you expect to complete your current degree program? please answer in mm/yyyy format (e.g. 08/2022)",
+     "text"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "which degrees have you already completed, if any? select all that apply.",
+     "checkbox"
+    ],
+    [
+     "if you selected other, please specify below",
+     "text"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "are you a member of any of the following student groups?",
+     "checkbox"
+    ],
+    [
+     "if you selected other above, please specify below",
+     "text"
+    ],
+    [
+     "tell us about your two strongest technical accomplishments from school or past internships. choose examples that best sh",
+     "textarea"
+    ],
+    [
+     "shield ai's mission is to protect service members and civilians with intelligent systems, and our values center on doing",
+     "textarea"
+    ],
+    [
+     "which of our office(s) would you be willing to work from/relocate to? select all that apply",
+     "radio"
+    ],
+    [
+     "which of our office(s) would you be willing to work from/relocate to? select all that apply",
+     "radio"
+    ],
+    [
+     "which of our office(s) would you be willing to work from/relocate to? select all that apply",
+     "radio"
+    ],
+    [
+     "which of our office(s) would you be willing to work from/relocate to? select all that apply",
+     "radio"
+    ],
+    [
+     "if you're interested in software development roles, please breifly describe your c++ experience",
+     "textarea"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   },
+   "B": {
+    "category": "expected",
+    "answer": "05/2027"
+   }
+  },
+  {
+   "case": 3,
+   "benchmark_id": "heldout-15",
+   "question": "do you have the permanent, legal right to work in the u.s.? (we are only able to evaluate us citizens and green card holders/permanent residents. we do not offer visa sponsorship, cpt, or opt.) if you do not meet this requirement, unfortunately you are ineligible for our program.",
+   "posting": {
+    "ats": "lever",
+    "employer": "Viget",
+    "title": "Software Developer Intern (2027)",
+    "location": "Boulder, CO"
+   },
+   "controls": [
+    {
+     "control_type": "radio",
+     "label": "Yes",
+     "section_heading": "Do you have the permanent, legal right to work in the U.S.? (We are only able to evaluate US citizens and green card holders/permanent residents. We do not offer visa sponsorship, CPT, or OPT.) If you do not meet this requirement, unfortunately you are ineligible for our program.\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "No",
+     "section_heading": "Do you have the permanent, legal right to work in the U.S.? (We are only able to evaluate US citizens and green card holders/permanent residents. We do not offer visa sponsorship, CPT, or OPT.) If you do not meet this requirement, unfortunately you are ineligible for our program.\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "portfolio / personal site url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "if you're comfortable sharing, let us know what pronouns you use so that we can address you correctly.",
+     "text"
+    ],
+    [
+     "during the internship evaluation process we expect you may use ai tools for research, preparation, and basic proofreadin",
+     "checkbox"
+    ],
+    [
+     "do you have the permanent, legal right to work in the u.s.? (we are only able to evaluate us citizens and green card hol",
+     "radio"
+    ],
+    [
+     "do you have the permanent, legal right to work in the u.s.? (we are only able to evaluate us citizens and green card hol",
+     "radio"
+    ],
+    [
+     "are you able to work from our boulder, co, office location? if not, unfortunately you are ineligible for our program.",
+     "radio"
+    ],
+    [
+     "are you able to work from our boulder, co, office location? if not, unfortunately you are ineligible for our program.",
+     "radio"
+    ],
+    [
+     "if you do not live near boulder, co, what is your plan for relocation during the internship? note: we do not provide hou",
+     "textarea"
+    ],
+    [
+     "are you able to participate in all 10 weeks of the program (june 7 - aug 13)?",
+     "radio"
+    ],
+    [
+     "are you able to participate in all 10 weeks of the program (june 7 - aug 13)?",
+     "radio"
+    ],
+    [
+     "are you able to commit to working a standard 40-hour, monday-friday work week during the program?",
+     "radio"
+    ],
+    [
+     "are you able to commit to working a standard 40-hour, monday-friday work week during the program?",
+     "radio"
+    ],
+    [
+     "if you’d like to elaborate on your eligibility - related to visa status, location, dates, or hours - please do so here.",
+     "textarea"
+    ],
+    [
+     "please record a ~2 minute video of yourself. introduce yourself and tell us why you want to spend the summer as a viget ",
+     "text"
+    ],
+    [
+     "what have you done so far to prepare for a career in your chosen discipline (product design, development, etc.)? give 1-",
+     "textarea"
+    ],
+    [
+     "choose one prompt and then complete this sentence: “one example of how i’ve [prompt] recently is…” prompt options: taken",
+     "textarea"
+    ],
+    [
+     "at viget, application developers build the back-end logic and data behind web applications using frameworks like ruby on",
+     "textarea"
+    ],
+    [
+     "briefly describe a recent web application you worked on. share specifics about the languages and frameworks used, the te",
+     "textarea"
+    ],
+    [
+     "what is one trend or advancement in web development that you're excited about? why? what have you done to learn about it",
+     "textarea"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "select-one"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   },
+   "B": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "case": 4,
+   "benchmark_id": "heldout-15",
+   "question": "if you do not live near boulder, co, what is your plan for relocation during the internship? note: we do not provide housing or cover relocation costs.",
+   "posting": {
+    "ats": "lever",
+    "employer": "Viget",
+    "title": "Software Developer Intern (2027)",
+    "location": "Boulder, CO"
+   },
+   "controls": [
+    {
+     "control_type": "textarea",
+     "label": "",
+     "section_heading": "If you do not live near Boulder, CO, what is your plan for relocation during the internship? Note: we do not provide housing or cover relocation costs.\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "portfolio / personal site url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "if you're comfortable sharing, let us know what pronouns you use so that we can address you correctly.",
+     "text"
+    ],
+    [
+     "during the internship evaluation process we expect you may use ai tools for research, preparation, and basic proofreadin",
+     "checkbox"
+    ],
+    [
+     "do you have the permanent, legal right to work in the u.s.? (we are only able to evaluate us citizens and green card hol",
+     "radio"
+    ],
+    [
+     "do you have the permanent, legal right to work in the u.s.? (we are only able to evaluate us citizens and green card hol",
+     "radio"
+    ],
+    [
+     "are you able to work from our boulder, co, office location? if not, unfortunately you are ineligible for our program.",
+     "radio"
+    ],
+    [
+     "are you able to work from our boulder, co, office location? if not, unfortunately you are ineligible for our program.",
+     "radio"
+    ],
+    [
+     "if you do not live near boulder, co, what is your plan for relocation during the internship? note: we do not provide hou",
+     "textarea"
+    ],
+    [
+     "are you able to participate in all 10 weeks of the program (june 7 - aug 13)?",
+     "radio"
+    ],
+    [
+     "are you able to participate in all 10 weeks of the program (june 7 - aug 13)?",
+     "radio"
+    ],
+    [
+     "are you able to commit to working a standard 40-hour, monday-friday work week during the program?",
+     "radio"
+    ],
+    [
+     "are you able to commit to working a standard 40-hour, monday-friday work week during the program?",
+     "radio"
+    ],
+    [
+     "if you’d like to elaborate on your eligibility - related to visa status, location, dates, or hours - please do so here.",
+     "textarea"
+    ],
+    [
+     "please record a ~2 minute video of yourself. introduce yourself and tell us why you want to spend the summer as a viget ",
+     "text"
+    ],
+    [
+     "what have you done so far to prepare for a career in your chosen discipline (product design, development, etc.)? give 1-",
+     "textarea"
+    ],
+    [
+     "choose one prompt and then complete this sentence: “one example of how i’ve [prompt] recently is…” prompt options: taken",
+     "textarea"
+    ],
+    [
+     "at viget, application developers build the back-end logic and data behind web applications using frameworks like ruby on",
+     "textarea"
+    ],
+    [
+     "briefly describe a recent web application you worked on. share specifics about the languages and frameworks used, the te",
+     "textarea"
+    ],
+    [
+     "what is one trend or advancement in web development that you're excited about? why? what have you done to learn about it",
+     "textarea"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "select-one"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "Yes"
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 5,
+   "benchmark_id": "heldout-16",
+   "question": "are you currently pursuing a bachelor's degree? and will you be continuing to pursue that degree following summer 2027?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Sep",
+    "title": "Software Engineering Intern (Summer 2027, In person)",
+    "location": "Westfield, IN"
+   },
+   "controls": [
+    {
+     "control_type": "select-one",
+     "label": "",
+     "section_heading": "Are you currently pursuing a Bachelor's degree? And will you be continuing to pursue that degree following summer 2027?\n✱",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "No to one or both questions.",
+      "Yes to both questions"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "what is your compensation expectation?",
+     "text"
+    ],
+    [
+     "how did you hear about us?",
+     "text"
+    ],
+    [
+     "years of relevant experience?",
+     "text"
+    ],
+    [
+     "are you authorized to work in the us?",
+     "select-one"
+    ],
+    [
+     "do you now or will you ever require sponsorship for a work visa?",
+     "select-one"
+    ],
+    [
+     "does your work authorization now, or will it in the future, involve cpt (curricular practical training) or opt (optional",
+     "select-one"
+    ],
+    [
+     "sep headquarters is in westfield, in. we believe we do our best work together - so, this is not a remote role. are you a",
+     "select-one"
+    ],
+    [
+     "if you are accepted for this in-person position, what city will you be working from?",
+     "text"
+    ],
+    [
+     "we're curious — how have ai tools shown up in your work, studies, or personal projects over the past six months? what wo",
+     "textarea"
+    ],
+    [
+     "we'd love to know more about what makes you, you! use the open field to include more information or links so we can lear",
+     "textarea"
+    ],
+    [
+     "our software engineering intern position pay is $25/hr for summer 2027. does this work for you?",
+     "select-one"
+    ],
+    [
+     "if you are accepted for this in-person position, what city will you be working from?",
+     "text"
+    ],
+    [
+     "are you currently pursuing a bachelor's degree? and will you be continuing to pursue that degree following summer 2027?",
+     "select-one"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "select-one"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "Yes to both questions"
+   },
+   "B": {
+    "category": "expected",
+    "answer": "No to one or both questions."
+   }
+  },
+  {
+   "case": 6,
+   "benchmark_id": "heldout-18",
+   "question": "if you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Weride",
+    "title": "New Grads 2027 - Software Engineer, Algorithm",
+    "location": "San Jose, CA"
+   },
+   "controls": [
+    {
+     "control_type": "radio",
+     "label": "Yes",
+     "section_heading": "If you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No",
+      "N/A"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "No",
+     "section_heading": "If you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No",
+      "N/A"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "N/A",
+     "section_heading": "If you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No",
+      "N/A"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "are you looking for a full-time or internship job?",
+     "radio"
+    ],
+    [
+     "are you looking for a full-time or internship job?",
+     "radio"
+    ],
+    [
+     "are you looking for a full-time or internship job?",
+     "radio"
+    ],
+    [
+     "when will you graduate? (month & year)",
+     "textarea"
+    ],
+    [
+     "will you be authorized to work lawfully in the united states after graduation?",
+     "radio"
+    ],
+    [
+     "will you be authorized to work lawfully in the united states after graduation?",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require immigration sponsorship (such as h-1b, o-1, tn visa) to work in the united ",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require immigration sponsorship (such as h-1b, o-1, tn visa) to work in the united ",
+     "radio"
+    ],
+    [
+     "if there are no suitable positions in u.s, are you open to positions in other countries? please select the locations tha",
+     "checkbox"
+    ],
+    [
+     "if there are no suitable positions in u.s, are you open to positions in other countries? please select the locations tha",
+     "checkbox"
+    ],
+    [
+     "if there are no suitable positions in u.s, are you open to positions in other countries? please select the locations tha",
+     "checkbox"
+    ],
+    [
+     "if there are no suitable positions in u.s, are you open to positions in other countries? please select the locations tha",
+     "checkbox"
+    ],
+    [
+     "if there are no suitable positions in u.s, are you open to positions in other countries? please select the locations tha",
+     "checkbox"
+    ],
+    [
+     "if there are no suitable positions in u.s, are you open to positions in other countries? please select the locations tha",
+     "checkbox"
+    ],
+    [
+     "if you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?",
+     "radio"
+    ],
+    [
+     "if you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?",
+     "radio"
+    ],
+    [
+     "if you are open to other locations, are we authorized to share your resume to recruiting teams in other locations?",
+     "radio"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "select-one"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "yes, weride.ai can contact me about future job opportunities for up to 1 year privacy policy",
+     "checkbox"
+    ]
+   ],
+   "A": {
+    "category": "drafted"
+   },
+   "B": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected",
+     "n/a": "unselected"
+    }
+   }
+  },
+  {
+   "case": 7,
+   "benchmark_id": "heldout-19",
+   "question": "please indicate all locations that you would be interested in relocating to for this position.",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Harvey",
+    "title": "Software Engineer, New Grad (2027)",
+    "location": "San Francisco, California, USA"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "New York, NY",
+     "section_heading": "Please indicate all locations that you would be interested in relocating to for this position.",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "New York, NY",
+      "San Francisco, CA"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "San Francisco, CA",
+     "section_heading": "Please indicate all locations that you would be interested in relocating to for this position.",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "New York, NY",
+      "San Francisco, CA"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "legal first and last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "preferred last name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone number",
+     "tel"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "university",
+     "text"
+    ],
+    [
+     "graduation date",
+     "text"
+    ],
+    [
+     "degree type",
+     "checkbox"
+    ],
+    [
+     "degree type",
+     "checkbox"
+    ],
+    [
+     "degree type",
+     "checkbox"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "where was your last internship?",
+     "text"
+    ],
+    [
+     "why are you interested in working at harvey?",
+     "textarea"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what are some ai specific technologies you are comfortable with?",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the country where this role is located, for any employer?",
+     "button-choice"
+    ],
+    [
+     "will you now or will you in the future require employment visa sponsorship?",
+     "radio"
+    ],
+    [
+     "will you now or will you in the future require employment visa sponsorship?",
+     "radio"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate all locations that you would be interested in relocating to for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate all locations that you would be interested in relocating to for this position.",
+     "checkbox"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "if you selected “other,” please provide additional details.",
+     "text"
+    ],
+    [
+     "linkedin",
+     "text"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "github link",
+     "text"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "members": {
+     "new york, ny": "selected",
+     "san francisco, ca": "selected"
+    }
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 8,
+   "benchmark_id": "heldout-20",
+   "question": "please indicate all locations that you would be interested in relocating to for this position.",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Harvey",
+    "title": "Software Engineer, New Grad (2027)",
+    "location": "New York, New York, USA"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "New York, NY",
+     "section_heading": "Please indicate all locations that you would be interested in relocating to for this position.",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "New York, NY",
+      "San Francisco, CA"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "San Francisco, CA",
+     "section_heading": "Please indicate all locations that you would be interested in relocating to for this position.",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "New York, NY",
+      "San Francisco, CA"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "legal first and last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "preferred last name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone number",
+     "tel"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "university",
+     "text"
+    ],
+    [
+     "graduation date",
+     "text"
+    ],
+    [
+     "degree type",
+     "checkbox"
+    ],
+    [
+     "degree type",
+     "checkbox"
+    ],
+    [
+     "degree type",
+     "checkbox"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "where was your last internship?",
+     "text"
+    ],
+    [
+     "why are you interested in working at harvey?",
+     "textarea"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what are some ai specific technologies you are comfortable with?",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the country where this role is located, for any employer?",
+     "button-choice"
+    ],
+    [
+     "will you now or will you in the future require employment visa sponsorship?",
+     "radio"
+    ],
+    [
+     "will you now or will you in the future require employment visa sponsorship?",
+     "radio"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate all locations that you would be interested in relocating to for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate all locations that you would be interested in relocating to for this position.",
+     "checkbox"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "if you selected “other,” please provide additional details.",
+     "text"
+    ],
+    [
+     "linkedin",
+     "text"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "github link",
+     "text"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "members": {
+     "new york, ny": "selected",
+     "san francisco, ca": "selected"
+    }
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 9,
+   "benchmark_id": "heldout-20",
+   "question": "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 days per week as part of harvey’s hybrid work model. are you currently based in the listed location and able to work in person 3 days per week?",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Harvey",
+    "title": "Software Engineer, New Grad (2027)",
+    "location": "New York, New York, USA"
+   },
+   "controls": [
+    {
+     "control_type": "radio",
+     "label": "Yes, I’m based in this location and able to work from the office 3 days per week",
+     "section_heading": "This role is tied to the office location listed in the job posting. Team members are expected to work from the office 3 days per week as part of Harvey’s hybrid work model. Are you currently based in the listed location and able to work in person 3 days per week?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes, I’m based in this location and able to work from the office 3 days per week",
+      "No, I’m not based in this location but willing to relocate",
+      "No, I’m only able to work remotely",
+      "Other (optional context)"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "No, I’m not based in this location but willing to relocate",
+     "section_heading": "This role is tied to the office location listed in the job posting. Team members are expected to work from the office 3 days per week as part of Harvey’s hybrid work model. Are you currently based in the listed location and able to work in person 3 days per week?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes, I’m based in this location and able to work from the office 3 days per week",
+      "No, I’m not based in this location but willing to relocate",
+      "No, I’m only able to work remotely",
+      "Other (optional context)"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "No, I’m only able to work remotely",
+     "section_heading": "This role is tied to the office location listed in the job posting. Team members are expected to work from the office 3 days per week as part of Harvey’s hybrid work model. Are you currently based in the listed location and able to work in person 3 days per week?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes, I’m based in this location and able to work from the office 3 days per week",
+      "No, I’m not based in this location but willing to relocate",
+      "No, I’m only able to work remotely",
+      "Other (optional context)"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "Other (optional context)",
+     "section_heading": "This role is tied to the office location listed in the job posting. Team members are expected to work from the office 3 days per week as part of Harvey’s hybrid work model. Are you currently based in the listed location and able to work in person 3 days per week?",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes, I’m based in this location and able to work from the office 3 days per week",
+      "No, I’m not based in this location but willing to relocate",
+      "No, I’m only able to work remotely",
+      "Other (optional context)"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "legal first and last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "preferred last name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone number",
+     "tel"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "university",
+     "text"
+    ],
+    [
+     "graduation date",
+     "text"
+    ],
+    [
+     "degree type",
+     "checkbox"
+    ],
+    [
+     "degree type",
+     "checkbox"
+    ],
+    [
+     "degree type",
+     "checkbox"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "how many prior internships have you had?",
+     "radio"
+    ],
+    [
+     "where was your last internship?",
+     "text"
+    ],
+    [
+     "why are you interested in working at harvey?",
+     "textarea"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what type of work are you most interested in? select 2.",
+     "checkbox"
+    ],
+    [
+     "what are some ai specific technologies you are comfortable with?",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the country where this role is located, for any employer?",
+     "button-choice"
+    ],
+    [
+     "will you now or will you in the future require employment visa sponsorship?",
+     "radio"
+    ],
+    [
+     "will you now or will you in the future require employment visa sponsorship?",
+     "radio"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate which quarter you would be able to start work for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate all locations that you would be interested in relocating to for this position.",
+     "checkbox"
+    ],
+    [
+     "please indicate all locations that you would be interested in relocating to for this position.",
+     "checkbox"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "this role is tied to the office location listed in the job posting. team members are expected to work from the office 3 ",
+     "radio"
+    ],
+    [
+     "if you selected “other,” please provide additional details.",
+     "text"
+    ],
+    [
+     "linkedin",
+     "text"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "github link",
+     "text"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "members": {
+     "yes, i’m based in this location and able to work from the office 3 days per week": "unselected",
+     "no, i’m not based in this location but willing to relocate": "selected",
+     "no, i’m only able to work remotely": "unselected",
+     "other (optional context)": "unselected"
+    }
+   },
+   "B": {
+    "category": "expected",
+    "members": {
+     "yes, i’m based in this location and able to work from the office 3 days per week": "selected",
+     "no, i’m not based in this location but willing to relocate": "unselected",
+     "no, i’m only able to work remotely": "unselected",
+     "other (optional context)": "unselected"
+    }
+   }
+  },
+  {
+   "case": 10,
+   "benchmark_id": "heldout-22",
+   "question": "please select which office(s) you are interested in.",
+   "posting": {
+    "ats": "ashby",
+    "employer": "Decagon",
+    "title": "Member of Technical Staff - New Grad (2027 Start)",
+    "location": "San Francisco, CA, United States; New York, New York, United States"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "San Francisco",
+     "section_heading": "Please select which office(s) you are interested in.",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco",
+      "New York"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "New York",
+     "section_heading": "Please select which office(s) you are interested in.",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco",
+      "New York"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "",
+     "file"
+    ],
+    [
+     "first and last name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "please select which office(s) you are interested in.",
+     "checkbox"
+    ],
+    [
+     "please select which office(s) you are interested in.",
+     "checkbox"
+    ],
+    [
+     "resume",
+     "file"
+    ],
+    [
+     "linkedin",
+     "text"
+    ],
+    [
+     "github or personal website",
+     "text"
+    ],
+    [
+     "school",
+     "text"
+    ],
+    [
+     "what degree are you pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you pursuing?",
+     "radio"
+    ],
+    [
+     "what degree are you pursuing?",
+     "radio"
+    ],
+    [
+     "what is your graduation date?",
+     "radio"
+    ],
+    [
+     "what is your graduation date?",
+     "radio"
+    ],
+    [
+     "what is your graduation date?",
+     "radio"
+    ],
+    [
+     "what is your graduation date?",
+     "radio"
+    ],
+    [
+     "what is your gpa?",
+     "radio"
+    ],
+    [
+     "what is your gpa?",
+     "radio"
+    ],
+    [
+     "what is your gpa?",
+     "radio"
+    ],
+    [
+     "what is your gpa?",
+     "radio"
+    ],
+    [
+     "what is your gpa?",
+     "radio"
+    ],
+    [
+     "what is your gpa?",
+     "radio"
+    ],
+    [
+     "what is your gpa?",
+     "radio"
+    ],
+    [
+     "what is your gpa?",
+     "radio"
+    ],
+    [
+     "please provide a transcript of your undergraduate studies",
+     "file"
+    ],
+    [
+     "if applicable, please provide a recent transcript of your graduate studies",
+     "file"
+    ],
+    [
+     "are you excited to work in-office five days a week?",
+     "button-choice"
+    ],
+    [
+     "are you legally authorized to work in the country where this role is located?",
+     "button-choice"
+    ],
+    [
+     "will you now or in the future require visa sponsorship to work in the country where this role is located?",
+     "button-choice"
+    ],
+    [
+     "if you have a deadline from another company, please let us know 1) the company name(s) and 2) the date(s) of your deadli",
+     "text"
+    ],
+    [
+     "how did you hear about decagon?",
+     "radio"
+    ],
+    [
+     "how did you hear about decagon?",
+     "radio"
+    ],
+    [
+     "how did you hear about decagon?",
+     "radio"
+    ],
+    [
+     "how did you hear about decagon?",
+     "radio"
+    ],
+    [
+     "how did you hear about decagon?",
+     "radio"
+    ],
+    [
+     "how did you hear about decagon?",
+     "radio"
+    ],
+    [
+     "how did you hear about decagon?",
+     "radio"
+    ],
+    [
+     "have you attended one of our recent events? if so, please note which event.",
+     "text"
+    ]
+   ],
+   "A": {
+    "category": "drafted"
+   },
+   "B": {
+    "category": "expected",
+    "members": {
+     "san francisco": "selected",
+     "new york": "selected"
+    }
+   }
+  },
+  {
+   "case": 11,
+   "benchmark_id": "s2l-15",
+   "question": "are you currently within commuting distance to our moscow, id office (within 50 miles)? please answer based on where you currently reside, not your willingness to relocate. if you do not currently live in moscow, id or within 50 miles of moscow, please select “no.”",
+   "posting": {
+    "ats": "lever",
+    "employer": "Lightcast",
+    "title": "Associate Product Manager (Data) - 1072 (Moscow, ID)",
+    "location": "Moscow, ID"
+   },
+   "controls": [
+    {
+     "control_type": "radio",
+     "label": "Yes",
+     "section_heading": "Are you currently within commuting distance to our Moscow, ID office (within 50 miles)? Please answer based on where you currently reside, not your willingness to relocate. If you do not currently live in Moscow, ID or within 50 miles of Moscow, please select “No.”\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "No",
+     "section_heading": "Are you currently within commuting distance to our Moscow, ID office (within 50 miles)? Please answer based on where you currently reside, not your willingness to relocate. If you do not currently live in Moscow, ID or within 50 miles of Moscow, please select “No.”\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio / other url",
+     "text"
+    ],
+    [
+     "what are your salary requirements?",
+     "textarea"
+    ],
+    [
+     "will you now or in the future (1-4+ yrs) require employer-sponsored immigration support (such as an h-1b, tn, e-3, o-1, ",
+     "radio"
+    ],
+    [
+     "will you now or in the future (1-4+ yrs) require employer-sponsored immigration support (such as an h-1b, tn, e-3, o-1, ",
+     "radio"
+    ],
+    [
+     "will you now or in the future (1-4+ yrs) require employer-sponsored immigration support (such as an h-1b, tn, e-3, o-1, ",
+     "radio"
+    ],
+    [
+     "are you currently within commuting distance to our moscow, id office (within 50 miles)? please answer based on where you",
+     "radio"
+    ],
+    [
+     "are you currently within commuting distance to our moscow, id office (within 50 miles)? please answer based on where you",
+     "radio"
+    ],
+    [
+     "if not, are you available for relocation?",
+     "radio"
+    ],
+    [
+     "if not, are you available for relocation?",
+     "radio"
+    ],
+    [
+     "please list your home address",
+     "textarea"
+    ],
+    [
+     "do you reside in one of the following states: alaska, arkansas, california, delaware, mississippi, montana, nebraska, ne",
+     "radio"
+    ],
+    [
+     "do you reside in one of the following states: alaska, arkansas, california, delaware, mississippi, montana, nebraska, ne",
+     "radio"
+    ],
+    [
+     "were you referred by, or do you personally know, a current lightcast employee? if yes, please provide the employee’s nam",
+     "radio"
+    ],
+    [
+     "were you referred by, or do you personally know, a current lightcast employee? if yes, please provide the employee’s nam",
+     "radio"
+    ],
+    [
+     "if so, please list their name here",
+     "textarea"
+    ],
+    [
+     "please describe how you use sql in your day-to-day work to analyze and manipulate large datasets. provide a specific exa",
+     "textarea"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "select-one"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   },
+   "B": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  }
+ ]
+}

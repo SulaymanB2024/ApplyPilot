@@ -1,0 +1,1337 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "heldout-01",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-01",
+   "question": "alternative email",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-01",
+   "question": "attach",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "attach": {
+      "category": "expected",
+      "answer": "morgan-example-resume.pdf"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-01",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "heldout-01",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-01",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "heldout-01",
+   "question": "undergraduate gpa",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-01",
+   "question": "why are you interested in duolingo?",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Duolingo as a AI Research Engineer, New PhD G"
+   }
+  },
+  {
+   "benchmark_id": "heldout-02",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-02",
+   "question": "how do you pronounce your name? (e.g., 'an-na' or 'ah-na')",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-02",
+   "question": "how will your personal experiences make an impact at duolingo?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-02",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-02",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "heldout-02",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "heldout-02",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-02",
+   "question": "why are you interested in duolingo?",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Duolingo as a Data Scientist, Intern because "
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "current role",
+   "row": {
+    "category": "expected",
+    "members": {
+     "current role": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "i certify that the facts set forth in this application for employment are true and complete to the best of my knowledge. i understand that if i am employed, false statements, omissions or misrepresentations may result in my dismissal. i authorize the employer to make an investigation of any of the facts set forth in this application and release the employer from any liability. the employer may contact any provided references.",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "please describe any need for a reasonable accommodation for this hiring process (no documentation required).",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "please share your gender pronouns.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-03",
+   "question": "start date year",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "can you perform these essential functions of the job with reasonable accommodation?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "current role",
+   "row": {
+    "category": "expected",
+    "members": {
+     "current role": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "current university",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "have you been employed by lyft, or any subsidiary, affiliate, or business unit of lyft, in the past (whether on a full-time or part-time basis)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "i certify that the facts set forth in this application for employment are true and complete to the best of my knowledge. i understand that if i am employed, false statements, omissions or misrepresentations may result in my dismissal. i authorize the employer to make an investigation of any of the facts set forth in this application and release the employer from any liability. the employer may contact any provided references.",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "please enter your relevant employment and military service above using the + add another employment link.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "please share your gender pronouns.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "start date month",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "start date year",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "this position is based in san francisco, california. do you currently reside in commutable proximity to a lyft office located in san francisco or are you open to relocating?",
+   "row": {
+    "category": "expected",
+    "answer": "I already reside near a Lyft office and I am able to work at a Lyft On-site Office."
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "which of these three tracks (machine learning, inference, optimization) are you strongest in?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "work authorization",
+   "row": {
+    "category": "expected",
+    "answer": "I am authorized to work for any employer in the country in which this position is based."
+   }
+  },
+  {
+   "benchmark_id": "heldout-04",
+   "question": "zip / postal code",
+   "row": {
+    "category": "expected",
+    "answer": "94107"
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "are you currently enrolled in an accredited 4-year bachelor's degree program or have graduated within the past 2 years?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "do you have 6 months of sales experience and/or sales prospecting ability? this can be sales related coursework, sales competitions, etc.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "have you previously worked at samsara?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "how do you identify? (gender identity)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "i understand that this role is in atlanta, ga and i am willing to participate in a hybrid model.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "if you selected 'other' for where you learned about samsara, please share additional details.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "most recent employer",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-05",
+   "question": "will you now or in the future require samsara to commence (“sponsor”) an immigration case in order to employ you?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "ai policy for interviewers",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "are you currently enrolled in an accredited 4-year bachelor's degree program or have graduated within the past 2 years?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "are you currently legally authorized to work in the country in which this job is based (e.g. you are a citizen, you have a visa, etc.)?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "do you have 6 months of sales experience and/or sales prospecting ability? this can be sales related coursework, sales competitions, etc.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "how did you hear about this opportunity?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "how do you identify? (race/ethnicity)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "if you are based in the us, what is your veteran status?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "if you selected 'other' for where you learned about samsara, please share additional details.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "linkedin profile": {
+      "category": "expected",
+      "answer": "https://www.linkedin.com/in/example-candidate/"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "most recent employer",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "preferred last name",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "processing of personal data",
+   "row": {
+    "category": "expected",
+    "answer": "Acknowledge/Confirm"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "what is the zip code of your primary residence?",
+   "row": {
+    "category": "expected",
+    "answer": "94107"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "where have you learned about samsara? select all that apply.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-06",
+   "question": "will you now or in the future require samsara to commence (“sponsor”) an immigration case in order to employ you?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "do you currently or have you previously worked for databricks in the past?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "how did you hear about this job?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "if you selected a response to the prior question other than “none of the above,” please confirm whether any of the following also applies to you. select all that apply.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "please confirm whether any of the below applies to you. select all that apply. note: this information will only be used to ensure compliance with u.s. sanctions and export controls.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "citizen or permanent resident of cuba, iran, north korea, or syria": "unselected",
+     "ordinarily a resident of cuba, iran, north korea, syria or the crimea, donetsk, luhansk, zaporizhzhia, or kherson regions of ukraine": "unselected",
+     "ordinarily a resident of russia or belarus and not willing to relocate for a databricks role": "unselected",
+     "none of the above": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "what is your gpa",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-07",
+   "question": "what is your graduation date?",
+   "row": {
+    "category": "expected",
+    "answer": "Spring 2027"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "are you legally authorized to work in the country in which you are applying?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "do you currently or have you previously worked for databricks in the past?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "please provide a recent transcript of your graduate studies",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "please provide a recent transcript of your phd studies (if applicable)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "please provide a transcript of your undergraduate studies",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-08",
+   "question": "what is your gpa",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "do you require immigration sponsorship to work for affirm in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "how did you first learn about affirm as an employer?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "how do you identify? (gender identity)",
+   "row": {
+    "category": "expected",
+    "answer": "I prefer not to say",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "name pronunciation",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "other links",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "pronouns",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-09",
+   "question": "will you require immigration sponsorship at any point in the future to maintain authorization to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "have you previously been employed at affirm for any length of time?",
+   "row": {
+    "category": "expected",
+    "answer": "I have not previously been employed at Affirm"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "how did you first learn about affirm as an employer?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "how do you identify? (gender identity)",
+   "row": {
+    "category": "expected",
+    "answer": "I prefer not to say",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "preferred name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "pronouns",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-10",
+   "question": "start date month",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "have you managed renewals, accounts, or customer contracts for a software, saas, or subscription-based product?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "it is important to us to create an accessible and inclusive interview experience. please let us know if there are any adjustments we can make to assist you during the hiring and interview process.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "what is your current country of residence?",
+   "row": {
+    "category": "expected",
+    "answer": "United States of America"
+   }
+  },
+  {
+   "benchmark_id": "heldout-11",
+   "question": "what’s the largest number of customer accounts you’ve managed at one time?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "american indian or alaska native",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "are you legally authorized to work in the country where this job is located? (required) 8e5fc975",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "black or african american",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "do you now, or will you ever, require employment sponsorship to work in the country where this job is located? (required) 80ba754b",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "gender identity 4c9b2af8",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "hispanic, latinx, or spanish origin",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "location (required) 23a0696f",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "phone (required) e57e0ed6",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "resume (required) cca667d8",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "something not listed above",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "veteran status 43dbaba0",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "website 0991b884",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "heldout-12",
+   "question": "what's your postal code? (required) 572956ee",
+   "row": {
+    "category": "expected",
+    "answer": "94107"
+   }
+  }
+ ]
+}

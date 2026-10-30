@@ -106,18 +106,23 @@ def score(sample_path: Path, key_path: Path, out: Path) -> None:
         kind = "manual" if mine[row_key].get("source") == "manual" else "deterministic"
         t = table.setdefault(ats, Counter())
         t[f"{kind}_rows"] += 1
+        part = "topup" if row_key[0].startswith(("s2l-", "s2a-")) else "olddev"
+        t[f"{part}_rows"] += 1
         case = disputed.get(row_key)
         if case is None:
             t[f"{kind}_right"] += 1
+            t[f"{part}_right"] += 1
             t["agreed"] += 1
             continue
         verdict = verdicts[case["case"]]["verdict"]
         mine_is = "A" if case["_who"]["A"] == "candidate" else "B"
         if verdict == mine_is:
             t[f"{kind}_right"] += 1
+            t[f"{part}_right"] += 1
             t["adjudicated_right"] += 1
         elif verdict == "both":
             t[f"{kind}_right"] += 1
+            t[f"{part}_right"] += 1
             t["both_allowed"] += 1
         else:
             t[f"{kind}_wrong"] += 1
@@ -131,7 +136,8 @@ def score(sample_path: Path, key_path: Path, out: Path) -> None:
               f"strict, 'both allowed' counted wrong: {strict}/{rows} ({100 * strict / rows:.1f}%) | "
               f"deterministic {t['deterministic_right']}/{t['deterministic_rows']}, "
               f"hand-keyed {t['manual_right']}/{t['manual_rows']} | agreed {t['agreed']}, "
-              f"adjudicated right {t['adjudicated_right']}, both allowed {t['both_allowed']}, wrong {t['wrong']}")
+              f"adjudicated right {t['adjudicated_right']}, both allowed {t['both_allowed']}, wrong {t['wrong']} | "
+              f"old DEV {t['olddev_right']}/{t['olddev_rows']}, top-up {t['topup_right']}/{t['topup_rows']}")
 
 
 if __name__ == "__main__":

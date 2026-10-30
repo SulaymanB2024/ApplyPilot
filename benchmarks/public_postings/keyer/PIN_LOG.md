@@ -129,3 +129,45 @@ only; no key, result or log under that directory was opened). They are removed f
 checkout. Raised with the ApplyPilot session and the review: any of those postings should be kept
 out of every gate set this key is used to build.
 
+Resolved (ApplyPilot session, later the same afternoon): the review ruled that the retired Sealed-2
+Greenhouse postings join tuning permanently; sealed2r and DEV-2 check exclude every sealed2 employer
+and board token (0 overlap by counts). Nothing to move.
+
+### Result (10-30 ~15:20): Lever below 98%. Stopped, per the bound.
+
+Independent keys (v4 + v4a, three fresh subagents; transcripts checked: each read only its own
+directory's instructions, rules, addendum, profile and packet, and wrote every row itself):
+`blind/independent/out_greenhouse.json` `d2aba080…`, `out_lever.json` `c87f40e2…`,
+`out_ashby.json` `53467adb…`. Comparator `audit_keys.agrees` (unchanged): 469 of 480 rows agree.
+The 11 others went to an adjudicator subagent (unlabelled A/B, seeded order; read only its own
+directory): `blind/verdicts.json` `e4279696…`.
+
+| ATS | Right | Deterministic | Hand-keyed | Old DEV | Top-up | Agreed / adjudicated right / wrong |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Greenhouse | 160/160 (100.0%) pass | 140/140 | 20/20 | 160/160 | — | 160 / 0 / 0 |
+| Lever | **153/160 (95.6%) below 98%** | 131/137 | 22/23 | 89/95 | 64/65 | 153 / 0 / 7 |
+| Ashby | 159/160 (99.4%) pass | 142/143 | 17/17 | 101/102 | 58/58 | 156 / 3 / 1 |
+
+No case was ruled "both allowed". Rows where the two keys agree are counted right without
+adjudication, so an error both keys share would not show here.
+
+Failure categories (8 wrong rows; 7 deterministic, 1 hand-keyed):
+1. **A keyword inside a long or compound question fired the wrong section 3 fact** (5 deterministic;
+   4 Lever, 1 Ashby): a completion date in mm/yyyy keyed as the degree ("degree program"); a
+   permanent-right-to-work question answered by the sponsorship branch because its note says "we do
+   not offer visa sponsorship" (→ "No"); "your plan for relocation" keyed as willingness ("Yes")
+   instead of 2.7; "within commuting distance of our Moscow, ID office … where you currently reside"
+   keyed as on-site willingness ("Yes") instead of residence ("No"); an option "Yes, I'm based in this
+   location" picked for a New York role when the applicant lives in San Francisco.
+2. **Two questions in one** (1 deterministic, Lever): "pursuing a bachelor's? and continuing after
+   summer 2027?" keyed from the first part only.
+3. **An opt-in wording the keyer didn't list** (1 deterministic, Lever): "authorized to share your
+   resume to recruiting teams in other locations" (2.5 "other roles" → "No"); the keyer drafted it.
+4. **Row shape** (1 hand-keyed, Lever): two unlabelled controls under one key keyed as a plain
+   drafted row instead of `by_label {"": drafted}` (rule 1.3, A6).
+
+All seven deterministic errors are precision errors: the keyer answered where it should have
+flagged. Nothing is frozen or rekeyed; DEV-2 check, the Sealed-2 rebuild and the Sealed-1 rekey wait
+for the review's go. Addendum v4b (unscorable rows; review ruling) is logged separately in
+`RULES_ADDENDUM_v4b.md`, SHA-256 `fe1a7847d7a2d6ccea2787658c435d56e1ae53651d6fda24a19c9973758b3425`.
+
