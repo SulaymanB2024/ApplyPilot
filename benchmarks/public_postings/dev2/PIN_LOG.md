@@ -94,3 +94,12 @@ totals.
 | --- | --- | ---: | ---: | ---: | --- | --- | --- |
 | check / Ashby | 10-30 09:41 | 21 | 13 | 190 | `074735db1844c1855f70aa99340b3e6c887e5565229efbfb62a58bda7158d92c` | `9e5c1d64786fa6e0edf0a98bda8f680a07d521eb23b3146fef7f48c65a2a91d4` | `f276630eaf24b297fb4535eb2728e246cc9af5578f5530f87fa4da37aad1ee8d` |
 | check / Lever | 10-30 09:46 | 23 | 15 | 355 | `a3e162e2128120fa150a970339b3c40e0e0ab4a6531f6ed400524ab77eec2def` | `9b7763da95074c9abe4507777ba94ac89f2a0be3571d3c6dd163dce01d7b718d` | `400bfc16fbc1176f303024b14cd6ff97d0db5402f211b38f79d28f9a08710bc8` |
+
+## Recapture with every menu opened (10-30, review 16:30, addendum v4b B2)
+
+DEV-2 check's postings stay exactly as listed; only `captures.json` is retaken, per part, with the
+capture tool at the head that now also opens multi-selects and waits for menus that render late.
+Before the recapture, counts of choice controls without captured options were: Greenhouse 18
+custom dropdowns and 3 multi-selects, Lever 1, Ashby 4. The keys settled under the old prose rules
+(`expectations*.py` here) are superseded: the keyer session keys these parts afresh, fully
+adjudicated (review 15:00). Greenhouse and Ashby first, then Lever.
