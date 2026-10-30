@@ -1,0 +1,296 @@
+{
+  "schema_version": "applypilot.public-heldout-postings.v1",
+  "boundary": "Open public postings retrieved with GET-only public board APIs; no applicant interaction.",
+  "postings": [
+    {
+      "benchmark_id": "s2g-01",
+      "ats": "greenhouse",
+      "employer": "Brex",
+      "title": "Fraud Strategy Associate",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=brex&token=8903752002",
+      "location": "São Paulo, São Paulo, Brazil",
+      "retrieved_utc": "2026-10-30T12:57:05.556657Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/brex/jobs"
+    },
+    {
+      "benchmark_id": "s2g-02",
+      "ats": "greenhouse",
+      "employer": "Brex",
+      "title": "Fraud Strategy Associate",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=brex&token=8907623002",
+      "location": "Seattle, Washington, United States",
+      "retrieved_utc": "2026-10-30T12:57:48.790244Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/brex/jobs"
+    },
+    {
+      "benchmark_id": "s2g-03",
+      "ats": "greenhouse",
+      "employer": "Waymo",
+      "title": "2027 Summer Intern, BS, Depot Automation",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=waymo&token=8234553",
+      "location": "San Francisco, California",
+      "retrieved_utc": "2026-10-30T12:58:29.655597Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/waymo/jobs"
+    },
+    {
+      "benchmark_id": "s2g-04",
+      "ats": "greenhouse",
+      "employer": "Waymo",
+      "title": "2027 Summer Intern, BS/MS, Scenes",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=waymo&token=8210170",
+      "location": "Mountain View, California",
+      "retrieved_utc": "2026-10-30T12:59:11.745159Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/waymo/jobs"
+    },
+    {
+      "benchmark_id": "s2g-05",
+      "ats": "greenhouse",
+      "employer": "Epic Games",
+      "title": "Communications Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=epicgames&token=6152496004",
+      "location": "Cary,North Carolina,United States",
+      "retrieved_utc": "2026-10-30T12:59:52.858550Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/epicgames/jobs"
+    },
+    {
+      "benchmark_id": "s2g-06",
+      "ats": "greenhouse",
+      "employer": "Epic Games",
+      "title": "Data Science Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=epicgames&token=6202675004",
+      "location": "Cary,North Carolina,United States",
+      "retrieved_utc": "2026-10-30T13:00:32.255647Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/epicgames/jobs"
+    },
+    {
+      "benchmark_id": "s2g-07",
+      "ats": "greenhouse",
+      "employer": "Nuro",
+      "title": "Social Media Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=nuro&token=8222063",
+      "location": "Mountain View, California (HQ)",
+      "retrieved_utc": "2026-10-30T13:01:14.115404Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/nuro/jobs"
+    },
+    {
+      "benchmark_id": "s2g-08",
+      "ats": "greenhouse",
+      "employer": "Nuro",
+      "title": "Software Engineer, AI Platform - Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=nuro&token=7351061",
+      "location": "Mountain View, California (HQ)",
+      "retrieved_utc": "2026-10-30T13:01:59.542135Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/nuro/jobs"
+    },
+    {
+      "benchmark_id": "s2g-09",
+      "ats": "greenhouse",
+      "employer": "Anduril",
+      "title": "2026 Early Career Software Engineer",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=andurilindustries&token=4802146007",
+      "location": "Atlanta, Georgia, United States; Colorado Springs, Colorado, United States; Costa Mesa, California, United States; Fort Collins, Colorado, United States; Seattle, Washington, United States",
+      "retrieved_utc": "2026-10-30T13:02:45.748647Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/andurilindustries/jobs"
+    },
+    {
+      "benchmark_id": "s2g-10",
+      "ats": "greenhouse",
+      "employer": "Anduril",
+      "title": "2027 Business Operations Engineer Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=andurilindustries&token=5271672007",
+      "location": "Ashville, Ohio, United States; Costa Mesa, California, United States",
+      "retrieved_utc": "2026-10-30T13:03:35.092869Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/andurilindustries/jobs"
+    },
+    {
+      "benchmark_id": "s2g-11",
+      "ats": "greenhouse",
+      "employer": "IMC",
+      "title": "Deep Learning Research Intern - Summer 2027 - New York",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=imc&token=4907430101",
+      "location": "New York, United States",
+      "retrieved_utc": "2026-10-30T13:04:39.759632Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/imc/jobs"
+    },
+    {
+      "benchmark_id": "s2g-12",
+      "ats": "greenhouse",
+      "employer": "IMC",
+      "title": "Machine Learning Engineer Intern - Summer 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=imc&token=4962456101",
+      "location": "New York, United States",
+      "retrieved_utc": "2026-10-30T13:05:55.240985Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/imc/jobs"
+    },
+    {
+      "benchmark_id": "s2g-13",
+      "ats": "greenhouse",
+      "employer": "Jump Trading",
+      "title": "Campus AI Research Engineer - Deep Learning (Intern)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=jumptrading&token=8052338",
+      "location": "Chicago; New York",
+      "retrieved_utc": "2026-10-30T13:06:46.303047Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/jumptrading/jobs"
+    },
+    {
+      "benchmark_id": "s2g-14",
+      "ats": "greenhouse",
+      "employer": "Jump Trading",
+      "title": "Campus AI Research Engineer (Intern)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=jumptrading&token=8052281",
+      "location": "Chicago; New York",
+      "retrieved_utc": "2026-10-30T13:07:41.745550Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/jumptrading/jobs"
+    },
+    {
+      "benchmark_id": "s2g-15",
+      "ats": "greenhouse",
+      "employer": "Rocket Lab",
+      "title": "Government Operations Intern Spring 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=rocketlab&token=7992752003",
+      "location": "Washington, DC",
+      "retrieved_utc": "2026-10-30T13:08:37.545037Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/rocketlab/jobs"
+    },
+    {
+      "benchmark_id": "s2g-16",
+      "ats": "greenhouse",
+      "employer": "Rocket Lab",
+      "title": "Government Operations Intern Summer 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=rocketlab&token=7992754003",
+      "location": "Washington, DC",
+      "retrieved_utc": "2026-10-30T13:09:32.148050Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/rocketlab/jobs"
+    },
+    {
+      "benchmark_id": "s2g-17",
+      "ats": "greenhouse",
+      "employer": "Vercel",
+      "title": "Software Engineering Intern - Summer '27",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=vercel&token=6181759004",
+      "location": "Hybrid - San Francisco",
+      "retrieved_utc": "2026-10-30T13:10:26.960432Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/vercel/jobs"
+    },
+    {
+      "benchmark_id": "s2g-18",
+      "ats": "greenhouse",
+      "employer": "Vercel",
+      "title": "Software Engineering Intern - Winter '27",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=vercel&token=6181755004",
+      "location": "Hybrid - San Francisco",
+      "retrieved_utc": "2026-10-30T13:11:13.459427Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/vercel/jobs"
+    },
+    {
+      "benchmark_id": "s2g-19",
+      "ats": "greenhouse",
+      "employer": "Gemini",
+      "title": "Associate, Growth Marketing (Advanced Trading Products)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=gemini&token=7951043",
+      "location": "New York, New York",
+      "retrieved_utc": "2026-10-30T13:12:00.421761Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/gemini/jobs"
+    },
+    {
+      "benchmark_id": "s2g-20",
+      "ats": "greenhouse",
+      "employer": "Gemini",
+      "title": "Prediction Markets Operations Intern (Winter 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=gemini&token=8240204",
+      "location": "New York, New York",
+      "retrieved_utc": "2026-10-30T13:12:46.588024Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/gemini/jobs"
+    },
+    {
+      "benchmark_id": "s2g-21",
+      "ats": "greenhouse",
+      "employer": "Braze",
+      "title": "Intern, Software Engineering",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=braze&token=8301086",
+      "location": "New York City",
+      "retrieved_utc": "2026-10-30T13:13:32.617199Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/braze/jobs"
+    },
+    {
+      "benchmark_id": "s2g-22",
+      "ats": "greenhouse",
+      "employer": "Together AI",
+      "title": "Associate, Infrastructure Strategy & Operations",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=togetherai&token=5152193007",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T13:14:14.986735Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/togetherai/jobs"
+    },
+    {
+      "benchmark_id": "s2g-23",
+      "ats": "greenhouse",
+      "employer": "Together AI",
+      "title": "Growth Marketing Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=togetherai&token=5270409007",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T13:14:56.422880Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/togetherai/jobs"
+    },
+    {
+      "benchmark_id": "s2g-24",
+      "ats": "greenhouse",
+      "employer": "xAI",
+      "title": "Spring 2027 Business Operations Internship/Co-op",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=xai&token=5255113007",
+      "location": " Palo Alto, CA; New York, NY",
+      "retrieved_utc": "2026-10-30T13:15:39.546911Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/xai/jobs"
+    },
+    {
+      "benchmark_id": "s2g-25",
+      "ats": "greenhouse",
+      "employer": "xAI",
+      "title": "Summer 2027 Business Operations Internship/Co-op",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=xai&token=5255116007",
+      "location": " Palo Alto, CA; New York, NY",
+      "retrieved_utc": "2026-10-30T13:40:13.930075Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/xai/jobs"
+    },
+    {
+      "benchmark_id": "s2g-26",
+      "ats": "greenhouse",
+      "employer": "New Relic",
+      "title": "Associate Software Engineer- Infrastructure",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=newrelic&token=5294386008",
+      "location": "Portland, Oregon, USA",
+      "retrieved_utc": "2026-10-30T13:41:01.863041Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/newrelic/jobs"
+    },
+    {
+      "benchmark_id": "s2g-27",
+      "ats": "greenhouse",
+      "employer": "New Relic",
+      "title": "Associate Software Engineer - Java (Distributed Systems and Databases)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=newrelic&token=5390637008",
+      "location": "Portland, Oregon, USA",
+      "retrieved_utc": "2026-10-30T13:42:06.941652Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/newrelic/jobs"
+    },
+    {
+      "benchmark_id": "s2g-28",
+      "ats": "greenhouse",
+      "employer": "Pure Storage",
+      "title": "Software Engineer Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=purestorage&token=8249749",
+      "location": "Santa Clara, California",
+      "retrieved_utc": "2026-10-30T13:43:09.833316Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/purestorage/jobs"
+    },
+    {
+      "benchmark_id": "s2g-29",
+      "ats": "greenhouse",
+      "employer": "Faire",
+      "title": "Applied AI/ML Scientist, Intern - Winter 2027",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=faire&token=8870975002",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-30T13:43:52.395211Z",
+      "source_api": "https://boards-api.greenhouse.io/v1/boards/faire/jobs"
+    }
+  ]
+}
