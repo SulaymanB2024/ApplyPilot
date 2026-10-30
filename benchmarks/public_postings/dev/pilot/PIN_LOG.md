@@ -45,4 +45,5 @@ key has disagrees.
 
 | Round | Rules version | `KEYING_RULES.md` SHA-256 | Keyer tasks | Greenhouse | Lever | Ashby | Result |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- |
-| 1 | 2 | `4c740fa3f9cdc9c06b1ee5208197d082fda2ccd3a7e0ab493714ebbe30c594fd` | (launching) | | | | |
+| 1 | 2 | `4c740fa3f9cdc9c06b1ee5208197d082fda2ccd3a7e0ab493714ebbe30c594fd` | `task_e_6ae4bb5fc46c833399df74c62a3d216e`, `task_e_6ae4bb629544833387cfbb90e37d63ce` (keys in `r1/`) | 349/423 (82.5%) | 246/282 (87.2%) | 198/254 (78.0%) | Below 98%. 166 rows differ: 101 on category (25 group options handled two ways, 35 a profile fact matched by one keyer only, 26 a choice whose options weren't captured, 6 consents not listed), 65 on answers (15 from version 2's wrong last name "Morgan", the rest optional facts, group structure and files). Version 3 settles each kind. |
+| 2 | 3 | `c8309d2298d191579d1d4d1d8d47a2ac5727824dfcfb41fccc8c437ad3733610` | (launching) | | | | |
