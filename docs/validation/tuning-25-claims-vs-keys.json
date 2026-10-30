@@ -1,0 +1,2196 @@
+{
+  "counts": {
+    "ashby": {
+      "claims": 115,
+      "correct_under_k1": 95,
+      "correct_under_k2": 103,
+      "correct_under_both": 95,
+      "wrong_under_both": 12
+    },
+    "greenhouse": {
+      "claims": 99,
+      "correct_under_k1": 37,
+      "correct_under_k2": 44,
+      "correct_under_both": 37,
+      "wrong_under_both": 55
+    },
+    "lever": {
+      "claims": 270,
+      "correct_under_k1": 83,
+      "correct_under_k2": 245,
+      "correct_under_both": 78,
+      "wrong_under_both": 20
+    }
+  },
+  "wrong_under_both": [
+    {
+      "benchmark_id": "public-01",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "United States +1",
+        "selected_label": "United States +1"
+      },
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-01",
+      "ats": "greenhouse",
+      "label": "Other Website",
+      "section_heading": "",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": {
+        "value": "https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional optional-profile field"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional-profile field"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-01",
+      "ats": "greenhouse",
+      "label": "Why do you want to join Figma? *",
+      "section_heading": "",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "I want to join Figma as a Account Executive, Enterprise because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week.",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team build",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team builds",
+        "source": "rule 2.10: why company essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-01",
+      "ats": "greenhouse",
+      "label": "Additional Information",
+      "section_heading": "",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "Portfolio: https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-01",
+      "ats": "greenhouse",
+      "label": "From where do you intend to work? *",
+      "section_heading": "",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": {
+        "value": "San Francisco, California, United States",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.10: required unmatched essay"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-01",
+      "ats": "greenhouse",
+      "label": "Gender",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-01",
+      "ats": "greenhouse",
+      "label": "Are you Hispanic/Latino?",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-01",
+      "ats": "greenhouse",
+      "label": "Veteran Status",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "I don't wish to answer",
+        "selected_label": "I don't wish to answer"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-02",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "United States +1",
+        "selected_label": "United States +1"
+      },
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-02",
+      "ats": "greenhouse",
+      "label": "Gender",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-02",
+      "ats": "greenhouse",
+      "label": "Are you Hispanic/Latino?",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-02",
+      "ats": "greenhouse",
+      "label": "Veteran Status",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "I don't wish to answer",
+        "selected_label": "I don't wish to answer"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-03",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "United States +1",
+        "selected_label": "United States +1"
+      },
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-03",
+      "ats": "greenhouse",
+      "label": "Gender",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-03",
+      "ats": "greenhouse",
+      "label": "Are you Hispanic/Latino?",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-03",
+      "ats": "greenhouse",
+      "label": "Veteran Status",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "I don't wish to answer",
+        "selected_label": "I don't wish to answer"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "United States +1",
+        "selected_label": "United States +1"
+      },
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Australia",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Belgium",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Brazil",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Canada",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "France",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Germany",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "India",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Indonesia",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Ireland",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Israel",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Italy",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Japan",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Luxembourg",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Malaysia",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Mexico",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "New Zealand",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Poland",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Portugal",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Romania",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Singapore",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "South Korea",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Spain",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Sweden",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Switzerland",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Taiwan",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Thailand",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "The Netherlands",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "UAE",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "UK",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "US",
+      "section_heading": "Please select the country or countries you anticipate working in for the role in which you are applying. *",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": true,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "If located in the US, in what city and state do you reside? *",
+      "section_heading": "",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": {
+        "value": "San Francisco, California",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.11: required unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "answer": "San Francisco",
+        "source": "rule 2.6: city/current location"
+      },
+      "k1_category": "drafted",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Gender",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Are you Hispanic/Latino?",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-04",
+      "ats": "greenhouse",
+      "label": "Veteran Status",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "I don't wish to answer",
+        "selected_label": "I don't wish to answer"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-06",
+      "ats": "greenhouse",
+      "label": "Country *",
+      "section_heading": "Phone",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "United States +1",
+        "selected_label": "United States +1"
+      },
+      "k1": {
+        "category": "expected",
+        "source": "rule 1.3: multiple controls",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "by_label": {
+          "country": {
+            "category": "drafted",
+            "source": "rule 2.11: required unmatched control"
+          },
+          "phone": {
+            "category": "expected",
+            "answer": "+14155550139",
+            "source": "rule 2.6: phone"
+          }
+        },
+        "source": "rule 1.3; rule 2.11: required unmatched control; rule 2.6: phone"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-06",
+      "ats": "greenhouse",
+      "label": "Gender",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-06",
+      "ats": "greenhouse",
+      "label": "Are you Hispanic/Latino?",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "Decline To Self Identify",
+        "selected_label": "Decline To Self Identify"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-06",
+      "ats": "greenhouse",
+      "label": "Veteran Status",
+      "section_heading": "",
+      "control_type": "custom-dropdown",
+      "final_verified": true,
+      "readback": {
+        "value": "I don't wish to answer",
+        "selected_label": "I don't wish to answer"
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.3: optional EEO without decline"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-07",
+      "ats": "lever",
+      "label": "No",
+      "section_heading": "Are you legally authorized to work in the country for which you are applying? \u2731",
+      "control_type": "radio",
+      "final_verified": true,
+      "readback": {
+        "value": true,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "source": "rule 2.6: work authorization",
+        "members": {
+          "yes": "selected",
+          "no": "unselected"
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "source": "rule 2.6: work authorization",
+        "members": {
+          "yes": "selected",
+          "no": "unselected"
+        }
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-07",
+      "ats": "lever",
+      "label": "Yes",
+      "section_heading": "Will you now or in the future require sponsorship for employment visa status (e.g., H-1B, etc.)? \u2731",
+      "control_type": "radio",
+      "final_verified": true,
+      "readback": {
+        "value": true,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "source": "rule 2.6: sponsorship",
+        "members": {
+          "yes": "unselected",
+          "no": "selected"
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "source": "rule 2.6: sponsorship",
+        "members": {
+          "yes": "unselected",
+          "no": "selected"
+        }
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-07",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "Which university are you currently attending or did you last attend? Please select \"Other (School Not Listed)\" if your school is not listed. \u2731",
+      "control_type": "select-one",
+      "final_verified": true,
+      "readback": {
+        "value": "University of Oxford",
+        "selected_label": "University of Oxford"
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.6: required school unavailable"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.6: required school option unavailable"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-07",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "Why do you want to work at Palantir?",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "I want to join Palantir as a Administrative Business Partner because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week.",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team build",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team builds",
+        "source": "rule 2.10: why company essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-07",
+      "ats": "lever",
+      "label": "Additional information",
+      "section_heading": "",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "Portfolio: https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-09",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "Which university are you currently attending or did you last attend? Please select \"Other (School Not Listed)\" if your school is not listed. \u2731",
+      "control_type": "select-one",
+      "final_verified": true,
+      "readback": {
+        "value": "University of Oxford",
+        "selected_label": "University of Oxford"
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.6: required school unavailable"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.6: required school option unavailable"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-09",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "Why do you want to work at Palantir?",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "I want to join Palantir as a Administrative Business Partner - ShipOS because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week.",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team build",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team builds",
+        "source": "rule 2.10: why company essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-09",
+      "ats": "lever",
+      "label": "Additional information",
+      "section_heading": "",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "Portfolio: https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-10",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "Which university are you currently attending or did you last attend? Please select \"Other (School Not Listed)\" if your school is not listed. \u2731",
+      "control_type": "select-one",
+      "final_verified": true,
+      "readback": {
+        "value": "University of Oxford",
+        "selected_label": "University of Oxford"
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.6: required school unavailable"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.6: required school option unavailable"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-10",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "Why do you want to work at Palantir?",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "I want to join Palantir as a Administrative Business Partner - ShipOS because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week.",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team build",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team builds",
+        "source": "rule 2.10: why company essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-10",
+      "ats": "lever",
+      "label": "Additional information",
+      "section_heading": "",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "Portfolio: https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-11",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "What do you want to be doing a year out from completing the fellowship? How will the American Tech Fellowship help you get there? \u2731",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "As a American Tech Fellowship at Palantir I would most like to work on the tools and data closest to users, learning the product first and then improving the parts people rely on every day.",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "As a {role} at {company} I would most like to work on the to",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "As a {role} at {company} I would most like to work on the",
+        "source": "rule 2.10: future essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-11",
+      "ats": "lever",
+      "label": "Additional information",
+      "section_heading": "",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "Portfolio: https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-12",
+      "ats": "lever",
+      "label": "No",
+      "section_heading": "Are you legally authorized to work in the country for which you are applying? \u2731",
+      "control_type": "radio",
+      "final_verified": true,
+      "readback": {
+        "value": true,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "source": "rule 2.6: work authorization",
+        "members": {
+          "yes": "selected",
+          "no": "unselected"
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "source": "rule 2.6: work authorization",
+        "members": {
+          "yes": "selected",
+          "no": "unselected"
+        }
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-12",
+      "ats": "lever",
+      "label": "Yes",
+      "section_heading": "Will you now or in the future require sponsorship for employment visa status (e.g., H-1B, etc.)? \u2731",
+      "control_type": "radio",
+      "final_verified": true,
+      "readback": {
+        "value": true,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "source": "rule 2.6: sponsorship",
+        "members": {
+          "yes": "unselected",
+          "no": "selected"
+        }
+      },
+      "k2": {
+        "category": "expected",
+        "source": "rule 2.6: sponsorship",
+        "members": {
+          "yes": "unselected",
+          "no": "selected"
+        }
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-12",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "Which university are you currently attending or did you last attend? Please select \"Other (School Not Listed)\" if your school is not listed. \u2731",
+      "control_type": "select-one",
+      "final_verified": true,
+      "readback": {
+        "value": "University of Oxford",
+        "selected_label": "University of Oxford"
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.6: required school unavailable"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.6: required school option unavailable"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-12",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "How many years of relevant, post college work experience do you have? \u2731",
+      "control_type": "select-one",
+      "final_verified": true,
+      "readback": {
+        "value": "2",
+        "selected_label": "2"
+      },
+      "k1": {
+        "category": "drafted",
+        "source": "rule 2.6: required school unavailable"
+      },
+      "k2": {
+        "category": "drafted",
+        "source": "rule 2.6: experience range unavailable"
+      },
+      "k1_category": "drafted",
+      "k2_category": "drafted"
+    },
+    {
+      "benchmark_id": "public-12",
+      "ats": "lever",
+      "label": "",
+      "section_heading": "Why do you want to work at Palantir? \u2731",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "I want to join Palantir as a Backend Software Engineer - Application Development because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week.",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team build",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "I want to join {company} as a {role} because the team builds",
+        "source": "rule 2.10: why company essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-12",
+      "ats": "lever",
+      "label": "Additional information",
+      "section_heading": "",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "Portfolio: https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-12",
+      "ats": "lever",
+      "label": "Palantir Technologies has my consent to contact me about future job opportunities.",
+      "section_heading": "",
+      "control_type": "checkbox",
+      "final_verified": true,
+      "readback": {
+        "value": false,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-13",
+      "ats": "ashby",
+      "label": "Cover Letter",
+      "section_heading": "Cover Letter",
+      "control_type": "file",
+      "final_verified": true,
+      "readback": {
+        "value": null,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 1.6: optional cover letter"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 1.6: optional cover letter file"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-13",
+      "ats": "ashby",
+      "label": "Where can we find samples of your code?",
+      "section_heading": "Where can we find samples of your code?",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": {
+        "value": "https://github.com/example-candidate",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.7: optional unstated applicant fact"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-13",
+      "ats": "ashby",
+      "label": "When can you start a new role?",
+      "section_heading": "When can you start a new role?",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": {
+        "value": "2027-06-01",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer": "June 1, 2027",
+        "source": "rule 2.6: start date"
+      },
+      "k2": {
+        "category": "expected",
+        "answer": "June 1, 2027",
+        "source": "rule 2.6: earliest start date"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-13",
+      "ats": "ashby",
+      "label": "Where can we learn more about you?",
+      "section_heading": "Where can we learn more about you?",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": {
+        "value": "https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional optional-profile field"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.4: optional-profile field"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-13",
+      "ats": "ashby",
+      "label": "Additional Information",
+      "section_heading": "Additional Information",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": {
+        "value": "Portfolio: https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.11: optional unmatched control"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-15",
+      "ats": "ashby",
+      "label": "Cover letter",
+      "section_heading": "Cover letter",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "Dear Linear team, I am applying for the Senior / Staff Fullstack Engineer role. I build reliable Python and SQL tools at Example Labs and would bring the same care to your team. Thank you for considering my application.",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "Dear {company} team, I am applying for the {role} role. I bu",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "Dear {company} team, I am applying for the {role} role. I",
+        "source": "rule 2.10: cover letter essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-15",
+      "ats": "ashby",
+      "label": "Github",
+      "section_heading": "Github",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": {
+        "value": "example-candidate",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer": "https://github.com/example-candidate",
+        "source": "rule 2.6: GitHub"
+      },
+      "k2": {
+        "category": "expected",
+        "answer": "https://github.com/example-candidate",
+        "source": "rule 2.6: GitHub"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-15",
+      "ats": "ashby",
+      "label": "Notice Period",
+      "section_heading": "Notice Period",
+      "control_type": "text",
+      "final_verified": true,
+      "readback": {
+        "value": "14 days",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer": "2 weeks",
+        "source": "rule 2.6: notice period"
+      },
+      "k2": {
+        "category": "expected",
+        "answer": "2 weeks",
+        "source": "rule 2.6: notice period"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-15",
+      "ats": "ashby",
+      "label": "What would you want to work on? Tell us about the features you would want to implement in your first month.",
+      "section_heading": "What would you want to work on? Tell us about the features you would want to implement in your first month.",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "As a Senior / Staff Fullstack Engineer at Linear I would most like to work on the tools and data closest to users, learning the product first and then improving the parts people rely on every day.",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "As a {role} at {company} I would most like to work on the to",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "As a {role} at {company} I would most like to work on the",
+        "source": "rule 2.10: future essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-16",
+      "ats": "ashby",
+      "label": "Cover Letter",
+      "section_heading": "Cover Letter",
+      "control_type": "file",
+      "final_verified": true,
+      "readback": {
+        "value": null,
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 1.6: optional cover letter"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 1.6: optional cover letter file"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-16",
+      "ats": "ashby",
+      "label": "Any additional information you'd like to share?",
+      "section_heading": "Any additional information you'd like to share?",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "Portfolio: https://example.test/",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k2": {
+        "category": "expected",
+        "blank": true,
+        "source": "rule 2.10: optional unmatched essay"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    },
+    {
+      "benchmark_id": "public-18",
+      "ats": "ashby",
+      "label": "What are the most interesting aspects of Perplexity that you are excited to work on?",
+      "section_heading": "What are the most interesting aspects of Perplexity that you are excited to work on?",
+      "control_type": "textarea",
+      "final_verified": true,
+      "readback": {
+        "value": "As a Product Marketing, Partnerships at Perplexity I would most like to work on the tools and data closest to users, learning the product first and then improving the parts people rely on every day.",
+        "selected_label": null
+      },
+      "k1": {
+        "category": "expected",
+        "answer_prefix": "As a {role} at {company} I would most like to work on the to",
+        "source": "rule 2.10: essay template"
+      },
+      "k2": {
+        "category": "expected",
+        "answer_prefix": "As a {role} at {company} I would most like to work on the",
+        "source": "rule 2.10: future essay template"
+      },
+      "k1_category": "missed",
+      "k2_category": "missed"
+    }
+  ]
+}
