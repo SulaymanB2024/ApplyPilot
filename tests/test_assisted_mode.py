@@ -228,3 +228,34 @@ def test_a_question_about_a_location_never_takes_the_applicants_location() -> No
     assert (plan["city"].state, plan["city"].value) == ("ready", "Chicago, Illinois, United States")
     for question in ("auth", "sponsor"):
         assert plan[question].value != "Chicago, Illinois, United States" and plan[question].slot != "contact.location"
+
+
+def test_assisted_derives_availability_residence_state_and_the_postings_city() -> None:
+    profile = migrate_legacy_profile({
+        "personal": {"full_name": "Morgan Example", "email": "morgan@example.test", "country": "United States",
+                     "province_state": "California"},
+        "availability": {"earliest_start_date": "2027-06-01"},
+    }).model_copy()
+    profile = profile.model_copy(update={"relocation": profile.relocation.model_copy(update={"willing": True})})
+    states = ("California", "New York", "Texas")
+
+    def planned(label, control="custom-dropdown", options=(), location="New York, NY"):
+        job = JobContext("https://job-boards.greenhouse.io/example/jobs/1", "Example Co", "Analyst Intern",
+                         location=location)
+        field = FieldState("f", job.url, "#f", "input", control, label, True, options=options)
+        return FormAssistant(assisted=AssistedPolicy(use_configured_llm=False)).plan([field], profile, job).fields[0]
+
+    when = planned("When can you start a new role?", control="text")
+    assert (when.state, when.tier, "2027" in str(when.value)) == ("ready", VERIFIED, True)  # his stated date
+    assert planned("Earliest start date: month", options=("May", "June", "July")).value == "June"
+    # A bare "Start date year" is an education or employment entry, not his availability.
+    assert planned("Start date year", options=("2025", "2026", "2027")).tier == ASK
+    # On-site role: the posting's state (he will relocate); remote: his own.
+    assert planned("In which U.S. state will you reside during your internship?", options=states).value == "New York"
+    assert planned("In which U.S. state will you reside during your internship?", options=states,
+                   location="Remote").value == "California"
+    # "City and state" asks for more than a state; left to the location rules.
+    assert planned("In what city and state do you reside?", control="text").tier != DERIVED
+    cities = planned("In what cities are you available to work?", options=("Boston", "New York", "Denver"))
+    assert (cities.value, cities.tier) == ("New York", DERIVED)
+    assert planned("In what cities are you available to work?", options=("Boston", "Denver")).tier == ASK

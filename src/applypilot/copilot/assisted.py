@@ -25,6 +25,7 @@ from applypilot.answers.drafts import build_narrative_draft, is_optional_additio
 from applypilot.decide.forms.eeo import eeo_category
 from applypilot.profile_v2 import ProfileV2
 from applypilot.profile_v2.models import EEOPreferenceValue
+from applypilot.us_states import US_STATES
 
 VERIFIED, DERIVED, DRAFTED, DEFAULT, ASK = 1, 2, 3, 4, 5
 
@@ -50,6 +51,25 @@ _GRADUATION = re.compile(r"\b(?:expected )?graduation (?:date|term|semester)\b|\
 _DISCIPLINE = re.compile(r"^(?:discipline|major|field of study|area of study)\b", re.I)
 _DEGREE_FIELD = re.compile(r"^(?:bachelor|master|doctor|associate)(?:'?s)? of (?:(?:science|arts) in )?(.+)$", re.I)
 _GENERIC_FIELDS = {"science", "arts", "applied science", "fine arts", "philosophy", "liberal arts"}
+# Availability only: a bare "Start date month/year" is usually an education or employment entry.
+_START = re.compile(r"\bearliest (?:start|available|possible)\b|\bwhen (?:can|could|would) you (?:start|begin)\b"
+                    r"|\bavailable to (?:start|begin)\b|\b(?:desired|preferred|anticipated|earliest) start\b"
+                    r"|\bstart(?:ing)? date\b.*\b(?:role|position|internship|job|with us|program)\b", re.I)
+_RESIDE_STATE = re.compile(r"^(?:in )?(?:which|what)\b(?!.*\bcity\b).*\bstate\b.*\b(?:reside|live|be based|be located)\b"
+                          r"|^(?:your )?state of residence\b", re.I)
+_AVAILABLE_CITIES = re.compile(r"^(?:in )?(?:which|what) (?:cities|city|locations?|offices?)\b.*\b(?:available|willing|able|open) to work\b",
+                               re.I)
+_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+           "November", "December")
+
+
+def _job_state(location: str | None) -> str | None:
+    """The one US state a posting's location names ("New York, NY" -> "new york"); None when remote or unclear."""
+    if not location or re.search(r"\bremote\b", location, re.I):
+        return None
+    found = {name for name in US_STATES if re.search(rf"\b{re.escape(name)}\b", location, re.I)}
+    found |= {name for name, code in US_STATES.items() if re.search(rf",\s*{code}\b", location, re.I)}
+    return found.pop() if len(found) == 1 else None
 
 
 def _choice(options: tuple[str, ...], wanted: str) -> str | None:
@@ -126,6 +146,37 @@ class AssistedPolicy:
             field_name = named.group(1).strip() if named else ""
             if field_name and field_name.casefold() not in _GENERIC_FIELDS:
                 return _choice(proposal.options, field_name)
+        if _START.search(question) and profile.start_date.earliest:
+            # The part of his earliest start date the question asks for ("2027", "June", "Summer 2027").
+            start = profile.start_date.earliest
+            month = _MONTHS[start.month - 1]
+            if re.search(r"\byear\b", question, re.I):
+                return _choice(proposal.options, str(start.year))
+            if re.search(r"\bmonth\b", question, re.I):
+                return _choice(proposal.options, month)
+            if proposal.options:
+                season = "Spring" if start.month <= 5 else "Summer" if start.month <= 8 else "Fall"
+                for wanted in (f"{month} {start.year}", f"{season} {start.year}"):
+                    if (offered := _choice(proposal.options, wanted)) is not None:
+                        return offered
+                return None
+            return f"{month} {start.day}, {start.year}"
+        if _RESIDE_STATE.search(question) and profile.contact.region:
+            # Where he will live: the posting's US state for an on-site role (he will relocate), else his own.
+            state = _job_state(job.location) if profile.relocation.willing else None
+            name = state or profile.contact.region
+            if proposal.options:
+                code = US_STATES.get(name.casefold(), "")
+                for wanted in (name, code.upper()):
+                    if wanted and (offered := _choice(proposal.options, wanted)) is not None:
+                        return offered
+                return None
+            return name.title() if name.islower() else name
+        if _AVAILABLE_CITIES.search(question) and proposal.options and job.location and profile.relocation.willing:
+            # The offered city the posting itself is in.
+            offered = [option for option in proposal.options
+                       if option.strip() and option.strip().casefold() in job.location.casefold()]
+            return offered[0] if len(offered) == 1 else None
         return None
 
     def _facts(self) -> list[tuple[str, str]]:
