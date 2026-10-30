@@ -316,7 +316,7 @@ Greenhouse key: both independent keys per row (`keys/full-d2-greenhouse/key1`, `
 | Part | Mode | SHA-256 | Rows | Expected claims | Audit | Status |
 | --- | --- | --- | ---: | ---: | --- | --- |
 | Ashby | fully adjudicated (two keys per row agreed on 276/276; office rows adjudicated: none) | `e38401f79f37b1b6f64565b515e4dcc35e395b24dab008253c02c97e31e07542` | 276 | 254 | third key 55/56 (98.2%); the one dispute ruled a key error (2.9 salary follow-up keyed blank) and corrected; shared-error 6/6 | **FROZEN** |
-| Greenhouse | fully adjudicated (626/629 agree; 3 disputes + 2 office rows adjudicated) | `5f1a2810dbb6bc12b34563dc3231428f9f6125ee6af72913d301ad576fa7686d` | 629 | 555 | running | not frozen |
+| Greenhouse | fully adjudicated (626/629 agree; 3 disputes + 2 office rows adjudicated) | `ea7a1740f9ef125c50dee8fd7b7c32cc26238c6332167cf9733e1e7800da5e03` | 629 | 554 | third key 126/126 (100%); shared-error check 12/13 — the miss, "ITAR compliance" (all three keys chose the "U.S. person" option from US citizenship), ruled drafted because no section 3 choice answer names that option; corrected. Adjudicated 125/126 (99.2%) | **FROZEN** |
 | Lever | keyer v2 + double-keyed flags (126/129 flags agree; 3 disputes + 3 office rows adjudicated) | `d1093a6fdf48dba1859f9a010295d142c5ba0406eec4f3e15fb0055edb383d7e` | 824 | 606 (337 without submit-on-load) | third key 159/165 (96.4%); adjudication running | not frozen |
 
 `key_lint` on Ashby: one L7 (`s2r-a08 | education history`, two controls share the label "End Date"; A6).
