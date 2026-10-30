@@ -1,0 +1,66 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+# Sealed-2 pin log
+
+Sealed-2 replaces the spent Sealed-1 (`../sealed/`) as the only set that can
+lift an ATS's auto-submit hold. The review session approved it on 10-30 at
+06:58. This log is written before any Sealed-2 posting is chosen or captured,
+and nothing in the commitment below changes after that.
+
+## Commitment
+
+**Layout.** One directory per ATS, so the three builds never touch the same
+file: `greenhouse/`, `lever/` and `ashby/`, each with `postings.json`,
+`captures.json` and `expectations.py` in the format of `../dev/`. Benchmark
+ids are `s2g-01`…, `s2l-01`… and `s2a-01`….
+
+**Employers.** Every employer is new to ApplyPilot. A posting is excluded when
+its employer name (case-insensitive, ignoring punctuation and suffixes such as
+Inc or Labs) or its board token matches any posting in the tuning set
+(`../captures.json`), the old DEV set (`../dev/captures.json`) or Sealed-1
+(`../sealed/captures.json`), or one of the employers ApplyPilot has planned
+for Sulayman's own applications: Enova, Figma, TPG, AccuWeather, Waabi,
+Instawork, Anthropic, Datadog and Scale AI. At most 2 postings per employer.
+Postings gated by a CAPTCHA, an account or an applicant challenge are skipped.
+Lever pages that submit on load are kept.
+
+**Stopping rule.** The review asked for at least 300 claims per ATS: with 0 to
+3 errors in 300, 99% means something. Claims are what ApplyPilot fills, and
+they can't be counted before a run without running it, so the rule is set in
+the key's expected claims, scaled by S3's ratio of claims to expected claims
+(Greenhouse 177/263 and Lever 259/387, both 0.67; Ashby 333/251, 1.33):
+
+| ATS | Expected claims (`validate_key.py`, submit-on-load included) | And at least | Claims this predicts |
+| --- | ---: | ---: | ---: |
+| Greenhouse | 500 | 24 postings | about 335 |
+| Lever | 500 | 31 postings | about 335 |
+| Ashby | 300 | 17 postings | about 400 |
+
+Postings are added one at a time, in the order each board's public API returns
+them, and the build stops at the first posting where both columns hold. A
+captured posting is never dropped. If a build runs out of time or postings
+first, it reports the shortfall, and a follow-up build continues under the
+same rule.
+
+**Keying.** The first key is written by each build, from the captured question
+text, `../synthetic-applicant-v2.json`, `../key_rules.py` and each posting's
+location only. A second key is then written independently by a separate task,
+which gets the captures and the same rules but never the first key.
+Disagreements go to a third task, which settles each one by the written rules
+and records the rule it used. Then the captures and the final key are hashed
+here, and the set is frozen.
+
+**Who sees what.** No task building Sealed-2 runs or imports ApplyPilot's
+planner, FormAssistant, classifier or screening code, or any runner. The
+ApplyPilot lane sees totals only: posting, employer and claim counts, the
+validator's totals, disjointness checks and hashes. It never reads a Sealed-2
+question, answer or key row.
+
+**Spending it.** Sealed-2 is spent only after a candidate clears 99% of claims
+per ATS on DEV-2 check and the review gives its go. Then each ATS gets one
+attempt, and the first completed result is accepted, with the existing pins
+and safety flags. The 99% bar is unchanged.
+
+## Builds
+
+| Build | ATS | Task | Launched | Outcome |
+| --- | --- | --- | --- | --- |
