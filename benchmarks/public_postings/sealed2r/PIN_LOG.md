@@ -58,3 +58,4 @@ employers, logged here before the draw.
 | Build | ATS | Task | Launched | Outcome |
 | --- | --- | --- | --- | --- |
 | S2Rl | Lever | `task_e_6ae4e97f5cc48333be9e348dc5667237` | 14:01, ready 14:22 | Count met: 40 postings, 27 employers (at most 2 each), 17 submit on load; 0 overlap with tuning, old DEV, Sealed-1, any Sealed-2 part, any DEV-2 check part or his 9. postings `9a1d2ade…`, captures `381b1103…`. Captures only; the keyer session keys them. |
+| S2Ra | Ashby | `task_e_6ae4e984b2408333b6421abf81e58357` | 14:01, ready 14:27 | Count met: 30 postings, 22 employers (at most 2 each), 0 submit on load; 0 overlap with every excluded set or the Lever part. postings `14e66e00…`, captures `3f716fa6…`. Captures only; the keyer session keys them. |
