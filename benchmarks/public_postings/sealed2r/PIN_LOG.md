@@ -1,0 +1,59 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+# Sealed-2 rebuild pin log
+
+Sealed-2 (`../sealed2/`) was retired as a gate after its third-keying audit,
+and this set replaces it. The review session approved the rebuild rule at
+10-30 14:15. This log is written before any posting is chosen or captured, and
+nothing in the commitment below changes after that.
+
+## Commitment
+
+**Split of work.** This lane (ApplyPilot, fill path) chooses postings and
+captures them read-only. The keyer session (local_b5400cbb, branch
+`claude/keyer-20261030`) writes and audits the key, and confirms at least 300
+claims per ATS. This lane never writes or reads a key for this set and sees
+totals only. No ApplyPilot code runs on these postings until the review gives
+its go to spend the set.
+
+**Layout.** One directory per ATS, `greenhouse/`, `lever/` and `ashby/`, each
+with `postings.json` and `captures.json` in the format of `../dev/`. Benchmark
+ids are `s2r-g01`…, `s2r-l01`… and `s2r-a01`….
+
+**Employers.** Every employer is new to every set. A posting is excluded when
+its employer name (case-insensitive, ignoring punctuation and suffixes such as
+Inc or Labs) or its board token matches any posting in:
+- tuning (`../captures.json`) and the old DEV set (`../dev/captures.json`);
+- Sealed-1 (`../sealed/`) and every Sealed-2 part (`../sealed2/*/`);
+- every DEV-2 check part (`../dev2/check/*/`);
+- the employers ApplyPilot planned for Sulayman's own applications: Enova, Figma, TPG,
+  AccuWeather, Waabi, Instawork, Anthropic, Datadog and Scale AI.
+
+At most 2 postings per employer. Postings gated by a CAPTCHA, an account or an
+applicant challenge are skipped. Pages that submit on load are kept.
+
+**Kind.** These are the filters already logged for Sealed-2. Greenhouse and
+Ashby take US internship, new-grad or entry-level roles in software, data,
+product, analytics, marketing/SEO, or operations and strategy. Lever takes
+entry-level US roles in any function, the filter logged for Sealed-2's last
+Lever build and approved for DEV-2 Lever on 10-30 at 08:50.
+
+**Stopping rule.** A fixed number of postings per ATS, taken in the order each
+board's public API returns them:
+
+| ATS | Postings |
+| --- | ---: |
+| Greenhouse | 28 |
+| Lever | 40 |
+| Ashby | 30 |
+
+These counts come from Sealed-2's expected claims per posting (Greenhouse
+19.2, Lever 13.8, Ashby 11.0), with margin for at least 300 claims per ATS.
+A captured posting is never dropped. If an ATS runs out of eligible postings,
+the build stops, the shortfall is posted, and nothing is widened without the
+review's go. Any top-up the keyer's claim count calls for comes from new
+employers, logged here before the draw.
+
+## Builds
+
+| Build | ATS | Task | Launched | Outcome |
+| --- | --- | --- | --- | --- |
