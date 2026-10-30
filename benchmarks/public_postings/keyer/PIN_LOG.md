@@ -306,7 +306,7 @@ Ashby `3f716fa6…`; 28, 40 and 30 postings). Procedure:
 | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | Greenhouse | `dev2-check-greenhouse-full` (fully adjudicated) | `8022faa49401db47efd448753502c299eaa34d24a5e24b0b387e5c3a8b245853` | 448 | 357 | 1 | third key 90/90 (100%); shared-error 9/9 | **FROZEN** |
 | Lever | `dev2-check-lever` (keyer v2 + hand rows, 3 adjudicated corrections) | `42cc4755766319673e4d672f02bba019fac6c22327cdc60e91e0e2db9cab1189` | 446 | 356 | 0 | blind 160-row measurement 157/160 (98.1%); shared-error 16/16 | **FROZEN** (review: the Lever gate key) |
-| Ashby | `dev2-check-ashby-full` (fully adjudicated) | (re-audit running) | 240 | 203 | 2 | first audit 47/48: one A10 row ("which country do you intend to work from?") keyed before addendum C; corrected, fresh sample drawn (seed `5faf2617…`) | re-auditing |
+| Ashby | `dev2-check-ashby-full` (fully adjudicated) | `5faf2617dcaf2e0e3783e6ea48be5970f18df4e3e357152976a482b2d4ce8386` | 240 | 203 | 2 | first audit 47/48 (97.9%): one A10 row ("which country do you intend to work from?") keyed before addendum C; A10 sweep over every new key found no other; corrected. Re-audit (one, per the review) on a fresh sample: 48/48 (100%), shared-error 5/5 | **FROZEN** |
 
 Greenhouse key: both independent keys per row (`keys/full-d2-greenhouse/key1`, `key2`), 443 of 448 agree;
 5 disputes and 3 office/location rows adjudicated (`verdicts.json`). `validate_key` clean, `key_lint` none.
