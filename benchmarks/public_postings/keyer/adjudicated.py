@@ -86,6 +86,10 @@ def load_out(directory: Path) -> dict[tuple[str, str], dict]:
     return rows
 
 
+OFFICE_CHOICE = re.compile(r"\b(which|what|preferred|top|select|indicate|choose)\b.*\b(office|offices|location|locations|hub|hubs|"
+                           r"cities|city|site)\b|\b(office|location) (preference|choice)", re.I)
+
+
 def cases(captures_path: Path, first: Path, second: Path, out: Path) -> None:
     captures = json.loads(captures_path.read_text())
     controls = rows_of(captures)
@@ -97,13 +101,16 @@ def cases(captures_path: Path, first: Path, second: Path, out: Path) -> None:
     rng = random.Random(int(hashlib.sha256(captures_path.read_bytes()).hexdigest()[:16], 16))
     public, private = [], []
     for key in sorted(controls):
-        if audit_keys.agrees(a[key], b[key]):
+        agree = audit_keys.agrees(a[key], b[key])
+        office = bool(OFFICE_CHOICE.search(key[1])) and not re.search(r"\b(live|reside|located|based) (in|near)\b", key[1])
+        if agree and not office:  # office and location choices always go to the adjudicator (addendum C, A10)
             continue
         posting = postings[key[0]]
         pair = [("key1", a[key]), ("key2", b[key])]
         rng.shuffle(pair)
         number = len(public) + 1
-        public.append({"case": number, "kind": "two answers", "benchmark_id": key[0], "question": key[1],
+        public.append({"case": number, "kind": "one answer" if agree else "two answers",
+                       "benchmark_id": key[0], "question": key[1],
                        "posting": {k: posting.get(k) for k in ("ats", "employer", "title", "location")},
                        "controls": [{"control_type": f["control_type"], "label": f.get("label", ""),
                                      "section_heading": f.get("section_heading", ""), "required": f.get("required"),
@@ -112,12 +119,15 @@ def cases(captures_path: Path, first: Path, second: Path, out: Path) -> None:
                                     for f in controls[key]],
                        "page_in_order": [[rk.normalize_question(f.get("section_heading") or f.get("label") or "")[:120],
                                           f["control_type"]] for f in posting["fields"]],
-                       "A": pair[0][1], "B": pair[1][1]})
-        private.append({"case": number, "row": list(key), "who": {"A": pair[0][0], "B": pair[1][0]}})
+                       "A": pair[0][1], **({} if agree else {"B": pair[1][1]})})
+        private.append({"case": number, "row": list(key), "kind": "one answer" if agree else "two answers",
+                        "who": {"A": pair[0][0], "B": pair[1][0]}})
     out.mkdir(parents=True, exist_ok=True)
     (out / "adjudication.json").write_text(json.dumps({"cases": public}, indent=1, ensure_ascii=False) + "\n")
     (out / "cases_private.json").write_text(json.dumps(private, indent=1) + "\n")
-    print(f"rows {len(controls)}; agreed {len(controls) - len(public)}; to adjudicate {len(public)}")
+    disputes = sum(1 for p in private if p["kind"] == "two answers")
+    print(f"rows {len(controls)}; agreed {len(controls) - disputes}; disputes {disputes}; "
+          f"office/location rows sent anyway {len(private) - disputes}")
 
 
 def settle(captures_path: Path, first: Path, out: Path, key_path: Path) -> None:
@@ -132,7 +142,8 @@ def settle(captures_path: Path, first: Path, out: Path, key_path: Path) -> None:
     for number, item in private.items():
         verdict = verdicts[number]
         row = (cases_public[number]["A"] if verdict["verdict"] in {"A", "both"} else
-               cases_public[number]["B"] if verdict["verdict"] == "B" else verdict["correct"])
+               cases_public[number]["B"] if verdict["verdict"] == "B" and "B" in cases_public[number] else
+               verdict["correct"])
         settled[tuple(item["row"])] = dict(row, source=f"adjudicated:{verdict['verdict']}")
     marked = 0
     for key, row in settled.items():
