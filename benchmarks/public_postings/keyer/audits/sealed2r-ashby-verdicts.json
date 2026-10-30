@@ -1,0 +1,9 @@
+{"verdicts": [
+ {"case": 1, "verdict": "A", "rule": "1.6", "why": "The unlabelled file control is the first file control on the form and its label names no other document, so it takes morgan-example-resume.pdf, required or optional."},
+ {"case": 2, "verdict": "A", "rule": "2.6 / section 3 'LinkedIn'", "why": "A LinkedIn URL text field is a profile fact answered with the LinkedIn URL; no earlier rule matches."},
+ {"case": 3, "verdict": "A", "rule": "2.4", "why": "\"Anything else we should know\" is listed in 2.4, which comes before any profile or essay rule, and the field is optional, so blank."},
+ {"case": 4, "verdict": "A", "rule": "2.6 / section 3 'LinkedIn'", "why": "A LinkedIn profile URL is a profile fact keyed expected with the LinkedIn URL whether required or optional."},
+ {"case": 5, "verdict": "A", "rule": "2.8 / 1.2", "why": "Exactly one option names LinkedIn, so the group selects it and leaves every other member unselected."},
+ {"case": 6, "verdict": "A", "rule": "2.6 / section 3 'Phone, mobile'", "why": "A mobile number tel field takes +14155550139; the page has no separate dialing-code control for this key."},
+ {"case": 7, "verdict": "A", "rule": "2.9 (2.2 wordings not matched)", "why": "The label starts \"If the posted\", which is not one of 2.2's listed openings, and contains none of its listed phrases, so 2.2 does not match; salary rule 2.9 then gives a text field \"$90,000 annually\"."}
+]}

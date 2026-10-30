@@ -311,3 +311,13 @@ Ashby `3f716fa6…`; 28, 40 and 30 postings). Procedure:
 Greenhouse key: both independent keys per row (`keys/full-d2-greenhouse/key1`, `key2`), 443 of 448 agree;
 5 disputes and 3 office/location rows adjudicated (`verdicts.json`). `validate_key` clean, `key_lint` none.
 
+## Sealed-2 rebuild, gate keys
+
+| Part | Mode | SHA-256 | Rows | Expected claims | Audit | Status |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| Ashby | fully adjudicated (two keys per row agreed on 276/276; office rows adjudicated: none) | `e38401f79f37b1b6f64565b515e4dcc35e395b24dab008253c02c97e31e07542` | 276 | 254 | third key 55/56 (98.2%); the one dispute ruled a key error (2.9 salary follow-up keyed blank) and corrected; shared-error 6/6 | **FROZEN** |
+| Greenhouse | fully adjudicated (626/629 agree; 3 disputes + 2 office rows adjudicated) | `5f1a2810dbb6bc12b34563dc3231428f9f6125ee6af72913d301ad576fa7686d` | 629 | 555 | running | not frozen |
+| Lever | keyer v2 + double-keyed flags (126/129 flags agree; 3 disputes + 3 office rows adjudicated) | `d1093a6fdf48dba1859f9a010295d142c5ba0406eec4f3e15fb0055edb383d7e` | 824 | 606 (337 without submit-on-load) | third key 159/165 (96.4%); adjudication running | not frozen |
+
+`key_lint` on Ashby: one L7 (`s2r-a08 | education history`, two controls share the label "End Date"; A6).
+
