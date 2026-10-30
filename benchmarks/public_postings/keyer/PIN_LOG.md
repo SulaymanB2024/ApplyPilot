@@ -321,3 +321,9 @@ Greenhouse key: both independent keys per row (`keys/full-d2-greenhouse/key1`, `
 
 `key_lint` on Ashby: one L7 (`s2r-a08 | education history`, two controls share the label "End Date"; A6).
 
+Rule for Sealed-2 Lever and Greenhouse, set by the review before either audit's adjudication landed:
+freeze if the adjudicated audit is ≥98%; if under 98% because the key is wrong, rekey that part fully
+adjudicated (no v2 shortcut), then one fresh 20% audit with the 10% agreed-row check, freeze at ≥98%,
+else retire it as a gate and post the numbers. Nothing in Sealed-2 is spent or scored until all three
+parts are frozen and ApplyPilot clears 99% per ATS on DEV-2 check.
+
