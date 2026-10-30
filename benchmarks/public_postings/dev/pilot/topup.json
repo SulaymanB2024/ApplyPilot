@@ -1,0 +1,38 @@
+{
+ "purpose": "Keying-rules pilot top-up and unfitted check (review session, 10-30 11:00). These retired Sealed-2 postings count as tuning permanently once used.",
+ "draws": {
+  "lever": {
+   "source": "sealed2/lever/captures.json",
+   "source_sha256": "f41fcc1a013e150f1a7ef307d8b8212e5c2ef461d3264b30ea8f4abeccf4badd",
+   "seed": "f41fcc1a013e150f",
+   "rule": "seeded shuffle of benchmark ids; take in order until at least 100 rows",
+   "benchmark_ids": [
+    "s2l-15",
+    "s2l-26",
+    "s2l-03",
+    "s2l-16",
+    "s2l-27"
+   ],
+   "rows": 100
+  },
+  "ashby": {
+   "source": "sealed2/ashby/captures.json",
+   "source_sha256": "742eb3010a56ae37d7892d6f3d0cb39c861f4d906e26a1684f7483068582b207",
+   "seed": "742eb3010a56ae37",
+   "rule": "seeded shuffle of benchmark ids; take in order until at least 100 rows",
+   "benchmark_ids": [
+    "s2a-23",
+    "s2a-03",
+    "s2a-08",
+    "s2a-28",
+    "s2a-18",
+    "s2a-15",
+    "s2a-09",
+    "s2a-06",
+    "s2a-01",
+    "s2a-20"
+   ],
+   "rows": 105
+  }
+ }
+}

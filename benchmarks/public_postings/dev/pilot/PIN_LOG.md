@@ -38,6 +38,25 @@ identical lists): 0 of 1,520 references are missing. Rules version 4 makes an
 unrecorded location a US job. Rounds 1 and 2 understate the rules' agreement
 for this reason.
 
+## Top-up and unfitted check
+
+The review session approved this at 10-30 11:00. Lever and Ashby are topped up
+from the retired Sealed-2 parts by a seeded draw, logged here before any round
+uses it (`topup.json`). Each draw is a seeded shuffle of benchmark ids, the seed
+being the first 16 hex digits of that part's `captures.json` SHA-256, taken in
+order until at least 100 rows, more than the shortfall, so the separate number
+means something.
+
+- **Lever:** 5 postings, 100 rows (seed `f41fcc1a013e150f`).
+- **Ashby:** 10 postings, 105 rows (seed `742eb3010a56ae37`).
+
+These postings enter only the round meant to pass, are reported separately as
+rows the rules weren't fitted to, and count as tuning permanently from then on.
+Their employers stay excluded from every future set. If the unfitted rows fall
+below 98% while the fitted rows pass, the rules are overfit, and that is said
+before any rebuild. Greenhouse has no unfitted check yet: its fitted rows
+already exceed 300, and the review's go covered Lever and Ashby only.
+
 ## Scoring
 
 `pilot_score.py` reports, per ATS, the share of rows (the union of both keys'
