@@ -125,3 +125,10 @@ sees totals only. The run is pinned here before it happens.
 - **Outputs** go to a keyer-owned folder this lane never reads. In each posting row, the
   `correct` fields and the summary's correctness come from the tuning set's v1 heuristic and
   mean nothing here; the keyer scores `postings[].audits` and `postings[].controls`.
+
+**Drift between captures (reported by the keyer, 10-30).** Live pages changed between the 09:50
+captures and the 15:41 recapture. Ashby `d2c-a03`, `a04`, `a06` and `a08` now show forms;
+`a09`, `a10`, `a15` and `a19` show none. Lever `d2c-l10` and `l11` changed questions. The keyer
+keys the 53 new rows as a separate, fully adjudicated supplement; the frozen keys stay
+untouched. Runner flags for the scoring run match S3, Sealed-2 and DEV: `--synthetic-documents
+--typeahead-allowlist --after-approval`, with the timeouts raised to 60 s for load only.
