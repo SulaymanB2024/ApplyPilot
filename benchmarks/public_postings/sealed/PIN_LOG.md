@@ -87,6 +87,9 @@ without a re-pin, so a sealed run always scores with code the pins name.
 | Attempt | Release candidate | Task | Times (Chicago, 10-30) | Outcome |
 | --- | --- | --- | --- | --- |
 | S1 | 5bff012 | `task_e_6ae43840ac9c8333ab341b616578e8a1` | launched 01:25, last update 02:22 | Codex Cloud status "error", 1 attempt, 0 files, no diff. No output was observed, and the task log was not opened. |
+| S2g (Greenhouse) | 5bff012 | `task_e_6ae447123a588333aa9ea8ccd70e8cf8` | launched 02:28, last update 02:50 | "error", 1 attempt, 0 files, no diff; nothing observed, log not opened. Not relaunched; Greenhouse stays held. |
+| S2l (Lever) | 5bff012 | `task_e_6ae44714fed883338b910573d93f5e5d` | launched 02:28, last update 03:06 | "error", 1 attempt, 0 files, no diff; nothing observed, log not opened. Not relaunched; Lever stays held. |
+| S2a (Ashby) | 5bff012 | `task_e_6ae44717f7e88333843fb636178c43d6` | launched 02:28, last update 02:52 | "error", 1 attempt, 0 files, no diff; nothing observed, log not opened. Not relaunched; Ashby stays held. |
 
 Commitment, made before any relaunch with the review session's approval: the
 sealed set is measured again at 5bff012 on the same pinned launcher, split by
@@ -97,3 +100,5 @@ whatever it is, and recorded under the readiness rule as set. A split task
 that errors the same way is not relaunched, and its ATS stays held until a
 new set is sealed for it. Postings were selected by ATS from the sealed
 captures' ids only; no result was read.
+
+As committed above, no split task was relaunched, and every ATS stays held until a new set is sealed for it. The split tasks errored after 22 to 38 minutes, about as long as the successful tuning and DEV runs that night (R24, DEV11: 16 to 22 minutes). So the cause looks specific to the sealed runs rather than long-run cloud flakiness. Not diagnosed: doing so would mean reading a sealed task log.
