@@ -12,6 +12,8 @@ submitted, and the daily cap not reached. Anything else stops at "ready for revi
 
     python batch/sheet_apply.py jobs.xlsx --fill-cmd 'applypilot copilot dry-run --url {url} --json {out}'
     python batch/sheet_apply.py jobs.csv --fill-cmd '...' --submit --submit-ats greenhouse,ashby --daily-cap 10
+    python batch/sheet_apply.py jobs.csv --fill-cmd '"$PY" assist.py afill-url {url} --employer {employer} \
+        --title {title} --location {location} offline --fictional --result {out}'      # ApplyPilot, never submits
 
 Input: CSV, TSV or XLSX. The link column is the first whose header names a URL/link/posting, else the
 first column holding http(s) links. Output: `<sheet>.results.csv` and `<sheet>.results.json`.
@@ -160,8 +162,11 @@ def command_driver(template: str, timeout: int) -> Driver:
     def run(url: str, row: dict, submit: bool) -> Fill:
         with tempfile.TemporaryDirectory() as scratch:
             out = Path(scratch) / "fill.json"
-            command = template.format(url=shlex.quote(url), out=shlex.quote(str(out)),
-                                      submit="--submit" if submit else "")
+            command = template.format(
+                url=shlex.quote(url), out=shlex.quote(str(out)), submit="--submit" if submit else "",
+                employer=shlex.quote(_column(row, "employer", "company", "companyname") or "unknown"),
+                title=shlex.quote(_column(row, "title", "role", "position", "jobtitle") or "unknown"),
+                location=shlex.quote(_column(row, "location", "city", "joblocation") or ""))
             try:
                 done = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=timeout)
             except subprocess.TimeoutExpired:
@@ -338,8 +343,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fill-cmd", help="command template with {url}, {out} and optional {submit}")
     parser.add_argument("--assist", help="path to ApplyPilot's assist.py (instead of --fill-cmd)")
     parser.add_argument("--assist-python", default=sys.executable)
-    parser.add_argument("--assist-queue", type=Path,
-                        default=Path.home() / "Library/Application Support/applypilot/assist-queue.json")
+    parser.add_argument("--assist-queue", type=Path, default=None,
+                        help="default: assist-queue-fictional.json with --fictional, else assist-queue.json")
     parser.add_argument("--assist-mode", choices=("offline", "model"), default="offline")
     parser.add_argument("--fictional", action="store_true", help="assist: the fictional applicant and its own profile")
     parser.add_argument("--plan", action="store_true", help="assist: read-only plan-url, nothing typed")
@@ -352,6 +357,11 @@ def main(argv: list[str] | None = None) -> int:
     args.submit_ats = {name.strip() for name in args.submit_ats.split(",") if name.strip()}
     if bool(args.fill_cmd) == bool(args.assist):
         parser.error("give exactly one of --fill-cmd or --assist")
+    if args.submit and (args.assist or "assist.py" in (args.fill_cmd or "")):
+        parser.error("--submit is off for ApplyPilot's CLI: real submits stay Sulayman's action and the per-ATS hold")
+    if args.assist and args.assist_queue is None:
+        name = "assist-queue-fictional.json" if args.fictional else "assist-queue.json"
+        args.assist_queue = Path.home() / "Library/Application Support/applypilot" / name
     driver = (command_driver(args.fill_cmd, args.timeout) if args.fill_cmd else
               assist_driver(args.assist_python, args.assist, args.assist_queue, args.assist_mode, args.fictional,
                             args.plan, args.timeout))
