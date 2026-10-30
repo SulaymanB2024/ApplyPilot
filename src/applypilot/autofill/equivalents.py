@@ -16,6 +16,8 @@ _EQUIVALENTS = {
     "master of arts": ("Master's Degree",), "master of science": ("Master's Degree",),
     "ma": ("Master's Degree",), "ms": ("Master's Degree",),
     "doctor of philosophy": ("Doctorate Degree",), "phd": ("Doctorate Degree",),
+    "united states": ("United States of America", "USA", "US"),
+    "united states of america": ("United States", "USA", "US"),
 }
 
 

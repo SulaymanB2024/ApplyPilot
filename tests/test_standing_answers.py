@@ -104,11 +104,12 @@ def test_copy_rules_keep_excluded_terms_out_of_every_answer() -> None:
     assert "acme secret" not in draft.value.casefold()
 
 
-def test_certification_waits_while_any_required_answer_is_unresolved() -> None:
+def test_certification_is_always_left_for_him() -> None:
     certify = _field("certify", "I certify that the information provided is true and correct", "checkbox",
                      options=("I certify that the information provided is true and correct",))
     unanswered = _field("why", "Describe a conflict you resolved.", "textarea")
     held = FormAssistant().plan([certify, unanswered], _profile(STANDING), JOB)
     assert {f.field_id: f.state for f in held.fields} == {"certify": "held_for_approval", "why": "needs_review"}
-    ready = FormAssistant().plan([certify], _profile(STANDING), JOB)
-    assert (ready.fields[0].state, ready.fields[0].value) == ("ready", True)
+    # Keying rule 2.1: held, always, even with every other answer resolved.
+    alone = FormAssistant().plan([certify], _profile(STANDING), JOB)
+    assert (alone.fields[0].state, alone.fields[0].value) == ("held_for_approval", None)

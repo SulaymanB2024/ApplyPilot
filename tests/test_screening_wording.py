@@ -146,4 +146,4 @@ def test_search_boxes_history_dates_graduation_format_and_plain_location() -> No
         "Search by job title, location, department, category, etc.": None, "Start date year *": None,
         "Start date month": None, "When will you graduate? (month & year)": "May 2027",
         "Anticipated graduation date (MM/YYYY)": "05/2027", "Graduation date": "2027-05-15",
-        "Location (required) 9f3c2a1b": "San Francisco, California, United States"}
+        "Location (required) 9f3c2a1b": "San Francisco"}  # rules section 3: text location takes the city

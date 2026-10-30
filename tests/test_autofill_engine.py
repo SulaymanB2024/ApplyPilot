@@ -658,3 +658,33 @@ def test_page_location_line_is_read_when_no_ats_header_or_structured_data():
         page.set_content("<p>Location: London, United Kingdom</p><p>Location: Paris, France</p>")
         assert page_job_location(page) is None  # two places: unclear
         browser.close()
+
+
+def test_button_comboboxes_and_typeahead_without_aria_controls_commit_their_own_choice():
+    from playwright.sync_api import sync_playwright
+    html = (Path(__file__).parent / "fixtures" / "autofill" / "button_combobox.html").read_text()
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.set_content(html)
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        fields = {field.label.rstrip(" *"): field for field in engine.enumerate_options(engine.discover())}
+        # Each type="button" combobox reads the menu beside it, not the page's first menu.
+        assert fields["School"].options == ("Example State University", "Other College")
+        assert fields["Are you legally authorized to work in the United States?"].options == ("Yes", "No")
+        writes = [engine._write(fields["School"], "Example State University"),
+                  engine._write(fields["Are you legally authorized to work in the United States?"], "Yes"),
+                  engine._write(fields["Location (City)"], "San Francisco, California, United States")]
+        assert [action.status for action in writes] == [FieldStatus.FILLED] * 3, [action.reason for action in writes]
+        hidden = page.evaluate("() => ['school', 'auth', 'city'].map(n => document.querySelector(`input[name=${n}]`).value)")
+        assert hidden == ["Example State University", "Yes", "San Francisco, California, United States"]
+        assert not page.evaluate("window.__submitted")
+        browser.close()
+
+
+def test_navigation_presses_save_and_continue_but_never_a_submission_name():
+    from applypilot.autofill.engine import NAVIGATION_BUTTONS
+    assert "save and continue" in NAVIGATION_BUTTONS
+    engine = AutofillEngine(object(), AutofillSettings(dry_run=False))
+    with pytest.raises(ValueError):
+        engine._click_named_button(("submit application",))

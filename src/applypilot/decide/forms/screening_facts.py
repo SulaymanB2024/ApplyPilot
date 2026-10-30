@@ -56,6 +56,11 @@ def job_country(location: str | None) -> str | None:
     last = " ".join(parts[-1].split()) if parts else ""
     if last in US_STATES and last != "georgia" or (len(parts) >= 2 and last in US_STATE_CODES):
         return "US"
+    # "San Francisco CA" with the comma lost (a sheet cell): a capitalised state code after a city.
+    words = location.split()
+    if (len(parts) == 1 and len(words) >= 2 and words[-1].isupper() and words[-1].casefold() in US_STATE_CODES
+            and words[-2][:1].isupper() and words[-2].casefold() not in {"remote", "hybrid", "onsite", "on-site"}):
+        return "US"
     return None
 
 

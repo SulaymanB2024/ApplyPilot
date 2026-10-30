@@ -237,6 +237,12 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         return SlotPrediction("links.website", 0.95)
     if re.search(r"^(?:what (?:is )?(?:your )?|please select (?:the )?)country\b", control.label.strip(), re.I):
         return SlotPrediction("contact.country", 0.95)
+    # A bare "Country" is the applicant's own (a Workday "My Information" step), except where a
+    # school, an employer or a phone number owns it.
+    if re.search(r"(?:^|:\s*)country[ *:]*$", control.label.strip(), re.I) and control.control_type in {"select-one", "custom-dropdown", "text"} \
+            and not re.search(r"\b(?:education|school|university|employment|experience|work history|employer|phone)\b",
+                              " ".join((control.section_heading, control.name, control.control_id)), re.I):
+        return SlotPrediction("contact.country", 0.95)
     if re.fullmatch(r"current company[ *:]*", control.label.strip(), re.I) or (
         re.search(r"\b(?:current|most recent|previous) (?:company|employer)\b", control.label, re.I)
         and re.search(r"\b(?:what|who|name)\b", control.label, re.I)

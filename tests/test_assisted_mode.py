@@ -324,3 +324,25 @@ def test_text_message_opt_in_takes_his_standing_no():
     plan = FormAssistant().plan(fields, profile, JOB)
     chosen = [item.option_label for item in plan.fields if item.state == "ready" and item.value is True]
     assert chosen == ["No - do not text me"]  # keying rule 2.5: SMS opt-ins are "No"
+
+
+def test_plain_location_country_and_marketing_follow_the_keying_rules():
+    import json
+    from pathlib import Path
+    from applypilot.copilot.service import load_profile
+    applicant = Path(__file__).parents[1] / "benchmarks" / "public_postings" / "synthetic-applicant-v2.json"
+    profile = load_profile(json.loads(applicant.read_text()))
+    fields = [FieldState("loc", JOB.url, "#loc", "input", "text", "Current location *", True),
+              FieldState("country", JOB.url, "#country", "select", "select-one", "Country *", True,
+                         options=("Canada", "United States of America"), section_heading="My Information"),
+              FieldState("news", JOB.url, "#news", "input", "checkbox", "Send me marketing emails and job alerts", False)]
+    plan = {item.field_id: (item.state, item.value) for item in FormAssistant().plan(fields, profile, JOB).fields}
+    assert plan["loc"] == ("ready", "San Francisco")  # free text takes the city alone (rule 1.5)
+    assert plan["country"] == ("ready", "United States of America")  # the one offered wording of his country
+    assert plan["news"] == ("ready", False)  # rule 2.5: marketing and job alerts stay unticked
+
+
+def test_a_sheet_location_without_its_comma_still_names_a_us_job():
+    from applypilot.decide.forms.screening_facts import job_country
+    assert job_country("San Francisco  CA") == job_country("Austin TX") == "US"
+    assert job_country("Remote OR") is None and job_country("Toronto ON") is None

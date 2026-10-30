@@ -9,7 +9,10 @@ globalThis.ApplyPilotRead = ([selector]) => {
   }
   const el = current;
   if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
-  const locationBinding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]');
+  const hiddenSiblings = el.parentElement ? el.parentElement.querySelectorAll(':scope > input[type="hidden"]') : [];
+  // A named binding, or a typeahead's single hidden sibling that holds the chosen suggestion.
+  const locationBinding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]')
+    || (el.getAttribute('role') === 'combobox' && el.getAttribute('aria-autocomplete') === 'list' && hiddenSiblings.length === 1 ? hiddenSiblings[0] : null);
   if (locationBinding || el.getAttribute('aria-autocomplete') === 'list') {
     let token = locationBinding?.value || el.dataset.selectedValue || '';
     let value = el.value;

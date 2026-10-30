@@ -26,20 +26,32 @@ def _control(frame: Any, field: FieldState) -> Any:
 
 def _open(frame: Any, field: FieldState) -> tuple[Any, Any]:
     control = _control(frame, field)
+    # A button combobox is safe only as an explicit type="button" (the default type submits).
     safe = control.evaluate(
-        "el => el.tagName !== 'BUTTON' && el.type !== 'submit' && "
+        "el => (el.tagName !== 'BUTTON' || el.getAttribute('type') === 'button') && el.type !== 'submit' && "
         "(!el.closest('button') || el.closest('button').type !== 'submit')"
     )
     if not safe:
         raise ValueError("combobox interaction could submit")
     control.focus()
     control.press("ArrowDown")
-    listbox_id = control.get_attribute("aria-controls")
-    listbox = frame.locator("[role='listbox']" + (f"#{listbox_id}" if listbox_id else ""))
+    listbox = _listbox(frame, control)
     if not _shown(frame, listbox):
         control.click()
         _shown(frame, listbox)
     return control, listbox
+
+
+def _listbox(frame: Any, control: Any) -> Any:
+    """The control's own menu: named by aria-controls or aria-owns, else the one menu in a wrapper
+    within three levels of it, else the menu shown on the page once it is open."""
+    listbox_id = control.get_attribute("aria-controls") or control.get_attribute("aria-owns")
+    if listbox_id:
+        return frame.locator(f"[role='listbox'][id='{listbox_id}']")
+    wrapper = control.locator("xpath=ancestor::*[position()<=3][.//*[@role='listbox']][1]").locator("[role='listbox']")
+    if wrapper.count() == 1:
+        return wrapper
+    return frame.locator("[role='listbox']:visible")
 
 
 def _shown(frame: Any, listbox: Any, wait_ms: int = 600, step_ms: int = 150) -> bool:
@@ -117,7 +129,13 @@ def committed_value(frame: Any, field: FieldState) -> str:
           const displayed = byId && (byId.innerText || byId.textContent || '').trim();
           const owner = el.closest('[class*="control"], [class*="Control"], [data-combobox]') || el.parentElement;
           const single = owner && owner.querySelector('[class*="singleValue"], [data-single-value]');
-          const value = displayed || (single ? (single.innerText || single.textContent || '').trim() : '');
+          let value = displayed || (single ? (single.innerText || single.textContent || '').trim() : '');
+          // A button combobox shows its committed choice as its own text; a single hidden
+          // binding beside it that is still empty means nothing is committed yet.
+          if (!value && el.tagName === 'BUTTON') {
+            const bindings = el.parentElement ? el.parentElement.querySelectorAll(':scope > input[type="hidden"]') : [];
+            value = bindings.length === 1 && !bindings[0].value ? '' : (el.innerText || el.textContent || '').trim();
+          }
           const selected = el.dataset.applypilotSelectedLabel || '';
           const selectedDisplay = el.dataset.applypilotCommittedDisplay || '';
           // Some react-select renderers shorten the committed display (for

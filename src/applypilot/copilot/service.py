@@ -18,6 +18,7 @@ from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups, SANCTIONS_FOLLOW_UP_REASON, SANCTIONS_PARENT_REASON
 from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.autofill.engine import NAVIGATION_BUTTONS
 from applypilot.autofill.job_context import page_job_location
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
@@ -251,7 +252,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
 
 _ABOUT_A_LOCATION = re.compile(r"\b(?:authori[sz]ed|sponsor\w*|eligib\w*|willing|open to|relocat\w*|previous (?:response|answer)|you selected)\b", re.I)
 _CONDITIONAL_FOLLOW_UP = re.compile(r"^\s*if (?:you (?:chose|selected|picked|answered|checked)|(?:you )?(?:other|yes|no|so)\b)", re.I)
-_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|text messages?|whats\s*app|ssn|social security|password)\b", re.I)
+_LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|text messages?|whats\s*app|marketing|newsletters?|job alerts?|talent community|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
 _JOB_SPECIFIC_SUBMISSION = re.compile(
     r"\b(submission|exercise|assignment|take[ -]?home|work sample|writing sample|case stud(?:y|ies))\b",
@@ -343,7 +344,7 @@ def _education_value(profile: ProfileV2, slot: str, component: str | None) -> An
 
 def _hold_certification(proposal: FieldProposal) -> FieldProposal:
     return replace(proposal, state="held_for_approval", value=None,
-                   reason="certification waits until every answer is verified")
+                   reason="certification is his to tick when he reviews the form")
 
 
 class FormAssistant:
@@ -456,7 +457,7 @@ class FormAssistant:
             label_core = re.sub(r"\s*\(required\)|\s+[0-9a-f]{8}$", "", field.label.strip(), flags=re.I)
             plain_location = (
                 field.control_type in {"location-autocomplete", "custom-dropdown", "text"}
-                and label_core.casefold().rstrip(" *:") == "location"
+                and label_core.casefold().rstrip(" *:") in {"location", "current location"}
             )
             # A question about a place ("authorized to work in the location(s) you selected?")
             # shares the typeahead markup but never takes the applicant's location.
@@ -475,7 +476,9 @@ class FormAssistant:
             elif history_date:
                 slot, confidence = "unknown", 0.0
             elif (field.control_type == "location-autocomplete" or plain_location) and not location_question:
-                value = _profile_value(profile, "contact.location")
+                # Free text takes the city alone (keying rules 1.5 and section 3's City row);
+                # a typeahead still needs the full place to pick one suggestion.
+                value = _profile_value(profile, "contact.city" if field.control_type == "text" else "contact.location")
                 if value:
                     state, reason = "ready", "explicit reviewed profile location"
             elif social_slot is not None:
@@ -630,12 +633,9 @@ class FormAssistant:
                 context_text=field.nearby_text, option_label=field.label,
                 option_value=field.option_value,
             ))
-        if standing_attestations and any(
-            proposal.required and proposal.state not in {"ready", "skipped"} and proposal.field_id not in standing_attestations
-            for proposal in results
-        ):
-            # A truthfulness certification is only honest once every other
-            # required answer on the application is verified.
+        if standing_attestations:
+            # A truthfulness certification is his to tick when he reviews the
+            # finished form, never ApplyPilot's (keying rule 2.1: held, always).
             results = [_hold_certification(proposal) if proposal.field_id in standing_attestations else proposal
                        for proposal in results]
             holds.extend(standing_attestations.values())
@@ -798,7 +798,7 @@ class FormAssistant:
             if engine._open_next_tab(visited_tabs):
                 continue
             before = page.evaluate("() => location.href + document.body.innerText")
-            if not engine._click_named_button(("continue", "next")):
+            if not engine._click_named_button(NAVIGATION_BUTTONS):
                 break
             visited_tabs.clear()
             done_on_step.clear()

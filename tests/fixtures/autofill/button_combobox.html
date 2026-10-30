@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html><body>
+<form method="post" action="/submit">
+  <label for="city">Location (City) *</label>
+  <div class="ta" data-places='["Santa Fe, New Mexico, United States", "San Francisco, California, United States"]'>
+    <input id="city" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off">
+    <ul role="listbox" hidden></ul>
+    <input type="hidden" name="city">
+  </div>
+  <label id="auth-label">Are you legally authorized to work in the United States? *</label>
+  <div class="pick">
+    <button type="button" role="combobox" id="auth" aria-labelledby="auth-label" aria-expanded="false">Select…</button>
+    <ul role="listbox" hidden><li role="option" data-v="Yes">Yes</li><li role="option" data-v="No">No</li></ul>
+    <input type="hidden" name="auth">
+  </div>
+  <label id="school-label">School *</label>
+  <div class="pick">
+    <button type="button" role="combobox" id="school" aria-labelledby="school-label" aria-expanded="false">Select…</button>
+    <ul role="listbox" hidden><li role="option" data-v="Example State University">Example State University</li>
+      <li role="option" data-v="Other College">Other College</li></ul>
+    <input type="hidden" name="school">
+  </div>
+  <button type="submit" id="submit">Submit application</button>
+</form>
+<script>
+window.__submitted = false;
+document.querySelector('form').addEventListener('submit', e => { e.preventDefault(); window.__submitted = true; });
+document.querySelectorAll('.pick').forEach(p => {
+  const b = p.querySelector('[role=combobox]'), l = p.querySelector('[role=listbox]'), h = p.querySelector('input[type=hidden]');
+  b.onclick = () => { l.hidden = !l.hidden; b.setAttribute('aria-expanded', !l.hidden); };
+  l.querySelectorAll('[role=option]').forEach(o => o.onclick = () => {
+    h.value = o.dataset.v; b.textContent = o.dataset.v; l.hidden = true; b.setAttribute('aria-expanded', 'false'); });
+});
+document.querySelectorAll('.ta').forEach(t => {
+  const i = t.querySelector('input[role=combobox]'), l = t.querySelector('[role=listbox]'), h = t.querySelector('input[type=hidden]');
+  const places = JSON.parse(t.dataset.places);
+  i.oninput = () => {
+    h.value = ''; l.innerHTML = ''; const q = i.value.toLowerCase();
+    if (q.length < 2) { l.hidden = true; return; }
+    places.filter(p => p.toLowerCase().includes(q)).forEach(p => {
+      const li = document.createElement('li'); li.setAttribute('role', 'option'); li.textContent = p;
+      li.onclick = () => { h.value = p; i.value = p; l.hidden = true; }; l.appendChild(li); });
+    l.hidden = !l.children.length;
+  };
+});
+</script>
+</body></html>

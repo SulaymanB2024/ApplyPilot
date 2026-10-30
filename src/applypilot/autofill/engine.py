@@ -23,6 +23,8 @@ from .equivalents import one_offered
 from .combobox import enumerate_options as enumerate_combobox_options, select_option
 from applypilot.us_states import US_STATES as _US_STATES
 
+# The only buttons navigation may press: a step's own non-submitting Next (type=button only).
+NAVIGATION_BUTTONS = ("continue", "next", "save and continue")
 _STATIC_CHOICES_MAX = 20  # options listed before any typing that make a typeahead-shaped control a plain choice
 _SCHOOL_STOPWORDS = {"the", "of", "at", "and", "in", "for"}
 
@@ -228,7 +230,10 @@ _READ_SCRIPT = r"""
   }
   const el = current;
   if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
-  const locationBinding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]');
+  const hiddenSiblings = el.parentElement ? el.parentElement.querySelectorAll(':scope > input[type="hidden"]') : [];
+  // A named binding, or a typeahead's single hidden sibling that holds the chosen suggestion.
+  const locationBinding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]')
+    || (el.getAttribute('role') === 'combobox' && el.getAttribute('aria-autocomplete') === 'list' && hiddenSiblings.length === 1 ? hiddenSiblings[0] : null);
   if (locationBinding || el.getAttribute('aria-autocomplete') === 'list') {
     let token = locationBinding?.value || el.dataset.selectedValue || '';
     let value = el.value;
@@ -402,7 +407,7 @@ class AutofillEngine:
             if not self.settings.fill_all_pages or not self.settings.auto_continue:
                 break
             before = self.page.evaluate("() => location.href + document.body.innerText")
-            if not self._click_named_button(("continue", "next")):
+            if not self._click_named_button(NAVIGATION_BUTTONS):
                 break
             try:
                 self.page.wait_for_function(
@@ -606,7 +611,7 @@ class AutofillEngine:
             return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", expected)
 
     def _click_named_button(self, names: tuple[str, ...]) -> bool:
-        if any(name not in {"continue", "next"} for name in names):
+        if any(name not in NAVIGATION_BUTTONS for name in names):
             raise ValueError("autofill navigation cannot invoke a submission control")
         if self.settings.dry_run:
             return False
@@ -614,7 +619,7 @@ class AutofillEngine:
         if adapter is not None:
             return adapter.advance(self)
         for name in names:
-            if name not in {"continue", "next"}:
+            if name not in NAVIGATION_BUTTONS:
                 raise ValueError("autofill navigation cannot invoke a submission control")
             locator = self.page.get_by_role("button", name=re.compile(f"^{name}$", re.IGNORECASE))
             # The default HTML button type submits a form. Only an explicit
