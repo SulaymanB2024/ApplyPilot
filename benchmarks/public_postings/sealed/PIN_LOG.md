@@ -10,7 +10,8 @@ set's first run, and every change is recorded here. No sealed run has happened.
 | c1bc258 | `63f7e306aad4b89452d6888550fe921e75ae1936b39bfb5c79fc86e71297b285` | First pin |
 | a500ea6 | `b3792abebcffb923d836762104b4e20d642530066587c4b090fcb59bb088c227` | SB2: grown to 52 postings |
 | df92e9e | `08b58d3930fe95c463dfc2560fa9c2932c4aa8ddbbb413b903f045dd6ae7412e` | SB3: Lever postings under the fixed stopping rule; captures `8521f73f…` |
-| this commit | `7ce2bad346047626737fbd81fd24b335cb76aecb6fd13b1ce4f3fc7e2cf893f7` | Dialing-country rule (below); captures unchanged |
+| 68c9137 | `7ce2bad346047626737fbd81fd24b335cb76aecb6fd13b1ce4f3fc7e2cf893f7` | Dialing-country rule (below); captures unchanged |
+| this commit | `7ce2bad346047626737fbd81fd24b335cb76aecb6fd13b1ce4f3fc7e2cf893f7` (unchanged) | Location-identity scorer rule (below); key and captures unchanged |
 
 ## Dialing-country rule
 
@@ -36,3 +37,35 @@ were looked at. The tool checks that every other row loads back unchanged.
 
 Sealed key `08b58d39…` → `7ce2bad3…`. The Lever "Full name" → "Name" relabel
 is handled by a scorer alias (`scoring_v2.expectation_row`), not by a key edit.
+
+## Location-identity rule
+
+Rule (`benchmarks/public_postings/scoring_v2.py`, `LOCATION_IDENTITY`): a
+location typeahead whose key expects the applicant's city is correct when the
+committed option names the applicant's city, state and country, compared by
+identity. It must have exactly three parts, and it uses a small reviewed alias
+table: US state names and their two-letter codes, and United States / USA / US.
+There is no fuzzy or substring matching. A city alone, another state, another
+country, a metro area or a neighbourhood label is missed. The rule is checked
+before any prefix or string comparison.
+
+Why: from dd0dc0e the typeahead search is typed key by key, so the location
+providers answer in the cloud for the first time. R22 and DEV9 scored 13
+filled location fields as missed. Probes P9 and P10 read back every one, and
+each committed the applicant's place in the provider's own wording.
+Greenhouse's is "San Francisco, California, United States" against a key of
+"San Francisco", and Lever's is "San Francisco, CA, USA" against "San
+Francisco, California, United States". None was a different place.
+
+It is a scorer rule, the same for the tuning, DEV and sealed keys. No key row
+changed, so the sealed key and captures pins are unchanged. No sealed result
+was looked at. Tests: `tests/test_scoring_v2.py`, including another state's
+San Francisco, a same-name city abroad, a metro area and a neighbourhood label.
+The review session approved it on 10-30.
+
+Readiness evidence for location fields: the submitted value is unverified,
+and the selection token changed. The run output records no hidden location
+field. The engine commits only when the provider's selection changes (Lever's
+token, or the committed display beside Greenhouse's emptied input). The
+pre-submit payload check still compares the submitted value wherever it is
+visible.

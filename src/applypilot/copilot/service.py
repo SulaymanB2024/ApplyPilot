@@ -246,6 +246,7 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
     return None
 
 
+_ABOUT_A_LOCATION = re.compile(r"\b(?:authori[sz]ed|sponsor\w*|eligib\w*|willing|open to|relocat\w*|previous (?:response|answer)|you selected)\b", re.I)
 _CONDITIONAL_FOLLOW_UP = re.compile(r"^\s*if (?:you (?:chose|selected|picked|answered|checked)|(?:you )?(?:other|yes|no|so)\b)", re.I)
 _LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|whats\s*app|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
@@ -454,11 +455,14 @@ class FormAssistant:
                 field.control_type in {"location-autocomplete", "custom-dropdown", "text"}
                 and label_core.casefold().rstrip(" *:") == "location"
             )
+            # A question about a place ("authorized to work in the location(s) you selected?")
+            # shares the typeahead markup but never takes the applicant's location.
+            location_question = bool(_ABOUT_A_LOCATION.search(field.label))
             if education_semantics is not None:
                 value = _education_value(profile, *education_semantics)
                 if value is not None and str(value).strip():
                     state, reason = "ready", "explicit reviewed single education entry"
-            elif field.control_type == "location-autocomplete" or plain_location:
+            elif (field.control_type == "location-autocomplete" or plain_location) and not location_question:
                 slot, confidence = "contact.location", 0.99
             # Attestations and consents never take a screening answer.
             legal_match = bool(_LEGAL.search(reviewed_text))
@@ -467,7 +471,7 @@ class FormAssistant:
                 pass
             elif history_date:
                 slot, confidence = "unknown", 0.0
-            elif field.control_type == "location-autocomplete" or plain_location:
+            elif (field.control_type == "location-autocomplete" or plain_location) and not location_question:
                 value = _profile_value(profile, "contact.location")
                 if value:
                     state, reason = "ready", "explicit reviewed profile location"

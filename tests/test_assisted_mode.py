@@ -214,3 +214,17 @@ def test_a_conditional_follow_up_is_never_filled_from_its_parents_fact() -> None
     assert plan["heard"].value == "Example Co Career Site"
     for follow_up in ("other", "yes", "why"):  # left empty, never drafted
         assert (plan[follow_up].state != "ready", plan[follow_up].value, plan[follow_up].tier) == (True, None, DEFAULT)
+
+
+def test_a_question_about_a_location_never_takes_the_applicants_location() -> None:
+    profile = migrate_legacy_profile({"personal": {"full_name": "Morgan Example", "city": "Chicago",
+                                                   "province_state": "Illinois", "country": "United States"}})
+    def field(name, label):
+        return FieldState(name, JOB.url, "#" + name, "input", "location-autocomplete", label, True)
+    fields = [field("city", "Location (City)"),
+              field("auth", "Are you authorized to work in the location(s) you selected in your previous response?"),
+              field("sponsor", "Will you require Example Co to sponsor you for a work permit for the location(s) you selected?")]
+    plan = {item.field_id: item for item in FormAssistant().plan(fields, profile, JOB).fields}
+    assert (plan["city"].state, plan["city"].value) == ("ready", "Chicago, Illinois, United States")
+    for question in ("auth", "sponsor"):
+        assert plan[question].value != "Chicago, Illinois, United States" and plan[question].slot != "contact.location"

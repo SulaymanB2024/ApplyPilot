@@ -247,3 +247,28 @@ def test_a_renamed_full_name_field_keeps_its_key_row() -> None:
                           "audits": [{"field": {"stable_key_sha256": "k"}, "final_verified": True,
                                       "final_readback": {"found": True, "value": "Morgan Example"}}]}]}
     assert score_results(data, full)["controls"][0]["category"] == "correct"
+
+
+def test_a_location_typeahead_is_scored_by_place_identity_not_by_string() -> None:
+    from benchmarks.public_postings.scoring_v2 import identifies_place
+    place = ("san francisco", "california", "united states")
+    assert identifies_place("San Francisco, California, United States", place)  # Greenhouse's label
+    assert identifies_place("San Francisco, CA, USA", place)  # Lever's label
+    for other in ("San Francisco", "San Francisco, TX, USA", "San Francisco, Agusan Del Sur, Caraga, PHL",
+                  "San Francisco Bay Area", "Mission District, San Francisco, CA",
+                  "San Francisco, California, United States, North America", "South San Francisco, CA, USA"):
+        assert not identifies_place(other, place), other
+    keys = {("tiny-9", "location (city)"): {"category": "expected", "answer": "San Francisco"},
+            ("tiny-9", "current location"): {"category": "expected", "answer": "San Francisco, California, United States"},
+            ("tiny-9", "location"): {"category": "expected", "answer_prefix": "San Francisco"}}
+    def scored(label, value):
+        data = {"postings": [{"benchmark_id": "tiny-9", "ats": "greenhouse",
+                              "controls": [{**control("l", label, control_type="location-autocomplete"), "stable_key_sha256": "k"}],
+                              "audits": [{"field": {"stable_key_sha256": "k"}, "final_verified": True,
+                                          "final_readback": {"found": True, "value": value}}]}]}
+        return score_results(data, keys)["controls"][0]["category"]
+    assert scored("Location (City)", "San Francisco, California, United States") == "correct"
+    assert scored("Current location", "San Francisco, CA, USA") == "correct"
+    assert scored("Location", "San Francisco, CA, USA") == "correct"
+    assert scored("Location (City)", "San Francisco") == "missed"  # a city alone does not identify the place
+    assert scored("Location", "San Francisco, TX, USA") == "missed"  # a prefix match is not enough

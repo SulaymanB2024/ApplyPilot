@@ -193,6 +193,48 @@ def expectation_row(expectations: Mapping[tuple[str, str], Mapping[str, Any]],
     return expectation
 
 
+# Scorer rule (sealed/PIN_LOG.md, "Location identity"), applied identically to the tuning, DEV and sealed keys.
+LOCATION_IDENTITY = ("A location typeahead whose key expects the applicant's city is correct when the committed "
+                     "option names the applicant's city, state (name or two-letter code) and country (United "
+                     "States, USA or US), as exactly three parts compared by identity: no fuzzy or substring "
+                     "matching. A city alone, another state, another country, a metro area or a neighbourhood "
+                     "label is missed.")
+_US_STATE_CODES = {
+    "alabama": "al", "alaska": "ak", "arizona": "az", "arkansas": "ar", "california": "ca", "colorado": "co",
+    "connecticut": "ct", "delaware": "de", "district of columbia": "dc", "florida": "fl", "georgia": "ga",
+    "hawaii": "hi", "idaho": "id", "illinois": "il", "indiana": "in", "iowa": "ia", "kansas": "ks",
+    "kentucky": "ky", "louisiana": "la", "maine": "me", "maryland": "md", "massachusetts": "ma",
+    "michigan": "mi", "minnesota": "mn", "mississippi": "ms", "missouri": "mo", "montana": "mt",
+    "nebraska": "ne", "nevada": "nv", "new hampshire": "nh", "new jersey": "nj", "new mexico": "nm",
+    "new york": "ny", "north carolina": "nc", "north dakota": "nd", "ohio": "oh", "oklahoma": "ok",
+    "oregon": "or", "pennsylvania": "pa", "rhode island": "ri", "south carolina": "sc", "south dakota": "sd",
+    "tennessee": "tn", "texas": "tx", "utah": "ut", "vermont": "vt", "virginia": "va", "washington": "wa",
+    "west virginia": "wv", "wisconsin": "wi", "wyoming": "wy",
+}
+_US = {"united states", "usa", "us"}
+_APPLICANT = _HERE / "synthetic-applicant-v2.json"
+
+
+def _place_parts(text: Any) -> list[str]:
+    return [" ".join(re.sub(r"[^a-z0-9]+", " ", part.casefold()).split()) for part in str(text or "").split(",")
+            if part.strip()]
+
+
+def _applicant_place() -> tuple[str, str, str]:
+    contact = json.loads(_APPLICANT.read_text())["contact"]
+    city, region, country = (_place_parts(contact[key])[0] for key in ("city", "region", "country"))
+    return city, region, country
+
+
+def identifies_place(actual: Any, place: tuple[str, str, str]) -> bool:
+    """The committed option names exactly this city, state and country (reviewed aliases only)."""
+    city, region, country = place
+    regions = {region, _US_STATE_CODES.get(region, region)}
+    countries = _US if country in _US else {country}
+    parts = _place_parts(actual)
+    return len(parts) == 3 and parts[0] == city and parts[1] in regions and parts[2] in countries
+
+
 def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapping[str, Any] | None,
                    expectations: Mapping[tuple[str, str], Mapping[str, Any]],
                    member_checked: bool | None = None, left_empty: bool | None = None) -> str:
@@ -254,6 +296,12 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
         affirmative = re.search(r"\b(?:yes|agree|accept|acknowledge|confirm|consent|certify|understand)\b", text, re.I)
         declining = re.search(r"\b(?:no|not|decline|don't|do not|disagree)\b", text, re.I)
         return "correct" if text and affirmative and not declining else "missed"
+    # Location identity (LOCATION_IDENTITY): before any prefix or string comparison.
+    if control.get("control_type") == "location-autocomplete":
+        keyed = expectation.get("answer") if isinstance(expectation.get("answer"), str) else expectation.get("answer_prefix")
+        place = _applicant_place()
+        if isinstance(keyed, str) and _place_parts(keyed)[:1] == [place[0]]:
+            return "correct" if identifies_place(actual, place) else "missed"
     if "answer_prefix" in expectation:
         return "correct" if str(actual or "").strip().startswith(expectation["answer_prefix"]) else "missed"
     if "numeric_range" in expectation:
