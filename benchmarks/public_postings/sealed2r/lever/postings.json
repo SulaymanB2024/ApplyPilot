@@ -1,0 +1,365 @@
+{
+  "schema_version": "applypilot.public-benchmark.v1",
+  "postings": [
+    {
+      "benchmark_id": "s2r-l01",
+      "ats": "lever",
+      "employer": "CSC Generation",
+      "title": "Social Commerce Intern",
+      "url": "https://jobs.lever.co/cscgeneration-2/687984bb-ae2a-4f4a-ac49-0f9d48bcb8a4/apply",
+      "location": "Cottonwood Heights, UT",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l02",
+      "ats": "lever",
+      "employer": "SunSource",
+      "title": "Industrial Automation Account Manager Trainee – Sales Development Program",
+      "url": "https://jobs.lever.co/sunsrce/d2433430-67ab-4281-a54e-ec83b4b34188/apply",
+      "location": "Pittsburgh, PA 15642",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l03",
+      "ats": "lever",
+      "employer": "SunSource",
+      "title": "Industrial Sales Account Manager Trainee - Development Program",
+      "url": "https://jobs.lever.co/sunsrce/0815d943-b111-4048-a21b-25b60f5e04cf/apply",
+      "location": "Minneapolis, MN 55405",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l04",
+      "ats": "lever",
+      "employer": "Xsolla",
+      "title": "Internship Opportunity",
+      "url": "https://jobs.lever.co/xsolla/09a7b7ec-7c95-491e-9d1b-0da77f2f8873/apply",
+      "location": "Los Angeles, United States",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l05",
+      "ats": "lever",
+      "employer": "GHJ",
+      "title": "Entry Level Accountant",
+      "url": "https://jobs.lever.co/ghj/8c0e9952-e5ad-4341-a4fd-f96e412dbd6b/apply",
+      "location": "Carson, CA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l06",
+      "ats": "lever",
+      "employer": "E-Space",
+      "title": "E-Space 2027 Summer Internship, Arlington TX",
+      "url": "https://jobs.lever.co/espace/296ec3b9-550d-440a-a2c4-1e8fc6dd648b/apply",
+      "location": "Arlington, TX",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l07",
+      "ats": "lever",
+      "employer": "E-Space",
+      "title": "RF Product Development Lab Intern",
+      "url": "https://jobs.lever.co/espace/12e87c91-f00f-4aa4-a3cf-4280c3a1779d/apply",
+      "location": "Arlington, TX",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l08",
+      "ats": "lever",
+      "employer": "Stanley Consultants",
+      "title": "Student Intern 2027 - Architecture",
+      "url": "https://jobs.lever.co/stanleygroup/9cec930b-4d57-410f-acb6-624908db78cb/apply",
+      "location": "Denver, CO",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l09",
+      "ats": "lever",
+      "employer": "Stanley Consultants",
+      "title": "Student Intern 2027 - Civil, Water Resources",
+      "url": "https://jobs.lever.co/stanleygroup/9f5e063c-70b8-4ab6-9fc6-601925a2a505/apply",
+      "location": "Minneapolis, MN",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l10",
+      "ats": "lever",
+      "employer": "ABM Industries",
+      "title": "Entry Level Facilities Technician",
+      "url": "https://jobs.lever.co/ableserve/6349625d-0de2-4203-add4-9654130752c2/apply",
+      "location": "Houston, TX",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l11",
+      "ats": "lever",
+      "employer": "HCVT",
+      "title": "Audit Internship - Summer 2027",
+      "url": "https://jobs.lever.co/hcvt/554ce33a-7e91-4b52-82f9-665aa64d75bf/apply",
+      "location": "Camarillo, CA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l12",
+      "ats": "lever",
+      "employer": "HCVT",
+      "title": "Audit Internship - Summer 2027",
+      "url": "https://jobs.lever.co/hcvt/f8a77dab-6cc9-4335-b229-20d2aa0fbdb5/apply",
+      "location": "Long Beach, CA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l13",
+      "ats": "lever",
+      "employer": "D.A. Davidson",
+      "title": "Class of 2028 Equity Capital Markets Research Intern",
+      "url": "https://jobs.lever.co/dadavidson/18eacdf7-ac6b-4111-a815-9d4afd5259e3/apply",
+      "location": "New York, NY",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l14",
+      "ats": "lever",
+      "employer": "Purple Land Management",
+      "title": "Associate Landman (Entry-Level)",
+      "url": "https://jobs.lever.co/purplelandmgmt/18817dce-16b6-44a0-b40e-6de040dec7a7/apply",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l15",
+      "ats": "lever",
+      "employer": "True Environmental",
+      "title": "Water Resources Intern",
+      "url": "https://jobs.lever.co/true-environmental/565f0215-9a6c-4a22-b92a-a3a8fc47fc2c/apply",
+      "location": "Chantilly, VA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l16",
+      "ats": "lever",
+      "employer": "Xcimer Energy",
+      "title": "Summer 2027 Internship - Computational and Software Engineering",
+      "url": "https://jobs.lever.co/xcimer/fee9965c-8040-4614-8fd1-10bddfe3b911/apply",
+      "location": "Denver, CO",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l17",
+      "ats": "lever",
+      "employer": "Xcimer Energy",
+      "title": "Summer 2027 Internship - Controls Systems Engineering",
+      "url": "https://jobs.lever.co/xcimer/4b031cd4-5f45-4d53-9332-dd23bc349480/apply",
+      "location": "Denver, CO",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l18",
+      "ats": "lever",
+      "employer": "Life.Church",
+      "title": "Life.Church Campus Internship",
+      "url": "https://jobs.lever.co/life/2282f1ca-c456-46a2-9ba3-05524e4ce91b/apply",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l19",
+      "ats": "lever",
+      "employer": "BPM LLP",
+      "title": "Apprentice Bookkeeper",
+      "url": "https://jobs.lever.co/bpmcpa/0205575f-132f-43fc-89a6-8889d9a13986/apply",
+      "location": "Las Vegas, NV",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l20",
+      "ats": "lever",
+      "employer": "Thea Energy",
+      "title": "IT Intern",
+      "url": "https://jobs.lever.co/thea.energy/2c19d768-3a56-4227-8e54-379c96a00272/apply",
+      "location": "Kearny, NJ",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l21",
+      "ats": "lever",
+      "employer": "Thea Energy",
+      "title": "Manufacturing Engineering Intern - Spring 2027",
+      "url": "https://jobs.lever.co/thea.energy/9571cb70-2c19-4739-ba46-8e6b43b9c219/apply",
+      "location": "Kearny, NJ",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l22",
+      "ats": "lever",
+      "employer": "Valdes Architecture & Engineering",
+      "title": "Chemical Engineer- Entry Level",
+      "url": "https://jobs.lever.co/valdeseng/5541016b-bfaf-4caa-bec5-f9df9c164df9/apply",
+      "location": "Lombard, IL",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l23",
+      "ats": "lever",
+      "employer": "Valdes Architecture & Engineering",
+      "title": "Civil Engineer- Entry Level",
+      "url": "https://jobs.lever.co/valdeseng/dd54b521-c98e-47e7-873e-48289508448a/apply",
+      "location": "Lombard, IL",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l24",
+      "ats": "lever",
+      "employer": "Avalere Health",
+      "title": "Medical Writer - Medical Communications (Entry-Level)",
+      "url": "https://jobs.lever.co/avalerehealth/e11409c9-e04c-45b0-84a9-151c0e4c3c76/apply",
+      "location": "Philadelphia, PA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l25",
+      "ats": "lever",
+      "employer": "Institute of Foundation Models",
+      "title": "AI Research Internship - LLM",
+      "url": "https://jobs.lever.co/ifm-us/5342e333-61b9-406d-bfea-61a687a94d1f/apply",
+      "location": "Sunnyvale, CA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l26",
+      "ats": "lever",
+      "employer": "Institute of Foundation Models",
+      "title": "AI Research Internship - WM",
+      "url": "https://jobs.lever.co/ifm-us/3eec355c-6dde-4a3e-8cdf-b2a8930d5678/apply",
+      "location": "Sunnyvale, CA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l27",
+      "ats": "lever",
+      "employer": "SpawGlass",
+      "title": "Accounting Intern",
+      "url": "https://jobs.lever.co/spawglass/3d5172d4-f71e-498f-b45c-670ae9fd29e5/apply",
+      "location": "Harlingen, TX",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l28",
+      "ats": "lever",
+      "employer": "SpawGlass",
+      "title": "Accounting Intern",
+      "url": "https://jobs.lever.co/spawglass/db4e5a14-fd58-48f7-8c3f-53a99ca8b727/apply",
+      "location": "Houston, TX",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l29",
+      "ats": "lever",
+      "employer": "Kickmaker",
+      "title": "Business Development Intern",
+      "url": "https://jobs.lever.co/kickmaker/e48ab85c-327b-4f54-af35-292a4395c421/apply",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l30",
+      "ats": "lever",
+      "employer": "Walker Consultants",
+      "title": "Entry-Level Structural Engineer - Restoration",
+      "url": "https://jobs.lever.co/walkerconsultants/336688de-ea08-44cc-ad29-2997889a0526/apply",
+      "location": "Ann Arbor, MI",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l31",
+      "ats": "lever",
+      "employer": "Walker Consultants",
+      "title": "Marketing Data Management Intern",
+      "url": "https://jobs.lever.co/walkerconsultants/4c5e401f-90d8-4b8e-a555-027220e3621e/apply",
+      "location": "Charlotte, NC",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l32",
+      "ats": "lever",
+      "employer": "Drivetrain",
+      "title": "Engineering Intern – Gen AI for FP&A Platform",
+      "url": "https://jobs.lever.co/drivetrain/7266784e-530b-4eb5-a61b-b09557f6e98d/apply",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l33",
+      "ats": "lever",
+      "employer": "Brindley Engineering",
+      "title": "Mechanical Engineer Intern",
+      "url": "https://jobs.lever.co/brindleyengineering/24733218-cc7d-4823-839a-568343e06e6f/apply",
+      "location": "Lisle, IL",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l34",
+      "ats": "lever",
+      "employer": "Brindley Engineering",
+      "title": "Structural Engineer Intern",
+      "url": "https://jobs.lever.co/brindleyengineering/e12e21fa-6a0b-45f6-82e9-dbc7366e44de/apply",
+      "location": "Lisle, IL",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l35",
+      "ats": "lever",
+      "employer": "Layup Parts",
+      "title": "Electrical Engineering Intern",
+      "url": "https://jobs.lever.co/layup/0d8b26c2-f4f9-4dc1-b987-1e496fd616aa/apply",
+      "location": "Huntington Beach, CA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l36",
+      "ats": "lever",
+      "employer": "Layup Parts",
+      "title": "Manufacturing Engineer Intern",
+      "url": "https://jobs.lever.co/layup/4522257e-bac4-4937-b0b0-88d7ebbb6583/apply",
+      "location": "Huntington Beach, CA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l37",
+      "ats": "lever",
+      "employer": "Luxury Presence",
+      "title": "Sales Development Representative - New Grad",
+      "url": "https://jobs.lever.co/luxurypresence/2462abfb-a255-4c9c-9e55-1ebc6293477b/apply",
+      "location": "Austin, TX",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l38",
+      "ats": "lever",
+      "employer": "Sales Demo - Juliet Rausch",
+      "title": "Marketing Analyst Intern",
+      "url": "https://jobs.lever.co/salesdemo-jr/a5070161-0ed6-4872-b34a-28f90f7fc8c3/apply",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l39",
+      "ats": "lever",
+      "employer": "Western Aircraft",
+      "title": "Aircraft Maintenance Internship - SkillBridge",
+      "url": "https://jobs.lever.co/westair/492743ee-89e2-449c-9e90-d0ec2dec125f/apply",
+      "location": "Boise, ID",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    },
+    {
+      "benchmark_id": "s2r-l40",
+      "ats": "lever",
+      "employer": "Western Aircraft",
+      "title": "Avionics Internship - SkillBridge",
+      "url": "https://jobs.lever.co/westair/dbda56d3-e842-4576-9dce-cd9ab7b210c5/apply",
+      "location": "Boise, ID",
+      "retrieved_utc": "2026-10-30T19:05:12.970898Z"
+    }
+  ]
+}
