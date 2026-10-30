@@ -86,7 +86,7 @@ Procedure, fixed now:
 
 ### Candidate key, first version (superseded below)
 
-`blind/candidate_key.py`, SHA-256 `95bb73e41a46e055e4ed149c30acbe2dc474af12239afbda2ae2d098c9d0be9c`, 10-30 ~14:45: 480 rows.
+`blind/candidate_key.py`, SHA-256 `95bb73e41a46e055e4ed149c30acbe2dc474af12239afbda2ae2d098c9d0be9c`, 10-30 ~14:28 CDT: 480 rows.
 Deterministic (keyer v1): Greenhouse 140, Lever 137, Ashby 143. Hand-keyed from the written rules
 (`source: manual`): Greenhouse 20, Lever 23, Ashby 17. `key_lint.py`: one L7, on `heldout-26 |
 education history`, where two controls share the label "End Date" (month and year menus), so one
@@ -99,7 +99,7 @@ Readings applied while hand-keying, for the adjudication to judge:
 - A question naming non-US countries as relocation choices takes the named-country "No" (the
   "not open to other locations" option).
 
-### Rules addendum v4a (review session, 10-30 ~14:45: shared readings before the blind keying)
+### Rules addendum v4a (review session, 10-30 ~14:30 CDT: shared readings before the blind keying)
 
 The review asked that the readings above go into the written rules, given to the independent
 keyer, the adjudicator and the fill path alike. `RULES_ADDENDUM_v4a.md`, SHA-256
@@ -121,7 +121,7 @@ group's required flag, A8 multi-select keyed like a dropdown, A9 several agreeme
   `79c74ae86d70b4c8655f2255ba23718c3dd3d2c8296e68fd4795b1ee56ed2aee`: 420 deterministic rows, 60 hand-keyed,
   `key_lint` the same single L7.
 
-### Data-split correction (ApplyPilot session's corrected path list, 10-30 ~14:45)
+### Data-split correction (ApplyPilot session's corrected path list, 10-30 ~14:30 CDT)
 
 The first allowed list included `sealed2/greenhouse/{captures,postings}.json`; the corrected list
 forbids `sealed2/greenhouse/`. Keyer v1 was developed on those 29 Greenhouse captures (captures
@@ -133,7 +133,7 @@ Resolved (ApplyPilot session, later the same afternoon): the review ruled that t
 Greenhouse postings join tuning permanently; sealed2r and DEV-2 check exclude every sealed2 employer
 and board token (0 overlap by counts). Nothing to move.
 
-### Result (10-30 ~15:20): Lever below 98%. Stopped, per the bound.
+### Result (10-30 14:43 CDT): Lever below 98%. Stopped, per the bound.
 
 Independent keys (v4 + v4a, three fresh subagents; transcripts checked: each read only its own
 directory's instructions, rules, addendum, profile and packet, and wrote every row itself):
