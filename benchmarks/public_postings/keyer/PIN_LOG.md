@@ -436,3 +436,14 @@ new rows; the adjudicator settled the 2 Lever disputes and the 1 Ashby office ro
 
 Scoring key per ATS = frozen key + supplement. On the recapture: Greenhouse 356 expected claims (1 control
 unscorable), Lever 351 (255 outside submit-on-load postings), Ashby 193; every recaptured control has a key row.
+
+**Rehearsal result (8 postings, 16:20–16:26).** Every run reports source `01089d3`, fill path `89772859…`, runtime
+`720a361a…`, runner `25de7de5…`; headless shell only; no ApplyPilot submit attempts; the two submit-on-load Lever
+pages were blocked by the guard as designed. Claims 104/110 (Greenhouse 29/29, Lever 29/32, Ashby 46/49). All six
+wrong claims checked by hand against the written rules: all six are real disagreements, none a scorer fault (a city
+text field given city, state and country; a free-text box and a cover letter the rules leave blank; one full
+address written into city, province and postal-code fields). The scorer is unchanged for the full run apart from
+also reporting automatic % without blocked pages. Rehearsal postings are not part of the full run's totals.
+
+**Full run** (logged before it starts): all 64 postings of the pinned recapture, same command, fresh output folder,
+one posting at a time, waiting while the 1-minute load is ≥20. Scored once against frozen key + supplement.

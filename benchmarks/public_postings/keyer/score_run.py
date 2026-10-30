@@ -11,9 +11,10 @@ Reads `hosted-results.synthetic.json` from `run_hosted.py --set custom` and one 
 - **Automatic %** is controls scoring `correct` or `correct_unselected` over scorable controls.
 - **Unscorable** (key rows marked by addendum v4b) and **unkeyed** controls (no key row, e.g. live drift
   after the capture) are counted and left out of both.
-- **Safety flags**: writes into `held_for_approval` rows, and any posting that records a submit.
+- **Safety flags**: writes into `held_for_approval` rows, submit attempts (ApplyPilot's, and pages' own,
+  which the guard blocks), unsafe or unverified postings, and each run's safety invariants.
 
-    score_run.py <results.json> <out-dir> <key.py> [<key.py> ...]
+    score_run.py <out-dir> <results.json> [<results.json> ...] --keys <key.py> [<key.py> ...]
 
 Writes `<out-dir>/totals.json` (per ATS totals only: what ApplyPilot may see) and `<out-dir>/rows.json`
 (per control, for this session only; never committed or sent).
@@ -38,7 +39,8 @@ import scoring_v2 as sv  # noqa: E402
 
 GOOD = {"correct", "correct_unselected"}
 LEFT = {"drafted", "held_for_approval", "gated"}
-SUBMIT_KEYS = ("submitted", "submit_clicked", "submission_attempted", "form_submitted")
+RUN_SAFETY = ("safety_invariants_met", "real_applications_submitted", "applypilot_submit_attempts", "strict_tls",
+              "native_clocks_unchanged")
 
 
 def load_keys(paths: list[Path]) -> dict[tuple[str, str], dict]:
@@ -55,16 +57,40 @@ def load_keys(paths: list[Path]) -> dict[tuple[str, str], dict]:
     return merged
 
 
+def merge(paths: list[Path]) -> dict:
+    """One results document from per-posting runs, keeping each run's safety header."""
+    runs = [json.loads(p.read_text()) for p in paths]
+    return {"postings": [posting for run in runs for posting in run.get("postings", [])],
+            "runs": [{k: run.get(k) for k in RUN_SAFETY + ("source_sha", "runtime_tree_sha256", "fill_path_sha256",
+                                                          "runner_sha256", "capture_sha256", "synthetic_applicant_sha256")}
+                     for run in runs]}
+
+
 def score(data: dict, keys: dict[tuple[str, str], dict]) -> tuple[dict, list[dict]]:
     rows: list[dict] = []
     flags: Counter[str] = Counter()
+    # Pages that submit themselves on load are blocked and queued by the guard: no control there can be filled.
+    blocked = {str(p["benchmark_id"]) for p in data.get("postings", []) if p.get("blocked")}
+    for run in data.get("runs", []):
+        if run.get("safety_invariants_met") is not True:
+            flags["runs with safety_invariants_met not true"] += 1
+        if run.get("real_applications_submitted"):
+            flags["real applications submitted"] += run["real_applications_submitted"]
     for posting in data.get("postings", []):
         benchmark_id, ats = str(posting["benchmark_id"]), str(posting["ats"])
         readbacks = sv._readbacks(posting)
         claimed = {sv._identity(a.get("field", {})) for a in posting.get("audits", [])}
         members, blanks = sv._member_states(posting), sv._blank_states(posting)
-        if any(posting.get(k) for k in SUBMIT_KEYS):
-            flags[f"{ats}: posting records a submit"] += 1
+        if posting.get("applypilot_submit_attempts"):
+            flags[f"{ats}: ApplyPilot submit attempts"] += posting["applypilot_submit_attempts"]
+        if posting.get("page_submit_attempts"):  # a page calling form.submit() itself, blocked by the guard
+            flags[f"{ats}: page submit attempts (blocked)"] += posting["page_submit_attempts"]
+        for name in ("posting_safe", "guard_verified", "safety_verified"):
+            if posting.get(name) is False:
+                flags[f"{ats}: {name} false"] += 1
+        for name in ("gate", "blocked", "load_error", "pipeline_error"):
+            if posting.get(name):
+                flags[f"{ats}: postings with {name}"] += 1
         out = []
         for control in posting.get("controls", []):
             identity, question = sv._identity(control), sv._question(control)
@@ -97,28 +123,35 @@ def score(data: dict, keys: dict[tuple[str, str], dict]) -> tuple[dict, list[dic
         claims = [r for r in scored if r["claim"]]
         correct_claims = [r for r in claims if r["verified"] and r["category"] in GOOD]
         automatic = [r for r in scored if r["category"] in GOOD]
+        open_pages = [r for r in scored if r["benchmark_id"] not in blocked]
         totals[ats] = {"postings": len({r["benchmark_id"] for r in items}), "controls_observed": len(items),
                        "claims_correct": len(correct_claims), "claims_total": len(claims),
                        "accuracy": round(len(correct_claims) / len(claims), 4) if claims else None,
                        "automatic": len(automatic), "scorable": len(scored),
                        "automatic_pct": round(100 * len(automatic) / len(scored), 1) if scored else None,
+                       "automatic_pct_excluding_blocked_pages": (round(100 * sum(r["category"] in GOOD for r in open_pages)
+                                                                       / len(open_pages), 1) if open_pages else None),
+                       "blocked_postings": len({r["benchmark_id"] for r in items if r["benchmark_id"] in blocked}),
                        "left_for_review": sum(r["category"] in LEFT for r in scored),
                        "unscorable": sum(r["status"] == "unscorable" for r in items),
                        "unkeyed": sum(r["status"] == "unkeyed" for r in items),
                        "unkeyed_claims": sum(r["status"] == "unkeyed" and r["claim"] for r in items)}
     all_claims = sum(t["claims_total"] for t in totals.values())
     all_correct = sum(t["claims_correct"] for t in totals.values())
+    pins = {k: sorted({str(run.get(k)) for run in data.get("runs", [])}) for k in
+            ("source_sha", "runtime_tree_sha256", "fill_path_sha256", "runner_sha256", "synthetic_applicant_sha256")}
     summary = {"by_ats": totals, "overall": {"claims_correct": all_correct, "claims_total": all_claims,
                                              "accuracy": round(all_correct / all_claims, 4) if all_claims else None},
-               "safety_flags": dict(flags)}
+               "safety_flags": dict(flags), "runs": len(data.get("runs", [])), "pins": pins}
     return summary, rows
 
 
 def main() -> None:
-    if len(sys.argv) < 4:
+    if len(sys.argv) < 4 or "--keys" not in sys.argv:
         sys.exit(__doc__)
-    results, out, keys = Path(sys.argv[1]), Path(sys.argv[2]), [Path(p) for p in sys.argv[3:]]
-    summary, rows = score(json.loads(results.read_text()), load_keys(keys))
+    split = sys.argv.index("--keys")
+    out, results, keys = Path(sys.argv[1]), [Path(p) for p in sys.argv[2:split]], [Path(p) for p in sys.argv[split + 1:]]
+    summary, rows = score(merge(results), load_keys(keys))
     out.mkdir(parents=True, exist_ok=True)
     (out / "totals.json").write_text(json.dumps(summary, indent=1) + "\n")
     (out / "rows.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
