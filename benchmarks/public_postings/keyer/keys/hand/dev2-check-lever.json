@@ -1,0 +1,386 @@
+{
+ "d2c-l01|what types of clients have you worked with and in what industries?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l02|have you received your bachelors degree?": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-l03|humble robotics": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l04|humble robotics": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l05|do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the united states?": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "selected",
+   "n/a (applying to a role in canada)": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l05|do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "selected",
+   "n/a (applying to a role in the us)": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l05|which office location are you interested in working from?": {
+  "category": "expected",
+  "members": {
+   "san francisco, california": "selected",
+   "new york city, new york": "selected",
+   "boston, massachusetts": "selected",
+   "calgary, alberta canada": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l05|if you found out about this position through a current or former e3 employee, please specify who": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l06|will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called “sponsorship” for an employment-based visa status.": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-l07|will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called “sponsorship” for an employment-based visa status.": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-l08|current address (state)": {
+  "category": "expected",
+  "answer": "California",
+  "source": "manual"
+ },
+ "d2c-l08|current address (country)": {
+  "category": "expected",
+  "answer": "USA",
+  "source": "manual"
+ },
+ "d2c-l08|do you identify as lgbtq+?": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "unselected",
+   "not sure": "unselected",
+   "prefer not to answer": "selected"
+  },
+  "decline": true,
+  "source": "manual"
+ },
+ "d2c-l09|do you identify as lgbtq+?": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "unselected",
+   "not sure": "unselected",
+   "prefer not to answer": "selected"
+  },
+  "decline": true,
+  "source": "manual"
+ },
+ "d2c-l10|how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely related technical field, including internships, co-ops, and relevant academic projects?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l10|are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on your team and location?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l10|why do you want to join crosscountry consulting?": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l10|crosscountry is currently unable to sponsor new h-1b petitions for this position; however, we can accommodate tn or e-3 visa sponsorship. does your work authorization or sponsorship requirement fall within those parameters?": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "unselected",
+   "n/a": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-l10|if you require sponsorship or visa-related assistance, please specify your current visa type and any future sponsorship needs.": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l10|for this role, we require someone in our chicago market- do you currently reside in the chicago area, or are you willing to relocate immediately?": {
+  "category": "expected",
+  "members": {
+   "yes": "selected",
+   "no": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l11|how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely related technical field, including internships, co-ops, and relevant academic projects?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l11|are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on your team and location?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l11|why do you want to join crosscountry consulting?": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l11|if you require sponsorship or visa-related assistance, please specify your current visa type and any future sponsorship needs.": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l11|for this role, we require someone in our d.c. market – do you currently reside in the dc metro area, or are you willing to relocate immediately?": {
+  "category": "expected",
+  "members": {
+   "yes": "selected",
+   "no": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l12|are you currently in possession of unrestricted us work authorization?": {
+  "category": "expected",
+  "answer": "Yes",
+  "source": "manual"
+ },
+ "d2c-l12|will you now or in the future require simulmedia to file a visa sponsorship petition or application on your behalf to begin or continue employment with our company? e.g., h1b visa petition, etc.": {
+  "category": "expected",
+  "answer": "No",
+  "source": "manual"
+ },
+ "d2c-l13|are you currently in possession of unrestricted us work authorization?": {
+  "category": "expected",
+  "answer": "Yes",
+  "source": "manual"
+ },
+ "d2c-l13|will you now or in the future require simulmedia to file a visa sponsorship petition or application on your behalf to begin or continue employment with our company? e.g., h1b visa petition, etc.": {
+  "category": "expected",
+  "answer": "No",
+  "source": "manual"
+ },
+ "d2c-l14|do you have a bachelor's degree?": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-l14|would you at any point require sponsorship from your employer to remain legally authorized to work in the united states?": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-l15|vitana pediatric dso llc": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l16|make sure your resume loaded before you proceed to keep the form from resetting. non-required fields, such as prior company, are not required.": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l16|are you currently eligible to work in the united states of america? (note: if hired, employment eligibility verification will be carried out upon selection.)": {
+  "category": "expected",
+  "members": {
+   "yes": "selected",
+   "no": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l16|which of the following areas have you supported? (select all that apply)": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l16|what marketing, communication, or project management tools have you used professionally? (select all that apply)": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l17|note: at this time, we are not able to offer visa sponsorship. candidates must be authorized to work in the united states without the need for current or future sponsorship. this includes student visas. will you now, or in the future, require visa sponsorship for employment?": {
+  "category": "expected",
+  "answer": "No",
+  "source": "manual"
+ },
+ "d2c-l18|are you currently authorized to work in the us?": {
+  "category": "expected",
+  "answer": "Yes",
+  "source": "manual"
+ },
+ "d2c-l18|do you now or will you in the future require sponsorship?": {
+  "category": "expected",
+  "answer": "No",
+  "source": "manual"
+ },
+ "d2c-l19|are you legally authorized to work in the united states?": {
+  "category": "expected",
+  "answer": "Yes, I am legally authorized to work in the United States and do not require future sponsorship",
+  "source": "manual"
+ },
+ "d2c-l19|our approved hiring hubs are the sf bay area, austin, denver, the nyc metro area, calgary, and toronto. are you located within 60 miles of any of these areas?": {
+  "category": "expected",
+  "answer": "Yes, San Francisco Bay Area",
+  "source": "manual"
+ },
+ "d2c-l19|while this is a remote role, our \"fully flexible\" model means we require our team members to live near one of these hubs so we can get together for occasional in-person collaboration. are you open to this setup?": {
+  "category": "expected",
+  "answer": "Yes, I am in a Hub",
+  "source": "manual"
+ },
+ "d2c-l19|do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or a related analytical field?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l19|what is your military status (select all that apply)": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l20|are you legally authorized to work in the united states?": {
+  "category": "expected",
+  "answer": "Yes, I am legally authorized to work in the United States and do not require future sponsorship",
+  "source": "manual"
+ },
+ "d2c-l20|our approved hiring hubs are the sf bay area, austin, denver, the nyc metro area, calgary, and toronto. are you located within 60 miles of any of these areas?": {
+  "category": "expected",
+  "answer": "Yes, San Francisco Bay Area",
+  "source": "manual"
+ },
+ "d2c-l20|while this is a remote role, our \"fully flexible\" model means we require our team members to live near one of these hubs so we can get together for occasional in-person collaboration. are you open to this setup?": {
+  "category": "expected",
+  "answer": "Yes, I am in a Hub",
+  "source": "manual"
+ },
+ "d2c-l20|are you able to support a work arrangement with approximately 30% travel to contractor offices, job sites, and vendor facilities?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l20|do you have at least 5 years of project engineering or project management experience in power generation, oil & gas, or heavy energy infrastructure, including direct interaction with senior epc contractor or oem vendor personnel?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l20|what is your military status (select all that apply)": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-l21|as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person?": {
+  "category": "expected",
+  "members": {
+   "yes": "selected",
+   "no": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l21|do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will require the company to commence (\"sponsor\") an immigration or work permit case in order to employ you, either now or at some point in the future. otherwise select \"no\".": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-l21|if yes, please specify the individual(s) and the department or location in which they work": {
+  "category": "expected",
+  "by_label": {
+   "": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  "source": "manual"
+ },
+ "d2c-l21|what is your current academic year?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l21|as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person or eligible to obtain the required authorizations from the u.s. department of state?": {
+  "category": "expected",
+  "members": {
+   "yes": "selected",
+   "no": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l22|as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person?": {
+  "category": "expected",
+  "members": {
+   "yes": "selected",
+   "no": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l22|do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will require the company to commence (\"sponsor\") an immigration or work permit case in order to employ you, either now or at some point in the future. otherwise select \"no\".": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-l22|if yes, please specify the individual(s) and the department or location in which they work": {
+  "category": "expected",
+  "by_label": {
+   "": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  "source": "manual"
+ },
+ "d2c-l22|what is your current academic year?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l22|as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person or eligible to obtain the required authorizations from the u.s. department of state?": {
+  "category": "expected",
+  "members": {
+   "yes": "selected",
+   "no": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-l23|do you have experience working in the healthcare industry?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-l23|do you identify as a member of the lgbtq+ community?": {
+  "category": "expected",
+  "members": {
+   "yes": "unselected",
+   "no": "unselected",
+   "prefer not to disclose": "selected"
+  },
+  "decline": true,
+  "source": "manual"
+ }
+}

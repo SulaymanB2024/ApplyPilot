@@ -7,7 +7,9 @@ its "otherwise" only because a choice control's options weren't captured (addend
 referral, salary, remote-preference and completed-degree rows on menus without options). Hand-keyed
 rows carry their own mark.
 
-    python benchmarks/public_postings/keyer/finalize_key.py <captures.json> <hand-keyed.json> <out-dir>
+    python benchmarks/public_postings/keyer/finalize_key.py <captures.json> <hand-keyed.json> <out-dir> [--v2]
+
+`--v2` keys with keyer version 2 (Lever); the default is version 1 (Greenhouse, Ashby).
 
 Writes `<out-dir>/expectations.py` and `<out-dir>/captures.json` (a copy, so `dev/validate_key.py` and
 `audit_keys.py` can read the directory), and prints row and unscorable counts.
@@ -23,6 +25,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rules_keyer as rk  # noqa: E402
+
+if "--v2" in sys.argv:
+    import rules_keyer_v2 as rk  # noqa: E402,F811
 
 UNSCORABLE = {"value": "options not captured"}
 A5_SOURCES = ("keyer:2.3:eeo", "keyer:2.8:referral", "keyer:2.9:salary", "keyer:2.6:work_pref",
@@ -42,7 +47,8 @@ def mark_unscorable(row: dict, controls: list[dict], option_sets: dict) -> bool:
 
 
 def main() -> int:
-    captures_path, hand_path, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+    args = [arg for arg in sys.argv[1:] if arg != "--v2"]
+    captures_path, hand_path, out = Path(args[0]), Path(args[1]), Path(args[2])
     captures = json.loads(captures_path.read_text())
     option_sets = captures.get("option_sets") or {}
     rows, flags = rk.key_captures(captures, rk.Profile.load(rk.DEFAULT_PROFILE))
@@ -59,7 +65,7 @@ def main() -> int:
     rows.update(hand)
     ats_of = {p["benchmark_id"]: p["ats"] for p in captures["postings"]}
     out.mkdir(parents=True, exist_ok=True)
-    (out / "expectations.py").write_text(rk.render_module(rows, f"Key for {captures_path.parent.name}: keyer v1 rows + hand-keyed rows (source: manual); rules v4 + v4a + v4b"))
+    (out / "expectations.py").write_text(rk.render_module(rows, f"Key for {captures_path.parent.name}: keyer v{rk.KEYER_VERSION} rows + hand-keyed rows (source: manual); rules v4 + v4a + v4b"))
     shutil.copyfile(captures_path, out / "captures.json")
     kinds = Counter(("manual" if r.get("source") == "manual" else "keyer") for r in rows.values())
     unscorable = Counter(ats_of[k[0]] for k, r in rows.items() if r.get("unscorable"))

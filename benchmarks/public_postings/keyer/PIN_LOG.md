@@ -221,3 +221,10 @@ SHA-256 `2da8a427…`). Procedure as before: keyer v2 keys the whole part; flagg
 the 160 sampled rows' candidate key is committed before the independent key is opened; disagreements
 plus a seeded 10% of agreeing rows go to the adjudicator. Pass: ≥98% on these 160.
 
+### DEV-2 check Lever key (keyer v2), committed before the independent Lever key is opened
+
+`finalize_key.py` gains `--v2` (new SHA-256 `4cc3906520baff82c239a432f19df45946e0c3a764f8639ac85bbb2b40e1569f`; the Greenhouse and Ashby keys rebuild
+byte-identical). Lever: 446 rows, keyer v2 384 / hand 62, 353 expected claims (256 without
+submit-on-load), 0 unscorable, `validate_key` clean, `key_lint` none. `keys/dev2-check-lever/expectations.py`
+SHA-256 `3ffabbc9d7aa0011f8c5d35dad4b86ae6a643e380cc9b25d8ce25628776e67da`. The blind measurement's candidate rows are this key's rows for the 160 drawn keys.
+
