@@ -7,7 +7,7 @@ TAB (target=_blank). An application has three steps behind Next buttons, and its
 fields inside an in-page tab strip (role=tablist) that must be clicked to reveal them. Submit POSTs
 to /submit/<job>, which stores the values in `submissions/<job>.json`. `check.py` scores them.
 
-    python batch/mock_ats/server.py --port 8765        # then open http://127.0.0.1:8765/
+    python batch/mock_ats/server.py --port 0        # then open http://127.0.0.1:<port>/
     python batch/mock_ats/server.py --list-urls         # print the job URLs (one per line, for a sheet)
 """
 from __future__ import annotations
@@ -223,7 +223,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--list-urls", action="store_true")
     args = parser.parse_args()
     if args.list_urls:
