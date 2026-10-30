@@ -425,3 +425,14 @@ from the locked worktree, `run_hosted.py --set custom --corpus dev2/check/<ats>/
 --typeahead-allowlist --benchmark-id <id>`, with `PYTHONPATH` set to the worktree's `src` (the shared venv's
 editable install points at the moving branch). One posting at a time, waiting while the 5-minute load is ≥20.
 Outputs and per-row scores stay in this session's scratch folder; only per-ATS totals leave it.
+
+**Recapture supplements: FROZEN.** Two independent keys (keyer 1 default model, keyer 2 Sonnet) agreed on 51 of 53
+new rows; the adjudicator settled the 2 Lever disputes and the 1 Ashby office row. Audit: third key 3/3 (Lever) and
+8/8 (Ashby); shared-error check 2/2 right. `keys/dev2-check-lever-supp/expectations.py` SHA-256
+`5614e2a8fc7ff82315a761ece3e10078839b6609896adb7aef8f5bfa96286eab` (15 rows);
+`keys/dev2-check-ashby-supp/expectations.py` SHA-256
+`fc050507e9894fd1bec0c25b128413493e575454bdbbed8c63da47eb9f8da5aa` (38 rows). Shared-error checks across all audits:
+110/111.
+
+Scoring key per ATS = frozen key + supplement. On the recapture: Greenhouse 356 expected claims (1 control
+unscorable), Lever 351 (255 outside submit-on-load postings), Ashby 193; every recaptured control has a key row.
