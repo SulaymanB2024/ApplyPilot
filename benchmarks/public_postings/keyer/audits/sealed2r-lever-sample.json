@@ -1,0 +1,668 @@
+{
+ "part": "sealed2r-lever",
+ "settled_key_sha256": "d1093a6fdf48dba1859f9a010295d142c5ba0406eec4f3e15fb0055edb383d7e",
+ "seed": "d1093a6fdf48dba1",
+ "rows_in_key": 824,
+ "rows": [
+  [
+   "s2r-l01",
+   "email"
+  ],
+  [
+   "s2r-l01",
+   "race"
+  ],
+  [
+   "s2r-l01",
+   "social media doesn't keep a 9\u20135 schedule. are you comfortable occasionally responding to time-sensitive creator or ambassador follow-ups outside your scheduled days?"
+  ],
+  [
+   "s2r-l01",
+   "tell us about a time you managed follow-ups with many people at once, such as tracking deliverables, deadlines, or shipments. how did you keep everything organized?"
+  ],
+  [
+   "s2r-l02",
+   "current location"
+  ],
+  [
+   "s2r-l02",
+   "disability status"
+  ],
+  [
+   "s2r-l02",
+   "other website"
+  ],
+  [
+   "s2r-l02",
+   "which location are you applying for?"
+  ],
+  [
+   "s2r-l03",
+   "current company"
+  ],
+  [
+   "s2r-l03",
+   "do you currently require this company\u2019s immigration sponsorship for work authorization in order to onboard and work with this company? this includes if you require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar."
+  ],
+  [
+   "s2r-l03",
+   "were you referred by a current employee?"
+  ],
+  [
+   "s2r-l04",
+   "gender"
+  ],
+  [
+   "s2r-l04",
+   "linkedin url"
+  ],
+  [
+   "s2r-l04",
+   "twitter url"
+  ],
+  [
+   "s2r-l04",
+   "veteran status"
+  ],
+  [
+   "s2r-l04",
+   "what is your location?"
+  ],
+  [
+   "s2r-l05",
+   "current company"
+  ],
+  [
+   "s2r-l06",
+   "resume/cv"
+  ],
+  [
+   "s2r-l06",
+   "twitter url"
+  ],
+  [
+   "s2r-l06",
+   "what is your current gpa?"
+  ],
+  [
+   "s2r-l06",
+   "what school are you currently attending for your major?"
+  ],
+  [
+   "s2r-l08",
+   "gender"
+  ],
+  [
+   "s2r-l09",
+   "current company"
+  ],
+  [
+   "s2r-l09",
+   "current location"
+  ],
+  [
+   "s2r-l09",
+   "race"
+  ],
+  [
+   "s2r-l09",
+   "what is your desired salary range?"
+  ],
+  [
+   "s2r-l10",
+   "phone"
+  ],
+  [
+   "s2r-l10",
+   "portfolio url"
+  ],
+  [
+   "s2r-l10",
+   "race"
+  ],
+  [
+   "s2r-l11",
+   "are you able to perform the essential functions of the job for which you are applying, either with or without reasonable accommodation?"
+  ],
+  [
+   "s2r-l11",
+   "are you at least 18 years old? if under 18, hire is subject to verification that you are of minimum legal age."
+  ],
+  [
+   "s2r-l11",
+   "have you ever applied to hcvt before?"
+  ],
+  [
+   "s2r-l11",
+   "how did you learn about hcvt? who referred you to the firm?"
+  ],
+  [
+   "s2r-l11",
+   "i fully understand that if i should be considered for association or employment with hcvt that false, misleading, or omitted information in my application(s), resume(s), interview(s) and/or specifically on this form, or any related form(s) may disqualify me from candidacy, or be a basis for and could possibly result in the immediate termination of my association or employment, without notice. i certify that the information provided herein by me is true, correct and complete. i understand that typing my full first and last name below constitutes an electronic signature to which i agree to be bound, and i acknowledge and agree to the above terms of acceptance."
+  ],
+  [
+   "s2r-l11",
+   "if no, describe the functions that cannot be performed."
+  ],
+  [
+   "s2r-l11",
+   "if yes, state names and relationships."
+  ],
+  [
+   "s2r-l11",
+   "linkedin url"
+  ],
+  [
+   "s2r-l11",
+   "please upload an unofficial copy of your transcript. you must include undergraduate, community college, masters, mba, and mbt transcripts all into one pdf file if multiple are applicable."
+  ],
+  [
+   "s2r-l11",
+   "why are you interested in this position?"
+  ],
+  [
+   "s2r-l11",
+   "will you meet the educational requirements for sitting for the cpa exam and licensure upon your graduation according to your state cpa board requirements? if not, what are your plans for completing your additional coursework to become cpa eligible?"
+  ],
+  [
+   "s2r-l12",
+   "are you a us citizen, national, lawful permanent resident (i.e. green card holder), refugee, or asylee?"
+  ],
+  [
+   "s2r-l12",
+   "current location"
+  ],
+  [
+   "s2r-l12",
+   "how did you learn about hcvt? who referred you to the firm?"
+  ],
+  [
+   "s2r-l12",
+   "minor(s) and/or specialization(s)"
+  ],
+  [
+   "s2r-l12",
+   "phone"
+  ],
+  [
+   "s2r-l12",
+   "what is your permanent e-mail address? please list a non-school (.edu) e-mail address."
+  ],
+  [
+   "s2r-l12",
+   "why are you interested in this position?"
+  ],
+  [
+   "s2r-l13",
+   "1. employer name"
+  ],
+  [
+   "s2r-l13",
+   "additional training or certifications"
+  ],
+  [
+   "s2r-l13",
+   "are you legally authorized to work in the united states without sponsorship?"
+  ],
+  [
+   "s2r-l13",
+   "email"
+  ],
+  [
+   "s2r-l13",
+   "employer phone number"
+  ],
+  [
+   "s2r-l13",
+   "have you previously applied for employment with d.a. davidson companies?"
+  ],
+  [
+   "s2r-l13",
+   "if you answered \u201cyes\u201d to either licensing question above, have you ever been disciplined by a regulatory authority, or had a license suspended or revoked?"
+  ],
+  [
+   "s2r-l13",
+   "if you have a cover letter you would like to share with the hiring team, please do so here."
+  ],
+  [
+   "s2r-l13",
+   "important \u2013 please read: if you are employed by d.a. davidson companies, securities industry regulations require that your fingerprints be submitted to the fbi. all criminal history, including arrests and charges that did not result in a conviction, and including arrests, charges or convictions that have been expunged, will be disclosed to d.a. davidson companies and reviewed by a limited number of people. in addition, finra may require you to submit documentation regarding the incident. conviction of or \u201cno contest\u201d pleas to certain crimes in the last 10 years may disqualify you from working for d.a. davidson companies, even if you were a minor or if the record was sealed or expunged. if you have concerns or questions, please contact d.a. davidson companies\u2019 director of human capital at 1-800-332-5915"
+  ],
+  [
+   "s2r-l13",
+   "street"
+  ],
+  [
+   "s2r-l14",
+   "are you legally eligible to work in the united states?"
+  ],
+  [
+   "s2r-l14",
+   "have you ever been convicted of, pled guilty, or nolo contendere to, or had deferred adjudication for a felony, misdemeanor, or other crime?"
+  ],
+  [
+   "s2r-l14",
+   "if applicable, please list which branch of the armed forces you've served/are currently serving?"
+  ],
+  [
+   "s2r-l14",
+   "please describe the regions/counties and types of title work you have experience with (e.g., mineral, surface, working interest, nri, royalty, leasehold, curative). please include these details on your resume as well."
+  ],
+  [
+   "s2r-l14",
+   "resume/cv"
+  ],
+  [
+   "s2r-l14",
+   "this is an entry-level role but involves tasks like title research and landowner relations for our clients, with support from a mentor and subject matter expert. can you share an example from your past where you were coachable and took initiative to learn independently, helping you succeed in a fast-paced environment?"
+  ],
+  [
+   "s2r-l14",
+   "what best describes the highest level of education that you have attained? (high school diploma, some college, bachelor's degree, etc.)"
+  ],
+  [
+   "s2r-l15",
+   "full name"
+  ],
+  [
+   "s2r-l15",
+   "gender"
+  ],
+  [
+   "s2r-l15",
+   "linkedin url"
+  ],
+  [
+   "s2r-l15",
+   "race"
+  ],
+  [
+   "s2r-l16",
+   "email"
+  ],
+  [
+   "s2r-l16",
+   "github url"
+  ],
+  [
+   "s2r-l16",
+   "i identify my ethnicity as select all that apply"
+  ],
+  [
+   "s2r-l16",
+   "resume/cv"
+  ],
+  [
+   "s2r-l16",
+   "veteran status"
+  ],
+  [
+   "s2r-l16",
+   "what is your gpa?"
+  ],
+  [
+   "s2r-l16",
+   "xcimer energy"
+  ],
+  [
+   "s2r-l17",
+   "current company"
+  ],
+  [
+   "s2r-l17",
+   "full name"
+  ],
+  [
+   "s2r-l17",
+   "github url"
+  ],
+  [
+   "s2r-l17",
+   "race"
+  ],
+  [
+   "s2r-l18",
+   "briefly share your salvation experience with jesus."
+  ],
+  [
+   "s2r-l18",
+   "current company"
+  ],
+  [
+   "s2r-l18",
+   "do you have a family member on staff at life.church?"
+  ],
+  [
+   "s2r-l18",
+   "email"
+  ],
+  [
+   "s2r-l18",
+   "have you ever worked at life.church (including full-time internships, elp, and part-time or full-time staff)?"
+  ],
+  [
+   "s2r-l18",
+   "other website"
+  ],
+  [
+   "s2r-l18",
+   "were you referred by a staff member at life.church?"
+  ],
+  [
+   "s2r-l18",
+   "what is your minimum salary requirement (usd)?"
+  ],
+  [
+   "s2r-l19",
+   "current location"
+  ],
+  [
+   "s2r-l19",
+   "other website"
+  ],
+  [
+   "s2r-l19",
+   "resume/cv"
+  ],
+  [
+   "s2r-l19",
+   "this is a hybrid position, are you able to commute to las vegas at least 3 days out of the week?"
+  ],
+  [
+   "s2r-l20",
+   "current location"
+  ],
+  [
+   "s2r-l20",
+   "linkedin url"
+  ],
+  [
+   "s2r-l20",
+   "pronouns"
+  ],
+  [
+   "s2r-l20",
+   "race"
+  ],
+  [
+   "s2r-l21",
+   "gender"
+  ],
+  [
+   "s2r-l21",
+   "phone"
+  ],
+  [
+   "s2r-l22",
+   "full name"
+  ],
+  [
+   "s2r-l22",
+   "gender"
+  ],
+  [
+   "s2r-l22",
+   "github url"
+  ],
+  [
+   "s2r-l22",
+   "portfolio url"
+  ],
+  [
+   "s2r-l23",
+   "current location"
+  ],
+  [
+   "s2r-l24",
+   "email"
+  ],
+  [
+   "s2r-l24",
+   "how did you hear about us?"
+  ],
+  [
+   "s2r-l24",
+   "resume/cv"
+  ],
+  [
+   "s2r-l25",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "s2r-l25",
+   "full name"
+  ],
+  [
+   "s2r-l25",
+   "phone"
+  ],
+  [
+   "s2r-l25",
+   "race"
+  ],
+  [
+   "s2r-l26",
+   "gender"
+  ],
+  [
+   "s2r-l26",
+   "google scholar url"
+  ],
+  [
+   "s2r-l26",
+   "resume/cv"
+  ],
+  [
+   "s2r-l27",
+   "disability status"
+  ],
+  [
+   "s2r-l27",
+   "full name"
+  ],
+  [
+   "s2r-l27",
+   "gender"
+  ],
+  [
+   "s2r-l27",
+   "phone"
+  ],
+  [
+   "s2r-l27",
+   "veteran status"
+  ],
+  [
+   "s2r-l28",
+   "current company"
+  ],
+  [
+   "s2r-l28",
+   "gender"
+  ],
+  [
+   "s2r-l28",
+   "how did you hear about this opportunity?"
+  ],
+  [
+   "s2r-l28",
+   "select your university/college if you are currently enrolled or recently graduated. if unavailable choose \"other\"."
+  ],
+  [
+   "s2r-l28",
+   "yes, spawglass can contact me about future job opportunities for up to 2 years"
+  ],
+  [
+   "s2r-l29",
+   "full name"
+  ],
+  [
+   "s2r-l29",
+   "other website"
+  ],
+  [
+   "s2r-l30",
+   "are you being referred by a current walker employee?"
+  ],
+  [
+   "s2r-l30",
+   "gender"
+  ],
+  [
+   "s2r-l30",
+   "have you ever been employed with us before?"
+  ],
+  [
+   "s2r-l30",
+   "if \"other\" job board, please specify"
+  ],
+  [
+   "s2r-l30",
+   "if yes, please list who"
+  ],
+  [
+   "s2r-l30",
+   "phone"
+  ],
+  [
+   "s2r-l30",
+   "pronouns"
+  ],
+  [
+   "s2r-l30",
+   "what is your desired annual compensation?"
+  ],
+  [
+   "s2r-l31",
+   "current company"
+  ],
+  [
+   "s2r-l31",
+   "if yes, please list who"
+  ],
+  [
+   "s2r-l31",
+   "other website"
+  ],
+  [
+   "s2r-l31",
+   "veteran status"
+  ],
+  [
+   "s2r-l31",
+   "when entering project information from source documents into a database, what approach would you typically take to ensure accuracy?"
+  ],
+  [
+   "s2r-l32",
+   "phone"
+  ],
+  [
+   "s2r-l33",
+   "current location"
+  ],
+  [
+   "s2r-l34",
+   "current company"
+  ],
+  [
+   "s2r-l35",
+   "full name"
+  ],
+  [
+   "s2r-l35",
+   "linkedin url"
+  ],
+  [
+   "s2r-l35",
+   "resume/cv"
+  ],
+  [
+   "s2r-l35",
+   "would you be willing and able to work onsite at our huntington beach, ca office five days per week?"
+  ],
+  [
+   "s2r-l36",
+   "current company"
+  ],
+  [
+   "s2r-l36",
+   "email"
+  ],
+  [
+   "s2r-l36",
+   "full name"
+  ],
+  [
+   "s2r-l36",
+   "if other, please explain"
+  ],
+  [
+   "s2r-l36",
+   "linkedin url"
+  ],
+  [
+   "s2r-l37",
+   "full name"
+  ],
+  [
+   "s2r-l37",
+   "gender"
+  ],
+  [
+   "s2r-l37",
+   "github url"
+  ],
+  [
+   "s2r-l37",
+   "portfolio url"
+  ],
+  [
+   "s2r-l37",
+   "resume/cv"
+  ],
+  [
+   "s2r-l37",
+   "what are your base salary and ote expectations?"
+  ],
+  [
+   "s2r-l38",
+   "current location"
+  ],
+  [
+   "s2r-l38",
+   "gender"
+  ],
+  [
+   "s2r-l38",
+   "race"
+  ],
+  [
+   "s2r-l38",
+   "which location are you applying for?"
+  ],
+  [
+   "s2r-l39",
+   "airframe knowledge (if none, please answer none)"
+  ],
+  [
+   "s2r-l39",
+   "have you worked for western aircraft in the past?"
+  ],
+  [
+   "s2r-l40",
+   "current company"
+  ],
+  [
+   "s2r-l40",
+   "email"
+  ],
+  [
+   "s2r-l40",
+   "position for which you are applying"
+  ],
+  [
+   "s2r-l40",
+   "statement certification: i certify that the statements made in this application are true and correct and understand that falsification of such statements and information is grounds for immediate dismissal in accordance with western aircraft, inc. policy. in consideration of my employment, i agree to conform to the rules and regulations of western aircraft, inc. and realize that my employment and compensation can be terminated at any time, with or without notice, by the company or myself. i understand that no western aircraft, inc. representative has the authority to enter into any other agreement with me for employment for any specified period of time or to make any agreement contrary to the foregoing statement. i understand that employment may be contingent upon passing a motor vehicle records check and a security background check if included in the position requirements. i agree to authorize western aircraft, inc. to verify statements made in this application, and authorize all previous employers or other persons having knowledge of myself or my record to release such information to western aircraft, inc. i hereby release those companies and persons and western aircraft, inc. from all claims and liabilities that may arise by such disclosures or such investigation."
+  ]
+ ]
+}

@@ -1,0 +1,232 @@
+{
+ "part": "sealed2r-ashby",
+ "settled_key_sha256": "0dd4e7a7fcd3cedc6251f84e19a491ffaadcad9f4bd41544e09a10ce988aa7a5",
+ "seed": "0dd4e7a7fcd3cedc",
+ "rows_in_key": 276,
+ "rows": [
+  [
+   "s2r-a02",
+   "linkedin profile url"
+  ],
+  [
+   "s2r-a02",
+   "name"
+  ],
+  [
+   "s2r-a03",
+   "anything else we should know?"
+  ],
+  [
+   "s2r-a03",
+   "github"
+  ],
+  [
+   "s2r-a03",
+   "mobile number"
+  ],
+  [
+   "s2r-a03",
+   "what your favorite thing you've built or had a chance to work on"
+  ],
+  [
+   "s2r-a04",
+   "are you able to work onsite in our san francisco, ca office five days per week?"
+  ],
+  [
+   "s2r-a04",
+   "if you are not currently located in the san francisco bay area, would you be willing to relocate for the duration of the internship?"
+  ],
+  [
+   "s2r-a04",
+   "linkedin url"
+  ],
+  [
+   "s2r-a04",
+   "when is your expected graduation date?"
+  ],
+  [
+   "s2r-a05",
+   "email"
+  ],
+  [
+   "s2r-a05",
+   "phone number"
+  ],
+  [
+   "s2r-a05",
+   "veteran status"
+  ],
+  [
+   "s2r-a08",
+   "are you available to work full-time (40 hours per week) between june 7, 2027 - august 13, 2027?"
+  ],
+  [
+   "s2r-a08",
+   "if the posted salary or hourly range does not align with your expectations, please provide your desired range and any details that would help us to understand your requirements"
+  ],
+  [
+   "s2r-a08",
+   "if yes, please provide the following information: name of the school district or state agency, name of the school , state , your role , dates of employment"
+  ],
+  [
+   "s2r-a08",
+   "if yes, what is the nature of your current role with amplify?"
+  ],
+  [
+   "s2r-a08",
+   "legal name"
+  ],
+  [
+   "s2r-a08",
+   "will you reside in the us during the full period of the internship (june 7, 2027 - august 13, 2027)?"
+  ],
+  [
+   "s2r-a11",
+   "name"
+  ],
+  [
+   "s2r-a12",
+   "role applying for"
+  ],
+  [
+   "s2r-a14",
+   ""
+  ],
+  [
+   "s2r-a14",
+   "gender"
+  ],
+  [
+   "s2r-a16",
+   ""
+  ],
+  [
+   "s2r-a16",
+   "name"
+  ],
+  [
+   "s2r-a16",
+   "resume"
+  ],
+  [
+   "s2r-a17",
+   "resume"
+  ],
+  [
+   "s2r-a18",
+   "cover letter"
+  ],
+  [
+   "s2r-a18",
+   "gender"
+  ],
+  [
+   "s2r-a18",
+   "how did you hear about us?"
+  ],
+  [
+   "s2r-a18",
+   "resume"
+  ],
+  [
+   "s2r-a18",
+   "will you now or at any point in the future require sponsorship for work authorization in the united states? (i.e. h-1b, tn, opt)"
+  ],
+  [
+   "s2r-a19",
+   ""
+  ],
+  [
+   "s2r-a19",
+   "cover letter"
+  ],
+  [
+   "s2r-a19",
+   "website/portfolio"
+  ],
+  [
+   "s2r-a20",
+   ""
+  ],
+  [
+   "s2r-a20",
+   "linkedin profle"
+  ],
+  [
+   "s2r-a21",
+   ""
+  ],
+  [
+   "s2r-a21",
+   "cover letter"
+  ],
+  [
+   "s2r-a21",
+   "we are looking for builders who think about solving problems and driving workflows in an ai-first way. we want to see how you use ai to get things done. please share a description explaining a solution you've implemented in action."
+  ],
+  [
+   "s2r-a22",
+   "name"
+  ],
+  [
+   "s2r-a22",
+   "now or in the future, will you require sponsorship or employer support (for example, filing or supporting a visa petition, application, extension, or transfer) in order to begin or continue working for genius ai?"
+  ],
+  [
+   "s2r-a22",
+   "resume"
+  ],
+  [
+   "s2r-a24",
+   ""
+  ],
+  [
+   "s2r-a24",
+   "name"
+  ],
+  [
+   "s2r-a24",
+   "why are you interested in reedsy and this role?"
+  ],
+  [
+   "s2r-a25",
+   ""
+  ],
+  [
+   "s2r-a25",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "s2r-a25",
+   "email"
+  ],
+  [
+   "s2r-a25",
+   "phone number"
+  ],
+  [
+   "s2r-a27",
+   "email"
+  ],
+  [
+   "s2r-a27",
+   "resume"
+  ],
+  [
+   "s2r-a28",
+   "email"
+  ],
+  [
+   "s2r-a28",
+   "linkedin profile"
+  ],
+  [
+   "s2r-a29",
+   "location"
+  ],
+  [
+   "s2r-a30",
+   "twitter url"
+  ]
+ ]
+}

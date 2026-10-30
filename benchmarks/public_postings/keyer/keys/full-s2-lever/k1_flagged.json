@@ -1,0 +1,1120 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "s2r-l01",
+   "question": "are you comfortable creating content, either on camera or behind it, for things like giveaways or ugc-style ads?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l01",
+   "question": "social media doesn't keep a 9–5 schedule. are you comfortable occasionally responding to time-sensitive creator or ambassador follow-ups outside your scheduled days?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l01",
+   "question": "this role is 16–24 hours per week, typically 2–3 days, with in-office days at our cottonwood heights office (currently tuesdays and wednesdays). are you able to commit to this schedule?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "no": "unselected",
+     "yes": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l01",
+   "question": "which platforms do you use most actively?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l02",
+   "question": "do you currently require this company’s immigration sponsorship for work authorization in order to onboard and work with this company? this includes if you require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l02",
+   "question": "in order to maintain your continued ability to work, will you in the future require this company’s immigration sponsorship for work authorization? this includes if you will in the future require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l03",
+   "question": "do you currently require this company’s immigration sponsorship for work authorization in order to onboard and work with this company? this includes if you require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l03",
+   "question": "in order to maintain your continued ability to work, will you in the future require this company’s immigration sponsorship for work authorization? this includes if you will in the future require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l04",
+   "question": "what is your location?",
+   "row": {
+    "category": "expected",
+    "answer": "United States"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l06",
+   "question": "are you also interested in being considered for graduate full-time openings post-internship?",
+   "row": {
+    "category": "expected",
+    "answer": "Not at this time"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l08",
+   "question": "are you a currently enrolled sophomore, junior or senior working towards a bachelor's or master's degree in architecture?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l08",
+   "question": "are you currently subject to any employment agreement (which restricts your employment) including but not limited to non-compete agreements?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l08",
+   "question": "are you willing to consider travel if the job requires?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l08",
+   "question": "do you have the legal right to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, I can work in the USA without requiring sponsorship now or in the future."
+   }
+  },
+  {
+   "benchmark_id": "s2r-l09",
+   "question": "are you a sophomore, junior or senior working towards a bs in civil engineering?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l09",
+   "question": "are you currently subject to any employment agreement (which restricts your employment) including but not limited to non-compete agreements?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l09",
+   "question": "are you willing to consider travel if the job requires?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l09",
+   "question": "do you have the legal right to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, I can work in the USA without requiring sponsorship now or in the future."
+   }
+  },
+  {
+   "benchmark_id": "s2r-l10",
+   "question": "have you ever worked for abm industries incorporated, able services, quality uptime services (qus), ravenvolt, and wgnstar, or any of their previous or existing subsidiaries or affiliates?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l10",
+   "question": "have you served in the military?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l10",
+   "question": "please indicate your eligibility to work in the united states.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i am eligible to work for any employer in the united states without sponsorship.": "selected",
+     "my current employer is sponsoring my visa.": "unselected",
+     "i am not currently eligible and require sponsorship of a visa.": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l11",
+   "question": "are you able to perform the essential functions of the job for which you are applying, either with or without reasonable accommodation?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l11",
+   "question": "are you available to work overtime?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l11",
+   "question": "are you presently authorized to work for our organization without the need of any us employment sponsorship by our organization?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l11",
+   "question": "if hired, would you have a reliable means of transportation to and from work?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l11",
+   "question": "minor(s) and/or specialization(s)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l11",
+   "question": "please list the most applicable month and year of when you will be cpa eligible.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l11",
+   "question": "what is your permanent e-mail address? please list a non-school (.edu) e-mail address.",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l11",
+   "question": "will you meet the educational requirements for sitting for the cpa exam and licensure upon your graduation according to your state cpa board requirements? if not, what are your plans for completing your additional coursework to become cpa eligible?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l11",
+   "question": "will you or is there a chance you may require our organization to sponsor you now or anytime in the future to obtain, maintain, or extend your us employment authorization?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l12",
+   "question": "are you able to perform the essential functions of the job for which you are applying, either with or without reasonable accommodation?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l12",
+   "question": "are you available to work overtime?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l12",
+   "question": "are you presently authorized to work for our organization without the need of any us employment sponsorship by our organization?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l12",
+   "question": "if hired, would you have a reliable means of transportation to and from work?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l12",
+   "question": "minor(s) and/or specialization(s)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l12",
+   "question": "please list the most applicable month and year of when you will be cpa eligible.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l12",
+   "question": "what is your permanent e-mail address? please list a non-school (.edu) e-mail address.",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l12",
+   "question": "will you meet the educational requirements for sitting for the cpa exam and licensure upon your graduation according to your state cpa board requirements? if not, what are your plans for completing your additional coursework to become cpa eligible?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l12",
+   "question": "will you or is there a chance you may require our organization to sponsor you now or anytime in the future to obtain, maintain, or extend your us employment authorization?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "1. employer name",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "1. name",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "2. employer name",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "3. employer name",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "4. employer name",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "5. employer name",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "are you able to perform the essential functions of the position(s) for which you are applying with or without reasonable accommodations?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "are you presently licensed in the insurance or securities industry? if so, are the disclosures on your form u-4 up to date?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "attendence end date (mm/yyyy or \"present\" if still enrolled)",
+   "row": {
+    "category": "expected",
+    "answer": "05/2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "do you have an unsatisfied judgements or liens against you?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "email address",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "": {
+      "category": "expected",
+      "answer": "morgan@example.test"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "employer location (city, state, zip)",
+   "row": {
+    "category": "drafted",
+    "by_label": {
+     "": {
+      "category": "drafted"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "employer phone number",
+   "row": {
+    "category": "drafted",
+    "by_label": {
+     "": {
+      "category": "drafted"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "employment end date (mm/yyyy)",
+   "row": {
+    "category": "drafted",
+    "by_label": {
+     "": {
+      "category": "drafted"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "employment start date (mm/yyyy)",
+   "row": {
+    "category": "drafted",
+    "by_label": {
+     "": {
+      "category": "drafted"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "has a bonding company ever denied, paid out on, or revoked a bond for you?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "have you ever been licensed in the insurance or securities industry?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "is this your current employer?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "job title",
+   "row": {
+    "category": "drafted",
+    "by_label": {
+     "": {
+      "category": "drafted"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "location of institution (city, state, country)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "please provide your employment history below. if you have not had 5 employers, please fill what you can and write \"n/a\" for the remainder of your answers. if you have had more than 5 employers, please enter the 5 that are most recent.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i have read this": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "reason for leaving",
+   "row": {
+    "category": "drafted",
+    "by_label": {
+     "": {
+      "category": "drafted"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "relationship",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "summarize the nature of the work performed & job responsibilities",
+   "row": {
+    "category": "drafted",
+    "by_label": {
+     "": {
+      "category": "drafted"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "under maryland law, an employer may not require or demand, as a condition of employment, prospective employment, or continued employment, that an individual submit to or take a polygraph examination or similar test. an employer who violates this law is guilty of a misdemeanor and subject to a fine not exceeding $100.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i have read this": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "which term below most closely aligns with your anticipated graduation date?",
+   "row": {
+    "category": "expected",
+    "answer": "Spring, 2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l13",
+   "question": "will you now or in the future require d.a. davidson companies to commence (\"sponsor\") an immigration case to lawfully employ you in the united states (for example, h-1b or other employment-based immigration case)? this is sometimes called \"sponsorship\" for an employment-based visa status.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l16",
+   "question": "do you now, or will you in the future, require sponsorship for employment visa status (e.g., h-1b visa status, etc.) to work legally for any company in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l16",
+   "question": "xcimer energy",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l17",
+   "question": "do you now, or will you in the future, require sponsorship for employment visa status (e.g., h-1b visa status, etc.) to work legally for any company in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l17",
+   "question": "xcimer energy",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "are you currently attending a life.church location?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "are you currently serving at a life.church location, at the central offices, or with youversion? if so, what area(s)?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "as a religious organization, life.church has the right to make hiring and employment decisions in alignment with our religious beliefs. all employees of life.church must be christian, and as such, must consistently seek to live by biblical standards, and agree to demonstrate unity within the church with a humble and teachable spirit. employees must also fully support our essential beliefs which can be found online at www.go2.lc/beliefs.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "do you have a family member on staff at life.church?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "do you now, or will you in the future, require sponsorship for employment visa status (e.g., h-1b visa status, etc.) to work legally for our company in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "employees must commit to partner with life.church by attending life.church consistently, being involved in a lifegroup, serving in a life.church ministry, and tithing. we ask you to consider if these are commitments you are willing to make as you consider this role. at life.church, every staff member and intern is a minister and is expected to fully engage in the ministry of the church. we consider ministry readiness and an individual's capacity to represent life.church’s beliefs as a minister during the selection process for all intern and staff positions. representing life.church well and upholding our beliefs in all areas of personal and professional life are essential functions for every staff member and intern at life.church.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "if you attend a life.church location, which one?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "select country",
+   "row": {
+    "category": "expected",
+    "answer": "United States"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "were you referred by a staff member at life.church?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l18",
+   "question": "which campus ministry would you like to intern with?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l19",
+   "question": "this position is between $22-28 an hour, are you comfortable with that range?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l19",
+   "question": "will you now or in the future require sponsorship for employment visa status (for example, changing from f-1 to h-1b, tn, e-3 or within those categories)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l20",
+   "question": "can you commute to kearny, nj or would you relocate? (if yes, which one?)",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l20",
+   "question": "what is your work authorization in the united states? do you require sponsorship? (if yes, please specify)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l21",
+   "question": "can you commute to kearny, nj or would you relocate? (if yes, which one?)",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l21",
+   "question": "what is your work authorization in the united states? do you require sponsorship? (if yes, please specify)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-l22",
+   "question": "do you know a current valdes architecture & engineering employee?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l22",
+   "question": "will you now or in the future require sponsorship or transfer of an employment visa or a work permit (e.g., h-1b, stem-opt, tn, f1, ead, etc.)?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected",
+     "i plan on utilizing my f1 opt or stem visa": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l23",
+   "question": "do you know a current valdes architecture & engineering employee?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l23",
+   "question": "will you now or in the future require sponsorship or transfer of an employment visa or a work permit (e.g., h-1b, stem-opt, tn, f1, ead, etc.)?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected",
+     "i plan on utilizing my f1 opt or stem visa": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l25",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l25",
+   "question": "current location (city, state)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l25",
+   "question": "please enter your personal email id (if you havent already)",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l25",
+   "question": "will you now or in the future require sponsorship for employment visa status (e.g., h-1b visa status)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l26",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l26",
+   "question": "current location (city, state)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l26",
+   "question": "please enter your personal email id (if you havent already)",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l26",
+   "question": "will you now or in the future require sponsorship for employment visa status (e.g., h-1b visa status)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l27",
+   "question": "provide your academic concentration.",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l27",
+   "question": "provide your graduation date (e.g., may 2025, december 2026, etc.).",
+   "row": {
+    "category": "expected",
+    "answer": "May 2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l27",
+   "question": "which semester are you applying for?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "spring": "unselected",
+     "summer": "selected",
+     "fall": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l28",
+   "question": "provide your academic concentration.",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l28",
+   "question": "provide your graduation date (e.g., may 2025, december 2026, etc.).",
+   "row": {
+    "category": "expected",
+    "answer": "May 2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l28",
+   "question": "which semester are you applying for?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "spring": "unselected",
+     "summer": "selected",
+     "fall": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l30",
+   "question": "are you able to perform the essential functions of this job, with or without reasonable accommodation?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l30",
+   "question": "do you live near the office location to which you are applying?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "unselected",
+     "no, but i'm open to relocating": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l30",
+   "question": "if yes, please list who",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "": {
+      "category": "expected",
+      "blank": true
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l30",
+   "question": "will you now, or in the future, require sponsorship for employment visa status (e.g., h-1b, tn, etc.)? you deserve a company that sees your talent, not just your paperwork. we offer visa sponsorship and are proud to support international professionals who bring unique perspectives to our work.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "are you able to perform the essential functions of this job, with or without reasonable accommodation?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "do you live near the office location to which you are applying?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "unselected",
+     "no, but i'm open to relocating": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "if yes, please list who",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "": {
+      "category": "expected",
+      "blank": true
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "when entering project information from source documents into a database, what approach would you typically take to ensure accuracy?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "while reviewing project records, you notice that the project description, location, or market sector appears inconsistent across two sources. what would you do?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l31",
+   "question": "will you now, or in the future, require sponsorship for employment visa status (e.g., h-1b, tn, etc.)? you deserve a company that sees your talent, not just your paperwork. we offer visa sponsorship and are proud to support international professionals who bring unique perspectives to our work.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "to conform to u.s. government space technology export regulations, including the international traffic in arms regulations (itar) you must be a u.s. citizen, lawful permanent resident of the u.s., protected individual as defined by 8 u.s.c. 1324b(a)(3), or eligible to obtain the required authorizations from the u.s. department of state. please select what best applies to you.",
+   "row": {
+    "category": "expected",
+    "answer": "U.S. citizen or national of the United States"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l35",
+   "question": "would you be willing and able to work onsite at our huntington beach, ca office five days per week?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i can work onsite five days per week": "unselected",
+     "yes, but i would need to relocate to the area": "selected",
+     "possibly, but i would prefer a hybrid arrangement": "unselected",
+     "no, i am only considering remote opportunities": "unselected",
+     "no, i am not able to work onsite five days per week": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "to conform to u.s. government space technology export regulations, including the international traffic in arms regulations (itar) you must be a u.s. citizen, lawful permanent resident of the u.s., protected individual as defined by 8 u.s.c. 1324b(a)(3), or eligible to obtain the required authorizations from the u.s. department of state. please select what best applies to you.",
+   "row": {
+    "category": "expected",
+    "answer": "U.S. citizen or national of the United States"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l36",
+   "question": "would you be willing and able to work onsite at our huntington beach, ca office five days per week?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i can work onsite five days per week": "unselected",
+     "yes, but i would need to relocate to the area": "selected",
+     "possibly, but i would prefer a hybrid arrangement": "unselected",
+     "no, i am only considering remote opportunities": "unselected",
+     "no, i am not able to work onsite five days per week": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "can you, after employment, submit verification of your legal right to work in the u.s.? **only u.s. citizens or aliens who hav ea legal right to work in the u.s. are eligible for employment.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "do you have or can you obtain a valid driver's license?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "have you obtained your a & p certifications?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "notice to applicants - drug free workplace western aircraft, inc. has a drug free workplace policy which strictly prohibits the use, purchase, sale or distribution of illegal drugs (meaning those drugs for which there is no generally accepted medical use, e.g., marijuana, cocaine, opiates, phencyclidine (pcp), amphetamines, or a metabolite of those drugs), drug paraphernalia, or use of alcohol by an employee in company vehicle, at a job site, on company property, without company approval, or during work hours. a requirement for consideration of employment with western aircraft inc. is the passing of a pre-employment test for the presence of illegal drugs. any prospective employee who tests positive for the presence of illegal drugs will not be offered employment with the company. applicants who become employees of western aircraft inc. will be required to comply with the company’s drug free workplace policy which also includes random, reasonable cause, reasonable suspicion and post-accident testing",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i understand this policy.": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l39",
+   "question": "position for which you are applying",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "can you, after employment, submit verification of your legal right to work in the u.s.? **only u.s. citizens or aliens who hav ea legal right to work in the u.s. are eligible for employment.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "do you have or can you obtain a valid driver's license?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "have you obtained your a & p certifications?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "notice to applicants - drug free workplace western aircraft, inc. has a drug free workplace policy which strictly prohibits the use, purchase, sale or distribution of illegal drugs (meaning those drugs for which there is no generally accepted medical use, e.g., marijuana, cocaine, opiates, phencyclidine (pcp), amphetamines, or a metabolite of those drugs), drug paraphernalia, or use of alcohol by an employee in company vehicle, at a job site, on company property, without company approval, or during work hours. a requirement for consideration of employment with western aircraft inc. is the passing of a pre-employment test for the presence of illegal drugs. any prospective employee who tests positive for the presence of illegal drugs will not be offered employment with the company. applicants who become employees of western aircraft inc. will be required to comply with the company’s drug free workplace policy which also includes random, reasonable cause, reasonable suspicion and post-accident testing",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i understand this policy.": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-l40",
+   "question": "position for which you are applying",
+   "row": {
+    "category": "drafted"
+   }
+  }
+ ]
+}

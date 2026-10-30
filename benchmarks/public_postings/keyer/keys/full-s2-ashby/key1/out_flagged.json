@@ -1,0 +1,341 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "s2r-a02",
+   "question": "is your graduation date between november 2026 and june 2027?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a03",
+   "question": "we are currently 5 days in person in our sf office. are you currently located in the san francisco bay area and able to work from our office 5 days per week?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i'm currently located in the bay area and am open to work 5 days a week in-office": "selected",
+     "no, but i'm planning to relocate to the bay area": "unselected",
+     "no, but i'm open to relocating to the bay area": "unselected",
+     "no, and i am not open to relocation": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-a03",
+   "question": "will you now or in the future require julius to sponsor or support a visa or other employment authorization to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a04",
+   "question": "if you are not currently located in the san francisco bay area, would you be willing to relocate for the duration of the internship?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i'm already planning to relocate": "unselected",
+     "yes": "selected",
+     "unsure": "unselected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-a04",
+   "question": "our summer 2027 cohort will have two 12-week groups, one will run from may 24, 2027 through august 13, 2027, the other will run from june 14 through september 3, 2027. please indicate which start date works with your academic calendar.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "may 24, 2027": "unselected",
+     "june 14, 2027": "selected",
+     "other": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-a05",
+   "question": "do you now, or will you in the future, require sponsorship for employment to work legally in the country where the job will be based?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "are you available to work full-time (40 hours per week) between june 7, 2027 - august 13, 2027?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "are you comfortable using git/github for version control and collaborative code development?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "are you currently working with amplify education, inc.?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "are you returning to school in fall 2027?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "are you subject to any agreements with any current or former employers or third parties (such as non-competition, non-solicitation, or confidentiality agreements) that might restrict your ability to work for amplify?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "candidate's company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "do you currently work or have you in the past 24 months worked for a local educational agency/school district or a state education agency?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "education history",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "school": {
+      "category": "expected",
+      "answer": "University of Oxford"
+     },
+     "degree": {
+      "category": "expected",
+      "answer": "Bachelor of Science"
+     },
+     "field of study": {
+      "category": "expected",
+      "answer": "Computer Science"
+     },
+     "start date": {
+      "category": "drafted"
+     },
+     "end date": {
+      "category": "expected",
+      "answer": "May"
+     }
+    },
+    "members": {
+     "still student?": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "have you ever previously been engaged to perform services for amplify through a staffing agency, as an independent contractor or consultant, or otherwise?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "have you participated in curriculum purchasing decisions at a school or district level, such as by serving on a curriculum adoption teacher committee?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "if 'yes' was your response to the previous question, please provide a copy of the agreement(s).",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "if a contingent worker, which agency are you employed with?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "if available, please provide a link to your github, gitlab, personal project site, or technical portfolio showing examples of your ai projects.",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "if hired, would you be able to travel to our headquarters in new york for in-person onboarding or periodically during your employment as required?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "if relevant please share your website or linkedin page that further demonstrates your skills or experience for this role?",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "which programming languages and ml frameworks do you use regularly for data modeling or ai development?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a08",
+   "question": "while interns will be invited to a 2-day in-person experience at amplify hq in brooklyn, ny, the program is primarily remote. does a remote internship structure align with your expectations and preferences?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a09",
+   "question": "this is an in-office 5 days a week position. are you based within a commuting distance to santa clara or happy to relocate at your own cost for the role?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a12",
+   "question": "role applying for",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a12",
+   "question": "work at a start up profile",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-a14",
+   "question": "by selecting yes, i am consenting to the use of ai for evaluating my candidacy.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a17",
+   "question": "are you able to work in san francisco 5 days a week?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a17",
+   "question": "this is an early-stage, high-intensity role that sometimes requires nights and weekends during key sprints. is this type of environment something you are actively looking for right now?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a17",
+   "question": "what’s something you’ve built, led, or improved that you’re most proud of?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a18",
+   "question": "will you now or at any point in the future require sponsorship for work authorization in the united states? (i.e. h-1b, tn, opt)",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a19",
+   "question": "will you now or at any point in the future require sponsorship for work authorization in the united states? (i.e. h-1b, tn, opt)",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a20",
+   "question": "do you currently require, or will you require in the future, employer-sponsored work authorization to work legally in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a22",
+   "question": "now or in the future, will you require sponsorship or employer support (for example, filing or supporting a visa petition, application, extension, or transfer) in order to begin or continue working for genius ai?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a23",
+   "question": "if you can't commit full-time for 6 months right now, when would you be available?",
+   "row": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a23",
+   "question": "our internships are 6 months long, full-time — can you confirm it’d work for you?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a24",
+   "question": "if you can't commit full-time for 6 months right now, when would you be available?",
+   "row": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a24",
+   "question": "our internships are 6 months long, full-time — can you confirm it’d work for you?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-a28",
+   "question": "why are you excited about lightfield and this role?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  }
+ ]
+}
