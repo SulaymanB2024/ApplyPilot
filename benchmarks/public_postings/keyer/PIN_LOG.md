@@ -473,3 +473,14 @@ lacked `--after-approval` and the 60 s load timeout. The scorer reads only the a
 posting failed to load, so the totals should not move. The score of record is still a rerun of all 64 postings
 with ApplyPilot's exact flags (`--navigation-timeout-ms 60000`), scored the same way. If its totals differ from
 the first run, the rerun stands and both are reported.
+
+**Reboot, 10-30 ~22:19.** The Mac restarted and cleared `/private/tmp`, where this session kept run outputs and
+per-row scores. Lost: the first full run's raw results and per-row file (its totals, scorer and keys are
+committed: `scores/dev2-check-01089d3.json`, `39e9c4b`), and the exact-flag rerun, which was at its second
+posting. Its first posting (d2c-g01) had sat idle for 5 minutes and was stopped. Raw outputs now go to an
+owner-only folder outside git and `/tmp` (`~/Library/Application Support/applypilot-keyer/`).
+
+**Exact-flag rerun, restarted 23:07.** Same head `01089d3`, applicant v2, ApplyPilot's flags, now with a
+420 s cap per posting (a stopped posting is reported, not retried silently). Per the review's 16:53 ruling it
+is scored with and without the 53-row supplement. It re-measures the same pinned head, so no new head is
+scored today.
