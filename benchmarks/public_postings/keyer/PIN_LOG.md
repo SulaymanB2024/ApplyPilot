@@ -633,3 +633,27 @@ Lever d2c-l10 exited 1 after 6 s with no results, `TargetClosedError` from `Brow
 set up the browser context, before any page loaded. Nothing about the fill was observed, so it is rerun once,
 alone, same script and pins (a submit-on-load posting, blocked by the guard in run 1 and in the rehearsal). If it
 fails again it is scored as missing and reported.
+
+**d2c-l10 rerun (14:23:01–14:23:16): exit 0**, results written; the crashed attempt is kept aside, unscored.
+**Keychain, full run window 13:36–14:23:** no SecurityAgent window was drawn during the runs and no securityd prompt
+lines. SecurityAgent's only lines in the window are at 14:21:35–36 (20 s after the 64 ended, before the l10
+rerun): text-input cursor activity and "Finishing close of host window", i.e. someone answering and closing a
+dialog. That dialog was opened at 13:13:09 (SecurityAgent launch with a keychain access), before anything of the
+keyer's was running; its requester isn't in the persisted log. No posting waited on it (mean ~42 s per posting).
+
+### DEV-2 check run 2 score (applicant v3, `0f03737`): gate not met on any ATS
+
+`scores/dev2-check-0f03737.json` (totals only). Headline = frozen keys + 53-row supplement, as run 1.
+
+| ATS | Claims correct (headline) | Frozen keys only | Automatic % | Automatic or held % (held) | Automatic %, unblocked pages | Blocked postings | Run 1 (`01089d3`, v2) |
+| --- | --- | --- | ---: | --- | ---: | ---: | --- |
+| Ashby | 275/278 (98.9%) | 240/243 (98.8%) | 63.2 | 63.2 (0) | 63.2 | 0 | 274/283 (96.8%), 61.8% |
+| Greenhouse | 171/173 (98.8%) | 171/173 (98.8%) | 50.0 | 50.7 (3) | 59.4 | 7 | 217/221 (98.2%), 60.4% |
+| Lever | 243/246 (98.8%) | 243/246 (98.8%) | 30.6 | 30.6 (0) | 55.9 | 10 | 309/316 (97.8%), 37.9% |
+| Overall | 689/697 (98.85%) | | | | | | 800/820 (97.6%) |
+
+Accuracy is up on every ATS and each is just under 99%. Automatic % fell on Greenhouse and Lever because 10
+postings (Greenhouse 7, Lever 3) stopped with `pipeline_exception: file upload requires the active network
+guard` (run 1: none); on pages that weren't blocked it is level with run 1. Lever's other 7 blocked postings submit
+on load (as run 1); Ashby's one has no form. Safety: every run met its invariants, 0 ApplyPilot submit attempts,
+0 real applications. Per the review (04:32): DEV-2 check is left alone for today; Sealed-2 stays unspent.
