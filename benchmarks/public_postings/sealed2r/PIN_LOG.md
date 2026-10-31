@@ -62,3 +62,13 @@ employers, logged here before the draw.
 | S2Rg | Greenhouse | `task_e_6ae4e97811ec8333afedd2a88b574b7e` | 14:01, ready 14:44 | Count met: 28 postings, 17 employers (at most 2 each), 0 submit on load; 0 overlap with every excluded set or the other parts. postings `a5df951d…`, captures `054a9c28…`. Captures only; the keyer session keys them. |
 
 **All three parts captured** (10-30 14:46): 98 postings from 66 employers new to every set, with no employer shared between parts. `dev/capture.py` opened each custom-dropdown menu read-only and recorded the options (`enumerate_options`, P8D's method). Rows whose answer depends on options that weren't captured are unscorable under the review's 16:00 ruling.
+
+## Fictional applicant versions
+
+Every score names the applicant version it ran with (review, 10-30 17:17). Keys don't change
+between versions: v3 adds only a fact that keying rules section 3 already states.
+
+| Version | File | SHA-256 | Change | Used by |
+| --- | --- | --- | --- | --- |
+| v2 | `synthetic-applicant-v2.json` | `f7d577694066d327b2d964149d0bbffd5754aa1a87466ad781310bb5ec2d5919` | — | every run through 10-30 17:00, including DEV-2 check at `01089d3` (800/820) |
+| v3 | `synthetic-applicant-v3.json` | `9466b9bb7085eb00efaed06f5edd05cd9e7b8cfa952a5d4e44244ddc4349fb77` | `screening.at_least_18: true` (section 3: "At least 18 years old → Yes"); the only section 3 fact v2 lacked that the profile schema holds | every run from 10-30 23:20; Sealed-2 runs use v3 or later |

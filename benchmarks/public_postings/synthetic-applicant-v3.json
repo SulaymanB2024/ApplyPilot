@@ -1,0 +1,196 @@
+{
+  "schema_version": "2.0",
+  "contact": {
+    "full_name": "Morgan Example",
+    "first_name": "Morgan",
+    "last_name": "Example",
+    "preferred_name": "Mo",
+    "email": "morgan@example.test",
+    "phone": "+14155550139",
+    "address_line": "1 Example Street",
+    "city": "San Francisco",
+    "region": "California",
+    "country": "United States",
+    "postal_code": "94107"
+  },
+  "links": [
+    {
+      "label": "github",
+      "url": "https://github.com/example-candidate"
+    },
+    {
+      "label": "linkedin",
+      "url": "https://www.linkedin.com/in/example-candidate/"
+    },
+    {
+      "label": "website",
+      "url": "https://example.test/"
+    },
+    {
+      "label": "x",
+      "url": "https://x.com/examplecandidate"
+    },
+    {
+      "label": "facebook",
+      "url": "https://www.facebook.com/examplecandidate/"
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Oxford",
+      "degree": "Bachelor of Science",
+      "field_of_study": "Computer Science",
+      "end_date": "2027-05-15"
+    }
+  ],
+  "experience": [
+    {
+      "organization": "Example Labs",
+      "title": "Engineer",
+      "current": true,
+      "start_date": "2024-01-01"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Python"
+    },
+    {
+      "name": "SQL"
+    }
+  ],
+  "work_authorization": {
+    "authorized": true,
+    "countries": [
+      "US"
+    ]
+  },
+  "sponsorship": {
+    "requires_now": false,
+    "requires_future": false
+  },
+  "relocation": {
+    "willing": true,
+    "remote_preference": "open"
+  },
+  "start_date": {
+    "earliest": "2027-06-01",
+    "notice_period_days": 14
+  },
+  "eeo": {
+    "gender": {
+      "preference": "decline_to_answer"
+    },
+    "race_ethnicity": {
+      "preference": "decline_to_answer"
+    },
+    "veteran_status": {
+      "preference": "decline_to_answer"
+    },
+    "disability_status": {
+      "preference": "decline_to_answer"
+    }
+  },
+  "screening": {
+    "languages": [
+      "English"
+    ],
+    "referral_source": "LinkedIn",
+    "citizenships": [
+      "United States"
+    ],
+    "permanent_residencies": [],
+    "holds_security_clearance": false,
+    "eligible_for_security_clearance": true,
+    "max_in_office_days_per_week": 5,
+    "timezone": "America/Los_Angeles",
+    "years_relevant_experience": 2.8,
+    "previous_employers": [
+      "Example Labs"
+    ],
+    "bound_by_restrictive_agreement": false,
+    "at_least_18": true,
+    "preferred_programming_language": "Python"
+  },
+  "salary": {
+    "disclosure": "applicant_provided",
+    "expectation": "$90,000 annually"
+  },
+  "standing": {
+    "consents": {
+      "attestation": true,
+      "privacy_acknowledgement": true,
+      "arbitration": true,
+      "recording_consent": false,
+      "marketing_opt_in": false
+    },
+    "essay_templates": [
+      {
+        "name": "why_company",
+        "match": [
+          "\\bwhy\\b.*\\b(?:join|work at|work for|apply|chosen|chose|interested)\\b",
+          "\\binterest (?:in )?working there\\b"
+        ],
+        "template": "I want to join {company} as a {role} because the team builds products I use and admire, and my work at Example Labs shipping reliable Python services has prepared me to contribute from the first week."
+      },
+      {
+        "name": "project",
+        "match": [
+          "\\bfavou?rite (?:project|internal application)\\b",
+          "\\bproudest accomplishment\\b",
+          "\\bwalk us through a (?:particular )?project\\b",
+          "\\bdesigning and implementing\\b"
+        ],
+        "template": "At Example Labs I designed and shipped an internal reporting service in Python and SQL. I scoped it with its users, released it in small steps and kept it well tested, and it became the team's main reporting tool."
+      },
+      {
+        "name": "strengths",
+        "match": [
+          "\\bextremely good at\\b",
+          "\\bwhat could you teach\\b",
+          "\\bskillset align\\b"
+        ],
+        "template": "I am strongest at turning loosely defined internal requests into small, well-tested Python and SQL tools, and I can teach the habits that keep those tools easy to change."
+      },
+      {
+        "name": "story",
+        "match": [
+          "\\btell us your story\\b"
+        ],
+        "template": "I studied Computer Science at the University of Oxford and have worked as an engineer at Example Labs since 2024, building internal tools and data services."
+      },
+      {
+        "name": "future",
+        "match": [
+          "\\bwhat do you want to be doing\\b",
+          "\\bwhat would you want to work on\\b",
+          "\\bmost interesting aspects\\b"
+        ],
+        "template": "As a {role} at {company} I would most like to work on the tools and data closest to users, learning the product first and then improving the parts people rely on every day."
+      },
+      {
+        "name": "product",
+        "match": [
+          "\\bpm hat\\b",
+          "\\bproduct problem\\b"
+        ],
+        "template": "When our reporting tool kept missing deadlines, I interviewed its users, found the two reports that mattered most and rebuilt only those first, which solved the problem without a full rewrite."
+      },
+      {
+        "name": "ai_use",
+        "match": [
+          "\\buse ai\\b"
+        ],
+        "template": "I use AI assistants daily for drafting code and tests, and I check their output carefully; the underrated benefit is faster first drafts, and the main pain point is confident but wrong answers."
+      },
+      {
+        "name": "cover_letter",
+        "match": [
+          "^cover letter$"
+        ],
+        "template": "Dear {company} team, I am applying for the {role} role. I build reliable Python and SQL tools at Example Labs and would bring the same care to your team. Thank you for considering my application."
+      }
+    ],
+    "additional_information": "Portfolio: https://example.test/"
+  }
+}

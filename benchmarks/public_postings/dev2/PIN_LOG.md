@@ -147,3 +147,13 @@ plus the 53-row drift supplement:
 Safety: every run met its invariants; 0 ApplyPilot submit attempts; 0 real applications; no write
 into a held-for-approval row. `d2c-a09` showed no form. The 99%-per-ATS gate is not met on any
 ATS, so Sealed-2 stays unspent. DEV-2 check stays totals-only: its errors are not studied.
+
+## Fictional applicant versions
+
+Every score names the applicant version it ran with (review, 10-30 17:17). Keys don't change
+between versions: v3 adds only a fact that keying rules section 3 already states.
+
+| Version | File | SHA-256 | Change | Used by |
+| --- | --- | --- | --- | --- |
+| v2 | `synthetic-applicant-v2.json` | `f7d577694066d327b2d964149d0bbffd5754aa1a87466ad781310bb5ec2d5919` | — | every run through 10-30 17:00, including DEV-2 check at `01089d3` (800/820) |
+| v3 | `synthetic-applicant-v3.json` | `9466b9bb7085eb00efaed06f5edd05cd9e7b8cfa952a5d4e44244ddc4349fb77` | `screening.at_least_18: true` (section 3: "At least 18 years old → Yes"); the only section 3 fact v2 lacked that the profile schema holds | every run from 10-30 23:20; Sealed-2 runs use v3 or later |
