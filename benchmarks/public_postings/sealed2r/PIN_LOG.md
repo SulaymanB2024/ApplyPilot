@@ -72,3 +72,31 @@ between versions: v3 adds only a fact that keying rules section 3 already states
 | --- | --- | --- | --- | --- |
 | v2 | `synthetic-applicant-v2.json` | `f7d577694066d327b2d964149d0bbffd5754aa1a87466ad781310bb5ec2d5919` | — | every run through 10-30 17:00, including DEV-2 check at `01089d3` (800/820) |
 | v3 | `synthetic-applicant-v3.json` | `9466b9bb7085eb00efaed06f5edd05cd9e7b8cfa952a5d4e44244ddc4349fb77` | `screening.at_least_18: true` (section 3: "At least 18 years old → Yes"); the only section 3 fact v2 lacked that the profile schema holds | every run from 10-30 23:20; Sealed-2 runs use v3 or later |
+
+## Ashby top-up (review, 10-30 16:05), logged before the draw
+
+The frozen Ashby key has 254 claims; the review requires at least 300 before any Sealed-2 run.
+This top-up is fixed here before any posting is chosen, and nothing in it changes after the draw.
+
+- **Count:** exactly 8 postings, `s2r-a31` … `s2r-a38`, in `ashby-topup/` (`postings.json`,
+  `captures.json`). The frozen `ashby/` files and their hashes are untouched. At the frozen part's
+  8.5 claims per posting this adds about 68, for about 322. If the keyer's count still falls
+  short of 300, a further top-up is logged here before its draw.
+- **Exclusions:** the Commitment's list, plus every employer and board token in all three
+  rebuild parts (`ashby/`, `greenhouse/`, `lever/`) and the pilot captures. At most 2 postings
+  per employer; postings gated by a CAPTCHA, an account or an applicant challenge are skipped.
+- **Kind:** the Commitment's Ashby kind, applied as a fixed title rule: the title matches
+  intern/internship, new grad/graduate, entry level, early career, university grad, junior or
+  associate, and names software/engineering/developer, data/analyst/analytics, product,
+  marketing/SEO/growth, or operations/strategy/business; the posting's country is the United
+  States (or US-remote).
+- **Order:** candidate boards in this fixed alphabetical order, each board's postings in the
+  order its public API returns them (GET `api.ashbyhq.com/posting-api/job-board/<org>`):
+  airbyte, anysphere, astronomer, baseten, browserbase, census, clay, clerk, cohere, cribl,
+  decagon, deel, elevenlabs, eppo, fal, glean, harvey, hebbia, hightouch, imbue, lambda,
+  langchain, linear, mercor, modal, motherduck, multiverse, n8n, neon, notion, openai,
+  perplexity, pinecone, plain, posthog, ramp, replit, retool, runway, sierra, supabase, suno,
+  vanta, vercel, watershed, writer, zapier.
+- **Who:** this lane draws and captures locally (no Cloud task) with `dev/capture.py` only. No
+  ApplyPilot planner or runner touches these postings; this lane reads no key and reports totals
+  only. The keyer session keys the top-up fully adjudicated, audits 20% and re-freezes.
