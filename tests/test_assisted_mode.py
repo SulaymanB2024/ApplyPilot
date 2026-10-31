@@ -480,3 +480,17 @@ def test_decline_wordings_a_labels_example_date_and_another_countrys_clearance()
     assert plan["vet"] == ("ready", "I do not wish to self-identify")  # rule 2.3: the decline, optional or not
     assert plan["grad"] == ("ready", "May/2027")  # rule 1.5: the label's own example sets the shape
     assert plan["uk"] == ("ready", "No") and plan["us"] == ("ready", "Yes")  # section 3's named-country clause
+
+
+def test_the_sheet_rows_source_answers_how_you_heard_ahead_of_the_standing_answer():
+    profile = _v3_profile()
+    def fields():
+        return [FieldState("pick", JOB.url, "#pick", "select", "select-one", "How did you hear about us?", True,
+                           options=("LinkedIn", "Handshake", "Other")),
+                FieldState("text", JOB.url, "#text", "input", "text", "Where did you hear about this role?", True)]
+    def plan(job):
+        return {item.field_id: item.value for item in FormAssistant().plan(fields(), profile, job).fields}
+    from dataclasses import replace as with_
+    assert plan(with_(JOB, heard_from="Handshake")) == {"pick": "Handshake", "text": "Handshake"}
+    assert plan(JOB) == {"pick": "LinkedIn", "text": "LinkedIn"}  # no source in the row: his standing answer
+    assert profile.screening.referral_source == "LinkedIn"  # the row's source never touches his profile

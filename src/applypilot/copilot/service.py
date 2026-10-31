@@ -42,6 +42,9 @@ class JobContext:
     requisition_id: str = ""
     description: str = ""
     location: str | None = None
+    # Where this posting was found (his spreadsheet row's source); it answers "how did you hear
+    # about us" for this job ahead of his standing answer (review, 10-31 02:33).
+    heard_from: str = ""
 
 
 @dataclass(frozen=True)
@@ -394,6 +397,9 @@ class FormAssistant:
     ) -> FormPlan:
         if self.assisted is not None:
             profile = self.assisted.profile(profile)
+        if job.heard_from.strip():
+            profile = profile.model_copy(update={"screening": profile.screening.model_copy(
+                update={"referral_source": job.heard_from.strip()})})  # this job only, in memory
         recipe = match_recipe(job.url)
         # Authentication responses are applicant-only and must not enter plans,
         # answer-bank lookups, tracker records, or logs.
