@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "boundary": "Open public postings retrieved with GET-only public board APIs; no applicant interaction.",
+  "postings": [
+    {
+      "benchmark_id": "s2r-a31",
+      "ats": "ashby",
+      "employer": "Sierra",
+      "title": "Software Engineer, Agent (New Grad 2027)",
+      "url": "https://jobs.ashbyhq.com/sierra/149f368c-52d5-408f-ba26-ad888f318a00/application",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-31T04:35:52.552904+00:00"
+    },
+    {
+      "benchmark_id": "s2r-a32",
+      "ats": "ashby",
+      "employer": "Sierra",
+      "title": "Software Engineer Intern, Agent (Summer 2027)",
+      "url": "https://jobs.ashbyhq.com/sierra/34b31b67-268c-4270-b48f-72e59064c96e/application",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-31T04:35:58.500123+00:00"
+    }
+  ]
+}

@@ -100,3 +100,11 @@ This top-up is fixed here before any posting is chosen, and nothing in it change
 - **Who:** this lane draws and captures locally (no Cloud task) with `dev/capture.py` only. No
   ApplyPilot planner or runner touches these postings; this lane reads no key and reports totals
   only. The keyer session keys the top-up fully adjudicated, audits 20% and re-freezes.
+
+| Build | ATS | Task | Launched | Outcome |
+| --- | --- | --- | --- | --- |
+| S2Ra-topup | Ashby | local (`dev/capture.py` only) | 10-30 23:20 | **Shortfall 6 of 8.** 47 candidate boards tried in the logged order: 22 excluded, 17 reachable, 8 not found. Only 1 employer had eligible postings (2, taken under the 2-per-employer cap), `s2r-a31`–`s2r-a32`; 0 gated, 0 submit on load. postings `511ea1c7…`, captures `47ce8a4d…`. Captured postings are kept; nothing is widened without the review's go. |
+
+Draw notes: the public posting API refuses Python's default HTTP client (403), so boards were read
+with curl and its own default User-Agent (no spoofed headers). `dev/capture.py --ids` only
+replaces ids already in an output file, so each posting was captured to its own file and merged.
