@@ -519,7 +519,7 @@ audit with a 10% shared-error check on agreeing rows; freeze at ≥98% as a sepa
 are now committed (`keyer/instructions/`, rebuilt from this session's record after the reboot cleared
 `/private/tmp`).
 
-**Sealed-2 Ashby top-up: FROZEN (10-31 ~02:40).** `keys/sealed2r-ashby-topup/expectations.py`, SHA-256
+**Sealed-2 Ashby top-up: FROZEN (10-31 02:16).** `keys/sealed2r-ashby-topup/expectations.py`, SHA-256
 `893fe7138c475d01dd7b9f91d411ba09fb60a575aa029e570b4737b2c95cd684`: 154 rows, 119 expected claims, 0 unscorable,
 `key_lint` none. Two independent keys (one on Sonnet) agreed on 148/154; 6 disputes and 2 office/location rows
 went to an unlabelled adjudicator (`keys/sealed2r-ashby-topup/verdicts.json`: 7 A, 1 B). Audit: seeded 20%
