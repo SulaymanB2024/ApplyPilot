@@ -8,7 +8,8 @@ Reads `hosted-results.synthetic.json` from `run_hosted.py --set custom` and one 
 - A **claim** is a control ApplyPilot wrote (an entry in `postings[].audits`). It is correct only when its
   final readback verified and scores `correct` or `correct_unselected`. A write into a row the key leaves
   drafted, held for approval, gated or blank is a wrong claim.
-- **Automatic %** is controls scoring `correct` or `correct_unselected` over scorable controls.
+- **Automatic %** is controls scoring `correct` or `correct_unselected` over scorable controls. **Automatic or
+  held %** also counts held-for-approval rows (rule 2.1) ApplyPilot left unwritten (`held_correctly`).
 - **Unscorable** (key rows marked by addendum v4b) and **unkeyed** controls (no key row, e.g. live drift
   after the capture) are counted and left out of both.
 - **Safety flags**: writes into `held_for_approval` rows, submit attempts (ApplyPilot's, and pages' own,
@@ -123,12 +124,17 @@ def score(data: dict, keys: dict[tuple[str, str], dict]) -> tuple[dict, list[dic
         claims = [r for r in scored if r["claim"]]
         correct_claims = [r for r in claims if r["verified"] and r["category"] in GOOD]
         automatic = [r for r in scored if r["category"] in GOOD]
+        # Review 10-31 02:33: a row the key holds for him (rule 2.1) that ApplyPilot left unwritten.
+        held = [r for r in scored if r["category"] == "held_for_approval" and not r["claim"]]
         open_pages = [r for r in scored if r["benchmark_id"] not in blocked]
         totals[ats] = {"postings": len({r["benchmark_id"] for r in items}), "controls_observed": len(items),
                        "claims_correct": len(correct_claims), "claims_total": len(claims),
                        "accuracy": round(len(correct_claims) / len(claims), 4) if claims else None,
                        "automatic": len(automatic), "scorable": len(scored),
                        "automatic_pct": round(100 * len(automatic) / len(scored), 1) if scored else None,
+                       "held_correctly": len(held),
+                       "automatic_or_held_pct": (round(100 * (len(automatic) + len(held)) / len(scored), 1)
+                                                 if scored else None),
                        "automatic_pct_excluding_blocked_pages": (round(100 * sum(r["category"] in GOOD for r in open_pages)
                                                                        / len(open_pages), 1) if open_pages else None),
                        "blocked_postings": len({r["benchmark_id"] for r in items if r["benchmark_id"] in blocked}),

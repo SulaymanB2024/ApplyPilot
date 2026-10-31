@@ -599,3 +599,15 @@ and sets the fail keyring backend. **Nothing runs until the review approves the 
 25 GB** (23.4 GB at 04:30). Then: a detached, locked worktree `applypilot-dev2-score-0f03737`, all 64 postings
 one at a time under the load gate, scored with `score_run.py` on the frozen keys with and without the 53-row
 supplement, totals only, naming applicant v3.
+
+**Review: YES (BOARD 10-31 04:32), logged before any run or score.** Conditions, as applied here:
+1. **Rehearsal** on the first run's 8 postings (d2c-g14, d2c-g19, d2c-l08, d2c-l10, d2c-l13, d2c-a10, d2c-a11,
+   d2c-a21), mechanics only, no score: fail keyring backend set, 0 timeouts, and 0 `displaying keychain prompt`
+   lines in the securityd log (`log show`) for its window. Then all 64.
+2. **Headline** = frozen keys + the 53-row supplement (same basis as `01089d3`: 98.2 / 97.8 / 96.8). Beside it:
+   frozen keys alone (sensitivity), automatic %, and **automatic or correctly held %** with the held count.
+   `score_run.py` now reports `held_correctly` (a scorable `held_for_approval` row ApplyPilot left unwritten)
+   and `automatic_or_held_pct`; checked for consistency on the voided run's outputs, no score taken.
+3. Gate: 99% per ATS on the headline. All three clear → stop and post; Sealed-2 needs the review's go. Any miss →
+   post totals, leave the set alone today. Totals only to ApplyPilot, applicant v3 named.
+Waiting on disk: 23.2 GB free at 04:35, floor 25 GB.
