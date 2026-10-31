@@ -13,6 +13,8 @@ adjudicated) into a separate supplement key; the frozen key is never edited.
         Writes <out-dir>/adj/adjudication.json and cases_private.json.
     supplement.py settle <out-dir> <key1-dir> <expectations.py>
         Writes the supplement key from the agreed rows and <out-dir>/adj/verdicts.json.
+    supplement.py audit-packet <captures.json> <sample.json> <packet.json>
+        Writes a third keyer's packet: the sampled rows (audit_keys.py sample) to key, every control as context.
 """
 from __future__ import annotations
 
@@ -39,12 +41,9 @@ def frozen_rows(path: Path) -> set[tuple[str, str]]:
     return set(module.EXPECTATIONS)
 
 
-def packets(recapture_path: Path, frozen_path: Path, out: Path) -> None:
-    captures = json.loads(recapture_path.read_text())
-    option_sets, frozen = captures.get("option_sets") or {}, frozen_rows(frozen_path)
-    new = {key for key in rows_of(captures) if key not in frozen}
+def _packet(captures: dict, new: set[tuple[str, str]]) -> tuple[dict, list[dict]]:
+    option_sets = captures.get("option_sets") or {}
     affected = [p for p in captures["postings"] if any(key[0] == p["benchmark_id"] for key in new)]
-    out.mkdir(parents=True, exist_ok=True)
     table, items = {}, []
     for posting in affected:
         controls = []
@@ -63,8 +62,17 @@ def packets(recapture_path: Path, frozen_path: Path, out: Path) -> None:
                       "controls_in_page_order": controls,
                       "rows_to_key": sorted(q for pid, q in new if pid == posting["benchmark_id"])})
     ats = captures["postings"][0]["ats"]
-    (out / f"packet_{ats}.json").write_text(json.dumps({"ats": ats, "rows_to_key_total": len(new), "postings": items,
-                                                        "option_tables": table}, indent=1, ensure_ascii=False) + "\n")
+    return {"ats": ats, "rows_to_key_total": len(new), "postings": items, "option_tables": table}, affected
+
+
+def packets(recapture_path: Path, frozen_path: Path, out: Path) -> None:
+    captures = json.loads(recapture_path.read_text())
+    option_sets, frozen = captures.get("option_sets") or {}, frozen_rows(frozen_path)
+    new = {key for key in rows_of(captures) if key not in frozen}
+    packet, affected = _packet(captures, new)
+    ats = packet["ats"]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"packet_{ats}.json").write_text(json.dumps(packet, indent=1, ensure_ascii=False) + "\n")
     used = {o for p in affected for f in p["fields"] for o in [f.get("options_ref")] if o}
     (out / "captures.json").write_text(json.dumps({**{k: v for k, v in captures.items() if k not in {"postings", "option_sets"}},
                                                    "postings": affected,
@@ -74,6 +82,13 @@ def packets(recapture_path: Path, frozen_path: Path, out: Path) -> None:
                                                    "rows_to_key": sorted(map(list, new))},
                                                   indent=1, ensure_ascii=False) + "\n")
     print(f"{ats}: {len(affected)} postings, {len(new)} new rows")
+
+
+def audit_packet(captures_path: Path, sample_path: Path, packet_path: Path) -> None:
+    rows = {tuple(r) for r in json.loads(sample_path.read_text())["rows"]}
+    packet, _ = _packet(json.loads(captures_path.read_text()), rows)
+    packet_path.write_text(json.dumps(packet, indent=1, ensure_ascii=False) + "\n")
+    print(f"{packet['ats']}: {len(packet['postings'])} postings, {len(rows)} sampled rows")
 
 
 def _new_rows(out: Path) -> tuple[dict, dict[tuple[str, str], list[dict]], list[tuple[str, str]]]:
@@ -149,5 +164,7 @@ if __name__ == "__main__":
         cases(*rest)
     elif command == "settle" and len(rest) == 3:
         settle(*rest)
+    elif command == "audit-packet" and len(rest) == 3:
+        audit_packet(*rest)
     else:
         sys.exit(__doc__)
