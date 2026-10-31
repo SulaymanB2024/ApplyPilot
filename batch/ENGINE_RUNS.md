@@ -16,6 +16,7 @@ offline --fictional --headless --result {out}` (fictional applicant, off-screen 
 | 10-31 03:36 | `da27340` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 8/9: same miss; the optional "Veteran Status" select is still blank (not in this head's fixes) | 53/54 (98.1%) |
 | 10-31 04:18 | `0f03737` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 9/9: all three steps; "Veteran Status" takes the decline option (rule 2.3) | **54/54 (100%)** |
 | 10-31 04:28 | `22d95b5` (log only; fill path as `0f03737`) | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 9/9 | **54/54 (100%)** |
+| 10-31 14:27 | `8737503` (includes `ef7ef44`, how-you-heard from the sheet row) | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 9/9 | **54/54 (100%)** |
 
 wd-1 at 16:57: "Save and Continue" became `type="button"` at `988b035` (review's 16:31 ruling). It saves the
 step by script and then loads the next step URL, as on real Workday; the engine does not wait for that
