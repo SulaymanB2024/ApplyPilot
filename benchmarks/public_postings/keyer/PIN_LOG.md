@@ -532,3 +532,29 @@ checked). The frozen Ashby key `e38401f7…` is unchanged.
 **Sealed-2 Ashby for scoring = frozen key + top-up key:** 37 postings, 430 rows, **373 expected claims** (≥300
 met). Sealed-2 is still not spent: that waits for ≥99% per ATS on DEV-2 check (review, 16:53).
 
+## Studyable keys under v4d (review, 10-30 23:37), for ApplyPilot's fill-path work
+
+The review asked for the studyable sets keyed under v4d with keyer v2 (cheap, not gate quality) and handed
+to ApplyPilot, which re-measures against them before more fixes. Studyable keys may be shared; gate keys
+never. Method (`keyer/studyable.py`): keyer v2 keys every row it can decide (v2 predates addenda C and D,
+so office/location choices and export-control rows go to the LLM keyer too); every other row is keyed by
+one LLM keyer (rules v4 + v4a + v4c + v4d, applicant v2, the committed `instructions/KEYER_v4d.md`), with no
+second key, adjudication or audit; addendum B's unscorable mark as on the gate keys. Pilot rows identical
+to the tuning or old DEV row they recapture are keyed once (144 rows reused). Captures from ApplyPilot's
+branch at `162e187` (the pilot top-up list adds no captures: its postings are in the retired Sealed-2 files):
+
+| Set | SHA-256 |
+| --- | --- |
+| `old-dev.json` | `9bd7d464293b4cf85859eddfe9fc06b023f913892f0aca77abc548708f5e8069` |
+| `pilot.json` | `987f0916f6865331d98f8aa27445c95eff224ac1e2895f70e667622973b77d64` |
+| `s2-retired-ashby.json` | `742eb3010a56ae37d7892d6f3d0cb39c861f4d906e26a1684f7483068582b207` |
+| `s2-retired-greenhouse.json` | `42fecf24e9e6856cf93b2ecb905ad32df5d6b2801cfc3cacd6b798bc9f2c0d54` |
+| `s2-retired-lever.json` | `f41fcc1a013e150f1a7ef307d8b8212e5c2ef461d3264b30ea8f4abeccf4badd` |
+| `tuning.json` | `27360810db0767264280dcc76fd26d1e1f91d6a11a749a77f389b3e6f5be4041` |
+
+Result (10-31): 3,881 rows in six keys, `keys/studyable-<set>/expectations.py` (tuning 420, old DEV 618, pilot
+959, retired Sealed-2 Greenhouse 720, Lever 718, Ashby 446); keyer v2 3,340, LLM 541 (397 keyed in three
+folders, 144 pilot rows reused); unscorable 64. Three LLM keyers, each reading only its own folder
+(transcripts checked). `key_lint`: three notes, none a key error (a two-group "Phone" row; two "End Date"
+label pairs, A6). Handed to ApplyPilot as copies in `claude-managed/applypilot-studyable-keys-v4d/` with a
+README, so it never needs this branch, where the gate keys live.
