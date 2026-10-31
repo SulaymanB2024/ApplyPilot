@@ -627,3 +627,9 @@ prompt" isn't in persisted logs, and securityd's 01:52–02:00 lines were not ke
 SecurityAgent itself, the process that draws the dialog: it logged window drawing at 01:50:56 (the known
 prompts), and also at 09:04, 11:54 and 13:13 today, when nothing of the keyer's was running. Full 64 started
 right after.
+
+**Full run 13:36:27–14:21:15, logged before scoring:** 64/64 postings run, 0 timeouts. One infrastructure failure:
+Lever d2c-l10 exited 1 after 6 s with no results, `TargetClosedError` from `BrowserContext.route` while the runner
+set up the browser context, before any page loaded. Nothing about the fill was observed, so it is rerun once,
+alone, same script and pins (a submit-on-load posting, blocked by the guard in run 1 and in the rehearsal). If it
+fails again it is scored as missing and reported.
