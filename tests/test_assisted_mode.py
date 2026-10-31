@@ -365,3 +365,24 @@ def test_optional_cover_letter_stays_blank_and_a_file_never_takes_text():
     assert plan["cl"].state != "ready" and "1.6" in plan["cl"].reason  # optional: blank (rule 1.6)
     assert plan["cl2"].state == "ready" and str(plan["cl2"].value).endswith(".pdf")  # required: attached
     assert plan["tx"].state != "ready" and plan["tx"].value is None  # never a graduation date
+
+
+def test_referral_wordings_and_graduation_terms_follow_rule_2_8_and_section_3():
+    import json
+    from pathlib import Path
+    from applypilot.copilot.service import load_profile
+    root = Path(__file__).parents[1] / "benchmarks" / "public_postings"
+    profile = load_profile(json.loads((root / "synthetic-applicant-v3.json").read_text()))
+    def field(name, control, label, options=()):
+        return FieldState(name, JOB.url, "#" + name, "input", control, label, False, options=options)
+    fields = [field("where", "textarea", "Where did you hear about us from?"),
+              field("howd", "text", "How'd you hear about us?"),
+              field("named", "select-one", "How did you first learn about us?", ("LinkedIn Job Posting", "Referral", "Other")),
+              field("example", "select-one", "How did you hear about us?", ("Social Media (e.g., LinkedIn, Reddit)", "Other")),
+              field("term", "select-one", "What is your graduation date?", ("Fall 2026 (August-December)", "Spring 2027 (January-May)")),
+              field("year", "select-one", "What is your expected year of graduation?", ("2026", "2027", "2028"))]
+    plan = {item.field_id: (item.state, item.value) for item in FormAssistant().plan(fields, profile, JOB).fields}
+    assert plan["where"] == ("ready", "LinkedIn") and plan["howd"] == ("ready", "LinkedIn")
+    assert plan["named"] == ("ready", "LinkedIn Job Posting")  # the one option naming LinkedIn
+    assert plan["example"][0] != "ready"  # LinkedIn only as an example of another source
+    assert plan["term"] == ("ready", "Spring 2027 (January-May)") and plan["year"] == ("ready", "2027")

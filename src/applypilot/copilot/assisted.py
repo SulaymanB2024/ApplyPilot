@@ -47,7 +47,8 @@ _ENROLLED = re.compile(r"\b(?:currently )?enrolled\b.*\b(?:university|college|de
 _OTHER_URL = re.compile(r"^(?:other|additional) (?:url|link|website)\b", re.I)
 _LOCATION_CHOICE = re.compile(r"\bwhich (?:office|location)\b.*\bapplying\b|\blocation (?:are you )?applying for\b", re.I)
 _HEARD = re.compile(r"\bhow did you (?:hear|learn|find out) about\b", re.I)
-_GRADUATION = re.compile(r"\b(?:expected )?graduation (?:date|term|semester)\b|\bwhen (?:do|will) you graduate\b", re.I)
+_GRADUATION = re.compile(r"\b(?:expected )?graduation (?:date|term|semester|year)\b|\byear of graduation\b"
+                         r"|\bwhen (?:do|will) you graduate\b", re.I)
 _DISCIPLINE = re.compile(r"^(?:discipline|major|field of study|area of study)\b", re.I)
 _DEGREE_FIELD = re.compile(r"^(?:bachelor|master|doctor|associate)(?:'?s)? of (?:(?:science|arts) in )?(.+)$", re.I)
 _GENERIC_FIELDS = {"science", "arts", "applied science", "fine arts", "philosophy", "liberal arts"}
@@ -84,6 +85,13 @@ def _choice(options: tuple[str, ...], wanted: str) -> str | None:
         return wanted
     matches = [option for option in options if option.strip().casefold() == wanted.casefold()]
     return matches[0] if len(matches) == 1 else None
+
+
+def _choice_led_by(options: tuple[str, ...], wanted: str) -> str | None:
+    """The single offered option that starts with ``wanted`` and only explains it ("Spring 2027 (January-May)")."""
+    led = [option for option in options
+           if re.match(rf"\s*{re.escape(wanted)}\s*(?:\(|[-–—:,]|$)", option, re.I)]
+    return led[0] if len(led) == 1 else None
 
 
 @dataclass
@@ -143,9 +151,15 @@ class AssistedPolicy:
             enrolled = education.current if education.current is not None else (
                 education.end_date >= date.today() if education.end_date else None)
             if enrolled and education.end_date:
-                month = education.end_date.month
-                term = "Spring" if month <= 5 else "Summer" if month <= 8 else "Fall"
-                return _choice(proposal.options, f"{term} {education.end_date.year}")
+                # Keying rules section 3: the option for "May 2027", the term ("Spring 2027", also
+                # "Spring 2027 (January-May)"), or the year alone.
+                end = education.end_date
+                term = "Spring" if end.month <= 5 else "Summer" if end.month <= 8 else "Fall"
+                for wanted in (f"{end.strftime('%B')} {end.year}", f"{term} {end.year}", str(end.year)):
+                    chosen = _choice(proposal.options, wanted) or _choice_led_by(proposal.options, wanted)
+                    if chosen:
+                        return chosen
+                return None
         if _DISCIPLINE.search(question) and proposal.options and profile.education:
             # The field named in his degree ("Bachelor of Business Administration").
             named = _DEGREE_FIELD.match((profile.education[0].degree or "").strip())

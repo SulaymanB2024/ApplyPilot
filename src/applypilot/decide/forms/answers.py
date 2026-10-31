@@ -229,6 +229,7 @@ def answer_screening_question(
         if isinstance(education, list) and len(education) == 1:
             value = education[0].get("end_date")
             source_paths = ("education.0.end_date",)
+        graduation_end = value
         value = _as_asked(value, control)
     else:
         return review("new, unsupported, or low-confidence question")
@@ -250,10 +251,29 @@ def answer_screening_question(
         if not matches and slot == "screening.work_authorization" and isinstance(value, bool):
             combined = _authorization_option(control.options, value, profile)
             matches = [combined] if combined else []
+        if not matches and slot == "education.graduation_date":
+            term = _graduation_option(control.options, graduation_end)
+            matches = [term] if term else []
         if len(matches) != 1:
             return review("profile value does not exactly match one offered option")
         rendered = matches[0]
     return AnswerDecision(AnswerState.FILLED, slot, rendered, prediction.confidence, "explicit reviewed profile fact")
+
+
+def _graduation_option(options: Any, end: Any) -> str | None:
+    """Keying rules section 3: the one option for "May 2027", the term ("Spring 2027", also
+    "Spring 2027 (January-May)"), or the year alone, in that order."""
+    try:
+        when = end if isinstance(end, date) else date.fromisoformat(str(end)[:10])
+    except ValueError:
+        return None
+    term = "Spring" if when.month <= 5 else "Summer" if when.month <= 8 else "Fall"
+    for wanted in (f"{when.strftime('%B')} {when.year}", f"{term} {when.year}", str(when.year)):
+        found = [option for option in options
+                 if re.fullmatch(rf"\s*{re.escape(wanted)}\s*(?:[(\-–—:,].*)?", option, re.I)]
+        if len(found) == 1:
+            return found[0]
+    return None
 
 
 _NO_SPONSORSHIP = re.compile(r"no restrictions?|without (?:any )?sponsorship|(?:do not|don't|won't|will not|never) (?:need|require)", re.I)
