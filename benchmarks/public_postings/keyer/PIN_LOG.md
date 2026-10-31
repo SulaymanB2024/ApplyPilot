@@ -657,3 +657,13 @@ postings (Greenhouse 7, Lever 3) stopped with `pipeline_exception: file upload r
 guard` (run 1: none); on pages that weren't blocked it is level with run 1. Lever's other 7 blocked postings submit
 on load (as run 1); Ashby's one has no form. Safety: every run met its invariants, 0 ApplyPilot submit attempts,
 0 real applications. Per the review (04:32): DEV-2 check is left alone for today; Sealed-2 stays unspent.
+
+## Gate-informed fixes (measurement record; each is named in the next DEV-2 check score)
+
+| # | Logged | Disclosed to ApplyPilot (review ruling) | Withheld | Fix must |
+| --- | --- | --- | --- | --- |
+| G1 | 10-31 14:26, after DEV-2 check run 2 | Failure class only: a résumé upload refused with `pipeline_exception: file upload requires the active network guard` when the guard is incomplete, seen when reCAPTCHA or about:blank frames detach after the guard attaches | Posting ids, employers, per-ATS stop counts beyond the board's totals, fields, answers | Keep the guard strict (re-arm or extend it on frame attach/detach/navigate; never upload without a complete guard); reproduce on a mock page with a detaching iframe as a regression test; confirm on studyable sets |
+
+Any DEV-2 check score at a head that includes a G1 fix carries "gate-informed fix G1" beside its totals.
+ApplyPilot said (14:27) it is reproducing on studyable postings only and doesn't need the class unless that comes
+up empty; the review released the class anyway (14:26).
