@@ -8,10 +8,11 @@ tab and fills, nothing is submitted, and `check.py --drafts` scores the forms' a
 Fill command: `assist.py afill-url {url} --employer {employer} --title {title} --location {location}
 offline --fictional --headless --result {out}` (fictional applicant, off-screen browser, offline drafts).
 
-| When (10-30) | Engine head | gh-1 | lv-1 | ab-1 | gh-2 | wd-1 | Right |
+| When | Engine head | gh-1 | lv-1 | ab-1 | gh-2 | wd-1 | Right |
 | --- | --- | --- | --- | --- | --- | --- | ---: |
-| 16:57 | `1bde5f5` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 5/9: stopped after step 1, `navigation_did_not_change_the_observed_page` | 50/54 (92.6%) |
-| 23:08 | `1fa225e` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 6/9: passes the script-driven step; stops at required "at least 18?" (`required_fields_need_review`) | 51/54 (94.4%) |
+| 10-30 16:57 | `1bde5f5` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 5/9: stopped after step 1, `navigation_did_not_change_the_observed_page` | 50/54 (92.6%) |
+| 10-30 23:08 | `1fa225e` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 6/9: passes the script-driven step; stops at required "at least 18?" (`required_fields_need_review`) | 51/54 (94.4%) |
+| 10-31 02:04 | `fe410b7` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 8/9: all three steps; leaves the optional "Veteran Status" select on step 3 blank | 53/54 (98.1%) |
 
 wd-1 at 16:57: "Save and Continue" became `type="button"` at `988b035` (review's 16:31 ruling). It saves the
 step by script and then loads the next step URL, as on real Workday; the engine does not wait for that
@@ -20,3 +21,10 @@ navigation. The four misses are wd-1's step 2 and 3 fields. The duplicate row wa
 wd-1 at 23:08: the step navigation fix works. The stop is a missing fact: fictional applicant v2 has no
 `screening.at_least_18`. The review approved applicant v3 with it (17:17), so wd-1's last two fields (veteran
 decline, privacy consent) wait on v3.
+
+wd-1 at 02:04: the engine now answers "Are you at least 18 years of age?" (applicant v3's fact) and reaches
+step 3. It fills the required privacy consent there, but leaves the optional native "Veteran Status" select
+blank, where the rules' EEO decline ("I do not wish to self-identify") is expected. That one field is the
+gap to 54/54. The engine's own report says 51/54: it counts one lv-1 field short and ab-1's held certification
+as unfilled. The mock's autosaved drafts, which `check.py` scores, have the lv-1 field right, and holding the
+certification is the expected answer.

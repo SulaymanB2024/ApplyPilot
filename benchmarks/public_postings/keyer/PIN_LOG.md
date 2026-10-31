@@ -484,3 +484,27 @@ owner-only folder outside git and `/tmp` (`~/Library/Application Support/applypi
 420 s cap per posting (a stopped posting is reported, not retried silently). Per the review's 16:53 ruling it
 is scored with and without the 53-row supplement. It re-measures the same pinned head, so no new head is
 scored today.
+
+**Exact-flag rerun stopped (10-31 01:51), not scored.** 18 of 64 postings finished; the 420 s cap stopped
+21 (`d2c-g04`, `g14`–`g20`, `l01`–`l09`, `l14`, `l15`, `l18`, `l19`); 25 never started (`l20`–`l23`, all of
+Ashby). Diagnosis, black box (process samples and a Playwright API trace of `d2c-g14`, no code read): the page
+loads and the automatic pass fills in about a minute; then the runner's main thread sits in a macOS Keychain
+read (`SecItemCopyMatching` → securityd) with every browser call answered. The login keychain is unlocked, so
+securityd is waiting on an access prompt on Sulayman's screen. The finished postings are the ones that never
+reach that read: the 6 Lever pages the guard blocks and 12 with no consent or essay proposals. The first run
+had no `--after-approval` and never read the keychain. No posting is retried until Sulayman decides about the
+prompt or ApplyPilot gives fictional-applicant runs a keychain-free path. The first run's totals (800/820,
+`39e9c4b`) remain the DEV-2 check score.
+
+## Sealed-2 Ashby top-up keying (logged before any key is opened)
+
+Captures: ApplyPilot's `sealed2r/ashby-topup/captures.json` at `fe410b7`, SHA-256
+`80f9c9c02ac099030182ec8911a8e6ecf171613e55edb877371130ffc056eee2` (7 postings, `s2r-a31`–`s2r-a37`;
+shortfall 1 of 8 after the review's last widening). `supplement.py packets` against the frozen Ashby key
+(`e38401f7…`): all 154 rows are new. Procedure, as for the other gate keys: two independent keyers (one on
+Sonnet), rules v4 + v4a + v4c + v4d, applicant v2 (v3 changes no key: its one new fact is already a section 3
+answer); disputes and every office or location row to an unlabelled adjudicator; then a seeded 20% third-key
+audit with a 10% shared-error check on agreeing rows; freeze at ≥98% as a separate key,
+`keys/sealed2r-ashby-topup`. The frozen key is not edited. The instructions the keyers and adjudicators read
+are now committed (`keyer/instructions/`, rebuilt from this session's record after the reboot cleared
+`/private/tmp`).
