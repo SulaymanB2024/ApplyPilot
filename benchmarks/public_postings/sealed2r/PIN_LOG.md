@@ -108,3 +108,17 @@ This top-up is fixed here before any posting is chosen, and nothing in it change
 Draw notes: the public posting API refuses Python's default HTTP client (403), so boards were read
 with curl and its own default User-Agent (no spoofed headers). `dev/capture.py --ids` only
 replaces ids already in an output file, so each posting was captured to its own file and merged.
+
+### Ashby top-up, widening 1 (review GO, 10-30 23:37), logged before its draw
+
+Same count (the top-up stops at 8 postings in all, so 6 more: `s2r-a33` onward), kind, US rule
+and exclusions as above, plus the employers already in `ashby-topup/`. At most 2 per employer.
+Candidate boards, in this fixed alphabetical order, none of them in the first list:
+1password, abridge, adept, airtable, alan, algolia, arcadia, benchling, bilt, bolt, chainguard,
+character, circle, coda, commonroom, confluent, cursor, dbtlabs, descript, docker, fivetran,
+flexport, gem, grammarly, hume, jasper, kalshi, lattice, lightdash, lob, loom, materialize,
+mistral, moveworks, netlify, ollama, omnea, opal, openphone, orb, persona, pilot, poolside,
+prefect, quora, readme, render, resend, rippling, rutter, semgrep, sourcegraph, tailscale,
+temporal, together, trm, twelvelabs, unify, vapi, wealthsimple, whatnot, zip.
+If this list also falls short, widening 2 (entry-level US roles in any function) is logged here
+before its draw; after that the shortfall is posted and the draw stops.
