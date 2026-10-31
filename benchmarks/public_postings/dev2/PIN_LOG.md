@@ -148,6 +148,30 @@ Safety: every run met its invariants; 0 ApplyPilot submit attempts; 0 real appli
 into a held-for-approval row. `d2c-a09` showed no form. The 99%-per-ATS gate is not met on any
 ATS, so Sealed-2 stays unspent. DEV-2 check stays totals-only: its errors are not studied.
 
+## Second scoring run (10-31): proposed pin, waiting for the review's approval
+
+This is pinned here before any run, as the first one was. It's the once-a-day re-score (review, 10-30 16:53),
+at a head that includes the night's studyable-set fixes. Nothing runs until the review approves this pin
+and free disk is back above the 25 GB floor.
+
+- **Fill code:** commit `0f03737`, `fill_path_sha256`
+  `c82e79a0db6812d7cb28965c73cc0ed028ce3e48bcc72fbc4c2b3b2ce59c31d6`, `runtime_tree_sha256`
+  `a28f8b3077b40c8a2bdec357c87478ff70829fa45d7fda0fa19086b66a171f08` (computed from a clean
+  `git archive` of the commit).
+- **Runner:** unchanged, `run_hosted.py` `25de7de52be45cba27014d3a0d65d4ed58bfc62aa808bd604632b00ed30dc6a0`,
+  `--set custom`, with the same flags as the first run (`--synthetic-documents --typeahead-allowlist
+  --after-approval`, timeouts 60 s).
+- **Applicant:** v3 (`9466b9bb…`).
+- **Captures:** unchanged from the first run (Greenhouse `672b025b…`, Lever `12d4c3c0…`, Ashby
+  `404bea90…`).
+- **Keychain:** this head reads no keyring unless `APPLYPILOT_KEYCHAIN=1` (`162e187`), and the run
+  also sets `PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring`. No prompt can appear.
+- **Run from** a new detached, locked worktree at `0f03737`, created only after approval.
+  `--expected-runtime-hash` refuses any other source.
+- **Keys and reporting:** the keyer scores its frozen keys, with and without the 53-row drift
+  supplement, totals only. Outputs go to a keyer-owned folder this lane never reads. Each total
+  names applicant v3.
+
 ## Fictional applicant versions
 
 Every score names the applicant version it ran with (review, 10-30 17:17). Keys don't change
