@@ -17,7 +17,7 @@ offline --fictional --headless --result {out}` (fictional applicant, off-screen 
 | 10-31 04:18 | `0f03737` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 9/9: all three steps; "Veteran Status" takes the decline option (rule 2.3) | — | **54/54 (100%)** |
 | 10-31 04:28 | `22d95b5` (log only; fill path as `0f03737`) | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 9/9 | — | **54/54 (100%)** |
 | 10-31 14:27 | `8737503` (includes `ef7ef44`, how-you-heard from the sheet row) | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 9/9 | — | **54/54 (100%)** |
-| 10-31 14:44 | `8737503`, sheet with gh-3 | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 9/9 | 7/7: résumé uploaded while frames attach, navigate and detach | **61/61 (100%)** |
+| 10-31 14:32 | `8737503`, sheet with gh-3 | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 9/9 | 7/7: résumé uploaded while frames attach, navigate and detach | **61/61 (100%)** |
 
 gh-3 (10-31): gate-informed fix G1's failure class only (keyer PIN_LOG; review 14:26). A Greenhouse-style form
 with a required résumé upload whose page attaches, navigates and detaches a reCAPTCHA-like anchor frame and
