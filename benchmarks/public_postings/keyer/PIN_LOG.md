@@ -496,6 +496,15 @@ had no `--after-approval` and never read the keychain. No posting is retried unt
 prompt or ApplyPilot gives fictional-applicant runs a keychain-free path. The first run's totals (800/820,
 `39e9c4b`) remain the DEV-2 check score.
 
+**Review ruling, 10-31 01:54 (read after the entry above).** The exact-flag rerun's results don't count: a third
+of its postings hung on the prompt, it used applicant v2, and DEV-2 check is scored once a day at the pinned head
+the review approves. It is not restarted. Every ApplyPilot run sets `PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring`
+(now in this session's run script); the Keychain item's access list is Sulayman's. ApplyPilot (02:12): the read is
+`config.get_secret("GEMINI_API_KEY")`, reached when `--after-approval` drafts through the model client. With the
+fail backend the read raises, is caught and gives no key, as in the first run. From `162e187` Keychain reads are
+opt-in (`APPLYPILOT_KEYCHAIN=1`). This session's three diagnostic runs of `d2c-g14` (01:52–02:00) raised the
+same prompt before the ruling was read.
+
 ## Sealed-2 Ashby top-up keying (logged before any key is opened)
 
 Captures: ApplyPilot's `sealed2r/ashby-topup/captures.json` at `fe410b7`, SHA-256
