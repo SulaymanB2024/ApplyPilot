@@ -35,7 +35,8 @@ def _secret_env_line(name: str, value: str, label: str) -> str | None:
     """Store a secret in keyring when possible; otherwise return .env line."""
     if Confirm.ask(f"Store {label} in the OS keyring instead of .env?", default=True):
         if set_secret(name, value):
-            console.print(f"[green]{label} saved to OS keyring.[/green]")
+            console.print(f"[green]{label} saved to OS keyring.[/green] "
+                          "Set APPLYPILOT_KEYCHAIN=1 when running ApplyPilot so it reads it.")
             return None
         console.print("[yellow]OS keyring unavailable. Saving to .env instead.[/yellow]")
     return f"{name}={value}"

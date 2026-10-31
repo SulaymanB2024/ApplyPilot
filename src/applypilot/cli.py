@@ -3690,7 +3690,8 @@ def doctor(
         results.append(("LLM API key", ok_mark, f"Local: {os.environ.get('LLM_URL')}"))
     else:
         results.append(("LLM API key", fail_mark,
-                        f"Set GEMINI_API_KEY in {ENV_PATH} or OS keyring (run 'applypilot init')"))
+                        f"Set GEMINI_API_KEY in {ENV_PATH}, or in the OS keyring with APPLYPILOT_KEYCHAIN=1 "
+                        "(run 'applypilot init')"))
 
     # --- Tier 3 checks ---
     # Agent CLIs

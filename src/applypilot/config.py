@@ -317,7 +317,13 @@ DEFAULTS = {
 
 
 def _read_keyring_secret(name: str) -> str | None:
-    """Read a secret from the OS keyring if a backend is available."""
+    """Read a secret from the OS keyring, only when APPLYPILOT_KEYCHAIN=1 opts in.
+
+    A macOS Keychain read from an interpreter that isn't on the item's access list raises a
+    password prompt and blocks until someone answers it, so nothing reads it by default.
+    """
+    if os.environ.get("APPLYPILOT_KEYCHAIN") != "1":
+        return None
     try:
         import keyring
         return keyring.get_password(KEYRING_SERVICE, name)
@@ -349,7 +355,7 @@ def get_secret(name: str, default: str = "") -> str:
 
 
 def load_env():
-    """Load environment variables from ApplyPilot config and the OS keyring."""
+    """Load environment variables from ApplyPilot config, and the OS keyring when opted in."""
     from dotenv import load_dotenv
     if ENV_PATH.exists():
         load_dotenv(ENV_PATH)
