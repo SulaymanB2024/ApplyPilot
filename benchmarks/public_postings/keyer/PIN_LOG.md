@@ -392,6 +392,7 @@ the adjudicator ruled the settled key right on all 5 disputes (the third key's e
 | DEV-2 check | Lever | `5b6c8b148ba3b4993c71db934ddd580d1daadab6ed37997383117757eb886235` | 446 | 349 |
 | Sealed-2 | Greenhouse | `41f9f23f646e7dbebc008d744821b1d788dcc08006868590a085d5d2de37d469` | 629 | 555 |
 | Sealed-2 | Ashby | `e38401f79f37b1b6f64565b515e4dcc35e395b24dab008253c02c97e31e07542` | 276 | 254 |
+| Sealed-2 | Ashby top-up (10-31) | `893fe7138c475d01dd7b9f91d411ba09fb60a575aa029e570b4737b2c95cd684` | 154 | 119 |
 | Sealed-2 | Lever | `72266276fbdda78e157fec597547d76eea4c3f6544ad2feb81a532bdf4eb70ac` | 824 | 613 |
 
 Every part: fully adjudicated (two independent keys per row; Sealed-2 Ashby and Lever reuse flagged-row double keys),
@@ -517,3 +518,17 @@ audit with a 10% shared-error check on agreeing rows; freeze at ≥98% as a sepa
 `keys/sealed2r-ashby-topup`. The frozen key is not edited. The instructions the keyers and adjudicators read
 are now committed (`keyer/instructions/`, rebuilt from this session's record after the reboot cleared
 `/private/tmp`).
+
+**Sealed-2 Ashby top-up: FROZEN (10-31 ~02:40).** `keys/sealed2r-ashby-topup/expectations.py`, SHA-256
+`893fe7138c475d01dd7b9f91d411ba09fb60a575aa029e570b4737b2c95cd684`: 154 rows, 119 expected claims, 0 unscorable,
+`key_lint` none. Two independent keys (one on Sonnet) agreed on 148/154; 6 disputes and 2 office/location rows
+went to an unlabelled adjudicator (`keys/sealed2r-ashby-topup/verdicts.json`: 7 A, 1 B). Audit: seeded 20%
+sample, 31 rows (seed `893fe7138c475d01`); a third independent key agreed on 30/31 (96.8%). The one dispute
+went to a fresh unlabelled adjudicator with a seeded 10% of the agreeing rows: the dispute was ruled for the
+settled key (a required yes/no start-window control the rules leave drafted), and the shared-error check was
+3/3 right. Adjudicated audit 31/31 (100%). Every keyer and adjudicator read only its own folder (transcripts
+checked). The frozen Ashby key `e38401f7…` is unchanged.
+
+**Sealed-2 Ashby for scoring = frozen key + top-up key:** 37 postings, 430 rows, **373 expected claims** (≥300
+met). Sealed-2 is still not spent: that waits for ≥99% per ATS on DEV-2 check (review, 16:53).
+
