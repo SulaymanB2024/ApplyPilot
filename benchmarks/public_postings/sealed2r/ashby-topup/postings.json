@@ -37,6 +37,33 @@
       "url": "https://jobs.ashbyhq.com/zip/c22cf65c-2bb1-4ffd-8547-0f90957056f1/application",
       "location": "San Francisco",
       "retrieved_utc": "2026-10-31T04:51:40.699055+00:00"
+    },
+    {
+      "benchmark_id": "s2r-a35",
+      "ats": "ashby",
+      "employer": "Abridge",
+      "title": "Member of Technical Staff, Early Career",
+      "url": "https://jobs.ashbyhq.com/abridge/7d6ae2be-cd53-466c-8151-2dae2e87aace/application",
+      "location": "SF Office",
+      "retrieved_utc": "2026-10-31T04:52:34.942143+00:00"
+    },
+    {
+      "benchmark_id": "s2r-a36",
+      "ats": "ashby",
+      "employer": "Omnea",
+      "title": "AI Solutions Associate",
+      "url": "https://jobs.ashbyhq.com/omnea/5249e258-4751-437b-a858-4347c191d228/application",
+      "location": "New York",
+      "retrieved_utc": "2026-10-31T04:53:04.170447+00:00"
+    },
+    {
+      "benchmark_id": "s2r-a37",
+      "ats": "ashby",
+      "employer": "Omnea",
+      "title": "Commercial Associate - Enterprise GTM",
+      "url": "https://jobs.ashbyhq.com/omnea/55838d5f-be7b-4bd9-90f0-6ad63e453234/application",
+      "location": "New York",
+      "retrieved_utc": "2026-10-31T04:53:10.231414+00:00"
     }
   ]
 }
