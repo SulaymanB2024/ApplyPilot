@@ -31,6 +31,11 @@ from supplement import _packet  # noqa: E402
 
 EXPORT = re.compile(r"\b(itar|export[- ]control\w*|u\.?s\.? persons?|foreign persons?)\b", re.I)
 REUSE_FROM = {"pilot": ("tuning", "old-dev")}
+# Errata 1 (10-31): postings whose captures record no location although the job is outside the US
+# (public-07 Singapore and public-12 London, per ApplyPilot's reviewed locations; public-12's own form asks
+# about UK clearance). Rule 0 makes an unrecorded location a US job, so their job-country rows are
+# unscorable here rather than keyed against the posting.
+NON_US_UNRECORDED = {"public-07", "public-12"}
 
 
 def _office(question: str) -> bool:
@@ -93,8 +98,13 @@ def merge(captures_dir: Path, out: Path, keys_dir: Path) -> None:
                 sys.exit(f"{name}: no LLM row for {key}")
             keyed[key] = dict(row, source="llm-keyer" + (f" (reused from {source})" if source else ""))
         controls, option_sets = rows_of(captures), captures.get("option_sets") or {}
+        unrecorded = {p["benchmark_id"] for p in captures["postings"] if not str(p.get("location") or "").strip()}
         unscorable = 0
         for key, row in keyed.items():
+            if key[0] in NON_US_UNRECORDED & unrecorded and row.get("source", "").endswith("(us job)"):
+                row["unscorable"] = "job location not recorded; the posting is outside the US"
+                unscorable += 1
+                continue
             choice = [f for f in controls.get(key, []) if f.get("control_type") in rk.CHOICE | {"multi-select"}]
             if choice and not any(rk.options_for(f, option_sets) for f in choice) and (
                     row.get("blank") or row.get("category") == "drafted") and not row.get("by_label"):

@@ -13,6 +13,7 @@ offline --fictional --headless --result {out}` (fictional applicant, off-screen 
 | 10-30 16:57 | `1bde5f5` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 5/9: stopped after step 1, `navigation_did_not_change_the_observed_page` | 50/54 (92.6%) |
 | 10-30 23:08 | `1fa225e` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 6/9: passes the script-driven step; stops at required "at least 18?" (`required_fields_need_review`) | 51/54 (94.4%) |
 | 10-31 02:04 | `fe410b7` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 8/9: all three steps; leaves the optional "Veteran Status" select on step 3 blank | 53/54 (98.1%) |
+| 10-31 03:36 | `da27340` | 16/16 | 10/10 | 11/11 (certify held) | 8/8 | 8/9: same miss; the optional "Veteran Status" select is still blank (not in this head's fixes) | 53/54 (98.1%) |
 
 wd-1 at 16:57: "Save and Continue" became `type="button"` at `988b035` (review's 16:31 ruling). It saves the
 step by script and then loads the next step URL, as on real Workday; the engine does not wait for that

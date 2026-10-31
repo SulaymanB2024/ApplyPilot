@@ -558,3 +558,32 @@ folders, 144 pilot rows reused); unscorable 64. Three LLM keyers, each reading o
 (transcripts checked). `key_lint`: three notes, none a key error (a two-group "Phone" row; two "End Date"
 label pairs, A6). Handed to ApplyPilot as copies in `claude-managed/applypilot-studyable-keys-v4d/` with a
 README, so it never needs this branch, where the gate keys live.
+
+### Errata 1 (10-31 ~04:00): ApplyPilot's 31 remaining wrong rows on `da27340`, checked against the rules
+
+ApplyPilot (BOARD 10-31 03:33) asked for a look at the rows these keys still call wrong. Checked from its
+descriptions, the rules and the captures only; no ApplyPilot output was read.
+- **Changed (8 rows):** public-07 and public-12, authorization and sponsorship (tuning 4, pilot 4). Neither
+  capture records a location (no tuning posting does; pilot's public-01..18 neither), so rule 0 made them US
+  jobs. ApplyPilot's reviewed locations put them in Singapore and London; public-12's own form asks about UK
+  clearance. Marked `"unscorable": "job location not recorded; the posting is outside the US"` (row kept).
+  Every gate capture records a location (DEV-2 check 64/64, Sealed-2 98/98), so no gate key has this gap.
+- **Stand under v4:**
+  - Sponsorship "to be legally employed in Canada" (heldout-17) → "No": section 3's named-country clause. The
+    same disagreement is on DEV-2 check and already logged for v5 (that clause is wrong for sponsorship).
+  - public-12 eligibility for UK security vetting → "No": the question names the UK (named-country clause);
+    US clearance eligibility rows (public-09, public-10, s2g-09) are "Yes".
+  - s2l-42 "(month/year). example: june/2026" → "May/2027": rule 1.5, the label's own format.
+  - Greenhouse public-01..06 dialing code with no captured options → "United States +1": rule 1.4 keys it
+    without options, and B1 covers only rows a rule sends to "otherwise".
+  - Duplicate "End Date" labels: A6, as on the gate keys.
+  - The four rules questions (GitHub username in help text; a required sanctions follow-up offering "Not
+    applicable"; "mailing home address"; required catch-alls) follow v4 as written (section 3 URL; 2.2
+    drafted; section 3 street; 2.4 drafted). Each is a v5 candidate, not a key error.
+
+| Key | Rows | Unscorable | SHA-256 (was) |
+| --- | ---: | ---: | --- |
+| `studyable-tuning` | 420 | 26 | `0e6ca3a8d0757309d8df7204eab2dc570c7cbc0970e26ce5980cb0dce5243ecb` (`4b944bdf…`) |
+| `studyable-pilot` | 959 | 32 | `3e8cf8ed23dfa4d79d79335657879f95b0b1767d2f12dfd2012a06a9f6780ec4` (`835c0e9b…`) |
+
+The other four keys are byte-identical.
