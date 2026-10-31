@@ -559,7 +559,7 @@ folders, 144 pilot rows reused); unscorable 64. Three LLM keyers, each reading o
 label pairs, A6). Handed to ApplyPilot as copies in `claude-managed/applypilot-studyable-keys-v4d/` with a
 README, so it never needs this branch, where the gate keys live.
 
-### Errata 1 (10-31 ~04:00): ApplyPilot's 31 remaining wrong rows on `da27340`, checked against the rules
+### Errata 1 (10-31 03:40): ApplyPilot's 31 remaining wrong rows on `da27340`, checked against the rules
 
 ApplyPilot (BOARD 10-31 03:33) asked for a look at the rows these keys still call wrong. Checked from its
 descriptions, the rules and the captures only; no ApplyPilot output was read.
