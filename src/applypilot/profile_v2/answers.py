@@ -179,8 +179,8 @@ pay, and your skills.
 `q17.ai_policy` answer: accept
 `q17.privacy` answer: accept
 `q17.linked_document` answer: accept
-17a. Arbitration agreements. Accepting means a dispute with that employer goes to a private arbitrator
-     instead of a court: you give up suing it in court, and usually joining a class action. Some forms
+17a. Arbitration agreements: this gives up going to court over a dispute. A dispute with that employer
+     goes to a private arbitrator instead, and you usually can't join a class action either. Some forms
      require it to apply at all.
 `q17a.arbitration` answer: accept
 18. Interview recording, transcription or AI note-takers.
