@@ -346,3 +346,22 @@ def test_a_sheet_location_without_its_comma_still_names_a_us_job():
     from applypilot.decide.forms.screening_facts import job_country
     assert job_country("San Francisco  CA") == job_country("Austin TX") == "US"
     assert job_country("Remote OR") is None and job_country("Toronto ON") is None
+
+
+def test_optional_cover_letter_stays_blank_and_a_file_never_takes_text():
+    import json
+    import tempfile
+    from pathlib import Path
+    from applypilot.copilot.service import load_profile
+    from benchmarks.public_postings.synthetic_documents import synthetic_documents
+    root = Path(__file__).parents[1] / "benchmarks" / "public_postings"
+    profile = load_profile(json.loads((root / "synthetic-applicant-v3.json").read_text()))
+    documents = synthetic_documents(Path(tempfile.mkdtemp()))
+    fields = [FieldState("cl", JOB.url, "#cl", "input", "file", "Cover Letter", False),
+              FieldState("cl2", JOB.url, "#cl2", "input", "file", "Cover Letter *", True),
+              FieldState("tx", JOB.url, "#tx", "input", "file",
+                         "If applicable, please provide a recent transcript of your graduate studies", False)]
+    plan = {item.field_id: item for item in FormAssistant(assisted=AssistedPolicy()).plan(fields, profile, JOB, documents=documents).fields}
+    assert plan["cl"].state != "ready" and "1.6" in plan["cl"].reason  # optional: blank (rule 1.6)
+    assert plan["cl2"].state == "ready" and str(plan["cl2"].value).endswith(".pdf")  # required: attached
+    assert plan["tx"].state != "ready" and plan["tx"].value is None  # never a graduation date

@@ -245,7 +245,7 @@ class AssistedPolicy:
                 fields.append(proposal)  # tiered with its group below
                 continue
             question = (proposal.label or "").strip()
-            derived = self._derive(question, proposal, profile, job)
+            derived = None if proposal.control_type == "file" else self._derive(question, proposal, profile, job)
             if derived is not None:
                 fields.append(replace(proposal, state="ready", value=derived, tier=DERIVED,
                                       reason="assisted: derived from your profile, résumé or the posting"))

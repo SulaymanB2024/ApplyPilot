@@ -538,7 +538,9 @@ class FormAssistant:
             elif slot.startswith("documents.") or field.control_type == "file":
                 reason = "document upload requires a reviewed job-bound document and explicit permission"
                 kind = "cover_letter" if rule.slot == "documents.cover_letter" else "resume" if rule.slot == "documents.resume" else ""
-                if field.control_type == "file" and kind in document_bindings:
+                if kind == "cover_letter" and not field.required:
+                    reason = "optional cover letter left blank (keying rule 1.6)"
+                elif field.control_type == "file" and kind in document_bindings:
                     value, state, reason = document_bindings[kind]["path"], "ready", "reviewed job-bound document; upload still requires permission"
             # A model score can prioritize review; it cannot establish a fact.
             elif ((rule.slot != "unknown" and not history_date) or (slot == "contact.email" and not _SECOND_EMAIL.search(question))) \
@@ -562,6 +564,9 @@ class FormAssistant:
             if state in {"ready", "needs_review"} and field.control_type in {"text", "textarea"} \
                     and _CONDITIONAL_FOLLOW_UP.search(field.label):
                 value, state, reason = None, "needs_review", "conditional follow-up answered only after its parent's trigger choice"
+            if state == "ready" and field.control_type == "file" and not str(slot).startswith("documents."):
+                # A file control takes a reviewed document, never a text answer.
+                value, state, reason = None, "needs_review", "a file control takes only a reviewed document"
             if state == "ready" and field.options and field.control_type not in {"radio", "checkbox"}:
                 if slot == "contact.phone_country_code":
                     phone = re.match(r"^\s*\+(\d+)", str(value))
