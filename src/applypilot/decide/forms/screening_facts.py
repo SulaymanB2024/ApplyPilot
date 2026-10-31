@@ -85,6 +85,21 @@ def _fact(profile: Mapping[str, Any], name: str) -> Any:
     return screening.get(name) if isinstance(screening, Mapping) else None
 
 
+def _office_place_fits(lower: str, profile: Mapping[str, Any], job_location: str | None) -> bool | None:
+    """Whether the office he's asked to work from is in his city or somewhere he'd relocate to; None if unknown."""
+    contact = profile.get("contact") if isinstance(profile.get("contact"), Mapping) else {}
+    city = str(contact.get("city") or "").strip().casefold()
+    if city and (city in lower or city in str(job_location or "").casefold()):
+        return True
+    relocation = profile.get("relocation") if isinstance(profile.get("relocation"), Mapping) else {}
+    if relocation.get("willing") is not True:
+        return None  # an office elsewhere, and no stated willingness to move there
+    destinations = [str(item).split(",")[0].strip().casefold() for item in relocation.get("destinations") or []]
+    if not destinations:
+        return True  # willing to relocate anywhere
+    return True if any(d and (d in lower or d in str(job_location or "").casefold()) for d in destinations) else None
+
+
 def resolve_screening_fact(
     question: str, options: Sequence[str], profile: Mapping[str, Any], *, job_location: str | None = None
 ) -> ScreeningFactResolution:
@@ -130,6 +145,31 @@ def resolve_screening_fact(
         maximum = _fact(profile, "max_in_office_days_per_week")
         return _boolean("screening.max_in_office_days_per_week", maximum >= asked if isinstance(maximum, int) else None, options)
 
+    # Section 3: able or willing to work on-site, in person or from a named office or city, up to 5 days a week.
+    on_site = re.search(r"\b(?:on[- ]?site|onsite|in[- ]person|in[- ]office|in an? office|office location|(?:our|the|this) "
+                        r"[a-z ,.]{0,30}office|out of our|commute|this facility|hybrid model)\b", lower)
+    if on_site and re.search(r"\b(?:able|willing|open|can you|could you|will you|available|comfortable)\b", lower) \
+            and not re.search(r"\b(?:what|which|where|how|when)\b", lower):  # yes/no only; "what city…" isn't
+        number = re.search(r"\b(\d+|one|two|three|four|five)\s*(?:x|days?|times)\s*(?:per|a)\s+week\b", lower)
+        words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+        weekdays = set(re.findall(r"\b(monday|tuesday|wednesday|thursday|friday)s?\b", lower))
+        share = re.search(r"\b(\d{1,3})\s*%", lower)  # "25% of the time": that share of a five-day week
+        asked = ((words.get(number.group(1)) or int(number.group(1))) if number else
+                 -(-int(share.group(1)) * 5 // 100) if share else len(weekdays) or None)
+        maximum = _fact(profile, "max_in_office_days_per_week")
+        if not isinstance(maximum, int):
+            return ScreeningFactResolution(True, "screening.max_in_office_days_per_week", reason="office days per week are missing")
+        if asked is None:
+            if maximum < 5:  # no days stated: only a full week settles it either way
+                return ScreeningFactResolution(True, "screening.max_in_office_days_per_week", reason="no number to compare")
+            asked = 5
+        if maximum < asked:
+            return _boolean("screening.max_in_office_days_per_week", False, options)
+        place = _office_place_fits(lower, profile, job_location)
+        if place is None:
+            return ScreeningFactResolution(True, "relocation.willing", reason="the office's place needs his relocation answer")
+        return _boolean("screening.max_in_office_days_per_week", place, options)
+
     if "timezone" in lower:
         zone = _fact(profile, "timezone")
         if not isinstance(zone, str) or "/" not in zone:
@@ -162,6 +202,18 @@ def resolve_screening_fact(
         return ScreeningFactResolution(True, "screening.preferred_programming_language", rendered,
                                        "explicit reviewed screening fact" if rendered else "language is missing or not uniquely offered")
 
+    employed_by = re.search(r"\b(?:have|had) you\b.{0,30}?\b(?:worked|been (?:\w+ )?employed|consulted|interned)\s+(?:for|at|by|with)\s+"
+                            r"(.+?)(?=\s+(?:before|previously|in the past|in any capacity|as an?|in an?)\b|[?*(]|$)", text, re.I)
+    if employed_by and not re.search(r"^(?:us|our company|this company|the company)$", employed_by.group(1).strip(), re.I):
+        # Section 3: "No" unless a named employer is one he has worked for. Several names are one question.
+        employers = _fact(profile, "previous_employers")
+        if not isinstance(employers, list) or not employers:
+            return ScreeningFactResolution(True, "screening.previous_employers", reason="previous employers are missing")
+        named = [name.strip(" .").casefold() for name in re.split(r",\s*|\s+or\s+|\s+and\s+", employed_by.group(1))]
+        known = [str(item).strip().casefold() for item in employers]
+        return _boolean("screening.previous_employers",
+                        any(name and (name == item or re.search(rf"\b{re.escape(item)}\b", name)) for name in named for item in known),
+                        options)
     if re.search(r"\b(?:ever|previously|currently) worked for\b", lower):
         match = re.search(r"worked for\s+(.+?)(?:\s+(?:before|in any capacity|as an)|[?*,])", text, re.I)
         employers = _fact(profile, "previous_employers")

@@ -87,11 +87,17 @@ _BENIGN_ALTERNATIVES = re.compile(
     r"\bor equivalent\b|\bcurrent or former\b|\b(?:an )?employee or (?:an? )?(?:contractor|consultant|intern)\b|"
     r"\b(?:currently|now) or (?:have you ever|will you (?:\w+ )?in the future|in the future)\b|"
     r"\b(?:in|at) our [a-z .]{2,40} or [a-z .]{2,40} offices?\b|"
-    r"\b(?:18|eighteen) (?:years )?(?:of age )?or older\b"
+    r"\b(?:18|eighteen) (?:years )?(?:of age )?or older\b|"
+    # One ask about working on-site, said two ways.
+    r"\bcommute and work\b|\bcan you (?:&|and) will you\b|\bmove to [a-z .,]{2,40} and work\b|"
+    r"\b(?:role|position|job) is (?:located )?in [a-z .,]{2,40} and i am willing\b|\btraveling to or working in\b"
 )
 
 
 def _without_benign_alternatives(label: str) -> str:
+    label = re.sub(r"\b((?:worked|been (?:\w+ )?employed|consulted|interned) (?:for|at|by|with))\s+[^?]*", r"\1 them", label)
+    label = re.sub(r"\b(?:monday|tuesday|wednesday|thursday|friday)s?(?:\s*,?\s*(?:and|or)?\s*"
+                   r"(?:monday|tuesday|wednesday|thursday|friday)s?)+\b", " weekdays ", label)
     return _BENIGN_ALTERNATIVES.sub(" ", label)
 
 

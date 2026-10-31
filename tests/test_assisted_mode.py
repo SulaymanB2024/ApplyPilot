@@ -494,3 +494,47 @@ def test_the_sheet_rows_source_answers_how_you_heard_ahead_of_the_standing_answe
     assert plan(with_(JOB, heard_from="Handshake")) == {"pick": "Handshake", "text": "Handshake"}
     assert plan(JOB) == {"pick": "LinkedIn", "text": "LinkedIn"}  # no source in the row: his standing answer
     assert profile.screening.referral_source == "LinkedIn"  # the row's source never touches his profile
+
+
+def test_previous_employers_current_company_and_on_site_follow_section_3():
+    profile = _v3_profile()
+    def field(name, label, control="select-one", heading="", options=("Yes", "No")):
+        return FieldState(name, JOB.url, "#" + name, "input", control, label, True,
+                          options=options if control != "text" else (), section_heading=heading)
+    fields = [field("before", "Have you worked for Ibotta previously?"),
+              field("list", "Have you ever been previously employed by Plaid, Quovo or Cognito?"),
+              field("his", "Have you ever worked for Example Labs?"),
+              field("us", "Have you worked for us before?"),
+              field("last", "Current/Last Company", "text"),
+              field("block", "Company name", "text", heading="Work Experience"),
+              field("bare", "Company name", "text"),
+              field("days", "Are you able to work from our office Monday, Tuesday, and Thursday, in alignment with our hybrid work model?"),
+              field("move", "Are you willing to move to New York and work with us in-person?"),
+              field("city", "If you are accepted for this in-person position, what city will you work from?", "text")]
+    plan = {item.field_id: (item.state, item.value) for item in FormAssistant().plan(fields, profile, JOB).fields}
+    assert plan["before"] == ("ready", "No") and plan["list"] == ("ready", "No") and plan["his"] == ("ready", "Yes")
+    assert plan["us"][0] != "ready"  # which employer "us" is isn't a profile fact
+    assert plan["last"] == ("ready", "Example Labs") and plan["block"] == ("ready", "Example Labs") and plan["bare"][0] != "ready"
+    assert plan["days"] == ("ready", "Yes") and plan["move"] == ("ready", "Yes")  # 5 office days, relocates anywhere
+    assert plan["city"][0] != "ready"  # an open question is never a yes/no
+
+
+def test_on_site_answers_no_when_days_exceed_his_and_waits_when_the_place_is_unknown():
+    import copy
+    import json
+    from pathlib import Path
+    from applypilot.decide.forms.answers import answer_screening_question
+    from applypilot.decide.forms.classifier import FieldControl
+    base = json.loads((Path(__file__).parents[1] / "benchmarks" / "public_postings" / "synthetic-applicant-v3.json").read_text())
+    def ask(label, change):
+        profile = copy.deepcopy(base)
+        change(profile)
+        decision = answer_screening_question(FieldControl(label=label, options=("Yes", "No")), profile)
+        return decision.state.value, decision.value
+    new_york = "Are you open to working out of our New York office 3x a week?"
+    assert ask(new_york, lambda p: p["screening"].update(max_in_office_days_per_week=2)) == ("filled", "No")
+    assert ask(new_york, lambda p: p["relocation"].update(willing=None))[0] == "needs_review"
+    assert ask("Are you willing to work 3x per week out of our San Francisco office?",
+               lambda p: p["relocation"].update(willing=None)) == ("filled", "Yes")  # his own city
+    assert ask("Are you open to working out of our Chicago office 3x a week?",
+               lambda p: p["relocation"].update(destinations=["New York, NY"]))[0] == "needs_review"

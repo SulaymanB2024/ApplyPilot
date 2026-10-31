@@ -263,7 +263,11 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
             and not re.search(r"\b(?:education|school|university|employment|experience|work history|employer|phone)\b",
                               " ".join((control.section_heading, control.name, control.control_id)), re.I):
         return SlotPrediction("contact.country", 0.95)
-    if re.fullmatch(r"current company[ *:]*", control.label.strip(), re.I) or (
+    if re.fullmatch(r"(?:current|present|most recent|last)(?:\s*(?:/|or)\s*(?:last|most recent|previous))? "
+                    r"(?:company|employer)(?: name)?[ *:✱]*", control.label.strip(), re.I) or (
+        re.search(r"(?:^|:\s*)(?:company|employer)(?: name)?[ *:✱]*$", control.label.strip(), re.I)
+        and re.search(r"\b(?:employment|experience|work history)\b",
+                      " ".join((control.label, control.section_heading, control.name, control.control_id)), re.I)) or (
         re.search(r"\b(?:current|most recent|previous) (?:company|employer)\b", control.label, re.I)
         and re.search(r"\b(?:what|who|name)\b", control.label, re.I)
     ):
