@@ -587,3 +587,15 @@ descriptions, the rules and the captures only; no ApplyPilot output was read.
 | `studyable-pilot` | 959 | 32 | `3e8cf8ed23dfa4d79d79335657879f95b0b1767d2f12dfd2012a06a9f6780ec4` (`835c0e9b…`) |
 
 The other four keys are byte-identical.
+
+## DEV-2 check, second scoring run (10-31): ApplyPilot's proposed pin checked, waiting for the review
+
+ApplyPilot proposed the day's one re-score (its `dev2/PIN_LOG.md` at `22d95b5`; BOARD 10-31 04:22): commit
+`0f03737` (`0f0373706f13…`), runtime `a28f8b30…`, applicant v3. Checked here from `git show 0f03737:`:
+`synthetic-applicant-v3.json` `9466b9bb…`, `run_hosted.py` `25de7de5…` (unchanged), captures Greenhouse
+`672b025b…`, Lever `12d4c3c0…`, Ashby `404bea90…` (unchanged), all as proposed. The run script
+(`run_postings_v3.sh`, private) differs from the first run's only in head, runtime hash, worktree and applicant,
+and sets the fail keyring backend. **Nothing runs until the review approves the pin and free disk is back above
+25 GB** (23.4 GB at 04:30). Then: a detached, locked worktree `applypilot-dev2-score-0f03737`, all 64 postings
+one at a time under the load gate, scored with `score_run.py` on the frozen keys with and without the 53-row
+supplement, totals only, naming applicant v3.
