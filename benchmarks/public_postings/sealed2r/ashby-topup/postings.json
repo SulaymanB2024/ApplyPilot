@@ -19,6 +19,24 @@
       "url": "https://jobs.ashbyhq.com/sierra/34b31b67-268c-4270-b48f-72e59064c96e/application",
       "location": "San Francisco, CA",
       "retrieved_utc": "2026-10-31T04:35:58.500123+00:00"
+    },
+    {
+      "benchmark_id": "s2r-a33",
+      "ats": "ashby",
+      "employer": "Semgrep",
+      "title": "Software Engineer Intern",
+      "url": "https://jobs.ashbyhq.com/semgrep/8e64dc7f-e925-4361-86d5-b01ee518c987/application",
+      "location": "San Francisco Office",
+      "retrieved_utc": "2026-10-31T04:51:26.385555+00:00"
+    },
+    {
+      "benchmark_id": "s2r-a34",
+      "ats": "ashby",
+      "employer": "Zip",
+      "title": "Strategic Finance Associate/Sr. Associate - Product",
+      "url": "https://jobs.ashbyhq.com/zip/c22cf65c-2bb1-4ffd-8547-0f90957056f1/application",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-31T04:51:40.699055+00:00"
     }
   ]
 }

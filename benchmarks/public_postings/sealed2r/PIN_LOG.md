@@ -122,3 +122,16 @@ prefect, quora, readme, render, resend, rippling, rutter, semgrep, sourcegraph, 
 temporal, together, trm, twelvelabs, unify, vapi, wealthsimple, whatnot, zip.
 If this list also falls short, widening 2 (entry-level US roles in any function) is logged here
 before its draw; after that the shortfall is posted and the draw stops.
+
+Widening 1 result (10-31 00:10): 2 more captured (`s2r-a33`–`s2r-a34`); the top-up stands at 4 of
+8 from 3 employers, 0 gated, 0 submit on load. 62 boards tried, 8 excluded, 26 reachable.
+
+### Ashby top-up, widening 2 (review GO, 10-30 23:37), logged before its draw
+
+The last widening the review allows. The kind is widened to entry-level US roles in **any
+function**: the title must still match the level rule (intern/internship, new grad/graduate,
+entry level, early career, university grad, junior or associate), and the function rule is
+dropped. Same US rule, exclusions (plus every employer already in `ashby-topup/`), 2 per
+employer, and count (8 in all, so 4 more, `s2r-a35` onward). Boards: the first list, then
+widening 1's list, each in its logged order. If it is still short, the shortfall is posted and
+the draw stops.
