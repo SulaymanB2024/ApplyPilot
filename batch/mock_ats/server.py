@@ -113,7 +113,7 @@ def application(job: dict) -> bytes:
         back = f'<button type="button" class="back" data-step="{i}">Back</button>' if i else ""
         parts.append(f'<section class="step{" active" if i == 0 else ""}" data-index="{i}"><h2>{html.escape(step["title"])}</h2>'
                      f'{inner}<p>{back} {nav}</p></section>')
-    script = SCRIPT
+    script = SCRIPT + (CHURN if job.get("churn_frames") else "")
     body = (f'<h1>{html.escape(job["title"])} — {html.escape(job["employer"])}</h1><p>Location: {html.escape(job["location"])}</p>'
             f'<form method="post" action="/submit/{job["id"]}" enctype="multipart/form-data" data-draft="/draft/{job["id"]}">'
             f'{"".join(parts)}</form>{script}')
@@ -152,6 +152,23 @@ document.querySelectorAll('form[data-draft]').forEach(f=>{let last='';const save
   setInterval(save,200);});
 </script>"""
 
+# Gate-informed fix G1 (keyer PIN_LOG, review 10-31 14:26): third-party frames that attach, navigate and detach
+# after load, as reCAPTCHA's anchor and about:blank frames do on real Greenhouse pages. A fill whose guard does not
+# follow frame changes stops before the résumé upload; a fixed one uploads with the guard complete.
+CHURN = """
+<script>
+(()=>{const at=[1000,2500,5000,9000,15000,22000];let n=0,anchor=null;
+  const tick=()=>{document.querySelectorAll('iframe.churn-blank').forEach(f=>f.remove());
+    if(!anchor){anchor=document.createElement('iframe');anchor.title='reCAPTCHA';anchor.style.cssText='width:304px;height:78px;border:0';
+      document.body.appendChild(anchor);}
+    anchor.src='/captcha/anchor?n='+n;
+    const blank=document.createElement('iframe');blank.className='churn-blank';blank.src='about:blank';blank.style.display='none';
+    document.body.appendChild(blank);
+    if(n===2){anchor.remove();anchor=null;}
+    if(++n<at.length)setTimeout(tick,at[n]-at[n-1]);};
+  setTimeout(tick,at[0]);})();
+</script>"""
+
 
 class Handler(BaseHTTPRequestHandler):
     def _send(self, body: bytes, status: int = 200, kind: str = "text/html; charset=utf-8") -> None:
@@ -159,7 +176,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):  # a churned frame detached mid-response
+            pass
 
     def do_GET(self) -> None:  # noqa: N802
         path = urllib.parse.urlparse(self.path).path
@@ -190,6 +210,8 @@ class Handler(BaseHTTPRequestHandler):
                                 'style="width:100%;height:1400px;border:0"></iframe>'))
             else:
                 self._send(application(job))
+        elif path == "/captcha/anchor":  # a stand-in for reCAPTCHA's anchor frame: no script, nothing submitted
+            self._send(page("reCAPTCHA", "<p>I'm not a robot (mock)</p>"))
         elif path.startswith("/embed/"):
             job = next((j for j in JOBS if j["id"] == path.split("/")[2]), None)
             self._send(application(job) if job else b"not found", 200 if job else 404)

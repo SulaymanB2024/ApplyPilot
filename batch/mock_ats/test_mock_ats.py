@@ -83,13 +83,17 @@ class MockATS(unittest.TestCase):
         first = self.get("/jobs/wd-1/apply")                 # redirected to step 0 of a page-per-step flow
         self.assertIn('<button type="button" class="continue">Save and Continue</button>', first)
         self.assertNotIn('type="submit"', first)            # as on real Workday, only the final Submit submits
+        churn = self.get("/jobs/gh-3/apply")                 # G1: frames attach, navigate and detach after load
+        self.assertIn("/captcha/anchor?n=", churn)
+        self.assertIn("iframe.churn-blank", churn)
+        self.assertIn("reCAPTCHA", self.get("/captcha/anchor?n=0"))
 
     def test_perfect_submissions_score_100(self):
         for job in server.JOBS:
             self.assertIn("confirmation", self.post(job["id"], perfect(job)))
         with redirect_stdout(io.StringIO()) as out:
             self.assertTrue(check.check([]))
-        self.assertIn("automatic: 54/54 (100.0%)", out.getvalue())
+        self.assertIn("automatic: 61/61 (100.0%)", out.getvalue())
 
     def test_mistakes_are_named(self):
         job = next(j for j in server.JOBS if j["id"] == "ab-1")

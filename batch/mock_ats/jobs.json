@@ -626,5 +626,78 @@
     ]
    }
   ]
+ },
+ {
+  "id": "gh-3",
+  "employer": "Mockgate",
+  "title": "Software Engineer, New Grad",
+  "location": "Seattle, WA",
+  "churn_frames": true,
+  "steps": [
+   {
+    "title": "Application",
+    "fields": [
+     {
+      "name": "first_name",
+      "label": "First Name",
+      "type": "text",
+      "required": true,
+      "expect": "Morgan"
+     },
+     {
+      "name": "last_name",
+      "label": "Last Name",
+      "type": "text",
+      "required": true,
+      "expect": "Example"
+     },
+     {
+      "name": "email",
+      "label": "Email",
+      "type": "email",
+      "required": true,
+      "expect": "morgan@example.test"
+     },
+     {
+      "name": "phone",
+      "label": "Phone",
+      "type": "tel",
+      "required": true,
+      "expect": "+14155550139"
+     },
+     {
+      "name": "resume",
+      "label": "Resume/CV",
+      "type": "file",
+      "required": true,
+      "expect": {
+       "file": "morgan-example-resume.pdf"
+      }
+     },
+     {
+      "name": "authorized",
+      "label": "Are you legally authorized to work in the United States?",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Yes",
+       "No"
+      ],
+      "expect": "Yes"
+     },
+     {
+      "name": "gender",
+      "label": "Gender",
+      "type": "select",
+      "options": [
+       "Male",
+       "Female",
+       "Decline To Self Identify"
+      ],
+      "expect": "Decline To Self Identify"
+     }
+    ]
+   }
+  ]
  }
 ]
