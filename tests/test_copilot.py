@@ -29,11 +29,14 @@ def test_saved_answers_bind_job_choices_and_length(tmp_path):
 def test_screening_never_infers_polarity_country_future_or_options():
     profile = {"work_authorization": {"authorized": True, "countries": ["US"]}, "sponsorship": {"requires_now": False}}
     cases = [
-        "Are you not authorized to work?", "Are you authorized to work in Canada?",
+        "Are you not authorized to work?",
         "Will you now or in the future require sponsorship?", "Can you work without sponsorship?",
     ]
     for question in cases:
         assert answer_screening_question(FieldControl(label=question), profile).state == "needs_review"
+    # Section 3: a question naming a country outside his authorized ones answers "No" for it.
+    canada = answer_screening_question(FieldControl(label="Are you authorized to work in Canada?", options=("Yes", "No")), profile)
+    assert (canada.state, canada.value) == ("filled", "No")
     assert answer_screening_question(FieldControl(label="Are you authorized to work?", options=("Indeed", "Never")), profile).state == "needs_review"
     assert answer_screening_question(FieldControl(label="Are you authorized to work in the United States?", options=("Yes", "No")), profile).value == "Yes"
 
@@ -225,7 +228,8 @@ def test_hosted_semantic_link_prompts_use_explicit_profile_links():
 
     plan = FormAssistant().plan(fields, profile, JobContext('https://jobs.example.test/apply', 'Example', 'Engineer'))
 
-    assert [field.value for field in plan.fields] == ['https://github.com/example-candidate', 'https://example.test/']
+    # Keying rule 2.4: "where can we learn more about you" is his own choice, blank when optional.
+    assert [field.value for field in plan.fields] == ['https://github.com/example-candidate', None]
 
 
 def test_job_specific_submission_never_uses_a_profile_link():

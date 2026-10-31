@@ -142,7 +142,8 @@ def answer_screening_question(
         if re.search(r"\b(permanent(?:ly)?|unrestricted|indefinite)\b", label):
             return review("permanent or unrestricted authorization requires a separately scoped fact")
         application_scope = bool(re.search(
-            r"country.*(?:job|role|position|based|locat|appl)|country (?:where|in which|for which)|that country",
+            r"country.*(?:job|role|position|based|locat|appl)|country (?:where|in which|for which)|that country"
+            r"|\b(?:stated|specified|listed|posted) location\b|\blocation of (?:this|the) (?:role|job|position)\b",
             label,
         ))
         if not residence_scope and not application_scope and re.search(r"previous (?:response|answer)|full[- ]time", label):
@@ -151,7 +152,7 @@ def answer_screening_question(
             return review("unsupported authorization wording")
         source_paths = ("work_authorization.authorized", "work_authorization.legally_authorized_to_work", "authorization.work_authorized")
         value = _get(profile, *source_paths)
-        country = _country(label)
+        country = named = _country(label)
         if residence_scope:
             residence = _get(profile, "contact.country", "personal.country")
             country = _country(str(residence)) if residence else None
@@ -168,7 +169,9 @@ def answer_screening_question(
             return review("authorized country list is missing")
         known = {str(c).upper() if len(str(c)) == 2 else _country(str(c)) for c in countries}
         if country and country not in known:
-            if application_scope:
+            if application_scope or (named and not residence_scope):
+                # Section 3: a question about a named country, or the job's, answers for that country;
+                # outside his authorized countries that is "No".
                 value = False
             else:
                 return review("authorization is not confirmed for the question's country")

@@ -51,8 +51,8 @@ def test_essays_use_exactly_one_matching_template() -> None:
     assert standing_essay("Why do you want to join, and what is your favorite project?", standing,
                           employer="E", title="R", required=True) is None
     assert standing_essay("Describe a conflict you resolved.", standing, employer="E", title="R", required=True) is None
-    assert standing_essay("Additional information", standing, employer="E", title="R", required=False) == \
-        "Portfolio: https://example.test/"
+    # Keying rule 2.4: an optional "anything else" stays blank, even with standing text.
+    assert standing_essay("Additional information", standing, employer="E", title="R", required=False) is None
     assert standing_essay('If you selected "Other", please provide additional information.', standing,
                           employer="E", title="R", required=False) is None
 

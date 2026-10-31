@@ -44,7 +44,6 @@ _TEXT_CONTROLS = {"text", "textarea"}
 _AT_FILL_TIME = re.compile(r"async_options|combobox_requires|location_requires", re.I)
 _WORKED_HERE = re.compile(r"\b(?:ever )?(?:worked|been employed) (?:for|at|by)\b", re.I)
 _ENROLLED = re.compile(r"\b(?:currently )?enrolled\b.*\b(?:university|college|degree|program)\b", re.I)
-_OTHER_URL = re.compile(r"^(?:other|additional) (?:url|link|website)\b", re.I)
 _LOCATION_CHOICE = re.compile(r"\bwhich (?:office|location)\b.*\bapplying\b|\blocation (?:are you )?applying for\b", re.I)
 _HEARD = re.compile(r"\bhow did you (?:hear|learn|find out) about\b", re.I)
 _GRADUATION = re.compile(r"\b(?:expected )?graduation (?:date|term|semester|year)\b|\byear of graduation\b"
@@ -135,8 +134,6 @@ class AssistedPolicy:
             enrolled = education.current if education.current is not None else (
                 education.end_date >= date.today() if education.end_date else None)
             return None if enrolled is None else _choice(proposal.options, "Yes" if enrolled else "No")
-        if _OTHER_URL.search(question):
-            return next((str(link.url) for link in profile.links if link.label in {"portfolio", "website"}), None)
         if _LOCATION_CHOICE.search(question) and job.location and proposal.options:
             return _choice(proposal.options, job.location)
         if _HEARD.search(question) and proposal.options and self.discovery_source.casefold() == "company website":
@@ -259,23 +256,23 @@ class AssistedPolicy:
                 fields.append(proposal)  # tiered with its group below
                 continue
             question = (proposal.label or "").strip()
-            derived = None if proposal.control_type == "file" else self._derive(question, proposal, profile, job)
+            conditional = (proposal.reason or "").startswith("conditional follow-up")
+            derived = None if proposal.control_type == "file" or conditional else self._derive(question, proposal, profile, job)
             if derived is not None:
                 fields.append(replace(proposal, state="ready", value=derived, tier=DERIVED,
                                       reason="assisted: derived from your profile, résumé or the posting"))
                 continue
-            if proposal.control_type in _TEXT_CONTROLS and not (proposal.reason or "").startswith("conditional follow-up") and (
+            if proposal.control_type in _TEXT_CONTROLS and not conditional and (
                     _NARRATIVE.search(proposal.reason or "") or proposal.control_type == "textarea"):
-                optional_info = is_optional_additional_information(question, required=proposal.required)
-                link = next((str(link.url) for link in profile.links if link.label in {"portfolio", "website"}), None)
-                if optional_info and (profile.standing.additional_information or link):
-                    value = profile.standing.additional_information or f"Portfolio: {link}"
-                else:
-                    value = self.draft(question=question, field_id=proposal.field_id,
-                                       job_context_key=proposal.answer_context_key, profile=profile,
-                                       employer=job.employer, title=job.title, description=job.description,
-                                       use_configured_llm=self.use_configured_llm,
-                                       extra_facts=self._facts()).value
+                if is_optional_additional_information(question, required=proposal.required):
+                    # Keying rule 2.4: an optional "anything else" stays blank.
+                    fields.append(replace(proposal, tier=DEFAULT, reason="optional catch-all left blank (keying rule 2.4)"))
+                    continue
+                value = self.draft(question=question, field_id=proposal.field_id,
+                                   job_context_key=proposal.answer_context_key, profile=profile,
+                                   employer=job.employer, title=job.title, description=job.description,
+                                   use_configured_llm=self.use_configured_llm,
+                                   extra_facts=self._facts()).value
                 if value:
                     fields.append(replace(proposal, state="ready", value=value, tier=DRAFTED,
                                           reason="assisted: drafted from your résumé and profile"))

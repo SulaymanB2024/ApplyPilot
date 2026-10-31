@@ -191,7 +191,8 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
     # The profile has no preferred surname or second email address; those
     # optional fields stay empty rather than repeat another answer.
     if re.search(r"\b(preferred|chosen)\b.*\b(last|family|sur)\s*name\b", control.label, re.IGNORECASE) or \
-            re.search(r"\b(alternat\w*|secondary|backup|additional|other)\b.*\be-?mail\b", control.label, re.IGNORECASE):
+            re.search(r"\b(alternat\w*|secondary|backup|additional|other|university|school|college|student)\b.*\be-?mail\b",
+                      control.label, re.IGNORECASE):
         return SlotPrediction(UNKNOWN_SLOT, 0.0)
     if re.search(r"\b(preferred|chosen)\b.*\bname\b", control.label, re.IGNORECASE):
         return SlotPrediction("contact.preferred_name", 0.95)
@@ -208,6 +209,22 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         re.search(r"\bgithub\b", control.label, re.I) and re.search(r"\b(user\s*name|handle)\b", control.nearby_text, re.I)
     ):
         return SlotPrediction("links.github_username", 0.95)
+    # "Website or GitHub", "GitHub or personal website": the link the label names first (section 3).
+    site, github = (re.search(pattern, control.label, re.I) for pattern in (r"\b(?:website|portfolio)\b", r"\bgithub\b"))
+    if site and github:
+        return SlotPrediction("links.website" if site.start() < github.start() else "links.github", 0.95)
+    # "Where is your university located?" is about the school, not the applicant.
+    if re.search(r"\blocation of (?:your )?(?:current )?(?:university|school|college)\b", control.label, re.I):
+        return SlotPrediction(UNKNOWN_SLOT, 0.0)
+    # Education wordings the keyword table misreads (section 3, rule 2.7).
+    if re.search(r"\bwhen did you (?:begin|start)\b", control.label, re.I):
+        return SlotPrediction(UNKNOWN_SLOT, 0.0)
+    if re.search(r"\b(?:program|degree)\b[^?.]{0,30}\bgraduating (?:from|with|in)\b", control.label, re.I):
+        return SlotPrediction("education.degree", 0.95)
+    if re.search(r"\bwhen (?:do|will) you (?:expect to |plan to )?(?:complete|finish|graduate)\b"
+                 r"|\b(?:expected|anticipated) (?:completion|graduation)\b|\bcomplete your (?:current )?degree\b",
+                 control.label, re.I):
+        return SlotPrediction("education.graduation_date", 0.95)
     if (control.control_id == "country" and control.control_type == "custom-dropdown") or re.search(r"\bcountry code\b", control.label, re.I):
         return SlotPrediction("contact.phone_country_code", 0.95)
     # "Please confirm your current home address" asks for the whole address, not one line.
@@ -233,8 +250,11 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         return SlotPrediction("availability.notice_period", 0.95)
     if re.search(r"\b(?:samples? of (?:your )?code|code samples?)\b", control.label, re.I):
         return SlotPrediction("links.github", 0.95)
-    if re.search(r"\bwhere can we learn more about you\b", control.label, re.I):
-        return SlotPrediction("links.website", 0.95)
+    # Keying rule 2.4: another website, other or additional links, and "where can we learn more about you"
+    # are the applicant's own choice (blank if optional), not his website.
+    if re.search(r"^(?:any )?(?:other|additional) (?:urls?|links?|websites?)\b|\b(?:other|additional) links?\b"
+                 r"|\bwhere can we learn more about you\b", control.label.strip(), re.I):
+        return SlotPrediction(UNKNOWN_SLOT, 0.0)
     if re.search(r"^(?:what (?:is )?(?:your )?|please select (?:the )?)country\b", control.label.strip(), re.I):
         return SlotPrediction("contact.country", 0.95)
     # A bare "Country" is the applicant's own (a Workday "My Information" step), except where a

@@ -118,9 +118,10 @@ def test_assisted_derives_employer_history_enrolment_links_and_the_posting_locat
             .plan(fields, profile, JOB).fields}
     assert plan["Have you ever worked for Example Co before?"].value == "No"
     assert plan["Are you currently enrolled in a university degree program?"].value == "Yes"
-    assert plan["Other URL"].value == "https://example.test/"
+    # Keying rule 2.4: another URL is his own choice, so an optional one stays blank.
+    assert plan["Other URL"].value is None and plan["Other URL"].tier == DEFAULT
     assert plan["Which location are you applying for?"].value == "Chicago, IL"
-    assert all(item.tier == DERIVED for item in plan.values())
+    assert all(item.tier == DERIVED for label, item in plan.items() if label != "Other URL")
     worked_there = AssistedPolicy(resume_text="Intern, Example Co, 2025", use_configured_llm=False)
     again = FormAssistant(assisted=worked_there).plan(fields[:1], profile, JOB).fields[0]
     assert again.value != "No"  # his résumé names the employer: never derived as No
@@ -386,3 +387,79 @@ def test_referral_wordings_and_graduation_terms_follow_rule_2_8_and_section_3():
     assert plan["named"] == ("ready", "LinkedIn Job Posting")  # the one option naming LinkedIn
     assert plan["example"][0] != "ready"  # LinkedIn only as an example of another source
     assert plan["term"] == ("ready", "Spring 2027 (January-May)") and plan["year"] == ("ready", "2027")
+
+
+def _v3_profile():
+    import json
+    from pathlib import Path
+    from applypilot.copilot.service import load_profile
+    root = Path(__file__).parents[1] / "benchmarks" / "public_postings"
+    return load_profile(json.loads((root / "synthetic-applicant-v3.json").read_text()))
+
+
+def test_rules_2_2_and_2_4_leave_follow_ups_other_links_and_catch_alls_blank():
+    profile = _v3_profile()
+    def field(name, control, label, required=False, heading="", options=(), group=""):
+        return FieldState(name, JOB.url, "#" + name, "input", control, label, required, options=options,
+                          section_heading=heading, group_id=group)
+    fields = [field("site", "text", "Other website"),
+              field("links", "url", "Additional link/website"),
+              field("more", "text", "Where can we learn more about you?"),
+              field("info", "textarea", "Additional information"),
+              field("context", "textarea", "Is there any other context you'd like to share about yourself?"),
+              field("who", "text", "", heading="If so, who referred you?"),
+              field("legal", "text", "Legal name (if different than above)"),
+              field("other", "text", "Other: How did you hear about this opportunity?")]
+    plan = {item.field_id: item for item in FormAssistant(assisted=AssistedPolicy(use_configured_llm=False))
+            .plan(fields, profile, JOB).fields}
+    assert all(item.state != "ready" and item.value is None for item in plan.values()), \
+        {key: (item.state, item.value) for key, item in plan.items() if item.state == "ready"}
+
+
+def test_section_3_wordings_for_location_school_links_and_degree_dates():
+    profile = _v3_profile()
+    brazil = JobContext("https://job-boards.greenhouse.io/example/jobs/2", "Example Co", "Associate",
+                        location="São Paulo, São Paulo, Brazil")
+    def field(name, control, label, options=(), heading=""):
+        return FieldState(name, JOB.url, "#" + name, "input", control, label, True, options=options, section_heading=heading)
+    fields = [field("loc", "text", "Current location\n✱"),
+              field("school", "location-autocomplete", "Please select your current school from the list below"),
+              field("uniloc", "location-autocomplete", "Please select the location of your current university."),
+              field("uniemail", "text", "Please provide your university email address."),
+              field("site", "text", "Website or GitHub"),
+              field("gh", "text", "GitHub or personal website"),
+              field("program", "text", "Enter the program you are graduating from (e.g., “MS in Computer Science”)"),
+              field("done", "text", "When do you expect to complete your current degree program? Please answer in MM/YYYY format"),
+              field("began", "text", "When did you begin your current degree program? Please answer in MM/YYYY format"),
+              field("stated", "select-one", "Are you authorized to work in the stated location of this role?", ("Yes", "No")),
+              field("canada", "select-one", "Are you legally authorized for employment in Canada?", ("Yes", "No"))]
+    plan = {item.field_id: (item.state, item.value) for item in FormAssistant().plan(fields, profile, brazil).fields}
+    assert plan["loc"] == ("ready", "San Francisco")  # Lever's required mark doesn't hide a plain location
+    assert plan["school"][1] != "San Francisco, California, United States"  # a school typeahead is no location
+    assert plan["uniloc"][0] != "ready" and plan["uniemail"][0] != "ready"  # the school's place; an alternate email
+    assert plan["site"] == ("ready", "https://example.test/") and plan["gh"] == ("ready", "https://github.com/example-candidate")
+    assert plan["program"] == ("ready", "Bachelor of Science") and plan["done"] == ("ready", "05/2027")
+    assert plan["began"][0] != "ready"  # a degree's start date is only his to give (rule 2.7)
+    assert plan["stated"] == ("ready", "No") and plan["canada"] == ("ready", "No")  # named or the job's non-US country
+
+
+def test_consents_asked_only_by_their_options_and_education_dates_by_their_menus():
+    profile = _v3_profile()
+    def option(name, label, group):
+        return FieldState(name, JOB.url, "#" + name, "input", "radio", label, False, section_heading="Phone Number",
+                          group_id=group, options=("Yes - I consent to receiving text messages",
+                                                   "No - I do not consent to receiving text messages"))
+    def education(name, control, label, options=()):
+        return FieldState(name, JOB.url, "#" + name, "input", control, label, False, options=options,
+                          section_heading="Education History")
+    months = tuple(date(2000, n, 1).strftime("%B") for n in range(1, 13))
+    fields = [option("yes", "Yes - I consent to receiving text messages", "sms"),
+              option("no", "No - I do not consent to receiving text messages", "sms"),
+              education("start_m", "select-one", "Start Date", months),
+              education("end_m", "select-one", "End Date", months),
+              education("end_y", "select-one", "End Date", ("2028", "2027", "2026")),
+              education("still", "checkbox", "Still Student?")]
+    plan = {item.field_id: (item.state, item.value) for item in FormAssistant().plan(fields, profile, JOB).fields}
+    assert plan["no"][1] is True and plan["yes"][1] is not True  # rule 2.5: his standing "no" to text messages
+    assert plan["start_m"][0] != "ready"  # a degree's start isn't in his profile
+    assert plan["end_m"] == ("ready", "May") and plan["end_y"] == ("ready", "2027") and plan["still"] == ("ready", True)

@@ -67,8 +67,7 @@ def standing_essay(question: str, standing: Any, *, employer: str, title: str, r
     if re.match(r"^if (?:you|yes|no|so)\b", normalized):
         return None  # a conditional follow-up depends on an earlier answer
     if is_optional_additional_information(question, required=required):
-        text = (standing.additional_information or "").strip()
-        return text if text and not violates_copy_rules(text, standing) else None
+        return None  # keying rule 2.4: an optional "anything else" stays blank, standing text or not
     matches = [template for template in standing.essay_templates
                if any(re.search(pattern, normalized, re.I) for pattern in template.match)]
     if len(matches) != 1:

@@ -33,7 +33,8 @@ def is_optional_additional_information(question: str, *, required: bool) -> bool
     """Recognize catch-all optional prompts, which should remain empty by default."""
     normalized = " ".join(question.casefold().split())
     return not required and bool(re.search(
-        r"\badditional (?:information|comments?)\b|\banything else\b", normalized,
+        r"\badditional (?:information|comments?)\b|\banything else\b|\bany other (?:context|information|details|comments?)\b",
+        normalized,
     ))
 
 

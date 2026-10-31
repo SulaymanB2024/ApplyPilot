@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 from dataclasses import asdict, dataclass, replace, field as dataclass_field
+from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Collection, Iterable, Mapping
 from urllib.parse import urlsplit
@@ -251,7 +252,14 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
 
 
 _ABOUT_A_LOCATION = re.compile(r"\b(?:authori[sz]ed|sponsor\w*|eligib\w*|willing|open to|relocat\w*|previous (?:response|answer)|you selected)\b", re.I)
-_CONDITIONAL_FOLLOW_UP = re.compile(r"^\s*if (?:you (?:chose|selected|picked|answered|checked)|(?:you )?(?:other|yes|no|so)\b)", re.I)
+# A school typeahead ("Please select your current school") shares the location markup.
+_NAMES_A_SCHOOL = re.compile(r"\b(?:school|university|college|institution)\b", re.I)
+# Keying rule 2.2: a follow-up that depends on another answer ("If yes…", "(if different…", "if any",
+# "if applicable", or the text box that specifies an "Other" choice).
+_CONDITIONAL_FOLLOW_UP = re.compile(
+    r"^\s*if (?:you (?:chose|selected|picked|answered|checked)|(?:you )?(?:other|yes|no|not|so|applicable)\b)"
+    r"|\(if different|\bif (?:any|applicable)\b|^\s*other\s*[:(\-–]|\bif other\b"
+    r"|\bother\b[^.?]{0,25}\b(?:please )?(?:specify|explain)\b|\b(?:please )?specify\b[^.?]{0,25}\bother\b", re.I)
 _LEGAL = re.compile(r"\b(certify|certification|attest|consent|agree|acknowledge|i understand|arbitration|privacy|terms|signature|opt[ -]?in|sms|text messages?|whats\s*app|marketing|newsletters?|job alerts?|talent community|ssn|social security|password)\b", re.I)
 _SENSITIVE = re.compile(r"\b(gender|race|ethnic\w*|hispanic|latin[oa]x?|indigenous|pronouns?|veteran\w*|disabil\w*|citizen\w*|religion|sexual|date of birth|marital|pregnan\w*)\b", re.I)
 _JOB_SPECIFIC_SUBMISSION = re.compile(
@@ -285,7 +293,8 @@ def _field_category(slot: str, text: str, control_type: str) -> str:
 
 _STANDING_ATTESTATION = "standing consent answer (attestation)"
 # A second address the profile does not have; it never repeats the primary one.
-_SECOND_EMAIL = re.compile(r"\b(alternat\w*|secondary|backup|additional|other)\b.*\be-?mail\b", re.I)
+# Rule 2.4: an alternate email, a university or school one included, is the applicant's own to give.
+_SECOND_EMAIL = re.compile(r"\b(alternat\w*|secondary|backup|additional|other|university|school|college|student)\b.*\be-?mail\b", re.I)
 # An email box for a newsletter or marketing updates is a subscription the
 # applicant never asked for, not the application's contact address.
 _EMAIL_SUBSCRIPTION = re.compile(
@@ -321,15 +330,30 @@ def _education_semantics(field: FieldState, *, repeated_block: bool = False) -> 
         return "education.discipline", None
     if re.search(r"\bdegree\b", label):
         return "education.degree", None
-    match = re.search(r"\b(start|end)\s*(?:date)?\s*(month|year)\b", label)
-    if match:
-        return f"education.{match.group(1)}_date", match.group(2)
+    if field.control_type == "checkbox" and re.search(
+            r"^(?:still (?:a )?student|currently (?:a )?student|current(?:ly)? (?:enrolled|attending|studying))\b", label):
+        return "education.current", None
+    match = re.search(r"\b(start|end)\s*(?:date)?\s*(month|year)?\b", label)
+    if match and (match.group(2) or re.search(r"\b(?:start|end) date$", label)):
+        # A bare "End Date" menu says by its options whether it takes the month or the year.
+        months = {date(2000, number, 1).strftime("%B").casefold() for number in range(1, 13)}
+        offered = [str(option).strip().casefold() for option in field.options]
+        component = match.group(2) or ("month" if any(option in months for option in offered) else
+                                       "year" if offered and sum(bool(re.fullmatch(r"(?:19|20)\d\d", o)) for o in offered) > len(offered) / 2
+                                       else None)
+        if component:
+            return f"education.{match.group(1)}_date", component
     return None
 
 
 def _education_value(profile: ProfileV2, slot: str, component: str | None) -> Any:
     if len(profile.education) != 1:
         return None
+    if slot == "education.current":
+        # Section 3: currently enrolled in the degree he is pursuing.
+        education = profile.education[0]
+        return education.current if education.current is not None else (
+            education.end_date >= date.today() if education.end_date else None)
     value = _profile_value(profile, slot)
     if value is None:
         return None
@@ -454,14 +478,14 @@ class FormAssistant:
             # reviewed profile location authorizes typing only; the engine must
             # still observe and commit exactly one city/region suggestion.
             # "Location", "Location (required)" or a board's "Location *1a2b3c4d".
-            label_core = re.sub(r"\s*\(required\)|\s+[0-9a-f]{8}$", "", field.label.strip(), flags=re.I)
+            label_core = re.sub(r"\s*\(required\)|\s+[0-9a-f]{8}$", "", " ".join(field.label.split()), flags=re.I)
             plain_location = (
                 field.control_type in {"location-autocomplete", "custom-dropdown", "text"}
-                and label_core.casefold().rstrip(" *:") in {"location", "current location"}
+                and label_core.casefold().rstrip(" *✱:") in {"location", "current location"}
             )
             # A question about a place ("authorized to work in the location(s) you selected?")
             # shares the typeahead markup but never takes the applicant's location.
-            location_question = bool(_ABOUT_A_LOCATION.search(field.label))
+            location_question = bool(_ABOUT_A_LOCATION.search(field.label) or _NAMES_A_SCHOOL.search(field.label))
             if education_semantics is not None:
                 value = _education_value(profile, *education_semantics)
                 if value is not None and str(value).strip():
@@ -486,9 +510,11 @@ class FormAssistant:
                 if value:
                     state, reason = "ready", "exactly one applicant X/Twitter profile link"
             elif legal_match or group_consent_hold:
+                # A consent asked only through its options ("Phone Number": "Yes - I consent to receiving
+                # text messages" / "No - …") is read from those options.
                 hold = classify_consent(
-                    field.field_id, reviewed_text, required=field.required,
-                    options=choices, control_type=field.control_type,
+                    field.field_id, reviewed_text + (" " + " ".join(choices) if grouped else ""),
+                    required=field.required, options=choices, control_type=field.control_type,
                 )
                 standing_choice = None if hold is None else standing_consent_choice(
                     hold.kind, getattr(profile.standing.consents, hold.kind, None), hold.options, field.control_type,
@@ -561,9 +587,13 @@ class FormAssistant:
                     value, state, reason = saved.value, "ready", "exact-context user-approved answer"
             # "If you chose Other above, please list where you heard about us" answers only its
             # parent's trigger choice; a fact for the parent never fills the follow-up.
-            if state in {"ready", "needs_review"} and field.control_type in {"text", "textarea"} \
-                    and _CONDITIONAL_FOLLOW_UP.search(field.label):
+            asked = field.section_heading if (grouped or not field.label.strip()) and field.section_heading else field.label
+            if state in {"ready", "needs_review"} and _CONDITIONAL_FOLLOW_UP.search(asked):
                 value, state, reason = None, "needs_review", "conditional follow-up answered only after its parent's trigger choice"
+            # An optional catch-all stays blank even when it mentions a fact ("…in reference to a start date"; rule 2.4).
+            if state == "ready" and field.control_type in {"text", "textarea"} \
+                    and is_optional_additional_information(question, required=field.required):
+                value, state, reason = None, "needs_review", "optional catch-all left blank (keying rule 2.4)"
             if state == "ready" and field.control_type == "file" and not str(slot).startswith("documents."):
                 # A file control takes a reviewed document, never a text answer.
                 value, state, reason = None, "needs_review", "a file control takes only a reviewed document"
