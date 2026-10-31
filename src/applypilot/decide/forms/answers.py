@@ -57,6 +57,10 @@ def _as_asked(value: Any, control: FieldControl, *, day: bool = False) -> Any:
         return when.strftime("%m/%d/%Y")
     if re.search(r"mm\s*/\s*yyyy", label, re.I):
         return when.strftime("%m/%Y")
+    example = re.search(r"\b(?:e\.g\.?|example:?|ex:)\s*(january|february|march|april|may|june|july|august|september|october"
+                        r"|november|december)([ /-])(?:19|20)\d\d\b", label, re.I)
+    if example and not day:
+        return when.strftime("%B") + example.group(2) + str(when.year)
     return f"{when.strftime('%B')} {when.day}, {when.year}" if day else when.strftime("%B %Y")
 
 

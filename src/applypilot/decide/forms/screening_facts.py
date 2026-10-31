@@ -117,6 +117,10 @@ def resolve_screening_fact(
 
     if "security clearance" in lower:
         name = "eligible_for_security_clearance" if re.search(r"\beligib", lower) else "holds_security_clearance"
+        country = _country(re.sub(r"\bus\b", " ", text, flags=re.I))  # a bare "us" is the employer
+        if country and country != "US":
+            # Section 3: a question about a named country other than the US answers "No".
+            return _boolean(f"screening.{name}", False, options)
         return _boolean(f"screening.{name}", _fact(profile, name), options)
 
     office = re.search(r"\b(\d+|one|two|three|four|five|six|seven)\s+(?:days?|times)\s+(?:per|a)\s+week\b", lower)

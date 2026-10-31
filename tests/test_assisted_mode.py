@@ -463,3 +463,20 @@ def test_consents_asked_only_by_their_options_and_education_dates_by_their_menus
     assert plan["no"][1] is True and plan["yes"][1] is not True  # rule 2.5: his standing "no" to text messages
     assert plan["start_m"][0] != "ready"  # a degree's start isn't in his profile
     assert plan["end_m"] == ("ready", "May") and plan["end_y"] == ("ready", "2027") and plan["still"] == ("ready", True)
+
+
+def test_decline_wordings_a_labels_example_date_and_another_countrys_clearance():
+    profile = _v3_profile()
+    uk = ("Are you eligible to obtain the security clearance specified in the job description? Please see "
+          "https://www.gov.uk/government/publications/united-kingdom-security-vetting-clearance-levels")
+    def field(name, control, label, options=(), required=True):
+        return FieldState(name, JOB.url, "#" + name, "select", control, label, required, options=options)
+    fields = [field("vet", "select-one", "Veteran Status", ("I am a protected veteran", "I am not a protected veteran",
+                                                             "I do not wish to self-identify"), required=False),
+              field("grad", "text", "Please provide your expected graduation date (month/year). Example: june/2026"),
+              field("uk", "select-one", uk, ("Yes", "No")),
+              field("us", "select-one", "Are you eligible to obtain a US security clearance?", ("Yes", "No"))]
+    plan = {item.field_id: (item.state, item.value) for item in FormAssistant().plan(fields, profile, JOB).fields}
+    assert plan["vet"] == ("ready", "I do not wish to self-identify")  # rule 2.3: the decline, optional or not
+    assert plan["grad"] == ("ready", "May/2027")  # rule 1.5: the label's own example sets the shape
+    assert plan["uk"] == ("ready", "No") and plan["us"] == ("ready", "Yes")  # section 3's named-country clause

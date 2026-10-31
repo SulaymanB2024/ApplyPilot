@@ -19,9 +19,9 @@ _CATEGORY_PATTERNS = (
 _BLOCKED = re.compile(r"\b(?:pronouns?|sexual\s+orientation|transgender|citizen\w*)\b", re.I)
 _DECLINE = (
     re.compile(r"\bdecline\b(?:.{0,45}\b(?:answer|self[ -]?identif\w*|disclos\w*))?", re.I),
-    re.compile(r"\b(?:i\s+)?(?:do(?:n't|\s+not)|don’t)\s+(?:wish|want)\s+to\s+answer\b", re.I),
-    re.compile(r"\b(?:i\s+)?prefer\s+not\s+to\s+(?:say|answer|disclos\w*|self[ -]?identif\w*)\b", re.I),
-    re.compile(r"\bchoose\s+not\s+to\s+disclos\w*\b", re.I),
+    re.compile(r"\b(?:i\s+)?(?:do(?:n't|\s+not)|don’t)\s+(?:wish|want)\s+to\s+(?:answer|self[ -]?identif\w*|disclos\w*|say|respond)\b", re.I),
+    re.compile(r"\b(?:i\s+)?(?:prefer|would\s+rather)\s+not\s+(?:to\s+)?(?:say|answer|disclos\w*|self[ -]?identif\w*)\b", re.I),
+    re.compile(r"\bchoose\s+not\s+to\s+(?:disclos\w*|answer|self[ -]?identif\w*)\b", re.I),
 )
 
 
