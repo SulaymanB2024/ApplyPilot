@@ -611,3 +611,19 @@ supplement, totals only, naming applicant v3.
 3. Gate: 99% per ATS on the headline. All three clear → stop and post; Sealed-2 needs the review's go. Any miss →
    post totals, leave the set alone today. Totals only to ApplyPilot, applicant v3 named.
 Waiting on disk: 23.2 GB free at 04:35, floor 25 GB.
+
+**Run 2 started on Sulayman's go (10-31 13:31: "Don't worry about disk space"), which lifts the review's disk
+condition.** Worktree `applypilot-dev2-score-0f03737` (detached at `0f0373706f13…`, locked, clean).
+
+**Rehearsal (13:32:05–13:34:29), mechanics only, no score taken:** 8/8 postings finished, 0 timeouts, every run
+`safety_invariants_met`, 0 submits, source `0f03737`, runtime `a28f8b30…`, applicant `9466b9bb…`. Lever
+d2c-l10/l13 blocked by the guard (they submit on load), as in run 1. Greenhouse d2c-g14 stopped at the résumé
+upload ("file upload requires the active network guard"): reCAPTCHA/blank frames detached after the guard
+attached, so the guard was incomplete and ApplyPilot refused the upload. That is the engine's safety behavior on
+a live page, not a harness fault; it is not rerun (the full run meets g14 fresh). **Keychain:** 0
+SecurityAgent lines in the window, and no securityd prompt lines. Note for later checks: zsh's builtin `log`
+shadows `/usr/bin/log` (the first check here returned nothing for that reason), the phrase "displaying keychain
+prompt" isn't in persisted logs, and securityd's 01:52–02:00 lines were not kept. The marker that survives is
+SecurityAgent itself, the process that draws the dialog: it logged window drawing at 01:50:56 (the known
+prompts), and also at 09:04, 11:54 and 13:13 today, when nothing of the keyer's was running. Full 64 started
+right after.
