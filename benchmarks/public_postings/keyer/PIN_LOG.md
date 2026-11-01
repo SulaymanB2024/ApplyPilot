@@ -667,3 +667,81 @@ on load (as run 1); Ashby's one has no form. Safety: every run met its invariant
 Any DEV-2 check score at a head that includes a G1 fix carries "gate-informed fix G1" beside its totals.
 ApplyPilot said (14:27) it is reproducing on studyable postings only and doesn't need the class unless that comes
 up empty; the review released the class anyway (14:26).
+
+## CONFIRM-97: the formal 97% confirmation set (review 11-01 04:02, after Sulayman's "Keep it for 99%")
+
+A fresh keyer session took over this role on Sulayman's "Yes, start fresh" (11-01 ~08:20), from this branch at
+`492dcaa`. Same independence as above: no ApplyPilot fill-path code, no ApplyPilot output for these postings
+before the key is frozen, and nothing of Sealed-2's results or logs.
+
+**Set.** DEV-2 check (frozen keys and supplements, unchanged, still unseen by ApplyPilot) pooled with a new
+top-up of postings from employers new to every set. Scored once, pooled, at the first pinned ApplyPilot head
+carrying G1, per ATS and overall, with automatic %. Not part of this build.
+
+### Sizing (logged before any board is read)
+
+The 97% measure needs ≥300 claims per ATS. Basis: DEV-2 check run 1 (`01089d3`), the last run where every
+posting's upload worked (run 2 lost 10 postings to the G1 failure). Claims G 221 (20 open postings), L 316
+(16 open; 7 submit on load), A 283 (20 open; d2c-a09 had no form). Per open posting: G 11.05, L 19.75, A 14.15.
+A Lever posting submits on load 24 times in 63 across the gate sets (DEV-2 check 7/23, Sealed-2 rebuild 17/40),
+so a drawn Lever posting yields 19.75 × 0.62 = 12.2. Target: 330 projected per ATS, a 10% margin over 300 for
+live drift before the score (DEV-2 check's recapture lost 4 Ashby forms within a day) and per-posting spread.
+
+| ATS | Run 1 claims | Top-up postings | Projected |
+| --- | ---: | ---: | ---: |
+| Greenhouse | 221 | **10** (⌈109 / 11.05⌉) | 331 |
+| Ashby | 283 | **4** (⌈47 / 14.15⌉) | 340 |
+| Lever | 316 | **4** (the review's buffer; the margin alone needs 2) | 365 |
+
+**Check after keying, structure only (before any score).** Projected pooled claims = run 1 claims + each
+top-up posting's scorable controls (key rows not unscorable; 0 for a submit-on-load page) × run 1's claims per
+scorable control on open pages (G 221/422 = 0.524, A 283/468 = 0.605, L 316/637 = 0.496). If an ATS projects
+under 315, the next reserves in drawn order are captured and keyed the same way, logged here before capture.
+
+### Draw rule (logged and pushed before any board is read)
+
+`keyer/confirm97_draw.py`, SHA-256 `64264a16ec49cb51fdc67868b29343bb65c006f326dfff3c4976560c88fef1a7`, decides
+everything but the boards' answers:
+- **Boards:** fixed alphabetical lists in the script: Greenhouse 92, Lever 56, Ashby 129 tokens (the Sealed-2
+  Ashby top-up's 109 boards among them). Read with GET only, curl with its own User-Agent:
+  `boards-api.greenhouse.io/v1/boards/<t>/jobs` (and `/boards/<t>` for the board's name),
+  `api.lever.co/v0/postings/<t>?mode=json`, `api.ashbyhq.com/posting-api/job-board/<t>`. A token that doesn't
+  answer is logged "not found".
+- **Exclusions:** employer name (casefolded, punctuation and suffixes such as Inc, Labs or AI ignored) or board
+  token of any posting in tuning, old DEV (`dev/`, `heldout/`), pilot, Sealed-1, every Sealed-2 part, every
+  Sealed-2 rebuild part including the Ashby top-up, every DEV-2 check part (ApplyPilot branch
+  `claude/coverage-20261028` at `8737503`; file hashes go in `fetch.json`), and his nine (Enova, Figma, TPG,
+  AccuWeather, Waabi, Instawork, Anthropic, Datadog, Scale AI). No employer in two ATS: pools are built Ashby,
+  Lever, Greenhouse, and an employer in an earlier pool is left out of later ones.
+- **Kind, by title, in tiers:** A = a level word (intern/internship, new grad/graduate, entry level, early
+  career, university grad, junior, associate) and, for Greenhouse and Ashby, a function word (software,
+  engineer/engineering, developer, data, analyst, analytics, product, marketing, SEO, growth, operations,
+  strategy, business); Lever takes any function (the Sealed-2 Lever kind). B = a level word, any function
+  (Sealed-2 Ashby top-up widening 2). C = no seniority word, any function (the looser kind DEV-2 check's own
+  builds took). Senior, staff, principal, lead, director, head, VP, chief, partner, counsel, architect or
+  expert in a title disqualifies it; "manager" disqualifies tier C only. General applications and talent pools
+  are not postings. Tier B employers come only after every tier A employer, and C after B.
+- **US:** a location naming the United States, a US state or its abbreviation after a comma, or a listed US
+  city, or a US country code (Lever `country`, Ashby `addressCountry`), in any of the posting's locations,
+  with no foreign place in the same segment. "Remote" alone is not enough.
+- **Seed and order, per ATS:** seed = first 16 hex of SHA-256 of the eligible pool's sorted apply URLs joined
+  by newlines. With `random.Random(seed)`: shuffle each tier's sorted employers (A, then B, then C), take one
+  posting per employer from its best tier (seeded choice), then a second pass for a second posting each (at
+  most 2 per employer). The first 10 / 4 / 4 are primary, the rest reserves, ids `c97-g01`…, `c97-a01`…,
+  `c97-l01`… by rank.
+
+### Capture rule (ApplyPilot captures, as for the Sealed-2 Ashby top-up)
+
+ApplyPilot's `dev/capture.py` only, headless, read-only: menus opened read-only and options recorded (v4b B2),
+no values entered, nothing uploaded or submitted, no account, no CAPTCHA, no ApplyPilot planner or runner. In
+rank order per ATS, stopping at 10 / 4 / 4 captured. A posting that is closed, has no form, is gated by a
+CAPTCHA, an account or an applicant challenge, turns out not to be in the US, or whose recorded employer name
+is in the exclusions is skipped with its reason, and the next reserve takes its place. Submit-on-load pages are
+kept. A captured posting is never dropped. If an ATS runs out of reserves, the shortfall is posted here.
+
+### Keying (as the Sealed-2 Ashby top-up)
+
+Two independent keyers per ATS (one on Sonnet), rules v4 + v4a + v4b + v4c + v4d, applicant v2, the committed
+`instructions/KEYER_v4d.md`; every dispute and every office or location row to an unlabelled adjudicator; then
+a seeded 20% third-key audit with a 10% shared-error check on agreeing rows, freeze at ≥98%, as separate keys
+`keys/confirm97-<ats>`. No v5 rows. DEV-2 check's frozen keys are not edited.
