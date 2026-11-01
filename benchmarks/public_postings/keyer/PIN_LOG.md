@@ -832,3 +832,26 @@ these; the floor stays 315.
 | `c97-l10` | reserve | C | Metabase | Software Engineer (Backend) | Global Remote | https://jobs.lever.co/metabase/85f454d8-e795-4978-8a2b-4b8bfa7d7c37/apply |
 | `c97-l11` | reserve | C | Wealthfront | Android Engineer | Palo Alto, CA; Seattle, WA; San Francisco, CA; New York City, NY | https://jobs.lever.co/wealthfront/78d6f6d5-1f08-4d5d-87be-c4250567bfb5/apply |
 | `c97-l12` | reserve | C | Dexterity | Forward Deployed Engineer | Redwood City, CA | https://jobs.lever.co/dexterity/5005c9a7-4014-4ccb-8d13-c109951f9097/apply |
+
+### Captures and keying (logged before any key is opened)
+
+ApplyPilot captured the 18 primaries on the first pass (fork `claude/coverage-20261028` at `5823e26`, 09:56 CST;
+`dev/capture.py` unchanged since `e5d534b`, headless, GET/navigation guard, menus opened read-only, fail keyring
+backend; no reserve used, nothing skipped). Copied to this branch at `24858ac`; ids, employers, titles and URLs
+match the draw.
+
+| Part | Postings | Submit on load | Rows to key | `captures.json` SHA-256 | Packet SHA-256 |
+| --- | ---: | ---: | ---: | --- | --- |
+| Greenhouse | 10 | 0 | 305 | `cfb1db4ba7c9de2f313fe16b7259ca16b72939f6c204479031a3705ad31acfe5` | `8fbc34385e133e91…` |
+| Ashby | 4 | 0 | 53 | `d7abade57d6c8d1e90cbc30ee8a80e01c6916f30ad7e40c8c05c120b4a57c350` | `1099b100fab75755…` |
+| Lever | 4 | 3 (l01, l02, l04) | 74 | `121f70253c725121bcff7ae6ee029af0432d51c6bd4048be0f0d030950dc472c` | `4e5a2793970e63e7…` |
+
+Packets from `supplement.py packets` against each ATS's frozen DEV-2 check key (no row overlaps it, so every row
+is new), as for the Sealed-2 Ashby top-up. ApplyPilot notes 13 of 164 Greenhouse menus without recorded options,
+all education Degree/Discipline typeaheads (DEV-2 check: 20 of 212); `settle` marks any of those whose rule falls
+to "otherwise" unscorable (v4b B1). Keyers: two per ATS, fresh subagents, key 1 on the session's default model
+(Opus) and key 2 on Sonnet, each reading only its own folder (`instructions/KEYER_v4d.md` as `INSTRUCTIONS.md`,
+rules v4 + v4a + v4c + v4d, applicant v2, its packet). Started 11-01 09:58 CST.
+
+**Sizing check, structure only:** Lever has one open top-up page (`c97-l03`, 11 controls), so Lever projects
+about 316 + 5 = 321, over the 315 floor: by the logged rule no reserve is added. Flagged to the review as thin.
