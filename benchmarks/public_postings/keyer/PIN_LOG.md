@@ -745,3 +745,90 @@ Two independent keyers per ATS (one on Sonnet), rules v4 + v4a + v4b + v4c + v4d
 `instructions/KEYER_v4d.md`; every dispute and every office or location row to an unlabelled adjudicator; then
 a seeded 20% third-key audit with a 10% shared-error check on agreeing rows, freeze at ≥98%, as separate keys
 `keys/confirm97-<ats>`. No v5 rows. DEV-2 check's frozen keys are not edited.
+
+### Draw (11-01 09:46 CST), logged and pushed before any capture
+
+`confirm97_draw.py` as pinned above (`64264a16…`). Boards read 11-01 09:44:13–09:46:26 CST, after the rule
+commit `da885c5` (09:43:55) was pushed (`fetch.json`: every token's HTTP status and response SHA-256): 162 reachable, 115 not found, 0 skipped as excluded. Exclusion files: the
+hashes in `fetch.json`. Draw run 09:46:41 CST. Each seed is reproduced from `pool.json` (the eligible pool's
+apply URLs and tiers).
+
+| File | SHA-256 |
+| --- | --- |
+| `confirm97/draw.json` | `58260847b7fc449a4972aa4a147b17d273ebfc929a487ccfc88af1bb773d6ac4` |
+| `confirm97/fetch.json` | `c08ad67aac136d78e8dd32873ae62a6af9f5a785e6eea110c4ea6437111fbaa8` |
+| `confirm97/pool.json` | `1d813cb65e865e37bbc103192a3abe2679427bbcd94e17b66214cfed3088d52a` |
+| `confirm97/greenhouse/postings.json` | `77e01b905a941ea0deeae58d15475492405d431673a06a367c1f00410f0afc20` |
+| `confirm97/ashby/postings.json` | `d2cf7a9a1ecbf00fc1199a5c1c7b6df0b99a8613dc05859e69899b61c1d8971e` |
+| `confirm97/lever/postings.json` | `9384b96b03096d75e0ce377b049db81f6e545c2c3de559c62c4e2c02e000c5bd` |
+
+**Recorded employer names** (used for A1's `{company}` and for the name exclusion): Greenhouse, the board's
+name with a trailing "Careers" and spaces removed; Lever, the hosted posting page's `<title>` before
+" - <title of the job>"; Ashby, its `<title>` after " @ ". Read for the primaries and the first 8 reserves; a
+deeper reserve still carries its board token and gets its name the same way before it is captured. None of
+these names is in the exclusions. Lever and Ashby pools needed tier C (A and B ran out at 3 and 20 postings);
+Greenhouse's 10 primaries and first 8 reserves are all tier A. Locations repeated in a Lever record are listed
+once.
+
+**Projection rate, amended before any capture:** applied to DEV-2 check's own captures, the check above gives
+G 250 / A 260 / L 316 against run 1's real 221 / 283 / 316; Greenhouse run 1 observed fewer controls live (422)
+than its captures hold (476). Greenhouse's rate is therefore claims per *captured* scorable control, 221/476 =
+0.464; Ashby keeps 0.605 (lower than its captured 0.660) and Lever 0.496. `keyer/confirm97_project.py` holds
+these; the floor stays 315.
+
+**Greenhouse**: seed `1d59d10a29cc4472`; pool 1,232 postings from 62 employers (tier A 83, B 95, C 1,054); 107 ranked. Primaries and the first 8 reserves:
+
+| Id | Role | Tier | Employer | Title | Location | URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| `c97-g01` | primary | A | Five Rings LLC | Summer Intern 2027 - Software Developer | New York | https://job-boards.greenhouse.io/embed/job_app?for=fiveringsllc&token=5349707008 |
+| `c97-g02` | primary | A | C3 AI | AI Product Manager - MBA Intern (Summer 2027) | Redwood City, California, United States | https://job-boards.greenhouse.io/embed/job_app?for=c3iot&token=8860563002 |
+| `c97-g03` | primary | A | Tower Research Capital | Quantitative Developer Intern - Summer 2027 | New York, Chicago | https://job-boards.greenhouse.io/embed/job_app?for=towerresearchcapital&token=8044334 |
+| `c97-g04` | primary | A | Akuna Capital | Junior Quantitative Developer & Strategist | Chicago, IL | https://job-boards.greenhouse.io/embed/job_app?for=akunacapital&token=8016687 |
+| `c97-g05` | primary | A | Kodiak | Winter 2027 Intern, Data Engineering | Mountain View, CA | https://job-boards.greenhouse.io/embed/job_app?for=kodiak&token=4396622009 |
+| `c97-g06` | primary | A | Optiver | Graduate Equity Analyst (2027 Start - Chicago) | Chicago, Illinois, United States | https://job-boards.greenhouse.io/embed/job_app?for=optiverus&token=8616003002 |
+| `c97-g07` | primary | A | Neuralink | Electrical Engineer Intern, Implant Embedded Systems | Austin, Texas, United States; South San Francisco, California, United States | https://job-boards.greenhouse.io/embed/job_app?for=neuralink&token=7702527003 |
+| `c97-g08` | primary | A | Flatiron Health | Point of Care Growth and Partnerships Associate | NY office OR Remote - US | https://job-boards.greenhouse.io/embed/job_app?for=flatironhealth&token=8053392 |
+| `c97-g09` | primary | A | Riot Games | Software Engineering Intern - Summer 2027 (Remote) | Los Angeles, USA | https://job-boards.greenhouse.io/embed/job_app?for=riotgames&token=8222014 |
+| `c97-g10` | primary | A | Lucid Software | Customer Operations Intern - Part-Time 2026 | Raleigh, NC | https://job-boards.greenhouse.io/embed/job_app?for=lucidsoftware&token=5633294004 |
+| `c97-g11` | reserve | A | Hudson River Trading | Junior Electronic Trading Support Engineer | Austin, TX, United States; Chicago, Illinois, United States; Dublin, Ireland; London, United Kingdom; New York, NY, United States | https://job-boards.greenhouse.io/embed/job_app?for=wehrtyou&token=7900186 |
+| `c97-g12` | reserve | A | Addepar | Product Manager - Early Career, AI Platform | New York, NY | https://job-boards.greenhouse.io/embed/job_app?for=addepar1&token=8910404002 |
+| `c97-g13` | reserve | A | The Trade Desk | FP&A Associate Manager, Product Finance | Bellevue; New York; San Francisco; Seattle | https://job-boards.greenhouse.io/embed/job_app?for=thetradedesk&token=5182489007 |
+| `c97-g14` | reserve | A | SeatGeek | Data Analyst - Internship | New York, New York | https://job-boards.greenhouse.io/embed/job_app?for=seatgeek&token=8247554 |
+| `c97-g15` | reserve | A | Formlabs | Mechanical Engineering Intern (Winter/Spring 2027) | Somerville, MA | https://job-boards.greenhouse.io/embed/job_app?for=formlabs&token=8130829 |
+| `c97-g16` | reserve | A | Hudl | Workplace Operations Intern | Lincoln, NE, United States | https://job-boards.greenhouse.io/embed/job_app?for=hudl&token=8279469 |
+| `c97-g17` | reserve | A | Oscar Health | Strategic Insights Associate, Data Analytics | Dallas, Texas, United States | https://job-boards.greenhouse.io/embed/job_app?for=oscar&token=8250197 |
+| `c97-g18` | reserve | A | Relativity Space | Vehicle Mechanisms Engineer I - 2026 Graduate | Long Beach, California, United States | https://job-boards.greenhouse.io/embed/job_app?for=relativity&token=8761567002 |
+
+**Ashby**: seed `f1a5b50c69b67e88`; pool 478 postings from 55 employers (tier A 7, B 13, C 458); 99 ranked. Primaries and the first 8 reserves:
+
+| Id | Role | Tier | Employer | Title | Location | URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| `c97-a01` | primary | A | Sardine | Summer Engineering Internship | North America | https://jobs.ashbyhq.com/sardine/b25449a4-c78c-4b1a-b5b2-74b45981a37a/application |
+| `c97-a02` | primary | A | Paxos | Product Operations Associate | New York City, US - HQ on-site | https://jobs.ashbyhq.com/paxos/efa810ec-2996-4d00-991d-51b3272b7ab2/application |
+| `c97-a03` | primary | A | Candid Health | Partnerships Growth Associate | San Francisco (CA),  Denver (CO), New York (NY) | https://jobs.ashbyhq.com/candidhealth/94ad1ade-48a0-4d58-b647-084e93c0b799/application |
+| `c97-a04` | primary | A | Chalk | Software Engineer - New Grad | SF; NY | https://jobs.ashbyhq.com/chalk/927c74a5-1b40-490d-b3be-a29baec4db6f/application |
+| `c97-a05` | reserve | A | Middesk | Data Operations Associate | New York; San Francisco | https://jobs.ashbyhq.com/middesk/e36fdd06-7b06-4616-b8bf-e0e940b15ab3/application |
+| `c97-a06` | reserve | A | Rho | Associate Growth Account Executive | NYC | https://jobs.ashbyhq.com/rho/a5e42be0-1082-4384-9491-a073b35fc0bc/application |
+| `c97-a07` | reserve | B | Eight Sleep | Hardware Support & Test Intern | San Francisco | https://jobs.ashbyhq.com/eightsleep/f8de63e3-605e-404a-98b4-5b58d9fe7bc5/application |
+| `c97-a08` | reserve | B | Rogo | Deployment Associate, NYC | New York City | https://jobs.ashbyhq.com/rogo/40165ff0-e95f-4c84-841b-b2a27b4cbe17/application |
+| `c97-a09` | reserve | C | Alchemy | Account Executive, Commercial | San Francisco; New York | https://jobs.ashbyhq.com/alchemy/cae1f5bc-5963-42a6-8983-f4bc8e5f33c7/application |
+| `c97-a10` | reserve | C | Astronomer | Enterprise Account Executive, Northeast | New York City; Boston | https://jobs.ashbyhq.com/astronomer/2c8afc90-915a-4ea4-b5fa-c881c2b0b33b/application |
+| `c97-a11` | reserve | C | ReadMe | Forward Deployed Engineer | Remote, US; San Francisco, CA; Columbus, OH; New York, NY | https://jobs.ashbyhq.com/readme/22b61ced-c1e2-4425-8a0d-231f4ebb3c8c/application |
+| `c97-a12` | reserve | C | Character.AI | Research Engineer, AI Safety & Alignment | Redwood City, CA | https://jobs.ashbyhq.com/character/a7ddb640-466f-4a1f-9a94-7465006aad05/application |
+
+**Lever**: seed `cb211c4472d1fc29`; pool 90 postings from 15 employers (tier A 3, B 0, C 87); 25 ranked. Primaries and the first 8 reserves:
+
+| Id | Role | Tier | Employer | Title | Location | URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| `c97-l01` | primary | A | Match Group | Associate Manager, Culture & Content | Los Angeles, California | https://jobs.lever.co/matchgroup/e7ef5458-5ffb-4461-bb5e-28344a4e2e03/apply |
+| `c97-l02` | primary | A | Nium | Associate - Business Development & GTM | San Francisco | https://jobs.lever.co/nium/d94595e4-4b11-4f9c-a08a-d1edb877698d/apply |
+| `c97-l03` | primary | C | Aquabyte | Embedded Software Engineer | San Francisco Bay Area | https://jobs.lever.co/aquabyte/ecff34ad-d659-4da1-af8d-0266103ba9bf/apply |
+| `c97-l04` | primary | C | Aledade PBC | Practice Transformation Specialist, Florida Panhandle | Fort Walton Beach, FL; Destin, FL; Pensacola, FL | https://jobs.lever.co/aledade/e06e2bee-7652-430b-b2d9-8a6532098422/apply |
+| `c97-l05` | reserve | C | Outreach | Account Executive, Commercial | Seattle, WA | https://jobs.lever.co/outreach/c9d67492-439a-4f98-b9a2-89bd3853d95d/apply |
+| `c97-l06` | reserve | C | Greenlight Financial Technology | Enterprise Account Executive, Financial Institutions | Atlanta (Remote Friendly) | https://jobs.lever.co/greenlight/1ad1c9ae-c233-4a64-b50b-14884ef15a15/apply |
+| `c97-l07` | reserve | C | Crypto.com | Quantitative Researcher - Prediction Markets, Quant Trading | United States | https://jobs.lever.co/crypto/5e8ddb0f-c326-41d3-be2e-382be2b5a3e0/apply |
+| `c97-l08` | reserve | C | Panopto | Sales Development Representative | Remote - US | https://jobs.lever.co/panopto/a2fa73a7-99eb-4301-b60c-488f40c64eac/apply |
+| `c97-l09` | reserve | C | Aeva, Inc. | Software Field Applications Engineer | Mountain View, CA | https://jobs.lever.co/aeva/32c5515f-ed7f-442f-a03f-111887d40914/apply |
+| `c97-l10` | reserve | C | Metabase | Software Engineer (Backend) | Global Remote | https://jobs.lever.co/metabase/85f454d8-e795-4978-8a2b-4b8bfa7d7c37/apply |
+| `c97-l11` | reserve | C | Wealthfront | Android Engineer | Palo Alto, CA; Seattle, WA; San Francisco, CA; New York City, NY | https://jobs.lever.co/wealthfront/78d6f6d5-1f08-4d5d-87be-c4250567bfb5/apply |
+| `c97-l12` | reserve | C | Dexterity | Forward Deployed Engineer | Redwood City, CA | https://jobs.lever.co/dexterity/5005c9a7-4014-4ccb-8d13-c109951f9097/apply |
