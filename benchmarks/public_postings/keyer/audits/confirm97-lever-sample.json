@@ -1,0 +1,68 @@
+{
+ "part": "confirm97-lever",
+ "settled_key_sha256": "140bd867e851fe10ff52948de5436bfcc720f07becde0b202a18a10799d3f393",
+ "seed": "140bd867e851fe10",
+ "rows_in_key": 74,
+ "rows": [
+  [
+   "c97-l01",
+   "do you identify as part of the lgbtqia+ community?"
+  ],
+  [
+   "c97-l01",
+   "have you been employed by match group, in any of its brands, previously?"
+  ],
+  [
+   "c97-l01",
+   "i consent to the retention of my personal data for the purpose of considering me for employment for an additional 2 years (i.e. 4 years total). i understand i may withdraw my consent at any time."
+  ],
+  [
+   "c97-l01",
+   "if your portfolio can't be assessed online, please upload it here"
+  ],
+  [
+   "c97-l01",
+   "this position is based in our west hollywood office. do you currently live in the la area?"
+  ],
+  [
+   "c97-l01",
+   "where did you first hear about this job?"
+  ],
+  [
+   "c97-l02",
+   "current company"
+  ],
+  [
+   "c97-l02",
+   "email"
+  ],
+  [
+   "c97-l02",
+   "phone"
+  ],
+  [
+   "c97-l02",
+   "race"
+  ],
+  [
+   "c97-l02",
+   "resume/cv"
+  ],
+  [
+   "c97-l02",
+   "veteran status"
+  ],
+  [
+   "c97-l04",
+   "github url"
+  ],
+  [
+   "c97-l04",
+   "phone"
+  ],
+  [
+   "c97-l04",
+   "would you like to opt-in to receiving text messages for this role regarding the hiring process (e.g., interview requests and reminders)? note: selecting \u201cno\u201d will not eliminate you from consideration. message and data rates may apply. you can opt-out at any time by replying \u201cstop.\u201d"
+  ]
+ ]
+}

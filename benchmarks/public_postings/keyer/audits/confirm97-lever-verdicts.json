@@ -1,0 +1,4 @@
+{"verdicts": [
+  {"case": 1, "verdict": "B", "rule": "2.5 'No' (other or future roles) / A2 / 1.7", "why": "The optional box asks to keep the applicant's data on file two more years so they can be considered for later employment, which is a future-roles opt-in. A2 says the 'No' wording wins over the data-processing wording, and an unticked optional checkbox is blank under 1.7."},
+  {"case": 2, "verdict": "A", "rule": "2.6 / section 3 'GitHub'", "why": "An optional GitHub URL text field is a section 3 profile fact, keyed expected whether required or not, with the profile's GitHub URL."}
+]}
