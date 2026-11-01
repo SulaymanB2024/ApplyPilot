@@ -1,0 +1,4 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "v4c A10 (office and location choices)", "why": "A required choice of which onsite location to apply to is a choice of places, which A10 keys as drafted when required, regardless of a 'No preference' option."},
+  {"case": 2, "verdict": "A", "rule": "2.6 / section 3 'Willing to relocate' (with v4c A10)", "why": "A yes/no relocation-willingness question takes section 3's choice answer 'Yes', which is a captured option; the applicant does not live in the primary location."}
+]}

@@ -855,3 +855,64 @@ rules v4 + v4a + v4c + v4d, applicant v2, its packet). Started 11-01 09:58 CST.
 
 **Sizing check, structure only:** Lever has one open top-up page (`c97-l03`, 11 controls), so Lever projects
 about 316 + 5 = 321, over the 315 floor: by the logged rule no reserve is added. Flagged to the review as thin.
+
+### CONFIRM-97 top-up keys: FROZEN (11-01 10:10 CST)
+
+Two blind keys per ATS (key 1 Opus, key 2 Sonnet; models confirmed from each transcript), then every dispute and
+every office or location row to a fresh unlabelled adjudicator, then a seeded 20% third key (fresh, Opus) with every
+dispute and a seeded 10% of agreeing rows to another fresh unlabelled adjudicator. Every keyer and adjudicator read
+only its own folder: each of the 13 transcripts was scanned for tool calls naming any path outside that folder, a
+relative or home path, the web or a further agent; none did.
+
+| Part | Rows | Two keys agree | Adjudicated (build) | Expected claims | Unscorable | Third key (raw) | Audit disputes ruled for the key | Shared-error check | Adjudicated audit |
+| --- | ---: | --- | --- | ---: | ---: | --- | --- | --- | --- |
+| Greenhouse | 305 | 305/305 | 2 office/location rows, both upheld | 229 | 0 | 61/61 (100%) | — | 6/6 | **61/61 (100%)** |
+| Ashby | 53 | 53/53 | none needed | 41 | 0 | 11/11 (100%) | — | 1/1 | **11/11 (100%)** |
+| Lever | 74 | 73/74 | 1 dispute (key 1 upheld) + 1 office row (upheld) | 57 (10 off submit-on-load pages) | 0 | 14/15 (93.3%) | 1 of 1 | 1/1 | **15/15 (100%)** |
+| Top-up | 432 | 431/432 | 4 | 327 | 0 | 86/87 (98.9%) | 1 of 1 | 8/8 | **87/87 (100%)** |
+
+- **Lever's raw third key is under 98% on its 15 rows:** its one dispute (`c97-l01`, an optional box consenting to keep
+  personal data two more years "for the purpose of considering me for employment") was ruled for the settled key by
+  a fresh adjudicator (2.5 "No" for future roles, A2 over the data wording, 1.7 blank), the same ruling the build
+  adjudicator reached independently. Frozen under the rule the review set for the Sealed-2 parts (freeze when the
+  adjudicated audit is ≥98%), as the Sealed-2 Ashby top-up was (30/31 raw, 31/31 adjudicated). Pooled over the
+  top-up the raw third key is 86/87 (98.9%).
+- **Two keys byte-identical on Greenhouse (305 rows) and Ashby (53):** different models, different helper scripts,
+  written minutes apart, neither touching the other's folder; both wrote the packet's own JSON format (indent 1,
+  packet order), so identical answers give identical bytes. That is why the shared-error check is reported: 8/8
+  agreeing rows ruled right.
+- `key_lint.py` (`374011f7…`): no findings on any part. `dev/validate_key.py`: 0 unkeyed, 0 groups without member
+  states, 0 wrong types on each. No v5 rows; v4 + v4a + v4b + v4c + v4d throughout. No ApplyPilot output for these
+  postings was read.
+- **Sizing check passed** (`confirm97_project.py`, structure only): projected pooled claims G 376, A 325, L 321, each
+  over the 315 floor; no reserve is added.
+
+| Frozen file | SHA-256 |
+| --- | --- |
+| `keys/confirm97-greenhouse/expectations.py` | `1f9c4999557775efcbaead7b605cc04666e1ba200d44bc048757c4064939952b` |
+| `keys/confirm97-ashby/expectations.py` | `c1c54d75eeae23e26331673937f496622b92faba9f8463bc64f5bcce3177a55b` |
+| `keys/confirm97-lever/expectations.py` | `140bd867e851fe10ff52948de5436bfcc720f07becde0b202a18a10799d3f393` |
+| `confirm97/greenhouse/captures.json` | `cfb1db4ba7c9de2f313fe16b7259ca16b72939f6c204479031a3705ad31acfe5` |
+| `confirm97/ashby/captures.json` | `d7abade57d6c8d1e90cbc30ee8a80e01c6916f30ad7e40c8c05c120b4a57c350` |
+| `confirm97/lever/captures.json` | `121f70253c725121bcff7ae6ee029af0432d51c6bd4048be0f0d030950dc472c` |
+| `keys/confirm97-greenhouse/verdicts.json` | `77abae135db430daa17aca8f7cae9ffa7d9dfce71727610933339241dfbe43c8` |
+| `keys/confirm97-ashby/verdicts.json` | `55770bf366c085e880de2f32055f7e4c42f27515cfc6a5f6039cbf300e5c6799` |
+| `keys/confirm97-lever/verdicts.json` | `f80cba9680e0e63d627701a8617d9e991d92375060f92eb22dc9f1d10c03c7c1` |
+| `audits/confirm97-{greenhouse,ashby,lever}-sample.json` | `2df350a0…`, `b9502f83…`, `a275e2a6…` |
+| `audits/confirm97-{greenhouse,ashby,lever}-third.py` | `393f7beb…`, `7c70684c…`, `f86146e7…` |
+| `audits/confirm97-{greenhouse,ashby,lever}-verdicts.json` | `6eee3bf8…`, `7fbbfd1c…`, `98a77884…` |
+
+## CONFIRM-97: frozen and ready to score
+
+Nothing in it changes from here. Scored once, pooled, at the first pinned ApplyPilot head carrying G1, after this
+session reviews the G1 runner diff and the FROZEN_RUNNER re-pin is logged in `sealed/` and `dev2/` PIN_LOGs. Per ATS
+and overall, with automatic %, totals only to ApplyPilot, "gate-informed fix G1" named.
+
+| ATS | Corpus | Keys (all frozen) | Expected claims (key) | Projected claims (run 1 rate) |
+| --- | --- | --- | ---: | ---: |
+| Greenhouse | DEV-2 check recapture (`672b025b…`) + `confirm97/greenhouse` | `8022faa4…` + `1f9c4999…` | 356 + 229 = 585 | 376 |
+| Ashby | DEV-2 check recapture (`404bea90…`) + `confirm97/ashby` | `5faf2617…` + supplement `fc050507…` + `c1c54d75…` | 193 + 41 = 234 | 325 |
+| Lever | DEV-2 check recapture (`12d4c3c0…`) + `confirm97/lever` | `5b6c8b14…` + supplement `5614e2a8…` + `140bd867…` | 351 + 57 = 408 (265 off submit-on-load pages) | 321 |
+
+The formal 97% reading needs ≥300 scored claims per ATS **in that run**. If live drift leaves an ATS under 300, the
+score is reported as is, with the shortfall, and nothing is added to that score afterwards.

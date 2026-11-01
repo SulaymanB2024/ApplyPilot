@@ -1,0 +1,252 @@
+{
+ "part": "confirm97-greenhouse",
+ "settled_key_sha256": "1f9c4999557775efcbaead7b605cc04666e1ba200d44bc048757c4064939952b",
+ "seed": "1f9c4999557775ef",
+ "rows_in_key": 305,
+ "rows": [
+  [
+   "c97-g01",
+   "degree"
+  ],
+  [
+   "c97-g01",
+   "discipline"
+  ],
+  [
+   "c97-g01",
+   "how would you describe your racial/ethnic background?"
+  ],
+  [
+   "c97-g01",
+   "location (city)"
+  ],
+  [
+   "c97-g01",
+   "will you now or in the future require sponsorship for employment visa status?"
+  ],
+  [
+   "c97-g02",
+   "are you hispanic/latino?"
+  ],
+  [
+   "c97-g02",
+   "degree"
+  ],
+  [
+   "c97-g02",
+   "do you now or will you in the future require immigration sponsorship to work at c3 ai?"
+  ],
+  [
+   "c97-g02",
+   "how did you hear about c3 ai?"
+  ],
+  [
+   "c97-g02",
+   "last name"
+  ],
+  [
+   "c97-g02",
+   "linkedin profile"
+  ],
+  [
+   "c97-g03",
+   "start date month"
+  ],
+  [
+   "c97-g03",
+   "where are you currently located?"
+  ],
+  [
+   "c97-g04",
+   "do you have a preferred name, other than the name indicated above? if yes, please indicate that name below."
+  ],
+  [
+   "c97-g04",
+   "finally, for akuna's future planning purposes, select which part of the title \"quantitative developer & strategist\" resonates more with you as you think about your skills, interests, and career goals. we appreciate your feedback!"
+  ],
+  [
+   "c97-g04",
+   "have you applied to this role at akuna previously?"
+  ],
+  [
+   "c97-g04",
+   "have you ever applied to a full time or internship position with akuna in the past?"
+  ],
+  [
+   "c97-g04",
+   "if you are an undergraduate considering a master's degree following graduation, when is your potential master\u2019s graduation date?"
+  ],
+  [
+   "c97-g04",
+   "if you selected 'other', please list your university"
+  ],
+  [
+   "c97-g04",
+   "what is your gpa?"
+  ],
+  [
+   "c97-g05",
+   "first name"
+  ],
+  [
+   "c97-g05",
+   "how would you describe your gender identity?"
+  ],
+  [
+   "c97-g05",
+   "website"
+  ],
+  [
+   "c97-g06",
+   "gender"
+  ],
+  [
+   "c97-g06",
+   "if referred by an optiver employee or optiver intern, please provide their name."
+  ],
+  [
+   "c97-g06",
+   "please confirm your current degree graduation time frame."
+  ],
+  [
+   "c97-g06",
+   "sponsorship requirements"
+  ],
+  [
+   "c97-g06",
+   "terms and conditions"
+  ],
+  [
+   "c97-g06",
+   "we will only consider you for one role/location at a time. therefore, if you are interested in multiple roles, please submit an application for your first preference only."
+  ],
+  [
+   "c97-g06",
+   "what is your availability to start full-time employment (month and year)?"
+  ],
+  [
+   "c97-g07",
+   "are you currently authorized to work in the united states?"
+  ],
+  [
+   "c97-g07",
+   "how did you hear about us?"
+  ],
+  [
+   "c97-g07",
+   "ideal start date in office"
+  ],
+  [
+   "c97-g07",
+   "please specify"
+  ],
+  [
+   "c97-g07",
+   "resume/cv"
+  ],
+  [
+   "c97-g07",
+   "what intern season are you interested in?"
+  ],
+  [
+   "c97-g07",
+   "what year will you graduate?"
+  ],
+  [
+   "c97-g08",
+   "are you willing to relocate to the preferred primary location of the position?"
+  ],
+  [
+   "c97-g08",
+   "by submitting your application, you acknowledge and agree that you have read, understand, and agree to the terms of our candidate privacy notice, which can be found below. please select \"acknowledge\" below to signify that you have read and understand this notice."
+  ],
+  [
+   "c97-g08",
+   "do you currently work for an oncology data provider, emr company, biopharma company, contract research organization (cro), or oncoemr customer?"
+  ],
+  [
+   "c97-g08",
+   "do you now, or will you in the future, require sponsorship to work in the united states? (e.g. f-1, opt-ead, h-1b, etc.)"
+  ],
+  [
+   "c97-g08",
+   "have you ever worked for flatiron health before?"
+  ],
+  [
+   "c97-g08",
+   "note to california residents"
+  ],
+  [
+   "c97-g08",
+   "our office has a 3 day in office expectation. are you able to meet this requirement?"
+  ],
+  [
+   "c97-g08",
+   "phone"
+  ],
+  [
+   "c97-g08",
+   "resume/cv"
+  ],
+  [
+   "c97-g09",
+   "as we are majority owned by tencent, we would like to know if you have worked for tencent or a company owned or otherwise affiliated with tencent within the last 12 months."
+  ],
+  [
+   "c97-g09",
+   "at the time of applying, are you 18 years of age or older?"
+  ],
+  [
+   "c97-g09",
+   "degree"
+  ],
+  [
+   "c97-g09",
+   "email"
+  ],
+  [
+   "c97-g09",
+   "end date month"
+  ],
+  [
+   "c97-g09",
+   "first name"
+  ],
+  [
+   "c97-g09",
+   "in which language(s) are you business fluent?"
+  ],
+  [
+   "c97-g09",
+   "please list the names of any and all friends, family or significant others who currently (or have in the last year) work at riot games"
+  ],
+  [
+   "c97-g09",
+   "preferred first name"
+  ],
+  [
+   "c97-g09",
+   "school"
+  ],
+  [
+   "c97-g09",
+   "twitter url"
+  ],
+  [
+   "c97-g10",
+   "end date month"
+  ],
+  [
+   "c97-g10",
+   "resume/cv"
+  ],
+  [
+   "c97-g10",
+   "start date year"
+  ],
+  [
+   "c97-g10",
+   "what year of school are you currently in (sophomore, junior, senior, masters)?"
+  ]
+ ]
+}
