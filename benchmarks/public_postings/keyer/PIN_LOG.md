@@ -963,3 +963,8 @@ Notes, none blocking:
 pin in `sealed/PIN_LOG.md` and `dev2/PIN_LOG.md`, and runs the suite green, including the pin test. It then proposes
 the scoring pin (head, runtime hash, applicant, flags) to the review. CONFIRM-97 is scored once at that head, with
 "gate-informed fix G1" named.
+
+**Score held (review, 11-01 21:24 CST).** The review accepted the G1 runner review and holds the pooled CONFIRM-97 score,
+even after ApplyPilot's re-pin: fleet goal G2 (`claude-managed/GOALS-20261101.md`) pauses scoring until Sulayman has
+used ApplyPilot on ten real postings (due Mon 11-02 20:00). The review sends the go; until then nothing is run or
+scored, and CONFIRM-97 stays frozen as logged.
