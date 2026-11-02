@@ -916,3 +916,50 @@ and overall, with automatic %, totals only to ApplyPilot, "gate-informed fix G1"
 
 The formal 97% reading needs ≥300 scored claims per ATS **in that run**. If live drift leaves an ATS under 300, the
 score is reported as is, with the shortfall, and nothing is added to that score afterwards.
+
+## G1 runner review (keyer, 11-01 20:34 CST, the review's 04:02 condition): PASS
+
+ApplyPilot sent G1 for review after Sulayman typed "Yes, apply G1" in its session. Fork `claude/coverage-20261028`:
+`1cdf7f4` (G1, `upload_allowed()`) and `77918bf` (`representative_screenshot()`, the second fragility as its own
+change), on top of `5823e26` (the CONFIRM-97 captures). `git diff 8737503 77918bf` touches only
+`benchmarks/public_postings/run_hosted.py` and `tests/test_hosted_benchmark.py` (plus the captures). `run_hosted.py`
+25de7de5… → `0621a4acea365fc4cd378fbc6b0756998e42ca018c8589643bb7e959e7351139` (checked). The key was frozen
+first (`94cc82a`), so reading the runner can't touch it; no fill-path module was read.
+
+What was checked:
+- **The old gate's cases are unchanged:** outside the fill window or without an active ledger → refused; a complete
+  snapshot with attempts > 0 → refused; complete with 0 → allowed. Every newly allowed upload goes through the
+  evidence path, which is `network_clean_evidence`'s rule (the final verdict's, unchanged) checked at the upload:
+  every current frame with counters, all zero; no planned or written frame among detached or navigated ones (or an
+  unknown origin); form actions readable in every frame, else refused; no `looks_like_submit` request; no document
+  POST or document navigation to a form action (locally fulfilled 204s excepted, as in the final verdict); every
+  response allowlisted or locally generated. Each decision and its reason are recorded (`upload_decisions`).
+- **Re-arming can't hide an attempt:** `GUARD_SCRIPT` reuses `window.__applypilotGuardCounts` (defined non-writable,
+  non-configurable), so re-arming a live document keeps its counts; only a new document starts at 0, and a new
+  document is always a recorded navigation during the window.
+- **Re-arm before the complete check:** probed live (Chromium via Playwright, the runner imported read-only from
+  ApplyPilot's clean checkout at `77918bf`). A frame attached during the window with no `src`, `about:blank` or
+  `srcdoc` is armed by the init script and recorded as navigated, so it always takes the evidence path. The complete
+  path therefore behaves as the old gate. No change asked.
+- **Safety verdict and scoring unchanged:** `posting_safety`, `safety_invariants_met` (all postings `posting_safe`)
+  and every field `score_run.py` reads are untouched; `upload_decisions` and `screenshot_error` are new record fields
+  the scorer ignores. A screenshot failure no longer ends the process and can't make a posting safe or unsafe.
+- **Tests, run here:** `tests/test_hosted_benchmark.py` at `77918bf`: 36 passed, 1 failed, and the failure is the
+  pin-bytes test (`0621a4ac…` vs `25de7de5…`) until the re-pin. ApplyPilot reports the full suite at 1,084 passed with
+  the same 1 failure.
+
+Notes, none blocking:
+1. Acted frames are matched by origin path, so a cycling `about:blank` widget refuses uploads when the planned form
+   itself lives in `about:blank` (seen in the probe). That's a conservative refusal (fewer claims, never an unsafe
+   upload), and real ATS forms are served from https origins.
+2. The evidence path inherits one limit of the final verdict: form actions are read from current frames, so a GET
+   navigation to the action of a form in a frame that has since detached isn't matched. The fail-closed route still
+   keeps it from any server.
+3. The new path (`frame_changed_network_clean`) hasn't run live yet: no widget cycled in ApplyPilot's studyable
+   rerun (10/10 took `guard_complete`). The CONFIRM-97 score reports upload-decision counts by reason per ATS, so
+   its first live use is visible.
+
+**Conditions before any score:** ApplyPilot re-pins `FROZEN_RUNNER` to `0621a4ac…` in `run_cloud_hosted.py`, logs the
+pin in `sealed/PIN_LOG.md` and `dev2/PIN_LOG.md`, and runs the suite green, including the pin test. It then proposes
+the scoring pin (head, runtime hash, applicant, flags) to the review. CONFIRM-97 is scored once at that head, with
+"gate-informed fix G1" named.
