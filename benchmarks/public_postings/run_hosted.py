@@ -404,6 +404,20 @@ def upload_allowed(page: Any, detached: list[str], navigated: list[str], network
     return True, "frame_changed_network_clean"
 
 
+def representative_screenshot(page: Any, engine: Any, field: FieldState) -> tuple[bytes | None, str | None]:
+    """The evidence screenshot at a claimed field, or why it couldn't be taken.
+
+    The field can detach after its audit (a re-render). The screenshot is evidence
+    only, so an error is returned for the record and a later posting supplies it,
+    rather than the exception ending the whole run.
+    """
+    try:
+        engine._scroll_to_field(engine._frame(field), field.selector)
+        return page.screenshot(full_page=False), None
+    except Exception as exc:
+        return None, type(exc).__name__ + ":" + clean_text(str(exc), 200)
+
+
 def frame_state(page: Any) -> tuple[tuple[int, str, tuple[tuple[str, int], ...] | None], ...]:
     """Return identities, documents and exact counters for the current frame tree."""
     state = []
@@ -877,14 +891,15 @@ def main() -> None:
                     form_actions.add("unreadable")
             acted_frames = planned_frames | {origin_path(action.field.frame_url) for _engine, items in claims
                                              for action in items}
+            screenshot_error = None
             if audits and not screenshots:
                 # One fixed-order representative keeps the evidence export small;
                 # every posting and full control/readback record remains measured.
                 first_engine, first_claims = next((engine, items) for engine, items in claims if items)
-                first_engine._scroll_to_field(first_engine._frame(first_claims[0].field), first_claims[0].field.selector)
-                image = page.screenshot(full_page=False)
-                screenshots.append({"ats": job["ats"], "benchmark_id": job["benchmark_id"],
-                    "sha256": hashlib.sha256(image).hexdigest(), "base64": base64.b64encode(image).decode()})
+                image, screenshot_error = representative_screenshot(page, first_engine, first_claims[0].field)
+                if image is not None:
+                    screenshots.append({"ats": job["ats"], "benchmark_id": job["benchmark_id"],
+                        "sha256": hashlib.sha256(image).hexdigest(), "base64": base64.b64encode(image).decode()})
             application_id = assistant.track(plan, tracker)
             correct = sum(bool(audit["correct"]) for audit in audits)
             blocked = gate or load_error or run.get("blocked") or (None if final_fields else "no_visible_application_controls")
@@ -931,7 +946,7 @@ def main() -> None:
                 "pipeline_error": run.get("pipeline_error"), "guard_at_error": run.get("guard_at_error"),
                 "discovery_errors": run.get("discovery_errors"),
                 "in_flight": run.get("in_flight"),
-                "upload_decisions": upload_decisions,
+                "upload_decisions": upload_decisions, "screenshot_error": screenshot_error,
                 "preflight_readiness": readiness,
                 "counter_window": "immediately before first synthetic value write through final same-engine audits",
                 "network_ledger": [{key: value for key, value in entry.items() if key != "_url"} for entry in network.values()],

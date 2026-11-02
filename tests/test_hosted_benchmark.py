@@ -581,3 +581,17 @@ def test_upload_gate_re_arms_and_counts_a_widget_frame_added_after_the_guard(bro
     widget.eval_on_selector("#widget", "form => form.requestSubmit()")
     assert run_hosted.upload_allowed(page, [], navigated, {}, set(), FORM_FRAME) == (False, "submit_attempt_counted")
     context.close()
+
+
+def test_the_evidence_screenshot_survives_a_field_that_detached_after_its_audit(browser) -> None:
+    context = browser.new_context()
+    page = context.new_page()
+    page.set_content('<label for="phone">Phone</label><input id="phone" type="tel">')
+    engine = run_hosted.AutofillEngine(page, run_hosted.AutofillSettings(dry_run=False, render_timeout_ms=500))
+    field = engine.discover()[0]
+    image, error = run_hosted.representative_screenshot(page, engine, field)
+    assert image and error is None
+    page.locator("#phone").evaluate("element => element.remove()")
+    image, error = run_hosted.representative_screenshot(page, engine, field)
+    assert image is None and error.startswith(("TimeoutError:", "Error:"))
+    context.close()
