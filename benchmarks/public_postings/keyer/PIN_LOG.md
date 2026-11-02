@@ -1048,3 +1048,25 @@ Scored once (`scores/confirm97-4c89324.json`, totals only; all 8 frozen key hash
   for ApplyPilot: Greenhouse 389/396 (98.2%), Lever 329/332 (99.1%), Ashby unchanged.
 - Run 2 (`0f03737`) for reference: A 98.9%, G 98.8%, L 98.8% on 278/173/246 claims, with 10 postings stopped by the upload
   class.
+
+## Gate-informed fixes G2–G8 (disclosed 11-01 23:28 CST, on Sulayman's choice)
+
+After the CONFIRM-97 score, Sulayman typed in the keyer session "NO IT NEEDS TO BE AS ACCURATE AS POSSIBLE". Asked
+what that meant for the keyer, he chose "Push ApplyPilot higher". So the 16 wrong claims went to ApplyPilot and the review
+as failure classes only: `claude-managed/applypilot-assist/CONFIRM97-failure-classes.md`, SHA-256 `6476800cce98aecdb592863bf95ca46d1984539f9496132bfc6324c306c16638`.
+
+| # | Class (claims) | Disclosed | Withheld |
+| --- | --- | --- | --- |
+| G2 | component address field given the whole address (3) | the class and the rule (section 3 components) | posting ids, employers, per-ATS split, verbatim labels, answers |
+| G3 | free-text "where are you located" field given city, state, country (3) | class, rule (section 3 City text answer) | as above |
+| G4 | links written where the rules leave them blank, or X where the label leads with GitHub (4) | class, rules 2.4 / 2.7 / section 3 GitHub | as above |
+| G5 | a value written into a row the rules leave for review (2) | class, rules 2.7 / 2.11 | as above |
+| G6 | optional opt-in box explicitly unchecked (2) | class, rules 2.5 / 1.7, and that the scorer counts the write | as above |
+| G7 | multi-select re-rendered before readback, claim unverified (1) | class (verification, not rules) | as above |
+| G8 | named non-US country sponsorship answered "Yes" (1) | class; flagged as a v5 rules question for the review, not a fill fix | as above |
+
+**Consequences, fixed now:** DEV-2 check and CONFIRM-97 are informed sets from here. Any later score on them names every
+G-fix its head carries, as G1 is named, and is a regression check, not an unseen-employer measure. A formal re-measure of
+97% before Sealed-2 needs a fresh check set from employers new to every set, drawn, captured, keyed and audited the same
+way, when the review or Sulayman asks. Sealed-2 stays sealed for the 99% gate. No key changes: the frozen keys stay as
+frozen, and G8 waits for the review's v5 ruling.
