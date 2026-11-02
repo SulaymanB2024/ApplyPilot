@@ -1113,3 +1113,143 @@ logged there. Two blind keys per chunk (key 1 Opus, key 2 Sonnet), packets of at
 packets`), rules v4 + v4a–e (`KEYER_v4e.md`). Every dispute and every office or location row goes to an unlabelled
 adjudicator (`ADJUDICATE_v4e.md`), v4b marks are applied in `settle`, then a seeded 20% third key per ATS with a 10%
 shared-error check, adjudicated, freeze at ≥98%. Keys go in `keys/dev3-<ats>`.
+
+### DEV-3 draw (11-01 23:36 CST), logged and pushed before any capture
+
+`dev3_draw.py` as pinned (`92c1ea7f…`, rule commit `7bb66cc` pushed first). The scratch copies of the exclusion files
+were gone after a restart, so they were rebuilt from ApplyPilot `8737503` (and `heldout/` from
+`fork/applypilot-canonical-review-20261028`). All 28 match CONFIRM-97's logged hashes; CONFIRM-97's three
+`captures.json` were added. Boards read 23:33:56–23:35 CST (`dev3/fetch.json`): 165 reachable, 134 not found, 18
+skipped as excluded (CONFIRM-97's captured employers among them). Draw run 23:36:12 CST. Each seed is reproduced from
+`dev3/pool.json`. Recorded employer names follow CONFIRM-97's rule; none is in the exclusions.
+
+| File | SHA-256 |
+| --- | --- |
+| `dev3/draw.json` | `4ed9c4503c83f6a0faa9a0cbab0f5ac45349aadbd1d592e0f60ebde732ec4b03` |
+| `dev3/fetch.json` | `9cea8e7aeed188eecc1945cf802e03290b1bf7d0f9608719fa01af6057ecf17e` |
+| `dev3/pool.json` | `b73bf6ca5a95d32e62ca6c96df74aaef489b11674e757d8516c89348cb740615` |
+| `dev3/greenhouse/postings.json` | `28f8411de333116a89db4f7753d74159bae0880e0768e9bd8ef9f9d4ad186c27` |
+| `dev3/ashby/postings.json` | `f33dffcc228815778d10acbf8f697a452b7602135a23f8d9f968f40fd1051d7a` |
+| `dev3/lever/postings.json` | `9e7dc3821d5302711bef49a532758a321225fa03730c136bbb4ba4b548a7f3a3` |
+
+**Greenhouse**: seed `f8a90426d67a21d5`; pool 994 postings from 52 employers (tier A 44, B 75, C 875); 89 ranked. Primaries and the first 8 reserves:
+
+| Id | Role | Tier | Employer | Title | Location | URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| `d3-g01` | primary | A | SeatGeek | Software Engineer - Internship | New York, New York | https://job-boards.greenhouse.io/embed/job_app?for=seatgeek&token=8227553 |
+| `d3-g02` | primary | A | DRW | Quantitative Trading Analyst Intern | Chicago, Illinois | https://job-boards.greenhouse.io/embed/job_app?for=drweng&token=7668776 |
+| `d3-g03` | primary | A | Addepar | Product Manager - Early Career, AI Platform | New York, NY | https://job-boards.greenhouse.io/embed/job_app?for=addepar1&token=8910404002 |
+| `d3-g04` | primary | A | Formlabs | Robotic Systems Integration Engineer - Entry Level (SLA & SLS)    | Boston, MA | https://job-boards.greenhouse.io/embed/job_app?for=formlabs&token=8241436 |
+| `d3-g05` | primary | A | Relativity Space | Vehicle Structures Engineer I - 2026 Graduate | Long Beach, California, United States | https://job-boards.greenhouse.io/embed/job_app?for=relativity&token=8600166002 |
+| `d3-g06` | primary | A | Twitch | Undergrad Software Engineering Intern (Grad Year: Spring 2028) | San Francisco, CA | https://job-boards.greenhouse.io/embed/job_app?for=twitch&token=8886748002 |
+| `d3-g07` | primary | A | Oscar Health | Strategic Insights Associate, Data Analytics | New York, New York, United States | https://job-boards.greenhouse.io/embed/job_app?for=oscar&token=8249773 |
+| `d3-g08` | primary | A | Point72 | 2027 Summer Internship - MS/PhD Data Scientist, Proprietary Research | New York, NY | https://job-boards.greenhouse.io/embed/job_app?for=point72&token=8885299002 |
+| `d3-g09` | primary | A | Hudson River Trading | Junior Trading Systems Engineer | Chicago, Illinois, United States; Dublin, Ireland; London, United Kingdom; New York, NY, U | https://job-boards.greenhouse.io/embed/job_app?for=wehrtyou&token=8046074 |
+| `d3-g10` | primary | A | The Trade Desk | FP&A Associate Manager, Product Finance | Bellevue; New York; San Francisco; Seattle | https://job-boards.greenhouse.io/embed/job_app?for=thetradedesk&token=5182489007 |
+| `d3-g11` | primary | A | Hudl | Workplace Operations Intern | Lincoln, NE, United States | https://job-boards.greenhouse.io/embed/job_app?for=hudl&token=8279469 |
+| `d3-g12` | primary | B | Zocdoc | Sales Associate, Enterprise | New York, NY | https://job-boards.greenhouse.io/embed/job_app?for=zocdoc&token=8325400 |
+| `d3-g13` | primary | B | Betterment | Compliance Associate | Betterment HQ - New York City | https://job-boards.greenhouse.io/embed/job_app?for=betterment&token=8327765 |
+| `d3-g14` | primary | B | Peloton | Distribution Center Associate | Linden, New Jersey | https://job-boards.greenhouse.io/embed/job_app?for=peloton&token=8203992 |
+| `d3-g15` | primary | B | BitGo | Associate - Listings & Ecosystem Development | New York, United States | https://job-boards.greenhouse.io/embed/job_app?for=bitgo&token=7907250002 |
+| `d3-g16` | primary | B | Checkr | Customer Support Associate | Nashville, Tennessee, United States | https://job-boards.greenhouse.io/embed/job_app?for=checkr&token=8238114 |
+| `d3-g17` | primary | B | Stitch Fix | Associate Planner | Remote, USA | https://job-boards.greenhouse.io/embed/job_app?for=stitchfix&token=8249847 |
+| `d3-g18` | primary | B | Motional | Associate Autonomous Vehicle Technician | Las Vegas, Nevada, United States | https://job-boards.greenhouse.io/embed/job_app?for=motional&token=8041404003 |
+| `d3-g19` | primary | B | Mixpanel | Strategic Finance Associate, GTM | New York City, US (Hybrid) | https://job-boards.greenhouse.io/embed/job_app?for=mixpanel&token=8075972 |
+| `d3-g20` | primary | B | Box | Associate Technical Consultant | Redwood City, CA, United States, San Francisco, CA, United States | https://job-boards.greenhouse.io/embed/job_app?for=boxinc&token=8328785 |
+| `d3-g21` | primary | B | Flow Traders | Quantitative Trading Intern Summer 2027 | New York | https://job-boards.greenhouse.io/embed/job_app?for=flowtraders&token=8047166 |
+| `d3-g22` | primary | B | Instacart | Sales Associate | United States - Remote | https://job-boards.greenhouse.io/embed/job_app?for=instacart&token=7572155 |
+| `d3-g23` | primary | B | Squarepoint Capital | Corporate Access Associate  | New York | https://job-boards.greenhouse.io/embed/job_app?for=squarepointcapital&token=8275206 |
+| `d3-g24` | primary | C | Dropbox | Account Executive | Remote - US: Select locations | https://job-boards.greenhouse.io/embed/job_app?for=dropbox&token=8159652 |
+| `d3-g25` | primary | C | Squarespace | Software Engineer - Java | New York City | https://job-boards.greenhouse.io/embed/job_app?for=squarespace&token=7114097 |
+| `d3-g26` | reserve | C | Coursera | Large Enterprise Account Executive  | United States | https://job-boards.greenhouse.io/embed/job_app?for=coursera&token=6227264004 |
+| `d3-g27` | reserve | C | Komodo Health | Account Executive - AVP, Sales (Tech Partnerships) | United States | https://job-boards.greenhouse.io/embed/job_app?for=komodohealth&token=8422588002 |
+| `d3-g28` | reserve | C | Nextdoor | Machine Learning Engineer - Ads | US Remote | https://job-boards.greenhouse.io/embed/job_app?for=nextdoor&token=6005888 |
+| `d3-g29` | reserve | C | Bungie | Investment Designer (Contract) | United States, Remote | https://job-boards.greenhouse.io/embed/job_app?for=bungie&token=6193602004 |
+| `d3-g30` | reserve | C | May Mobility | Autonomous Vehicle Operations Specialist  | Atlanta, GA - Onsite | https://job-boards.greenhouse.io/embed/job_app?for=maymobility&token=8755629002 |
+| `d3-g31` | reserve | C | Calendly | Full Stack Engineer - Trust and Safety | Remote - US | https://job-boards.greenhouse.io/embed/job_app?for=calendly&token=8895903002 |
+| `d3-g32` | reserve | C | Doximity | Business Intelligence Analyst (Contractor) | San Francisco, CA or Remote (U.S.) | https://job-boards.greenhouse.io/embed/job_app?for=doximity&token=8262005 |
+| `d3-g33` | reserve | C | Sprout Social | Account Executive, Mid Market | Chicago, IL | https://job-boards.greenhouse.io/embed/job_app?for=sproutsocial&token=8148178 |
+
+**Ashby**: seed `b0958c5287385ef1`; pool 438 postings from 51 employers (tier A 3, B 11, C 424); 95 ranked. Primaries and the first 8 reserves:
+
+| Id | Role | Tier | Employer | Title | Location | URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| `d3-a01` | primary | A | Rho | Payment Operations Associate | San Francisco; Salt Lake City | https://jobs.ashbyhq.com/rho/0666c289-991f-42d1-9fb1-ca90390b0546/application |
+| `d3-a02` | primary | A | Middesk | Data Operations Associate | New York; San Francisco | https://jobs.ashbyhq.com/middesk/e36fdd06-7b06-4616-b8bf-e0e940b15ab3/application |
+| `d3-a03` | primary | B | Rogo | Deployment Associate, NYC | New York City | https://jobs.ashbyhq.com/rogo/40165ff0-e95f-4c84-841b-b2a27b4cbe17/application |
+| `d3-a04` | primary | B | Eight Sleep | Security & IT Intern | Remote - US; San Francisco; New York City | https://jobs.ashbyhq.com/eightsleep/0ae8cdbe-8100-4f59-b702-16d836ab5550/application |
+| `d3-a05` | primary | C | Supabase | Video Producer (San Francisco, CA) | Remote, San Francisco, CA | https://jobs.ashbyhq.com/supabase/05226c15-0501-4559-833d-3815fdf01f56/application |
+| `d3-a06` | primary | C | Elicit | Growth | Oakland, CA (or remote within US timezones) | https://jobs.ashbyhq.com/elicit/dc47c11d-640c-49a2-9c07-7fedbe4de899/application |
+| `d3-a07` | primary | C | Unify | Account Executive | San Francisco Office; New York Office | https://jobs.ashbyhq.com/unify/135f6779-a49c-448e-bf1d-fd8d55189478/application |
+| `d3-a08` | primary | C | Resend | Software Engineer, Developer Tools | Americas | https://jobs.ashbyhq.com/resend/53d3710a-2d55-42ac-ba90-cdfd306bf560/application |
+| `d3-a09` | primary | C | Ambience Healthcare | National Strategic Account Executive  | Remote - US | https://jobs.ashbyhq.com/ambiencehealthcare/99e23425-8ea7-4b5e-8979-953fbbe0e109/application |
+| `d3-a10` | primary | C | Prefect | Developer Success Engineer | Remote | https://jobs.ashbyhq.com/prefect/515cc394-1a2e-492d-a80d-f569185501f5/application |
+| `d3-a11` | primary | C | Ollama | Software Engineer, Apps & Agents | Palo Alto | https://jobs.ashbyhq.com/ollama/06defc75-e0d5-4326-875f-87a8e2f96c92/application |
+| `d3-a12` | primary | C | Orb | Software Engineer, Entitlements & Spend Platform - San Francisco HQ | HQ-San Francisco | https://jobs.ashbyhq.com/orb/bb6bd921-33f0-40d3-bd12-9f1d9371e30b/application |
+| `d3-a13` | primary | C | Anyscale | Customer Engineer, Infrastructure | San Francisco | https://jobs.ashbyhq.com/anyscale/1466478e-9797-4318-bdca-bb1ae5798d52/application |
+| `d3-a14` | primary | C | Vanta | Sales Development Representative, Enterprise | San Francisco, CA | https://jobs.ashbyhq.com/vanta/c4652ceb-a50d-4dad-ab08-a386617a53f5/application |
+| `d3-a15` | primary | C | Deepgram | Product Designer II | USA - Remote | https://jobs.ashbyhq.com/deepgram/790f9a3f-82e8-4c55-995b-8ccb95d6eff9/application |
+| `d3-a16` | primary | C | Speak | Bilingual Actor - Korean - English | Los Angeles | https://jobs.ashbyhq.com/speak/441f4623-e137-4c3f-bc5d-f124a0c229f7/application |
+| `d3-a17` | primary | C | MotherDuck | Software Engineer - Database | New York City | https://jobs.ashbyhq.com/motherduck/111fd8f5-a8ad-4aa4-937f-79da7c2184db/application |
+| `d3-a18` | primary | C | Tavus | Conversational Modelling Research Engineer  | Remote | https://jobs.ashbyhq.com/tavus/c946e261-5180-4038-925f-9597def4a07c/application |
+| `d3-a19` | primary | C | Materialize | Enterprise Account Executive | New York/ Remote | https://jobs.ashbyhq.com/materialize/2be66dc2-49d5-4c5a-87e2-ebca4a4bec3a/application |
+| `d3-a20` | primary | C | Uniswap Labs | Workplace Experience Coordinator | New York | https://jobs.ashbyhq.com/uniswap/514422a7-95d1-401f-bb21-a1bbb6e82f73/application |
+| `d3-a21` | primary | C | Dust | Partnerships Solutions Engineer  | New York | https://jobs.ashbyhq.com/dust/7207f358-42a5-4c4d-b7ee-142b1d9dba04/application |
+| `d3-a22` | primary | C | Secureframe | Software Engineer | New York, NY | https://jobs.ashbyhq.com/secureframe/d0eab30c-d693-4fa7-8cae-597cc052c2ac/application |
+| `d3-a23` | primary | C | Astronomer | Enterprise Account Executive, Financial Services  | New York City | https://jobs.ashbyhq.com/astronomer/5d614f5b-8fa0-43fc-9c0f-cf98df24081f/application |
+| `d3-a24` | primary | C | WRITER | Strategic account executive (East) | New York City, NY; Atlanta, GA; Jersey City, NJ; Stamford, CT; Boston, MA; Philadelphia, P | https://jobs.ashbyhq.com/writer/966d53db-55cc-48b3-9e0e-0e3643976408/application |
+| `d3-a25` | primary | C | Roboflow | Machine Learning Engineer - Inference Maintainer & Developer Experience | NY, SF or Remote | https://jobs.ashbyhq.com/roboflow/31f1e901-483c-4ee5-a427-65b849fc8b32/application |
+| `d3-a26` | primary | C | Alchemy | Accounts Payable Accountant (Remote) | San Francisco; Remote | https://jobs.ashbyhq.com/alchemy/e8815463-ee2b-4fb8-bb18-4890866dc61a/application |
+| `d3-a27` | primary | C | Reducto | Brand Designer | San Francisco Office | https://jobs.ashbyhq.com/reducto/c12a5607-6e61-4606-81ad-9857dce381f0/application |
+| `d3-a28` | primary | C | Gumloop | Video Content Producer | San Francisco Office | https://jobs.ashbyhq.com/gumloop/f9723d22-f1b9-4155-90f6-d06daf61a60c/application |
+| `d3-a29` | primary | C | Character.AI | Software Engineer, Applied ML (Discovery, Recommendation & Search) | Redwood City, CA | https://jobs.ashbyhq.com/character/3cfa1472-4f6d-46fa-bd08-f6de0833a53f/application |
+| `d3-a30` | primary | C | Clerk | Brand Designer | Remote or In-Office in San Francisco | https://jobs.ashbyhq.com/clerk/22d74851-1657-4dc6-9a44-b81900131486/application |
+| `d3-a31` | primary | C | Docker | Business Development Representative | United States | https://jobs.ashbyhq.com/docker/e82afe97-2ce1-4561-8697-8e281849d0a8/application |
+| `d3-a32` | reserve | C | Circle | Translator, Italian (IT) | Anywhere | https://jobs.ashbyhq.com/circle/47bd8303-1982-424f-bd19-c9c9eceb3a7e/application |
+| `d3-a33` | reserve | C | Anrok | Solutions Engineer, Pre Sales | San Francisco; Salt Lake City; New York City | https://jobs.ashbyhq.com/anrok/40367604-03ac-459e-9ac7-880fa8497f4e/application |
+| `d3-a34` | reserve | C | Modern Treasury | Account Executive | San Francisco; New York | https://jobs.ashbyhq.com/moderntreasury/5bdba57f-d95d-4cf4-84f3-ab6e1fda0240/application |
+| `d3-a35` | reserve | C | ReadMe | Forward Deployed Engineer | Remote, US; San Francisco, CA; Columbus, OH; New York, NY | https://jobs.ashbyhq.com/readme/22b61ced-c1e2-4425-8a0d-231f4ebb3c8c/application |
+| `d3-a36` | reserve | C | Zapier | Account Executive, Mid Market | NAMER | https://jobs.ashbyhq.com/zapier/d4576c10-a27e-47fa-a056-30c898b9e672/application |
+| `d3-a37` | reserve | C | Vapi | Solutions Engineer | New York | https://jobs.ashbyhq.com/vapi/03532365-7180-4999-b534-24595884aeb9/application |
+| `d3-a38` | reserve | C | Render | Software Engineer, Compute Infrastructure | Remote: United States; San Francisco HQ; Remote: Canada | https://jobs.ashbyhq.com/render/af5b6699-2e4a-47de-99f7-664baa738190/application |
+| `d3-a39` | reserve | C | Mintlify | Product Engineer | San Francisco | https://jobs.ashbyhq.com/mintlify/e75e8952-9c32-4d33-abf7-9926d54e1e73/application |
+
+**Lever**: seed `0f5b9ac2d25adc19`; pool 1,535 postings from 29 employers (tier A 53, B 0, C 1,482); 49 ranked. Primaries and the first 8 reserves:
+
+| Id | Role | Tier | Employer | Title | Location | URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| `d3-l01` | primary | A | Deploy | Associate, Media & Sports | San Francisco | https://jobs.lever.co/hive/6be2e557-efdc-4eb3-9e55-fc374da650f8/apply |
+| `d3-l02` | primary | A | Contact Government Services, LLC | Efficiency and Automation Analyst (EAA) – Junior | Washington, DC | https://jobs.lever.co/cgsfederal/c15ce20d-ef9d-47e9-9257-1e27a608433b/apply |
+| `d3-l03` | primary | A | GMO | Portfolio Operations Associate | Boston, MA | https://jobs.lever.co/gmo/e57ebe00-8bef-4d1b-a7c0-a78455ad7892/apply |
+| `d3-l04` | primary | A | TSTC | Junior Analyst | Springfield, VA | https://jobs.lever.co/totalsystech/2e86c4f2-c19f-41e0-a620-349b3361f80e/apply |
+| `d3-l05` | primary | A | Samba | Associate GTM Recruiter | New York City, New York | https://jobs.lever.co/sambatv/089e555b-566c-45f0-9448-10c15830afbc/apply |
+| `d3-l06` | primary | A | Lyra Health | Training Operations Associate II | United States | https://jobs.lever.co/lyrahealth/73972198-a897-4958-9994-c47898dada2b/apply |
+| `d3-l07` | primary | A | Fi | Strategic Finance Associate | New York, NY | https://jobs.lever.co/fi/38e53368-4e7c-45c7-901b-ba805a90ba4f/apply |
+| `d3-l08` | primary | A | Wing Assistant | Executive Assistant & Founders Associate (Bilingual - LATAM) | Latin America | https://jobs.lever.co/getwingapp/8621f027-3da1-41fa-818a-5cf66faf193f/apply |
+| `d3-l09` | primary | A | Welo Global | Project Perseus / Data Labeling Associate - Portuguese (Brazil) Speakers (Human-in-the-Loop AI) | California; Sunnyvale, CA; San Francisco, CA; Seattle, WA; Redmond, Washington; Burlingame | https://jobs.lever.co/weloglobal/32423991-2b3f-4499-8905-ada86936e4f7/apply |
+| `d3-l10` | primary | A | ERG | Entry Level Engineers/Scientists/Chemists/Technicians | Research Triangle Park, NC; Chapel Hill, NC; Durham, NC; Raleigh, NC | https://jobs.lever.co/erg/e1c34ead-a5f9-4d6d-b686-7d347f2051ae/apply |
+| `d3-l11` | primary | A | PingWind | Junior Software Developer | Multiple Locations | https://jobs.lever.co/pingwind/ec3e48af-4640-416e-b9bf-2a1fbebf6dd3/apply |
+| `d3-l12` | primary | C | PeopleGrove | Client Strategist | Remote | https://jobs.lever.co/peoplegrove/25d3e9ac-2048-4d4f-82ca-6166ccc405a8/apply |
+| `d3-l13` | primary | C | Unison Infrastructure | Caller / Scheduler | United States | https://jobs.lever.co/unisoninfra/3a6cfcd9-473c-4c5c-97ef-5fcd856a3ef8/apply |
+| `d3-l14` | primary | C | Versapay | GTM Engineer | United States (Remote) | https://jobs.lever.co/versapay/3a09e6e5-743d-41f9-9a2d-6f0973aebaa5/apply |
+| `d3-l15` | primary | C | JumpCloud | Account Executive - United States | Denver, CO - Remote | https://jobs.lever.co/jumpcloud/acb03da4-6d71-4ba0-ae3e-3dfb94d6b70c/apply |
+| `d3-l16` | primary | C | Aeva, Inc. | NPI Alignment Engineer | Mountain View, CA | https://jobs.lever.co/aeva/a01723ca-cd49-4129-b438-1ad5c8d836a4/apply |
+| `d3-l17` | primary | C | Ibility | Program Grant Auditor | Washington DC | https://jobs.lever.co/ibility/8fa25f50-63ba-44f8-a6c0-24aeba13c1ce/apply |
+| `d3-l18` | primary | C | Panopto | Sales Development Representative | Remote - US | https://jobs.lever.co/panopto/a2fa73a7-99eb-4301-b60c-488f40c64eac/apply |
+| `d3-l19` | primary | C | Anchorage Digital | Member of Product, Trading | United States | https://jobs.lever.co/anchorage/556cd741-9fb6-439e-8bc4-8de36b0eae27/apply |
+| `d3-l20` | primary | C | Rigetti Computing | Field Engineer: Cryogenics & RF Hardware | Berkeley, CA or Fremont, CA | https://jobs.lever.co/rigetti/0652d8b2-0c1c-419b-9737-9b78ab575a03/apply |
+| `d3-l21` | primary | C | Crypto.com | AI Engineer, Trading Ops & Management | San Francisco | https://jobs.lever.co/crypto/69cd038f-42a4-4484-8276-32aeef2866c8/apply |
+| `d3-l22` | primary | C | Wealthfront | Android Engineer | Palo Alto, CA; Seattle, WA; San Francisco, CA; New York City, NY | https://jobs.lever.co/wealthfront/78d6f6d5-1f08-4d5d-87be-c4250567bfb5/apply |
+| `d3-l23` | primary | C | Dexterity | Field Service Engineer | Redwood City, CA | https://jobs.lever.co/dexterity/0630d2f1-586c-4819-a111-a6188462af3b/apply |
+| `d3-l24` | primary | C | Reveneer | Sales Development Rep (SDR) | Fort Lauderdale, FL | https://jobs.lever.co/reveneer/1c4ffca6-c625-4699-a86d-0add36232f30/apply |
+| `d3-l25` | primary | C | Outreach | Account Executive, Commercial | Seattle, WA | https://jobs.lever.co/outreach/c9d67492-439a-4f98-b9a2-89bd3853d95d/apply |
+| `d3-l26` | primary | C | Level AI | EA and Operations Specialist - Bay Area | Bay Area, California | https://jobs.lever.co/levelai/5f299aa0-d358-43ae-a2a4-58b9ac1d426d/apply |
+| `d3-l27` | primary | C | Metabase | Product Marketer | Remote-US | https://jobs.lever.co/metabase/775faa9d-1c05-42b9-a684-3709a8ac9407/apply |
+| `d3-l28` | reserve | C | Greenlight Financial Technology | Account Executive, Financial Institutions | Atlanta, GA | https://jobs.lever.co/greenlight/f90ad92a-f882-4bec-8a27-cc22d7da843b/apply |
+| `d3-l29` | reserve | C | Olo | Mid-Market Account Executive | NYC or Remote | https://jobs.lever.co/olo/9a3675e4-1606-44af-94d0-cc3006133234/apply |
+| `d3-l30` | reserve | A | Deploy | Associate Product Manager, Deploy Models | San Francisco | https://jobs.lever.co/hive/d5b22ed0-fdd2-4be1-8e6c-b6d734c17986/apply |
+| `d3-l31` | reserve | A | Contact Government Services, LLC | Information Systems Security Manager (ISSM) – Junior | Washington, DC | https://jobs.lever.co/cgsfederal/75185254-dc09-46b7-b520-2b902a95a09c/apply |
+| `d3-l32` | reserve | A | Samba | Business Development Associate | San Francisco, California | https://jobs.lever.co/sambatv/d013c1e0-f181-4274-8457-4bd62aaf456a/apply |
+| `d3-l33` | reserve | A | Welo Global | Project Perseus / Data Labeling Associate - Italian Speakers (Human-in-the-Loop AI) | California; Sunnyvale, CA; San Francisco, CA; Seattle, WA; Redmond, Washington; Burlingame | https://jobs.lever.co/weloglobal/26effb5d-d0ed-4e92-86df-f3bea6b11162/apply |
+| `d3-l34` | reserve | A | ERG | Entry Level Environmental Engineer/Scientist 2026/2027 Career Fair | Fairfax, VA; Washington, DC; Arlington, VA; Alexandria, VA | https://jobs.lever.co/erg/a43d3070-1dda-4e92-894c-cb2ae7bd7c64/apply |
+| `d3-l35` | reserve | A | PingWind | Junior Systems Administrator | Quantico VA | https://jobs.lever.co/pingwind/b0dca662-2862-4b35-bbc5-d7a7405883d5/apply |
