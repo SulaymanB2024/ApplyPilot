@@ -1070,3 +1070,46 @@ G-fix its head carries, as G1 is named, and is a regression check, not an unseen
 97% before Sealed-2 needs a fresh check set from employers new to every set, drawn, captured, keyed and audited the same
 way, when the review or Sulayman asks. Sealed-2 stays sealed for the 99% gate. No key changes: the frozen keys stay as
 frozen, and G8 waits for the review's v5 ruling.
+
+## Rules addendum v4e (review ruling, 11-01 23:33 CST): G8 becomes a rule for sets keyed from now on
+
+`RULES_ADDENDUM_v4e.md`, SHA-256 `381c27e7bf399aab02fb49e67cfd647f8867eceb067c9cc1491bd765d73830d3`. A12: a sponsorship or work-authorization
+question naming a non-US country is keyed from citizenship, residence and authorization facts, not section 3's
+named-country "No". The applicant has US facts only, so "need sponsorship to work in Canada?" → "Yes" and "authorized to
+work in Canada?" → "No". Frozen sets keep their version: DEV-2 check, CONFIRM-97 and Sealed-2 stay v4–v4d and are
+reported as scored. Instructions for keyers and adjudicators that list v4e: `instructions/KEYER_v4e.md`
+(`d457b301213f6b9d…`) and `instructions/ADJUDICATE_v4e.md` (`9e9eff59882204a1…`), the v4d texts with
+addendum E added.
+
+## DEV-3: a fresh unseen check set (review ruling, same night), sizing and draw rule logged before any board is read
+
+**Purpose:** the clean, unseen-employer 97% re-measure, scored once at the first pinned ApplyPilot head carrying G2–G8.
+DEV-2 check and CONFIRM-97 are informed sets now. Sealed-2 stays sealed for the 99% gate.
+
+**Sizing:** each ATS must project ≥330 scored claims on its own, with the most buffer on Ashby. Calibrated on the latest
+run (CONFIRM-97 at `4c89324`), claims per *drawn* posting, so vanished forms and submit-on-load pages are already in the
+rate: Greenhouse 396/30 = 13.20, Ashby 293/25 = 11.72, Lever 332/27 = 12.30.
+
+| ATS | Postings | Projected claims |
+| --- | ---: | ---: |
+| Greenhouse | **25** | 330 |
+| Ashby | **31** | 363 (the most buffer: ≥330 even if 3 more forms vanish) |
+| Lever | **27** | 332 |
+
+**Check after keying, structure only (before any score):** projected claims = each captured open page's scorable
+controls (0 for a page that submits on load) × the latest run's claims per captured scorable control on open pages
+(G 396/809 = 0.489, A 293/483 = 0.607, L 332/649 = 0.512). If an ATS projects under 330, the next reserves in rank
+order are captured and keyed the same way, logged here before capture.
+
+**Draw:** `keyer/dev3_draw.py`, SHA-256 `92c1ea7f464719ae94daaaa7137f6006b52bc546973ae01984fca3c7e36538d1`. It is CONFIRM-97's
+pinned `confirm97_draw.py` (`64264a16…`, same tiers, US rule, exclusions, seed and order) with: counts 25/31/27, ids
+`d3-g01`…, `d3-a01`…, `d3-l01`…; CONFIRM-97's 18 captured postings added to the exclusions (its uncaptured ranked
+reserves are not excluded: ApplyPilot never captured, ran or saw their forms); and a wider Lever list of 96 tokens.
+That's CONFIRM-97's 56 plus 40 boards named in public search results for Lever-hosted early-career postings, with
+staffing aggregators and Lever demo boards left out. Greenhouse (92) and Ashby (129) keep CONFIRM-97's lists.
+
+**Capture, keying, audit:** as CONFIRM-97. ApplyPilot captures read-only in rank order, skip rules and never-drop as
+logged there. Two blind keys per chunk (key 1 Opus, key 2 Sonnet), packets of at most 120 rows (`adjudicated.py
+packets`), rules v4 + v4a–e (`KEYER_v4e.md`). Every dispute and every office or location row goes to an unlabelled
+adjudicator (`ADJUDICATE_v4e.md`), v4b marks are applied in `settle`, then a seeded 20% third key per ATS with a 10%
+shared-error check, adjudicated, freeze at ≥98%. Keys go in `keys/dev3-<ats>`.
