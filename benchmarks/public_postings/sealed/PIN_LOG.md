@@ -83,6 +83,7 @@ without a re-pin, so a sealed run always scores with code the pins name.
 | this commit | `e7e1a9309e7b822e3eb15cccc1c3292663341fbff3ef25a031bfff5c998aa7c0` (unchanged) | `6df78e5bc0f31782ed0ba9cbe2776a82837b543bd2b3626d62589a18a36a7833` | First scorer pin, at 78a0804's location-identity rule |
 | `01089d3` | `25de7de52be45cba27014d3a0d65d4ed58bfc62aa808bd604632b00ed30dc6a0` | `6df78e5b…` (unchanged) | Runner: `--set custom` runs a pinned captures file unscored, so a key held by the keyer session scores it (DEV-2 check) |
 | this commit | `25de7de5…` (unchanged) | `a2290b43c4d494f2a3072900eb873e6a650ac267b24499e0e3ed65018a74cdf6` | Scorer: addendum v4b B1, rows marked `unscorable` leave every numerator and denominator and are counted per ATS (`summary.unscorable`, `by_ats[ats].unscorable`) |
+| this commit | `0621a4acea365fc4cd378fbc6b0756998e42ca018c8589643bb7e959e7351139` | `a2290b43…` (unchanged) | Runner: **gate-informed fix G1** (`1cdf7f4`). A synthetic upload after a widget frame detached or navigated is allowed only on network-clean evidence checked at the upload (`upload_allowed`; every case the old gate decided is unchanged). Also `77918bf`, its own change: an evidence screenshot at a detached field no longer ends the run. Sulayman's yes was typed in the ApplyPilot session (11-01). The review supported it at 04:02, and the keyer's independent review passed (`f4a7f45`, fork `claude/keyer-20261030`). The next DEV-2 check score names G1. |
 
 ## Sealed attempts
 

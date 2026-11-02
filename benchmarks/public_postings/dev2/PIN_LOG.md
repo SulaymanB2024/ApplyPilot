@@ -172,6 +172,29 @@ and free disk is back above the 25 GB floor.
   supplement, totals only. Outputs go to a keyer-owned folder this lane never reads. Each total
   names applicant v3.
 
+## Runner re-pin for gate-informed fix G1 (11-01), logged before any score
+
+Run 2 stopped 10 postings early (Greenhouse 7, Lever 3) with `file upload requires the active network
+guard`. A widget frame (reCAPTCHA or `about:blank`) that detached or navigated after the guard attached
+left the guard snapshot incomplete for the rest of the posting. That refused every later upload (the
+keyer logged the class as G1, `eaceb19`).
+
+- **Change:** `1cdf7f4` (`upload_allowed`) and `77918bf` (an evidence screenshot at a detached field no
+  longer ends the run), both in `run_hosted.py` only. Every case the old gate decided is unchanged. A
+  newly allowed upload passes `network_clean_evidence`'s rule, checked at the upload. Each decision is
+  recorded per posting (`upload_decisions`).
+- **Pin:** `run_hosted.py` `25de7de5…` → `0621a4acea365fc4cd378fbc6b0756998e42ca018c8589643bb7e959e7351139`
+  (`FROZEN_RUNNER` in `run_cloud_hosted.py`); scorer unchanged (`a2290b43…`).
+- **Conditions (review, 11-01 04:02):**
+  - Sulayman's own yes, typed in the ApplyPilot session.
+  - The keyer's independent review of the runner diff before this pin: PASS (`f4a7f45`, fork
+    `claude/keyer-20261030`).
+  - The screenshot fix made as its own change.
+  - This entry and sealed/PIN_LOG.md logged before any score.
+  - The next DEV-2 check score (CONFIRM-97, pooled) names "gate-informed fix G1".
+- **Fill code is untouched:** no file under `src/` changed, so the fill path and runtime hashes are those
+  of `8737503`.
+
 ## Fictional applicant versions
 
 Every score names the applicant version it ran with (review, 10-30 17:17). Keys don't change
