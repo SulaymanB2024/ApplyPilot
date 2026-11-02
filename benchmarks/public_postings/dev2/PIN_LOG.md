@@ -195,6 +195,54 @@ keyer logged the class as G1, `eaceb19`).
 - **Fill code is untouched:** no file under `src/` changed, so the fill path and runtime hashes are those
   of `8737503`.
 
+## CONFIRM-97 scoring run (11-01): proposed pin, waiting for the review's approval
+
+CONFIRM-97 is DEV-2 check pooled with a top-up of postings from employers new to every set (review,
+11-01 04:02). The keyer logged the draw first (fork `claude/keyer-20261030`, rule `da885c5`, draw
+`8d8bf4c`), and ApplyPilot captured it read-only (`5823e26`). It is scored once, pooled, at the first
+pinned head carrying G1. This entry pins that run before it happens. Nothing runs until the review
+approves this pin. Under the fleet goals (`GOALS-20261101.md` G2), scoring also pauses until Sulayman
+has used the product in his ten-minute session.
+
+- **Head:** `4c89324` (G1 `1cdf7f4`, screenshot fix `77918bf`, re-pin). Hashes from a clean `git archive`
+  of the commit:
+  - `fill_path_sha256` `46793874017c591c86d9cdd9c37dc7c10c8fe47b7723fed71f4e44c67374389b`
+  - `runtime_tree_sha256` `142e2aafa4c77fcd334564e3a25132b7f30a1218e7747d7477f871c0e885eaf9`
+  - The fill code is the studyable-set work through `8737503`. None of it was fitted to DEV-2 check or
+    to CONFIRM-97: DEV-2 check stays totals-only, and no ApplyPilot code has run on the top-up.
+- **Runner:** `run_hosted.py` `0621a4acea365fc4cd378fbc6b0756998e42ca018c8589643bb7e959e7351139`
+  (gate-informed fix G1). Scorer `scoring_v2.py` `a2290b43…`, unchanged.
+- **Applicant:** v3 (`9466b9bb7085eb00efaed06f5edd05cd9e7b8cfa952a5d4e44244ddc4349fb77`).
+- **Corpora** (six runs, each `--set custom` with its file and hash):
+
+  | ATS | DEV-2 check (the menu-opened recapture) | CONFIRM-97 top-up |
+  | --- | --- | --- |
+  | Greenhouse | `dev2/check/greenhouse/captures.json` `672b025b2760f3e2792f799bc750655da9720ece241a21a2b0a0783ce7247a90` | `confirm97/greenhouse/captures.json` `cfb1db4ba7c9de2f313fe16b7259ca16b72939f6c204479031a3705ad31acfe5` (10 postings) |
+  | Ashby | `dev2/check/ashby/captures.json` `404bea90ea2d9d8692d55ae7d8116a81e6fa63854f1cda31deb703b52726d784` | `confirm97/ashby/captures.json` `d7abade57d6c8d1e90cbc30ee8a80e01c6916f30ad7e40c8c05c120b4a57c350` (4) |
+  | Lever | `dev2/check/lever/captures.json` `12d4c3c0514495d07ba34872443f6dcd9947221a1106373887e434c2c10109b7` | `confirm97/lever/captures.json` `121f70253c725121bcff7ae6ee029af0432d51c6bd4048be0f0d030950dc472c` (4; 3 submit on load) |
+
+- **Flags**, the same as both earlier DEV-2 check runs, one run per posting:
+
+  ```
+  run_hosted.py --set custom --corpus <captures.json> --corpus-sha256 <its hash>
+    --applicant benchmarks/public_postings/synthetic-applicant-v3.json
+    --synthetic-documents --typeahead-allowlist --after-approval
+    --navigation-timeout-ms 60000
+    --expected-runtime-hash 142e2aafa4c77fcd334564e3a25132b7f30a1218e7747d7477f871c0e885eaf9
+    --benchmark-id <id> --output-dir <keyer-owned folder>
+  ```
+
+  Every run is headless, sets `PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring`, and leaves
+  `APPLYPILOT_KEYCHAIN` unset. Nothing is submitted.
+- **Run from** a temporary clone at `4c89324` (the fleet's efficiency rule 7 allows no new checkouts),
+  made only after approval and deleted after the run. The clone is about 30 MB. `--expected-runtime-hash`
+  refuses any other source.
+- **Keys and reporting:** the keyer scores its adjudicated keys (DEV-2 check plus the top-up, 20% audit,
+  frozen before the score). Outputs go to a keyer-owned folder this lane never reads. ApplyPilot
+  receives totals only: per ATS and pooled claims correct, automatic %, unscorable, upload decisions by
+  reason, and safety. Each total names "gate-informed fix G1" and applicant v3. Sealed-2 stays sealed
+  until DEV-2 check clears 99% per ATS.
+
 ## Fictional applicant versions
 
 Every score names the applicant version it ran with (review, 10-30 17:17). Keys don't change
