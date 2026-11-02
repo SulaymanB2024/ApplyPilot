@@ -1253,3 +1253,13 @@ skipped as excluded (CONFIRM-97's captured employers among them). Draw run 23:36
 | `d3-l33` | reserve | A | Welo Global | Project Perseus / Data Labeling Associate - Italian Speakers (Human-in-the-Loop AI) | California; Sunnyvale, CA; San Francisco, CA; Seattle, WA; Redmond, Washington; Burlingame | https://jobs.lever.co/weloglobal/26effb5d-d0ed-4e92-86df-f3bea6b11162/apply |
 | `d3-l34` | reserve | A | ERG | Entry Level Environmental Engineer/Scientist 2026/2027 Career Fair | Fairfax, VA; Washington, DC; Arlington, VA; Alexandria, VA | https://jobs.lever.co/erg/a43d3070-1dda-4e92-894c-cb2ae7bd7c64/apply |
 | `d3-l35` | reserve | A | PingWind | Junior Systems Administrator | Quantico VA | https://jobs.lever.co/pingwind/b0dca662-2862-4b35-bbc5-d7a7405883d5/apply |
+
+## Overnight telemetry sweep (Sulayman's ask, 11-01 23:47 CST): unscored, outside every set
+
+Sulayman asked for an overnight run on a CSV built from Simplify's job lists, with telemetry to review. It is not a
+measurement and touches no set. 269 Simplify-listed postings (G 120, A 114, L 35; 222 employers). No employer or
+board token from any set file, CONFIRM-97 or any ranked DEV-3 posting (reserves included), and not his nine. Run on
+ApplyPilot `4c89324` through the guarded hosted runner (fictional applicant v3, offline, fail-closed, nothing
+submitted), `--set custom` unscored. Sheet `jobs.csv` `4f44ea9147b744db…`, corpus `b59d4dc5b60a0126…`, rule in
+`overnight/build_sheet.py` (private). Telemetry goes to `claude-managed/applypilot-assist/overnight-20261101/`.
+Rehearsal 3/3 clean (23:46–23:47).
