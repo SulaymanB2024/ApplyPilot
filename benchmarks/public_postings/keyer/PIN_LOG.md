@@ -1263,3 +1263,30 @@ ApplyPilot `4c89324` through the guarded hosted runner (fictional applicant v3, 
 submitted), `--set custom` unscored. Sheet `jobs.csv` `4f44ea9147b744db…`, corpus `b59d4dc5b60a0126…`, rule in
 `overnight/build_sheet.py` (private). Telemetry goes to `claude-managed/applypilot-assist/overnight-20261101/`.
 Rehearsal 3/3 clean (23:46–23:47).
+
+### DEV-3 captures and the reserve call (logged before any key is opened or any reserve captured)
+
+ApplyPilot `f539089` (01:06 CST; `dev/capture.py` unchanged since `e5d534b`, headless, read-only), copied here. Ids,
+employers, titles and URLs match the draw.
+
+| Part | Captured | Skipped (rule) | Submit on load | `captures.json` SHA-256 |
+| --- | ---: | --- | ---: | --- |
+| Greenhouse | 25 (g01–g25) | none | 0 | `3a2f9f441d8a1bb44435f505ac09eb79f51344d81049d396b61834405a874535` |
+| Ashby | 31 (a01–a31) | none | 0 | `2d0d61eb1b20a006262e5bdb92bfcc6bc6b09ea126e6bcf2fe945a52d4128131` |
+| Lever | 27 (l01–l07, l09–l20, l22–l29) | l08 not in the US ("Latin America"); l21 no form | 11 | `3d4d168449a8ad71dbc2841a62d2ee9886bd78e80e2e7ed18c45c134c5d8cb1a` |
+
+`d3-l11` ("Multiple Locations") and `d3-l12` ("Remote") passed the draw's US rule on the Lever API's US country code
+and stay under never-drop. Keying treats them as US jobs (rule 0 and A4: a location naming no place).
+
+**Sizing check, upper bound before keying** (every captured control on an open page counted scorable, × the logged
+rates): Greenhouse 291, Ashby 396, Lever 213. Greenhouse and Lever are under 330, so by the logged rule the next
+reserves in rank order are captured now:
+- Greenhouse: `d3-g26`–`d3-g31` (6). Expected to take it to about 345 upper bound.
+- Lever: every remaining rank, `d3-l30`–`d3-l49` (20). The ranked list ends at 49 (29 employers, 2 each).
+
+Lever ranks 36–49 got their employer names before capture by the same page-title rule. Each matches the
+employer's first posting, and `dev3/lever/postings.json` is now `1f5e61a69a062bf0…`
+(names only). Reserve captures land as `dev3/<ats>/captures-r1.json`. They're keyed as their own fully adjudicated
+part (`keys/dev3-<ats>-r1`), and the first captures above stay as they are. After keying, the check runs on scorable
+controls. If Lever is still under 330 with every reserve captured, the shortfall is posted here, as the draw rule
+says, and nothing is widened without the review.
