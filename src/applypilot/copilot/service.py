@@ -19,7 +19,7 @@ from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups, SANCTIONS_FOLLOW_UP_REASON, SANCTIONS_PARENT_REASON
 from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
-from applypilot.autofill.engine import NAVIGATION_BUTTONS
+from applypilot.autofill.engine import _READ_SCRIPT, NAVIGATION_BUTTONS
 from applypilot.autofill.job_context import page_job_location
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
@@ -304,6 +304,14 @@ _EMAIL_SUBSCRIPTION = re.compile(
     r"\bnewsletters?\b|\bsubscri(?:be|ption)\b|\bmarketing\b|\b(?:industry|product|company)\s+(?:insights|updates|news)\b", re.I)
 
 
+def _already_unticked(engine: Any, field: FieldState) -> bool:
+    """Whether a checkbox reads back unticked now; unreadable counts as not known."""
+    try:
+        return engine._frame(field).evaluate(_READ_SCRIPT, [field.selector]).get("value") is False
+    except Exception:
+        return False
+
+
 def _social_link_slot(field: FieldState) -> str | None:
     """Recognize an applicant's X/Twitter field without mapping company links."""
     if field.control_type not in {"text", "url"}:
@@ -313,7 +321,10 @@ def _social_link_slot(field: FieldState) -> str | None:
         return None
     twitter = re.search(r"\btwitter\b", label, re.I)
     x_profile = re.search(r"\bX\b(?:\s*\([^)]*twitter[^)]*\))?\s*(?:profile|url|link|account)?\b", label, re.I)
-    if twitter or x_profile:
+    found = twitter or x_profile
+    # G4b: one field listing several sites ("GitHub/Portfolio/Twitter") takes the site it names first.
+    other = re.search(r"\b(?:github|linkedin|portfolio|website)\b", label, re.I)
+    if found and not (other and other.start() < found.start()):
         return "links.twitter"
     return None
 
@@ -577,7 +588,10 @@ class FormAssistant:
             # A model score can prioritize review; it cannot establish a fact.
             elif ((rule.slot != "unknown" and not history_date) or (slot == "contact.email" and not _SECOND_EMAIL.search(question))) \
                     and not (slot == "contact.email" and _EMAIL_SUBSCRIPTION.search(question)):
-                value = _profile_value(profile, slot)
+                # G3: a free-text "where are you (currently) located" takes the city alone (section 3's
+                # City / current-location row), even when its label adds "(City, State)".
+                value = _profile_value(profile, "contact.city" if slot == "contact.location"
+                                       and field.control_type in {"text", "textarea"} else slot)
                 if slot == "contact.email" and self.settings.use_application_email and self.settings.application_email.strip():
                     value = self.settings.application_email.strip()
                 if value is not None and str(value).strip() and not str(value).startswith("YOUR_"):
@@ -770,6 +784,11 @@ class FormAssistant:
                 value = ready[field.field_id]
                 if options.dry_run:
                     actions.append(FieldAction(field, FieldStatus.SKIPPED, "dry_run_would_fill", expected=value, dry_run=True))
+                elif value is False and field.control_type == "checkbox" and not (field.required or field.group_required) \
+                        and _already_unticked(engine, field):
+                    # G6: declining an optional opt-in that is already unticked needs no write (rules 1.7, 2.5);
+                    # a pre-ticked box is still unticked.
+                    continue
                 else:
                     action = engine._write(field, value)
                     actions.append(action)

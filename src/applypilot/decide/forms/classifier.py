@@ -228,8 +228,10 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
     if (control.control_id == "country" and control.control_type == "custom-dropdown") or re.search(r"\bcountry code\b", control.label, re.I):
         return SlotPrediction("contact.phone_country_code", 0.95)
     # "Please confirm your current home address" asks for the whole address, not one line.
+    # G2: a component of that address ("Home address: City", "Mailing address - Zip code") takes only its part.
     if re.search(r"\b(?:current|home|permanent|mailing) (?:home )?address\b", control.label, re.I) and \
-            not re.search(r"\b(?:line|street|e-?mail)\b", control.label, re.I):
+            not re.search(r"\b(?:line|street|e-?mail|city|town|state|province|region|zip|postal|post ?code|country)\b",
+                          control.label, re.I):
         return SlotPrediction("contact.full_address", 0.95)
     if re.search(r"\bcity and state\b", control.label, re.I):
         return SlotPrediction("contact.city_region", 0.95)
@@ -252,8 +254,15 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         return SlotPrediction("links.github", 0.95)
     # Keying rule 2.4: another website, other or additional links, and "where can we learn more about you"
     # are the applicant's own choice (blank if optional), not his website.
+    # G4a: so are additional profiles and a showcase of projects (2.4, 2.7), even when links are welcome.
     if re.search(r"^(?:any )?(?:other|additional) (?:urls?|links?|websites?)\b|\b(?:other|additional) links?\b"
-                 r"|\bwhere can we learn more about you\b", control.label.strip(), re.I):
+                 r"|\bwhere can we learn more about you\b|\b(?:other|additional) (?:online |social )?profiles?\b"
+                 r"|\bprojects?\b[^?.]{0,40}\bproud of\b|\bproud of\b[^?.]{0,40}\bprojects?\b", control.label.strip(), re.I):
+        return SlotPrediction(UNKNOWN_SLOT, 0.0)
+    # G5: the applicant's year in school is his to give (2.7 / 2.11), not the school's name.
+    if re.search(r"\b(?:what|which) year (?:of|in) (?:school|college|university|your (?:studies|program|degree))\b"
+                 r"|\byear (?:of|in) (?:school|college|university|study)\b|\b(?:current )?(?:class|academic) (?:year|standing)\b"
+                 r"|\bwhat year are you\b", control.label, re.I):
         return SlotPrediction(UNKNOWN_SLOT, 0.0)
     if re.search(r"^(?:what (?:is )?(?:your )?|please select (?:the )?)country\b", control.label.strip(), re.I):
         return SlotPrediction("contact.country", 0.95)

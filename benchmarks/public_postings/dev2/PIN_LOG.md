@@ -243,6 +243,29 @@ has used the product in his ten-minute session.
   reason, and safety. Each total names "gate-informed fix G1" and applicant v3. Sealed-2 stays sealed
   until DEV-2 check clears 99% per ATS.
 
+## Gate-informed fixes G2–G7 (11-02), from CONFIRM-97's failure classes
+
+The keyer scored CONFIRM-97 once at `4c89324`: 1,005/1,021 (98.43%), with 16 wrong claims given as
+classes only (`claude-managed/applypilot-assist/CONFIRM97-failure-classes.md`, `6476800c…`). Each
+fix below is a general rule. It was measured on the studyable sets only, never on DEV-2 check or
+CONFIRM-97 postings, and each has a test on invented wordings (`tests/test_confirm97_classes.py`).
+Any later score at a head carrying them names them.
+
+| Fix | Class | Change |
+| --- | --- | --- |
+| G2 | A component address field given the whole address | `classifier.py`: "home/mailing/current address" only takes the whole address when the label names no component (city, state, zip, postal, country). |
+| G3 | Free-text "where are you located" given city, state, country | `service.py`: a free-text control on the location slot takes the city alone; a typeahead still takes the full place. |
+| G4 | Links: an optional showcase given a URL; a GitHub-first field given X | `classifier.py`: additional profiles and "projects you're proud of" are the applicant's own choice (2.4, 2.7). `service.py`: an X/Twitter field yields to a site named before it. |
+| G5 | A row left for review given a value (the school in "what year of school") | `classifier.py`: year in school, class standing and academic year are unknown (2.7 / 2.11). The yes/no-guess half of the class gave no wording to generalize from, so it isn't covered. |
+| G6 | An optional opt-in box explicitly unticked | `service.py`: an optional checkbox whose answer is "unticked" isn't written when it already reads back unticked; a pre-ticked one is still unticked. |
+| G7 | A multi-select that re-rendered before readback | `engine.py`: readback polls the chips until the render timeout and re-locates the control by stable key. It also searches from the input's parent, so an `aria-multiselectable` input no longer hides its own chips. |
+| G8 | Canada sponsorship | Not changed: a v5 rules question for the review. |
+
+**Studyable measure** (`measure.py`, v4d keys), before and after: no claim changed on any ATS (Ashby
+475/481, Greenhouse 693/705, Lever 672/676). None of the seven shapes occurs in the studyable sets, so
+only the tests show the fixes working. DEV-3, the clean re-measure, is scored once at the first pinned
+head carrying them.
+
 ## Fictional applicant versions
 
 Every score names the applicant version it ran with (review, 10-30 17:17). Keys don't change

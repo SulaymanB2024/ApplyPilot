@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 import re
+import time
 from typing import Any
 
 from .labels import LABEL_RESOLVER_JS
@@ -554,11 +555,25 @@ class AutofillEngine:
                 for option in value:
                     select_option(frame, field, str(option))
                     self._await_native_render(frame)
-                observed = self._locator(frame, field.selector).evaluate(
-                    """el => Array.from((el.closest('[class*=control], [class*=Control], [data-combobox], [aria-multiselectable=true]') || el.parentElement)
+                # G7: the control can re-render after a selection. Poll the committed chips until they
+                # match, and re-locate the control by its stable key if the old element is gone. The
+                # wrapper is searched from the input's parent: an input that is itself
+                # aria-multiselectable would otherwise match closest() and hide its own chips.
+                chips = """el => Array.from((el.parentElement.closest('[class*=control], [class*=Control], [data-combobox], [aria-multiselectable=true]') || el.parentElement)
                       .querySelectorAll('[class*=multiValue], [data-multi-value]')).map(node => (node.innerText || node.textContent || '').trim())"""
-                )
-                ok = len(observed) == len(value) and all(str(option) in observed for option in value)
+                deadline = time.monotonic() + self.settings.render_timeout_ms / 1000
+                selector, observed, ok = field.selector, [], False
+                while True:
+                    try:
+                        observed = self._locator(frame, selector).evaluate(chips)
+                    except Exception:
+                        moved = next((item for item in self.discover() if item.frame_index == field.frame_index
+                                      and field.stable_key and item.stable_key == field.stable_key), None)
+                        selector, observed = (moved.selector if moved else selector), []
+                    ok = len(observed) == len(value) and all(str(option) in observed for option in value)
+                    if ok or time.monotonic() >= deadline:
+                        break
+                    frame.wait_for_timeout(100)
             else:
                 self._scroll_to_field(frame, field.selector)
                 if field.control_type in {"checkbox", "radio"} and not isinstance(value, bool):
