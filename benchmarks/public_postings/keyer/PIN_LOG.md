@@ -1038,9 +1038,10 @@ Scored once (`scores/confirm97-4c89324.json`, totals only; all 8 frozen key hash
   reported as is and nothing is added to this score.
 - **The 99% check for Sealed-2:** DEV-2 check alone is 98.7 / 98.8 / 98.4%, under 99% on every ATS, so Sealed-2 stays sealed
   and unspent.
-- **All 16 wrong claims were checked by hand for scorer faults: none.** 13 plain disagreements with the written rules: a
-  city, street or postal field given a full address (5); a link written where the rules leave it blank or key GitHub (4);
-  an answer written into a drafted row (2); a "current location" text field given city, state and country (2). 1 claim
+- **All 16 wrong claims were checked by hand for scorer faults: none.** 12 plain disagreements with the written rules: a
+  city, street or postal field given a full address (3); a "current location" or "(city, state)" text field given city,
+  state and country (3); a link written where the rules leave it blank or key GitHub (4); an answer written into a drafted
+  row (2). 1 claim
   failed readback verification (a multi-select that changed before readback). 3 are arguable and stay as scored, the
   classes run 1 logged: 2 optional opt-in boxes ApplyPilot explicitly unchecked (`scoring_v2` counts the write, though the
   box ends unchecked), and the Canada sponsorship row (section 3's named-country clause, a v5 candidate). Counting those 3
