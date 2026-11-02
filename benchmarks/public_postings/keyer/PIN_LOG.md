@@ -1290,3 +1290,11 @@ employer's first posting, and `dev3/lever/postings.json` is now `1f5e61a69a062bf
 part (`keys/dev3-<ats>-r1`), and the first captures above stay as they are. After keying, the check runs on scorable
 controls. If Lever is still under 330 with every reserve captured, the shortfall is posted here, as the draw rule
 says, and nothing is widened without the review.
+
+**Reserve captures (ApplyPilot `30a7941`, logged before any reserve key is opened):** `dev3/greenhouse/captures-r1.json`
+`16c27790f7f15ba5669f4ac03a2fcffc4cdc0825ec9945530f5f9250330bd7d3` (g26–g31, 6, none skipped, 0 submit on load);
+`dev3/lever/captures-r1.json` `44baec3ba38ca81d22756a7355d068807a68a00590eb0999c2f6a65629fe03e3` (l30–l49, 20, none skipped,
+10 submit on load). The first captures are unchanged. `d3-l36` ("Remote") and `d3-l48` ("Global Remote") stay under
+never-drop as US jobs (rule 0 / A4). Upper bounds now: Greenhouse 291 + 63 = 354, Lever 213 + 94 = **307, under 330
+with every reserve captured.** Per the draw rule, the Lever shortfall goes to the review once the keyed check gives the
+real number, and nothing is widened without its go.
