@@ -1007,3 +1007,43 @@ gate held the start until 22:19). Every run reports source `4c89324`, runtime `1
 `guard_complete` (d2c-g14, stopped by the G1 class in run 2's rehearsal, now finishes). Keychain: no SecurityAgent or
 securityd prompt line in the window. The only lines near it (22:16:02, before it) are securityd suppressing a prompt for
 `/usr/bin/security` reading "Claude Code-credentials", not the runner. Full run of 82 starts now, fresh folder.
+
+## CONFIRM-97 pooled score at `4c89324` (gate-informed fix G1): 98.4% overall; Ashby 7 claims short of 300
+
+**Full run 22:24:18–23:20:08:** 82/82 postings exit 0, no rerun needed. Every run reports source `4c89324`, runtime
+`142e2aaf…`, runner `0621a4ac…`, applicant `9466b9bb…`, with `safety_invariants_met`. Every posting is safe, with 0
+ApplyPilot submit attempts and 0 real applications. Blocked: the 10 Lever pages that submit on load (DEV-2 check 7, top-up
+3; the guard as designed); 3 DEV-2 check Ashby postings showed no form live (`d2c-a03`, `a07`, `a09`; run 1 lost only
+`a09`); `c97-g09` ended `write_verification_requires_review` with its claims measured. `d2c-a16` is safe via the final
+verdict's network-clean evidence (a widget frame changed late; unchanged pre-G1 path). Pipeline exceptions: 0 (run 2: 10
+on the upload class). Upload gate: 69 decisions, all `guard_complete`; **`frame_changed_network_clean` was used 0 times**,
+so tonight's live pages didn't exercise G1's new path (no widget cycled before an upload).
+
+Scored once (`scores/confirm97-4c89324.json`, totals only; all 8 frozen key hashes checked at load):
+
+| ATS | Claims correct | Accuracy | ≥300 claims | Automatic % | Automatic or held % (held) | Automatic %, open pages | Unscorable | Unkeyed (claims) |
+| --- | ---: | ---: | --- | ---: | --- | ---: | ---: | --- |
+| Greenhouse | 388 / 396 | **98.0%** | yes | 61.7 | 62.3 (4) | 61.5 | 1 | 12 (2) |
+| Ashby | 290 / 293 | **99.0%** | **no, 7 short** | 62.6 | 62.6 (0) | 62.6 | 1 | 0 |
+| Lever | 327 / 332 | **98.5%** | yes | 36.4 | 36.5 (1) | 57.6 | 0 | 9 (0) |
+| Overall | 1,005 / 1,021 | **98.43%** | | | | | | |
+
+| Part | Greenhouse | Ashby | Lever | Overall |
+| --- | --- | --- | --- | --- |
+| DEV-2 check (64) | 225/228 (98.7%) | 250/253 (98.8%) | 317/322 (98.4%) | 792/803 (98.6%) |
+| Top-up (18) | 163/168 (97.0%) | 40/40 (100%) | 10/10 (100%) | 213/218 (97.7%) |
+
+- **The 97% measure:** formally met on Greenhouse and Lever (≥300 scored claims, ≥97%). Ashby is at 99.0% but on 293
+  claims, because live drift took 3 DEV-2 check Ashby forms (projected 325). Per the rule logged before the draw, it's
+  reported as is and nothing is added to this score.
+- **The 99% check for Sealed-2:** DEV-2 check alone is 98.7 / 98.8 / 98.4%, under 99% on every ATS, so Sealed-2 stays sealed
+  and unspent.
+- **All 16 wrong claims were checked by hand for scorer faults: none.** 13 plain disagreements with the written rules: a
+  city, street or postal field given a full address (5); a link written where the rules leave it blank or key GitHub (4);
+  an answer written into a drafted row (2); a "current location" text field given city, state and country (2). 1 claim
+  failed readback verification (a multi-select that changed before readback). 3 are arguable and stay as scored, the
+  classes run 1 logged: 2 optional opt-in boxes ApplyPilot explicitly unchecked (`scoring_v2` counts the write, though the
+  box ends unchecked), and the Canada sponsorship row (section 3's named-country clause, a v5 candidate). Counting those 3
+  for ApplyPilot: Greenhouse 389/396 (98.2%), Lever 329/332 (99.1%), Ashby unchanged.
+- Run 2 (`0f03737`) for reference: A 98.9%, G 98.8%, L 98.8% on 278/173/246 claims, with 10 postings stopped by the upload
+  class.
