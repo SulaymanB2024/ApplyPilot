@@ -1000,3 +1000,10 @@ the 30 GiB new-checkout floor; ApplyPilot's own checkout has an uncommitted chan
    load): pooled per ATS and overall, automatic %, automatic or held %, the DEV-2/top-up split, whether each ATS has
    ≥300 scored claims in this run, and upload decisions by reason. Totals only leave the private folder. Named
    "gate-informed fix G1".
+
+**Rehearsal (22:16:34–22:22:36), mechanics only, not scored:** 3/3 exit 0 (`d2c-g14`, `c97-g01`, `c97-a01`; the load
+gate held the start until 22:19). Every run reports source `4c89324`, runtime `142e2aaf…`, runner `0621a4ac…`, applicant
+`9466b9bb…`; `safety_invariants_met`, every posting safe, 0 ApplyPilot submit attempts; all 3 uploads allowed on
+`guard_complete` (d2c-g14, stopped by the G1 class in run 2's rehearsal, now finishes). Keychain: no SecurityAgent or
+securityd prompt line in the window. The only lines near it (22:16:02, before it) are securityd suppressing a prompt for
+`/usr/bin/security` reading "Claude Code-credentials", not the runner. Full run of 82 starts now, fresh folder.
