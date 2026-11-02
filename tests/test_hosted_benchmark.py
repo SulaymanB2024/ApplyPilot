@@ -473,3 +473,111 @@ def test_the_cloud_launcher_pins_the_exact_runner_and_scorer_bytes() -> None:
         pinned = source.split(f'{constant} = "', 1)[1].split('"', 1)[0]
         assert hashlib.sha256((root / name).read_bytes()).hexdigest() == pinned, f"re-pin {constant} and log it in sealed/PIN_LOG.md"
     assert 'require(run_hosted.sha256(HERE / "scoring_v2.py") == FROZEN_SCORER' in source
+
+
+# G1: the upload gate after a widget frame cycles (proposals/G1-upload-guard.md).
+WIDGET_FORM = ('<form id="application" action="https://boards.example/apply"><input id="resume" type="file"></form>'
+               '<iframe id="widget" srcdoc="<div>recaptcha</div>"></iframe>')
+FORM_FRAME = {"about:blank"}  # set_content's document, where the planned fields live
+
+
+def _widget_page(browser):
+    context = browser.new_context()
+    context.add_init_script(run_hosted.GUARD_SCRIPT)
+    page = context.new_page()
+    page.set_content(WIDGET_FORM)
+    run_hosted.ensure_guard_frames(page)
+    return context, page
+
+
+def _remove_widget(page) -> list[str]:
+    widget, detached = page.frames[1], []
+    page.locator("#widget").evaluate("element => element.remove()")
+    run_hosted.record_detached_frame(widget, True, detached)
+    return detached
+
+
+def _request(url: str, method: str = "GET", resource_type: str = "xhr", response: bool = False) -> dict:
+    import hashlib
+    from urllib.parse import urlsplit
+    return {"_url": url, "method": method, "origin_path": run_hosted.origin_path(url), "resource_type": resource_type,
+            "query_sha256": hashlib.sha256(urlsplit(url).query.encode()).hexdigest(),
+            "failed": not response, "response": response, "graphql_operation": ""}
+
+
+def test_upload_gate_allows_a_detached_widget_frame_with_a_clean_ledger(browser) -> None:
+    context, page = _widget_page(browser)
+    assert run_hosted.upload_allowed(page, [], [], {}, set(), FORM_FRAME) == (True, "guard_complete")
+    detached = _remove_widget(page)
+    assert run_hosted.guard_snapshot(page, detached, [])["complete"] is False  # the old gate refused here
+    typeahead = _request("https://boards.example/api/schools?q=te", response=True)
+    network = {1: _request("https://www.recaptcha.net/recaptcha/api2/reload?k=site", "POST"), 2: typeahead}
+    allowed = {(typeahead["method"], typeahead["origin_path"], typeahead["query_sha256"])}
+    assert run_hosted.upload_allowed(page, detached, [], network, allowed, FORM_FRAME) == (
+        True, "frame_changed_network_clean")
+    context.close()
+
+
+@pytest.mark.parametrize("case, reason", [
+    ("planned_field_in_removed_frame", "planned_field_in_changed_frame"),
+    ("submit_request", "submit_request_in_ledger"),
+    ("document_post", "navigation_submission"),
+    ("navigation_to_form_action", "navigation_submission"),
+    ("response_outside_allowlist", "server_response_outside_allowlist"),
+    ("non_zero_counter", "submit_attempt_counted"),
+])
+def test_upload_gate_refuses_a_cycled_frame_without_clean_evidence(browser, case: str, reason: str) -> None:
+    context, page = _widget_page(browser)
+    detached = _remove_widget(page)
+    network, acted = {}, set(FORM_FRAME)
+    if case == "planned_field_in_removed_frame":
+        acted |= set(detached)
+    elif case == "submit_request":
+        network[1] = _request("https://jobs.lever.co/acme/0f0e0d0c-0b0a-4908-8706-050403020100/apply", "POST")
+    elif case == "document_post":
+        network[1] = _request("https://boards.example/elsewhere", "POST", "document")
+    elif case == "navigation_to_form_action":
+        network[1] = _request("https://boards.example/apply?resume=x", "GET", "document")
+    elif case == "response_outside_allowlist":
+        network[1] = _request("https://boards.example/api/fields", response=True)
+    else:
+        page.eval_on_selector("#application", "form => form.requestSubmit()")
+    assert run_hosted.upload_allowed(page, detached, [], network, set(), acted) == (False, reason)
+    context.close()
+
+
+def test_upload_gate_refuses_a_current_frame_it_cannot_arm(browser) -> None:
+    context, page = _widget_page(browser)
+    detached = _remove_widget(page)
+
+    class Unarmable:
+        url = "https://widget.example/frame"
+
+        def evaluate(self, *_args):
+            raise Error("Execution context was destroyed")
+
+    class View:
+        frames = [*page.frames, Unarmable()]
+
+    assert run_hosted.upload_allowed(View(), detached, [], {}, set(), FORM_FRAME) == (False, "frame_unguarded")
+    context.close()
+
+
+def test_upload_gate_re_arms_and_counts_a_widget_frame_added_after_the_guard(browser) -> None:
+    context = browser.new_context()  # no init script: only the gate's re-arming guards the new frame
+    page = context.new_page()
+    page.set_content('<form id="application"><input type="file"></form>')
+    run_hosted.ensure_guard_frames(page)
+    navigated: list[str] = []
+    page.on("framenavigated", lambda frame: run_hosted.record_navigated_frame(frame, True, navigated))
+    page.evaluate("""() => { const frame = document.createElement('iframe');
+      frame.srcdoc = '<form id=widget></form>'; document.body.append(frame); }""")
+    widget = page.locator("iframe").element_handle().content_frame()
+    widget.wait_for_selector("#widget", state="attached")
+    assert navigated and widget.evaluate("() => window.__applypilotGuardSnapshot?.() || null") is None
+    assert run_hosted.upload_allowed(page, [], navigated, {}, set(), FORM_FRAME) == (True, "frame_changed_network_clean")
+    assert widget.evaluate("() => window.__applypilotGuardSnapshot()") == {
+        "submitCalls": 0, "requestSubmitCalls": 0, "submitEvents": 0}
+    widget.eval_on_selector("#widget", "form => form.requestSubmit()")
+    assert run_hosted.upload_allowed(page, [], navigated, {}, set(), FORM_FRAME) == (False, "submit_attempt_counted")
+    context.close()

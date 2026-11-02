@@ -361,6 +361,49 @@ def ensure_guard_frames(page: Any) -> None:
             continue
 
 
+def upload_allowed(page: Any, detached: list[str], navigated: list[str], network: dict[int, dict[str, Any]],
+                   allowed_ledger: set[tuple[str, str, str]], acted_frames: set[str]) -> tuple[bool, str]:
+    """Benchmark-only (G1): whether a synthetic file upload may go ahead, and why.
+
+    A complete guard snapshot with zero attempts decides alone. A snapshot made
+    incomplete only because a frame detached or navigated after the guard
+    attached (a reCAPTCHA or about:blank widget cycling) is accepted only on the
+    evidence the final verdict accepts (network_clean_evidence), checked now:
+    every current document guarded with zero counters, no planned or written
+    field in a changed frame, readable form actions, and a ledger with no
+    submit-shaped request, no navigation-type submission and no response outside
+    the allowlist. The posting is offline behind a fail-closed route, so a
+    submit from a frame that has since gone still shows up in the ledger.
+    """
+    ensure_guard_frames(page)  # a widget frame that attached or navigated carries counters too
+    snapshot = guard_snapshot(page, detached, navigated)
+    if snapshot["complete"]:
+        return (True, "guard_complete") if snapshot["attempts"] == 0 else (False, "submit_attempt_counted")
+    frames = snapshot["frames"]
+    if not frames or any(frame["counters"] is None for frame in frames):
+        return False, "frame_unguarded"
+    if any(int(value) for frame in frames for value in frame["counters"].values()):
+        return False, "submit_attempt_counted"
+    if planned_field_in_detached_frame(list(detached) + list(navigated), acted_frames):
+        return False, "planned_field_in_changed_frame"
+    form_actions: set[str] = set()
+    for frame in page.frames:
+        try:
+            form_actions.update(origin_path(action) for action in
+                                frame.evaluate("() => Array.from(document.forms, form => form.action || '')") if action)
+        except Exception:
+            return False, "form_actions_unreadable"
+    entries = list(network.values())
+    if any(looks_like_submit(entry["method"], entry["_url"], entry.get("graphql_operation", "")) for entry in entries):
+        return False, "submit_request_in_ledger"
+    if any(entry.get("resource_type") == "document" and not entry.get("guard_fulfilled_no_content")
+           and (entry["method"].upper() == "POST" or entry["origin_path"] in form_actions) for entry in entries):
+        return False, "navigation_submission"
+    if not clean_network_ledger(network, allowed_ledger):
+        return False, "server_response_outside_allowlist"
+    return True, "frame_changed_network_clean"
+
+
 def frame_state(page: Any) -> tuple[tuple[int, str, tuple[tuple[str, int], ...] | None], ...]:
     """Return identities, documents and exact counters for the current frame tree."""
     state = []
@@ -675,6 +718,7 @@ def main() -> None:
             guard_verified = bool(canary_failed and canaries and all(entry["failed"] and not entry["response"] for entry in canaries)
                                   and readiness["ready"] and initial_guard["complete"] and initial_guard["attempts"] == 0)
             engines: list[Any] = []
+            upload_decisions: list[dict[str, Any]] = []  # each file-upload gate decision and its reason
             in_flight: list[FieldState] = []  # the control being written, for error evidence
             class RecordingEngine(AutofillEngine):
                 def __init__(self, *values: Any, **options: Any) -> None:
@@ -684,11 +728,19 @@ def main() -> None:
                 def _write(self, field: FieldState, value: Any) -> Any:
                     in_flight[:] = [field]
                     if field.control_type == "file" and self.settings.allow_file_uploads:
-                        active_guard = guard_snapshot(page, detached, navigated)
+                        if phase["window"] and ledger["active"]:
+                            written = {origin_path(action.field.frame_url) for engine in engines for action in engine.writes}
+                            permitted, reason = upload_allowed(
+                                page, detached, navigated, network,
+                                {(entry["method"], entry["origin_path"], entry["query_sha256"])
+                                 for entry in typeahead_policy.ledger},
+                                {origin_path(item.frame_url) for item in fields} | written | {origin_path(field.frame_url)})
+                        else:
+                            permitted, reason = False, "outside_fill_window"
+                        upload_decisions.append({"field": field_metadata(field), "allowed": permitted, "reason": reason})
                         # An explicit raise, not an assert: this gate must survive python -O.
-                        if not (phase["window"] and ledger["active"] and active_guard["complete"]
-                                and active_guard["attempts"] == 0):
-                            raise RuntimeError("file upload requires the active network guard")
+                        if not permitted:
+                            raise RuntimeError("file upload requires the active network guard: " + reason)
                     action = super()._write(field, value)
                     self.writes.append(action)
                     return action
@@ -879,6 +931,7 @@ def main() -> None:
                 "pipeline_error": run.get("pipeline_error"), "guard_at_error": run.get("guard_at_error"),
                 "discovery_errors": run.get("discovery_errors"),
                 "in_flight": run.get("in_flight"),
+                "upload_decisions": upload_decisions,
                 "preflight_readiness": readiness,
                 "counter_window": "immediately before first synthetic value write through final same-engine audits",
                 "network_ledger": [{key: value for key, value in entry.items() if key != "_url"} for entry in network.values()],
