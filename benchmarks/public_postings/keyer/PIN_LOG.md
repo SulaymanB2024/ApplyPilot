@@ -968,3 +968,35 @@ the scoring pin (head, runtime hash, applicant, flags) to the review. CONFIRM-97
 even after ApplyPilot's re-pin: fleet goal G2 (`claude-managed/GOALS-20261101.md`) pauses scoring until Sulayman has
 used ApplyPilot on ten real postings (due Mon 11-02 20:00). The review sends the go; until then nothing is run or
 scored, and CONFIRM-97 stays frozen as logged.
+
+## CONFIRM-97 pooled score: conditions (logged 11-01 22:16 CST, before any run)
+
+**Go:** the review lifted its hold (11-01 ~22:12, after the lead instructor's 22:11 audit): run the one pooled score
+once ApplyPilot logs the FROZEN_RUNNER re-pin, with exactly the frozen keys and method above. ApplyPilot's `4c89324`
+re-pins `FROZEN_RUNNER` to `0621a4ac…` and logs it in `sealed/PIN_LOG.md` and `dev2/PIN_LOG.md`. Sealed-2 stays sealed.
+
+**Pin, checked here** from a new detached, locked checkout `applypilot-confirm97-score-4c89324` (clean; 41.8 GiB free, over
+the 30 GiB new-checkout floor; ApplyPilot's own checkout has an uncommitted change and is not used):
+- commit `4c89324affe1d388ad47f33bbae48e55ff2706df`; `src/` identical to `8737503`
+- `run_hosted.py` `0621a4acea365fc4cd378fbc6b0756998e42ca018c8589643bb7e959e7351139` = `FROZEN_RUNNER`; ApplyPilot's
+  `scoring_v2.py` `a2290b43…` = `FROZEN_SCORER` (unchanged)
+- `runtime_tree_sha256` `142e2aafa4c77fcd334564e3a25132b7f30a1218e7747d7477f871c0e885eaf9`, fill path
+  `46793874017c591c86d9cdd9c37dc7c10c8fe47b7723fed71f4e44c67374389b` (computed with the runner's own functions)
+- applicant v3 `synthetic-applicant-v3.json` `9466b9bb…` (as run 2; Sealed-2 runs use v3 or later)
+- corpora: DEV-2 check recapture from the checkout (G `672b025b…`, L `12d4c3c0…`, A `404bea90…`, verified) and the
+  frozen top-up captures from this branch (G `cfb1db4b…`, L `121f7025…`, A `d7abade5…`)
+- flags: run 2's (ApplyPilot's list): `--set custom --synthetic-documents --typeahead-allowlist --after-approval
+  --navigation-timeout-ms 60000`, 420 s cap per posting, one posting at a time while the 1-minute load is under 20,
+  `PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring`, `APPLYPILOT_KEYCHAIN` unset
+
+**Method:**
+1. A rehearsal, mechanics only and not scored, on 3 postings: `d2c-g14` (stopped by the G1 class in run 2's
+   rehearsal), `c97-g01` and `c97-a01` (the top-up corpus path). It passes on exit 0, results written, the pins
+   above in every run, and no Keychain prompt (SecurityAgent and securityd lines in `/usr/bin/log` for the window).
+2. Then all 82 postings, DEV-2 check's 64 and then the top-up's 18, in a fresh output folder outside git and `/tmp`.
+3. An infrastructure crash before any page loads is rerun once, alone, and logged first, as in run 2. Anything
+   else stands.
+4. Scored once with `keyer/score_run.py` (scorer unchanged since `36e27ff`) on the 8 frozen keys (hashes checked at
+   load): pooled per ATS and overall, automatic %, automatic or held %, the DEV-2/top-up split, whether each ATS has
+   ≥300 scored claims in this run, and upload decisions by reason. Totals only leave the private folder. Named
+   "gate-informed fix G1".
