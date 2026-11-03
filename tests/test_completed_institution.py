@@ -14,7 +14,6 @@ from applypilot.decide.forms import FieldControl, rules_baseline
 from applypilot.decide.forms.classifier import SlotPrediction
 from applypilot.profile_v2 import ProfileV2
 
-
 QUESTION = "What institution(s) did you graduate from?"
 JOB = JobContext("https://jobs.example.test/institution", "Example", "Engineer")
 

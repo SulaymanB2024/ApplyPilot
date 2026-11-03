@@ -161,3 +161,12 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - New test lint passed; classifier lint has zero new findings after correcting three flag aliases, with 31 inherited findings retained.
 - The default assist runtime advances to detached `170cb21`; mutable writer source stays separate and dependencies are preserved.
 - Next required-field defect: a question asking which institution the applicant graduated from receives a graduation date. A fictional current student reproduced the incorrect ready value.
+
+## 2026-11-03: completed-institution facts and approved answers
+
+- Completed-school requests no longer take a current institution or graduation date; fronted wording and confidently wrong model predictions stay held without an explicit fact.
+- [Scoped Cloud validation](https://chatgpt.com/codex/tasks/task_e_6aea6561c19083339c587f525e27b64e) at `b2e581f`: two fronted baseline failures reproduced, then 58 passed, including all 14 new guard cases.
+- The unsupported required field stays blank with one unresolved; an exact approved school answer finishes 1/1 with zero unresolved. Both forms emitted zero submit events. Current-school/date mappings and other-job answer isolation passed.
+- The sole new-test lint finding was one extra blank line; the inspected Ruff fix removed it and project-config test lint passed. Source lint has zero new findings (31 classifier/34 service inherited).
+- The default runtime advances to this published release, with application source identical to Cloud-tested `b2e581f`; dependencies and the separate writer checkout remain isolated.
+- Next: optional "portfolio or other website" currently takes a profile URL automatically and can override an exact approved link. A separate draft keeps that optional choice out of required completion.
