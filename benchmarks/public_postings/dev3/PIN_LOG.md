@@ -43,3 +43,31 @@ no planner, runner or fill on these postings.
 - **Keys and reporting:** the keyer scores its adjudicated DEV-3 keys under v4–v4e. Outputs go to a keyer-owned folder
   this lane never reads. ApplyPilot receives totals only: per ATS and pooled claims correct, automatic %, unscorable,
   upload decisions by reason, and safety. Each total names G1–G8 and applicant v3.
+
+## Scored (keyer, 11-02, totals only)
+
+At `df310a6` (G1–G8), against the keyer's audited DEV-3 keys under v4–v4e (keyer PIN_LOG `dca6628`):
+
+| ATS | Claims correct | Automatic |
+| --- | ---: | ---: |
+| Greenhouse | 373/379 (98.4%) | 64.0% |
+| Ashby | 384/388 (99.0%) | 69.8% |
+| Lever | 341/344 (99.1%) | 28.4% (65.2% on open pages; 21 submit-on-load pages blocked) |
+| Overall | 1,098/1,111 (98.83%) | |
+
+97% is met on every ATS, on unseen employers, with at least 300 claims each. Every posting was safe: 0 submit
+attempts, and all 86 uploads passed on `guard_complete`. DEV-3 is now an informed set.
+
+## After DEV-3: how-you-heard takes the first option (A13, v4f)
+
+Sulayman, typed in the keyer session (11-02 evening): "for how did you hear, we just always need to choose the first
+option. It really doesn't matter." The keyer pinned it as addendum v4f, rule A13. The fill now gives a how-you-heard
+or referral-source choice its first real option in page order, past placeholders; a multi-select takes that one option.
+A text field still takes his source ("LinkedIn", or the spreadsheet row's).
+
+One deliberate difference from A13: an option that names a person or agency who sent him (a referral, a recruiter, an
+agency, an employee, a friend) is passed over for the next real option. Choosing it would claim a referrer he doesn't
+have and could open a required name field. The keyer left this edge to the fill.
+
+Studyable measure: the keys there are v4d (rule 2.8, "LinkedIn"), so the 19 how-you-heard rows A13 changes read as
+wrong against them (Ashby 1, Greenhouse 8, Lever 10). They are right under v4f. No other row changed.

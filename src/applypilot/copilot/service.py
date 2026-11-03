@@ -553,6 +553,8 @@ class FormAssistant:
             elif screening_answer.state == "filled" and not history_date:
                 slot, confidence = screening_answer.slot, screening_answer.confidence
                 value, reason, state = screening_answer.value, screening_answer.reason, "ready"
+                if field.control_type == "multi-select" and isinstance(value, str):
+                    value = [value]  # A13: a multi-select takes the first real option only
             elif _SENSITIVE.search(reviewed_text):
                 reason = "applicant must review this question explicitly"
                 category = eeo_category(question)

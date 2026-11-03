@@ -45,7 +45,7 @@ def test_real_compound_questions_still_need_review() -> None:
 def test_referral_source_answers_how_did_you_hear_but_not_who_referred_you() -> None:
     assert _answer("How did you hear about this job?", (), "text").value == "LinkedIn"
     assert _answer("How did you find out about this opportunity?", (), "text").value == "LinkedIn"
-    assert _answer("How did you hear about us?", ("Twitter", "Other")).value is None
+    assert _answer("How did you hear about us?", ("Twitter", "Other")).value == "Twitter"  # A13 (v4f)
     referred = _answer("Has someone at Linear referred you for this role? If so, please include their name here:", (), "text")
     assert referred.value is None
 

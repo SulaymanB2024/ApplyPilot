@@ -58,7 +58,7 @@ def test_assisted_mode_tiers_every_field_and_asks_only_what_he_alone_knows() -> 
     assert (plan["Gender"].value, plan["Gender"].tier) == ("Decline to self-identify", DEFAULT)
     assert (plan["Other URL"].state != "ready", plan["Other URL"].tier) == (True, DEFAULT)  # optional: left empty
     assert (plan["How did you hear about this job?"].value, plan["How did you hear about this job?"].tier) == (
-        "Company Website", DERIVED)  # where the posting was actually found
+        "LinkedIn", DERIVED)  # A13 (v4f): the first real option
     assert plan["What are your salary expectations?"].tier == ASK
     assert list(policy.asked.values()) == ["What are your salary expectations?"]
 
@@ -162,7 +162,7 @@ def test_degree_level_phone_country_heard_and_discipline_are_matched_to_offered_
     assert plan["Degree"].value == "Bachelor's Degree"
     assert plan["Phone: Country"].value == "United States +1"
     assert (plan["How did you hear about this job?"].value, plan["How did you hear about this job?"].tier) == (
-        "Example Co Career Site", DERIVED)
+        "LinkedIn", DERIVED)  # A13 (v4f): the first real option
     assert (plan["Discipline"].value, plan["Discipline"].tier) == ("Business Administration", DERIVED)
 
 
@@ -213,7 +213,7 @@ def test_a_conditional_follow_up_is_never_filled_from_its_parents_fact() -> None
               field("why", "If yes, please describe the circumstances", "textarea")]
     plan = {item.field_id: item for item in FormAssistant(assisted=AssistedPolicy(use_configured_llm=False))
             .plan(fields, profile, JOB).fields}
-    assert plan["heard"].value == "Example Co Career Site"
+    assert plan["heard"].value == "LinkedIn"  # A13 (v4f): the first real option
     for follow_up in ("other", "yes", "why"):  # left empty, never drafted
         assert (plan[follow_up].state != "ready", plan[follow_up].value, plan[follow_up].tier) == (True, None, DEFAULT)
 
@@ -385,7 +385,7 @@ def test_referral_wordings_and_graduation_terms_follow_rule_2_8_and_section_3():
     plan = {item.field_id: (item.state, item.value) for item in FormAssistant().plan(fields, profile, JOB).fields}
     assert plan["where"] == ("ready", "LinkedIn") and plan["howd"] == ("ready", "LinkedIn")
     assert plan["named"] == ("ready", "LinkedIn Job Posting")  # the one option naming LinkedIn
-    assert plan["example"][0] != "ready"  # LinkedIn only as an example of another source
+    assert plan["example"] == ("ready", "Social Media (e.g., LinkedIn, Reddit)")  # A13 (v4f): the first real option
     assert plan["term"] == ("ready", "Spring 2027 (January-May)") and plan["year"] == ("ready", "2027")
 
 
@@ -491,7 +491,8 @@ def test_the_sheet_rows_source_answers_how_you_heard_ahead_of_the_standing_answe
     def plan(job):
         return {item.field_id: item.value for item in FormAssistant().plan(fields(), profile, job).fields}
     from dataclasses import replace as with_
-    assert plan(with_(JOB, heard_from="Handshake")) == {"pick": "Handshake", "text": "Handshake"}
+    # A13 (v4f): a choice always takes its first real option; the row's source answers free text.
+    assert plan(with_(JOB, heard_from="Handshake")) == {"pick": "LinkedIn", "text": "Handshake"}
     assert plan(JOB) == {"pick": "LinkedIn", "text": "LinkedIn"}  # no source in the row: his standing answer
     assert profile.screening.referral_source == "LinkedIn"  # the row's source never touches his profile
 

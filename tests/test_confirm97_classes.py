@@ -152,3 +152,14 @@ def test_g8_a12_a_named_non_us_country_is_keyed_from_his_own_country_facts() -> 
     both = _us_only(countries=["United States", "Canada"])
     assert answer("Will you now or in the future require sponsorship to work in Canada?", both) == "No"
     assert answer("Are you authorized to work in Canada?", both) == "Yes"
+
+
+def test_a13_how_you_heard_takes_the_first_real_option_and_never_claims_a_referrer() -> None:
+    def answer(options, control="select-one", label="How did you hear about this job?"):
+        return FormAssistant().plan([_field("q", control, label, options=options)], PROFILE, JOB).fields[0].value
+    assert answer(("Select...", "Job board", "LinkedIn")) == "Job board"
+    assert answer(("--", "Company website", "Other")) == "Company website"
+    assert answer(("Employee Referral", "LinkedIn", "Other")) == "LinkedIn"
+    assert answer(("Conference", "LinkedIn"), label="Referral source") == "Conference"
+    assert answer(("Employee referral", "Referred by a friend")) is None
+    assert answer(("Agency or Non-Example Recruiter", "Company blog", "LinkedIn")) == "Company blog"

@@ -64,6 +64,11 @@ def job_country(location: str | None) -> str | None:
     return None
 
 
+_PLACEHOLDER_OPTION = re.compile(r"^\s*(?:(?:please )?(?:select|choose)\b.*|-{1,3}|—|n/?a)\s*$", re.I)
+# Options that name a person or agency who sent him: a referral, a recruiter, an employee or a friend.
+_PERSON_REFERRAL = re.compile(r"\breferr(?:al|ed)\b|\brecruiters?\b|\bagenc(?:y|ies)\b|\bemployees?\b|\bfriends?\b|\bcolleagues?\b", re.I)
+
+
 def _offered(value: str, options: Sequence[str]) -> str | None:
     if not options:
         return value
@@ -260,7 +265,15 @@ def resolve_screening_fact(
         return _boolean("sponsorship.requires_future", requires, options)
 
     if re.search(r"\b(?:how|where)(?:'d| did| do)? you (?:first )?(?:hear|heard|find out|found out|learn(?:ed)?|discover(?:ed)?) about\b|"
-                 r"\bhow did you (?:connect|come across|find) (?:with )?us\b", lower):
+                 r"\bhow did you (?:connect|come across|find) (?:with )?us\b|\breferral source\b|\bhow were you referred\b", lower):
+        if options:
+            # A13 (v4f), his own words: "for how did you hear, we just always need to choose the first option".
+            # The first real option in page order, past placeholders. A person-referral option is passed
+            # over too: it would claim a referrer he doesn't have and open a required name field.
+            real = [option for option in options if option.strip() and not _PLACEHOLDER_OPTION.search(option)
+                    and not _PERSON_REFERRAL.search(option)]
+            return ScreeningFactResolution(True, "screening.referral_source", real[0] if real else None,
+                                           "first offered option (A13)" if real else "no real option offered")
         source = _fact(profile, "referral_source")
         if not isinstance(source, str) or not source.strip():
             return ScreeningFactResolution(True, "screening.referral_source", reason="referral source is missing")
