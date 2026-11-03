@@ -1,0 +1,392 @@
+{
+ "part": "dev3-lever",
+ "settled_key_sha256": "f58852dc651cce4429b26168d17b9a468765177190ef54495ce20ff6295c95ab",
+ "seed": "f58852dc651cce44",
+ "rows_in_key": 480,
+ "rows": [
+  [
+   "d3-l01",
+   "linkedin url"
+  ],
+  [
+   "d3-l01",
+   "portfolio url"
+  ],
+  [
+   "d3-l02",
+   "email"
+  ],
+  [
+   "d3-l02",
+   "full name"
+  ],
+  [
+   "d3-l02",
+   "phone"
+  ],
+  [
+   "d3-l02",
+   "pronouns"
+  ],
+  [
+   "d3-l03",
+   "2) do you now, or will you in the future, require sponsorship for employment visa status to work in the united states?"
+  ],
+  [
+   "d3-l03",
+   "current company"
+  ],
+  [
+   "d3-l03",
+   "current location"
+  ],
+  [
+   "d3-l03",
+   "linkedin url"
+  ],
+  [
+   "d3-l03",
+   "other url"
+  ],
+  [
+   "d3-l03",
+   "phone"
+  ],
+  [
+   "d3-l05",
+   "website url"
+  ],
+  [
+   "d3-l06",
+   "are you legally authorized to work in the united states for our company?"
+  ],
+  [
+   "d3-l06",
+   "do you identify as a person living with a disability?"
+  ],
+  [
+   "d3-l06",
+   "do you identify as lgbtqia+?"
+  ],
+  [
+   "d3-l06",
+   "linkedin url"
+  ],
+  [
+   "d3-l06",
+   "please tell us one interesting fact about your current location or hometown"
+  ],
+  [
+   "d3-l06",
+   "portfolio url"
+  ],
+  [
+   "d3-l06",
+   "resume/cv"
+  ],
+  [
+   "d3-l07",
+   "do you have experience with sql or tableau? if so, to what extent?"
+  ],
+  [
+   "d3-l07",
+   "full name"
+  ],
+  [
+   "d3-l07",
+   "phone"
+  ],
+  [
+   "d3-l09",
+   "which one of these offices is closer to you?"
+  ],
+  [
+   "d3-l09",
+   "will you now or in the future require sponsorship for employment visa status (e.g., h-1b, o-1, etc.)?\""
+  ],
+  [
+   "d3-l10",
+   "gender"
+  ],
+  [
+   "d3-l10",
+   "github url"
+  ],
+  [
+   "d3-l10",
+   "other website"
+  ],
+  [
+   "d3-l10",
+   "resume/cv"
+  ],
+  [
+   "d3-l10",
+   "veteran status"
+  ],
+  [
+   "d3-l10",
+   "will you now or in the future require erg to commence (\u201csponsor\u201d) an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called \u201csponsorship\u201d for an employment-based visa status."
+  ],
+  [
+   "d3-l11",
+   "current location"
+  ],
+  [
+   "d3-l11",
+   "github url"
+  ],
+  [
+   "d3-l11",
+   "portfolio url"
+  ],
+  [
+   "d3-l11",
+   "resume/cv"
+  ],
+  [
+   "d3-l11",
+   "what level clearance do you possess?"
+  ],
+  [
+   "d3-l12",
+   "how many years of experience do you have working in the higher education or non-profit industry?"
+  ],
+  [
+   "d3-l12",
+   "resume/cv"
+  ],
+  [
+   "d3-l12",
+   "what are your compensation expectations?"
+  ],
+  [
+   "d3-l13",
+   "current company"
+  ],
+  [
+   "d3-l13",
+   "linkedin url"
+  ],
+  [
+   "d3-l14",
+   "do you identify as lgbtq+"
+  ],
+  [
+   "d3-l14",
+   "email"
+  ],
+  [
+   "d3-l14",
+   "linkedin url"
+  ],
+  [
+   "d3-l14",
+   "other website"
+  ],
+  [
+   "d3-l15",
+   "do you have consistent phone/mobile/cellular access"
+  ],
+  [
+   "d3-l15",
+   "full name"
+  ],
+  [
+   "d3-l15",
+   "other website"
+  ],
+  [
+   "d3-l15",
+   "portfolio url"
+  ],
+  [
+   "d3-l15",
+   "twitter url"
+  ],
+  [
+   "d3-l16",
+   "race"
+  ],
+  [
+   "d3-l17",
+   "in order to be qualified for this position you must be able to pass a national agency check and inquiries (naci) background check including searches of records from past employers, schools attended, references, and local law enforcement authorities. do you meet the eligibility requirements?"
+  ],
+  [
+   "d3-l17",
+   "race"
+  ],
+  [
+   "d3-l17",
+   "were you referred by a current ibility employee? if so, please share their name"
+  ],
+  [
+   "d3-l17",
+   "what certifications do you possess? (please write \"n/a\" if applicable)"
+  ],
+  [
+   "d3-l17",
+   "what is your highest level of education?"
+  ],
+  [
+   "d3-l18",
+   "are you subject to any post-employment restrictions, such as a non-compete or non-solicitation?"
+  ],
+  [
+   "d3-l18",
+   "by submitting my application and if selected to participate in the interview and assessment process, i certify that all content provided, including video recordings, interview responses, and work samples are my own original and authentic work. i specifically acknowledge and agree that: \u2022 policy compliance: i have read, understood, and agree to abide by the panopto ai use policy. \u2022 integrity standards: i understand that using prohibited tools (such as real-time ai 'teleprompters,' live-answer generators, or deepfake technology) is considered a serious breach of recruitment integrity. \u2022 verification consent: i consent to the use of metadata analysis and fraud-detection technologies to verify the authenticity of my digital submissions. \u2022 consequences of misrepresentation: i understand that any identified use of prohibited tools, plagiarism, or misrepresentation of my professional experience will result in immediate disqualification from the hiring process. furthermore, i acknowledge that such discovery may lead to the withdrawal of an employment offer or termination of employment if identified after hire. i certify that the information provided is true and my own original work."
+  ],
+  [
+   "d3-l18",
+   "can you share your experience working with technology and/or in b2b sales?"
+  ],
+  [
+   "d3-l18",
+   "email"
+  ],
+  [
+   "d3-l18",
+   "linkedin url"
+  ],
+  [
+   "d3-l18",
+   "resume/cv"
+  ],
+  [
+   "d3-l18",
+   "what\u2019s the highest volume of daily or weekly outreach (calls, emails, door-to-door, dms) you\u2019ve ever maintained in a job, internship, or organization?"
+  ],
+  [
+   "d3-l19",
+   "current location"
+  ],
+  [
+   "d3-l19",
+   "email"
+  ],
+  [
+   "d3-l20",
+   "email"
+  ],
+  [
+   "d3-l20",
+   "have you directly operated and maintained a sub-kelvin cryogenic system (e.g. dilution refrigerators)?"
+  ],
+  [
+   "d3-l20",
+   "is there anything else you would like to add?"
+  ],
+  [
+   "d3-l20",
+   "this role involves direct, ongoing interaction with customer teams \u2014 including explaining technical issues, delays, or setbacks in person. how would you describe your comfort level with customer-facing technical communication?"
+  ],
+  [
+   "d3-l20",
+   "what is your ideal balance between ops (hands-on) and r&d?"
+  ],
+  [
+   "d3-l20",
+   "which of the following have you personally performed?"
+  ],
+  [
+   "d3-l22",
+   "current location"
+  ],
+  [
+   "d3-l22",
+   "if other, please specify"
+  ],
+  [
+   "d3-l22",
+   "phone"
+  ],
+  [
+   "d3-l22",
+   "portfolio url"
+  ],
+  [
+   "d3-l22",
+   "race"
+  ],
+  [
+   "d3-l22",
+   "veteran status"
+  ],
+  [
+   "d3-l22",
+   "why are you interested in wealthfront?"
+  ],
+  [
+   "d3-l24",
+   "current location"
+  ],
+  [
+   "d3-l24",
+   "email"
+  ],
+  [
+   "d3-l24",
+   "resume/cv"
+  ],
+  [
+   "d3-l25",
+   "gender"
+  ],
+  [
+   "d3-l25",
+   "other website"
+  ],
+  [
+   "d3-l26",
+   "current location"
+  ],
+  [
+   "d3-l26",
+   "github url"
+  ],
+  [
+   "d3-l26",
+   "phone"
+  ],
+  [
+   "d3-l27",
+   "email"
+  ],
+  [
+   "d3-l27",
+   "full name"
+  ],
+  [
+   "d3-l27",
+   "other website"
+  ],
+  [
+   "d3-l27",
+   "twitter url"
+  ],
+  [
+   "d3-l28",
+   "current company"
+  ],
+  [
+   "d3-l28",
+   "if you selected \"other\" please specify"
+  ],
+  [
+   "d3-l29",
+   "current company"
+  ],
+  [
+   "d3-l29",
+   "phone"
+  ],
+  [
+   "d3-l29",
+   "pronouns"
+  ],
+  [
+   "d3-l29",
+   "resume/cv"
+  ]
+ ]
+}

@@ -1,0 +1,134 @@
+[
+ {
+  "case": 1,
+  "row": [
+   "s2r-l02",
+   "which location are you applying for?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 2,
+  "row": [
+   "s2r-l04",
+   "what is your location?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 3,
+  "row": [
+   "s2r-l11",
+   "what is your permanent address? please list your full address including apartment number, city, state, and zip code."
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 4,
+  "row": [
+   "s2r-l12",
+   "what is your permanent address? please list your full address including apartment number, city, state, and zip code."
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 5,
+  "row": [
+   "s2r-l13",
+   "1. employer name"
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 6,
+  "row": [
+   "s2r-l13",
+   "is this your current employer?"
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 7,
+  "row": [
+   "s2r-l13",
+   "job title"
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 8,
+  "row": [
+   "s2r-l24",
+   "preferred location"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 9,
+  "row": [
+   "s2r-l38",
+   "which location are you applying for?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 10,
+  "row": [
+   "s2r-l39",
+   "notice to applicants - drug free workplace western aircraft, inc. has a drug free workplace policy which strictly prohibits the use, purchase, sale or distribution of illegal drugs (meaning those drugs for which there is no generally accepted medical use, e.g., marijuana, cocaine, opiates, phencyclidine (pcp), amphetamines, or a metabolite of those drugs), drug paraphernalia, or use of alcohol by an employee in company vehicle, at a job site, on company property, without company approval, or during work hours. a requirement for consideration of employment with western aircraft inc. is the passing of a pre-employment test for the presence of illegal drugs. any prospective employee who tests positive for the presence of illegal drugs will not be offered employment with the company. applicants who become employees of western aircraft inc. will be required to comply with the company\u2019s drug free workplace policy which also includes random, reasonable cause, reasonable suspicion and post-accident testing"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 11,
+  "row": [
+   "s2r-l40",
+   "notice to applicants - drug free workplace western aircraft, inc. has a drug free workplace policy which strictly prohibits the use, purchase, sale or distribution of illegal drugs (meaning those drugs for which there is no generally accepted medical use, e.g., marijuana, cocaine, opiates, phencyclidine (pcp), amphetamines, or a metabolite of those drugs), drug paraphernalia, or use of alcohol by an employee in company vehicle, at a job site, on company property, without company approval, or during work hours. a requirement for consideration of employment with western aircraft inc. is the passing of a pre-employment test for the presence of illegal drugs. any prospective employee who tests positive for the presence of illegal drugs will not be offered employment with the company. applicants who become employees of western aircraft inc. will be required to comply with the company\u2019s drug free workplace policy which also includes random, reasonable cause, reasonable suspicion and post-accident testing"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ }
+]

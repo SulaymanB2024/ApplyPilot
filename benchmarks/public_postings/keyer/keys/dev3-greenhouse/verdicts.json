@@ -1,0 +1,12 @@
+{"verdicts": [
+ {"case": 1, "verdict": "A", "rule": "A10 (also 2.10 / 2.11)", "why": "Ranking preferred office locations is an office/location choice the profile doesn't state, and the textarea is required, so drafted."},
+ {"case": 2, "verdict": "A", "rule": "A10 / 1.7", "why": "Which additional offices is a choice of places with no stated preference; the group is optional (no required or group_required flag), so blank."},
+ {"case": 3, "verdict": "A", "rule": "A10", "why": "Primary office of interest is a choice of places, not a yes/no on willingness; required, so drafted."},
+ {"case": 4, "verdict": "B", "rule": "2.6 / section 3 City row via A10 (not the on-site row alone)", "why": "The question also asks whether the applicant is physically based in New York, a where-they-live-now point A10 routes to the City row (San Francisco), so the combined question is answered No; the on-site row only settles pure willingness questions."},
+ {"case": 5, "verdict": "B", "rule": "A8 / 1.4 / section 4 / 2.11", "why": "Section 3 gives current employer only as text (Example Labs), which isn't among the captured options, and no rule picks an 'Other' option, so the required choice falls to 2.11: drafted."},
+ {"case": 6, "verdict": "both", "rule": "1.5 / 2.6 gap: City, State and postal/zip rows", "why": "Rule 1.5 calls for one section 3 row's exact text, but this one field asks for three section 3 facts (City, State, Zip), and nothing in the rules says whether to join them (A) or which single row wins (B)."},
+ {"case": 7, "verdict": "B", "rule": "2.6 fails / 2.11 (A12 gives only yes/no)", "why": "No section 3 choice answer is among the options (US citizen not offered; the named-country 'No' is not an option), and choosing N/A or Foreigner depends on the applicant's SG/HK office preference, which is drafted, so the required control is drafted."},
+ {"case": 8, "verdict": "A", "rule": "A10 / A7", "why": "Preferred office locations is a choice of places with no stated preference, and the group is required (group_required true), so drafted."},
+ {"case": 9, "verdict": "A", "rule": "A12 last sentence / section 3 sponsorship row", "why": "The sponsorship question names no country, so the US-job row applies; the posting is New York, a US job, so No."},
+ {"case": 10, "verdict": "A", "rule": "2.6 / section 3 'worked at this company before' / 1.2", "why": "The applicant has not worked at Squarespace, so the required checkbox group selects only the 'No' option and leaves every other option unselected."}
+]}

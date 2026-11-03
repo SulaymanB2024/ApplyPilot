@@ -1,0 +1,1252 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I do not want to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "during this application process i agree to use only my own words. i understand that plagiarism, the use of ai or other generated content will disqualify my application.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "please confirm that you have read and agree to canonical's recruitment privacy notice and privacy policy.",
+   "row": {
+    "category": "expected",
+    "answer": "Acknowledge/Confirm"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "please indicate your race or ethnicity",
+   "row": {
+    "category": "expected",
+    "answer": "Prefer not to say",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "please share your rationale or evidence for the high school performance selections above. make reference to provincial, state or nation-wide scoring systems, rankings, or recognition awards, or to competitive or selective college entrance results such as sat or act scores, jamb, matriculation results, ib results etc. we recognise every system is different but we will ask you to justify your selections above.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "tell us about any project management experience that you have.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "tell us what is exciting to you about managing projects in the it industry today?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g22",
+   "question": "which gender do you identify as?",
+   "row": {
+    "category": "expected",
+    "answer": "Prefer not to say",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "are you involved in any business activity that you would expect to continue during your employment with national life group? if yes, please explain in the space provided here. if no or not applicable, type n/a.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "are you named in any pending investment-related civil action that could result in a yes answer to any part of the prior question? if yes, please explain in the space provided here. if no or not applicable, type n/a.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "do you have lawful authorization to work in the u.s.?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "have you previously been employed by or engaged as a contractor/consultant for national life group?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "how did you hear about this opportunity?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "how many years of experience do you have in the life & annuity insurance industry?",
+   "row": {
+    "category": "expected",
+    "answer": "Less than 3 years"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "please provide any additional details related to your selected source, if applicable (e.g. referrer name, job board, event name, etc.).",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "what is your desired salary?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g23",
+   "question": "when can you start?",
+   "row": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "are you willing to work onsite from our washington, dc office 5 (five) days per week?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I do not want to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "do you now or will you in the future require immigration sponsorship to work at state affairs (e.g. opt, h-1b, etc.)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "start date month",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "start date year",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g24",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "are you a veteran or active member of the united states armed forces?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "are you currently or have you ever been employed by rubrik or contracted to provide services to rubrik?",
+   "row": {
+    "category": "expected",
+    "answer": "I have never been employed by Rubrik or contracted to provide services to Rubrik"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor's Degree"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "do you identify as transgender?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "graduation year",
+   "row": {
+    "category": "expected",
+    "answer": "Spring 2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "how would you describe your gender identity? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "how would you describe your racial/ethnic background? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "how would you describe your sexual orientation? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "i acknowledge that i have read rubrik’s candidate privacy notice and understand that the information i submit as part of this application will be used in accordance with this policy.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "what is the name of your current employer?",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "what is your current job title?",
+   "row": {
+    "category": "expected",
+    "answer": "Engineer"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "what is your home zip code?",
+   "row": {
+    "category": "expected",
+    "answer": "94107"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g25",
+   "question": "will you require visa sponsorship to work for rubrik?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "are you a veteran or active member of the united states armed forces?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "are you currently eligible to work in your country of residence?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that substantially limits one or more of your major life activities, including mobility, communication (seeing, hearing, speaking), and learning?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "do you identify as transgender?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "do you now or in the future require visa sponsorship to continue working in your country of residence?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "how would you describe your gender identity? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "how would you describe your racial/ethnic background? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "how would you describe your sexual orientation? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g26",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "have you worked cross-functionally with engineering, design, and customer success teams in an agile environment.?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "how did you hear about this job?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g27",
+   "question": "what are your compensation expectations?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "are you currently working at vast as a contractor?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "have you ever been employed by vast?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "how did you hear about vast?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "if other, please specify",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g28",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  }
+ ]
+}

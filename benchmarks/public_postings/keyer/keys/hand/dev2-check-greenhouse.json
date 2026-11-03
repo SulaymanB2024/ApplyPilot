@@ -1,0 +1,304 @@
+{
+ "d2c-g03|lgbtqia+ identity": {
+  "category": "expected",
+  "answer": "I don't wish to answer",
+  "decline": true,
+  "source": "manual"
+ },
+ "d2c-g04|lgbtqia+ identity": {
+  "category": "expected",
+  "answer": "I don't wish to answer",
+  "decline": true,
+  "source": "manual"
+ },
+ "d2c-g05|for this role, candidates must be in omaha, ne for summer 2026. are you able to meet this requirement? (please note- housing is not provided)": {
+  "category": "expected",
+  "answer": "Yes",
+  "source": "manual"
+ },
+ "d2c-g05|why do you want to intern at workshop?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g06|for this role, candidates must be in omaha, ne for summer 2026. are you able to meet this requirement? (please note- housing is not provided)": {
+  "category": "expected",
+  "answer": "Yes",
+  "source": "manual"
+ },
+ "d2c-g06|why do you want to intern at workshop?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g07|please include your earliest start date and latest end date.": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g07|please include where you will be located during the duration of the internship (city, state).": {
+  "category": "expected",
+  "answer": "San Francisco, California",
+  "source": "manual"
+ },
+ "d2c-g07|please include the university you are currently enrolled in.": {
+  "category": "expected",
+  "answer": "University of Oxford",
+  "source": "manual"
+ },
+ "d2c-g07|if you are a referral, please include who referred you.": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-g08|please confirm you will be able to commit to the following dates: may 18th-july 31st (june 29th-july 3rd will be an unpaid week off)": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g08|please include where you will be located during the duration of the internship (city, state).": {
+  "category": "expected",
+  "answer": "San Francisco, California",
+  "source": "manual"
+ },
+ "d2c-g08|please include the university you are currently enrolled in.": {
+  "category": "expected",
+  "answer": "University of Oxford",
+  "source": "manual"
+ },
+ "d2c-g08|if you are a referral, please include who referred you.": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-g09|please select your functional areas of interest (you may select more than one)": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g09|please list your top three functional areas of interest in order from most preferred to least. if you selected only one, then please leave this section blank.": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-g09|do you have any planned time off or availability constraints during the internship period (e.g. travel, other commitments)? if so, please share the dates.": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g09|do you have basic experience with at least one back end or front end programming language (e.g php, javascript)?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g09|are you legally authorized to work in the country which you reside?": {
+  "category": "expected",
+  "answer": "Yes",
+  "source": "manual"
+ },
+ "d2c-g09|will you require sponsorship to work in the country with which you reside now or in the future?": {
+  "category": "expected",
+  "answer": "No",
+  "source": "manual"
+ },
+ "d2c-g09|please note that sponsorship is not allowed for this role. also, if you are an international candidate, please confirm that your work authorization allows you to work as an independent contractor or your own business entity. please confirm your knowledge of this by selecting 'yes'.": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g09|please note this role is a contract position. contract roles are not eligible for benefits outside of the required, local statutory benefits (as applicable). please confirm your knowledge of this by selecting 'yes'.": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g09|are you considered a business entity?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g09|if you are based in the u.s. please provide your zipcode": {
+  "category": "expected",
+  "answer": "94107",
+  "source": "manual"
+ },
+ "d2c-g09|are you currently an active member or contributor to any of our communities?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g09|i understand that the following questions below are intended for u.s.-based applicants only and are voluntary.": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g10|do you have: a) any personal/familial relationships (current robinhood employees or employees of robinhood’s vendors); b) any outside business activities that you wish to continue; c) any investment that is greater than 5% of the outstanding shares of a publicly-traded company; d) any investment in a private company that has a business relationship or that is a current competitor of robinhood; or e) any intellectual property ownership (patents, trademarks, copyrights) that you wish to retain and/or create/develop while at robinhood?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g10|if you answered \"yes\" to the above question, please provide additional information here": {
+  "category": "expected",
+  "by_label": {
+   "if you answered \"yes\" to the above question, please provide additional information here": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  "source": "manual"
+ },
+ "d2c-g10|what is your military status?": {
+  "category": "expected",
+  "answer": "I don't wish to answer",
+  "decline": true,
+  "source": "manual"
+ },
+ "d2c-g10|do you identify as part of the lgbtq+ community?": {
+  "category": "expected",
+  "answer": "I don't wish to answer",
+  "decline": true,
+  "source": "manual"
+ },
+ "d2c-g11|what is your current location? please note we are unable to hire candidates based in quebec at this time.": {
+  "category": "expected",
+  "answer": "United States",
+  "source": "manual"
+ },
+ "d2c-g11|before applying, how familiar are you with upstart?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g12|additional profiles (e.g. github, stack overflow)": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-g12|please select the office location nearest to you or select remote if you are working remotely. while our internship program is primarily remote, interns do have the option to work in our office locations listed below.": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g12|graduation month": {
+  "category": "expected",
+  "answer": "May/June",
+  "source": "manual"
+ },
+ "d2c-g12|have you ever provided any contract work for block, inc. or any of its subsidiaries or affiliates (whether in the u.s. or internationally)?": {
+  "category": "expected",
+  "answer": "No",
+  "source": "manual"
+ },
+ "d2c-g12|what is your legal first name?": {
+  "category": "expected",
+  "answer": "Morgan",
+  "source": "manual"
+ },
+ "d2c-g12|what is your legal last name?": {
+  "category": "expected",
+  "answer": "Example",
+  "source": "manual"
+ },
+ "d2c-g13|portfolio or cover letter": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-g13|gpa (graduate)": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g13|active security clearance(s)": {
+  "category": "expected",
+  "answer": "No",
+  "unscorable": "options not captured",
+  "source": "manual"
+ },
+ "d2c-g13|spacex & spacexai employment history": {
+  "category": "expected",
+  "answer": "I have never worked for SpaceX, SpaceXAI, xAI, X, or Twitter",
+  "source": "manual"
+ },
+ "d2c-g13|can you perform all of the essential functions of this role with or without reasonable accommodations?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g13|are you legally authorized to work in the united states?": {
+  "category": "expected",
+  "answer": "I am authorized to work in the United States for any employer",
+  "source": "manual"
+ },
+ "d2c-g14|portfolio or cover letter": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-g14|gpa (graduate)": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g14|active security clearance(s)": {
+  "category": "expected",
+  "answer": "No",
+  "unscorable": "options not captured",
+  "source": "manual"
+ },
+ "d2c-g14|spacex & spacexai employment history": {
+  "category": "expected",
+  "answer": "I have never worked for SpaceX, SpaceXAI, xAI, X, or Twitter",
+  "source": "manual"
+ },
+ "d2c-g14|can you perform all of the essential functions of this role with or without reasonable accommodations?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g14|are you legally authorized to work in the united states?": {
+  "category": "expected",
+  "answer": "I am authorized to work in the United States for any employer",
+  "source": "manual"
+ },
+ "d2c-g15|job market paper (for econ & finance phds)": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-g15|how did you hear about us?": {
+  "category": "drafted",
+  "unscorable": "options not captured",
+  "source": "manual"
+ },
+ "d2c-g15|paper that best exemplifies your research style and capabilities": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-g15|(optional) are you especially proud of any github repositories or personal projects? we’d welcome links.": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-g16|what is your anticipated graduation date?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g16|have you tutored or ta'd for any classes?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g17|employment eligibility information": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-g17|visa requirement status": {
+  "category": "expected",
+  "answer": "No",
+  "source": "manual"
+ },
+ "d2c-g17|affirmation": {
+  "category": "held_for_approval",
+  "source": "manual"
+ },
+ "d2c-g17|authorization and acknowledgement": {
+  "category": "held_for_approval",
+  "source": "manual"
+ },
+ "d2c-g18|to your knowledge are you currently subject to any non-compete or non-solicitation restrictions?": {
+  "category": "expected",
+  "answer": "No",
+  "source": "manual"
+ },
+ "d2c-g19|to your knowledge are you currently subject to any non-compete or non-solicitation restrictions?": {
+  "category": "expected",
+  "answer": "No",
+  "source": "manual"
+ },
+ "d2c-g20|active security clearance(s)?": {
+  "category": "expected",
+  "answer": "Never held a clearance",
+  "source": "manual"
+ }
+}

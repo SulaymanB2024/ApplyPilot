@@ -1,0 +1,4 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "2.5 / 2.11 / 1.7", "why": "An optional consent to keep personal data for 2 more years for future consideration matches none of 2.5's Accept wordings (it is not 'data processing', 'processing of personal data', a privacy notice, 'I agree' or 'I acknowledge'); it reads as a future-roles opt-in, so it stays unticked, and an unticked optional checkbox is blank."},
+  {"case": 2, "verdict": "A", "rule": "A10 (addendum C) / 1.7", "why": "An optional question asking which location the applicant is applying for is an office or location choice, which is blank when optional."}
+]}

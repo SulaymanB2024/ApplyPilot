@@ -1,0 +1,5111 @@
+{
+ "cases": [
+  {
+   "case": 1,
+   "benchmark_id": "d2c-l07",
+   "question": "resume/cv",
+   "posting": {
+    "ats": "lever",
+    "employer": "Global Strategy Group",
+    "title": "Spring 2027, Intern- Communications &  Public Affairs",
+    "location": "Washington, DC"
+   },
+   "controls": [
+    {
+     "control_type": "file",
+     "label": "Resume/CV ✱ ATTACH RESUME/CV Couldn't auto-read resume. Analyzing resume... Success!",
+     "section_heading": "Resume/CV\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "please be sure to upload your cover letter to be considered for a position.",
+     "file"
+    ],
+    [
+     "what is your time frame for being able to start a new position?",
+     "text"
+    ],
+    [
+     "what school are you attending? if you're a recent graduate, please select the school you received your degree from.",
+     "custom-dropdown"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "text"
+    ],
+    [
+     "are you authorized to work in the us?",
+     "radio"
+    ],
+    [
+     "are you authorized to work in the us?",
+     "radio"
+    ],
+    [
+     "will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for exampl",
+     "radio"
+    ],
+    [
+     "will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for exampl",
+     "radio"
+    ],
+    [
+     "how did you find out about gsg's internship program?",
+     "text"
+    ],
+    [
+     "if you were referred, please list the name.",
+     "text"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "case": 2,
+   "benchmark_id": "d2c-l16",
+   "question": "make sure your resume loaded before you proceed to keep the form from resetting. non-required fields, such as prior company, are not required.",
+   "posting": {
+    "ats": "lever",
+    "employer": "The Battery Network",
+    "title": "Marketing Coordinator",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "Got it!",
+     "section_heading": "Make sure your resume loaded before you proceed to keep the form from resetting. Non-required fields, such as prior company, are not required.",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "Got it!"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "make sure your resume loaded before you proceed to keep the form from resetting. non-required fields, such as prior comp",
+     "checkbox"
+    ],
+    [
+     "what are your preferred pronouns? ex: she/her, they/their, he/him, etc. (note from us! this will not be visible in our i",
+     "text"
+    ],
+    [
+     "are you currently eligible to work in the united states of america? (note: if hired, employment eligibility verification",
+     "radio"
+    ],
+    [
+     "are you currently eligible to work in the united states of america? (note: if hired, employment eligibility verification",
+     "radio"
+    ],
+    [
+     "do you now or in the future require visa sponsorship to continue working in the united states?",
+     "radio"
+    ],
+    [
+     "do you now or in the future require visa sponsorship to continue working in the united states?",
+     "radio"
+    ],
+    [
+     "what interests you in this particular position? please provide a brief summary to help us understand your interest in th",
+     "textarea"
+    ],
+    [
+     "if you have any degrees or certifications, please list here.",
+     "textarea"
+    ],
+    [
+     "which of the following areas have you supported? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "which of the following areas have you supported? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "which of the following areas have you supported? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "which of the following areas have you supported? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "which of the following areas have you supported? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "which of the following areas have you supported? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "which of the following areas have you supported? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "which of the following areas have you supported? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "which of the following areas have you supported? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what marketing, communication, or project management tools have you used professionally? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "tell us about a project where you were responsible for keeping multiple people, deadlines, and deliverables organized. w",
+     "textarea"
+    ],
+    [
+     "do you have experience working remotely? if so, please describe your work environment and how you stay productive and en",
+     "textarea"
+    ],
+    [
+     "required: please upload your cover letter here.",
+     "file"
+    ],
+    [
+     "were you referred to this role by a current employee or contact?",
+     "radio"
+    ],
+    [
+     "were you referred to this role by a current employee or contact?",
+     "radio"
+    ],
+    [
+     "if yes, please provide the full name of the person who referred you.",
+     "text"
+    ],
+    [
+     "space for you! use this if there's anything else you'd like us to know about you or what you filled in above. it's ok to",
+     "textarea"
+    ],
+    [
+     "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently ",
+     "checkbox"
+    ],
+    [
+     "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently ",
+     "checkbox"
+    ],
+    [
+     "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently ",
+     "checkbox"
+    ],
+    [
+     "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently ",
+     "checkbox"
+    ],
+    [
+     "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently ",
+     "checkbox"
+    ],
+    [
+     "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently ",
+     "checkbox"
+    ],
+    [
+     "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently ",
+     "checkbox"
+    ],
+    [
+     "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently ",
+     "checkbox"
+    ],
+    [
+     "race and ethnicity (voluntary, select all that apply) we recognize that people may experience the workplace differently ",
+     "checkbox"
+    ],
+    [
+     "disability status (voluntary) disability may include long term or recurring physical, mental, sensory, psychiatric, or l",
+     "radio"
+    ],
+    [
+     "disability status (voluntary) disability may include long term or recurring physical, mental, sensory, psychiatric, or l",
+     "radio"
+    ],
+    [
+     "disability status (voluntary) disability may include long term or recurring physical, mental, sensory, psychiatric, or l",
+     "radio"
+    ],
+    [
+     "gender identity (voluntary) gender identity refers to a person’s internal sense of their gender, which may or may not al",
+     "radio"
+    ],
+    [
+     "gender identity (voluntary) gender identity refers to a person’s internal sense of their gender, which may or may not al",
+     "radio"
+    ],
+    [
+     "gender identity (voluntary) gender identity refers to a person’s internal sense of their gender, which may or may not al",
+     "radio"
+    ],
+    [
+     "gender identity (voluntary) gender identity refers to a person’s internal sense of their gender, which may or may not al",
+     "radio"
+    ],
+    [
+     "gender identity (voluntary) gender identity refers to a person’s internal sense of their gender, which may or may not al",
+     "radio"
+    ],
+    [
+     "sexual orientation / lgbtq+ identification (voluntary) do you identify as part of the lgbtq+ community (e.g., lesbian, g",
+     "radio"
+    ],
+    [
+     "sexual orientation / lgbtq+ identification (voluntary) do you identify as part of the lgbtq+ community (e.g., lesbian, g",
+     "radio"
+    ],
+    [
+     "sexual orientation / lgbtq+ identification (voluntary) do you identify as part of the lgbtq+ community (e.g., lesbian, g",
+     "radio"
+    ],
+    [
+     "veteran status (voluntary) veteran status refers to individuals who have served in the united states armed forces. are y",
+     "radio"
+    ],
+    [
+     "veteran status (voluntary) veteran status refers to individuals who have served in the united states armed forces. are y",
+     "radio"
+    ],
+    [
+     "veteran status (voluntary) veteran status refers to individuals who have served in the united states armed forces. are y",
+     "radio"
+    ],
+    [
+     "age group (voluntary) what is your age group? (select one)",
+     "radio"
+    ],
+    [
+     "age group (voluntary) what is your age group? (select one)",
+     "radio"
+    ],
+    [
+     "age group (voluntary) what is your age group? (select one)",
+     "radio"
+    ],
+    [
+     "age group (voluntary) what is your age group? (select one)",
+     "radio"
+    ],
+    [
+     "age group (voluntary) what is your age group? (select one)",
+     "radio"
+    ],
+    [
+     "age group (voluntary) what is your age group? (select one)",
+     "radio"
+    ],
+    [
+     "yes, the battery network can contact me about future job opportunities for up to 2 years",
+     "checkbox"
+    ]
+   ],
+   "kind": "two answers",
+   "A": {
+    "category": "expected",
+    "blank": true
+   },
+   "B": {
+    "category": "expected",
+    "members": {
+     "got it!": "selected"
+    }
+   }
+  },
+  {
+   "case": 3,
+   "benchmark_id": "d2c-l07",
+   "question": "twitter url",
+   "posting": {
+    "ats": "lever",
+    "employer": "Global Strategy Group",
+    "title": "Spring 2027, Intern- Communications &  Public Affairs",
+    "location": "Washington, DC"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "Twitter URL",
+     "section_heading": "Twitter URL",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "please be sure to upload your cover letter to be considered for a position.",
+     "file"
+    ],
+    [
+     "what is your time frame for being able to start a new position?",
+     "text"
+    ],
+    [
+     "what school are you attending? if you're a recent graduate, please select the school you received your degree from.",
+     "custom-dropdown"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "text"
+    ],
+    [
+     "are you authorized to work in the us?",
+     "radio"
+    ],
+    [
+     "are you authorized to work in the us?",
+     "radio"
+    ],
+    [
+     "will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for exampl",
+     "radio"
+    ],
+    [
+     "will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for exampl",
+     "radio"
+    ],
+    [
+     "how did you find out about gsg's internship program?",
+     "text"
+    ],
+    [
+     "if you were referred, please list the name.",
+     "text"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "https://x.com/examplecandidate"
+   }
+  },
+  {
+   "case": 4,
+   "benchmark_id": "d2c-l04",
+   "question": "linkedin url",
+   "posting": {
+    "ats": "lever",
+    "employer": "Humble Robotics",
+    "title": "Embedded Software Engineer, 2027 Internship",
+    "location": "San Francisco"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "LinkedIn URL",
+     "section_heading": "LinkedIn URL",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "humble robotics",
+     "text"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "case": 5,
+   "benchmark_id": "d2c-l11",
+   "question": "full name",
+   "posting": {
+    "ats": "lever",
+    "employer": "CrossCountry Consulting",
+    "title": "Forward Deployed Software Engineer (Recent Graduate) - DC Metro",
+    "location": "McLean, VA"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "Full name ✱",
+     "section_heading": "Full name\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "other url",
+     "text"
+    ],
+    [
+     "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely rel",
+     "radio"
+    ],
+    [
+     "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely rel",
+     "radio"
+    ],
+    [
+     "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely rel",
+     "radio"
+    ],
+    [
+     "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely rel",
+     "radio"
+    ],
+    [
+     "do you have proficiency in at least one programming language, such as python, java, c++, typescript/javascript, or a sim",
+     "radio"
+    ],
+    [
+     "do you have proficiency in at least one programming language, such as python, java, c++, typescript/javascript, or a sim",
+     "radio"
+    ],
+    [
+     "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on ",
+     "radio"
+    ],
+    [
+     "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on ",
+     "radio"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "are you legally authorized to work in the united states",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states",
+     "radio"
+    ],
+    [
+     "do you need sponsorship or visa-related assistance to work in the united states?",
+     "radio"
+    ],
+    [
+     "do you need sponsorship or visa-related assistance to work in the united states?",
+     "radio"
+    ],
+    [
+     "if you require sponsorship or visa-related assistance, please specify your current visa type and any future sponsorship ",
+     "textarea"
+    ],
+    [
+     "for this role, we require someone in our d.c. market – do you currently reside in the dc metro area, or are you willing ",
+     "radio"
+    ],
+    [
+     "for this role, we require someone in our d.c. market – do you currently reside in the dc metro area, or are you willing ",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "case": 6,
+   "benchmark_id": "d2c-l13",
+   "question": "how did you find out about this opportunity?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Simulmedia",
+    "title": "Operation Analyst",
+    "location": "New York, New York"
+   },
+   "controls": [
+    {
+     "control_type": "textarea",
+     "label": "",
+     "section_heading": "How did you find out about this opportunity?\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "how did you find out about this opportunity?",
+     "textarea"
+    ],
+    [
+     "what is your base salary expectation for this position?",
+     "textarea"
+    ],
+    [
+     "can you attend and collaborate in daily onsite, in-person meetings 5 days per week?",
+     "textarea"
+    ],
+    [
+     "will you require relocation for this position?",
+     "textarea"
+    ],
+    [
+     "are you currently in possession of unrestricted us work authorization?",
+     "textarea"
+    ],
+    [
+     "will you now or in the future require simulmedia to file a visa sponsorship petition or application on your behalf to be",
+     "textarea"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "case": 7,
+   "benchmark_id": "d2c-l05",
+   "question": "what has prepared you for this role at e3? (150 word limit)",
+   "posting": {
+    "ats": "lever",
+    "employer": "Energy and Environmental Economics",
+    "title": "2027 Consulting Internship",
+    "location": "San Francisco, CA / Boston, MA / New York, NY / Calgary, Alberta"
+   },
+   "controls": [
+    {
+     "control_type": "textarea",
+     "label": "",
+     "section_heading": "What has prepared you for this role at E3? (150 word limit)\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "why are you interested in energy consulting? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "why are you interested in joining e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "what has prepared you for this role at e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with electricity or energy modeling platforms. examples include aurora, plexos, ",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with quantitative modeling software. examples include python, vba, excel formula",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with other computing and modeling methods. examples include gis, web development",
+     "textarea"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "please upload a transcript (unofficial or official)",
+     "file"
+    ],
+    [
+     "please share a writing sample in which you were the primary contributor",
+     "file"
+    ],
+    [
+     "how did you hear about this position?",
+     "select-one"
+    ],
+    [
+     "if you found out about this position through a current or former e3 employee, please specify who",
+     "text"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "when would you be able to start?",
+     "select-one"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 8,
+   "benchmark_id": "d2c-l05",
+   "question": "if you found out about this position through a current or former e3 employee, please specify who",
+   "posting": {
+    "ats": "lever",
+    "employer": "Energy and Environmental Economics",
+    "title": "2027 Consulting Internship",
+    "location": "San Francisco, CA / Boston, MA / New York, NY / Calgary, Alberta"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "",
+     "section_heading": "If you found out about this position through a current or former E3 employee, please specify who:",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "why are you interested in energy consulting? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "why are you interested in joining e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "what has prepared you for this role at e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with electricity or energy modeling platforms. examples include aurora, plexos, ",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with quantitative modeling software. examples include python, vba, excel formula",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with other computing and modeling methods. examples include gis, web development",
+     "textarea"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "please upload a transcript (unofficial or official)",
+     "file"
+    ],
+    [
+     "please share a writing sample in which you were the primary contributor",
+     "file"
+    ],
+    [
+     "how did you hear about this position?",
+     "select-one"
+    ],
+    [
+     "if you found out about this position through a current or former e3 employee, please specify who",
+     "text"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "when would you be able to start?",
+     "select-one"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "case": 9,
+   "benchmark_id": "d2c-l19",
+   "question": "do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or a related analytical field?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Intersect",
+    "title": "Asset Management - Commercial Analyst",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "Yes",
+     "section_heading": "Do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or a related analytical field?\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "No",
+     "section_heading": "Do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or a related analytical field?\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "select-one"
+    ],
+    [
+     "for canadian based candidates- are you legally authorized to work in canada?",
+     "select-one"
+    ],
+    [
+     "our approved hiring hubs are the sf bay area, austin, denver, the nyc metro area, calgary, and toronto. are you located ",
+     "select-one"
+    ],
+    [
+     "while this is a remote role, our \"fully flexible\" model means we require our team members to live near one of these hubs",
+     "select-one"
+    ],
+    [
+     "have you reviewed the role requirements and compensation range for this position? please carefully review these details ",
+     "select-one"
+    ],
+    [
+     "do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or",
+     "checkbox"
+    ],
+    [
+     "do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or",
+     "checkbox"
+    ],
+    [
+     "describe your experience extracting and tracking commercial obligations or financial terms from complex agreements (such",
+     "textarea"
+    ],
+    [
+     "how have you used google suite (particularly sheets) and ai tools to improve the speed, accuracy, or structure of your a",
+     "textarea"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ]
+   ],
+   "kind": "two answers",
+   "A": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 10,
+   "benchmark_id": "d2c-l09",
+   "question": "do you require visa sponsorship to work in the us?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Gopuff",
+    "title": "Founder's Associate",
+    "location": "Miami, FL"
+   },
+   "controls": [
+    {
+     "control_type": "radio",
+     "label": "Yes",
+     "section_heading": "Do you require visa sponsorship to work in the US?",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "No",
+     "section_heading": "Do you require visa sponsorship to work in the US?",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "are you currently based in the us?",
+     "radio"
+    ],
+    [
+     "are you currently based in the us?",
+     "radio"
+    ],
+    [
+     "do you require visa sponsorship to work in the us?",
+     "radio"
+    ],
+    [
+     "do you require visa sponsorship to work in the us?",
+     "radio"
+    ],
+    [
+     "are you comfortable working 5 days a week in the office?",
+     "radio"
+    ],
+    [
+     "are you comfortable working 5 days a week in the office?",
+     "radio"
+    ],
+    [
+     "what are your salary expectations (p/a)",
+     "text"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "case": 11,
+   "benchmark_id": "d2c-l09",
+   "question": "portfolio url",
+   "posting": {
+    "ats": "lever",
+    "employer": "Gopuff",
+    "title": "Founder's Associate",
+    "location": "Miami, FL"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "Portfolio URL",
+     "section_heading": "Portfolio URL",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "are you currently based in the us?",
+     "radio"
+    ],
+    [
+     "are you currently based in the us?",
+     "radio"
+    ],
+    [
+     "do you require visa sponsorship to work in the us?",
+     "radio"
+    ],
+    [
+     "do you require visa sponsorship to work in the us?",
+     "radio"
+    ],
+    [
+     "are you comfortable working 5 days a week in the office?",
+     "radio"
+    ],
+    [
+     "are you comfortable working 5 days a week in the office?",
+     "radio"
+    ],
+    [
+     "what are your salary expectations (p/a)",
+     "text"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "case": 12,
+   "benchmark_id": "d2c-l08",
+   "question": "do you currently have any family members that work at gopuff or any of our subsidiaries?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Gopuff",
+    "title": "Digital Merchandising Coordinator",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "select-one",
+     "label": "",
+     "section_heading": "Do you currently have any family members that work at Gopuff or any of our subsidiaries?\n✱",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "current street address",
+     "text"
+    ],
+    [
+     "current address (city)",
+     "text"
+    ],
+    [
+     "current address (state)",
+     "select-one"
+    ],
+    [
+     "current address (province - if applicable)",
+     "text"
+    ],
+    [
+     "current address (postal code)",
+     "text"
+    ],
+    [
+     "current address (country)",
+     "select-one"
+    ],
+    [
+     "are you over the age of 18?",
+     "select-one"
+    ],
+    [
+     "have you ever worked at gopuff?",
+     "select-one"
+    ],
+    [
+     "do you currently work for gopuff?",
+     "select-one"
+    ],
+    [
+     "do you currently have any family members that work at gopuff or any of our subsidiaries?",
+     "select-one"
+    ],
+    [
+     "do you require sponsorship now or in the future to work in the united states?",
+     "select-one"
+    ],
+    [
+     "do you consent to texts from the recruiting team at gopuff regarding nexts steps and the status of the role you are appl",
+     "select-one"
+    ],
+    [
+     "what projected base salary are you looking for? *note this role is eligible for a performance bonus and equity package",
+     "text"
+    ],
+    [
+     "linkedin profile url (please paste the complete web address, not your name)",
+     "text"
+    ],
+    [
+     "are you comfortable working onsite (tuesday, wednesday, thursday) in the concord, ca office?",
+     "textarea"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 13,
+   "benchmark_id": "d2c-l08",
+   "question": "portfolio url",
+   "posting": {
+    "ats": "lever",
+    "employer": "Gopuff",
+    "title": "Digital Merchandising Coordinator",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "Portfolio URL",
+     "section_heading": "Portfolio URL",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "current street address",
+     "text"
+    ],
+    [
+     "current address (city)",
+     "text"
+    ],
+    [
+     "current address (state)",
+     "select-one"
+    ],
+    [
+     "current address (province - if applicable)",
+     "text"
+    ],
+    [
+     "current address (postal code)",
+     "text"
+    ],
+    [
+     "current address (country)",
+     "select-one"
+    ],
+    [
+     "are you over the age of 18?",
+     "select-one"
+    ],
+    [
+     "have you ever worked at gopuff?",
+     "select-one"
+    ],
+    [
+     "do you currently work for gopuff?",
+     "select-one"
+    ],
+    [
+     "do you currently have any family members that work at gopuff or any of our subsidiaries?",
+     "select-one"
+    ],
+    [
+     "do you require sponsorship now or in the future to work in the united states?",
+     "select-one"
+    ],
+    [
+     "do you consent to texts from the recruiting team at gopuff regarding nexts steps and the status of the role you are appl",
+     "select-one"
+    ],
+    [
+     "what projected base salary are you looking for? *note this role is eligible for a performance bonus and equity package",
+     "text"
+    ],
+    [
+     "linkedin profile url (please paste the complete web address, not your name)",
+     "text"
+    ],
+    [
+     "are you comfortable working onsite (tuesday, wednesday, thursday) in the concord, ca office?",
+     "textarea"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "which race(s) do you identify with? please select all that apply. select all that apply",
+     "checkbox"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "what is your gender identity?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "do you identify as lgbtq+?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "are you a veteran?",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ],
+    [
+     "do you have a disability? can be \"a physical or mental condition that substantially limits a major life activity (such a",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "case": 14,
+   "benchmark_id": "d2c-l11",
+   "question": "pronouns",
+   "posting": {
+    "ats": "lever",
+    "employer": "CrossCountry Consulting",
+    "title": "Forward Deployed Software Engineer (Recent Graduate) - DC Metro",
+    "location": "McLean, VA"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "He/him",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "She/her",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "They/them",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Xe/xem",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Ze/hir",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Ey/em",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Hir/hir",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Fae/faer",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Hu/hu",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Use name only",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "He/him",
+      "She/her",
+      "They/them",
+      "Xe/xem",
+      "Ze/hir",
+      "Ey/em",
+      "Hir/hir",
+      "Fae/faer",
+      "Hu/hu",
+      "Use name only"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Custom",
+     "section_heading": "Pronouns",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "Custom"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "other url",
+     "text"
+    ],
+    [
+     "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely rel",
+     "radio"
+    ],
+    [
+     "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely rel",
+     "radio"
+    ],
+    [
+     "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely rel",
+     "radio"
+    ],
+    [
+     "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely rel",
+     "radio"
+    ],
+    [
+     "do you have proficiency in at least one programming language, such as python, java, c++, typescript/javascript, or a sim",
+     "radio"
+    ],
+    [
+     "do you have proficiency in at least one programming language, such as python, java, c++, typescript/javascript, or a sim",
+     "radio"
+    ],
+    [
+     "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on ",
+     "radio"
+    ],
+    [
+     "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on ",
+     "radio"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "why do you want to join crosscountry consulting?",
+     "checkbox"
+    ],
+    [
+     "are you legally authorized to work in the united states",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states",
+     "radio"
+    ],
+    [
+     "do you need sponsorship or visa-related assistance to work in the united states?",
+     "radio"
+    ],
+    [
+     "do you need sponsorship or visa-related assistance to work in the united states?",
+     "radio"
+    ],
+    [
+     "if you require sponsorship or visa-related assistance, please specify your current visa type and any future sponsorship ",
+     "textarea"
+    ],
+    [
+     "for this role, we require someone in our d.c. market – do you currently reside in the dc metro area, or are you willing ",
+     "radio"
+    ],
+    [
+     "for this role, we require someone in our d.c. market – do you currently reside in the dc metro area, or are you willing ",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "case": 15,
+   "benchmark_id": "d2c-l05",
+   "question": "please describe any experience you have with other computing and modeling methods. examples include gis, web development, optimization, data management.",
+   "posting": {
+    "ats": "lever",
+    "employer": "Energy and Environmental Economics",
+    "title": "2027 Consulting Internship",
+    "location": "San Francisco, CA / Boston, MA / New York, NY / Calgary, Alberta"
+   },
+   "controls": [
+    {
+     "control_type": "textarea",
+     "label": "",
+     "section_heading": "Please describe any experience you have with other computing and modeling methods. Examples include GIS, web development, optimization, data management.\n✱",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "why are you interested in energy consulting? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "why are you interested in joining e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "what has prepared you for this role at e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with electricity or energy modeling platforms. examples include aurora, plexos, ",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with quantitative modeling software. examples include python, vba, excel formula",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with other computing and modeling methods. examples include gis, web development",
+     "textarea"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "please upload a transcript (unofficial or official)",
+     "file"
+    ],
+    [
+     "please share a writing sample in which you were the primary contributor",
+     "file"
+    ],
+    [
+     "how did you hear about this position?",
+     "select-one"
+    ],
+    [
+     "if you found out about this position through a current or former e3 employee, please specify who",
+     "text"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "when would you be able to start?",
+     "select-one"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 16,
+   "benchmark_id": "d2c-l07",
+   "question": "will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called “sponsorship” for an employment-based visa status.",
+   "posting": {
+    "ats": "lever",
+    "employer": "Global Strategy Group",
+    "title": "Spring 2027, Intern- Communications &  Public Affairs",
+    "location": "Washington, DC"
+   },
+   "controls": [
+    {
+     "control_type": "radio",
+     "label": "Yes",
+     "section_heading": "Will you now or in the future require GSG to commence (“sponsor”) an immigration case in order to employ you (for example, H-1B or other employment-based immigration case)? This is sometimes called “sponsorship” for an employment-based visa status.\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    },
+    {
+     "control_type": "radio",
+     "label": "No",
+     "section_heading": "Will you now or in the future require GSG to commence (“sponsor”) an immigration case in order to employ you (for example, H-1B or other employment-based immigration case)? This is sometimes called “sponsorship” for an employment-based visa status.\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "please be sure to upload your cover letter to be considered for a position.",
+     "file"
+    ],
+    [
+     "what is your time frame for being able to start a new position?",
+     "text"
+    ],
+    [
+     "what school are you attending? if you're a recent graduate, please select the school you received your degree from.",
+     "custom-dropdown"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what is your year of graduation?",
+     "radio"
+    ],
+    [
+     "what are your pronouns?",
+     "text"
+    ],
+    [
+     "are you authorized to work in the us?",
+     "radio"
+    ],
+    [
+     "are you authorized to work in the us?",
+     "radio"
+    ],
+    [
+     "will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for exampl",
+     "radio"
+    ],
+    [
+     "will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for exampl",
+     "radio"
+    ],
+    [
+     "how did you find out about gsg's internship program?",
+     "text"
+    ],
+    [
+     "if you were referred, please list the name.",
+     "text"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "case": 17,
+   "benchmark_id": "d2c-l20",
+   "question": "do you have at least 5 years of project engineering or project management experience in power generation, oil & gas, or heavy energy infrastructure, including direct interaction with senior epc contractor or oem vendor personnel?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Intersect",
+    "title": "Associate Project Manager - Data Centers and Natural Gas Power Plants",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "select-one",
+     "label": "",
+     "section_heading": "Do you have at least 5 years of project engineering or project management experience in power generation, oil & gas, or heavy energy infrastructure, including direct interaction with senior EPC contractor or OEM vendor personnel?\n✱",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "select-one"
+    ],
+    [
+     "for canadian based candidates- are you legally authorized to work in canada?",
+     "select-one"
+    ],
+    [
+     "our approved hiring hubs are the sf bay area, austin, denver, the nyc metro area, calgary, and toronto. are you located ",
+     "select-one"
+    ],
+    [
+     "while this is a remote role, our \"fully flexible\" model means we require our team members to live near one of these hubs",
+     "select-one"
+    ],
+    [
+     "have you reviewed the role requirements and compensation range for this position? please carefully review these details ",
+     "select-one"
+    ],
+    [
+     "are you able to support a work arrangement with approximately 30% travel to contractor offices, job sites, and vendor fa",
+     "select-one"
+    ],
+    [
+     "do you have at least 5 years of project engineering or project management experience in power generation, oil & gas, or ",
+     "select-one"
+    ],
+    [
+     "describe your hands-on experience with natural gas power generation equipment (gas turbines or reciprocating engines), b",
+     "textarea"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ]
+   ],
+   "kind": "two answers",
+   "A": {
+    "category": "expected",
+    "answer": "No"
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 18,
+   "benchmark_id": "d2c-l22",
+   "question": "linkedin url",
+   "posting": {
+    "ats": "lever",
+    "employer": "CesiumAstro",
+    "title": "Summer 2027 - Embedded Software Engineering Internship",
+    "location": "Austin, TX"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "LinkedIn URL",
+     "section_heading": "LinkedIn URL",
+     "required": false,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "if yes, please specify the individual(s) and the department or location in which they work",
+     "textarea"
+    ],
+    [
+     "what is your current overall gpa?",
+     "select-one"
+    ],
+    [
+     "what is your current academic year?",
+     "select-one"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "if yes, please specify the individual(s) and the department or location in which they work",
+     "text"
+    ],
+    [
+     "by submitting your application you hereby certify that the facts set forth in the above employment application are true ",
+     "checkbox"
+    ],
+    [
+     "i have applied for employment with cesiumastro, inc. (the “company”). in consideration of the company's accepting and ev",
+     "checkbox"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "case": 19,
+   "benchmark_id": "d2c-l19",
+   "question": "how do you describe your ability status? (select all that apply)",
+   "posting": {
+    "ats": "lever",
+    "employer": "Intersect",
+    "title": "Asset Management - Commercial Analyst",
+    "location": "United States"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "I have a disability or impairment that affects me mentally",
+     "section_heading": "How do you describe your ability status? (select all that apply):",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "I have a disability or impairment that affects me mentally",
+      "I have a disability or impairment that affects me physically",
+      "I have a disability or impairment that affects me mentally and physically",
+      "I do not identify with a disability or impairment",
+      "Prefer not to disclose"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "I have a disability or impairment that affects me physically",
+     "section_heading": "How do you describe your ability status? (select all that apply):",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "I have a disability or impairment that affects me mentally",
+      "I have a disability or impairment that affects me physically",
+      "I have a disability or impairment that affects me mentally and physically",
+      "I do not identify with a disability or impairment",
+      "Prefer not to disclose"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "I have a disability or impairment that affects me mentally and physically",
+     "section_heading": "How do you describe your ability status? (select all that apply):",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "I have a disability or impairment that affects me mentally",
+      "I have a disability or impairment that affects me physically",
+      "I have a disability or impairment that affects me mentally and physically",
+      "I do not identify with a disability or impairment",
+      "Prefer not to disclose"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "I do not identify with a disability or impairment",
+     "section_heading": "How do you describe your ability status? (select all that apply):",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "I have a disability or impairment that affects me mentally",
+      "I have a disability or impairment that affects me physically",
+      "I have a disability or impairment that affects me mentally and physically",
+      "I do not identify with a disability or impairment",
+      "Prefer not to disclose"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Prefer not to disclose",
+     "section_heading": "How do you describe your ability status? (select all that apply):",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "I have a disability or impairment that affects me mentally",
+      "I have a disability or impairment that affects me physically",
+      "I have a disability or impairment that affects me mentally and physically",
+      "I do not identify with a disability or impairment",
+      "Prefer not to disclose"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "select-one"
+    ],
+    [
+     "for canadian based candidates- are you legally authorized to work in canada?",
+     "select-one"
+    ],
+    [
+     "our approved hiring hubs are the sf bay area, austin, denver, the nyc metro area, calgary, and toronto. are you located ",
+     "select-one"
+    ],
+    [
+     "while this is a remote role, our \"fully flexible\" model means we require our team members to live near one of these hubs",
+     "select-one"
+    ],
+    [
+     "have you reviewed the role requirements and compensation range for this position? please carefully review these details ",
+     "select-one"
+    ],
+    [
+     "do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or",
+     "checkbox"
+    ],
+    [
+     "do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or",
+     "checkbox"
+    ],
+    [
+     "describe your experience extracting and tracking commercial obligations or financial terms from complex agreements (such",
+     "textarea"
+    ],
+    [
+     "how have you used google suite (particularly sheets) and ai tools to improve the speed, accuracy, or structure of your a",
+     "textarea"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select your sex",
+     "radio"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "select the race or ancestry that best describes you (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "what is your military status (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ],
+    [
+     "how do you describe your ability status? (select all that apply)",
+     "checkbox"
+    ]
+   ],
+   "kind": "two answers",
+   "A": {
+    "category": "expected",
+    "members": {
+     "i have a disability or impairment that affects me mentally": "unselected",
+     "i have a disability or impairment that affects me physically": "unselected",
+     "i have a disability or impairment that affects me mentally and physically": "unselected",
+     "i do not identify with a disability or impairment": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   },
+   "B": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "case": 20,
+   "benchmark_id": "d2c-l14",
+   "question": "which location are you applying for?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Callan",
+    "title": "Client Report Services - Performance Analyst",
+    "location": "Portland, OR, Or Chicago, IL"
+   },
+   "controls": [
+    {
+     "control_type": "select-one",
+     "label": "",
+     "section_heading": "Which location are you applying for?\n✱",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Portland, OR",
+      "Chicago, IL"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "please attach your cover letter.",
+     "file"
+    ],
+    [
+     "describe why you would be the best candidate for this role, including any relevant experience or transferable skills tha",
+     "textarea"
+    ],
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "are you prepared to commit to a hybrid work schedule, with some days in the office each week?",
+     "radio"
+    ],
+    [
+     "are you prepared to commit to a hybrid work schedule, with some days in the office each week?",
+     "radio"
+    ],
+    [
+     "do you have a bachelor's degree?",
+     "checkbox"
+    ],
+    [
+     "do you have a bachelor's degree?",
+     "checkbox"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "would you at any point require sponsorship from your employer to remain legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "would you at any point require sponsorship from your employer to remain legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ],
+    [
+     "callan has my consent to contact me about future job opportunities.",
+     "checkbox"
+    ]
+   ],
+   "kind": "one answer",
+   "A": {
+    "category": "drafted"
+   }
+  }
+ ]
+}

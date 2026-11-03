@@ -1,0 +1,14 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "2.7 / 2.11 (A3 for degree-start)", "why": "A required start-date year is not the section 3 earliest-start fact (here it is an employment start date; under A3 it would be a degree-start detail), so it is drafted either way."},
+  {"case": 2, "verdict": "A", "rule": "2.3", "why": "Gender is EEO and 'I don't wish to answer' is the declining option, so it is selected with decline: True."},
+  {"case": 3, "verdict": "A", "rule": "2.5 Accept / 1.2", "why": "Consent to collecting and processing responses is a data-processing consent, so the single box (a group of one) is selected."},
+  {"case": 4, "verdict": "B", "rule": "2.6 named-country row + section 4 / 2.11", "why": "Section 3 gives 'No' for citizen or PR of a non-US country, which is not a captured option, and no rule maps it to 'N/A' or 'Foreigner', so the required control is drafted."},
+  {"case": 5, "verdict": "A", "rule": "2.6 / section 3 'Authorized to work ... in the US'", "why": "Authorized to work in the US is 'Yes'."},
+  {"case": 6, "verdict": "A", "rule": "rule 0 / 2.6 / section 3 'Requires sponsorship'", "why": "Bellevue, New York, San Francisco and Seattle are US locations, so it is a US job and sponsorship is 'No'."},
+  {"case": 7, "verdict": "A", "rule": "2.3", "why": "'Prefer not to say' is the only declining option, so it is selected with decline: True even though the control is optional."},
+  {"case": 8, "verdict": "A", "rule": "2.6 / section 3 'Website'", "why": "'Website' alone is a section 3 fact (not 2.4's 'other website'), keyed expected whether required or optional."},
+  {"case": 9, "verdict": "A", "rule": "A10 / A7", "why": "A choice of preferred offices is drafted when required, and the group records group_required true."},
+  {"case": 10, "verdict": "A", "rule": "2.6 / section 3 'Website'", "why": "'Website' alone is a section 3 fact, keyed expected even when optional."},
+  {"case": 11, "verdict": "A", "rule": "rule 0 / 2.6 / section 3 'Requires sponsorship'", "why": "Lincoln, NE, United States is a US job, so sponsorship now or in the future is 'No'."},
+  {"case": 12, "verdict": "A", "rule": "A3 scope (education block) / 2.11", "why": "On this page the end-date controls sit in the employment block (company name, title, current role), not the Greenhouse education block A3 covers, so the required control asks for no section 3 fact and is drafted."}
+]}

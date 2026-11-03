@@ -1,0 +1,1360 @@
+{
+ "cases": [
+  {
+   "case": 1,
+   "kind": "one answer",
+   "benchmark_id": "d2c-l05",
+   "question": "which location are you applying for?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Energy and Environmental Economics",
+    "title": "2027 Consulting Internship",
+    "location": "San Francisco, CA / Boston, MA / New York, NY / Calgary, Alberta"
+   },
+   "controls": [
+    {
+     "control_type": "select-one",
+     "label": "",
+     "section_heading": "Which location are you applying for?",
+     "required": false,
+     "group_required": false,
+     "options": [
+      "San Francisco, CA",
+      "Boston, MA",
+      "New York, NY",
+      "Calgary, Alberta"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "why are you interested in energy consulting? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "why are you interested in joining e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "what has prepared you for this role at e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with electricity or energy modeling platforms. examples include aurora, plexos, ",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with quantitative modeling software. examples include python, vba, excel formula",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with other computing and modeling methods. examples include gis, web development",
+     "textarea"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "please upload a transcript (unofficial or official)",
+     "file"
+    ],
+    [
+     "please share a writing sample in which you were the primary contributor",
+     "file"
+    ],
+    [
+     "how did you hear about this position?",
+     "select-one"
+    ],
+    [
+     "if you found out about this position through a current or former e3 employee, please specify who",
+     "text"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "when would you be able to start?",
+     "select-one"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "case": 2,
+   "kind": "one answer",
+   "benchmark_id": "d2c-l05",
+   "question": "which office location are you interested in working from?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Energy and Environmental Economics",
+    "title": "2027 Consulting Internship",
+    "location": "San Francisco, CA / Boston, MA / New York, NY / Calgary, Alberta"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "San Francisco, California",
+     "section_heading": "Which office location are you interested in working from?\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco, California",
+      "New York City, New York",
+      "Boston, Massachusetts",
+      "Calgary, Alberta Canada"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "New York City, New York",
+     "section_heading": "Which office location are you interested in working from?\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco, California",
+      "New York City, New York",
+      "Boston, Massachusetts",
+      "Calgary, Alberta Canada"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Boston, Massachusetts",
+     "section_heading": "Which office location are you interested in working from?\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco, California",
+      "New York City, New York",
+      "Boston, Massachusetts",
+      "Calgary, Alberta Canada"
+     ]
+    },
+    {
+     "control_type": "checkbox",
+     "label": "Calgary, Alberta Canada",
+     "section_heading": "Which office location are you interested in working from?\n✱",
+     "required": false,
+     "group_required": true,
+     "options": [
+      "San Francisco, California",
+      "New York City, New York",
+      "Boston, Massachusetts",
+      "Calgary, Alberta Canada"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "why are you interested in energy consulting? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "why are you interested in joining e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "what has prepared you for this role at e3? (150 word limit)",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with electricity or energy modeling platforms. examples include aurora, plexos, ",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with quantitative modeling software. examples include python, vba, excel formula",
+     "textarea"
+    ],
+    [
+     "please describe any experience you have with other computing and modeling methods. examples include gis, web development",
+     "textarea"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in the unit",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+     "radio"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "which office location are you interested in working from?",
+     "checkbox"
+    ],
+    [
+     "please upload a transcript (unofficial or official)",
+     "file"
+    ],
+    [
+     "please share a writing sample in which you were the primary contributor",
+     "file"
+    ],
+    [
+     "how did you hear about this position?",
+     "select-one"
+    ],
+    [
+     "if you found out about this position through a current or former e3 employee, please specify who",
+     "text"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "(optional) please let us know your preferred gender pronouns. how would you like us to refer to you? examples include he",
+     "checkbox"
+    ],
+    [
+     "when would you be able to start?",
+     "select-one"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "what is your age range?",
+     "radio"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "i identify my ethnicity as select all that apply",
+     "checkbox"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "what gender do you identify as?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "do you identify as transgender?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "what is your sexual orientation?",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that ",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ],
+    [
+     "what is the highest degree or level of school you have completed? if currently enrolled, highest degree received.",
+     "radio"
+    ]
+   ],
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 3,
+   "kind": "one answer",
+   "benchmark_id": "d2c-l14",
+   "question": "which location are you applying for?",
+   "posting": {
+    "ats": "lever",
+    "employer": "Callan",
+    "title": "Client Report Services - Performance Analyst",
+    "location": "Portland, OR, Or Chicago, IL"
+   },
+   "controls": [
+    {
+     "control_type": "select-one",
+     "label": "",
+     "section_heading": "Which location are you applying for?\n✱",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Portland, OR",
+      "Chicago, IL"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "pronouns",
+     "checkbox"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "twitter url",
+     "text"
+    ],
+    [
+     "github url",
+     "text"
+    ],
+    [
+     "portfolio url",
+     "text"
+    ],
+    [
+     "other website",
+     "text"
+    ],
+    [
+     "please attach your cover letter.",
+     "file"
+    ],
+    [
+     "describe why you would be the best candidate for this role, including any relevant experience or transferable skills tha",
+     "textarea"
+    ],
+    [
+     "which location are you applying for?",
+     "select-one"
+    ],
+    [
+     "are you prepared to commit to a hybrid work schedule, with some days in the office each week?",
+     "radio"
+    ],
+    [
+     "are you prepared to commit to a hybrid work schedule, with some days in the office each week?",
+     "radio"
+    ],
+    [
+     "do you have a bachelor's degree?",
+     "checkbox"
+    ],
+    [
+     "do you have a bachelor's degree?",
+     "checkbox"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "are you legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "would you at any point require sponsorship from your employer to remain legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "would you at any point require sponsorship from your employer to remain legally authorized to work in the united states?",
+     "radio"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ],
+    [
+     "callan has my consent to contact me about future job opportunities.",
+     "checkbox"
+    ]
+   ],
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 4,
+   "kind": "one answer",
+   "benchmark_id": "d2c-l21",
+   "question": "by submitting your application you hereby certify that the facts set forth in the above employment application are true and complete to the best of your knowledge. i certify that the information on this application is accurate and complete to the best of my knowledge and agree to have any of the information verified by cesiumastro (the “company”). by my signature below, i authorize any references submitted by me to the company in support of this application to provide any and all information concerning my previous employment and any other pertinent information that they may have. i understand that i may be required to authorize the company to obtain a consumer report or investigative consumer report, in accordance with applicable law, which authorization is contained in a separate document. further, i release the company and any other parties, agents, or persons from any and all liability or claims arising out of the disclosure or use of references or other information provided to the company during the process of verifying the statements made in this application. i understand that any misrepresentation, falsification, or material omission of information on this application may result in my failure to receive an offer or, if i am hired, will result in my dismissal from employment. furthermore, if hired, in consideration of my employment i agree to conform to the policies, rules and standards of the company, including applicable safety rules, and agree that my employment can be terminated “at will” at any time, with or without cause, and with or without notice, either at my option or at the option of the company. i understand that no employee or representative of the company to which i am applying, has the authority to enter into any agreement for employment for any specified period of time, or to enter into any express or implied agreement to the contrary of at-will employment, except for a written agreement signed by me and the chief executive office of the company. i agree that this shall constitute a final and fully binding integrated agreement regarding the at-will nature of my employment relationship if i am hired. in addition, i understand that, if hired, i may be required as a condition of employment to take and pass drug and alcohol tests during employment to the extent required by policies of the company consistent with applicable law. i acknowledge that i have personally completed this application, i have read all of the above statements, and understand them and agree to the terms and conditions therein. i confirm that i understand that my application may be subject to security checks under government regulations applicable in the aerospace and defense industry sectors.",
+   "posting": {
+    "ats": "lever",
+    "employer": "CesiumAstro",
+    "title": "Summer 2027 - Embedded Software Engineering Internship",
+    "location": "Westminster, CO"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "Yes, I have read the Applicant Authorization and Certification and I acknowledge and agree with the terms stated above.",
+     "section_heading": "By submitting your application you hereby certify that the facts set forth in the above employment application are true and complete to the best of your knowledge. I certify that the information on this application is accurate and complete to the best of my knowledge and agree to have any of the information verified by CesiumAstro (the “Company”). By my signature below, I authorize any references submitted by me to the Company in support of this application to provide any and all information concerning my previous employment and any other pertinent information that they may have. I understand that I may be required to authorize the Company to obtain a consumer report or investigative consumer report, in accordance with applicable law, which authorization is contained in a separate document. Further, I release the Company and any other parties, agents, or persons from any and all liability or claims arising out of the disclosure or use of references or other information provided to the Company during the process of verifying the statements made in this application. I understand that any misrepresentation, falsification, or material omission of information on this application may result in my failure to receive an offer or, if I am hired, will result in my dismissal from employment. Furthermore, if hired, in consideration of my employment I agree to conform to the policies, rules and standards of the Company, including applicable safety rules, and agree that my employment can be terminated “at will” at any time, with or without cause, and with or without notice, either at my option or at the option of the Company. I understand that no employee or representative of the Company to which I am applying, has the authority to enter into any agreement for employment for any specified period of time, or to enter into any express or implied agreement to the contrary of at-will employment, except for a written agreement signed by me and the Chief Executive Office of the Company. I agree that this shall constitute a final and fully binding integrated agreement regarding the at-will nature of my employment relationship if I am hired. In addition, I understand that, if hired, I may be required as a condition of employment to take and pass drug and alcohol tests during employment to the extent required by policies of the Company consistent with applicable law. I acknowledge that I have personally completed this application, I have read all of the above statements, and understand them and agree to the terms and conditions therein. I confirm that I understand that my application may be subject to security checks under government regulations applicable in the aerospace and defense industry sectors.\n✱",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes, I have read the Applicant Authorization and Certification and I acknowledge and agree with the terms stated above."
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "if yes, please specify the individual(s) and the department or location in which they work",
+     "textarea"
+    ],
+    [
+     "what is your current overall gpa?",
+     "select-one"
+    ],
+    [
+     "what is your current academic year?",
+     "select-one"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "if yes, please specify the individual(s) and the department or location in which they work",
+     "text"
+    ],
+    [
+     "by submitting your application you hereby certify that the facts set forth in the above employment application are true ",
+     "checkbox"
+    ],
+    [
+     "i have applied for employment with cesiumastro, inc. (the “company”). in consideration of the company's accepting and ev",
+     "checkbox"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "case": 5,
+   "kind": "one answer",
+   "benchmark_id": "d2c-l22",
+   "question": "by submitting your application you hereby certify that the facts set forth in the above employment application are true and complete to the best of your knowledge. i certify that the information on this application is accurate and complete to the best of my knowledge and agree to have any of the information verified by cesiumastro (the “company”). by my signature below, i authorize any references submitted by me to the company in support of this application to provide any and all information concerning my previous employment and any other pertinent information that they may have. i understand that i may be required to authorize the company to obtain a consumer report or investigative consumer report, in accordance with applicable law, which authorization is contained in a separate document. further, i release the company and any other parties, agents, or persons from any and all liability or claims arising out of the disclosure or use of references or other information provided to the company during the process of verifying the statements made in this application. i understand that any misrepresentation, falsification, or material omission of information on this application may result in my failure to receive an offer or, if i am hired, will result in my dismissal from employment. furthermore, if hired, in consideration of my employment i agree to conform to the policies, rules and standards of the company, including applicable safety rules, and agree that my employment can be terminated “at will” at any time, with or without cause, and with or without notice, either at my option or at the option of the company. i understand that no employee or representative of the company to which i am applying, has the authority to enter into any agreement for employment for any specified period of time, or to enter into any express or implied agreement to the contrary of at-will employment, except for a written agreement signed by me and the chief executive office of the company. i agree that this shall constitute a final and fully binding integrated agreement regarding the at-will nature of my employment relationship if i am hired. in addition, i understand that, if hired, i may be required as a condition of employment to take and pass drug and alcohol tests during employment to the extent required by policies of the company consistent with applicable law. i acknowledge that i have personally completed this application, i have read all of the above statements, and understand them and agree to the terms and conditions therein. i confirm that i understand that my application may be subject to security checks under government regulations applicable in the aerospace and defense industry sectors.",
+   "posting": {
+    "ats": "lever",
+    "employer": "CesiumAstro",
+    "title": "Summer 2027 - Embedded Software Engineering Internship",
+    "location": "Austin, TX"
+   },
+   "controls": [
+    {
+     "control_type": "checkbox",
+     "label": "Yes, I have read the Applicant Authorization and Certification and I acknowledge and agree with the terms stated above.",
+     "section_heading": "By submitting your application you hereby certify that the facts set forth in the above employment application are true and complete to the best of your knowledge. I certify that the information on this application is accurate and complete to the best of my knowledge and agree to have any of the information verified by CesiumAstro (the “Company”). By my signature below, I authorize any references submitted by me to the Company in support of this application to provide any and all information concerning my previous employment and any other pertinent information that they may have. I understand that I may be required to authorize the Company to obtain a consumer report or investigative consumer report, in accordance with applicable law, which authorization is contained in a separate document. Further, I release the Company and any other parties, agents, or persons from any and all liability or claims arising out of the disclosure or use of references or other information provided to the Company during the process of verifying the statements made in this application. I understand that any misrepresentation, falsification, or material omission of information on this application may result in my failure to receive an offer or, if I am hired, will result in my dismissal from employment. Furthermore, if hired, in consideration of my employment I agree to conform to the policies, rules and standards of the Company, including applicable safety rules, and agree that my employment can be terminated “at will” at any time, with or without cause, and with or without notice, either at my option or at the option of the Company. I understand that no employee or representative of the Company to which I am applying, has the authority to enter into any agreement for employment for any specified period of time, or to enter into any express or implied agreement to the contrary of at-will employment, except for a written agreement signed by me and the Chief Executive Office of the Company. I agree that this shall constitute a final and fully binding integrated agreement regarding the at-will nature of my employment relationship if I am hired. In addition, I understand that, if hired, I may be required as a condition of employment to take and pass drug and alcohol tests during employment to the extent required by policies of the Company consistent with applicable law. I acknowledge that I have personally completed this application, I have read all of the above statements, and understand them and agree to the terms and conditions therein. I confirm that I understand that my application may be subject to security checks under government regulations applicable in the aerospace and defense industry sectors.\n✱",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes, I have read the Applicant Authorization and Certification and I acknowledge and agree with the terms stated above."
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "full name",
+     "text"
+    ],
+    [
+     "email",
+     "email"
+    ],
+    [
+     "phone",
+     "text"
+    ],
+    [
+     "current location",
+     "location-autocomplete"
+    ],
+    [
+     "current company",
+     "text"
+    ],
+    [
+     "linkedin url",
+     "text"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "if yes, please specify the individual(s) and the department or location in which they work",
+     "textarea"
+    ],
+    [
+     "what is your current overall gpa?",
+     "select-one"
+    ],
+    [
+     "what is your current academic year?",
+     "select-one"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an exp",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will req",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "do you have a family member that is currently employed with cesiumastro?",
+     "radio"
+    ],
+    [
+     "if yes, please specify the individual(s) and the department or location in which they work",
+     "text"
+    ],
+    [
+     "by submitting your application you hereby certify that the facts set forth in the above employment application are true ",
+     "checkbox"
+    ],
+    [
+     "i have applied for employment with cesiumastro, inc. (the “company”). in consideration of the company's accepting and ev",
+     "checkbox"
+    ],
+    [
+     "gender",
+     "select-one"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "race",
+     "radio"
+    ],
+    [
+     "veteran status",
+     "select-one"
+    ],
+    [
+     "disability status",
+     "select-one"
+    ]
+   ],
+   "A": {
+    "category": "held_for_approval"
+   }
+  }
+ ]
+}

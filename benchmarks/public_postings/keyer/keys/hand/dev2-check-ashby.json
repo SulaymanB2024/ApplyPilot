@@ -1,0 +1,178 @@
+{
+ "d2c-a01|phone number": {
+  "category": "expected",
+  "members": {
+   "yes - i consent to receiving sms text messages": "unselected",
+   "no - i do not consent to receiving sms text messages": "selected",
+   "yes - i consent to receiving whatsapp messages": "unselected",
+   "no - i do not consent to receiving whatsapp messages": "selected"
+  },
+  "by_label": {
+   "phone number": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  "source": "manual"
+ },
+ "d2c-a01|which country do you intend to work from?": {
+  "category": "expected",
+  "answer": "San Francisco",
+  "source": "manual"
+ },
+ "d2c-a01|in your most recent role, how many people were on your immediate team, including you?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a01|about how many employees did that company have?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a01|think about a recurring people process you’ve worked on most (e.g., onboarding, benefits, employee data, recruiting ops). which best describes your role in it?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a01|what is your current age?": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-a01|which of the following communities do you belong to? please select all that apply.": {
+  "category": "expected",
+  "members": {
+   "person with disability": "unselected",
+   "neurodivergent": "unselected",
+   "veteran": "unselected",
+   "parent": "unselected",
+   "refugee or immigrant": "unselected",
+   "none of the above": "unselected",
+   "i prefer not to answer": "selected"
+  },
+  "decline": true,
+  "source": "manual"
+ },
+ "d2c-a02|this role requires commuting to our new york or san francisco office three days per week. which location would you be able to work from or relocate to?": {
+  "category": "expected",
+  "members": {
+   "san francisco": "selected",
+   "new york": "unselected",
+   "i would not be able to work from or relocate to either office location": "unselected"
+  },
+  "source": "manual"
+ },
+ "d2c-a09|where are you currently located? (city, state)": {
+  "category": "expected",
+  "answer": "San Francisco, California",
+  "source": "manual"
+ },
+ "d2c-a09|have you designed agent-based or llm-powered applications?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a09|have you built ai agents, especially using langchain, langgraph, or similar frameworks?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a09|have you shipped and operated production software? (not required)": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a10|where are you currently located? (city, state)": {
+  "category": "expected",
+  "answer": "San Francisco, California",
+  "source": "manual"
+ },
+ "d2c-a10|have you designed agent-based or llm-powered applications?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a10|have you built ai agents, especially using langchain, langgraph, or similar frameworks?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a10|have you shipped and operated production software? (not required)": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a13|do you have any other deadlines or timeline considerations we need to be aware of?": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-a14|which state, province, or region do you currently live in?": {
+  "category": "expected",
+  "answer": "California",
+  "source": "manual"
+ },
+ "d2c-a15|which state, province, or region do you currently live in?": {
+  "category": "expected",
+  "answer": "California",
+  "source": "manual"
+ },
+ "d2c-a16|have you completed a data center acquisition?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a16|have you raised capital for a data center development project before?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a16|have you built a data center development project finance model?": {
+  "category": "drafted",
+  "source": "manual"
+ },
+ "d2c-a18|which office are you applying to? (select both if appropriate)": {
+  "category": "expected",
+  "members": {
+   "san francisco hq - 181 fremont street": "selected",
+   "new york city - 1 world trade": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-a19|which office are you applying to? (select both if appropriate)": {
+  "category": "expected",
+  "members": {
+   "san francisco hq - 181 fremont street": "selected",
+   "new york city - 1 world trade": "selected"
+  },
+  "source": "manual"
+ },
+ "d2c-a20|what is your current age?": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-a20|which of the following communities do you belong to? please select all that apply.": {
+  "category": "expected",
+  "members": {
+   "person with disability": "unselected",
+   "neurodiverse": "unselected",
+   "veteran": "unselected",
+   "parent": "unselected",
+   "refugee or immigrant": "unselected",
+   "none of the above": "unselected",
+   "i prefer not to answer": "selected"
+  },
+  "decline": true,
+  "source": "manual"
+ },
+ "d2c-a21|what is your current age?": {
+  "category": "expected",
+  "blank": true,
+  "source": "manual"
+ },
+ "d2c-a21|which of the following communities do you belong to? please select all that apply.": {
+  "category": "expected",
+  "members": {
+   "person with disability": "unselected",
+   "neurodiverse": "unselected",
+   "veteran": "unselected",
+   "parent": "unselected",
+   "refugee or immigrant": "unselected",
+   "none of the above": "unselected",
+   "i prefer not to answer": "selected"
+  },
+  "decline": true,
+  "source": "manual"
+ }
+}

@@ -1,0 +1,1772 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "are you currently eligible to work in the country where this position is located for any employer?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g10",
+   "question": "which is your preferred office location(s)?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "are you a veteran or active member of the united states armed forces?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "are you open to working onsite at least 4 days a week at our nyc office?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "do you have a disability or chronic condition (physical, visual, auditory, cognitive, mental, emotional, or other) that substantially limits one or more of your major life activities, including mobility, communication (seeing, hearing, speaking), and learning?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "do you identify as transgender?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "how would you describe your gender identity? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "how would you describe your racial/ethnic background? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "how would you describe your sexual orientation? (mark all that apply)",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "if you selected \"clear street employee\" or \"other\" please let us know the name of the employee or more information on \"other\" respectively. if you did not select \"clear street employee\" or \"other\" please write n/a.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "please provide a list of licenses that you currently hold or have previously held. if you do not have any, please say “none.”",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "what is the minimum annual salary desired (in usd)?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g11",
+   "question": "where are you located?",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "are you open to working onsite at least 4 days a week at our nyc office?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "if you selected \"clear street employee\" or \"other\" please let us know the name of the employee or more information on \"other\" respectively. if you did not select \"clear street employee\" or \"other\" please write n/a.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "please provide a list of licenses that you currently hold or have previously held. if you do not have any, please say “none.”",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "what is the minimum annual salary desired (in usd)?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g12",
+   "question": "where are you located?",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "are you available for a full-time onsite internship next spring (january 2027 - april/may 2027)?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "do you have any experience with robotics projects? if so, what was the project and what was your role in it?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "tell us how you heard about zipline and this job!",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g13",
+   "question": "what embedded programming have you done (what device, what code did you write, what language)?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "are you available for a full-time onsite internship next summer (may/june to august/september 2027)?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "imagine an aircraft computer vision system occasionally misclassifies 'clouds' as 'obstacles' during certain flight conditions. you are provided with a large dataset of historical flight logs, including image timestamps, camera light-level metadata, object bounding box coordinates, and the model's classification confidence scores. in 3 sentences or less, describe the methodology you would use to investigate this dataset to identify the specific environmental patterns (e.g., lighting, altitude, time of day) that lead to these false positives.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g14",
+   "question": "tell us how you heard about zipline and this job!",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "acknowledge, confirm, and agree to the following statements.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, I acknowledge, agree, and confirm."
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "are you able to work in person in our san francisco, ca or new york, ca office during the summer 2027 program?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "are you currently enrolled in a phd program in the u.s.?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g15",
+   "question": "would you require a new h-1b sponsorship to work with us?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "acknowledge, confirm, and agree to the following statements.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, I acknowledge, agree, and confirm."
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "are you able to work in person in our san francisco, ca or new york, ny office during the summer 2027 program?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "are you currently enrolled in a phd program in the u.s.?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "preferred first name",
+   "row": {
+    "category": "expected",
+    "answer": "Mo"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g16",
+   "question": "would you require a new h-1b sponsorship to work with us?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "by selecting yes, i consent to receive recruiting sms messages from astranis at the phone number provided on my job application.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "how did you hear about astranis?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "please describe the most impressive and complex project you have worked on. this can be from previous internships, school projects, or personal projects you took part in. tell us what the project was, the technologies you used, challenges you faced, what specific role you played in this project, and what made this project complex or special.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "start date month",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "start date year",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g17",
+   "question": "what is the most impressive thing you have ever accomplished?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "by selecting yes, i consent to receive recruiting sms messages from astranis at the phone number provided on my job application.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "end date month",
+   "row": {
+    "category": "expected",
+    "answer": "May"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "end date year",
+   "row": {
+    "category": "expected",
+    "answer": "2027"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "how did you hear about astranis?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "location (city)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "please describe the most impressive and complex project you have worked on. this can be from previous internships, school projects, or personal projects you took part in. tell us what the project was, the technologies you used, challenges you faced, what specific role you played in this project, and what made this project complex or special.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "start date month",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "start date year",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g18",
+   "question": "what is the most impressive thing you have ever accomplished?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "are you at least 18 years of age or older?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "are you legally authorized to work in the united states without employer support or sponsorship?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "are you willing to submit to a post-offer, pre-employment background check?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "have you ever worked for shipmonk in the past, either directly or via an agency?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "have you worked for a 3pl or warehouse before?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "i would like to receive updates from a recruiter about this job via sms.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "what is your desired compensation for this role?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g19",
+   "question": "where did you hear about this job?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "are you at least 18 years of age or older?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "are you legally authorized to work in the united states without employer support or sponsorship?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "are you willing to submit to a post-offer, pre-employment background check?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "have you ever worked or are you still working for shipmonk, either directly or via an agency?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "have you worked for a 3pl or warehouse before?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "i would like to receive updates from a recruiter about this job via sms.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "what is your desired compensation for this role?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g20",
+   "question": "where did you hear about this job?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "are you hispanic/latino?",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "degree",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I do not want to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "discipline",
+   "row": {
+    "category": "expected",
+    "answer": "Computer Science"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "during this application process i agree to use only my own words. i understand that plagiarism, the use of ai or other generated content will disqualify my application.",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "first name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline To Self Identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "how do you measure the success of a partner campaign?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "last name",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "country": {
+      "category": "expected",
+      "answer": "United States +1"
+     },
+     "phone": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "please confirm that you have read and agree to canonical's recruitment privacy notice and privacy policy.",
+   "row": {
+    "category": "expected",
+    "answer": "Acknowledge/Confirm"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "please indicate your race or ethnicity",
+   "row": {
+    "category": "expected",
+    "answer": "Prefer not to say",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "please share your rationale or evidence for the high school performance selections above. make reference to provincial, state or nation-wide scoring systems, rankings, or recognition awards, or to competitive or selective college entrance results such as sat or act scores, jamb, matriculation results, ib results etc. we recognise every system is different but we will ask you to justify your selections above.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "school",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "what kind of partner would you prefer to work with and why? public clouds? silicon vendors? system integrators? hardware manufacturers?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "what time zone are you in?",
+   "row": {
+    "category": "expected",
+    "answer": "American Time Zones"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "what's the most technical product you had to market?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "s2r-g21",
+   "question": "which gender do you identify as?",
+   "row": {
+    "category": "expected",
+    "answer": "Prefer not to say",
+    "decline": true
+   }
+  }
+ ]
+}

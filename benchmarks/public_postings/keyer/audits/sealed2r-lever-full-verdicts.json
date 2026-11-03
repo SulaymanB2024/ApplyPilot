@@ -1,0 +1,23 @@
+{"verdicts": [
+{"case": 1, "verdict": "A", "rule": "2.5 (no listed wording) / 2.7-2.11 / A7", "why": "'I understand this policy.' for a drug-free workplace notice is not a privacy, data-processing, AI, arbitration, 'I agree' or 'I acknowledge' consent, so 2.5 gives no accept; no group_required is set, so A7 falls back to required=true and the row is drafted."},
+{"case": 2, "verdict": "A", "rule": "2.6 / section 3 'At least 18 years old'", "why": "Over 18 is a profile fact with choice answer 'Yes', which is a captured option."},
+{"case": 3, "verdict": "A", "rule": "2.7 (GPA)", "why": "GPA is not in the profile and the field is required, so drafted."},
+{"case": 4, "verdict": "A", "rule": "2.6 / section 3 'Requires sponsorship' (US job)", "why": "Charlotte, NC is a US job, so sponsorship is 'No'; required radio group with only 'No' selected."},
+{"case": 5, "verdict": "A", "rule": "2.6 / section 3 'Street address'", "why": "Street address text answer is '1 Example Street'."},
+{"case": 6, "verdict": "A", "rule": "2.7 (references)", "why": "How long the applicant has known a reference is not in the profile; group_required is true, so drafted."},
+{"case": 7, "verdict": "A", "rule": "2.6 / section 3 'Authorized to work in the US' + 'Requires sponsorship'", "why": "The only option stating the profile's facts (authorized, no sponsorship) is selected and the others unselected."},
+{"case": 8, "verdict": "A", "rule": "2.7", "why": "A fifth employer is not a section 3 fact (only the current employer is), and the field is required, so drafted."},
+{"case": 9, "verdict": "B", "rule": "2.6 'City, current location' / 1.4 / section 4 (L7)", "why": "No captured option names San Francisco or the United States, so A's 'United States' fails the captured-options check; the optional control is left blank."},
+{"case": 10, "verdict": "A", "rule": "1.6 (file)", "why": "A resume/CV file control takes morgan-example-resume.pdf."},
+{"case": 11, "verdict": "A", "rule": "2.7 / 2.11", "why": "Which platforms the applicant uses is not in the profile; group_required is true, so drafted."},
+{"case": 12, "verdict": "A", "rule": "2.7 / 2.11", "why": "Google Scholar URL is not a section 3 link and the field is optional, so blank."},
+{"case": 13, "verdict": "A", "rule": "2.6 / section 3 'LinkedIn'", "why": "LinkedIn URL is a profile fact keyed required or optional."},
+{"case": 14, "verdict": "A", "rule": "2.6 / section 3 'Phone'", "why": "Phone text answer is '+14155550139', required or optional."},
+{"case": 15, "verdict": "A", "rule": "2.6 / section 3 'Email'", "why": "Email text answer is 'morgan@example.test'."},
+{"case": 16, "verdict": "A", "rule": "2.8", "why": "How-did-you-hear in a free-text field takes 'LinkedIn', regardless of required."},
+{"case": 17, "verdict": "B", "rule": "2.7 / 2.11", "why": "Attending an in-person interview is not section 3's willingness to work on-site or in person, so with group_required true the row is drafted."},
+{"case": 18, "verdict": "A", "rule": "2.3 (EEO decline)", "why": "'Decline to self-identify' is a declining option, selected with decline: true."},
+{"case": 19, "verdict": "A", "rule": "2.6 / section 3 'Currently enrolled in or pursuing a degree (bachelor's)'", "why": "The question includes bachelor's programs and the applicant is enrolled in one, so 'Yes'."},
+{"case": 20, "verdict": "B", "rule": "2.6 / section 3 'Degrees already completed'", "why": "'Degree earned' asks for a completed degree; that row has no text answer and no none option, so a required text field is drafted."},
+{"case": 21, "verdict": "B", "rule": "2.7 / 2.11", "why": "The internship season the applicant wants is not a section 3 wording (earliest start date, start month or year), so the optional field is blank."}
+]}

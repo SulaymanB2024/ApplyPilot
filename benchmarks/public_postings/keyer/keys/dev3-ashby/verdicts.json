@@ -1,0 +1,5 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "2.6 (section 3 wordings) / 2.7", "why": "Section 3's Citizenship row lists only the wording 'Citizenship' and the profile states no passport, so 'Passport Country' falls to 2.7 and, being required, is drafted."},
+  {"case": 2, "verdict": "B", "rule": "2.6 (section 3 'Years of experience') / 2.7", "why": "Section 3's years row covers only general, relevant or professional experience; years in SaaS healthcare sales roles is a field-specific count the profile doesn't state, so the required text field is drafted under 2.7."},
+  {"case": 3, "verdict": "B", "rule": "2.2 (listed openings) / 2.6 section 3 'Willing to relocate' / 1.2", "why": "'If you're currently located outside...' matches none of 2.2's listed openings, so 2.6's relocation row gives 'Yes' as a group row with Yes selected and No unselected."}
+]}

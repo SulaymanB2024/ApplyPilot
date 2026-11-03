@@ -1,0 +1,200 @@
+{
+ "part": "dev2-check-ashby-full",
+ "settled_key_sha256": "5faf2617dcaf2e0e3783e6ea48be5970f18df4e3e357152976a482b2d4ce8386",
+ "seed": "5faf2617dcaf2e0e",
+ "rows_in_key": 240,
+ "rows": [
+  [
+   "d2c-a01",
+   "name"
+  ],
+  [
+   "d2c-a01",
+   "pick one recurring process you owned (onboarding, benefits, employee data, etc.). which part were you personally responsible for from start to finish?"
+  ],
+  [
+   "d2c-a01",
+   "which ashby operating principle do you already practice, and where?"
+  ],
+  [
+   "d2c-a02",
+   "email"
+  ],
+  [
+   "d2c-a02",
+   "will you now, or in the future, require sponsorship for an immigration-related employment benefit (e.g., h-1b, o-1, tn, e-3, etc.) to legally work for distyl in the u.s.?"
+  ],
+  [
+   "d2c-a05",
+   "phone"
+  ],
+  [
+   "d2c-a07",
+   "gender"
+  ],
+  [
+   "d2c-a07",
+   "resume"
+  ],
+  [
+   "d2c-a09",
+   "full name"
+  ],
+  [
+   "d2c-a10",
+   ""
+  ],
+  [
+   "d2c-a10",
+   "have you built ai agents, especially using langchain, langgraph, or similar frameworks?"
+  ],
+  [
+   "d2c-a10",
+   "have you shipped and operated production software? (not required)"
+  ],
+  [
+   "d2c-a10",
+   "if applying for bay area or nyc metro role, are you available to work onsite at the corporate office?"
+  ],
+  [
+   "d2c-a10",
+   "where are you currently located? (city, state)"
+  ],
+  [
+   "d2c-a11",
+   ""
+  ],
+  [
+   "d2c-a12",
+   "email"
+  ],
+  [
+   "d2c-a12",
+   "location"
+  ],
+  [
+   "d2c-a12",
+   "resume"
+  ],
+  [
+   "d2c-a13",
+   ""
+  ],
+  [
+   "d2c-a13",
+   "are you able to regularly work from our palo alto hq?"
+  ],
+  [
+   "d2c-a13",
+   "email"
+  ],
+  [
+   "d2c-a13",
+   "website"
+  ],
+  [
+   "d2c-a14",
+   "do you currently work for crusoe, or have you worked for crusoe in the past?"
+  ],
+  [
+   "d2c-a14",
+   "linkedin url"
+  ],
+  [
+   "d2c-a14",
+   "name"
+  ],
+  [
+   "d2c-a14",
+   "resume"
+  ],
+  [
+   "d2c-a15",
+   "additional information or a note you want to share"
+  ],
+  [
+   "d2c-a15",
+   "email"
+  ],
+  [
+   "d2c-a15",
+   "gender"
+  ],
+  [
+   "d2c-a15",
+   "linkedin url"
+  ],
+  [
+   "d2c-a15",
+   "phone number"
+  ],
+  [
+   "d2c-a16",
+   "gender"
+  ],
+  [
+   "d2c-a16",
+   "have you raised capital for a data center development project before?"
+  ],
+  [
+   "d2c-a16",
+   "linkedin profile"
+  ],
+  [
+   "d2c-a16",
+   "resume"
+  ],
+  [
+   "d2c-a17",
+   "gender"
+  ],
+  [
+   "d2c-a17",
+   "interview recording consent"
+  ],
+  [
+   "d2c-a17",
+   "location"
+  ],
+  [
+   "d2c-a18",
+   "email"
+  ],
+  [
+   "d2c-a18",
+   "mercor follows an on-site work culture. are you willing to work in the office monday-friday?"
+  ],
+  [
+   "d2c-a18",
+   "resume"
+  ],
+  [
+   "d2c-a20",
+   "do you identify as transgender?"
+  ],
+  [
+   "d2c-a20",
+   "email"
+  ],
+  [
+   "d2c-a20",
+   "if you were referred to this role by a valon employee, please write their name below."
+  ],
+  [
+   "d2c-a21",
+   "are you authorized to work for any employer in the united states of america?"
+  ],
+  [
+   "d2c-a21",
+   "email"
+  ],
+  [
+   "d2c-a21",
+   "what is your current age?"
+  ],
+  [
+   "d2c-a21",
+   "what is your gender identity?"
+  ]
+ ]
+}

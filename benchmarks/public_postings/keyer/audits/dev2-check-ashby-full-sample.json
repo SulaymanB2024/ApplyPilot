@@ -1,0 +1,200 @@
+{
+ "part": "dev2-check-ashby-full",
+ "settled_key_sha256": "37f78fb160a713cd7d32802ddb079df878ff9be14193eb5ab31887087bcce7d9",
+ "seed": "37f78fb160a713cd",
+ "rows_in_key": 240,
+ "rows": [
+  [
+   "d2c-a01",
+   "email"
+  ],
+  [
+   "d2c-a01",
+   "pick one recurring process you owned (onboarding, benefits, employee data, etc.). which part were you personally responsible for from start to finish?"
+  ],
+  [
+   "d2c-a01",
+   "which country do you intend to work from?"
+  ],
+  [
+   "d2c-a01",
+   "which of the following communities do you belong to? please select all that apply."
+  ],
+  [
+   "d2c-a01",
+   "will you now or in the future require sponsorship for employment visa status to work in this location?"
+  ],
+  [
+   "d2c-a02",
+   "linkedin"
+  ],
+  [
+   "d2c-a02",
+   "preferred pronouns"
+  ],
+  [
+   "d2c-a05",
+   "if you're not located in nyc, are you willing to relocate?"
+  ],
+  [
+   "d2c-a05",
+   "name"
+  ],
+  [
+   "d2c-a05",
+   "resume"
+  ],
+  [
+   "d2c-a07",
+   "do you currently have unrestricted work authorization in the united states?"
+  ],
+  [
+   "d2c-a07",
+   "name"
+  ],
+  [
+   "d2c-a07",
+   "race"
+  ],
+  [
+   "d2c-a09",
+   ""
+  ],
+  [
+   "d2c-a09",
+   "feel free to share any additional context on your responses above, or anything else you\u2019d like us to know about your experience or interest in this role at langchain."
+  ],
+  [
+   "d2c-a09",
+   "have you built ai agents, especially using langchain, langgraph, or similar frameworks?"
+  ],
+  [
+   "d2c-a09",
+   "have you shipped and operated production software? (not required)"
+  ],
+  [
+   "d2c-a09",
+   "please describe any experience you have working directly with customers. if you're a new/recent grad, feel free to highlight any leadership, teaching, or other people-facing experience from internships or extracurricular activities."
+  ],
+  [
+   "d2c-a10",
+   "if referred by a current employee, please share their name here"
+  ],
+  [
+   "d2c-a11",
+   "email"
+  ],
+  [
+   "d2c-a12",
+   "email"
+  ],
+  [
+   "d2c-a12",
+   "location"
+  ],
+  [
+   "d2c-a12",
+   "willing to come into the office five days a week?"
+  ],
+  [
+   "d2c-a13",
+   ""
+  ],
+  [
+   "d2c-a13",
+   "are you able to regularly work from our palo alto hq?"
+  ],
+  [
+   "d2c-a13",
+   "website"
+  ],
+  [
+   "d2c-a13",
+   "when is the earliest you would want to start working with us?"
+  ],
+  [
+   "d2c-a14",
+   ""
+  ],
+  [
+   "d2c-a14",
+   "linkedin url"
+  ],
+  [
+   "d2c-a14",
+   "veteran status"
+  ],
+  [
+   "d2c-a15",
+   "gender"
+  ],
+  [
+   "d2c-a15",
+   "resume"
+  ],
+  [
+   "d2c-a15",
+   "will you now or in the future require immigration sponsorship to work for crusoe?"
+  ],
+  [
+   "d2c-a16",
+   "linkedin profile"
+  ],
+  [
+   "d2c-a16",
+   "most recent company"
+  ],
+  [
+   "d2c-a16",
+   "name"
+  ],
+  [
+   "d2c-a17",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "d2c-a17",
+   "email"
+  ],
+  [
+   "d2c-a17",
+   "phone number"
+  ],
+  [
+   "d2c-a17",
+   "race"
+  ],
+  [
+   "d2c-a17",
+   "resume"
+  ],
+  [
+   "d2c-a18",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "d2c-a18",
+   "email"
+  ],
+  [
+   "d2c-a19",
+   ""
+  ],
+  [
+   "d2c-a19",
+   "will you require work sponsorship now and/or in the future?"
+  ],
+  [
+   "d2c-a20",
+   "do you now, or will you at any point in the future, require sponsorship?"
+  ],
+  [
+   "d2c-a20",
+   "race"
+  ],
+  [
+   "d2c-a20",
+   "which of the following communities do you belong to? please select all that apply."
+  ]
+ ]
+}

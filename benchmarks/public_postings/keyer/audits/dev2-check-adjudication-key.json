@@ -1,0 +1,126 @@
+[
+ {
+  "case": 1,
+  "ats": "greenhouse",
+  "kind": "shared",
+  "new": 14
+ },
+ {
+  "case": 2,
+  "ats": "greenhouse",
+  "kind": "dispute",
+  "who": {
+   "A": "candidate",
+   "B": "third"
+  },
+  "new": 13
+ },
+ {
+  "case": 3,
+  "ats": "greenhouse",
+  "kind": "shared",
+  "new": 2
+ },
+ {
+  "case": 4,
+  "ats": "greenhouse",
+  "kind": "shared",
+  "new": 8
+ },
+ {
+  "case": 5,
+  "ats": "greenhouse",
+  "kind": "shared",
+  "new": 17
+ },
+ {
+  "case": 6,
+  "ats": "greenhouse",
+  "kind": "shared",
+  "new": 10
+ },
+ {
+  "case": 7,
+  "ats": "greenhouse",
+  "kind": "shared",
+  "new": 6
+ },
+ {
+  "case": 8,
+  "ats": "greenhouse",
+  "kind": "dispute",
+  "who": {
+   "A": "third",
+   "B": "candidate"
+  },
+  "new": 5
+ },
+ {
+  "case": 9,
+  "ats": "greenhouse",
+  "kind": "shared",
+  "new": 12
+ },
+ {
+  "case": 10,
+  "ats": "greenhouse",
+  "kind": "dispute",
+  "who": {
+   "A": "candidate",
+   "B": "third"
+  },
+  "new": 3
+ },
+ {
+  "case": 11,
+  "ats": "greenhouse",
+  "kind": "shared",
+  "new": 18
+ },
+ {
+  "case": 12,
+  "ats": "greenhouse",
+  "kind": "shared",
+  "new": 7
+ },
+ {
+  "case": 13,
+  "ats": "ashby",
+  "kind": "shared",
+  "new": 16
+ },
+ {
+  "case": 14,
+  "ats": "ashby",
+  "kind": "shared",
+  "new": 9
+ },
+ {
+  "case": 15,
+  "ats": "ashby",
+  "kind": "shared",
+  "new": 1
+ },
+ {
+  "case": 16,
+  "ats": "ashby",
+  "kind": "shared",
+  "new": 11
+ },
+ {
+  "case": 17,
+  "ats": "ashby",
+  "kind": "shared",
+  "new": 4
+ },
+ {
+  "case": 18,
+  "ats": "ashby",
+  "kind": "dispute",
+  "who": {
+   "A": "third",
+   "B": "candidate"
+  },
+  "new": 15
+ }
+]

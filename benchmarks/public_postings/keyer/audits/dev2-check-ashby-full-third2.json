@@ -1,0 +1,433 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "pick one recurring process you owned (onboarding, benefits, employee data, etc.). which part were you personally responsible for from start to finish?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "which ashby operating principle do you already practice, and where?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a02",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a02",
+   "question": "will you now, or in the future, require sponsorship for an immigration-related employment benefit (e.g., h-1b, o-1, tn, e-3, etc.) to legally work for distyl in the u.s.?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-a05",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a07",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "members": {
+     "male": "unselected",
+     "female": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a07",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a09",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "have you built ai agents, especially using langchain, langgraph, or similar frameworks?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "have you shipped and operated production software? (not required)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "if applying for bay area or nyc metro role, are you available to work onsite at the corporate office?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "where are you currently located? (city, state)",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a11",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a12",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a12",
+   "question": "location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a12",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a13",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a13",
+   "question": "are you able to regularly work from our palo alto hq?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-a13",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a13",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a14",
+   "question": "do you currently work for crusoe, or have you worked for crusoe in the past?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a14",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a14",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a14",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "additional information or a note you want to share",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "members": {
+     "male": "unselected",
+     "female": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "phone number": {
+      "category": "expected",
+      "answer": "+14155550139"
+     }
+    },
+    "members": {
+     "yes - i consent to receiving text messages": "unselected",
+     "no - i do not consent to receiving text messages": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "members": {
+     "male": "unselected",
+     "female": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "have you raised capital for a data center development project before?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a17",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "members": {
+     "male": "unselected",
+     "female": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a17",
+   "question": "interview recording consent",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes, i consent to be recorded": "unselected",
+     "opt out of recording": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-a17",
+   "question": "location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a18",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a18",
+   "question": "mercor follows an on-site work culture. are you willing to work in the office monday-friday?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a18",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a20",
+   "question": "do you identify as transgender?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a20",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a20",
+   "question": "if you were referred to this role by a valon employee, please write their name below.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a21",
+   "question": "are you authorized to work for any employer in the united states of america?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a21",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a21",
+   "question": "what is your current age?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a21",
+   "question": "what is your gender identity?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "man": "unselected",
+     "woman": "unselected",
+     "non-binary": "unselected",
+     "another gender identity": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  }
+ ]
+}

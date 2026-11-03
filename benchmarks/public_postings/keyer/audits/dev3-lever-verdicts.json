@@ -1,0 +1,13 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "2.2 / 1.7", "why": "The label starts 'If you selected' and the textarea is optional, so the row is blank."},
+  {"case": 2, "verdict": "A", "rule": "2.6 / section 3 'GitHub / X or Twitter / Facebook'", "why": "A Twitter URL field takes the profile's X/Twitter URL, required or optional."},
+  {"case": 3, "verdict": "A", "rule": "2.6 / section 3 'GitHub / X or Twitter / Facebook'", "why": "A GitHub URL field takes the profile's GitHub URL, required or optional."},
+  {"case": 4, "verdict": "A", "rule": "2.3", "why": "Veteran status is EEO and 'Decline to self-identify' is a declining option, so it is selected with decline true."},
+  {"case": 5, "verdict": "A", "rule": "2.4 / 1.7", "why": "'Other website' is listed in 2.4, which precedes 2.6, and the field is optional, so the row is blank."},
+  {"case": 6, "verdict": "A", "rule": "2.6 / section 3 'Bound by a non-compete, non-solicitation or other restrictive agreement' / 1.2", "why": "The profile fact is 'No', keyed as group members with only 'No' selected."},
+  {"case": 7, "verdict": "A", "rule": "2.6 / section 3 'Phone, mobile'", "why": "A single phone text field takes '+14155550139'."},
+  {"case": 8, "verdict": "A", "rule": "A10 (where the applicant lives now) / section 3 'City, current location' / 1.2", "why": "Asking which office is closer to the applicant is about where they live now, not a work-location preference, so the City row selects the option naming San Francisco, California and leaves every other member unselected."},
+  {"case": 9, "verdict": "A", "rule": "2.7 / A7", "why": "Hands-on tasks performed are something only the applicant knows, and group_required makes the group required, so the row is drafted."},
+  {"case": 10, "verdict": "A", "rule": "2.7 (no 2.10 template matches)", "why": "Past outreach volume is something the profile doesn't state, and the textarea is required, so the row is drafted."},
+  {"case": 11, "verdict": "A", "rule": "2.6 / section 3 'Current employer or current company'", "why": "Current company takes 'Example Labs'."}
+]}

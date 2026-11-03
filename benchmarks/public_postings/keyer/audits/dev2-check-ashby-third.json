@@ -1,0 +1,419 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "about how many employees did that company have?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "pick one recurring process you owned (onboarding, benefits, employee data, etc.). which part were you personally responsible for from start to finish?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "which ashby operating principle do you already practice, and where?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a01",
+   "question": "will you now or in the future require sponsorship for employment visa status to work in this location?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a02",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a02",
+   "question": "preferred pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a07",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a07",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a07",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a07",
+   "question": "this role is based out of our san francisco or new york office and is required to be onsite monday-friday. will you be able to accommodate this?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a07",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i identify as one or more of the classifications of protected veteran listed above": "unselected",
+     "i am not a protected veteran": "unselected",
+     "i decline to self-identify for protected veteran status": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a10",
+   "question": "have you designed agent-based or llm-powered applications?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a11",
+   "question": "",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a11",
+   "question": "cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a12",
+   "question": "location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a13",
+   "question": "do you have any other deadlines or timeline considerations we need to be aware of?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a13",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a13",
+   "question": "website",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a14",
+   "question": "github/portfolio/twitter/etc",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a14",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a14",
+   "question": "will you now or in the future require immigration sponsorship to work for crusoe?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "github/portfolio/twitter/etc",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i identify as one or more of the classifications of protected veteran listed above": "unselected",
+     "i am not a protected veteran": "unselected",
+     "i decline to self-identify for protected veteran status": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a15",
+   "question": "which state, province, or region do you currently live in?",
+   "row": {
+    "category": "expected",
+    "answer": "California"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "are you able and willing to work onsite at our san francisco/san jose office 4 days a week?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "most recent company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a16",
+   "question": "phone number",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a17",
+   "question": "are you able and willing to work onsite at our san francisco or san jose office 4 days a week?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a17",
+   "question": "linkedin profile",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a17",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i identify as one or more of the classifications of protected veteran listed above": "unselected",
+     "i am not a protected veteran": "unselected",
+     "i decline to self-identify for protected veteran status": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a18",
+   "question": "mercor follows an on-site work culture. are you willing to work in the office monday-friday?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a18",
+   "question": "resume",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a18",
+   "question": "what is your earliest potential start date?",
+   "row": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a19",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a19",
+   "question": "are you located in san francisco or nyc, and/or willing to relocate?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a19",
+   "question": "name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a19",
+   "question": "which office are you applying to? (select both if appropriate)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a20",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a20",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a20",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-a20",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i identify as one or more of the classifications of protected veteran listed above": "unselected",
+     "i am not a protected veteran": "unselected",
+     "i decline to self-identify for protected veteran status": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a21",
+   "question": "how do you identify your sexual orientation? please select all that apply.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "bisexual": "unselected",
+     "lesbian": "unselected",
+     "gay": "unselected",
+     "queer": "unselected",
+     "heterosexual / straight": "unselected",
+     "other": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-a21",
+   "question": "what is your gender identity?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "man": "unselected",
+     "woman": "unselected",
+     "non-binary": "unselected",
+     "another gender identity": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  }
+ ]
+}

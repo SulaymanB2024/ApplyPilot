@@ -1,0 +1,8 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "2.6 / section 3 'Earliest start date' (choice: the option for June 2027 or Summer 2027)", "why": "The intern season is when the internship would start, and with an earliest start of June 1, 2027 the start-date row's season option is Summer 2027, which is a captured option."},
+  {"case": 2, "verdict": "A", "rule": "2.5 Accept (privacy notice or policy, 'I agree') / 1.4", "why": "Not a 2.1 attestation; the only option agrees to the privacy policies, so 2.5 accepts it and the dropdown answer is that exact option text."},
+  {"case": 3, "verdict": "A", "rule": "2.6 / section 3 'School' / 1.4 (no options captured)", "why": "A typeahead with no captured options takes section 3's text answer, 'University of Oxford', which 1.4 itself gives as the example."},
+  {"case": 4, "verdict": "A", "rule": "1.6 File", "why": "A résumé/CV file control gets morgan-example-resume.pdf whether required or optional."},
+  {"case": 5, "verdict": "A", "rule": "2.7 (required → drafted)", "why": "The profile names the current employer but not its industry or customer relationships, so this required question falls to 2.7 and is drafted."},
+  {"case": 6, "verdict": "A", "rule": "2.6 / section 3 'GitHub / X or Twitter / Facebook'", "why": "A Twitter URL field takes the profile's X URL, expected whether required or optional."}
+]}

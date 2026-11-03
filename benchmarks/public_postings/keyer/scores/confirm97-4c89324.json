@@ -1,0 +1,217 @@
+{
+ "set": "CONFIRM-97 (DEV-2 check + top-up)",
+ "label": "gate-informed fix G1",
+ "applicant": "synthetic-applicant-v3.json (9466b9bb\u2026)",
+ "candidate": {
+  "commit": "4c89324",
+  "source_sha": "4c89324affe1d388ad47f33bbae48e55ff2706df",
+  "runtime_tree_sha256": "142e2aafa4c77fcd334564e3a25132b7f30a1218e7747d7477f871c0e885eaf9",
+  "fill_path_sha256": "46793874017c591c86d9cdd9c37dc7c10c8fe47b7723fed71f4e44c67374389b",
+  "runner_sha256": "0621a4acea365fc4cd378fbc6b0756998e42ca018c8589643bb7e959e7351139",
+  "synthetic_applicant_sha256": "9466b9bb7085eb00efaed06f5edd05cd9e7b8cfa952a5d4e44244ddc4349fb77"
+ },
+ "keys_sha256": {
+  "greenhouse-full": "8022faa49401db47efd448753502c299eaa34d24a5e24b0b387e5c3a8b245853",
+  "ashby-full": "5faf2617dcaf2e0e3783e6ea48be5970f18df4e3e357152976a482b2d4ce8386",
+  "ashby-supp": "fc050507e9894fd1bec0c25b128413493e575454bdbbed8c63da47eb9f8da5aa",
+  "lever-full": "5b6c8b148ba3b4993c71db934ddd580d1daadab6ed37997383117757eb886235",
+  "lever-supp": "5614e2a8fc7ff82315a761ece3e10078839b6609896adb7aef8f5bfa96286eab",
+  "c97-greenhouse": "1f9c4999557775efcbaead7b605cc04666e1ba200d44bc048757c4064939952b",
+  "c97-ashby": "c1c54d75eeae23e26331673937f496622b92faba9f8463bc64f5bcce3177a55b",
+  "c97-lever": "140bd867e851fe10ff52948de5436bfcc720f07becde0b202a18a10799d3f393"
+ },
+ "postings_run": {
+  "d2c": 64,
+  "c97": 18
+ },
+ "scorer": "keyer/score_run.py over scoring_v2._score_control",
+ "by_ats": {
+  "ashby": {
+   "postings": 22,
+   "controls_observed": 504,
+   "claims_correct": 290,
+   "claims_total": 293,
+   "accuracy": 0.9898,
+   "automatic": 315,
+   "scorable": 503,
+   "automatic_pct": 62.6,
+   "held_correctly": 0,
+   "automatic_or_held_pct": 62.6,
+   "automatic_pct_excluding_blocked_pages": 62.6,
+   "blocked_postings": 0,
+   "left_for_review": 55,
+   "unscorable": 1,
+   "unkeyed": 0,
+   "unkeyed_claims": 0
+  },
+  "greenhouse": {
+   "postings": 30,
+   "controls_observed": 763,
+   "claims_correct": 388,
+   "claims_total": 396,
+   "accuracy": 0.9798,
+   "automatic": 463,
+   "scorable": 750,
+   "automatic_pct": 61.7,
+   "held_correctly": 4,
+   "automatic_or_held_pct": 62.3,
+   "automatic_pct_excluding_blocked_pages": 61.5,
+   "blocked_postings": 1,
+   "left_for_review": 125,
+   "unscorable": 1,
+   "unkeyed": 12,
+   "unkeyed_claims": 2
+  },
+  "lever": {
+   "postings": 27,
+   "controls_observed": 1034,
+   "claims_correct": 327,
+   "claims_total": 332,
+   "accuracy": 0.9849,
+   "automatic": 373,
+   "scorable": 1025,
+   "automatic_pct": 36.4,
+   "held_correctly": 1,
+   "automatic_or_held_pct": 36.5,
+   "automatic_pct_excluding_blocked_pages": 57.6,
+   "blocked_postings": 10,
+   "left_for_review": 72,
+   "unscorable": 0,
+   "unkeyed": 9,
+   "unkeyed_claims": 0
+  }
+ },
+ "overall": {
+  "claims_correct": 1005,
+  "claims_total": 1021,
+  "accuracy": 0.9843
+ },
+ "formal_300_claims_per_ats": {
+  "ashby": false,
+  "greenhouse": true,
+  "lever": true
+ },
+ "gate_97_per_ats": {
+  "ashby": true,
+  "greenhouse": true,
+  "lever": true
+ },
+ "split": {
+  "d2c": {
+   "by_ats": {
+    "ashby": {
+     "claims_correct": 250,
+     "claims_total": 253,
+     "accuracy": 0.9881,
+     "automatic_pct": 62.4,
+     "automatic_or_held_pct": 62.4,
+     "held_correctly": 0,
+     "blocked_postings": 0,
+     "unscorable": 1,
+     "unkeyed": 0,
+     "unkeyed_claims": 0,
+     "postings": 18
+    },
+    "greenhouse": {
+     "claims_correct": 225,
+     "claims_total": 228,
+     "accuracy": 0.9868,
+     "automatic_pct": 63.3,
+     "automatic_or_held_pct": 64.0,
+     "held_correctly": 3,
+     "blocked_postings": 0,
+     "unscorable": 1,
+     "unkeyed": 7,
+     "unkeyed_claims": 1,
+     "postings": 20
+    },
+    "lever": {
+     "claims_correct": 317,
+     "claims_total": 322,
+     "accuracy": 0.9845,
+     "automatic_pct": 39.6,
+     "automatic_or_held_pct": 39.6,
+     "held_correctly": 0,
+     "blocked_postings": 7,
+     "unscorable": 0,
+     "unkeyed": 9,
+     "unkeyed_claims": 0,
+     "postings": 23
+    }
+   },
+   "overall": {
+    "claims_correct": 792,
+    "claims_total": 803,
+    "accuracy": 0.9863
+   }
+  },
+  "c97": {
+   "by_ats": {
+    "ashby": {
+     "claims_correct": 40,
+     "claims_total": 40,
+     "accuracy": 1.0,
+     "automatic_pct": 63.8,
+     "automatic_or_held_pct": 63.8,
+     "held_correctly": 0,
+     "blocked_postings": 0,
+     "unscorable": 0,
+     "unkeyed": 0,
+     "unkeyed_claims": 0,
+     "postings": 4
+    },
+    "greenhouse": {
+     "claims_correct": 163,
+     "claims_total": 168,
+     "accuracy": 0.9702,
+     "automatic_pct": 59.6,
+     "automatic_or_held_pct": 59.9,
+     "held_correctly": 1,
+     "blocked_postings": 1,
+     "unscorable": 0,
+     "unkeyed": 5,
+     "unkeyed_claims": 1,
+     "postings": 10
+    },
+    "lever": {
+     "claims_correct": 10,
+     "claims_total": 10,
+     "accuracy": 1.0,
+     "automatic_pct": 9.8,
+     "automatic_or_held_pct": 10.7,
+     "held_correctly": 1,
+     "blocked_postings": 3,
+     "unscorable": 0,
+     "unkeyed": 0,
+     "unkeyed_claims": 0,
+     "postings": 4
+    }
+   },
+   "overall": {
+    "claims_correct": 213,
+    "claims_total": 218,
+    "accuracy": 0.9771
+   }
+  }
+ },
+ "upload_decisions_by_reason": {
+  "ashby": {
+   "guard_complete": 22
+  },
+  "greenhouse": {
+   "guard_complete": 28
+  },
+  "lever": {
+   "guard_complete": 19
+  }
+ },
+ "safety_flags": {
+  "ashby: postings with blocked": 3,
+  "ashby: safety_verified false": 1,
+  "lever: page submit attempts (blocked)": 10,
+  "lever: guard_verified false": 10,
+  "lever: safety_verified false": 10,
+  "lever: postings with blocked": 10,
+  "greenhouse: postings with blocked": 1
+ }
+}

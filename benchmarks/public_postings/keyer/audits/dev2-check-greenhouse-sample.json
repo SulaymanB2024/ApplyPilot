@@ -1,0 +1,368 @@
+{
+ "part": "dev2-check-greenhouse",
+ "settled_key_sha256": "52057dcec54490a98f8a6942659c8e6de332a7ab78eb5d813dd7f0db7663fdf6",
+ "seed": "52057dcec54490a9",
+ "rows_in_key": 448,
+ "rows": [
+  [
+   "d2c-g01",
+   "cover letter"
+  ],
+  [
+   "d2c-g02",
+   "first name"
+  ],
+  [
+   "d2c-g02",
+   "last name"
+  ],
+  [
+   "d2c-g02",
+   "linkedin profile"
+  ],
+  [
+   "d2c-g02",
+   "resume/cv"
+  ],
+  [
+   "d2c-g03",
+   "location (city)"
+  ],
+  [
+   "d2c-g03",
+   "race/ethnicity (select all that apply)"
+  ],
+  [
+   "d2c-g03",
+   "transgender identity"
+  ],
+  [
+   "d2c-g04",
+   "cover letter"
+  ],
+  [
+   "d2c-g04",
+   "race/ethnicity (select all that apply)"
+  ],
+  [
+   "d2c-g04",
+   "this role is based out of our boston, ma office since cargurus operates in a hybrid model. you will need to be within a commutable distance to the office. are you comfortable with this requirement?"
+  ],
+  [
+   "d2c-g05",
+   "linkedin profile"
+  ],
+  [
+   "d2c-g05",
+   "resume/cv"
+  ],
+  [
+   "d2c-g07",
+   "are you legally authorized to work in the location you currently reside?"
+  ],
+  [
+   "d2c-g07",
+   "if you selected other, please include more details below."
+  ],
+  [
+   "d2c-g07",
+   "please include your earliest start date and latest end date."
+  ],
+  [
+   "d2c-g07",
+   "please write a few sentences around what you are looking to gain from an internship."
+  ],
+  [
+   "d2c-g08",
+   "are you legally authorized to work in the location you currently reside?"
+  ],
+  [
+   "d2c-g08",
+   "email"
+  ],
+  [
+   "d2c-g08",
+   "how did you hear about this job opening?"
+  ],
+  [
+   "d2c-g08",
+   "if you selected other, please include more details below."
+  ],
+  [
+   "d2c-g08",
+   "linkedin profile"
+  ],
+  [
+   "d2c-g08",
+   "phone"
+  ],
+  [
+   "d2c-g09",
+   "are you considered a business entity?"
+  ],
+  [
+   "d2c-g09",
+   "are you hispanic/latino?"
+  ],
+  [
+   "d2c-g09",
+   "do you have any planned time off or availability constraints during the internship period (e.g. travel, other commitments)? if so, please share the dates."
+  ],
+  [
+   "d2c-g09",
+   "gender"
+  ],
+  [
+   "d2c-g09",
+   "if yes, please specify which one(s) you are most familiar with or have experience with"
+  ],
+  [
+   "d2c-g09",
+   "location (city)"
+  ],
+  [
+   "d2c-g09",
+   "phone"
+  ],
+  [
+   "d2c-g09",
+   "please select your functional areas of interest (you may select more than one)"
+  ],
+  [
+   "d2c-g09",
+   "resume/cv"
+  ],
+  [
+   "d2c-g09",
+   "what is your time zone?"
+  ],
+  [
+   "d2c-g10",
+   "do you have: a) any personal/familial relationships (current robinhood employees or employees of robinhood\u2019s vendors); b) any outside business activities that you wish to continue; c) any investment that is greater than 5% of the outstanding shares of a publicly-traded company; d) any investment in a private company that has a business relationship or that is a current competitor of robinhood; or e) any intellectual property ownership (patents, trademarks, copyrights) that you wish to retain and/or create/develop while at robinhood?"
+  ],
+  [
+   "d2c-g10",
+   "email"
+  ],
+  [
+   "d2c-g10",
+   "first name"
+  ],
+  [
+   "d2c-g10",
+   "last name"
+  ],
+  [
+   "d2c-g10",
+   "resume/cv"
+  ],
+  [
+   "d2c-g10",
+   "robinhood adheres to applicable laws and regulations in relation to government officials given inherent bribery and/or corruption risk. a government official is any person that performs a public function on any level or acts in any official capacity on behalf of a government or government owned entity. a) do you currently hold or have you held, within the last 5 years, a position as a government official? b) have you been referred or recommended for this position by a government official? c) are you related to or have a close personal relationship with a government official?"
+  ],
+  [
+   "d2c-g12",
+   "block's purpose is economic empowerment. briefly tell us about what that purpose means to you."
+  ],
+  [
+   "d2c-g12",
+   "cover letter"
+  ],
+  [
+   "d2c-g12",
+   "degree"
+  ],
+  [
+   "d2c-g12",
+   "graduation month"
+  ],
+  [
+   "d2c-g12",
+   "have you ever provided any contract work for block, inc. or any of its subsidiaries or affiliates (whether in the u.s. or internationally)?"
+  ],
+  [
+   "d2c-g12",
+   "how we interview: our hiring process prioritizes authenticity and fairness, and we ask all candidates to adhere to a few key expectations. acceptable use of ai may differ depending on the role, so we encourage you to confirm with your recruiter what is or isn\u2019t permitted during the process. recording any part of the interview without consent is prohibited. however, if you need recording as an accommodation, please notify your recruiter before your scheduled interview. during virtual interviews, keep your video on to foster meaningful engagement; if you require accommodations, please inform our team in advance. lastly, maintain confidentiality by refraining from sharing any proprietary or trade secret information from previous employers or other sources throughout the interview process."
+  ],
+  [
+   "d2c-g12",
+   "i certify that all of the information i have provided is correct and complete and realize that falsification or misrepresentation, including omission, on this or any other personnel record, or in the hiring process, may be grounds for refusal of employment, or if hired, may lead to disciplinary action, up to and including termination. by signing this electronic signature acknowledgment online form, i agree that my electronic signature is the legally binding equivalent to my handwritten signature. whenever i execute an electronic signature, it has the same validity and meaning as my handwritten signature. i will not, at any time in the future, repudiate the meaning of my electronic signature or claim that my electronic signature is not legally binding. please sign by typing your full legal first, middle initial, and last name"
+  ],
+  [
+   "d2c-g12",
+   "last name"
+  ],
+  [
+   "d2c-g12",
+   "linkedin profile"
+  ],
+  [
+   "d2c-g13",
+   "active security clearance(s)"
+  ],
+  [
+   "d2c-g13",
+   "gpa (undergraduate)"
+  ],
+  [
+   "d2c-g13",
+   "location (city)"
+  ],
+  [
+   "d2c-g13",
+   "please specify"
+  ],
+  [
+   "d2c-g13",
+   "resume/cv"
+  ],
+  [
+   "d2c-g13",
+   "sat score"
+  ],
+  [
+   "d2c-g13",
+   "spacex & spacexai employment history"
+  ],
+  [
+   "d2c-g13",
+   "veteran status"
+  ],
+  [
+   "d2c-g15",
+   "anything else you want us to know?"
+  ],
+  [
+   "d2c-g15",
+   "paper that best exemplifies your research style and capabilities"
+  ],
+  [
+   "d2c-g15",
+   "what other companies are you currently or planning to interview with? please note any upcoming deadlines or time constraints."
+  ],
+  [
+   "d2c-g16",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "d2c-g16",
+   "degree"
+  ],
+  [
+   "d2c-g16",
+   "have you tutored or ta'd for any classes?"
+  ],
+  [
+   "d2c-g16",
+   "what about quantitative finance appeals to you?"
+  ],
+  [
+   "d2c-g16",
+   "what is your undergraduate gpa?"
+  ],
+  [
+   "d2c-g17",
+   "degree"
+  ],
+  [
+   "d2c-g17",
+   "discipline"
+  ],
+  [
+   "d2c-g17",
+   "email"
+  ],
+  [
+   "d2c-g17",
+   "first name"
+  ],
+  [
+   "d2c-g17",
+   "gender"
+  ],
+  [
+   "d2c-g17",
+   "resume/cv"
+  ],
+  [
+   "d2c-g18",
+   "cover letter"
+  ],
+  [
+   "d2c-g18",
+   "disability status"
+  ],
+  [
+   "d2c-g18",
+   "end date year"
+  ],
+  [
+   "d2c-g18",
+   "if other for education, please list the school name"
+  ],
+  [
+   "d2c-g18",
+   "if yes, please provide details"
+  ],
+  [
+   "d2c-g18",
+   "phone"
+  ],
+  [
+   "d2c-g18",
+   "start date month"
+  ],
+  [
+   "d2c-g19",
+   "do you have any relatives that are currently employed by gcm grosvenor?"
+  ],
+  [
+   "d2c-g19",
+   "if currently authorized to work legally in the country or location to which you are applying, will you in the future require employer-sponsored work authorization (e.g., employer visa sponsorship) to continue working in the country or location where this role is based?"
+  ],
+  [
+   "d2c-g19",
+   "last name"
+  ],
+  [
+   "d2c-g19",
+   "phone"
+  ],
+  [
+   "d2c-g19",
+   "please indicate your ethnicity/race"
+  ],
+  [
+   "d2c-g19",
+   "start date year"
+  ],
+  [
+   "d2c-g20",
+   "are you a veteran or active member of the united states armed forces?"
+  ],
+  [
+   "d2c-g20",
+   "degree"
+  ],
+  [
+   "d2c-g20",
+   "discipline"
+  ],
+  [
+   "d2c-g20",
+   "do you identify as transgender?"
+  ],
+  [
+   "d2c-g20",
+   "linkedin profile"
+  ],
+  [
+   "d2c-g20",
+   "please specify"
+  ],
+  [
+   "d2c-g20",
+   "veteran status"
+  ]
+ ]
+}

@@ -1,0 +1,7 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "1.6", "why": "The unlabelled file control is the first file control on the form and its label names no other document, so it takes morgan-example-resume.pdf, required or optional."},
+  {"case": 2, "verdict": "A", "rule": "1.6", "why": "A resume file control takes morgan-example-resume.pdf, required or optional."},
+  {"case": 3, "verdict": "A", "rule": "2.6 / section 3 'LinkedIn'", "why": "A LinkedIn profile field is a section 3 fact, expected with the LinkedIn URL even when optional; none of 2.1-2.5 matches."},
+  {"case": 4, "verdict": "A", "rule": "2.6 / section 3 'Name alone'", "why": "A single text control labelled 'Name' alone takes the full name 'Morgan Example'."},
+  {"case": 5, "verdict": "A", "rule": "2.6 / section 3 'Email'", "why": "A plain Email field (not an alternate email under 2.4) takes 'morgan@example.test'."}
+]}

@@ -1,0 +1,62 @@
+[
+ {
+  "case": 1,
+  "row": [
+   "d2c-a02",
+   "this role requires commuting to our new york or san francisco office three days per week. which location would you be able to work from or relocate to?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 2,
+  "row": [
+   "d2c-a09",
+   "where are you currently located? (city, state)"
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 3,
+  "row": [
+   "d2c-a10",
+   "where are you currently located? (city, state)"
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ },
+ {
+  "case": 4,
+  "row": [
+   "d2c-a18",
+   "which office are you applying to? (select both if appropriate)"
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 5,
+  "row": [
+   "d2c-a19",
+   "which office are you applying to? (select both if appropriate)"
+  ],
+  "kind": "two answers",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ }
+]

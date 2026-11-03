@@ -1,0 +1,644 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "do you currently require this company’s immigration sponsorship for work authorization in order to onboard and work with this company? this includes if you require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "in order to maintain your continued ability to work, will you in the future require this company’s immigration sponsorship for work authorization? this includes if you will in the future require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "lgbtqia+ identity",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g03",
+   "question": "this role is based out of our boston, ma office since cargurus operates in a hybrid model. you will need to be within a commutable distance to the office. are you comfortable with this requirement?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "do you currently require this company’s immigration sponsorship for work authorization in order to onboard and work with this company? this includes if you require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "in order to maintain your continued ability to work, will you in the future require this company’s immigration sponsorship for work authorization? this includes if you will in the future require support for h-1b (including transfer, amendment, extension, and/or annual quota/lottery), h-1b1, o-1, e-3, tn, f-1 stem, f-1 cpt, or similar.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "lgbtqia+ identity",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g04",
+   "question": "this role is based out of our boston, ma office since cargurus operates in a hybrid model. you will need to be within a commutable distance to the office. are you comfortable with this requirement?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "for this role, candidates must be in omaha, ne for summer 2026. are you able to meet this requirement? (please note- housing is not provided)",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g05",
+   "question": "why do you want to intern at workshop?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "for this role, candidates must be in omaha, ne for summer 2026. are you able to meet this requirement? (please note- housing is not provided)",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g06",
+   "question": "why do you want to intern at workshop?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "if you are a referral, please include who referred you.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "please include the university you are currently enrolled in.",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "please include where you will be located during the duration of the internship (city, state).",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g07",
+   "question": "please include your earliest start date and latest end date.",
+   "row": {
+    "category": "expected",
+    "answer": "June 1, 2027"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "if you are a referral, please include who referred you.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "please confirm you are currently enrolled as a sophomore or junior pursuing an undergraduate degree (rising junior/senior during summer 2027 intern program).",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "please confirm you will be able to commit to the following dates: may 18th-july 31st (june 29th-july 3rd will be an unpaid week off)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "please include the university you are currently enrolled in.",
+   "row": {
+    "category": "expected",
+    "answer": "University of Oxford"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "please include what degree you are currently pursuing in addition to major(s) and any minor(s). (e.g. bachelor's of science in computer science, minor in business)",
+   "row": {
+    "category": "expected",
+    "answer": "Bachelor of Science"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g08",
+   "question": "please include where you will be located during the duration of the internship (city, state).",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "are you considered a business entity?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "are you currently an active member or contributor to any of our communities?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "are you legally authorized to work in the country which you reside?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "do you have any planned time off or availability constraints during the internship period (e.g. travel, other commitments)? if so, please share the dates.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "do you have basic experience with at least one back end or front end programming language (e.g php, javascript)?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "i understand that the following questions below are intended for u.s.-based applicants only and are voluntary.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "if you are based in the u.s. please provide your zipcode",
+   "row": {
+    "category": "expected",
+    "answer": "94107"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "please list your top three functional areas of interest in order from most preferred to least. if you selected only one, then please leave this section blank.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "please note that sponsorship is not allowed for this role. also, if you are an international candidate, please confirm that your work authorization allows you to work as an independent contractor or your own business entity. please confirm your knowledge of this by selecting 'yes'.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "please note this role is a contract position. contract roles are not eligible for benefits outside of the required, local statutory benefits (as applicable). please confirm your knowledge of this by selecting 'yes'.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "please select your functional areas of interest (you may select more than one)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g09",
+   "question": "will you require sponsorship to work in the country with which you reside now or in the future?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "do you have: a) any personal/familial relationships (current robinhood employees or employees of robinhood’s vendors); b) any outside business activities that you wish to continue; c) any investment that is greater than 5% of the outstanding shares of a publicly-traded company; d) any investment in a private company that has a business relationship or that is a current competitor of robinhood; or e) any intellectual property ownership (patents, trademarks, copyrights) that you wish to retain and/or create/develop while at robinhood?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "do you identify as part of the lgbtq+ community?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "have you ever worked for robinhood as an employee, intern or contractor? note that providing false or misleading information may result in disqualification from the hiring process.",
+   "row": {
+    "category": "expected",
+    "answer": "I have never worked at Robinhood"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "if you answered \"yes\" to the above question, please provide additional information here",
+   "row": {
+    "category": "expected",
+    "by_label": {
+     "if you answered \"yes\" to the above question, please provide additional information here": {
+      "category": "expected",
+      "blank": true
+     }
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-g10",
+   "question": "what is your military status?",
+   "row": {
+    "category": "expected",
+    "answer": "I don't wish to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "before applying, how familiar are you with upstart?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "do you need, or will you need in the future, any immigration-related support or sponsorship from the company in order to begin or continue employment with the company? this includes support (such as j-1, f-1 cpt letter or stem opt training plan), visa sponsorship for employment (h-1b, h-1b1, e-3, o-1, or tn), and any ead holders that will need longer term employment authorization (temporary work visa or permanent residency).",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g11",
+   "question": "what is your current location? please note we are unable to hire candidates based in quebec at this time.",
+   "row": {
+    "category": "expected",
+    "answer": "United States"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "additional profiles (e.g. github, stack overflow)",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "graduation month",
+   "row": {
+    "category": "expected",
+    "answer": "May/June"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "have you ever provided any contract work for block, inc. or any of its subsidiaries or affiliates (whether in the u.s. or internationally)?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "please select the office location nearest to you or select remote if you are working remotely. while our internship program is primarily remote, interns do have the option to work in our office locations listed below.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "what is your legal first name?",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "what is your legal last name?",
+   "row": {
+    "category": "expected",
+    "answer": "Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g12",
+   "question": "will you now or in the future require sponsorship for work authorization? (this information will not be used in assessing your qualifications for any position.)",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "active security clearance(s)",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "I am authorized to work in the United States for any employer"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "can you perform all of the essential functions of this role with or without reasonable accommodations?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "gpa (graduate)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "portfolio or cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g13",
+   "question": "spacex & spacexai employment history",
+   "row": {
+    "category": "expected",
+    "answer": "I have never worked for SpaceX, SpaceXAI, xAI, X, or Twitter"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "active security clearance(s)",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "are you legally authorized to work in the united states?",
+   "row": {
+    "category": "expected",
+    "answer": "I am authorized to work in the United States for any employer"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "can you perform all of the essential functions of this role with or without reasonable accommodations?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "gpa (graduate)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "portfolio or cover letter",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g14",
+   "question": "spacex & spacexai employment history",
+   "row": {
+    "category": "expected",
+    "answer": "I have never worked for SpaceX, SpaceXAI, xAI, X, or Twitter"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "(optional) are you especially proud of any github repositories or personal projects? we’d welcome links.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "how did you hear about us?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "job market paper (for econ & finance phds)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g15",
+   "question": "paper that best exemplifies your research style and capabilities",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "have you tutored or ta'd for any classes?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g16",
+   "question": "what is your anticipated graduation date?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "affirmation",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "authorization and acknowledgement",
+   "row": {
+    "category": "held_for_approval"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "employment eligibility information",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g17",
+   "question": "visa requirement status",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "are you currently or do you expect to be engaged in any other outside business activities or employment once employed by gcm grosvenor?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "are you legally authorized to work for any employer in the country or location where this role is based, without restriction?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "do you currently require employer-sponsored work authorization (e.g., employer visa sponsorship) to work in the country or location where this role is based?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "if currently authorized to work legally in the country or location to which you are applying, will you in the future require employer-sponsored work authorization (e.g., employer visa sponsorship) to continue working in the country or location where this role is based?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g18",
+   "question": "to your knowledge are you currently subject to any non-compete or non-solicitation restrictions?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "are you currently or do you expect to be engaged in any other outside business activities or employment once employed by gcm grosvenor?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "are you legally authorized to work for any employer in the country or location where this role is based, without restriction?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "do you currently require employer-sponsored work authorization (e.g., employer visa sponsorship) to work in the country or location where this role is based?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "if currently authorized to work legally in the country or location to which you are applying, will you in the future require employer-sponsored work authorization (e.g., employer visa sponsorship) to continue working in the country or location where this role is based?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g19",
+   "question": "to your knowledge are you currently subject to any non-compete or non-solicitation restrictions?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-g20",
+   "question": "active security clearance(s)?",
+   "row": {
+    "category": "expected",
+    "answer": "Never held a clearance"
+   }
+  }
+ ]
+}

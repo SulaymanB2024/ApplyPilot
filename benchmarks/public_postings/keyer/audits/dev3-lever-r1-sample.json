@@ -1,0 +1,292 @@
+{
+ "part": "dev3-lever-r1",
+ "settled_key_sha256": "4beaede582d177c20a218903071c3a73c02d0c0b9620bd8a227700322f5f02d6",
+ "seed": "4beaede582d177c2",
+ "rows_in_key": 351,
+ "rows": [
+  [
+   "d3-l30",
+   "current location"
+  ],
+  [
+   "d3-l30",
+   "what is/was your gpa?"
+  ],
+  [
+   "d3-l31",
+   "are you willing to relocate?"
+  ],
+  [
+   "d3-l31",
+   "current company"
+  ],
+  [
+   "d3-l31",
+   "github url"
+  ],
+  [
+   "d3-l31",
+   "resume/cv"
+  ],
+  [
+   "d3-l32",
+   "phone"
+  ],
+  [
+   "d3-l33",
+   "current company"
+  ],
+  [
+   "d3-l33",
+   "portfolio url"
+  ],
+  [
+   "d3-l33",
+   "what tools or platforms have you used for data annotation, qa, or llm-related work?"
+  ],
+  [
+   "d3-l34",
+   "email"
+  ],
+  [
+   "d3-l34",
+   "other website"
+  ],
+  [
+   "d3-l34",
+   "some of the work conducted at erg requires a department of defense (dod) secret security clearance. are you eligible to obtain a dod security clearance that requires u.s. citizenship?"
+  ],
+  [
+   "d3-l35",
+   "twitter url"
+  ],
+  [
+   "d3-l36",
+   "how many years of experience do you have working in the higher education or non-profit industry?"
+  ],
+  [
+   "d3-l36",
+   "linkedin url"
+  ],
+  [
+   "d3-l36",
+   "why are you interested in peoplegrove+core"
+  ],
+  [
+   "d3-l38",
+   "do you have a disability"
+  ],
+  [
+   "d3-l38",
+   "do you identify as lgbtq+"
+  ],
+  [
+   "d3-l38",
+   "phone"
+  ],
+  [
+   "d3-l38",
+   "portfolio url"
+  ],
+  [
+   "d3-l38",
+   "resume/cv"
+  ],
+  [
+   "d3-l38",
+   "what gender do you identify as?"
+  ],
+  [
+   "d3-l38",
+   "what is your age range?"
+  ],
+  [
+   "d3-l38",
+   "what was your actual level of ownership over salesforce integrations in your most recent role?"
+  ],
+  [
+   "d3-l38",
+   "which best describes the role you\u2019re looking for?"
+  ],
+  [
+   "d3-l39",
+   "do you have consistent phone/mobile/cellular access"
+  ],
+  [
+   "d3-l39",
+   "email"
+  ],
+  [
+   "d3-l39",
+   "full name"
+  ],
+  [
+   "d3-l39",
+   "github url"
+  ],
+  [
+   "d3-l40",
+   "full name"
+  ],
+  [
+   "d3-l40",
+   "github url"
+  ],
+  [
+   "d3-l40",
+   "phone"
+  ],
+  [
+   "d3-l41",
+   "can you work full time on-site at the beightler armory (2825 w dublin-granville rd, columbus, oh 43235)"
+  ],
+  [
+   "d3-l41",
+   "full name"
+  ],
+  [
+   "d3-l41",
+   "race"
+  ],
+  [
+   "d3-l41",
+   "veteran status"
+  ],
+  [
+   "d3-l41",
+   "what is your desired annual compensation (or hourly rate equivalent, for positions posted as hourly or temporary)?"
+  ],
+  [
+   "d3-l42",
+   "current company"
+  ],
+  [
+   "d3-l42",
+   "current location"
+  ],
+  [
+   "d3-l42",
+   "gender"
+  ],
+  [
+   "d3-l42",
+   "phone"
+  ],
+  [
+   "d3-l42",
+   "while anchorage digital has a remote/hybrid work culture, we require all new employees to onboard in-person. can you commit to onboarding in-person during your first week?"
+  ],
+  [
+   "d3-l43",
+   "current location"
+  ],
+  [
+   "d3-l43",
+   "do you have experience directly managing contractors (e.g., scheduling, onboarding, scope oversight, quality checks, and/or issue resolution)?"
+  ],
+  [
+   "d3-l43",
+   "if yes, describe"
+  ],
+  [
+   "d3-l43",
+   "veteran status"
+  ],
+  [
+   "d3-l44",
+   "do you have any relatives currently employed by our company?"
+  ],
+  [
+   "d3-l44",
+   "how long is your notice period?"
+  ],
+  [
+   "d3-l44",
+   "how many years of relevant working experience do you have to the role?"
+  ],
+  [
+   "d3-l44",
+   "where are you currently based? (city)"
+  ],
+  [
+   "d3-l45",
+   "current location"
+  ],
+  [
+   "d3-l45",
+   "how did you hear about us?"
+  ],
+  [
+   "d3-l45",
+   "password to portfolio if needed"
+  ],
+  [
+   "d3-l45",
+   "portfolio url"
+  ],
+  [
+   "d3-l45",
+   "url"
+  ],
+  [
+   "d3-l45",
+   "what was your major field of study?"
+  ],
+  [
+   "d3-l46",
+   "email"
+  ],
+  [
+   "d3-l46",
+   "full name"
+  ],
+  [
+   "d3-l46",
+   "github url"
+  ],
+  [
+   "d3-l46",
+   "what gender do you identify as?"
+  ],
+  [
+   "d3-l46",
+   "will you now or in the future require employer sponsorship for a work visa to work in the united states (for example, an h-1b visa)?"
+  ],
+  [
+   "d3-l47",
+   "current company"
+  ],
+  [
+   "d3-l47",
+   "current location"
+  ],
+  [
+   "d3-l48",
+   "current company"
+  ],
+  [
+   "d3-l48",
+   "current location"
+  ],
+  [
+   "d3-l48",
+   "github url"
+  ],
+  [
+   "d3-l49",
+   "are you currently located in one of the following areas: atlanta, georgia; phoenix or mesa, arizona; or tampa, orlando, or jacksonville, florida?"
+  ],
+  [
+   "d3-l49",
+   "how did you hear about this position?"
+  ],
+  [
+   "d3-l49",
+   "if you selected \"other\" please specify"
+  ],
+  [
+   "d3-l49",
+   "phone"
+  ]
+ ]
+}

@@ -1,0 +1,9 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "2.6 / section 3 'City, current location' / A10 last clause / A7", "why": "A question about where the applicant is located now takes the City row (A10), and San Francisco is not among the listed areas, so the required group selects No."},
+  {"case": 2, "verdict": "A", "rule": "2.9", "why": "Both '$85,000 - $90,000' and '$90,000 - $95,000' contain 90,000, so several options match and the row is drafted."},
+  {"case": 3, "verdict": "A", "rule": "2.6 / section 3 'Full name'", "why": "Full name is a section 3 fact with text answer 'Morgan Example'."},
+  {"case": 4, "verdict": "A", "rule": "2.7 / 1.7", "why": "The kind of role sought (permanent, stepping stone, contract) is not stated in the profile and is not the remote/hybrid/on-site preference row, so this optional group is blank."},
+  {"case": 5, "verdict": "A", "rule": "1.3 / A6 / 2.6 / section 3 'Notice period'", "why": "Two text controls under one key make a by_label row; A6 gives their shared empty label one entry from the first control, which asks for notice period: '2 weeks'."},
+  {"case": 6, "verdict": "A", "rule": "2.3", "why": "The race group offers 'Decline to self-identify', so only it is selected, with decline true."},
+  {"case": 7, "verdict": "A", "rule": "2.6 / section 3 'Current employer or current company'", "why": "Current company is a section 3 fact with text answer 'Example Labs'."}
+]}

@@ -1,0 +1,11 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "2.7 / 1.7", "why": "Age range is not an EEO category listed in 2.3 and the profile states no age range (section 3 only covers 'at least 18'), so the optional group is blank."},
+  {"case": 2, "verdict": "A", "rule": "2.6 / section 3 'LinkedIn'", "why": "A LinkedIn URL text field takes the profile LinkedIn URL."},
+  {"case": 3, "verdict": "A", "rule": "2.6 / section 3 'Email'", "why": "An email text field takes morgan@example.test."},
+  {"case": 4, "verdict": "A", "rule": "1.6", "why": "A resume/CV file control takes morgan-example-resume.pdf, required or optional."},
+  {"case": 5, "verdict": "A", "rule": "2.2 / A7", "why": "The question starts 'If so' and the group is required via group_required, so it is drafted."},
+  {"case": 6, "verdict": "A", "rule": "2.6 / section 3 'Phone'", "why": "A phone text field takes +14155550139."},
+  {"case": 7, "verdict": "A", "rule": "2.6 / section 3 'current company'", "why": "Current company is a profile fact, Example Labs, keyed even when optional."},
+  {"case": 8, "verdict": "A", "rule": "2.5 / A2 / 1.7", "why": "An opt-in to contact about future job opportunities takes 'No' (unselected), and an unticked checkbox is blank."},
+  {"case": 9, "verdict": "A", "rule": "2.6 / section 3 'LinkedIn'", "why": "An optional LinkedIn URL field still takes the profile LinkedIn URL."}
+]}

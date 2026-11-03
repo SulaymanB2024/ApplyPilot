@@ -1,0 +1,62 @@
+[
+ {
+  "case": 1,
+  "row": [
+   "d2c-l05",
+   "which location are you applying for?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 2,
+  "row": [
+   "d2c-l05",
+   "which office location are you interested in working from?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 3,
+  "row": [
+   "d2c-l14",
+   "which location are you applying for?"
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 4,
+  "row": [
+   "d2c-l21",
+   "by submitting your application you hereby certify that the facts set forth in the above employment application are true and complete to the best of your knowledge. i certify that the information on this application is accurate and complete to the best of my knowledge and agree to have any of the information verified by cesiumastro (the \u201ccompany\u201d). by my signature below, i authorize any references submitted by me to the company in support of this application to provide any and all information concerning my previous employment and any other pertinent information that they may have. i understand that i may be required to authorize the company to obtain a consumer report or investigative consumer report, in accordance with applicable law, which authorization is contained in a separate document. further, i release the company and any other parties, agents, or persons from any and all liability or claims arising out of the disclosure or use of references or other information provided to the company during the process of verifying the statements made in this application. i understand that any misrepresentation, falsification, or material omission of information on this application may result in my failure to receive an offer or, if i am hired, will result in my dismissal from employment. furthermore, if hired, in consideration of my employment i agree to conform to the policies, rules and standards of the company, including applicable safety rules, and agree that my employment can be terminated \u201cat will\u201d at any time, with or without cause, and with or without notice, either at my option or at the option of the company. i understand that no employee or representative of the company to which i am applying, has the authority to enter into any agreement for employment for any specified period of time, or to enter into any express or implied agreement to the contrary of at-will employment, except for a written agreement signed by me and the chief executive office of the company. i agree that this shall constitute a final and fully binding integrated agreement regarding the at-will nature of my employment relationship if i am hired. in addition, i understand that, if hired, i may be required as a condition of employment to take and pass drug and alcohol tests during employment to the extent required by policies of the company consistent with applicable law. i acknowledge that i have personally completed this application, i have read all of the above statements, and understand them and agree to the terms and conditions therein. i confirm that i understand that my application may be subject to security checks under government regulations applicable in the aerospace and defense industry sectors."
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key2",
+   "B": "key1"
+  }
+ },
+ {
+  "case": 5,
+  "row": [
+   "d2c-l22",
+   "by submitting your application you hereby certify that the facts set forth in the above employment application are true and complete to the best of your knowledge. i certify that the information on this application is accurate and complete to the best of my knowledge and agree to have any of the information verified by cesiumastro (the \u201ccompany\u201d). by my signature below, i authorize any references submitted by me to the company in support of this application to provide any and all information concerning my previous employment and any other pertinent information that they may have. i understand that i may be required to authorize the company to obtain a consumer report or investigative consumer report, in accordance with applicable law, which authorization is contained in a separate document. further, i release the company and any other parties, agents, or persons from any and all liability or claims arising out of the disclosure or use of references or other information provided to the company during the process of verifying the statements made in this application. i understand that any misrepresentation, falsification, or material omission of information on this application may result in my failure to receive an offer or, if i am hired, will result in my dismissal from employment. furthermore, if hired, in consideration of my employment i agree to conform to the policies, rules and standards of the company, including applicable safety rules, and agree that my employment can be terminated \u201cat will\u201d at any time, with or without cause, and with or without notice, either at my option or at the option of the company. i understand that no employee or representative of the company to which i am applying, has the authority to enter into any agreement for employment for any specified period of time, or to enter into any express or implied agreement to the contrary of at-will employment, except for a written agreement signed by me and the chief executive office of the company. i agree that this shall constitute a final and fully binding integrated agreement regarding the at-will nature of my employment relationship if i am hired. in addition, i understand that, if hired, i may be required as a condition of employment to take and pass drug and alcohol tests during employment to the extent required by policies of the company consistent with applicable law. i acknowledge that i have personally completed this application, i have read all of the above statements, and understand them and agree to the terms and conditions therein. i confirm that i understand that my application may be subject to security checks under government regulations applicable in the aerospace and defense industry sectors."
+  ],
+  "kind": "one answer",
+  "who": {
+   "A": "key1",
+   "B": "key2"
+  }
+ }
+]

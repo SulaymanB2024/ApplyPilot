@@ -1,0 +1,1432 @@
+{
+ "rows": [
+  {
+   "benchmark_id": "d2c-l01",
+   "question": "what types of clients have you worked with and in what industries?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l02",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l02",
+   "question": "do you now, or will you in the future, require visa sponsorship to work in the us?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l02",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l02",
+   "question": "in lieu of a cover letter, please share a few sentences about why you are interested in this opportunity with penta.",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Penta Group as a Insights & Monitoring Analys"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l03",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l03",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l03",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l03",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l03",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l04",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l04",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l04",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l04",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l04",
+   "question": "twitter url",
+   "row": {
+    "category": "expected",
+    "answer": "https://x.com/examplecandidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "are you legally authorized to work in canada?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected",
+     "n/a (applying to a role in the us)": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "do you now, or will you in the future, require sponsorship for employment visa status to work legally for e3 in canada?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected",
+     "n/a (applying to a role in the us)": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "if you found out about this position through a current or former e3 employee, please specify who",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "please describe any experience you have with electricity or energy modeling platforms. examples include aurora, plexos, reeds, leap, nems, cyme synergi, opendss, and/or gridlab-d.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "please describe any experience you have with other computing and modeling methods. examples include gis, web development, optimization, data management.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "what gender do you identify as?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "female": "unselected",
+     "male": "unselected",
+     "non-binary": "unselected",
+     "prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "what has prepared you for this role at e3? (150 word limit)",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "what is your age range?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "what is your sexual orientation?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "asexual": "unselected",
+     "bisexual": "unselected",
+     "gay": "unselected",
+     "heterosexual or straight": "unselected",
+     "lesbian": "unselected",
+     "pansexual": "unselected",
+     "queer": "unselected",
+     "prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "which location are you applying for?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "why are you interested in energy consulting? (150 word limit)",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Energy and Environmental Economics as a 2027 "
+   }
+  },
+  {
+   "benchmark_id": "d2c-l05",
+   "question": "why are you interested in joining e3? (150 word limit)",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Energy and Environmental Economics as a 2027 "
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "are you legally authorized to work in the us?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "have you applied to global strategy group before? if so, when?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "if you were referred by someone, please state their name.",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "what type of clients are you most interested in working on and why?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l06",
+   "question": "why are you interested in this specific role at gsg, and what about your experience makes you a strong fit? please be specific about the responsibilities in the job description that most interest you.",
+   "row": {
+    "category": "expected",
+    "answer_prefix": "I want to join Global Strategy Group as a Associate, Researc"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "if you were referred, please list the name.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "twitter url",
+   "row": {
+    "category": "expected",
+    "answer": "https://x.com/examplecandidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I decline to self-identify for protected veteran status",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l07",
+   "question": "will you now or in the future require gsg to commence (“sponsor”) an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called “sponsorship” for an employment-based visa status.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "are you comfortable working onsite (tuesday, wednesday, thursday) in the concord, ca office?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "are you over the age of 18?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "current address (country)",
+   "row": {
+    "category": "expected",
+    "answer": "USA"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "current address (province - if applicable)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "current address (state)",
+   "row": {
+    "category": "expected",
+    "answer": "California"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "do you currently have any family members that work at gopuff or any of our subsidiaries?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "do you currently work for gopuff?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "do you identify as lgbtq+?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "unselected",
+     "not sure": "unselected",
+     "prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "have you ever worked at gopuff?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "what are your pronouns?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l08",
+   "question": "which race(s) do you identify with? please select all that apply. select all that apply",
+   "row": {
+    "category": "expected",
+    "members": {
+     "hispanic or latinx": "unselected",
+     "black or african american": "unselected",
+     "asian": "unselected",
+     "pacific islander": "unselected",
+     "native american": "unselected",
+     "white": "unselected",
+     "middle eastern": "unselected",
+     "prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l09",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l09",
+   "question": "do you require visa sponsorship to work in the us?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l09",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l09",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l10",
+   "question": "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on your team and location?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l10",
+   "question": "for this role, we require someone in our chicago market- do you currently reside in the chicago area, or are you willing to relocate immediately?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l10",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l10",
+   "question": "other url",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l10",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l10",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "are you legally authorized to work in the united states",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "are you willing and able to travel to client sites as needed, with travel of approximately 25-50% expected depending on your team and location?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "do you have proficiency in at least one programming language, such as python, java, c++, typescript/javascript, or a similar language?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "how many years of full-time professional experience do you have in data engineering, ai/ml engineering, or a closely related technical field, including internships, co-ops, and relevant academic projects?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l11",
+   "question": "why do you want to join crosscountry consulting?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "please share a link with a short description of a personal ai project you've worked on",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "what is your base salary expectation for this position?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l12",
+   "question": "will you now or in the future require simulmedia to file a visa sponsorship petition or application on your behalf to begin or continue employment with our company? e.g., h1b visa petition, etc.",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "can you attend and collaborate in daily onsite, in-person meetings 5 days per week?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "how did you find out about this opportunity?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l13",
+   "question": "what is your base salary expectation for this position?",
+   "row": {
+    "category": "expected",
+    "answer": "$90,000 annually"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "are you prepared to commit to a hybrid work schedule, with some days in the office each week?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "describe why you would be the best candidate for this role, including any relevant experience or transferable skills that will contribute to your success.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "members": {
+     "hispanic or latino a person of cuban, mexican, puerto rican, south or central american, or other spanish culture or origin regardless of race.": "unselected",
+     "white (not hispanic or latino) a person having origins in any of the original peoples of europe, the middle east, or north africa.": "unselected",
+     "black or african american (not hispanic or latino) a person having origins in any of the black racial groups of africa.": "unselected",
+     "native hawaiian or other pacific islander (not hispanic or latino) a person having origins in any of the peoples of hawaii, guam, samoa, or other pacific islands.": "unselected",
+     "asian (not hispanic or latino) a person having origins in any of the original peoples of the far east, southeast asia, or the indian subcontinent, including, for example, cambodia, china, india, japan, korea, malaysia, pakistan, the philippine islands, thailand, and vietnam.": "unselected",
+     "american indian or alaska native (not hispanic or latino) a person having origins in any of the original peoples of north and south america (including central america), and who maintain tribal affiliation or community attachment.": "unselected",
+     "two or more races (not hispanic or latino) all persons who identify with more than one of the above five races.": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I decline to self-identify for protected veteran status",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l14",
+   "question": "which location are you applying for?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "email",
+   "row": {
+    "category": "expected",
+    "answer": "morgan@example.test"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l15",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "age group (voluntary) what is your age group? (select one)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "are you currently eligible to work in the united states of america? (note: if hired, employment eligibility verification will be carried out upon selection.)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "disability status (voluntary) disability may include long term or recurring physical, mental, sensory, psychiatric, or learning conditions. disabilities can be visible or non- visible, and experiences vary widely. we invite you to voluntarily share this information to help us evaluate, in aggregate, whether our processes are equitable and accessible. do you identify as a person with a disability?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "do you now or in the future require visa sponsorship to continue working in the united states?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "make sure your resume loaded before you proceed to keep the form from resetting. non-required fields, such as prior company, are not required.",
+   "row": {
+    "category": "expected",
+    "members": {
+     "got it!": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "sexual orientation / lgbtq+ identification (voluntary) do you identify as part of the lgbtq+ community (e.g., lesbian, gay, bisexual, transgender, queer, or another non-heterosexual/non-cisgender identity)?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "unselected",
+     "i prefer not to answer": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "were you referred to this role by a current employee or contact?",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "what are your preferred pronouns? ex: she/her, they/their, he/him, etc. (note from us! this will not be visible in our initial screening process.",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l16",
+   "question": "which of the following areas have you supported? (select all that apply)",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "portfolio url",
+   "row": {
+    "category": "expected",
+    "answer": "https://example.test/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l17",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "do you now or will you in the future require sponsorship?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "github url",
+   "row": {
+    "category": "expected",
+    "answer": "https://github.com/example-candidate"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l18",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "describe your experience extracting and tracking commercial obligations or financial terms from complex agreements (such as epc, o&m, interconnection, or service contracts).",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "do you have 0–3 years of experience supporting commercial, financial, or contract analysis in energy, infrastructure, or a related analytical field?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "for canadian based candidates- are you legally authorized to work in canada?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "how do you describe your ability status? (select all that apply)",
+   "row": {
+    "category": "expected",
+    "members": {
+     "i have a disability or impairment that affects me mentally": "unselected",
+     "i have a disability or impairment that affects me physically": "unselected",
+     "i have a disability or impairment that affects me mentally and physically": "unselected",
+     "i do not identify with a disability or impairment": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "resume/cv",
+   "row": {
+    "category": "expected",
+    "answer": "morgan-example-resume.pdf"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "select your sex",
+   "row": {
+    "category": "expected",
+    "members": {
+     "female": "unselected",
+     "male": "unselected",
+     "not listed": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l19",
+   "question": "while this is a remote role, our \"fully flexible\" model means we require our team members to live near one of these hubs so we can get together for occasional in-person collaboration. are you open to this setup?",
+   "row": {
+    "category": "expected",
+    "answer": "Yes, I am in a Hub"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "are you able to support a work arrangement with approximately 30% travel to contractor offices, job sites, and vendor facilities?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "do you have at least 5 years of project engineering or project management experience in power generation, oil & gas, or heavy energy infrastructure, including direct interaction with senior epc contractor or oem vendor personnel?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "for canadian based candidates- are you legally authorized to work in canada?",
+   "row": {
+    "category": "expected",
+    "answer": "No"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "full name",
+   "row": {
+    "category": "expected",
+    "answer": "Morgan Example"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l20",
+   "question": "select your sex",
+   "row": {
+    "category": "expected",
+    "members": {
+     "female": "unselected",
+     "male": "unselected",
+     "not listed": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person or eligible to obtain the required authorizations from the u.s. department of state?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "disability status",
+   "row": {
+    "category": "expected",
+    "answer": "I do not want to answer",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "do you now or will you in the future require sponsorship for employment visa status? please select \"yes\" if you will require the company to commence (\"sponsor\") an immigration or work permit case in order to employ you, either now or at some point in the future. otherwise select \"no\".",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "selected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "members": {
+     "hispanic or latino a person of cuban, mexican, puerto rican, south or central american, or other spanish culture or origin regardless of race.": "unselected",
+     "white (not hispanic or latino) a person having origins in any of the original peoples of europe, the middle east, or north africa.": "unselected",
+     "black or african american (not hispanic or latino) a person having origins in any of the black racial groups of africa.": "unselected",
+     "native hawaiian or other pacific islander (not hispanic or latino) a person having origins in any of the peoples of hawaii, guam, samoa, or other pacific islands.": "unselected",
+     "asian (not hispanic or latino) a person having origins in any of the original peoples of the far east, southeast asia, or the indian subcontinent, including, for example, cambodia, china, india, japan, korea, malaysia, pakistan, the philippine islands, thailand, and vietnam.": "unselected",
+     "american indian or alaska native (not hispanic or latino) a person having origins in any of the original peoples of north and south america (including central america), and who maintain tribal affiliation or community attachment.": "unselected",
+     "two or more races (not hispanic or latino) all persons who identify with more than one of the above five races.": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l21",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I decline to self-identify for protected veteran status",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "as a result of the work performed by cesiumastro, all eligible candidates must be a u.s. person or able to obtain an export license. u.s. persons include u.s. citizens, permanent residents, conditional residents, asylees, and refugees. are you a u.s. person?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "selected",
+     "no": "unselected"
+    }
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "current company",
+   "row": {
+    "category": "expected",
+    "answer": "Example Labs"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "gender",
+   "row": {
+    "category": "expected",
+    "answer": "Decline to self-identify",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "linkedin url",
+   "row": {
+    "category": "expected",
+    "answer": "https://www.linkedin.com/in/example-candidate/"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "race",
+   "row": {
+    "category": "expected",
+    "members": {
+     "hispanic or latino a person of cuban, mexican, puerto rican, south or central american, or other spanish culture or origin regardless of race.": "unselected",
+     "white (not hispanic or latino) a person having origins in any of the original peoples of europe, the middle east, or north africa.": "unselected",
+     "black or african american (not hispanic or latino) a person having origins in any of the black racial groups of africa.": "unselected",
+     "native hawaiian or other pacific islander (not hispanic or latino) a person having origins in any of the peoples of hawaii, guam, samoa, or other pacific islands.": "unselected",
+     "asian (not hispanic or latino) a person having origins in any of the original peoples of the far east, southeast asia, or the indian subcontinent, including, for example, cambodia, china, india, japan, korea, malaysia, pakistan, the philippine islands, thailand, and vietnam.": "unselected",
+     "american indian or alaska native (not hispanic or latino) a person having origins in any of the original peoples of north and south america (including central america), and who maintain tribal affiliation or community attachment.": "unselected",
+     "two or more races (not hispanic or latino) all persons who identify with more than one of the above five races.": "unselected",
+     "decline to self-identify": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "veteran status",
+   "row": {
+    "category": "expected",
+    "answer": "I decline to self-identify for protected veteran status",
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l22",
+   "question": "what is your current overall gpa?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "current location",
+   "row": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "do you have experience working in the healthcare industry?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "do you identify as a member of the lgbtq+ community?",
+   "row": {
+    "category": "expected",
+    "members": {
+     "yes": "unselected",
+     "no": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "how did you hear about us?",
+   "row": {
+    "category": "expected",
+    "answer": "LinkedIn"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "if so, do you have working knowledge of health information exchange (hie), electronic medical records (emr), and population health?",
+   "row": {
+    "category": "drafted"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "other website",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "phone",
+   "row": {
+    "category": "expected",
+    "answer": "+14155550139"
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "pronouns",
+   "row": {
+    "category": "expected",
+    "blank": true
+   }
+  },
+  {
+   "benchmark_id": "d2c-l23",
+   "question": "race/ethnicity",
+   "row": {
+    "category": "expected",
+    "members": {
+     "hispanic or latine: a person of cuban, mexican, puerto rican, south or central american, or other spanish culture or origin, regardless of race.": "unselected",
+     "native american/alaskan native (not hispanic or latino: a person having origins in any of the original peoples of north and south america (including central america) and who maintain tribal affiliation or community attachment.": "unselected",
+     "indigenous peoples (canada)": "unselected",
+     "asian (not hispanic or latino): a person having origins in any of the original peoples of the far east, southeast asia or the indian subcontinent, including, for example, cambodia, china, india, japan, korea, malaysia, pakistan, the philippine islands, thailand, and vietnam": "unselected",
+     "black or african american (not hispanic or latino): a person having origins in any of the black racial groups of africa": "unselected",
+     "native hawaiian or other pacific islander (not hispanic or latino): a person having origins in any of the original peoples of hawaii, guam, samoa or other pacific islands": "unselected",
+     "white (not hispanic or latino): a person having origins in any of the original peoples of europe, the middle east, or north africa": "unselected",
+     "two or more races (not hispanic or latino)": "unselected",
+     "prefer not to disclose": "selected"
+    },
+    "decline": true
+   }
+  }
+ ]
+}

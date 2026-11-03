@@ -1,0 +1,631 @@
+{
+ "cases": [
+  {
+   "case": 1,
+   "kind": "one answer",
+   "benchmark_id": "s2r-g10",
+   "question": "which is your preferred office location(s)?",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Carta",
+    "title": "Junior Inbound Compliance Analyst (KYC)",
+    "location": "Sandy, Utah; Seattle, Washington; New York, NY"
+   },
+   "controls": [
+    {
+     "control_type": "location-autocomplete",
+     "label": "Which is your preferred office location(s)? *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "are you currently eligible to work in the country where this position is located for any employer?",
+     "custom-dropdown"
+    ],
+    [
+     "do you now or in the future require visa sponsorship to continue working in the country where this position is located? ",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "website",
+     "text"
+    ],
+    [
+     "which is your preferred office location(s)?",
+     "location-autocomplete"
+    ],
+    [
+     "we work on a hybrid schedule where we come into office 3x/week and work remotely the remaining 2 days. in office schedul",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 2,
+   "kind": "two answers",
+   "benchmark_id": "s2r-g13",
+   "question": "are you available for a full-time onsite internship next spring (january 2027 - april/may 2027)?",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Zipline",
+    "title": "Aircraft Software Integration Intern (Spring 2027)",
+    "location": "South San Francisco, California, USA"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Are you available for a full-time onsite internship next Spring (January 2027 - April/May 2027)? *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Yes",
+      "No"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "tell us how you heard about zipline and this job!",
+     "custom-dropdown"
+    ],
+    [
+     "are you available for a full-time onsite internship next spring (january 2027 - april/may 2027)?",
+     "custom-dropdown"
+    ],
+    [
+     "please provide details on your current work authorization status in the united states",
+     "checkbox"
+    ],
+    [
+     "please provide details on your current work authorization status in the united states",
+     "checkbox"
+    ],
+    [
+     "please provide details on your current work authorization status in the united states",
+     "checkbox"
+    ],
+    [
+     "what embedded programming have you done (what device, what code did you write, what language)?",
+     "textarea"
+    ],
+    [
+     "do you have any experience with robotics projects? if so, what was the project and what was your role in it?",
+     "textarea"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "No"
+   },
+   "B": {
+    "category": "expected",
+    "answer": "Yes"
+   }
+  },
+  {
+   "case": 3,
+   "kind": "two answers",
+   "benchmark_id": "s2r-g17",
+   "question": "please confirm the season you are applying for.",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "Astranis",
+    "title": "Flight Software Associate (Summer 2027)",
+    "location": "San Francisco"
+   },
+   "controls": [
+    {
+     "control_type": "custom-dropdown",
+     "label": "Please confirm the season you are applying for. *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": [
+      "Summer 2027"
+     ]
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "start date month",
+     "custom-dropdown"
+    ],
+    [
+     "start date year",
+     "number"
+    ],
+    [
+     "end date month",
+     "custom-dropdown"
+    ],
+    [
+     "end date year",
+     "number"
+    ],
+    [
+     "astranis complies with u.s. government space technology export regulations, therefore will you state which of the follow",
+     "custom-dropdown"
+    ],
+    [
+     "what is the most impressive thing you have ever accomplished?",
+     "textarea"
+    ],
+    [
+     "please describe the most impressive and complex project you have worked on. this can be from previous internships, schoo",
+     "textarea"
+    ],
+    [
+     "please confirm the season you are applying for.",
+     "custom-dropdown"
+    ],
+    [
+     "when are you able to join astranis as an intern? (12 week minimum)",
+     "text"
+    ],
+    [
+     "when do you plan on ending your internship?",
+     "text"
+    ],
+    [
+     "at astranis, we value in-person collaboration and a strong work ethic. are you comfortable with working onsite at our sa",
+     "custom-dropdown"
+    ],
+    [
+     "how did you hear about astranis?",
+     "text"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "by selecting yes, i consent to receive recruiting sms messages from astranis at the phone number provided on my job appl",
+     "custom-dropdown"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "Summer 2027"
+   },
+   "B": {
+    "category": "drafted"
+   }
+  },
+  {
+   "case": 4,
+   "kind": "two answers",
+   "benchmark_id": "s2r-g23",
+   "question": "have you executed any agreement with your current or prior employer which imposes any restriction, limitation or condition on your work activities or employment (e.g. non-compete, non-solicitation, confidentiality)? if yes, please explain in the space provided here. if no or not applicable, type n/a.",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "National Life Group",
+    "title": "Affiliated Distribution Strategy & Marketing Intern– Summer 2027",
+    "location": "Montpelier, VT"
+   },
+   "controls": [
+    {
+     "control_type": "textarea",
+     "label": "Have you executed any agreement with your current or prior employer which imposes any restriction, limitation or condition on your work activities or employment (e.g. non-compete, non-solicitation, confidentiality)? If yes, please explain in the space provided here. If no or not applicable, type N/A. *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "end date year",
+     "number"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "how did you hear about this opportunity?",
+     "custom-dropdown"
+    ],
+    [
+     "please provide any additional details related to your selected source, if applicable (e.g. referrer name, job board, eve",
+     "text"
+    ],
+    [
+     "what is your desired salary?",
+     "text"
+    ],
+    [
+     "when can you start?",
+     "text"
+    ],
+    [
+     "do you have lawful authorization to work in the u.s.?",
+     "custom-dropdown"
+    ],
+    [
+     "do you now or will you in the future require any visa sponsorship by national life group (e.g., h-1b visa) to work at th",
+     "custom-dropdown"
+    ],
+    [
+     "if your current employment eligibility is based on f-1 student visa optional practical training (opt) or another nonimmi",
+     "custom-dropdown"
+    ],
+    [
+     "have you previously been employed by or engaged as a contractor/consultant for national life group?",
+     "custom-dropdown"
+    ],
+    [
+     "are you open to relocating to montpelier, vt or dallas, tx area(s) if you don’t currently reside there?",
+     "checkbox"
+    ],
+    [
+     "are you open to relocating to montpelier, vt or dallas, tx area(s) if you don’t currently reside there?",
+     "checkbox"
+    ],
+    [
+     "are you open to relocating to montpelier, vt or dallas, tx area(s) if you don’t currently reside there?",
+     "checkbox"
+    ],
+    [
+     "are you licensed with a broker dealer or have a current finra/sec license?",
+     "custom-dropdown"
+    ],
+    [
+     "how many years of experience do you have in the life & annuity insurance industry?",
+     "custom-dropdown"
+    ],
+    [
+     "do you currently work for an organization that does business with national life group or an organization that sells nati",
+     "text"
+    ],
+    [
+     "are you involved in any business activity that you would expect to continue during your employment with national life gr",
+     "textarea"
+    ],
+    [
+     "have you executed any agreement with your current or prior employer which imposes any restriction, limitation or conditi",
+     "textarea"
+    ],
+    [
+     "are you named in any pending investment-related civil action that could result in a yes answer to any part of the prior ",
+     "textarea"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "No"
+   },
+   "B": {
+    "category": "expected",
+    "answer": "N/A"
+   }
+  },
+  {
+   "case": 5,
+   "kind": "one answer",
+   "benchmark_id": "s2r-g27",
+   "question": "what is your current location? are you open to relocation to our chicago office (relocation support provided)?",
+   "posting": {
+    "ats": "greenhouse",
+    "employer": "FourKites",
+    "title": "Associate Product Manager ",
+    "location": "Chicago, IL or Remote, USA"
+   },
+   "controls": [
+    {
+     "control_type": "text",
+     "label": "What is your current location? Are you open to relocation to our Chicago office (relocation support provided)? *",
+     "section_heading": "",
+     "required": true,
+     "group_required": false,
+     "options": []
+    }
+   ],
+   "page_in_order": [
+    [
+     "first name",
+     "text"
+    ],
+    [
+     "last name",
+     "text"
+    ],
+    [
+     "preferred first name",
+     "text"
+    ],
+    [
+     "email",
+     "text"
+    ],
+    [
+     "phone",
+     "custom-dropdown"
+    ],
+    [
+     "phone",
+     "tel"
+    ],
+    [
+     "location (city)",
+     "location-autocomplete"
+    ],
+    [
+     "resume/cv",
+     "file"
+    ],
+    [
+     "cover letter",
+     "file"
+    ],
+    [
+     "school",
+     "location-autocomplete"
+    ],
+    [
+     "degree",
+     "custom-dropdown"
+    ],
+    [
+     "discipline",
+     "custom-dropdown"
+    ],
+    [
+     "linkedin profile",
+     "text"
+    ],
+    [
+     "how did you hear about this job?",
+     "text"
+    ],
+    [
+     "do you have at least 3+ years of core product management experience?",
+     "custom-dropdown"
+    ],
+    [
+     "do you have practical experience specifically in truckload transportation, freight visibility, or carrier/shipper operat",
+     "custom-dropdown"
+    ],
+    [
+     "have you worked cross-functionally with engineering, design, and customer success teams in an agile environment.?",
+     "custom-dropdown"
+    ],
+    [
+     "what is your current location? are you open to relocation to our chicago office (relocation support provided)?",
+     "text"
+    ],
+    [
+     "will you now or in the future require visa sponsorship? if so, please share details below.",
+     "text"
+    ],
+    [
+     "what are your compensation expectations?",
+     "text"
+    ],
+    [
+     "gender",
+     "custom-dropdown"
+    ],
+    [
+     "are you hispanic/latino?",
+     "custom-dropdown"
+    ],
+    [
+     "veteran status",
+     "custom-dropdown"
+    ]
+   ],
+   "A": {
+    "category": "expected",
+    "answer": "San Francisco"
+   }
+  }
+ ]
+}

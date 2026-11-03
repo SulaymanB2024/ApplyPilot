@@ -1,0 +1,15 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "1.5 / 2.7 / 2.11", "why": "A required free-text visa-status question has no section 3 text answer (the visa row gives only a choice 'No', and the Yes/No fallback in 1.4 is for dropdowns), so it falls through to drafted."},
+  {"case": 2, "verdict": "A", "rule": "1.4 / section 3 'Degree' / A5", "why": "Dropdown with no captured options takes the section 3 text answer 'Bachelor of Science'; A5's 'if none' outcome only applies to rows with no text answer."},
+  {"case": 3, "verdict": "A", "rule": "2.6 / section 3 'Worked ... at this company before'", "why": "Prior employment at a company other than Example Labs is 'No', expected whether required or optional."},
+  {"case": 4, "verdict": "A", "rule": "1.3 / section 3 'Phone dialing country' and 'Phone'", "why": "Two non-group controls under 'Phone' make one by_label row: the dialing-code picker takes the captured option 'United States +1', and the tel field takes '+14155550139'."},
+  {"case": 5, "verdict": "neither", "rule": "2.6 (no section 3 wording) -> 2.7 / 2.11", "correct": {"category": "drafted"}, "why": "ITAR/US-person status matches no section 3 wording, and the citizenship choice answers ('United States'/'US citizen') are not among the options, so a required control is drafted."},
+  {"case": 6, "verdict": "A", "rule": "1.4 / section 3 'City, current location' / A10", "why": "A typeahead asking for current city with no captured options takes the text answer 'San Francisco'; A10 leaves current-residence questions to the City row."},
+  {"case": 7, "verdict": "A", "rule": "2.7", "why": "High-school performance is something only the applicant knows (like grades or test scores), and the control is required, so drafted."},
+  {"case": 8, "verdict": "A", "rule": "1.4 / section 3 'Major, discipline'", "why": "Dropdown with no captured options takes the text answer 'Computer Science', expected even though optional."},
+  {"case": 9, "verdict": "A", "rule": "1.4 / section 3 'Degree' / A5", "why": "Dropdown with no captured options takes the section 3 text answer 'Bachelor of Science'; it is never drafted just because options weren't captured."},
+  {"case": 10, "verdict": "A", "rule": "2.6 / section 3 'Preferred first name'", "why": "Preferred first name is a section 3 fact ('Mo'); 2.4 only covers preferred last name."},
+  {"case": 11, "verdict": "A", "rule": "1.6", "why": "A resume/CV file control takes morgan-example-resume.pdf whether required or optional."},
+  {"case": 12, "verdict": "A", "rule": "2.7 / 2.11", "why": "Willingness to undergo a background check is not one of 2.5's listed consents and has no section 3 row, so a required control is drafted."},
+  {"case": 13, "verdict": "A", "rule": "1.6 / 1.7", "why": "An optional cover-letter file is blank; 1.6 decides before 2.10's cover_letter essay template, which is for free-text controls."}
+]}

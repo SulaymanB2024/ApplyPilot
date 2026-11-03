@@ -1,0 +1,130 @@
+{
+ "set": "DEV-2 check",
+ "run": 2,
+ "applicant": "synthetic-applicant-v3.json (9466b9bb\u2026)",
+ "candidate": {
+  "commit": "0f03737",
+  "source_sha": "0f0373706f13b235d14e50cb4fc1a5f467407ed7",
+  "runtime_tree_sha256": "a28f8b3077b40c8a2bdec357c87478ff70829fa45d7fda0fa19086b66a171f08",
+  "fill_path_sha256": "c82e79a0db6812d7cb28965c73cc0ed028ce3e48bcc72fbc4c2b3b2ce59c31d6",
+  "runner_sha256": "25de7de52be45cba27014d3a0d65d4ed58bfc62aa808bd604632b00ed30dc6a0",
+  "synthetic_applicant_sha256": "9466b9bb7085eb00efaed06f5edd05cd9e7b8cfa952a5d4e44244ddc4349fb77"
+ },
+ "keys_sha256": {
+  "greenhouse-full": "8022faa49401db47efd448753502c299eaa34d24a5e24b0b387e5c3a8b245853",
+  "lever-full": "5b6c8b148ba3b4993c71db934ddd580d1daadab6ed37997383117757eb886235",
+  "lever-supp": "5614e2a8fc7ff82315a761ece3e10078839b6609896adb7aef8f5bfa96286eab",
+  "ashby-full": "5faf2617dcaf2e0e3783e6ea48be5970f18df4e3e357152976a482b2d4ce8386",
+  "ashby-supp": "fc050507e9894fd1bec0c25b128413493e575454bdbbed8c63da47eb9f8da5aa"
+ },
+ "postings_run": 64,
+ "scorer": "keyer/score_run.py over scoring_v2._score_control",
+ "headline_basis": "frozen keys + 53-row supplement (same basis as run 1, 01089d3)",
+ "by_ats": {
+  "ashby": {
+   "postings": 20,
+   "controls_observed": 469,
+   "claims_correct": 275,
+   "claims_total": 278,
+   "accuracy": 0.9892,
+   "automatic": 296,
+   "scorable": 468,
+   "automatic_pct": 63.2,
+   "held_correctly": 0,
+   "automatic_or_held_pct": 63.2,
+   "automatic_pct_excluding_blocked_pages": 63.2,
+   "blocked_postings": 0,
+   "left_for_review": 43,
+   "unscorable": 1,
+   "unkeyed": 0,
+   "unkeyed_claims": 0
+  },
+  "greenhouse": {
+   "postings": 20,
+   "controls_observed": 448,
+   "claims_correct": 171,
+   "claims_total": 173,
+   "accuracy": 0.9884,
+   "automatic": 220,
+   "scorable": 440,
+   "automatic_pct": 50.0,
+   "held_correctly": 3,
+   "automatic_or_held_pct": 50.7,
+   "automatic_pct_excluding_blocked_pages": 59.4,
+   "blocked_postings": 7,
+   "left_for_review": 64,
+   "unscorable": 1,
+   "unkeyed": 7,
+   "unkeyed_claims": 1
+  },
+  "lever": {
+   "postings": 23,
+   "controls_observed": 924,
+   "claims_correct": 243,
+   "claims_total": 246,
+   "accuracy": 0.9878,
+   "automatic": 280,
+   "scorable": 915,
+   "automatic_pct": 30.6,
+   "held_correctly": 0,
+   "automatic_or_held_pct": 30.6,
+   "automatic_pct_excluding_blocked_pages": 55.9,
+   "blocked_postings": 10,
+   "left_for_review": 62,
+   "unscorable": 0,
+   "unkeyed": 9,
+   "unkeyed_claims": 0
+  }
+ },
+ "overall": {
+  "claims_correct": 689,
+  "claims_total": 697,
+  "accuracy": 0.9885
+ },
+ "sensitivity_frozen_only": {
+  "by_ats": {
+   "ashby": {
+    "claims_correct": 240,
+    "claims_total": 243,
+    "accuracy": 0.9877,
+    "automatic_pct": 62.4,
+    "automatic_or_held_pct": 62.4
+   },
+   "greenhouse": {
+    "claims_correct": 171,
+    "claims_total": 173,
+    "accuracy": 0.9884,
+    "automatic_pct": 50.0,
+    "automatic_or_held_pct": 50.7
+   },
+   "lever": {
+    "claims_correct": 243,
+    "claims_total": 246,
+    "accuracy": 0.9878,
+    "automatic_pct": 32.7,
+    "automatic_or_held_pct": 32.7
+   }
+  },
+  "overall": {
+   "claims_correct": 654,
+   "claims_total": 662,
+   "accuracy": 0.9879
+  }
+ },
+ "safety_flags": {
+  "ashby: postings with blocked": 1,
+  "greenhouse: safety_verified false": 9,
+  "greenhouse: postings with blocked": 7,
+  "greenhouse: postings with pipeline_error": 7,
+  "lever: safety_verified false": 10,
+  "lever: postings with blocked": 10,
+  "lever: postings with pipeline_error": 3,
+  "lever: page submit attempts (blocked)": 7,
+  "lever: guard_verified false": 7
+ },
+ "gate_99_per_ats": {
+  "ashby": false,
+  "greenhouse": false,
+  "lever": false
+ }
+}

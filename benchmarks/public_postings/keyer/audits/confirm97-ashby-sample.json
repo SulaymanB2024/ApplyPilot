@@ -1,0 +1,52 @@
+{
+ "part": "confirm97-ashby",
+ "settled_key_sha256": "c1c54d75eeae23e26331673937f496622b92faba9f8463bc64f5bcce3177a55b",
+ "seed": "c1c54d75eeae23e2",
+ "rows_in_key": 53,
+ "rows": [
+  [
+   "c97-a01",
+   "full legal name"
+  ],
+  [
+   "c97-a01",
+   "please provide summary (300 characters max) of technical project you\u2019re most proud of"
+  ],
+  [
+   "c97-a02",
+   "how did you hear about paxos?"
+  ],
+  [
+   "c97-a02",
+   "linkedin profile"
+  ],
+  [
+   "c97-a02",
+   "name"
+  ],
+  [
+   "c97-a02",
+   "resume"
+  ],
+  [
+   "c97-a02",
+   "veteran status"
+  ],
+  [
+   "c97-a03",
+   "(if yes) please provide additional context."
+  ],
+  [
+   "c97-a03",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "c97-a03",
+   "office location"
+  ],
+  [
+   "c97-a04",
+   "why do you want to work at chalk?"
+  ]
+ ]
+}
