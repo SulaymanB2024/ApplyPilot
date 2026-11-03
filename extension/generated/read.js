@@ -11,7 +11,10 @@ globalThis.ApplyPilotRead = ([selector]) => {
   if (el.type === 'file') {
     const visible = node => Boolean(node && !node.closest('[hidden],[aria-hidden="true"]') &&
       node.getClientRects().length && getComputedStyle(node).visibility === 'visible');
-    const scope = el.parentElement?.closest('.field,.application-field,.application-question,[data-upload-field],[data-field-path],.file-upload,.upload');
+    // Greenhouse places the accepted name beside the inner .upload picker.
+    // Prefer the enclosing question so that name and upload errors stay local.
+    const scope = el.parentElement?.closest('.field,.application-field,.application-question,[data-upload-field],[data-field-path]')
+      || el.parentElement?.closest('.file-upload,.upload');
     const busySelector = '[role="progressbar"],[aria-busy="true"],.uploading,[data-upload-status="uploading"]';
     const errorSelector = '[data-upload-error],.upload-error,.error-message,.field-error,.error,[role="alert"]';
     const busy = el.getAttribute('aria-busy') === 'true' || Boolean(scope && [scope, ...scope.querySelectorAll(busySelector)]
