@@ -1,0 +1,340 @@
+{
+ "part": "dev3-ashby",
+ "settled_key_sha256": "db8bbf2222cdaad4b1e373e23f20a209138cd371453dcf6fd3be849538694782",
+ "seed": "db8bbf2222cdaad4",
+ "rows_in_key": 411,
+ "rows": [
+  [
+   "d3-a01",
+   ""
+  ],
+  [
+   "d3-a01",
+   "are you legally authorized to work in the us for any employer?"
+  ],
+  [
+   "d3-a01",
+   "name"
+  ],
+  [
+   "d3-a01",
+   "what are your salary expectations?"
+  ],
+  [
+   "d3-a01",
+   "will you now or in the future require visa sponsorship?"
+  ],
+  [
+   "d3-a02",
+   "email"
+  ],
+  [
+   "d3-a02",
+   "resume"
+  ],
+  [
+   "d3-a02",
+   "which ethnicity(ies) do you identify with? please select all that apply."
+  ],
+  [
+   "d3-a02",
+   "which of the following communities do you belong to? please select all that apply."
+  ],
+  [
+   "d3-a04",
+   "if you answered yes above, please detail your current or future sponsorship needs."
+  ],
+  [
+   "d3-a04",
+   "if you were to receive an offer, what is the earliest you would be available to join eight sleep full-time?"
+  ],
+  [
+   "d3-a04",
+   "will you now or in the future require visa sponsorship to work in the us?"
+  ],
+  [
+   "d3-a05",
+   ""
+  ],
+  [
+   "d3-a05",
+   "tell us about your experience working in an async and/or remote environment. what practices or approaches have worked well for you? what challenges have you faced?"
+  ],
+  [
+   "d3-a06",
+   ""
+  ],
+  [
+   "d3-a06",
+   "resume"
+  ],
+  [
+   "d3-a07",
+   "are you located in san francisco or new york city?"
+  ],
+  [
+   "d3-a07",
+   "gender"
+  ],
+  [
+   "d3-a07",
+   "resume"
+  ],
+  [
+   "d3-a08",
+   "github"
+  ],
+  [
+   "d3-a08",
+   "twitter/x"
+  ],
+  [
+   "d3-a09",
+   "current/most recent company name?"
+  ],
+  [
+   "d3-a09",
+   "how did you hear about the opportunity?"
+  ],
+  [
+   "d3-a09",
+   "name"
+  ],
+  [
+   "d3-a09",
+   "resume"
+  ],
+  [
+   "d3-a10",
+   "phone number"
+  ],
+  [
+   "d3-a10",
+   "portfolio"
+  ],
+  [
+   "d3-a11",
+   "how did you hear about this role?"
+  ],
+  [
+   "d3-a11",
+   "name"
+  ],
+  [
+   "d3-a12",
+   "email"
+  ],
+  [
+   "d3-a12",
+   "phone number"
+  ],
+  [
+   "d3-a12",
+   "preferred pronouns"
+  ],
+  [
+   "d3-a12",
+   "which of the following communities do you belong to? please select all that apply."
+  ],
+  [
+   "d3-a13",
+   "are you okay with a hybrid in-office schedule of mon, tue, and thu?"
+  ],
+  [
+   "d3-a13",
+   "current company"
+  ],
+  [
+   "d3-a13",
+   "email"
+  ],
+  [
+   "d3-a14",
+   "current/most recent company name"
+  ],
+  [
+   "d3-a14",
+   "resume"
+  ],
+  [
+   "d3-a14",
+   "this role will be hybrid in office 3 days per week in san francisco. are you comfortable commuting into the office to meet this requirement?"
+  ],
+  [
+   "d3-a14",
+   "veteran status"
+  ],
+  [
+   "d3-a15",
+   "gender"
+  ],
+  [
+   "d3-a15",
+   "phone"
+  ],
+  [
+   "d3-a15",
+   "what is the most impressive thing you\u2019ve personally built or automated with ai? describe exactly what you did, how it worked, and the measurable outcome."
+  ],
+  [
+   "d3-a16",
+   "2. audition self-tapes: - film horizontally two separate self-tapes reading these scripts"
+  ],
+  [
+   "d3-a16",
+   "phone number"
+  ],
+  [
+   "d3-a17",
+   "are you currently eligible to work in the united states of america?"
+  ],
+  [
+   "d3-a17",
+   "do you now or in the future require sponsorship to continue working in the united states?"
+  ],
+  [
+   "d3-a17",
+   "phone number"
+  ],
+  [
+   "d3-a17",
+   "preferred name"
+  ],
+  [
+   "d3-a19",
+   "cover letter"
+  ],
+  [
+   "d3-a19",
+   "veteran status"
+  ],
+  [
+   "d3-a20",
+   "are you authorized to work lawfully in the united states?"
+  ],
+  [
+   "d3-a20",
+   "resume"
+  ],
+  [
+   "d3-a20",
+   "this role is based in new york city 5 days a week. are you okay with this requirement?"
+  ],
+  [
+   "d3-a20",
+   "will you now or in the future require sponsorship for employment visa status (e.g., h-1b)?"
+  ],
+  [
+   "d3-a21",
+   "i agree"
+  ],
+  [
+   "d3-a22",
+   "additional information"
+  ],
+  [
+   "d3-a22",
+   "linkedin"
+  ],
+  [
+   "d3-a22",
+   "while we are a remote company, we want the person in this role to be local to nyc. which option best describes your situation?"
+  ],
+  [
+   "d3-a23",
+   "gender"
+  ],
+  [
+   "d3-a23",
+   "linkedin profile"
+  ],
+  [
+   "d3-a23",
+   "portfolio or other website"
+  ],
+  [
+   "d3-a23",
+   "to help us with scheduling and time zones: where are you based?"
+  ],
+  [
+   "d3-a23",
+   "veteran status"
+  ],
+  [
+   "d3-a24",
+   "are you able and excited to join us for in person, collaborative working sessions in office 3 days / week?"
+  ],
+  [
+   "d3-a24",
+   "are you located within 50 miles of one of the following office hubs"
+  ],
+  [
+   "d3-a24",
+   "veteran status"
+  ],
+  [
+   "d3-a24",
+   "will you now or in the future require employment visa sponsorship to work in the country in which the job you're applying for is located?"
+  ],
+  [
+   "d3-a26",
+   "phone number"
+  ],
+  [
+   "d3-a26",
+   "twitter/x profile"
+  ],
+  [
+   "d3-a27",
+   "pronouns"
+  ],
+  [
+   "d3-a28",
+   "email"
+  ],
+  [
+   "d3-a28",
+   "linkedin url"
+  ],
+  [
+   "d3-a28",
+   "phone number"
+  ],
+  [
+   "d3-a29",
+   "[optional] what is one feature you would be excited to add or improve?"
+  ],
+  [
+   "d3-a29",
+   "name"
+  ],
+  [
+   "d3-a29",
+   "resume"
+  ],
+  [
+   "d3-a29",
+   "why are you interested in working at character ai?"
+  ],
+  [
+   "d3-a30",
+   "email"
+  ],
+  [
+   "d3-a31",
+   ""
+  ],
+  [
+   "d3-a31",
+   "are you legally authorized to work in the country where you are applying??"
+  ],
+  [
+   "d3-a31",
+   "name"
+  ],
+  [
+   "d3-a31",
+   "will you now or in the future require sponsorship for employment visa status?"
+  ]
+ ]
+}
