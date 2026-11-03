@@ -532,7 +532,9 @@ def _candidate_from_text(
         return FieldCandidate("veteran_status", confidence, source)
     if "disability" in normalized:
         return FieldCandidate("disability_status", confidence, source)
-    if normalized in {"position", "role", "job title"} or _has_any(normalized, ("desired position", "current role")):
+    if "current role" in normalized:
+        return FieldCandidate("current_title", confidence, source)
+    if _has_any(normalized, ("desired position", "position applied for", "role applied for")):
         return FieldCandidate("job_title", confidence, source)
     return None
 
@@ -631,17 +633,29 @@ def _value_for_intent(
         "preferred_locations": ", ".join(availability.get("preferred_locations", [])),
         "willing_to_relocate": _profile_yes_no(availability.get("willing_to_relocate")),
         "willing_to_travel": _profile_yes_no(availability.get("willing_to_travel")),
-        "gender": eeo.get("gender", "Decline to self-identify"),
-        "race_ethnicity": eeo.get("race_ethnicity", "Decline to self-identify"),
-        "veteran_status": eeo.get("veteran_status", "Decline to self-identify"),
-        "disability_status": eeo.get("disability_status", "Decline to self-identify"),
+        "gender": eeo.get("gender", ""),
+        "race_ethnicity": eeo.get("race_ethnicity", ""),
+        "veteran_status": eeo.get("veteran_status", ""),
+        "disability_status": eeo.get("disability_status", ""),
         "job_title": job.get("title", ""),
         "terms_consent": screening.get("accept_application_terms"),
     }
     value = values.get(intent)
-    if value in ("", None):
+    if _is_unknown_profile_value(value):
         return None
     return ResolvedField(value)
+
+
+def _is_unknown_profile_value(value: Any) -> bool:
+    if value in ("", None):
+        return True
+    if not isinstance(value, str):
+        return False
+    normalized = _normalize(value)
+    if normalized in {"unknown", "unconfirmed", "unset", "tbd", "n a", "not provided"}:
+        return True
+    stripped = value.strip()
+    return stripped.startswith("[") and stripped.endswith("]")
 
 
 class CodexResolver:

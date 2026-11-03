@@ -2365,6 +2365,33 @@ def dashboard() -> None:
     open_dashboard()
 
 
+@autonomy_app.command("import-candidates")
+def autonomy_import_candidates(
+    file: Path = typer.Option(
+        ...,
+        "--file",
+        help="Strict versioned JSON file of browser-verified job candidates.",
+        exists=True,
+        file_okay=True,
+        dir_okay=False,
+        readable=True,
+        resolve_path=True,
+    ),
+) -> None:
+    """Import verified job facts into the jobs DB; never apply or submit."""
+    _bootstrap()
+    from applypilot.autonomy.candidate_import import CandidateImportError, import_candidate_file
+    from applypilot.database import get_connection
+
+    try:
+        result = import_candidate_file(get_connection(), file)
+    except CandidateImportError as exc:
+        console.print(f"[red]Candidate import failed:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    console.print_json(data=result.as_dict())
+
+
 @autonomy_app.command("plan")
 def autonomy_plan(
     query: str = typer.Option(..., "--query", "-q", help="Bounded role-search query."),
