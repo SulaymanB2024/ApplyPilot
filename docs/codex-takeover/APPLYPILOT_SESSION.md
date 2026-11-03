@@ -3,7 +3,14 @@
 This is what was in flight in the Claude "ApplyPilot auto-applier push" session when Codex took over. README.md
 covers the rest.
 
-## His ten real applications (in progress at hand-over)
+## Nov 3 update: finite batch closed
+
+The submitting chat completed its finite batch and released the browser, queue and assist-script lease. Its private
+submission ledger and assist queue hold the outcomes and required holds; no new applications were requested.
+Follow-up defects in the outside-Git staging helper: school enrollment dates must not come from job availability,
+and referral sources must not use an invented fallback. Keep those facts explicit and preserve unconfirmed outcomes.
+
+## His ten real applications (historical state at hand-over)
 
 - **His words, typed in that session (Nov 3):** "Yes to all of them. You need to just finish it", answering whether to
   refill and submit the ten. His Nov 1 words, relayed by the review: "it needs to fill in everything and it can be

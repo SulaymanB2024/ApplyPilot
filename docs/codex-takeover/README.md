@@ -121,3 +121,13 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - his submit go;
 - a model key for essays, readable without a prompt;
 - a decision on Workday accounts and inbox access.
+
+## 2026-11-03: upload completion and runtime cutover
+
+- [Upload fixes](https://github.com/SulaymanB2024/ApplyPilot/commit/43ce7f9): read the acknowledged filename after a picker clears; recognize accented résumé upload labels while requiring reviewed documents.
+- Cloud reproduced the cleared-picker case at 2/4 and the accented-label case at 3/4; both now finish 4/4, zero unresolved required fields and zero submit events.
+- Focused `pytest -q -s --tb=short tests/test_{dry_run_uploads,autofill_engine,copilot,field_labels,extension_build,decide,profile_v2}.py`: 118 passed; `python scripts/build_extension.py --check` passed.
+- Full `pytest -q`: 1230 passed, 1 skipped (ONNX unavailable), one inherited fixture inspection failure. Its five-root/ID/depth assertions were preserved using parse-tree traversal; [Cloud retest](https://chatgpt.com/codex/tasks/task_e_6aea4927529483339e22997ba971e48c) passed all 25 offline ATS2 cases. Product source was unchanged; no broad rerun.
+- Project-config Ruff: zero new findings, one pre-existing E731 in `tests/test_copilot.py`.
+- The existing assist-venv now imports the locked detached release at `CodexWork/applypilot-runtime-20261103` (`3fd44d8`, product source identical to tested `43ce7f9`); `--no-deps` preserved every other installed dependency. A fresh interpreter loaded that engine and produced a synthetic 4/4-ready plan.
+- Next: date-format placeholders ignored by the current date formatter. The mutable takeover checkout remains separate from the installed release.
