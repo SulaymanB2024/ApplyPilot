@@ -41,6 +41,9 @@ class CopilotSettings(BaseModel):
     excluded_fields: frozenset[str] = Field(default_factory=frozenset)
     auto_submit: bool = False
     daily_submit_cap: int = Field(default=0, ge=0)
+    # Upload a résumé tailored to each posting (applypilot.resume_tailor) when the
+    # résumé PDF has its own source beside it; the base résumé on any failure.
+    tailor_resume: bool = True
 
     @classmethod
     def load(cls, app_dir: Path) -> "CopilotSettings":

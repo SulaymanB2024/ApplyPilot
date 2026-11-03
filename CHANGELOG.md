@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Local résumé tailoring** - Each application can upload the résumé with its own
+  bullets, projects and skills chosen and ordered for that posting, scored locally by a
+  pinned 23 MB MiniLM ONNX model, posting keywords and named skills. Words are never
+  written or changed. One page through headless Chromium, a `tailoring.json` record, the
+  `applypilot resume tailor|import|model` commands, and the `tailor_resume` setting (on,
+  base résumé on any failure). See `docs/RESUME_TAILORING.md`.
 - **Resumable posting history** - Shared PostingID/AttemptID, durable workflow-to-tracker
   projection, explicit attempt acknowledgment, legacy identity migration and replay/backup conflict checks.
 - **Trusted local job inbox** - Validated InternshipDeadlines JSON/CSV/archive imports,
