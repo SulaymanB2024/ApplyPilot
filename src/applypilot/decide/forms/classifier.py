@@ -183,10 +183,13 @@ _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 def requests_completed_institution(label: str) -> bool:
     """A completed-school question needs its own fact, not a current school/date."""
-    if not re.search(r"\b(?:schools?|universit(?:y|ies)|colleges?|institutions?)\b", label, re.IGNORECASE):
+    school_pattern = r"(?:schools?|universit(?:y|ies)|colleges?|institutions?)"
+    if not re.search(rf"\b{school_pattern}\b", label, re.IGNORECASE):
         return False
     completed = re.search(
-        r"\b(?:did\s+you\s+graduate|graduated)\s+from\b", label, re.IGNORECASE,
+        r"\b(?:did\s+you\s+graduate|graduated)\s+from\b"
+        rf"|\bfrom\s+(?:what|which)\s+{school_pattern}\b.*\b(?:did\s+you\s+graduate|have\s+you\s+graduated)\b",
+        label, re.IGNORECASE,
     )
     if not completed:
         return False

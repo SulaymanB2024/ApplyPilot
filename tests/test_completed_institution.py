@@ -11,6 +11,7 @@ from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.copilot import CopilotSettings, FormAssistant, JobContext
 from applypilot.copilot.service import answer_context
 from applypilot.decide.forms import FieldControl, rules_baseline
+from applypilot.decide.forms.classifier import SlotPrediction
 from applypilot.profile_v2 import ProfileV2
 
 
@@ -45,6 +46,28 @@ def test_completed_institution_does_not_use_a_current_program_or_graduation_date
     assert plan.fields[0].state == "needs_review"
     assert plan.fields[0].slot == "unknown"
     assert plan.fields[0].value is None
+
+
+@pytest.mark.parametrize("question,heading", [
+    ("From which institution did you graduate?", ""),
+    ("From what university have you graduated?", "Education"),
+])
+def test_fronted_from_institution_does_not_use_a_date(question, heading):
+    plan = FormAssistant(settings=CopilotSettings(tailor_resume=False)).plan(
+        [_field(question, heading=heading)], _profile(), JOB,
+    )
+
+    assert (plan.fields[0].state, plan.fields[0].slot, plan.fields[0].value) == ("needs_review", "unknown", None)
+
+
+def test_model_prediction_cannot_supply_a_completed_institution(monkeypatch):
+    assistant = FormAssistant(settings=CopilotSettings(tailor_resume=False))
+    monkeypatch.setattr(type(assistant.classifier), "classify",
+                        lambda _self, _control: SlotPrediction("education.graduation_date", 0.9999))
+
+    answer = assistant.plan([_field()], _profile(), JOB).fields[0]
+
+    assert (answer.state, answer.slot, answer.value) == ("needs_review", "unknown", None)
 
 
 def test_current_school_and_expected_graduation_still_use_reviewed_facts():
