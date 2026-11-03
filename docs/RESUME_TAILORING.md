@@ -41,7 +41,7 @@ A tailoring takes about 2–6 seconds, mostly the headless Chromium render.
 ## Setup
 
 ```bash
-pip install -e '.[tailor]'        # onnxruntime + tokenizers (about 60 MB installed)
+pip install -e '.[tailor]'        # onnxruntime + tokenizers (about 85 MB installed)
 applypilot resume model           # downloads the pinned model (23.5 MB) and checks its hash
 ```
 
