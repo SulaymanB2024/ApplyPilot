@@ -1,0 +1,4 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "2.5 'No' (text-message opt-in) / addendum A2", "why": "The control opts in to text messages and calls, so 2.5 keys 'No', and A2 keeps that 'No' even though the label also links the privacy policy and terms."},
+  {"case": 2, "verdict": "A", "rule": "2.3 EEO", "why": "Gender is an EEO question and 'Decline To Self Identify' is a declining option, so the dropdown selects it with decline: true."}
+]}

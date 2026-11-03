@@ -1,0 +1,10 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "2.6 / section 3 'Authorized to work in the job's country, or in the US'", "why": "A required Yes/No question on US work authorization for a New York job; section 3 gives \"Yes\", and A12 leaves US-named questions unchanged."},
+  {"case": 2, "verdict": "A", "rule": "2.6 / section 3 'Current employer or current company'", "why": "A text field asking for the current company takes \"Example Labs\" as an expected answer."},
+  {"case": 3, "verdict": "A", "rule": "2.6 / section 3 'Name alone'", "why": "A text field labelled \"Name\" alone takes \"Morgan Example\"."},
+  {"case": 4, "verdict": "A", "rule": "2.6 / section 3 'Authorized to work ... in the US'", "why": "A Yes/No question on US work authorization, with Yes among the captured options, takes \"Yes\"."},
+  {"case": 5, "verdict": "A", "rule": "2.10 + A1", "why": "Only the why_company template matches; filled with employer \"Character.AI\" and the recorded title, its first 60 characters equal A's prefix, trailing space included."},
+  {"case": 6, "verdict": "A", "rule": "2.6 / section 3 'GitHub'", "why": "A GitHub text field takes the profile's GitHub URL."},
+  {"case": 7, "verdict": "A", "rule": "1.6 / 1.7", "why": "An optional cover-letter file control is left blank under the closed file rule."},
+  {"case": 8, "verdict": "A", "rule": "2.6 / section 3 'Willing to ... work on-site ... from a named office or city' (A10 yes/no carve-out)", "why": "A Yes/No question on willingness to commute to the San Francisco office 3 days a week takes \"Yes\"."}
+]}

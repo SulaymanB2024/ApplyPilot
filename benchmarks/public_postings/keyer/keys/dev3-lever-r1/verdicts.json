@@ -1,0 +1,9 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "A10 (v4c)", "why": "A required choice of which location the applicant is applying to is drafted, since the profile states no location preference."},
+  {"case": 2, "verdict": "A", "rule": "A10 carve-out / 2.6 / section 3 'City'", "why": "Which office is closer asks about where the applicant lives now, not a preference, so the City row selects the option naming San Francisco, CA with every other member unselected."},
+  {"case": 3, "verdict": "A", "rule": "A10 (v4c) / 1.7", "why": "An optional choice of which location the applicant is applying to is blank."},
+  {"case": 4, "verdict": "A", "rule": "1.5 / 2.10-2.11", "why": "The clearance row has no text answer and the profile states no clearance level, so a required textarea asking the level is drafted, not a free-text 'No'."},
+  {"case": 5, "verdict": "A", "rule": "2.5 Accept ('I acknowledge')", "why": "This is an acknowledgement that the applicant may not record, not a consent to being recorded, so 2.5's recording-consent Decline does not apply and the agreeing option is selected."},
+  {"case": 6, "verdict": "B", "rule": "2.6 / section 3 'LinkedIn, or one field asking for your URLs, links or profile'", "why": "A single field asking only for a URL is the generic URLs field, which section 3 answers with the LinkedIn URL, required or optional."},
+  {"case": 7, "verdict": "A", "rule": "A10 (v4c) / 1.7", "why": "An optional choice of which location the applicant is applying to is blank, even though one option names San Francisco."}
+]}
