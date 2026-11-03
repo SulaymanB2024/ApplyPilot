@@ -110,14 +110,16 @@ def test_challenge_detection_distinguishes_a_blocked_surface_from_background_cap
 
 def test_fixture_preserves_actual_nested_shadow_ids_and_next_is_non_submitting():
     fixture = BeautifulSoup((FIXTURES / "smartrecruiters/nested-shadow.synthetic.html").read_text(), "html.parser")
-    assert len(fixture.select('template[shadowrootmode="open"]')) == 5
+    # Inspect the authored tree, including inert nested template contents.
+    # CSS traversal of those contents differs between SoupSieve versions.
+    assert len(fixture.find_all("template", attrs={"shadowrootmode": "open"})) == 5
     for ident, depth in (
         ("first-name-input", 1),
         ("email-input", 1),
         ("spl-form-element_5", 2),
         ("spl-form-element_12", 2),
     ):
-        native = fixture.select(f'input[id="{ident}"]')
+        native = fixture.find_all("input", id=ident)
         assert len(native) == 1
         assert sum(p.name == "template" for p in native[0].parents) == depth
     button = fixture.select_one("button")
