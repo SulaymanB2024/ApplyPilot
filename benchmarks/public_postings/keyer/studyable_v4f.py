@@ -26,7 +26,7 @@ from rules_keyer_v2 import REFERRAL  # noqa: E402
 
 SETS = ("tuning", "old-dev", "pilot", "s2-retired-ashby", "s2-retired-greenhouse", "s2-retired-lever")
 PLACEHOLDER = re.compile(r"^\s*$|^\s*(please\s+)?(select|choose)\b|^\s*[-—–]+\s*$", re.I)
-REFERRER = re.compile(r"\b(referr\w*|referral\w*|recruit\w*|agenc\w*|employee\w*|friend\w*|contact\w*|colleague\w*"
+REFERRER = re.compile(r"\b(referr\w*|referral\w*|recruiters?\b|agenc\w*|employee\w*|friend\w*|contact\w*|colleague\w*"
                       r"|famil\w*|word of mouth|someone|told me|internal)\b", re.I)
 GROUP = {"radio", "checkbox"}
 

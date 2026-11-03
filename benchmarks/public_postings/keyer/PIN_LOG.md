@@ -1405,3 +1405,8 @@ logged hashes. 53 rows changed (G 28, L 19, A 6). Reviewing the picks, two optio
 personal contact, colleague or family member, word of mouth, "someone told me" and internal channels. The rule text is
 updated to match (still before any set is keyed under v4f). Copies are in `claude-managed/applypilot-studyable-keys-v4f/`
 with a README.
+
+**Studyable v4f fix (11-02 21:55):** the re-key tool's `recruit\w*` also skipped "Campus recruiting event" (`s2g-13`, `s2g-14`), but A13
+skips a recruiter (a person who sent him), not a recruiting channel. ApplyPilot's fill (`531c7a4`) picks the campus event,
+which is right. Pattern narrowed to "recruiter(s)"; those two rows now key "Campus recruiting event"; the change count is
+unchanged (53). ApplyPilot measures 0 regressions against these keys (Ashby +2, Greenhouse +5, Lever +5).
