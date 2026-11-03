@@ -44,14 +44,18 @@ def tailor_command(
 
     from rich.console import Console
 
-    from .posting import make_posting, read_posting
+    from .posting import PostingUnavailable, make_posting, read_posting
     from .source import load_source
     from .tailor import cache_key, output_dir, tailor, write_outputs
 
     console = Console()
     source_path = _source_path(resume)
     source = load_source(source_path)
-    job = make_posting(sys.stdin.read(), title=title) if posting == "-" else read_posting(posting, title=title)
+    try:
+        job = make_posting(sys.stdin.read(), title=title) if posting == "-" else read_posting(posting, title=title)
+    except PostingUnavailable as exc:
+        console.print(f"[red]Not tailored:[/red] {exc}. Your base résumé is unchanged.")
+        raise typer.Exit(1) from exc
     result = tailor(source, job, semantic=not keywords_only)
     if out is None:
         key = cache_key(source, job, result.record["scoring"]["semantic"])

@@ -278,10 +278,15 @@ class Ranker:
         self._segments = useful
         self._weights = [segment.weight for segment in useful]
         self._vectors = embedder.embed([segment.text for segment in useful]) if embedder and useful else None
-        # A skill that is the employer's own name (Figma at Figma) says nothing about the role.
+        # A skill that is the employer's own name (Figma at "Figma, Inc.") says nothing about the role.
         employer = posting.company.casefold().strip()
+        employer_words = set(tokens(posting.company))
+
+        def is_employer(phrase: str) -> bool:
+            words = tokens(phrase)
+            return phrase.casefold() == employer or (len(words) == 1 and words[0] in employer_words)
         self.named = {phrase: _phrase_pattern(phrase) for phrase in dict.fromkeys(vocabulary)
-                      if phrase.strip() and phrase.casefold() != employer and self.mentions(phrase)}
+                      if phrase.strip() and not is_employer(phrase) and self.mentions(phrase)}
 
     def named_in(self, text: str) -> list[str]:
         return [phrase for phrase, pattern in self.named.items() if _names(phrase, pattern, text)]

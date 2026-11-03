@@ -3,20 +3,28 @@
 """A job posting's text, split into weighted segments a résumé can be scored against.
 
 Greenhouse, Lever and Ashby postings are read from each board's public JSON
-API; any other URL falls back to the page's HTML. Requirements count most, the
-role's duties next, and the company pitch, benefits and legal notices least.
+API; any other URL falls back to the page's HTML. A posting the board no longer
+lists, or a page that redirects elsewhere (a closed job sent to the careers
+home), raises ``PostingUnavailable`` rather than yielding someone else's text.
+Requirements count most, the role's duties next, and the company pitch,
+benefits and legal notices least.
 """
 from __future__ import annotations
 
 import html as html_lib
 import json
 import re
+import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 _UA = "ApplyPilot/0.3 resume-tailor"  # ASCII only: some boards refuse a non-ASCII User-Agent
+
+
+class PostingUnavailable(ValueError):
+    """The posting is closed, moved, or not on its board any more."""
 
 
 @dataclass(frozen=True)
@@ -115,10 +123,14 @@ def make_posting(text: str, *, title: str = "", url: str = "", company: str = ""
     return Posting(title=title, text=text, url=url, company=company, segments=segments(text, title))
 
 
-def _get(url: str, *, timeout: float, accept: str = "application/json") -> bytes:
+def _open(url: str, *, timeout: float, accept: str) -> tuple[bytes, str]:
     request = urllib.request.Request(url, headers={"User-Agent": _UA, "Accept": accept})
     with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read(4_000_000)
+        return response.read(4_000_000), response.geturl()
+
+
+def _get(url: str, *, timeout: float, accept: str = "application/json") -> bytes:
+    return _open(url, timeout=timeout, accept=accept)[0]
 
 
 def _greenhouse(url: str, timeout: float) -> Posting | None:
@@ -157,7 +169,7 @@ def _ashby(url: str, timeout: float) -> Posting | None:
         if str(job.get("id")) == match.group(2) or match.group(2) in str(job.get("jobUrl") or ""):
             text = str(job.get("descriptionPlain") or html_to_text(str(job.get("descriptionHtml") or "")))
             return make_posting(text, title=str(job.get("title") or ""), url=url, company=match.group(1))
-    return None
+    raise PostingUnavailable(f"{match.group(1)}'s Ashby board no longer lists this posting")
 
 
 def fetch_posting(url: str, *, timeout: float = 15.0) -> Posting:
@@ -165,11 +177,20 @@ def fetch_posting(url: str, *, timeout: float = 15.0) -> Posting:
     for reader in (_greenhouse, _lever, _ashby):
         try:
             posting = reader(url, timeout)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (404, 410):
+                raise PostingUnavailable(f"the board no longer lists this posting (HTTP {exc.code})") from exc
+            posting = None
+        except PostingUnavailable:
+            raise
         except Exception:
             posting = None
         if posting is not None and len(posting.text) >= 200:
             return posting
-    page = _get(url, timeout=timeout, accept="text/html").decode("utf-8", "replace")
+    raw, final_url = _open(url, timeout=timeout, accept="text/html")
+    if urlsplit(final_url).path.rstrip("/") != urlsplit(url).path.rstrip("/"):
+        raise PostingUnavailable(f"the posting page now redirects to {final_url}")
+    page = raw.decode("utf-8", "replace")
     title_match = re.search(r"(?is)<title>(.*?)</title>", page)
     for blob in re.findall(r'(?is)<script[^>]+application/ld\+json[^>]*>(.*?)</script>', page):
         try:

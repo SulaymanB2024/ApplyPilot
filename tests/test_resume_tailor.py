@@ -318,3 +318,46 @@ def test_a_live_fill_attaches_the_tailored_pdf_while_playwright_holds_the_thread
     assert attached == [tailored.name, tailored.stat().st_size]
     assert tailored.read_bytes() != Path(documents[0].path).read_bytes()
     assert any(item.get("status") == "filled" for item in output["actions"])
+
+
+def _http_error(url: str, code: int):
+    import urllib.error
+    return urllib.error.HTTPError(url, code, "gone", {}, None)
+
+
+def test_a_closed_posting_is_reported_not_tailored_against_the_careers_page(monkeypatch):
+    from applypilot.resume_tailor import posting as module
+
+    def closed_greenhouse(url, *, timeout, accept):
+        raise _http_error(url, 404)
+    monkeypatch.setattr(module, "_open", closed_greenhouse)
+    with pytest.raises(module.PostingUnavailable):
+        module.fetch_posting("https://job-boards.greenhouse.io/example/jobs/123")
+
+    def redirected(url, *, timeout, accept):
+        return b"<title>Careers at Example</title>" + b"<p>Join us.</p>" * 100, "https://example.test/careers/"
+    monkeypatch.setattr(module, "_open", redirected)
+    with pytest.raises(module.PostingUnavailable, match="redirects"):
+        module.fetch_posting("https://example.test/careers/jobs/123")
+
+    def ashby_board(url, *, timeout, accept):
+        return json.dumps({"jobs": [{"id": "other", "jobUrl": "", "descriptionPlain": "x" * 300}]}).encode(), url
+    monkeypatch.setattr(module, "_open", ashby_board)
+    with pytest.raises(module.PostingUnavailable, match="no longer lists"):
+        module.fetch_posting("https://jobs.ashbyhq.com/example/0b0b0b0b-1111-2222-3333-444444444444")
+
+
+def test_a_closed_posting_uploads_the_base_resume(tmp_path, monkeypatch):
+    from applypilot.resume_tailor import posting as module
+
+    def closed(url, *, timeout, accept):
+        raise _http_error(url, 404)
+    monkeypatch.setattr(module, "_open", closed)
+    resume, _ = _documents(tmp_path)
+    assert hook.tailored_variant(resume, url="https://job-boards.greenhouse.io/example/jobs/123", title="",
+                                 description="", employer="Example", applicant_name="Morgan Example") == resume
+
+
+def test_a_skill_that_is_a_word_of_the_employers_name_is_not_named():
+    posting = make_posting("Requirements:\nPython and SQL. Figma is where teams design.", company="Figma, Inc.")
+    assert set(Ranker(posting, [], None, ["Figma", "Python", "SQL"]).named) == {"Python", "SQL"}
