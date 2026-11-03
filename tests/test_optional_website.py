@@ -61,6 +61,20 @@ def test_required_website_does_not_invent_a_missing_profile_link():
     assert (plan.fields[0].state, plan.fields[0].value) == ("needs_review", None)
 
 
+def test_extra_site_fact_approval_does_not_clear_an_attestation_hold():
+    question = "I certify that my portfolio or other website is accurate"
+    field = _field(label=question)
+    bank = AnswerBank()
+    bank.approve(Answer(field.field_id, question, APPROVED_URL, AnswerSource.SAVED, AnswerStatus.APPROVED,
+                        context_key=answer_context(JOB.url, field)))
+
+    answer = FormAssistant(answer_bank=bank, settings=CopilotSettings(tailor_resume=False)).plan(
+        [field], _profile(), JOB,
+    ).fields[0]
+
+    assert (answer.state, answer.value) == ("held_for_approval", None)
+
+
 @pytest.mark.parametrize("approved", [False, True])
 def test_optional_extra_link_does_not_block_required_completion_or_override_approval(approved):
     from playwright.sync_api import sync_playwright
