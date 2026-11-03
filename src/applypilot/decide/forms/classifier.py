@@ -209,7 +209,7 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
     text = " ".join((control.label, control.placeholder)).lower()
     # An explicit profile/link label wins over incidental username examples.
     github_profile = bool(re.search(r"\bgithub\b", control.label, re.I)
-                          and re.search(r"\b(profile|url|link)\b", control.label, re.I)
+                          and (control.control_type == "url" or re.search(r"\b(profile|url|link)\b", control.label, re.I))
                           and not re.search(r"\b(user\s*name|handle)\b", control.label, re.I))
     if not github_profile and (re.search(r"github.*\b(user\s*name|handle)\b", text) or (
         re.search(r"\bgithub\b", control.label, re.I) and re.search(r"\b(user\s*name|handle)\b", control.nearby_text, re.I)

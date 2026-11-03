@@ -18,8 +18,8 @@ def _profile():
     ]})
 
 
-def _field(label, placeholder="", nearby=""):
-    return FieldState("github", "https://jobs.example.test/github", "#github", "input", "text", label,
+def _field(label, placeholder="", nearby="", *, kind="text"):
+    return FieldState("github", "https://jobs.example.test/github", "#github", "input", kind, label,
                       required=True, placeholder=placeholder, nearby_text=nearby)
 
 
@@ -56,7 +56,17 @@ def test_profile_link_hints_never_supply_a_missing_or_unreviewed_url(problem):
     assert plan.fields[0].value is None
 
 
-def test_required_github_profile_is_a_valid_url_without_submission():
+def test_native_github_url_control_outranks_an_incidental_username_hint():
+    field = _field("GitHub", "username", kind="url")
+    plan = FormAssistant(settings=CopilotSettings(tailor_resume=False)).plan(
+        [field], _profile(), JobContext(field.frame_url, "Example", "Engineer"),
+    )
+
+    assert plan.fields[0].state == "ready"
+    assert (plan.fields[0].slot, plan.fields[0].value) == ("links.github", "https://github.com/example-candidate")
+
+
+def _assert_required_github_url_form(label):
     from playwright.sync_api import sync_playwright
 
     fixture = Path(__file__).parent / "fixtures/forms/required_github_profile.html"
@@ -66,7 +76,7 @@ def test_required_github_profile_is_a_valid_url_without_submission():
         )
         page = browser.new_page()
         page.route("**/*", lambda route: route.abort())
-        page.set_content(fixture.read_text())
+        page.set_content(fixture.read_text().replace(">GitHub profile<", f">{label}<"))
 
         result = FormAssistant(settings=CopilotSettings(tailor_resume=False)).run(
             page, _profile(), JobContext("https://jobs.example.test/github", "Example", "Engineer"),
@@ -82,3 +92,11 @@ def test_required_github_profile_is_a_valid_url_without_submission():
         assert result["submission_authorized"] is False
         assert page.evaluate("window.submitCount") == 0
         browser.close()
+
+
+def test_required_github_profile_is_a_valid_url_without_submission():
+    _assert_required_github_url_form("GitHub profile")
+
+
+def test_required_native_github_url_is_valid_without_submission():
+    _assert_required_github_url_form("GitHub")
