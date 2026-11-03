@@ -152,3 +152,12 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - Five browser-free launcher tests and project-config Ruff passed. [Actual Linux bootstrap/preflight](https://chatgpt.com/codex/tasks/task_e_6aea5876ae048333b82848f0cf051c5b) also passed, using the same launcher files.
 - Entry point: `python3.11 scripts/cloud_release_check.py --bootstrap -- -q`; append focused test paths after `--`, or choose `--preflight-only`.
 - This tooling-only release keeps application source equal to `5598a38`; the installed assist runtime stays at tested `927667f`.
+
+## 2026-11-03: required GitHub profile URLs released
+
+- Explicit GitHub profile/link labels and native URL controls now use the reviewed full URL despite incidental username hints. Explicit text username/handle requests and mixed-link ordering retain their meaning.
+- [Original scoped Cloud run](https://chatgpt.com/codex/tasks/task_e_6aea5876ae048333b82848f0cf051c5b): baseline 5 failed/7 passed, then 65 focused passes; required profile control became 1/1 native-valid with zero unresolved/submits.
+- [Native-URL successor](https://chatgpt.com/codex/tasks/task_e_6aea5bbe35a88333a7af807ab3f92559) at `170cb21`: baseline two new cases failed, then both native-URL cases plus five launcher checks passed (7 total). Exact reviewed URL, native validity, zero unresolved and zero submit events were asserted.
+- New test lint passed; classifier lint has zero new findings after correcting three flag aliases, with 31 inherited findings retained.
+- The default assist runtime advances to detached `170cb21`; mutable writer source stays separate and dependencies are preserved.
+- Next required-field defect: a question asking which institution the applicant graduated from receives a graduation date. A fictional current student reproduced the incorrect ready value.
