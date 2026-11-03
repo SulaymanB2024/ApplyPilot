@@ -170,3 +170,12 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - The sole new-test lint finding was one extra blank line; the inspected Ruff fix removed it and project-config test lint passed. Source lint has zero new findings (31 classifier/34 service inherited).
 - The default runtime advances to this published release, with application source identical to Cloud-tested `b2e581f`; dependencies and the separate writer checkout remain isolated.
 - Next: optional "portfolio or other website" currently takes a profile URL automatically and can override an exact approved link. A separate draft keeps that optional choice out of required completion.
+
+## 2026-11-03: explicit extra-website choices released
+
+- Optional "portfolio or other website" waits for an explicit choice; an exact approved project URL wins over a generic profile default. Required/plain website defaults, other-job isolation and legal holds retain their meaning.
+- [Focused Cloud validation](https://chatgpt.com/codex/tasks/task_e_6aea712093748333889f9a290f41f2af) at `4d5b537`: baseline 5 failed/4 passed, then `tests/test_optional_website.py tests/test_copilot.py` passed all 47 cases, including all nine new regressions.
+- Both controlled forms had zero unresolved required fields and zero submit events. The optional link stayed blank without approval and matched the exact project URL with approval.
+- Python 3.11.13/Chromium 156 passed the launcher bootstrap and import/browser preflight. New-test Ruff passed; service lint retained the identical 34 inherited findings with zero new diagnostics.
+- The installed runtime advances to this published release, with application source equal to Cloud-tested `4d5b537` and no dependency changes.
+- Next: matching text can still be marked verified while a native input rejects its format/range, including an error triggered by a later answer. Engine/extension checks and synthetic regressions are in progress.
