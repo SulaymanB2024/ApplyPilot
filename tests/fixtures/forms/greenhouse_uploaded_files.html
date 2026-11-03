@@ -1,0 +1,55 @@
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html lang="en"><body>
+<form id="application">
+  <label for="full_name">Full name</label><input id="full_name" required>
+  <label for="email">Email</label><input id="email" type="email" required>
+  <div class="field">
+    <label for="resume">Resume/CV *</label>
+    <input id="resume" name="resume" type="file" aria-required="true" accept=".pdf">
+    <span class="uploading" role="progressbar" hidden>Uploading</span>
+    <div id="resume_filename" class="filename"></div>
+    <span class="upload-error" role="alert" hidden></span>
+  </div>
+  <div class="field">
+    <label for="cover_letter">Cover letter *</label>
+    <input id="cover_letter" name="cover_letter" type="file" aria-required="true" accept=".pdf">
+    <span class="uploading" role="progressbar" hidden>Uploading</span>
+    <div id="cover_letter_filename" class="filename"></div>
+    <span class="upload-error" role="alert" hidden></span>
+  </div>
+  <button type="submit">Submit application</button>
+</form>
+<script>
+// Clean-room upload acknowledgement: the widget clears its picker and later
+// shows the accepted name. No upload, request or application is sent anywhere.
+window.submitCount = 0;
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault(); window.submitCount++;
+});
+document.querySelectorAll('input[type=file]').forEach(input => {
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    if (!file) return;
+    const field = input.closest('.field');
+    field.querySelector('.uploading').hidden = false;
+    field.querySelector('.filename').textContent = '';
+    input.value = '';
+    setTimeout(() => {
+      field.querySelector('.uploading').hidden = true;
+      if (input.dataset.reject) {
+        const error = field.querySelector('.upload-error');
+        error.textContent = 'This file was rejected'; error.hidden = false;
+        return;
+      }
+      const display = field.querySelector('.filename');
+      display.textContent = file.name;
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.textContent = 'Remove';
+      remove.onclick = () => { display.textContent = ''; };
+      display.append(remove);
+    }, Number(input.dataset.uploadDelay || 100));
+  });
+});
+</script>
+</body></html>

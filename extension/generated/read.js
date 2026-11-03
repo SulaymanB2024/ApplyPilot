@@ -8,7 +8,50 @@ globalThis.ApplyPilotRead = ([selector]) => {
     current = found.shadowRoot || found;
   }
   const el = current;
-  if (el.type === 'file') return {found: true, files: Array.from(el.files || []).map(file => file.name)};
+  if (el.type === 'file') {
+    const visible = node => Boolean(node && !node.closest('[hidden],[aria-hidden="true"]') &&
+      node.getClientRects().length && getComputedStyle(node).visibility === 'visible');
+    const scope = el.parentElement?.closest('.field,.application-field,.application-question,[data-upload-field],[data-field-path],.file-upload,.upload');
+    const busySelector = '[role="progressbar"],[aria-busy="true"],.uploading,[data-upload-status="uploading"]';
+    const errorSelector = '[data-upload-error],.upload-error,.error-message,.field-error,.error,[role="alert"]';
+    const busy = el.getAttribute('aria-busy') === 'true' || Boolean(scope && [scope, ...scope.querySelectorAll(busySelector)]
+      .some(node => node.matches(busySelector) && visible(node)));
+    const error = el.getAttribute('aria-invalid') === 'true' || Boolean(scope && Array.from(scope.querySelectorAll(errorSelector)).some(node =>
+      visible(node) && (node.textContent || '').trim() &&
+      (node.matches('[data-upload-error],.upload-error,.error-message,.field-error,.error') ||
+       /\b(error|fail(?:ed|ure)?|reject(?:ed)?|unsupported|invalid|too large|exceed|unable)\b/i.test(node.textContent))));
+    const native = Array.from(el.files || []).map(file => file.name);
+    if (busy || error) return {found: true, files: [], uploading: busy, upload_error: error};
+    // A nonempty picker is authoritative; a stale displayed name must never
+    // mask a different file selected in that picker.
+    if (native.length) return {found: true, files: native};
+    const candidates = new Set();
+    const root = el.getRootNode();
+    for (const name of new Set([el.id, el.name])) {
+      if (!name) continue;
+      for (const suffix of ['_filename', '-filename', '-file-name']) {
+        const node = root.getElementById?.(name + suffix);
+        if (node && (!scope || scope.contains(node))) candidates.add(node);
+      }
+    }
+    // Generic filename nodes are valid only inside this upload's own widget.
+    // Never search the form/body or borrow another document's acknowledgement.
+    if (scope && scope.querySelectorAll('input[type="file"]').length === 1) {
+      scope.querySelectorAll('[data-file-name],[data-uploaded-file-name],.filename,.file-name,.uploaded-file-name,.file-upload__file-name')
+        .forEach(node => candidates.add(node));
+    }
+    const names = new Set();
+    for (const node of candidates) {
+      if (!visible(node)) continue;
+      const copy = node.cloneNode(true);
+      copy.querySelectorAll('button,[role="button"],a').forEach(action => {
+        if (action.matches('button,[role="button"]') || /^(remove|delete|replace|change|clear)\b/i.test((action.textContent || '').trim())) action.remove();
+      });
+      const name = (copy.textContent || '').trim();
+      if (name) names.add(name);
+    }
+    return {found: true, files: Array.from(names)};
+  }
   const hiddenSiblings = el.parentElement ? el.parentElement.querySelectorAll(':scope > input[type="hidden"]') : [];
   // A named binding, or a typeahead's single hidden sibling that holds the chosen suggestion.
   const locationBinding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]')

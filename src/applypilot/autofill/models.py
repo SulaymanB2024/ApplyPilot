@@ -93,6 +93,7 @@ class AutofillSettings:
     page_change_timeout_ms: int = 5_000
     render_timeout_ms: int = 2_000
     max_pages: int = 10
+    upload_timeout_ms: int = 15_000
 
     def __post_init__(self) -> None:
         if self.auto_submit:
@@ -101,5 +102,7 @@ class AutofillSettings:
             raise ValueError("page_change_timeout_ms cannot be negative")
         if self.render_timeout_ms < 1:
             raise ValueError("render_timeout_ms must be positive")
+        if self.upload_timeout_ms < 1:
+            raise ValueError("upload_timeout_ms must be positive")
         if self.max_pages < 1:
             raise ValueError("max_pages must be positive")
