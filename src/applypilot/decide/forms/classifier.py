@@ -207,9 +207,13 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
     # Nearby DOM text and opaque vendor identifiers are useful model features,
     # but are not strong enough to authorize a value through keyword rules.
     text = " ".join((control.label, control.placeholder)).lower()
-    if re.search(r"github.*\b(user\s*name|handle)\b", text) or (
+    # An explicit profile/link label wins over incidental username examples.
+    github_profile = bool(re.search(r"\bgithub\b", control.label, re.I)
+                          and re.search(r"\b(profile|url|link)\b", control.label, re.I)
+                          and not re.search(r"\b(user\s*name|handle)\b", control.label, re.I))
+    if not github_profile and (re.search(r"github.*\b(user\s*name|handle)\b", text) or (
         re.search(r"\bgithub\b", control.label, re.I) and re.search(r"\b(user\s*name|handle)\b", control.nearby_text, re.I)
-    ):
+    )):
         return SlotPrediction("links.github_username", 0.95)
     # "Website or GitHub", "GitHub or personal website": the link the label names first (section 3).
     site, github = (re.search(pattern, control.label, re.I) for pattern in (r"\b(?:website|portfolio)\b", r"\bgithub\b"))

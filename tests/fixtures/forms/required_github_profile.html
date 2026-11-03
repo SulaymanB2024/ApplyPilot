@@ -1,0 +1,16 @@
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only -->
+<!doctype html>
+<html lang="en"><body>
+<form>
+  <label for="github">GitHub profile</label>
+  <input id="github" type="url" required placeholder="GitHub username" aria-describedby="github-help">
+  <small id="github-help">Enter your GitHub username</small>
+  <button type="submit">Submit application</button>
+</form>
+<script>
+window.submitCount = 0;
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault(); window.submitCount++;
+});
+</script>
+</body></html>
