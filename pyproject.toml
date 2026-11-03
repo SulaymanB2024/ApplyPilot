@@ -36,6 +36,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["mypy>=1.11", "pytest>=7.0", "pytest-httpx>=0.35", "ruff>=0.1"]
+# Local résumé tailoring's embedding model (applypilot resume model); without these it scores by keywords.
+tailor = ["onnxruntime>=1.17", "tokenizers>=0.15"]
 discovery = [
     "python-jobspy==1.1.82",
     "markdownify>=0.11",

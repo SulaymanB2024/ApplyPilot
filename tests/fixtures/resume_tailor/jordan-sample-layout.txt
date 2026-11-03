@@ -1,0 +1,27 @@
+JORDAN SAMPLE
+          Denver, CO | jordan@example.test | 555-010-0199 | example.test
+EDUCATION
+Example State University                                                                                                             Expected May 2028
+School of Engineering | Denver, CO
+Bachelor of Science, Statistics
+EXPERIENCE
+Sample Co. | Denver, CO                                                                                                            May 2026 - Aug 2026
+Data Analyst Intern
+ • Built weekly retention dashboards in SQL and Looker for the growth team, replacing a manual
+   spreadsheet report.
+ • Ran survey analysis in Python and summarized findings into investor-
+   style recommendations.
+Campus Radio | Denver, CO                                                                                                           Sep 2025 - Present
+Station Manager
+ • Scheduled 40 student hosts and managed a $5K equipment budget.
+SELECTED PROJECTS
+Route Planner | Python, OR-Tools                                                                                                                  2026
+Builder
+ • Solved delivery routing for a food bank with constraint programming, cutting drive time by 20%.
+LEADERSHIP & DISTINCTIONS
+ • Dean's List, four semesters (2025-2026).
+ • Captain, intramural soccer team.
+SKILLS
+Analytics & Tools: SQL, Python, Looker, Excel, Tableau, statistics, survey design, A/B
+testing
+Languages: English, Spanish

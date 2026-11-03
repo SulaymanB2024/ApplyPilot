@@ -1,0 +1,115 @@
+{
+  "name": "MORGAN EXAMPLE",
+  "contact": [
+    "San Francisco, CA",
+    "morgan@example.test",
+    "+1 415-555-0139",
+    "github.com/example-candidate",
+    "example.test"
+  ],
+  "sections": [
+    {
+      "title": "Education",
+      "kind": "education",
+      "entries": [
+        {
+          "heading": "University of Oxford | Oxford, UK",
+          "dates": "Expected May 2027",
+          "details": ["Bachelor of Science, Computer Science"],
+          "bullets": [
+            {"text": "Relevant coursework: Machine Learning, Databases, Algorithms, Probability and Statistics, Computer Security."}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Experience",
+      "kind": "experience",
+      "entries": [
+        {
+          "heading": "Example Labs | San Francisco, CA",
+          "dates": "Jan 2024 - Present",
+          "details": ["Engineer"],
+          "bullets": [
+            {"text": "Built a Python and SQL pipeline that loads 40 million daily events into a Postgres warehouse and cut nightly batch time from 3 hours to 25 minutes."},
+            {"text": "Designed A/B test analyses in SQL and pandas for 12 product experiments and wrote the readouts product managers used to ship or stop each feature.",
+             "variants": ["Analyzed 12 product experiments (A/B tests) in SQL and pandas and wrote the ship-or-stop recommendations for product managers."]},
+            {"text": "Trained and deployed a gradient-boosted churn model (scikit-learn) behind a FastAPI service; monitored drift and retrained it monthly."},
+            {"text": "Created Looker dashboards for weekly revenue, retention and funnel KPIs used by sales and finance leadership."},
+            {"text": "Wrote React and TypeScript components for an internal admin console, with Playwright end-to-end tests in CI."},
+            {"text": "Ran on-call for the data platform; wrote runbooks and alerts that cut pager incidents by 30% over two quarters."},
+            {"text": "Fine-tuned a small transformer text classifier in PyTorch to route support tickets, reaching 91% accuracy on a held-out set."},
+            {"text": "Mapped the order-to-cash workflow with operations and automated three manual reconciliation steps in Python."}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Projects",
+      "kind": "projects",
+      "entries": [
+        {
+          "heading": "Kernel Notes | C, Linux",
+          "dates": "2024",
+          "bullets": [
+            {"text": "Wrote a teaching kernel with paging, a round-robin scheduler and a FAT file system for a systems course."}
+          ]
+        },
+        {
+          "heading": "Paper Trail | TypeScript, Next.js",
+          "dates": "2025",
+          "bullets": [
+            {"text": "Built a reading-list web app with full-text search over 50,000 public-domain books."},
+            {"text": "Added accessible keyboard navigation and screen-reader labels, checked with automated audits."}
+          ]
+        },
+        {
+          "heading": "Open Budget Explorer | SQL, dbt, Tableau",
+          "dates": "2025",
+          "bullets": [
+            {"text": "Modeled ten years of a city's public budget data in dbt and published Tableau dashboards of spending by department."},
+            {"text": "Wrote data tests that caught 40 misclassified line items before publication."}
+          ]
+        },
+        {
+          "heading": "Transit Delay Forecaster | Python, PyTorch",
+          "dates": "2026",
+          "bullets": [
+            {"text": "Forecast bus delays from two years of public GTFS feeds with an LSTM, beating a seasonal baseline by 18% MAE."},
+            {"text": "Served forecasts through a Flask API and a map front end used by 300 riders in a pilot."}
+          ]
+        },
+        {
+          "heading": "Runbook Assistant | Python, retrieval",
+          "dates": "2026",
+          "bullets": [
+            {"text": "Prototyped a retrieval-augmented assistant over internal runbooks and scored it on a 200-question evaluation set."}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Leadership & Awards",
+      "kind": "activities",
+      "entries": [
+        {
+          "bullets": [
+            {"text": "President, Oxford Data Science Society; organized 14 talks and a 120-person datathon."},
+            {"text": "2nd place, Example City Hackathon 2025, for a flood-risk alert prototype."},
+            {"text": "Teaching assistant, Introductory Programming in Python, 60 students."},
+            {"text": "Volunteer tutor, weekly maths sessions at a local school."}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skills",
+      "kind": "skills",
+      "skills": [
+        {"label": "Languages", "items": ["Python", "SQL", "TypeScript", "JavaScript", "C", "R"]},
+        {"label": "Data & ML", "items": ["pandas", "scikit-learn", "PyTorch", "dbt", "Airflow", "Looker", "Tableau", "A/B testing"]},
+        {"label": "Tools", "items": ["Git", "Docker", "AWS", "Postgres", "FastAPI", "React", "Playwright", "Linux"]}
+      ]
+    }
+  ]
+}

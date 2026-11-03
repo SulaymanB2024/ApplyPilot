@@ -1,0 +1,15 @@
+Frontend Engineer Intern
+About the role
+You will build accessible React and TypeScript interfaces for our design tools.
+What you'll do:
+- Ship React components with TypeScript and write end-to-end tests with Playwright.
+- Improve keyboard navigation and screen-reader support across the product.
+- Work with designers on a shared component library.
+Requirements:
+- Experience with React, TypeScript and JavaScript.
+- Familiarity with automated testing in CI.
+Nice to have:
+- Next.js experience.
+Benefits
+- Health insurance and 401(k) matching.
+We are an equal opportunity employer and consider all applicants without regard to race or religion.

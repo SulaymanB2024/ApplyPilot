@@ -444,6 +444,13 @@ class FormAssistant:
             decision_model=lambda _job, labels: _rank_labels(job.description or job.title, labels),
         )
         selected = {variant.kind.value: variant for variant in variants if variant.document_id in {selection.resume_id, selection.cover_letter_id}}
+        if self.settings.tailor_resume and "resume" in selected:
+            # This job's tailored copy of the same résumé, or the résumé itself on any failure.
+            from applypilot.resume_tailor.hook import tailored_variant
+            contact = profile.contact
+            selected["resume"] = tailored_variant(
+                selected["resume"], url=job.url, title=job.title, description=job.description, employer=job.employer,
+                applicant_name=contact.full_name or f"{contact.first_name or ''} {contact.last_name or ''}")
         document_bindings = {}
         for kind, variant in selected.items():
             path = Path(variant.path).expanduser()
