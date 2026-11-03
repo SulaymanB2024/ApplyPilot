@@ -918,9 +918,17 @@ class FormAssistant:
             section=field.label.split(":", 1)[0] if ":" in field.label else "",
             form_context=field.context_text,
         ) for field in candidates]
+        llm_client = service._llm_client
+        if ai_questions and llm_client is None:
+            from applypilot.llm import get_client
+            try:
+                llm_client = get_client()
+            except RuntimeError:
+                # No model configured: the offline narrative drafts and the consent holds still stand.
+                ai_questions = []
         ai_answers = suggest_answers(
             ai_questions, employer=plan.job.employer, title=plan.job.title,
-            description=plan.job.description, llm_client=service._llm_client,
+            description=plan.job.description, llm_client=llm_client,
         ) if ai_questions else []
         proposed: dict[str, Any] = {answer.question_id: answer.to_dict() for answer in ai_answers}
         proposed.update(narrative)

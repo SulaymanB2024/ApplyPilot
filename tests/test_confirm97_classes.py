@@ -165,3 +165,17 @@ def test_a13_how_you_heard_takes_the_first_real_option_and_never_claims_a_referr
     assert answer(("Agency or Non-Example Recruiter", "Company blog", "LinkedIn")) == "Company blog"
     assert answer(("A personal contact at Example told me about the opportunity", "Example's Internal Job Board (Grow)",
                    "Word of mouth", "Family member", "Example careers site")) == "Example careers site"
+
+
+def test_suggest_without_a_configured_model_keeps_offline_drafts_instead_of_failing(monkeypatch) -> None:
+    """The benchmark's approval pass died on every posting when no LLM was configured (overnight sweep, 11-01)."""
+    import applypilot.llm as llm
+    from applypilot.answers import AnswerBank, AnswerService
+    for name in ("GEMINI_API_KEY", "OPENAI_API_KEY", "LLM_URL", "APPLYPILOT_KEYCHAIN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(llm, "_instance", None)
+    fields = [_field("why", "textarea", "Why do you want to join Example Co?"),
+              _field("odd", "text", "What is your favorite internal tool at Example Co?")]
+    plan = FormAssistant().plan(fields, PROFILE, JOB)
+    suggested = FormAssistant.suggest(plan, AnswerService(AnswerBank()), PROFILE)
+    assert len(suggested.fields) == 2  # no RuntimeError, and the plan is intact
