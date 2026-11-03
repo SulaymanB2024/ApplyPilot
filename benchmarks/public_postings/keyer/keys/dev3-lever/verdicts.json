@@ -1,0 +1,11 @@
+{"verdicts": [
+  {"case": 1, "verdict": "A", "rule": "v4c A10", "why": "A choice of which location the applicant is applying for is an office/location choice; the control is required, so drafted."},
+  {"case": 2, "verdict": "A", "rule": "2.6 / section 3 'City, current location'; v4c A10 last sentence", "why": "Which office is closer asks about where the applicant lives now, not a preference, applying-to or work-from choice; the profile city San Francisco makes 'San Francisco, CA' the option naming San Francisco, California."},
+  {"case": 3, "verdict": "B", "rule": "2.6 / section 3 'City, current location'; v4c A10 last sentence", "why": "Proximity to an office follows from the stated current city (San Francisco), so it takes the City row and selects 'San Francisco', not A10's drafted outcome for preference choices."},
+  {"case": 4, "verdict": "A", "rule": "v4c A10", "why": "Which location the applicant is applying for is an office/location choice; the dropdown is optional, so blank."},
+  {"case": 5, "verdict": "A", "rule": "2.6 / section 3 'Years of (relevant or professional) experience'", "why": "A years-of-experience question in the job's field is the relevant-experience row, and a text control takes '2.8 years'; 2.6 precedes 2.7."},
+  {"case": 6, "verdict": "B", "rule": "2.6 / section 3 'Notice period'; 2.11", "why": "No option is for two weeks or less than a month ('30 days (1 Month)' is a month, 'No Notice Period' is false for a 2-week notice), so 2.6 yields no option and the required group is drafted."},
+  {"case": 7, "verdict": "B", "rule": "2.6 / section 3 'Degrees already completed'", "why": "Highest level of education asks for completed education; the bachelor's is still in progress (May 2027) and no 'No'/none option is offered on this required dropdown, so drafted."},
+  {"case": 8, "verdict": "B", "rule": "2.9", "why": "Comfort with the listed salary range is a compensation question, not a 2.5 consent; Yes/No options contain no range holding 90,000, so drafted."},
+  {"case": 9, "verdict": "A", "rule": "v4c A10", "why": "Which location the applicant is applying for is an office/location choice; the dropdown is optional, so blank."}
+]}

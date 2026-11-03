@@ -1,0 +1,416 @@
+{
+ "part": "dev3-greenhouse",
+ "settled_key_sha256": "65d2ff55c3e48255323f709ffc8a22eb8ead6ae64d2f80fce3c1118bcc3ac8ef",
+ "seed": "65d2ff55c3e48255",
+ "rows_in_key": 509,
+ "rows": [
+  [
+   "d3-g01",
+   "do you now or will you in the future need an employer to sponsor you for a visa to work in the united states (e.g., h-1b; o-1; tn; e-3; current work authorization, such as f-1 opt, will expire with no option for extension/further authorization)?"
+  ],
+  [
+   "d3-g01",
+   "i consider myself a member of the lgbtq+ community"
+  ],
+  [
+   "d3-g01",
+   "last name"
+  ],
+  [
+   "d3-g01",
+   "out of the following four areas, please select your second choice of interest."
+  ],
+  [
+   "d3-g02",
+   "degree"
+  ],
+  [
+   "d3-g02",
+   "end date year"
+  ],
+  [
+   "d3-g02",
+   "gender"
+  ],
+  [
+   "d3-g02",
+   "phone"
+  ],
+  [
+   "d3-g02",
+   "please provide additional detail if appropriate."
+  ],
+  [
+   "d3-g02",
+   "please provide visa status and expiration if applicable."
+  ],
+  [
+   "d3-g02",
+   "resume/cv"
+  ],
+  [
+   "d3-g02",
+   "website"
+  ],
+  [
+   "d3-g03",
+   "job applicant data privacy notice"
+  ],
+  [
+   "d3-g03",
+   "last name"
+  ],
+  [
+   "d3-g04",
+   "cover letter"
+  ],
+  [
+   "d3-g05",
+   "how did you hear about us?"
+  ],
+  [
+   "d3-g05",
+   "if your location differs from the location posted on the job description, are you willing to commute and/or relocate for this role? if not, please explain"
+  ],
+  [
+   "d3-g05",
+   "linkedin profile"
+  ],
+  [
+   "d3-g05",
+   "veteran status"
+  ],
+  [
+   "d3-g06",
+   "are you a current employee with amazon or any amazon subsidiary (outside of twitch)?"
+  ],
+  [
+   "d3-g06",
+   "cover letter"
+  ],
+  [
+   "d3-g06",
+   "email"
+  ],
+  [
+   "d3-g06",
+   "end date month"
+  ],
+  [
+   "d3-g06",
+   "location (city)"
+  ],
+  [
+   "d3-g06",
+   "phone"
+  ],
+  [
+   "d3-g06",
+   "start date year"
+  ],
+  [
+   "d3-g07",
+   "are you hispanic/latino?"
+  ],
+  [
+   "d3-g07",
+   "do you now, or will you in the future, require sponsorship for employment visa status (e.g., h-1b visa status, etc.) to work legally for oscar in the united states?"
+  ],
+  [
+   "d3-g07",
+   "gender"
+  ],
+  [
+   "d3-g07",
+   "last name"
+  ],
+  [
+   "d3-g07",
+   "linkedin profile"
+  ],
+  [
+   "d3-g07",
+   "veteran status"
+  ],
+  [
+   "d3-g08",
+   "are you legally authorized to work in the united states?"
+  ],
+  [
+   "d3-g08",
+   "discipline"
+  ],
+  [
+   "d3-g08",
+   "email"
+  ],
+  [
+   "d3-g08",
+   "have you served in the military?"
+  ],
+  [
+   "d3-g08",
+   "last name"
+  ],
+  [
+   "d3-g09",
+   "do you have a disability?"
+  ],
+  [
+   "d3-g09",
+   "do you now, or will you in the future, need sponsorship from an employer in order to obtain, extend or renew your authorization to work in the country this job is posted in?"
+  ],
+  [
+   "d3-g09",
+   "what are your pronouns?"
+  ],
+  [
+   "d3-g09",
+   "what is your gender?"
+  ],
+  [
+   "d3-g10",
+   "by checking this box, i consent to the trade desk collecting, storing, and processing my responses to the demographic data surveys above."
+  ],
+  [
+   "d3-g10",
+   "phone"
+  ],
+  [
+   "d3-g10",
+   "website"
+  ],
+  [
+   "d3-g10",
+   "will you need a visa sponsorship?"
+  ],
+  [
+   "d3-g11",
+   "interns at hudl are only open to currently-enrolled college students. what is your expected graduation date? please select the one that's most accurate as of today. if you're unsure of your graduation date or it's not listed, please select other."
+  ],
+  [
+   "d3-g11",
+   "last name"
+  ],
+  [
+   "d3-g11",
+   "location (city)"
+  ],
+  [
+   "d3-g11",
+   "school"
+  ],
+  [
+   "d3-g11",
+   "what are you majoring in?"
+  ],
+  [
+   "d3-g11",
+   "will you require visa sponsorship now or in the future?"
+  ],
+  [
+   "d3-g12",
+   "phone"
+  ],
+  [
+   "d3-g12",
+   "you're applying for an nyc based role. can you please confirm that you're willing and able to work from our nyc office 2 days per week?"
+  ],
+  [
+   "d3-g13",
+   "linkedin profile"
+  ],
+  [
+   "d3-g13",
+   "website"
+  ],
+  [
+   "d3-g14",
+   "are you legally authorized to work in the country where this position is located? note: if hired, a right to work check such as us form i-9 employment eligibility verification must be completed at the start of employment."
+  ],
+  [
+   "d3-g14",
+   "do you now or could you in the future require peloton to sponsor you for a visa to work in the country where this position is located? note: answer yes if you are on an employer-sponsored visa or some other visa which may require sponsorship in the future."
+  ],
+  [
+   "d3-g14",
+   "email"
+  ],
+  [
+   "d3-g15",
+   "are you physically based in new york and willing to work onsite 5 days per week in our office?"
+  ],
+  [
+   "d3-g15",
+   "veteran status"
+  ],
+  [
+   "d3-g16",
+   "verified resume"
+  ],
+  [
+   "d3-g17",
+   "are you authorized to work lawfully in the united states for stitch fix?"
+  ],
+  [
+   "d3-g17",
+   "gender"
+  ],
+  [
+   "d3-g17",
+   "last name"
+  ],
+  [
+   "d3-g17",
+   "location (city)"
+  ],
+  [
+   "d3-g17",
+   "veteran status"
+  ],
+  [
+   "d3-g18",
+   "are you legally authorized to work in the united states for motional at this time?"
+  ],
+  [
+   "d3-g18",
+   "last name"
+  ],
+  [
+   "d3-g18",
+   "location (city)"
+  ],
+  [
+   "d3-g19",
+   "are you currently located in the san francisco bay area or new york city?"
+  ],
+  [
+   "d3-g19",
+   "by checking this box, i consent to mixpanel collecting, storing, and processing my responses to the demographic data surveys above."
+  ],
+  [
+   "d3-g19",
+   "cover letter"
+  ],
+  [
+   "d3-g19",
+   "location (city)"
+  ],
+  [
+   "d3-g19",
+   "veteran status"
+  ],
+  [
+   "d3-g19",
+   "website"
+  ],
+  [
+   "d3-g20",
+   "boxers are expected to work from the office a minimum of 3 days per week, with a focus on tuesdays, wednesday and thursdays. are you willing to relocate and commute to this position's designated office?"
+  ],
+  [
+   "d3-g20",
+   "i identify my gender as"
+  ],
+  [
+   "d3-g20",
+   "last name"
+  ],
+  [
+   "d3-g20",
+   "phone"
+  ],
+  [
+   "d3-g20",
+   "resume/cv"
+  ],
+  [
+   "d3-g21",
+   "degree"
+  ],
+  [
+   "d3-g21",
+   "do you have any other active offers or are you in late-stage interview processes? if yes, please share any decision deadlines that would help us accommodate your timeline."
+  ],
+  [
+   "d3-g22",
+   "email"
+  ],
+  [
+   "d3-g23",
+   "first name"
+  ],
+  [
+   "d3-g23",
+   "how did you hear about squarepoint?"
+  ],
+  [
+   "d3-g23",
+   "last name"
+  ],
+  [
+   "d3-g23",
+   "please select your immigration status (singapore and hong kong applicants only)"
+  ],
+  [
+   "d3-g23",
+   "preferred squarepoint office location(s)"
+  ],
+  [
+   "d3-g23",
+   "will you now, or in the future, require work sponsorship for your preferred location by the company/squarepoint group?"
+  ],
+  [
+   "d3-g24",
+   "cover letter"
+  ],
+  [
+   "d3-g24",
+   "email"
+  ],
+  [
+   "d3-g24",
+   "end date month"
+  ],
+  [
+   "d3-g24",
+   "linkedin profile"
+  ],
+  [
+   "d3-g24",
+   "please email me about future job openings"
+  ],
+  [
+   "d3-g24",
+   "please provide the zip code of your primary residence."
+  ],
+  [
+   "d3-g24",
+   "start date year"
+  ],
+  [
+   "d3-g25",
+   "add your linkedin please"
+  ],
+  [
+   "d3-g25",
+   "by checking this box, i consent to squarespace collecting, storing, and processing my responses to the demographic data surveys above."
+  ],
+  [
+   "d3-g25",
+   "candidate privacy statement (https://www.squarespace.com/s/candidate-privacy.pdf)"
+  ],
+  [
+   "d3-g25",
+   "gender"
+  ],
+  [
+   "d3-g25",
+   "race/ethnicity"
+  ],
+  [
+   "d3-g25",
+   "resume/cv"
+  ]
+ ]
+}
