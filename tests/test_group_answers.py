@@ -36,7 +36,8 @@ def test_country_alias_and_referral_are_profile_backed():
     assert [field.value for field in FormAssistant().plan(countries, profile, JOB).fields] == [True, False, False]
     referrals = _fields("How did you hear about OpenAI?", ["LinkedIn", "Conference", "Other"])
     profile = ProfileV2(screening={"referral_source": "Other"})
-    assert [field.value for field in FormAssistant().plan(referrals, profile, JOB).fields] == [False, False, True]
+    # A13 (v4f): a how-you-heard group takes its first real option, whatever the profile's source.
+    assert [field.value for field in FormAssistant().plan(referrals, profile, JOB).fields] == [True, False, False]
 
 
 def test_country_group_uses_visible_options_not_opaque_browser_values():
@@ -77,7 +78,8 @@ def test_language_and_referral_options_reject_unreviewed_qualifiers():
 
     referrals = _fields("Referral source", ["LinkedIn - recruiter outreach", "Other"])
     referral_plan = FormAssistant().plan(referrals, ProfileV2(screening={"referral_source": "LinkedIn"}), JOB)
-    assert all(field.state == "needs_review" for field in referral_plan.fields)
+    # A13 (v4f): an option naming a recruiter is passed over for the next real one.
+    assert [(field.state, field.value) for field in referral_plan.fields] == [("ready", False), ("ready", True)]
 
 
 def test_empty_and_ambiguous_profile_values_hold_the_whole_group_for_review():

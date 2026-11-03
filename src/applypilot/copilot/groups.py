@@ -26,7 +26,7 @@ _LANGUAGE = re.compile(r"\blanguages?\b", re.I)
 _COUNTRY = re.compile(r"\bcountr(?:y|ies)\b", re.I)
 _CITIZENSHIP = re.compile(r"\b(citizen\w*|nationality|passport\w*)\b", re.I)
 _PERMANENT_RESIDENCE = re.compile(r"\bpermanent[ -]?residen(?:ce|cy|t)\b", re.I)
-_REFERRAL = re.compile(r"\b(how did you hear|referral source|referred by|source)\b", re.I)
+_REFERRAL = re.compile(r"\b(?:how|where)(?:'d| did| do)? you (?:first )?(?:hear|heard|find out|found out|learn(?:ed)?) about\b|\b(?:referral source|referred by|source)\b", re.I)
 _MULTI_CONTROL_TYPES = {"custom-dropdown", "combobox", "multi-select"}
 # Residence is the contact country, not a work-authorization list.
 _RESIDENCE = re.compile(r"\b(?:reside|residence|currently live|based in)\b", re.I)
@@ -112,6 +112,13 @@ def _wanted(profile: ProfileV2, kind: str) -> list[str]:
 
 
 def _resolve(options: list[str], wanted: list[str], kind: str) -> tuple[list[str] | None, str]:
+    if kind == "referral":
+        # A13 (v4f): the first real option in page order, never one naming a person, agency or relationship
+        # who sent him or an employee-only channel; "select all that apply" takes that one option.
+        from applypilot.decide.forms.screening_facts import _PERSON_REFERRAL, _PLACEHOLDER_OPTION
+        real = [option for option in options if option.strip() and not _PLACEHOLDER_OPTION.search(option)
+                and not _PERSON_REFERRAL.search(option)]
+        return ([real[0]], "first offered option (A13)") if real else (None, "no real option offered")
     if not wanted:
         return None, "profile has no explicit answer for this multi-select group"
     selected: list[str] = []

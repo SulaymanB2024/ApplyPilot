@@ -163,3 +163,5 @@ def test_a13_how_you_heard_takes_the_first_real_option_and_never_claims_a_referr
     assert answer(("Conference", "LinkedIn"), label="Referral source") == "Conference"
     assert answer(("Employee referral", "Referred by a friend")) is None
     assert answer(("Agency or Non-Example Recruiter", "Company blog", "LinkedIn")) == "Company blog"
+    assert answer(("A personal contact at Example told me about the opportunity", "Example's Internal Job Board (Grow)",
+                   "Word of mouth", "Family member", "Example careers site")) == "Example careers site"

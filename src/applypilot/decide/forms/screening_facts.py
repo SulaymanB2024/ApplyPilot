@@ -65,8 +65,14 @@ def job_country(location: str | None) -> str | None:
 
 
 _PLACEHOLDER_OPTION = re.compile(r"^\s*(?:(?:please )?(?:select|choose)\b.*|-{1,3}|—|n/?a)\s*$", re.I)
-# Options that name a person or agency who sent him: a referral, a recruiter, an employee or a friend.
-_PERSON_REFERRAL = re.compile(r"\breferr(?:al|ed)\b|\brecruiters?\b|\bagenc(?:y|ies)\b|\bemployees?\b|\bfriends?\b|\bcolleagues?\b", re.I)
+# Options that name a person, agency or relationship who sent him, or an employee-only channel (A13):
+# a referral, recruiter, agency, employee, friend, personal contact, colleague or family member, word of
+# mouth, "someone told me", or an internal job board.
+_PERSON_REFERRAL = re.compile(
+    r"\breferr(?:al|ed)\b|\brecruiters?\b|\bagenc(?:y|ies)\b|\bemployees?\b|\bfriends?\b|\bcolleagues?\b"
+    r"|\b(?:personal|professional|academic|industry) (?:contacts?|connections?|networks?)\b|\brecommend(?:ation|ed)\b"
+    r"|\bfamily\b|\brelatives?\b"
+    r"|\bword of mouth\b|\b(?:someone|somebody|a contact) (?:told|referred|recommended)\b|\btold me\b|\binternal\b", re.I)
 
 
 def _offered(value: str, options: Sequence[str]) -> str | None:
