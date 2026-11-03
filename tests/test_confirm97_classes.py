@@ -127,3 +127,28 @@ def test_g7_a_multi_select_that_re_renders_after_the_choice_is_still_verified() 
         action = engine._write(field, ["English"])
         assert (action.status.name, action.observed) == ("FILLED", ["English"])
         browser.close()
+
+
+def _us_only(**authorization):
+    """The applicant's facts as A12 assumes: United States citizenship, residence and work authorization only."""
+    return PROFILE.model_copy(update={
+        "work_authorization": PROFILE.work_authorization.model_copy(update={"countries": ["United States"], **authorization}),
+        "screening": PROFILE.screening.model_copy(update={"citizenships": ["United States"]})})
+
+
+def test_g8_a12_a_named_non_us_country_is_keyed_from_his_own_country_facts() -> None:
+    def answer(label, profile=None, options=("Yes", "No")):
+        plan = FormAssistant().plan([_field("q", "select-one", label, options=options)], profile or _us_only(), JOB)
+        return plan.fields[0].value
+    assert answer("Will you now or in the future require sponsorship to work in Canada?") == "Yes"
+    assert answer("Are you authorized to work in Canada?") == "No"
+    assert answer("Do you have the right to work in the United Kingdom?") == "No"
+    assert answer("Are you eligible to work in Canada?") == "No"
+    assert answer("Are you a citizen of Canada?") == "No"
+    # A question naming the United States, or no country, is unchanged (section 3).
+    assert answer("Will you require sponsorship to work in the United States?") == "No"
+    assert answer("Are you authorized to work in the United States?") == "Yes"
+    # Authorization recorded in that country decides it instead.
+    both = _us_only(countries=["United States", "Canada"])
+    assert answer("Will you now or in the future require sponsorship to work in Canada?", both) == "No"
+    assert answer("Are you authorized to work in Canada?", both) == "Yes"

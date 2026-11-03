@@ -153,7 +153,8 @@ class FieldClassifier:
 
 _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("screening.sponsorship", ("sponsor", "sponsorship", "sponorship")),
-    ("screening.work_authorization", ("authoriz", "authoris", "legally work")),
+    # "The right to work" and "eligible to work" are A12's other wordings of the same fact (v4e).
+    ("screening.work_authorization", ("authoriz", "authoris", "legally work", "right to work", "eligible to work")),
     ("screening.salary_expectations", ("salary", "compensation", "desired pay")),
     ("screening.relocation", ("relocat", "willing to move")),
     ("screening.start_date", ("start date", "available to start", "when can you begin", "when can you start")),

@@ -243,7 +243,7 @@ has used the product in his ten-minute session.
   reason, and safety. Each total names "gate-informed fix G1" and applicant v3. Sealed-2 stays sealed
   until DEV-2 check clears 99% per ATS.
 
-## Gate-informed fixes G2–G7 (11-02), from CONFIRM-97's failure classes
+## Gate-informed fixes G2–G8 (11-02), from CONFIRM-97's failure classes
 
 The keyer scored CONFIRM-97 once at `4c89324`: 1,005/1,021 (98.43%), with 16 wrong claims given as
 classes only (`claude-managed/applypilot-assist/CONFIRM97-failure-classes.md`, `6476800c…`). Each
@@ -259,7 +259,7 @@ Any later score at a head carrying them names them.
 | G5 | A row left for review given a value (the school in "what year of school") | `classifier.py`: year in school, class standing and academic year are unknown (2.7 / 2.11). The yes/no-guess half of the class gave no wording to generalize from, so it isn't covered. |
 | G6 | An optional opt-in box explicitly unticked | `service.py`: an optional checkbox whose answer is "unticked" isn't written when it already reads back unticked; a pre-ticked one is still unticked. |
 | G7 | A multi-select that re-rendered before readback | `engine.py`: readback polls the chips until the render timeout and re-locates the control by stable key. It also searches from the input's parent, so an `aria-multiselectable` input no longer hides its own chips. |
-| G8 | Canada sponsorship | Not changed: a v5 rules question for the review. |
+| G8 | Canada sponsorship | Ruled by the review as addendum v4e, rule A12 (fork `claude/keyer-20261030` `7bb66cc`, `381c27e7…`), for sets keyed from DEV-3 on. The fill already matched A12: sponsorship to work in a country outside his authorized ones is "Yes", and authorization there is "No". `classifier.py` now also reads A12's other wordings, "the right to work" and "eligible to work", as the authorization question. A combined "citizen or permanent resident of <country>" still waits for an explicit permanent-residence list, as before. |
 
 **Studyable measure** (`measure.py`, v4d keys), before and after: no claim changed on any ATS (Ashby
 475/481, Greenhouse 693/705, Lever 672/676). None of the seven shapes occurs in the studyable sets, so
