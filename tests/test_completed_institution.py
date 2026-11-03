@@ -10,6 +10,7 @@ from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.copilot import CopilotSettings, FormAssistant, JobContext
 from applypilot.copilot.service import answer_context
+from applypilot.decide.forms import FieldControl, rules_baseline
 from applypilot.profile_v2 import ProfileV2
 
 
@@ -54,6 +55,12 @@ def test_current_school_and_expected_graduation_still_use_reviewed_facts():
     assert [(field.state, field.value) for field in plan.fields] == [
         ("ready", "Example University"), ("ready", "05/2027"),
     ]
+
+
+def test_a_question_asking_when_remains_a_date_question():
+    control = FieldControl(label="When did you graduate from your university?")
+
+    assert rules_baseline(control).slot == "education.graduation_date"
 
 
 def test_exact_approved_completed_school_answer_is_not_overridden_or_made_global():
