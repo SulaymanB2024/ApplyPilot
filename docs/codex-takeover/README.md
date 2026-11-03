@@ -145,3 +145,10 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - Project-config Ruff passed `src/applypilot/decide/forms/answers.py` and `tests/test_date_formats.py` without findings. Cloud prerequisites are now explicit in `AGENTS.md`.
 - The default assist runtime advances to detached `927667f`, separate from the writer checkout; dependency versions remain unchanged.
 - Next required-field defect: an explicit GitHub profile label can still receive a username when incidental metadata mentions usernames. A fictional profile reproduced both placeholder and nearby-text cases.
+
+## 2026-11-03: guarded Cloud validation launcher
+
+- `scripts/cloud_release_check.py` uses one Linux Python 3.11 for dependency installation, import/browser preflight and pytest; setup failure stops before tests.
+- Five browser-free launcher tests and project-config Ruff passed. [Actual Linux bootstrap/preflight](https://chatgpt.com/codex/tasks/task_e_6aea5876ae048333b82848f0cf051c5b) also passed, using the same launcher files.
+- Entry point: `python3.11 scripts/cloud_release_check.py --bootstrap -- -q`; append focused test paths after `--`, or choose `--preflight-only`.
+- This tooling-only release keeps application source equal to `5598a38`; the installed assist runtime stays at tested `927667f`.
