@@ -103,7 +103,7 @@ def _row_source(row: dict[str, Any]) -> str:
 def _browser() -> Iterator[Any]:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+        browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
         context = browser.new_context()
         page = context.new_page()
         try:

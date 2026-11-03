@@ -171,7 +171,7 @@ def collect_page_intelligence(url: str, headless: bool = True) -> dict:
                 pass
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless)
+        browser = p.chromium.launch(headless=headless, args=["--use-mock-keychain", "--password-store=basic"])
         page = browser.new_page(user_agent=UA)
         page.on("response", on_response)
 

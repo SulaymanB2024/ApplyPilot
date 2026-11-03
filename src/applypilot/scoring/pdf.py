@@ -343,7 +343,7 @@ def render_pdf(html: str, output_path: str) -> None:
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=["--use-mock-keychain", "--password-store=basic"])
         page = browser.new_page()
         page.set_content(html, wait_until="networkidle")
         page.pdf(

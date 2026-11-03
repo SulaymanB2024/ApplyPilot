@@ -137,7 +137,7 @@ def render_one_page(assemble: Callable[[frozenset[str]], ResumeSource], drop_ord
         from playwright.sync_api import sync_playwright
 
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
+            browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
             try:
                 page = browser.new_page(viewport={"width": 816, "height": PAGE_HEIGHT_PX})
                 page.emulate_media(media="print")
