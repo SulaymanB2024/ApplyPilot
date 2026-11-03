@@ -1,0 +1,101 @@
+# What stops ApplyPilot from applying unattended (Nov 3)
+
+This is the evidence behind the private report https://claude.ai/artifact/C6EH4ymGQ6uA9yuMDmTqpo. It comes from:
+- the overnight sweep of 269 real postings (Nov 1–2, head `4c89324`; `overnight-20261101/summary.md`);
+- DEV-3 (109 unseen postings, head `df310a6`);
+- the standing-answers gap list (`notes/APPLYPILOT_STANDING_ANSWERS_NEEDED.md`).
+
+Counts are form fields unless a row says postings. The sweep head predates G2–G8, A13 and résumé tailoring, so some
+of these counts will already be lower at `541ad04`. Rerun the sweep to see by how much.
+
+**Headline:**
+- 98.8% of filled answers are right (DEV-3).
+- 49–63% of fields are filled and verified with no one watching (Lever 49%, Ashby 52%, Greenhouse 63%).
+- A typical posting still has about five fields left. Postings with nothing left: Greenhouse 2 of 120, Ashby 0 of
+  114, Lever 11 of 35.
+
+## 1. Only Sulayman can unblock
+
+| Count | Problem | Fix |
+| ---: | --- | --- |
+| ~1,100 | Questions his profile has no answer for. Split: 720 "no confirmed profile mapping", 205 essays and free text, 185 "applicant must review". Examples: internship length, age, "how soon can you start", "share a link to something you've built", GPA and test scores, "experience with a back-end language?" | A one-time questionnaire covering:<br>• a skills list with years;<br>• GPA and scores;<br>• availability (latest end date, hours a week, internship length);<br>• age range;<br>• travel and office preferences;<br>• degree start date;<br>• "no relatives or conflicts";<br>• a standing OK to certify and sign with his typed name;<br>• essay templates.<br>The gap list with counts is in `notes/APPLYPILOT_STANDING_ANSWERS_NEEDED.md`. |
+| — | Submit authority | His typed go in the session that submits. Nobody can relay it. |
+| 205 | Essays need a model key readable without a prompt | A key and Keychain "Always Allow", or a local model for essays |
+| 2,873 jobs | Workday and SmartRecruiters need an account per employer and an emailed code | His OK on accounts and inbox access; untested |
+
+## 2. Fill fixes (ApplyPilot)
+
+| Count | Where | Problem | Fix |
+| ---: | --- | --- | --- |
+| 150 | Ashby 135, G 8, L 7 | Résumé and document uploads held: "requires a reviewed job-bound document and explicit permission" | Treat the tailored résumé as pre-approved per job (every line is verbatim); keep transcripts and portfolios for review |
+| 121 | Greenhouse | 118 résumé and 3 cover-letter uploads fail `readback_mismatch` | Verify by the file name Greenhouse shows after upload |
+| ~260 | all | Demographics held instead of declined: pronouns 29, sexual orientation 21, communities 21, transgender 17, ethnicity 16; 26 Greenhouse EEO multi-selects didn't save | Choose "decline / prefer not to say" where offered, leave optional ones blank (rules already allow it); fix multi-select saving |
+| 90 | G 53, A 32, L 5 | Typeaheads need one suggestion picked: School 50, Location 15, Current location 9 | Type, wait, pick the closest match instead of requiring exactly one |
+| 80 | Greenhouse | Degree 42, Discipline 38: "Bachelor of Science" ≠ "Bachelor's Degree" | Match by meaning |
+| ~100 | all | The value isn't exactly an offered option (47 + 26 + 15 + 11): graduation date, relocation offices, work authorization, salary | Map by meaning: May 2027 → "Spring 2027"; a number → the range that contains it; "Yes" → "Yes, I am authorized" |
+| 88 | all | Compound (52) and negated or conditional (36) screening questions | Split the parts and answer each from his facts |
+| 59 | all | Follow-ups that appear only after a parent answer ("If yes…", "If Other, specify") | Rescan after each answer; most stay blank |
+| 80 | all, Ashby | Checkbox groups (46); Ashby yes/no buttons held in case they submit (34) | Tell answer buttons from submit by role and position; one box for single-answer groups |
+| 15 | Ashby | Date, GPA and compensation fields reject what's typed (`write_rejected`) | Use the picker or the expected format (MM/DD/YYYY, a plain number) |
+| 45 | all | Wording gaps: relocation 26, job country unclear for sponsorship 12, unusual authorization wording 7 | Widen the wordings with tests |
+
+## 3. Pages it can't fill safely
+
+| Count | Problem | Note |
+| ---: | --- | --- |
+| ~1 in 3 Lever postings | The page submits itself on load (11 of 35 in the sweep, 21 of 47 in DEV-3) | The guard blocks the whole posting. Needs its own path: fill and submit in one guarded pass, or leave for him |
+| 4 postings | Stopped at "write verification requires review" (A 2, G 1, L 1) | Fix with the readback fixes above |
+| — | CAPTCHA and login walls | Skipped by design. Never solve a CAPTCHA |
+
+## 4. Where the jobs are (Simplify's active intern and new-grad lists, Nov 1)
+
+| Site | Listings | Share | ApplyPilot |
+| --- | ---: | ---: | --- |
+| Greenhouse | 1,139 | 14% | fills, 98.4% right |
+| Ashby | 625 | 8% | fills, 99.0% right |
+| Lever | 291 | 4% | fills open pages, 99.1% right |
+| Workday | 2,873 | 35% | not unattended; needs accounts; unmeasured |
+| Company sites and others | 3,301 | 40% | not supported |
+
+## 5. Gates
+
+| Gate | Now | Clears when |
+| --- | --- | --- |
+| 99% per ATS on Sealed-2 | DEV-3: G 98.4, A 99.0, L 99.1; Sealed-2 never run | Greenhouse reaches 99% on informed sets, then one Sealed-2 run per ATS ([MEASUREMENT.md](MEASUREMENT.md#sealed-2)) |
+| His go | not given | he types it |
+| Daily cap, no duplicates | default 10 a day | always on |
+| Every required field filled and verified | about 5 open per posting | sections 1 and 2 |
+
+## 6. Wrong answers it still makes
+
+There were 13 wrong answers on DEV-3 out of 1,111 claims, each checked by hand. DEV-3 ran as the fictional applicant
+v3, not Sulayman.
+
+| Wrote | Should be | Kind |
+| --- | --- | --- |
+| The applicant's own name in "if a friend referred you, enter their name" | blank | wrong |
+| "May 2027" in "what institution(s) did you graduate from?" | held | wrong |
+| A GitHub username where the field asks for the profile | the full link | wrong |
+| A website in an optional "portfolio or other website" | blank | wrong |
+| "No" in a follow-up meant only for past employees | blank | wrong |
+| "Yes" to "based in New York and willing to work onsite?" | "No" (the test applicant lives in San Francisco) | wrong |
+| Right answers whose fields re-rendered before the check (2) | verified | verification |
+| City and state formats, field-specific "years of X" (5) | arguable | rules gap |
+
+## 7. Not proven yet
+
+- **The unattended loop end to end.** A sheet goes in; his real profile and tailored résumé fill each posting; the
+  posting is queued or submitted on a schedule with nobody watching. Each piece works, but the loop hasn't been run.
+- **His ten staged postings.** He approved the refill ("Yes to all of them"). That's the first real end-to-end check.
+
+## Fix order
+
+1. **Uploads:** Ashby résumé uploads (150) and the Greenhouse upload check (121). Almost no application is complete
+   without them.
+2. **His questionnaire:** clears most of the ~1,100 fields only he can answer.
+3. **Demographics:** decline where offered (~260 fields).
+4. **Matching:** typeaheads, degree and discipline, and options by meaning (~270 fields).
+5. **Ashby:** buttons and date fields (~50), then compound questions and follow-ups (~150).
+6. **Prove it:** refill his ten postings end to end, then rerun the sweep for a before-and-after.
+7. **Auto-submit:** Greenhouse to 99%, one Sealed-2 run per ATS, then his go with the daily cap.
+8. **Reach:** Workday accounts and company sites, the other ~75% of jobs.

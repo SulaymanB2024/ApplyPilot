@@ -1,0 +1,17 @@
+# ApplyPilot: notes for agents
+
+Codex owns this project as of Nov 3, 2026. Start with [docs/codex-takeover/README.md](docs/codex-takeover/README.md):
+it covers where everything is, Sulayman's standing decisions, the measurement, the runbook and the problem list in fix
+order.
+
+Rules that apply to every change:
+- Push to the `fork` remote (SulaymanB2024/ApplyPilot) only, never `origin` (upstream, AGPL-3.0).
+- A real application is submitted only after Sulayman's go, typed by him in the session that submits. No accounts,
+  logins or inbox access without his OK. Never solve a CAPTCHA.
+- Browsers run headless. Every Chrome or Playwright launch passes `--use-mock-keychain --password-store=basic`. Runs
+  set `PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring` and unset `APPLYPILOT_KEYCHAIN`.
+- His profile, answers and résumé stay out of git. So does Simplify's data.
+- Whoever writes the fill path doesn't open the Sealed-2 keys. They live only on `claude/keyer-20261030`
+  ([docs/codex-takeover/MEASUREMENT.md](docs/codex-takeover/MEASUREMENT.md#sealed-2)).
+- Run the tests before you merge: `pytest -q`, using the Python in
+  `~/Library/Application Support/applypilot/assist-venv`.

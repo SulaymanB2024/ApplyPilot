@@ -1,0 +1,122 @@
+# ApplyPilot: Codex takeover (start here)
+
+Sulayman, Nov 3 2026, typed in the keyer session: "So move everything for ApplyPilot into the codex applypilot. Make
+sure you have knowledge files explaining whatever is needed. Codex is taking over".
+
+As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
+is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
+
+| File | Read it when you |
+| --- | --- |
+| [PROBLEMS.md](PROBLEMS.md) | pick the next fix: every known blocker to unattended applying, with counts, examples and the fix order |
+| [MEASUREMENT.md](MEASUREMENT.md) | score anything: the sets, the keying rules, how keys are built and frozen, the scores so far, Sealed-2 |
+| [RUNBOOK.md](RUNBOOK.md) | run something: the guarded runner, a scoring run, the overnight sweep, the safety flags |
+| [notes/](notes/) | need the source notes: CONFIRM-97 failure classes, standing answers still needed, the CONFIRM-97 handover |
+| [overnight-20261101/](overnight-20261101/) | want the 269-posting sweep's summary (aggregates only; the raw rows stay outside git) |
+
+## Where it stands (Nov 3)
+
+- **Accuracy is met.** On DEV-3 (109 postings from employers it had never seen, keys built and frozen before the
+  run), 1,098 of 1,111 filled answers were right: 98.83% overall, Greenhouse 98.4%, Ashby 99.0%, Lever 99.1%. The 97%
+  target holds on every ATS with at least 300 claims each.
+- **Coverage is not.** On the overnight sweep of 269 real postings, it filled and verified by itself 63% of
+  Greenhouse fields, 52% of Ashby's and 49% of Lever's. A typical posting still has about five fields left. Almost
+  none finishes with zero.
+- **Auto-submit is off.** It needs 99% per ATS on Sealed-2 (never run at this head) and Sulayman's own typed go.
+- **Résumé tailoring is live.** Each posting gets his résumé reordered for it, scored by a local MiniLM model, with no
+  API (`docs/RESUME_TAILORING.md`, merged at `531c7a4`, closed-posting fix at `dbbd814`).
+- **Unattended applying is not ready.** [PROBLEMS.md](PROBLEMS.md) lists why, in fix order.
+
+## Where everything is
+
+**Git (remote `fork` = github.com/SulaymanB2024/ApplyPilot; never push to `origin`/upstream):**
+
+| Branch | Head | What it is |
+| --- | --- | --- |
+| `codex/applypilot-takeover-20261103` | this branch | **Start here.** `claude/coverage-20261028` at `541ad04` plus the keyer (merged), with the Sealed-2 keys removed, plus `keyer/ops/` scripts and this folder |
+| `claude/coverage-20261028` | `541ad04` | The working fill-path branch the Claude "ApplyPilot auto-applier push" session used. Worktree `CodexWork/applypilot-coverage-20261028` (locked) |
+| `claude/keyer-20261030` | `b05c7e4` | The independent keyer, **including the Sealed-2 keys**. Worktree `CodexWork/applypilot-keyer-20261030` (locked) |
+| `codex/second-mac-campaign-sync-20260808` | `638488e` | The old canonical checkout `/Users/sulaymanbowles/Projects/ApplyPilot`. It has about 25 uncommitted entries that aren't the Claude sessions'; leave them to their owner |
+
+Worktree map: `CodexWork/applypilot-codex-20261103` (this branch). The finished score checkouts
+`CodexWork/applypilot-dev2-score-01089d3` and `-0f03737` (detached, locked) can be removed once you're sure nothing
+needs them.
+
+**In this branch:**
+- Fill path: `src/applypilot/` (tests in `tests/`; the suite was 1,111 passed, 1 skipped at the tailoring merge).
+- ApplyPilot's own benchmark pins: `benchmarks/public_postings/{dev2,dev3,confirm97,sealed2r}/PIN_LOG.md`, the
+  guarded runner `run_hosted.py`, the scorer `scoring_v2.py`, the applicants `synthetic-applicant-v3.json`.
+- Keyer: `benchmarks/public_postings/keyer/`, with `PIN_LOG.md` (the full measurement record), rules addenda, keys
+  and audits, `scores/`, `instructions/`, and `ops/` (run and score scripts, made path-relative).
+- Studyable keys under v4f: `keyer/keys/studyable-v4f/` (v4d is `keyer/keys/studyable-*/`).
+- Earlier plans: `docs/COVERAGE_PLAN.md`, `docs/SULAYMAN_INPUTS.md`, `docs/autonomy-progress-ledger.md`.
+
+**Outside git (on this Mac):**
+- `~/Library/Application Support/applypilot/keyer-data/` (moved from `applypilot-keyer`, and the old path is a
+  symlink): every scoring run with its per-row results (`runs/*/rows.private.json`), the overnight sweep (Simplify
+  sources, `corpus.json`, `jobs.csv`, raw runs, and the published telemetry in `review-20261101/`), the keying work
+  folders, and `topup/` (Sealed-2 Ashby top-up keying, **sealed material**).
+- `~/Library/Application Support/applypilot/assist-venv/`: the Python the runners use, with the local résumé model.
+- `CodexWork/claude-managed/applypilot-assist/`: the ApplyPilot session's helper `assist.py` (fills his real
+  postings in his Chrome), `QUESTIONNAIRE*.md` (his answers: personal, never commit), `STAGED-20261102.md` (his ten
+  real postings), `study/`, `proposals/`. The keyer's items there are now symlinks to the copies above.
+- Shared desk: `claude-managed/goals/APPLYPILOT.md` (lane goal and history), `claude-managed/BOARD.md` (APPLYPILOT
+  row and log), `claude-managed/cloud/applypilot-*.json` (Codex Cloud environment state).
+- Private pages: the problems report https://claude.ai/artifact/C6EH4ymGQ6uA9yuMDmTqpo and the résumé-tailoring demo
+  https://claude.ai/artifact/P7UiurmNBZbeMdYb1XLGXr.
+
+## Sulayman's standing decisions (his words)
+
+- Oct 30: "get ApplyPilot to 97% accuracy". The same day: "Keep 99% to submit" (the per-ATS auto-submit bar stays 99%).
+- Oct 30: "Don't stop until the model has 100% automatic filling in, and can nav tabs. The goal would be to give it a
+  spreadsheet and have it automatically navigate, apply."
+- Nov 1: Sealed-2, "Keep it for 99%" (it's spent only on the 99% auto-submit gate).
+- Nov 1: "NO IT NEEDS TO BE AS ACCURATE AS POSSIBLE".
+- Nov 2: "your objective is you just need to get this thing completely functional. We can have some error rate."
+- Nov 2: "for how did you hear, we just always need to choose the first option. It really doesn't matter." This is
+  rule A13 (`keyer/RULES_ADDENDUM_v4f.md`). The fill skips options that name a referrer, recruiter or agency, so he
+  never claims a referral he doesn't have.
+- Nov 2: local ML résumé tailoring, "without necessarily using like an API" (done).
+- Nov 2, rollout chat: "Yes. I don't want any intervention. It should be totally automatic"
+  (`CodexWork/project-rollout-20261026/APPLYPILOT-UNATTENDED-20261102.md`).
+- Nov 3: "Yes to all of them. You need to just finish it": refill his ten staged postings, use the Simplify-sourced
+  sweep, and install the local model (installed).
+- Nov 3, on Keychain dialogs: "If you don't get these stupid keychain prompts out I will unistall you".
+
+## Rules that still hold
+
+- **Submitting real applications** needs his go, typed by him in the session that submits. Nobody can relay it.
+- **Accounts, logins and inbox access** (Workday, SmartRecruiters) need his OK first. Never solve a CAPTCHA.
+- **His screen stays his.** Browsers run headless. Every Chrome or Playwright launch passes
+  `--use-mock-keychain --password-store=basic` (`69f77af`). Runners set
+  `PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring` and unset `APPLYPILOT_KEYCHAIN`.
+- **His profile and answers stay out of git.** So does Simplify's data: the sweep's sources and `jobs.csv` stay in
+  `keyer-data/`. Push only to `fork`.
+- **Keep Sealed-2 sealed.** Whoever writes the fill path doesn't open `keys/sealed2r-*` or `keys/full-s2-*` (they're
+  only on `claude/keyer-20261030`) or `keyer-data/topup/`. A sealed run is the only thing that can lift an ATS's
+  auto-submit hold. See [MEASUREMENT.md](MEASUREMENT.md#sealed-2).
+- **Every set except Sealed-2 is now informed.** Codex can read those keys, so a later score on them is a regression
+  check, not proof on unseen employers. For new proof, draw a fresh set and key it in a thread that never reads the
+  fill code ([MEASUREMENT.md](MEASUREMENT.md#a-new-unseen-set)).
+- **Disk is tight.** Free space has dropped to 0.3 GB more than once. Check `df -h ~` before a run, and remove your
+  own run folders and worktrees when you're done.
+
+## What's next
+
+The ordered plan is at the end of [PROBLEMS.md](PROBLEMS.md):
+1. uploads;
+2. Sulayman's questionnaire;
+3. declining demographics;
+4. option matching;
+5. Ashby buttons and dates;
+6. refill his ten postings end to end, then rerun the sweep for a before-and-after;
+7. Greenhouse to 99% and one Sealed-2 run per ATS;
+8. Workday and company sites.
+
+The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
+
+**Still needed from Sulayman:**
+- the one-time questionnaire (`notes/APPLYPILOT_STANDING_ANSWERS_NEEDED.md` lists the gaps);
+- his submit go;
+- a model key for essays, readable without a prompt;
+- a decision on Workday accounts and inbox access.
