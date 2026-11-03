@@ -1338,3 +1338,9 @@ agreeing rows to a fresh unlabelled adjudicator.
 **Scoring:** once, at ApplyPilot's pinned head `df310a6` (G1–G8; its `dev3/PIN_LOG.md` at `2a6651c`, logged before any
 run). Checked here from a clean checkout at that head: runtime `8764c311…`, fill path `50e1cc9c…`, runner `0621a4ac…`
 (= `FROZEN_RUNNER`), scorer `a2290b43…`, applicant v3 `9466b9bb…`, and all five capture hashes, all as logged.
+
+**DEV-3 rehearsal (19:55:08–19:55:55), mechanics only, not scored:** `d3-g01`, `d3-a01`, `d3-l01`, 3/3 exit 0. Every run
+reports source `df310a6`, runtime `8764c311…`, runner `0621a4ac…`, applicant `9466b9bb…`; `safety_invariants_met`, every
+posting safe, 0 ApplyPilot submit attempts; 3 uploads on `guard_complete`. Keychain: no SecurityAgent or securityd prompt
+line in the window. The checkout is the keyer's own (`applypilot-confirm97-score-4c89324`), moved to `df310a6` detached
+and clean; no new checkout while disk is low. Full run of 109 starts now, in a fresh folder, with the same script.
