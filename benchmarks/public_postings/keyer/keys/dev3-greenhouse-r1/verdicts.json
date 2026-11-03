@@ -1,0 +1,1 @@
+{"verdicts": [{"case": 1, "verdict": "B", "rule": "2.6 / section 3 'Current employer or current company / current title'", "why": "The label asks about the current title, a section 3 fact (title \"Engineer\"), so rule 2.6 matches before 2.11; that title is not \"Machine Learning Engineer\", so the captured option \"No\" is expected, required or optional."}]}

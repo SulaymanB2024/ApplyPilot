@@ -1,0 +1,104 @@
+{
+ "part": "dev3-greenhouse-r1",
+ "settled_key_sha256": "2c9678782cefc8563c086e91444a13041b93eac33d3a607636455f569278efd1",
+ "seed": "2c9678782cefc856",
+ "rows_in_key": 120,
+ "rows": [
+  [
+   "d3-g26",
+   "do you consent to your application information being shared between coursera and udemy for recruitment purposes?"
+  ],
+  [
+   "d3-g26",
+   "email"
+  ],
+  [
+   "d3-g27",
+   "do you have a proven track record in identifying, qualifying, and selling new enterprise business solutions, particularly in data, technology, and software, within the payer, provider, or digital health tech sector?"
+  ],
+  [
+   "d3-g27",
+   "email"
+  ],
+  [
+   "d3-g27",
+   "first name"
+  ],
+  [
+   "d3-g27",
+   "we\u2019d love to learn more about your working preferences. komodo health strives to ensure that its employees are supported with adequate resources, regardless of location. roles at komodo are labeled as either remote, location flexible (within a specific region or commutable to any u.s. office) or location specific (working from a specific office). note - your answer to this question does not impact your application in any way."
+  ],
+  [
+   "d3-g28",
+   "are you hispanic/latino?"
+  ],
+  [
+   "d3-g28",
+   "by providing your phone number, you agree to receive communication via text messages and phone calls from nextdoor. i also agree to the terms of use and privacy policy linked below. reply stop for stop and help for help for more information. message & data rates may apply. message frequency varies. privacy: https://help.nextdoor.com/s/art"
+  ],
+  [
+   "d3-g28",
+   "cover letter"
+  ],
+  [
+   "d3-g28",
+   "experience with ads ranking is required for this role. please confirm that you have industry experience with ads ranking."
+  ],
+  [
+   "d3-g28",
+   "last name"
+  ],
+  [
+   "d3-g28",
+   "phone"
+  ],
+  [
+   "d3-g28",
+   "school"
+  ],
+  [
+   "d3-g29",
+   "gender identity"
+  ],
+  [
+   "d3-g29",
+   "if yes, please state their name, the department or studio they work for, and their job title (if you know it)."
+  ],
+  [
+   "d3-g30",
+   "gender"
+  ],
+  [
+   "d3-g30",
+   "how would you describe your gender identity? (mark all that apply)"
+  ],
+  [
+   "d3-g30",
+   "resume/cv"
+  ],
+  [
+   "d3-g30",
+   "veteran status"
+  ],
+  [
+   "d3-g30",
+   "will you now or in the future require sponsorship for employment?"
+  ],
+  [
+   "d3-g31",
+   "i have a physical disability"
+  ],
+  [
+   "d3-g31",
+   "i identify my gender as"
+  ],
+  [
+   "d3-g31",
+   "veteran status"
+  ],
+  [
+   "d3-g31",
+   "will you now or in the future require calendly to commence (\u201csponsor\u201d) an immigration case in order to employ you (for example, h-1b or other employment-based immigration case)? this is sometimes called \u201csponsorship\u201d for an employment-based visa status."
+  ]
+ ]
+}
