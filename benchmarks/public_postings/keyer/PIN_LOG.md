@@ -1397,3 +1397,11 @@ words. He also asked for local ML résumé tailoring (no hosted API) and chose a
 (referral, referred, recruiter, agency, employee, friend). That's ApplyPilot's fill at `82908b2`: he never claims a
 referrer he doesn't have, and no required name field opens. It keeps "it really doesn't matter" while avoiding a false
 claim. `RULES_ADDENDUM_v4f.md` is now `6b18f5ed8e009918cc6651476e1c0a80c139f0bf99eb3804b9d334dea229bc2f`.
+
+**Studyable keys under v4f (11-02 21:03), for ApplyPilot's measure:** `keyer/studyable_v4f.py` re-keys only the how-did-you-hear
+choice rows of the v4d studyable keys under A13. The captures were rebuilt from ApplyPilot `162e187`, all six matching the
+logged hashes. 53 rows changed (G 28, L 19, A 6). Reviewing the picks, two options would have claimed a relationship
+("A personal contact at Google told me", then "Alphabet's Internal Job Board"), so A13's skip list now also names a
+personal contact, colleague or family member, word of mouth, "someone told me" and internal channels. The rule text is
+updated to match (still before any set is keyed under v4f). Copies are in `claude-managed/applypilot-studyable-keys-v4f/`
+with a README.
