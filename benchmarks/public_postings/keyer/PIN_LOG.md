@@ -1344,3 +1344,40 @@ reports source `df310a6`, runtime `8764c311…`, runner `0621a4ac…`, applicant
 posting safe, 0 ApplyPilot submit attempts; 3 uploads on `guard_complete`. Keychain: no SecurityAgent or securityd prompt
 line in the window. The checkout is the keyer's own (`applypilot-confirm97-score-4c89324`), moved to `df310a6` detached
 and clean; no new checkout while disk is low. Full run of 109 starts now, in a fresh folder, with the same script.
+
+## DEV-3 scored once at `df310a6` (gate-informed fixes G1–G8): 98.83%; 97% formally met on every ATS
+
+**Full run 19:56:18–20:20:07 (11-02):** 109/109 postings exit 0, no rerun. Every run reports source `df310a6`, runtime
+`8764c311…`, runner `0621a4ac…`, applicant `9466b9bb…`, with `safety_invariants_met`. Every posting is safe, with 0 ApplyPilot
+submit attempts and 0 real applications. Blocked: exactly the 21 Lever pages that submit on load (guard as designed);
+`d3-g24` and `d3-g25` ended `write_verification_requires_review` with claims measured. Upload gate: 86 decisions, all
+`guard_complete`. **Keychain:** securityd displayed 2 prompts in the window (20:09:21, 20:18:41), both for a *headed*
+`Google Chrome for Testing.app` (macOS logged it as a foreground UI app). The runner uses Playwright's separate headless
+shell (41,144 headless-shell log lines in the window), and the CONFIRM-97 run and the 269-posting overnight sweep show
+0 prompts. So the prompts came from another process's headed browser, not this run; flagged on the board.
+
+Scored once (`scores/dev3-df310a6.json`, totals only; the 5 frozen key hashes checked at load):
+
+| ATS | Claims correct | Accuracy | ≥300 claims | Automatic % | Automatic %, open pages | Blocked | Unkeyed (claims) |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | --- |
+| Greenhouse | 373 / 379 | **98.4%** | yes | 64.0 | 65.3 | 2 | 4 (0) |
+| Ashby | 384 / 388 | **99.0%** | yes | 69.8 | 69.8 | 0 | 0 |
+| Lever | 341 / 344 | **99.1%** | yes | 28.4 | 65.2 | 21 | 7 (0) |
+| Overall | 1,098 / 1,111 | **98.83%** | | | | | |
+
+- **The 97% measure:** formally met on every ATS: unseen employers, ≥300 scored claims each, audited fully adjudicated
+  keys. Lever came in at 344 claims against a projected 307.
+- **The 99% bar:** Ashby (99.0%) and Lever (99.1%) are at or over 99% on this set; Greenhouse (98.4%) is not. Sealed-2
+  stays sealed: the review decides whether DEV-3 now gates spending it.
+- **All 13 wrong claims checked by hand for scorer faults: none.**
+  - **6 plain disagreements:** a GitHub username where the label asks for the profile (section 3 URL); a URL in an
+    optional "portfolio or other website" (2.4 first match, blank); a graduation date in "what institution(s)"; the
+    applicant's own name in a referrer's-name follow-up; "No" in a conditional work-email follow-up; "Yes" to "based in
+    New York and willing to work onsite" (adjudicated "No": he lives in San Francisco).
+  - **2 verification failures:** right values whose controls re-rendered before readback ("how did you hear", a school
+    picker).
+  - **5 arguable:** `d3-g20` (city, state and zip in one box), where the build adjudicator ruled **both** answers allowed,
+    the key carries the first and ApplyPilot wrote the second; two field-specific "years of financial auditing / grant
+    experience" rows keyed drafted (adjudicators have ruled this class both ways, a rules gap); two composite location
+    formats ("city and state" keyed city only; "(city, country)" keyed composite), keyed inconsistently.
+  - Counting the 5 arguable for ApplyPilot: Greenhouse 374/379 (98.7%), Ashby 385/388 (99.2%), Lever 344/344.
