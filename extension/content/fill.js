@@ -89,16 +89,26 @@
       const read = realm.ApplyPilotRead([field.selector]);
       const expected = planned.values[field.field_id];
       const observed = read.value;
-      const verified = write.ok && read.found && (String(observed) === String(expected) ||
+      const verified = write.ok && read.found && !read.native_invalid && (String(observed) === String(expected) ||
         ((field.control_type === "checkbox" || field.control_type === "radio") && observed === Boolean(expected)));
-      outcomes.push(state(field, verified ? "filled" : "failed", verified ? "" : (write.reason || "readback_mismatch"), observed));
+      outcomes.push(state(field, verified ? "filled" : "failed", verified ? "" :
+        (write.reason || (read.native_invalid ? "native_constraint_invalid" : "readback_mismatch")), observed));
+    }
+    // A later answer can make an earlier native value invalid without changing it.
+    for (const field of latest.fields) {
+      const index = outcomes.findIndex(outcome => outcome.field_id === field.field_id && outcome.status === "filled");
+      if (index < 0 || !Object.prototype.hasOwnProperty.call(planned.values || {}, field.field_id)) continue;
+      const realm = fieldRealms.get(field.field_id) || globalThis;
+      const read = realm.ApplyPilotRead([field.selector]);
+      if (read.native_invalid) outcomes[index] = state(field, "failed", "native_constraint_invalid", read.value);
     }
     latest = {...latest, states: outcomes, planSha256: plan.sha256 || planned.plan_sha256 || ""};
     await request("APPLYPILOT_RESULTS", {payload: {plan_sha256: latest.planSha256,
       url: location.href, actions: outcomes.map(({field_id, status, reason, observed}) => ({field_id, status, reason, observed}))}});
     const localSettings = await chrome.storage.local.get(["continuousFill", "autoContinue"]);
     const settings = planned.settings || {};
-    if ((localSettings.continuousFill ?? settings.continuous_fill) && (localSettings.autoContinue ?? settings.auto_continue)) {
+    if (!outcomes.some(outcome => outcome.status === "failed") &&
+        (localSettings.continuousFill ?? settings.continuous_fill) && (localSettings.autoContinue ?? settings.auto_continue)) {
       const next = Array.from(document.querySelectorAll("button")).find(el => mayClickContinue(el) && !isForbiddenControl(el));
       if (next) next.click();
     }

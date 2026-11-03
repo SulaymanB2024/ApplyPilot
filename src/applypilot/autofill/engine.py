@@ -303,6 +303,9 @@ _READ_SCRIPT = r"""
     return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
   }
   return {found: true, value: (el.type === 'checkbox' || el.type === 'radio') ? el.checked : (el.value ?? el.textContent ?? ''),
+    // Read validity without checkValidity(): that method fires invalid events.
+    // Unchecked radio/checkbox writes may precede another group selection.
+    native_invalid: !['checkbox', 'radio'].includes(el.type) && el.willValidate === true && el.validity?.valid === false,
     selected_label: el.tagName === 'SELECT' ? Array.from(el.selectedOptions).map(o => o.text.trim()).join(', ') : null};
 }
 """
@@ -642,6 +645,8 @@ class AutofillEngine:
                 self._await_native_render(frame)
                 readback = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed = readback.get("value")
+                if readback.get("native_invalid"):
+                    return FieldAction(field, FieldStatus.FAILED, "native_constraint_invalid", value, observed)
                 ok = readback.get("found") and (
                     self._equal(field, value, observed) or self._equal(field, value, readback.get("selected_label"))
                 )
@@ -683,13 +688,15 @@ class AutofillEngine:
                 if field.control_type == "custom-dropdown":
                     observed = committed_combobox_value(frame, field)
                     ok = self._equal(field, expected, observed)
-                if field.control_type == "location-autocomplete":
+                elif field.control_type == "location-autocomplete":
                     binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                     is_school = "school" in (field.label + " " + field.section_heading).casefold()
                     targets = {target for _text, target in _school_searches(str(expected))} if is_school else {str(expected)}
                     matches = any(self._matching_typeahead_indexes([str(observed or "")], target, is_school)
                                   for target in targets)
                     ok = matches and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
+                elif field.control_type != "multi-select" and result.get("native_invalid"):
+                    return FieldAction(field, FieldStatus.FAILED, "native_constraint_invalid", expected, observed)
             return FieldAction(field, FieldStatus.FILLED if ok else FieldStatus.FAILED,
                                "verified_current_readback" if ok else "readback_changed_after_other_writes", expected, observed)
         except Exception as exc:

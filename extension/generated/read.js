@@ -77,5 +77,8 @@ globalThis.ApplyPilotRead = ([selector]) => {
     return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
   }
   return {found: true, value: (el.type === 'checkbox' || el.type === 'radio') ? el.checked : (el.value ?? el.textContent ?? ''),
+    // Read validity without checkValidity(): that method fires invalid events.
+    // Unchecked radio/checkbox writes may precede another group selection.
+    native_invalid: !['checkbox', 'radio'].includes(el.type) && el.willValidate === true && el.validity?.valid === false,
     selected_label: el.tagName === 'SELECT' ? Array.from(el.selectedOptions).map(o => o.text.trim()).join(', ') : null};
 };
