@@ -1324,7 +1324,7 @@ agreeing rows to a fresh unlabelled adjudicator.
   hear" dropdown share the empty label. A6 decides their one entry from the first control in page order (the file), so the
   dropdown's expected answer is the résumé filename (`key_lint` L7, `validate_key` one wrong type). Both keyers applied
   A6 as written; a "LinkedIn" there would score wrong. One control, flagged to the review as a possible rules fix.
-- **Independence:** 54 agents (33 Opus, 21 Sonnet), each transcript scanned for paths outside its folder. 7 benign flags:
+- **Independence:** 53 agents (34 Opus, 19 Sonnet), each transcript scanned for paths outside its folder. 7 benign flags:
   "F-1 CPT/OPT" text in two keyers' own answer scripts and a `sed` edit in one keyer's own folder; one keyer wrote its own
   packet preview to `/tmp/dummy_unused`; three adjudicators or keyers read their own packet or cases back from the
   harness's persisted tool-result file. No agent opened another's folder or any key.
