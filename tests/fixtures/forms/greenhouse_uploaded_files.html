@@ -6,14 +6,14 @@
   <label for="email">Email</label><input id="email" type="email" required>
   <div class="field">
     <label for="resume">Resume/CV *</label>
-    <input id="resume" name="resume" type="file" aria-required="true" accept=".pdf">
+    <div class="upload"><input id="resume" name="resume" type="file" aria-required="true" accept=".pdf"></div>
     <span class="uploading" role="progressbar" hidden>Uploading</span>
     <div id="resume_filename" class="filename"></div>
     <span class="upload-error" role="alert" hidden></span>
   </div>
   <div class="field">
     <label for="cover_letter">Cover letter *</label>
-    <input id="cover_letter" name="cover_letter" type="file" aria-required="true" accept=".pdf">
+    <div class="upload"><input id="cover_letter" name="cover_letter" type="file" aria-required="true" accept=".pdf"></div>
     <span class="uploading" role="progressbar" hidden>Uploading</span>
     <div id="cover_letter_filename" class="filename"></div>
     <span class="upload-error" role="alert" hidden></span>
