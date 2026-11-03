@@ -13,5 +13,11 @@ Rules that apply to every change:
 - His profile, answers and résumé stay out of git. So does Simplify's data.
 - Whoever writes the fill path doesn't open the Sealed-2 keys. They live only on `claude/keyer-20261030`
   ([docs/codex-takeover/MEASUREMENT.md](docs/codex-takeover/MEASUREMENT.md#sealed-2)).
-- Run the tests before you merge: `pytest -q`, using the Python in
-  `~/Library/Application Support/applypilot/assist-venv`.
+- Browser and full-suite checks run in Codex Cloud, using Python 3.11 to match
+  `~/Library/Application Support/applypilot/assist-venv`; keep local work light.
+- On Linux, provision Chromium with its system libraries:
+  `python -m playwright install --with-deps chromium`. Prove a headless launch
+  with the required keychain/password flags before starting browser tests.
+- Run tests from the checkout root with both it and `src` importable:
+  `PYTHONPATH="$PWD:$PWD/src${PYTHONPATH:+:$PYTHONPATH}" python -m pytest -q`.
+  Preserve the original assertions and any external launch-safety plugin.

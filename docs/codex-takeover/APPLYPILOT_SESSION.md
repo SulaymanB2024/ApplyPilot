@@ -7,8 +7,10 @@ covers the rest.
 
 The submitting chat completed its finite batch and released the browser, queue and assist-script lease. Its private
 submission ledger and assist queue hold the outcomes and required holds; no new applications were requested.
-Follow-up defects in the outside-Git staging helper: school enrollment dates must not come from job availability,
-and referral sources must not use an invented fallback. Keep those facts explicit and preserve unconfirmed outcomes.
+The outside-Git staging helper no longer supplies school enrollment month/year from job availability. A fictional
+reproduction proved the old override; canonical known, missing and unreviewed education facts were checked after
+removing it. Referral-source selection still follows the recorded A13 first-option policy; changing that preference
+needs a clear policy decision. Preserve the private ledger's unconfirmed outcomes.
 
 ## His ten real applications (historical state at hand-over)
 

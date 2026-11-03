@@ -131,3 +131,17 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - Project-config Ruff: zero new findings, one pre-existing E731 in `tests/test_copilot.py`.
 - The existing assist-venv now imports the locked detached release at `CodexWork/applypilot-runtime-20261103` (`3fd44d8`, product source identical to tested `43ce7f9`); `--no-deps` preserved every other installed dependency. A fresh interpreter loaded that engine and produced a synthetic 4/4-ready plan.
 - Next: date-format placeholders ignored by the current date formatter. The mutable takeover checkout remains separate from the installed release.
+
+## 2026-11-03: private staging date guard
+
+- Removed the outside-Git helper's availability-to-school-start month/year overrides; other staged rules were preserved exactly.
+- A fictional availability date reproduced the false override with both absent and different school dates. The installed canonical planner still fills actual school dates and holds missing or unreviewed facts. No browser or application action ran.
+
+## 2026-11-03: required date formats released
+
+- [Date fix](https://github.com/SulaymanB2024/ApplyPilot/commit/032717a): explicit placeholder formats follow label hints; native date values remain ISO, and missing/unreviewed facts stay held.
+- Baseline `a6e586a`: 3 failed, 10 passed; controlled date form 0/2 verified with two unresolved. Current focused date/copilot/screening/decide checks: 82 passed; form 2/2, zero unresolved, native-valid values and zero submit events.
+- [Cloud release check](https://chatgpt.com/codex/tasks/task_e_6aea521cc09c8333b8771651d4ab1849) at `927667f`: 1244 passed, 1 skipped in 449.84s; the skip requires the optional ONNX model. Python 3.11.15 and Chromium 156.0.8078.4 passed the corrected dependency/import preflight.
+- Project-config Ruff passed `src/applypilot/decide/forms/answers.py` and `tests/test_date_formats.py` without findings. Cloud prerequisites are now explicit in `AGENTS.md`.
+- The default assist runtime advances to detached `927667f`, separate from the writer checkout; dependency versions remain unchanged.
+- Next required-field defect: an explicit GitHub profile label can still receive a username when incidental metadata mentions usernames. A fictional profile reproduced both placeholder and nearby-text cases.
