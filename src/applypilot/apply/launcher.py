@@ -842,6 +842,7 @@ PERMANENT_FAILURES: set[str] = {
     "mfa_required", "payment_or_tax_info",
     "site_blocked", "cloudflare_blocked", "blocked_by_cloudflare",
     "required_field_unresolved", "submitted_unconfirmed",
+    "no_fillable_form", "submit_button_not_found",
 }
 
 PERMANENT_PREFIXES: tuple[str, ...] = ("site_blocked", "cloudflare", "blocked_by")
