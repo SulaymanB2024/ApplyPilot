@@ -8,6 +8,7 @@ is the knowledge base the Claude sessions left behind. Read this page first, the
 
 | File | Read it when you |
 | --- | --- |
+| [APPLYPILOT_SESSION.md](APPLYPILOT_SESSION.md) | pick up what was in flight: his ten real applications, the publish to fork `main`, the approval-pass fix |
 | [PROBLEMS.md](PROBLEMS.md) | pick the next fix: every known blocker to unattended applying, with counts, examples and the fix order |
 | [MEASUREMENT.md](MEASUREMENT.md) | score anything: the sets, the keying rules, how keys are built and frozen, the scores so far, Sealed-2 |
 | [RUNBOOK.md](RUNBOOK.md) | run something: the guarded runner, a scoring run, the overnight sweep, the safety flags |
