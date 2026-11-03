@@ -89,7 +89,10 @@
       const read = realm.ApplyPilotRead([field.selector]);
       const expected = planned.values[field.field_id];
       const observed = read.value;
-      const verified = write.ok && read.found && !read.native_invalid && (String(observed) === String(expected) ||
+      // A false member can be written before the selected radio/checkbox.
+      // The final pass below still checks the completed group's validity.
+      const booleanWrite = field.control_type === "checkbox" || field.control_type === "radio";
+      const verified = write.ok && read.found && (!read.native_invalid || booleanWrite) && (String(observed) === String(expected) ||
         ((field.control_type === "checkbox" || field.control_type === "radio") && observed === Boolean(expected)));
       outcomes.push(state(field, verified ? "filled" : "failed", verified ? "" :
         (write.reason || (read.native_invalid ? "native_constraint_invalid" : "readback_mismatch")), observed));

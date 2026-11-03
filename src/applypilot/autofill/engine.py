@@ -304,8 +304,7 @@ _READ_SCRIPT = r"""
   }
   return {found: true, value: (el.type === 'checkbox' || el.type === 'radio') ? el.checked : (el.value ?? el.textContent ?? ''),
     // Read validity without checkValidity(): that method fires invalid events.
-    // Unchecked radio/checkbox writes may precede another group selection.
-    native_invalid: !['checkbox', 'radio'].includes(el.type) && el.willValidate === true && el.validity?.valid === false,
+    native_invalid: el.willValidate === true && el.validity?.valid === false,
     selected_label: el.tagName === 'SELECT' ? Array.from(el.selectedOptions).map(o => o.text.trim()).join(', ') : null};
 }
 """
@@ -645,7 +644,9 @@ class AutofillEngine:
                 self._await_native_render(frame)
                 readback = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed = readback.get("value")
-                if readback.get("native_invalid"):
+                # A false group-member write can precede a true selection.
+                # Final verify() still enforces the group's native validity.
+                if field.control_type not in {"checkbox", "radio"} and readback.get("native_invalid"):
                     return FieldAction(field, FieldStatus.FAILED, "native_constraint_invalid", value, observed)
                 ok = readback.get("found") and (
                     self._equal(field, value, observed) or self._equal(field, value, readback.get("selected_label"))

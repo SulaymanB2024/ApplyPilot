@@ -164,3 +164,49 @@ def test_extension_rechecks_native_validity_after_other_answers(page):
     email = next(action for action in result["states"] if action["observed"] == "candidate@example.test")
     assert (email["status"], email["reason"]) == ("failed", "native_constraint_invalid")
     assert page.evaluate("window.nextCount + window.submitCount") == 0
+
+
+def _boolean_form(kind):
+    second = ('<label for="second">Second</label><input id="second" type="radio" name="choice" required>'
+              if kind == "radio" else "")
+    return (f'<form><label for="first">First</label><input id="first" type="{kind}" name="choice" required>'
+            + second + '''<button type="button" onclick="nextCount++">Next</button>
+              <button type="submit">Submit</button></form><script>
+              window.nextCount = 0; window.submitCount = 0;
+              document.querySelector('form').onsubmit = event => {event.preventDefault(); submitCount++};
+              </script>''')
+
+
+@pytest.mark.parametrize("kind", ["checkbox", "radio"])
+def test_required_boolean_final_audit_rejects_an_unanswered_group(page, kind):
+    page.set_content(_boolean_form(kind))
+    engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+    fields = engine.discover()
+
+    for field in fields:
+        assert engine._write(field, False).status == FieldStatus.FILLED
+    for field in fields:
+        audit = engine.verify(field, False)
+        assert (audit.status, audit.reason) == (FieldStatus.FAILED, "native_constraint_invalid")
+    assert page.evaluate("window.nextCount + window.submitCount") == 0
+
+
+@pytest.mark.parametrize("kind", ["checkbox", "radio"])
+def test_extension_required_boolean_final_audit_stops_unanswered_groups(page, kind):
+    page.set_content(_boolean_form(kind))
+
+    result = _extension(page, {"first": False, "second": False})
+
+    assert all((action["status"], action["reason"]) == ("failed", "native_constraint_invalid")
+               for action in result["states"])
+    assert page.evaluate("window.nextCount + window.submitCount") == 0
+
+
+def test_extension_radio_group_allows_a_later_selected_member(page):
+    page.set_content(_boolean_form("radio"))
+
+    result = _extension(page, {"first": False, "second": True})
+
+    assert [action["status"] for action in result["states"]] == ["filled", "filled"]
+    assert page.evaluate("window.nextCount") == 1
+    assert page.evaluate("window.submitCount") == 0
