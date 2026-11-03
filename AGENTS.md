@@ -15,6 +15,8 @@ Rules that apply to every change:
   ([docs/codex-takeover/MEASUREMENT.md](docs/codex-takeover/MEASUREMENT.md#sealed-2)).
 - Browser and full-suite checks run in Codex Cloud, using Python 3.11 to match
   `~/Library/Application Support/applypilot/assist-venv`; keep local work light.
+- Cloud entrypoint: `python3.11 scripts/cloud_release_check.py --bootstrap -- -q`.
+  Append focused pytest paths after `--`, or use `--preflight-only` for setup alone.
 - On Linux, provision Chromium with its system libraries:
   `python -m playwright install --with-deps chromium`. Prove a headless launch
   with the required keychain/password flags before starting browser tests.
