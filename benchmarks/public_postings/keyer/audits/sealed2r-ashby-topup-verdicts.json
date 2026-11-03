@@ -1,6 +1,0 @@
-{"verdicts": [
-  {"case": 1, "verdict": "A", "rule": "2.6 / section 3 'Requires sponsorship' (US job) / 1.2 / A7", "why": "US job (San Francisco, New York) so sponsorship is \"No\"; a required radio group keyed as members with only \"no\" selected."},
-  {"case": 2, "verdict": "A", "rule": "2.3 / 1.2", "why": "EEO race group offers \"Decline to self-identify\", so only that member is selected with decline: true."},
-  {"case": 3, "verdict": "A", "rule": "2.4 ('anything else we should know') / 1.7", "why": "Optional catch-all 'anything else you'd like us to know' textarea is blank when optional; no essay template matches either."},
-  {"case": 4, "verdict": "B", "rule": "2.6 not matched (section 3 start-date row) -> 2.11", "why": "Section 3 has no yes/no start-window row and its choice answer needs a June/Summer 2027 option, which Yes/No lacks; 'No' needs date inference outside the rules, so the required control is drafted."}
-]}

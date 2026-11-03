@@ -1,7 +1,0 @@
-{"verdicts": [
-  {"case": 1, "verdict": "A", "rule": "v4c A10", "why": "A required question asking for the applicant's preferred office location is a choice of places, which A10 keys as drafted when required."},
-  {"case": 2, "verdict": "A", "rule": "2.6 / section 3 'Earliest start date, when can you start'", "why": "The question asks whether the applicant is available January to May 2027; the start-date row comes before the on-site row and the profile's earliest start is June 1, 2027, so the answer is No, not the on-site willingness Yes."},
-  {"case": 3, "verdict": "A", "rule": "2.6 / section 3 'Earliest start date' (choice: the option for June 2027 or Summer 2027)", "why": "The internship season applied for is the start-term fact, and the start-date row's choice answer names the captured option Summer 2027."},
-  {"case": 4, "verdict": "B", "rule": "2.6 / section 3 'Bound by a non-compete... restrictive agreement' + 1.5 label-stated format", "why": "2.2 does not match because the label does not start with 'If yes', so 2.6 gives the fact 'not bound'; in this textarea, 1.5 writes that fact the way the label says to write it: 'If no or not applicable, type N/A'."},
-  {"case": 5, "verdict": "A", "rule": "2.6 / section 3 'City, current location' (first matching row; v4c A10)", "why": "The text field asks for the current location, and the City row is the first section 3 row that matches it, so its exact text answer San Francisco decides."}
-]}
