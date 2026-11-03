@@ -1381,3 +1381,14 @@ Scored once (`scores/dev3-df310a6.json`, totals only; the 5 frozen key hashes ch
     experience" rows keyed drafted (adjudicators have ruled this class both ways, a rules gap); two composite location
     formats ("city and state" keyed city only; "(city, country)" keyed composite), keyed inconsistently.
   - Counting the 5 arguable for ApplyPilot: Greenhouse 374/379 (98.7%), Ashby 385/388 (99.2%), Lever 344/344.
+
+## Rules addendum v4f (Sulayman's own instruction, 11-02 20:24 CST)
+
+Typed in the keyer session: "your objective is you just need to get this thing completely functional. We can have some
+error rate. And for how did you hear, we just always need to choose the first option. It really doesn't matter."
+`RULES_ADDENDUM_v4f.md`, SHA-256 `1754f491c69ab9be4b3a44af8f30c0e87bcbe7262d240d1d06fbb20432cdd6fc`. A13: a choice asking how he heard
+about or was referred to the job takes its first real option in page order (placeholders skipped; multi-select takes the
+first only); text fields still take "LinkedIn"; follow-ups stay under 2.2. It applies to sets keyed from now on. DEV-2
+check, CONFIRM-97, Sealed-2 and DEV-3 keep their versions and scores. Sent to ApplyPilot (fill-path owner) with his exact
+words. He also asked for local ML résumé tailoring (no hosted API) and chose a separate session for it
+(local_e59ee6a3, "ApplyPilot: local ML résumé tailoring per posting").
