@@ -1298,3 +1298,43 @@ says, and nothing is widened without the review.
 never-drop as US jobs (rule 0 / A4). Upper bounds now: Greenhouse 291 + 63 = 354, Lever 213 + 94 = **307, under 330
 with every reserve captured.** Per the draw rule, the Lever shortfall goes to the review once the keyed check gives the
 real number, and nothing is widened without its go.
+
+## DEV-3: FROZEN (11-02 19:54 CST)
+
+Five fully adjudicated parts under rules v4 + v4a–v4e (applicant v2; v4b marks applied in `settle`: 0 unscorable rows).
+Two blind keys per packet of at most 120 rows (key 1 Opus, key 2 Sonnet), every dispute and every office or location row
+to an unlabelled adjudicator, then a seeded 20% third key per part (Opus) with every dispute and a seeded 10% of
+agreeing rows to a fresh unlabelled adjudicator.
+
+| Part | Rows | Two keys agree | Adjudicated (build) | Expected claims | Third key (raw) | Audit disputes | Shared-error | Adjudicated audit | SHA-256 |
+| --- | ---: | --- | --- | ---: | --- | --- | --- | --- | --- |
+| `dev3-greenhouse` | 509 | 505 | 4 disputes + 6 office rows | 444 | 100/102 (98.0%) | 1 for the key, **1 key error** | 10/10 | 101/102 (99.0%), error corrected | `8d495bdcbdaaa90a7820576832db1314334d61baf6eb574a336f6d573542ae22` |
+| `dev3-greenhouse-r1` | 120 | 119 | 1 dispute | 105 | 24/24 | — | 2/2 | 24/24 | `2c9678782cefc8563c086e91444a13041b93eac33d3a607636455f569278efd1` |
+| `dev3-ashby` | 411 | 408 | 3 disputes | 362 | 83/83 | — | 8/8 | 83/83 | `db8bbf2222cdaad4b1e373e23f20a209138cd371453dcf6fd3be849538694782` |
+| `dev3-lever` | 480 | 474 | 6 disputes + 3 office rows | 378 | 95/96 (99.0%) | 1, ruled for the key | 10/10 | 96/96 | `f58852dc651cce4429b26168d17b9a468765177190ef54495ce20ff6295c95ab` |
+| `dev3-lever-r1` | 351 | 347 | 4 disputes + 3 office rows | 284 | 71/71 | — | 7/7 | 71/71 | `4beaede582d177c20a218903071c3a73c02d0c0b9620bd8a227700322f5f02d6` |
+| DEV-3 | 1,871 | 1,853 (99.0%) | 37 cases | 1,573 | 373/376 (99.2%) | 2 for the key, 1 error | 37/37 | 375/376, error corrected | `keys/dev3-frozen.json` |
+
+- **The key error (Greenhouse audit):** `d3-g24` "End Date Month" sits in an employment block (company name, title, current
+  role), not the education block that A3 covers. The audit's adjudicator ruled it required → drafted, not "May". The same
+  page's "End Date Year" (required, same block, keyed "2027" by the same misreading) got the same ruling. Both changed
+  before the freeze (`source` says which), key `65d2ff55…` → `8d495bdc…`. No other DEV-3 page has dates outside an
+  education block (checked).
+- **An A6 artefact, kept:** on `d3-a30`, an optional unlabelled résumé upload and a required unlabelled "how did you
+  hear" dropdown share the empty label. A6 decides their one entry from the first control in page order (the file), so the
+  dropdown's expected answer is the résumé filename (`key_lint` L7, `validate_key` one wrong type). Both keyers applied
+  A6 as written; a "LinkedIn" there would score wrong. One control, flagged to the review as a possible rules fix.
+- **Independence:** 54 agents (33 Opus, 21 Sonnet), each transcript scanned for paths outside its folder. 7 benign flags:
+  "F-1 CPT/OPT" text in two keyers' own answer scripts and a `sed` edit in one keyer's own folder; one keyer wrote its own
+  packet preview to `/tmp/dummy_unused`; three adjudicators or keyers read their own packet or cases back from the
+  harness's persisted tool-result file. No agent opened another's folder or any key.
+- **Usage limit:** 11 agents stopped mid-task on the weekly limit (11-02 morning) and were resumed by message after the
+  17:00 reset. Every output was count-checked against its packet before use.
+- **Claims check (structure only, rates logged with the sizing):** Greenhouse 291 + 63 = **354**, Ashby **396**, Lever 213 + 94
+  = **307**. Lever is under 330 with every reserve captured. Per the review (11-02), it's reported against 300 as logged
+  and nothing more is drawn.
+- `key_lint`: no findings except the A6 L7 above; `validate_key`: clean except that one wrong type.
+
+**Scoring:** once, at ApplyPilot's pinned head `df310a6` (G1–G8; its `dev3/PIN_LOG.md` at `2a6651c`, logged before any
+run). Checked here from a clean checkout at that head: runtime `8764c311…`, fill path `50e1cc9c…`, runner `0621a4ac…`
+(= `FROZEN_RUNNER`), scorer `a2290b43…`, applicant v3 `9466b9bb…`, and all five capture hashes, all as logged.
