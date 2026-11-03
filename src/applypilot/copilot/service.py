@@ -258,6 +258,9 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
 _ABOUT_A_LOCATION = re.compile(r"\b(?:authori[sz]ed|sponsor\w*|eligib\w*|willing|open to|relocat\w*|previous (?:response|answer)|you selected)\b", re.I)
 # A school typeahead ("Please select your current school") shares the location markup.
 _NAMES_A_SCHOOL = re.compile(r"\b(?:school|university|college|institution)\b", re.I)
+_OPTIONAL_PORTFOLIO_LINK = re.compile(
+    r"\bportfolio\s*(?:or|/)\s*(?:other|additional)\s+(?:websites?|links?)\b", re.IGNORECASE,
+)
 # Keying rule 2.2: a follow-up that depends on another answer ("If yes…", "(if different…", "if any",
 # "if applicable", or the text box that specifies an "Other" choice).
 _CONDITIONAL_FOLLOW_UP = re.compile(
@@ -465,6 +468,8 @@ class FormAssistant:
             if not grouped and field.section_heading and field.section_heading.casefold() not in question.casefold():
                 question = field.section_heading + ": " + question
             choices = field.options or ((field.label,) if field.control_type == "checkbox" else ())
+            extra_site_choice = (field.control_type in {"text", "url", "textarea"}
+                                 and bool(_OPTIONAL_PORTFOLIO_LINK.search(question)))
             answer_binding = answer_context(job.url, field)
             control = FieldControl(
                 label=question, name=field.name, control_id=field.control_id,
@@ -581,6 +586,8 @@ class FormAssistant:
                 answer = screening_answer
                 value, reason = answer.value, answer.reason
                 state = "ready" if answer.state == "filled" else "needs_review"
+            elif not field.required and extra_site_choice:
+                reason = "optional extra website needs an explicit approved choice"
             elif ((field.control_type == "textarea" and slot != "contact.address")
                   or is_optional_additional_information(question, required=field.required)
                   or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b|\b(referral|referred|referrer|previously applied|if different)\b", question, re.I)):
@@ -611,7 +618,7 @@ class FormAssistant:
             # Only a human-approved, exact-context answer can resolve these
             # questions. Similarity and generated proposals never can.
             hard_blocked = job_specific_submission or bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
-            if state not in {"ready", "held_for_approval"} and not hard_blocked:
+            if state != "held_for_approval" and (state != "ready" or extra_site_choice) and not hard_blocked:
                 saved = self.answer_bank.lookup(
                     field.field_id, question, context_key=answer_binding, choices=choices,
                 )
