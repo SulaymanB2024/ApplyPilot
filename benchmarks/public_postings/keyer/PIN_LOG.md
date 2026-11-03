@@ -1392,3 +1392,8 @@ first only); text fields still take "LinkedIn"; follow-ups stay under 2.2. It ap
 check, CONFIRM-97, Sealed-2 and DEV-3 keep their versions and scores. Sent to ApplyPilot (fill-path owner) with his exact
 words. He also asked for local ML résumé tailoring (no hosted API) and chose a separate session for it
 (local_e59ee6a3, "ApplyPilot: local ML résumé tailoring per posting").
+
+**v4f amended (11-02 21:01, before any set is keyed under it):** A13 now also skips options naming a person or agency who sent him
+(referral, referred, recruiter, agency, employee, friend). That's ApplyPilot's fill at `82908b2`: he never claims a
+referrer he doesn't have, and no required name field opens. It keeps "it really doesn't matter" while avoiding a false
+claim. `RULES_ADDENDUM_v4f.md` is now `6b18f5ed8e009918cc6651476e1c0a80c139f0bf99eb3804b9d334dea229bc2f`.
