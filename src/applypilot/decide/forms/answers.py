@@ -50,17 +50,19 @@ def _as_asked(value: Any, control: FieldControl, *, day: bool = False) -> Any:
         when = date.fromisoformat(str(value)[:10])
     except ValueError:
         return value
-    label = control.label
     if control.control_type == "date":
         return when.isoformat()
-    if re.search(r"mm\s*/\s*dd\s*/\s*yyyy", label, re.I):
-        return when.strftime("%m/%d/%Y")
-    if re.search(r"mm\s*/\s*yyyy", label, re.I):
-        return when.strftime("%m/%Y")
-    example = re.search(r"\b(?:e\.g\.?|example:?|ex:)\s*(january|february|march|april|may|june|july|august|september|october"
-                        r"|november|december)([ /-])(?:19|20)\d\d\b", label, re.I)
-    if example and not day:
-        return when.strftime("%B") + example.group(2) + str(when.year)
+    # A visible label takes precedence; otherwise an explicit placeholder
+    # format describes how to render the same reviewed date.
+    for hint in (control.label, control.placeholder):
+        if re.search(r"mm\s*/\s*dd\s*/\s*yyyy", hint, re.I):
+            return when.strftime("%m/%d/%Y")
+        if re.search(r"mm\s*/\s*yyyy", hint, re.I):
+            return when.strftime("%m/%Y")
+        example = re.search(r"\b(?:e\.g\.?|example:?|ex:)\s*(january|february|march|april|may|june|july|august|september|october"
+                            r"|november|december)([ /-])(?:19|20)\d\d\b", hint, re.I)
+        if example and not day:
+            return when.strftime("%B") + example.group(2) + str(when.year)
     return f"{when.strftime('%B')} {when.day}, {when.year}" if day else when.strftime("%B %Y")
 
 
