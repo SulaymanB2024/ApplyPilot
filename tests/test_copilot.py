@@ -7,7 +7,7 @@ import pytest
 from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus, AnswerService, Question, QuestionKind
 from applypilot.answers.bank import normalize_question
 from applypilot.autofill import AutofillSettings, FieldState
-from applypilot.copilot import FormAssistant, JobContext
+from applypilot.copilot import CopilotSettings, FormAssistant, JobContext
 from applypilot.copilot.service import answer_context, checked_plan, confirmed_profile, write_private_json
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldControl, answer_screening_question
@@ -402,6 +402,27 @@ def test_document_classifier_cannot_choose_an_unlabeled_or_photo_upload(tmp_path
     plan=FormAssistant().plan(fields,ProfileV2(),job,documents=[variant])
     assert plan.fields[0].state=='needs_review' and plan.fields[0].value is None
     assert plan.fields[1].state=='ready' and plan.fields[1].value==str(document)
+
+
+@pytest.mark.parametrize("label", ["Résumé", "Re\u0301sume\u0301", "Resumé", "CV", "Currículum vitae"])
+@pytest.mark.parametrize("reviewed", [True, False])
+def test_resume_upload_spelling_keeps_the_reviewed_document_requirement(tmp_path, label, reviewed):
+    from applypilot.profile_v2 import DocumentKind, DocumentVariant
+
+    document = tmp_path / "resume.pdf"
+    document.write_bytes(b"synthetic applicant document")
+    variant = DocumentVariant(
+        document_id="resume", kind=DocumentKind.RESUME, path=str(document), applicant_reviewed=reviewed,
+    )
+    job = JobContext("https://jobs.example.test/documents", "Example", "Engineer")
+    field = FieldState("resume", job.url, "#resume", "input", "file", label, required=True)
+
+    plan = FormAssistant(settings=CopilotSettings(tailor_resume=False)).plan(
+        [field], ProfileV2(), job, documents=[variant],
+    )
+
+    assert plan.fields[0].state == ("ready" if reviewed else "needs_review")
+    assert plan.fields[0].value == (str(document) if reviewed else None)
 
 
 def test_relocation_to_a_named_place_follows_his_stated_willingness_and_destinations():

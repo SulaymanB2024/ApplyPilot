@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import Iterable
@@ -284,8 +285,12 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         return SlotPrediction("employment.company", 0.95)
     if control.label.strip().casefold().rstrip(" *:") in {"x", "x (fka twitter)", "twitter", "facebook"}:
         return SlotPrediction("links.facebook" if "facebook" in control.label.casefold() else "links.x", 0.95)
+    # Upload titles use both "Resume" and "Résumé", including decomposed
+    # accents. Fold accents only for the document rules on file controls.
+    document_text = "".join(char for char in unicodedata.normalize("NFD", text) if not unicodedata.combining(char))
     for slot, terms in _RULES:
         stems = {"sponsor", "authoriz", "authoris", "relocat", "graduat"}
-        if any(re.search(r"\b" + re.escape(term.strip()) + (r"\w*\b" if term in stems else r"\b"), text) for term in terms):
+        candidate_text = document_text if control.control_type == "file" and slot.startswith("documents.") else text
+        if any(re.search(r"\b" + re.escape(term.strip()) + (r"\w*\b" if term in stems else r"\b"), candidate_text) for term in terms):
             return SlotPrediction(slot, 0.8)
     return SlotPrediction(UNKNOWN_SLOT, 0.0)

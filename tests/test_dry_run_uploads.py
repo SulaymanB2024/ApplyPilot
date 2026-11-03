@@ -118,10 +118,11 @@ def test_greenhouse_upload_reads_the_acknowledged_filename_after_picker_clears(b
     page.close()
 
 
-def test_document_acknowledgements_complete_all_required_fields_without_review(browser, tmp_path):
+@pytest.mark.parametrize("resume_label", ["Resume/CV", "Résumé"])
+def test_document_acknowledgements_complete_all_required_fields_without_review(browser, tmp_path, resume_label):
     page = browser.new_page()
     page.route("**/*", lambda route: route.abort())
-    page.set_content(UPLOADED.read_text())
+    page.set_content(UPLOADED.read_text().replace(">Resume/CV *<", f">{resume_label} *<"))
     profile = ProfileV2.model_validate_json(
         (Path(__file__).parents[1] / "benchmarks/public_postings/synthetic-applicant-v3.json").read_text()
     )
