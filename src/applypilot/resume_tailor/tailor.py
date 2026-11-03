@@ -26,7 +26,7 @@ from .rank import MODEL_ID, WEIGHTS, WEIGHTS_WITHOUT_MODEL, Ranker, Score, load_
 from .render import Rendered, render_one_page
 from .source import Bullet, Entry, ResumeSource, Section, SectionKind, SkillLine
 
-TAILOR_VERSION = 1
+TAILOR_VERSION = 2
 MAX_BULLETS_PER_ENTRY = 4
 # How much a unit in each kind of section is worth keeping, relative to its relevance.
 _KEEP_WEIGHT = {
