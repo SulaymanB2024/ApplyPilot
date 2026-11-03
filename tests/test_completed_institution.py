@@ -35,6 +35,7 @@ def _field(question=QUESTION, *, kind="text", heading=""):
     (QUESTION, "location-autocomplete", "Education"),
     ("Which university have you graduated from?", "text", ""),
     ("Name the college you graduated from", "text", "Education"),
+    ("School graduated from", "text", "Education"),
 ])
 def test_completed_institution_does_not_use_a_current_program_or_graduation_date(question, kind, heading):
     plan = FormAssistant(settings=CopilotSettings(tailor_resume=False)).plan(

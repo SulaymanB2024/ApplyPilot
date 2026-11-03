@@ -186,7 +186,7 @@ def requests_completed_institution(label: str) -> bool:
     if not re.search(r"\b(?:schools?|universit(?:y|ies)|colleges?|institutions?)\b", label, re.IGNORECASE):
         return False
     completed = re.search(
-        r"\b(?:did\s+you\s+graduate|have\s+you\s+graduated|you\s+graduated)\s+from\b", label, re.IGNORECASE,
+        r"\b(?:did\s+you\s+graduate|graduated)\s+from\b", label, re.IGNORECASE,
     )
     if not completed:
         return False
