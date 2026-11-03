@@ -24,6 +24,7 @@ from applypilot.autofill.job_context import page_job_location
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
+from applypilot.decide.forms.classifier import requests_completed_institution
 from applypilot.decide.forms.eeo import choose_eeo_option, eeo_category
 from applypilot.profile_v2 import ProfileV2, DocumentVariant, JobDocumentContext, migrate_legacy_profile, select_documents
 from applypilot.recipes import match_recipe
@@ -332,6 +333,8 @@ def _social_link_slot(field: FieldState) -> str | None:
 
 def _education_semantics(field: FieldState, *, repeated_block: bool = False) -> tuple[str, str | None] | None:
     """Recognize an education child only when its surrounding block says so."""
+    if requests_completed_institution(field.label):
+        return None
     context = " ".join((field.section_heading, field.nearby_text, field.name, field.control_id))
     education = repeated_block or bool(re.search(r"\beducation\b|education\s*\[\s*\d+\s*\]", context, re.I))
     employment = bool(re.search(r"\b(?:employment|experience|work history)\b", context, re.I))
@@ -521,7 +524,7 @@ class FormAssistant:
             group_consent_hold = field.group_id in held_group_ids
             if education_semantics is not None:
                 pass
-            elif history_date:
+            elif history_date or requests_completed_institution(field.label):
                 slot, confidence = "unknown", 0.0
             elif (field.control_type == "location-autocomplete" or plain_location) and not location_question:
                 # Free text takes the city alone (keying rules 1.5 and section 3's City row);

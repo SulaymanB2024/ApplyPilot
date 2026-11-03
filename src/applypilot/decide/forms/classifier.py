@@ -181,12 +181,27 @@ _RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
+def requests_completed_institution(label: str) -> bool:
+    """A completed-school question needs its own fact, not a current school/date."""
+    if not re.search(r"\b(?:schools?|universit(?:y|ies)|colleges?|institutions?)\b", label, re.IGNORECASE):
+        return False
+    completed = re.search(
+        r"\b(?:did\s+you\s+graduate|have\s+you\s+graduated|you\s+graduated)\s+from\b", label, re.IGNORECASE,
+    )
+    if not completed:
+        return False
+    date_request = re.search(r"\b(?:when|(?:what|which)\s+(?:date|month|year))\b", label, re.IGNORECASE)
+    return not (date_request and date_request.start() < completed.start())
+
+
 def rules_baseline(control: FieldControl) -> SlotPrediction:
     """Return the first transparent keyword match, otherwise abstain."""
     # A site's job-search box is not an application field, and "Start date
     # year" beside an employer or school belongs to that history entry, not
     # to the applicant's availability.
     text = f"{control.label} {control.placeholder}"
+    if requests_completed_institution(control.label):
+        return SlotPrediction(UNKNOWN_SLOT, 0.0)
     if re.search(r"^\s*search\b|\bsearch (?:by|for) (?:a )?(?:job|role|title|keyword)", text, re.IGNORECASE) or \
             re.search(r"^\s*(?:start|end) date (?:month|year)\b", control.label, re.IGNORECASE):
         return SlotPrediction(UNKNOWN_SLOT, 0.0)
