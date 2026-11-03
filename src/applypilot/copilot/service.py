@@ -618,7 +618,11 @@ class FormAssistant:
             # Only a human-approved, exact-context answer can resolve these
             # questions. Similarity and generated proposals never can.
             hard_blocked = job_specific_submission or bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
-            if state != "held_for_approval" and (state != "ready" or extra_site_choice) and not hard_blocked:
+            # A reviewed extra-site choice can override its profile default,
+            # while the existing legal and submission holds keep precedence.
+            if (state != "held_for_approval"
+                    and (state != "ready" or (extra_site_choice and not legal_match))
+                    and not hard_blocked):
                 saved = self.answer_bank.lookup(
                     field.field_id, question, context_key=answer_binding, choices=choices,
                 )
