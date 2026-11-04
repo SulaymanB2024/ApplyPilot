@@ -61,6 +61,15 @@ def test_terra_native_write_uses_supported_fact_and_keeps_final_action_gates(pag
            "experience": {"primary_tool": "Jira"}, "standing": {"consents": {"attestation": True}}}
     assistant = TerraFormAssistant(policy=TerraPolicy(enabled=True, max_calls_per_job=2), fact_profile=raw,
                                    worker_root=tmp_path / "model", settings=CopilotSettings(tailor_resume=False))
+    original_plan = TerraFormAssistant.plan
+    observed = []
+
+    def observe(owner, fields, *args, **kwargs):
+        plan = original_plan(owner, fields, *args, **kwargs)
+        observed.append(plan)
+        return plan
+
+    monkeypatch.setattr(TerraFormAssistant, "plan", observe)
     output = assistant.run(page, load_profile(raw), JobContext("https://example.test/job", "Example", "Engineer"),
                            settings=AutofillSettings(dry_run=False))
     assert page.locator("#name").input_value() == "Example Candidate"
@@ -68,6 +77,8 @@ def test_terra_native_write_uses_supported_fact_and_keeps_final_action_gates(pag
     assert not page.locator("#certify").is_checked()
     assert page.evaluate("window.submitCount") == 0
     assert 1 <= output["terra"]["calls"] == len(calls) <= 2
+    assert output["terra"]["completed_calls"] == len(calls)
+    assert observed
     tool = next(field for field in output["plan"]["fields"] if "collaboration tool" in field["label"])
     if expected:
         assert tool["state"] == "ready" and tool["value"] == "Jira"

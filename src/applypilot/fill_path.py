@@ -48,6 +48,4 @@ def running_fill_path_sha256() -> str:
     from applypilot import config
     from applypilot.terra_policy import load_terra_policy
 
-    code = fill_path_sha256()
-    policy = load_terra_policy(config.APP_DIR).fingerprint()
-    return hashlib.sha256((code + ":" + policy).encode()).hexdigest() if policy else code
+    return load_terra_policy(config.APP_DIR).code_pin(fill_path_sha256())

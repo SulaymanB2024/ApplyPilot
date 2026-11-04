@@ -27,6 +27,10 @@ class TerraPolicy(BaseModel):
         """An enabled model policy changes the code-and-policy qualification pin."""
         return hashlib.sha256(self.model_dump_json().encode()).hexdigest() if self.enabled else ""
 
+    def code_pin(self, code: str) -> str:
+        policy = self.fingerprint()
+        return hashlib.sha256((code + ":" + policy).encode()).hexdigest() if policy else code
+
 
 def load_terra_policy(app_dir: Path) -> TerraPolicy:
     path = Path(app_dir) / POLICY_FILENAME

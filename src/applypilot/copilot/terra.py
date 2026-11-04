@@ -26,7 +26,7 @@ class TerraFormAssistant(FormAssistant):
     """
 
     def __init__(self, *, policy: TerraPolicy, fact_profile: Mapping[str, Any],
-                 worker_root: Path, **kwargs: Any) -> None:
+                 worker_root: Path, resolvers: dict[str, CodexResolver] | None = None, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self.policy = policy
         self.worker_root = Path(worker_root)
@@ -50,7 +50,7 @@ class TerraFormAssistant(FormAssistant):
         if screening:
             self.model_facts["screening"] = screening
         self._fact_digest = digest(self.model_facts)
-        self._resolvers: dict[str, CodexResolver] = {}
+        self._resolvers = resolvers if resolvers is not None else {}
 
     def _resolver(self, job: JobContext) -> CodexResolver:
         scope = digest([job.url, self._fact_digest, self.policy.fingerprint(), running_fill_path_sha256()])
@@ -62,7 +62,8 @@ class TerraFormAssistant(FormAssistant):
             )
         return self._resolvers[scope]
 
-    def plan(self, fields: Iterable[FieldState], profile: ProfileV2, job: JobContext, **kwargs: Any) -> FormPlan:
+    def plan(self, fields: Iterable[FieldState], profile: ProfileV2, job: JobContext,
+             *, allow_model_call: bool = True, **kwargs: Any) -> FormPlan:
         observed = tuple(fields)
         plan = super().plan(observed, profile, job, **kwargs)
         if not self.policy.enabled:
@@ -89,6 +90,7 @@ class TerraFormAssistant(FormAssistant):
             return plan
         resolved = self._resolver(job).resolve_fields(
             candidates, profile=self.model_facts, job={"url": job.url, "title": job.title},
+            allow_model_call=allow_model_call,
         )
         return replace(plan, fields=tuple(
             replace(proposal, state="ready", value=resolved[proposal.field_id].value,
@@ -103,6 +105,7 @@ class TerraFormAssistant(FormAssistant):
             "enabled": self.policy.enabled, "model": self.policy.model,
             "policy_fingerprint": self.policy.fingerprint(),
             "calls": self._resolver(job).calls if self.policy.enabled else 0,
+            "completed_calls": self._resolver(job).completed_calls if self.policy.enabled else 0,
             "max_calls_per_job": self.policy.max_calls_per_job,
         }
         return output
