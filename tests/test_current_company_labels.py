@@ -115,7 +115,15 @@ def test_native_company_readback_keeps_unknown_facts_in_review(known):
             settings=AutofillSettings(dry_run=False, max_pages=1),
         )
         assert len(fields) == len(result["plan"]["fields"]) == 3
-        assert page.locator("#company").input_value() == ("Fictional Example Labs" if known else "")
+        assert page.locator("#company").input_value() == ("Fictional Example Labs" if known else ""), {
+            "discovered": [(field.label, field.section_heading, field.control_type)
+                           for field in fields if field.control_id == "company"],
+            "planned": [(field["question"], field["slot"], field["state"], field["reason"], field["value"] is not None)
+                        for field in result["plan"]["fields"] if field["selector"] == "#company"],
+            "actions": [(action["status"], action["reason"])
+                        for action in result["actions"] if action["field"]["control_id"] == "company"],
+            "blocked": result.get("blocked"),
+        }
         company_audits = [audit for audit in result["final_audits"] if audit["field"]["control_id"] == "company"]
         assert len(company_audits) == int(known)
         assert all(audit["status"] == "filled" for audit in company_audits)
