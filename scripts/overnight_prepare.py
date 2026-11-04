@@ -116,6 +116,17 @@ def stop_child(child: subprocess.Popen) -> None:
             pass
 
 
+def cycle_arguments(session: Path) -> list[str]:
+    """A corrective retry applies only to the first successful cycle."""
+    options = json.loads((session / "session.json").read_text())
+    state_path = session / "status.json"
+    state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    arguments = ["applypilot", "autopilot", "run", "--prepare-only"]
+    if options.get("retry_failed_cycle") and not state.get("failed_retry_consumed"):
+        arguments += ["--retry-failed-cycle", options["retry_failed_cycle"]]
+    return arguments
+
+
 def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
     """A child retains the lock and its own deadline if the supervisor dies."""
     if os.getpgrp() != os.getpid():
@@ -144,7 +155,7 @@ def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
     signal.signal(signal.SIGINT, interrupt)
     watcher = threading.Thread(target=watch, daemon=True)
     watcher.start()
-    sys.argv = ["applypilot", "autopilot", "run", "--prepare-only"]
+    sys.argv = cycle_arguments(session)
     try:
         runpy.run_module("applypilot", run_name="__main__")
     except KeyboardInterrupt:
@@ -223,6 +234,8 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
                 stop_child(child)
             child = None
             save("cycle_finished", last_exit_code=code, child_pid=None)
+            if code == 0 and options.get("retry_failed_cycle"):
+                save("cycle_finished", failed_retry_consumed=True)
             if stopped or (session / "STOP").exists():
                 save("stopped")
                 return 0
@@ -247,7 +260,13 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
 
 
 def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_gib: float,
-          max_restarts: int, resume: Path | None = None, foreground: bool = False) -> dict[str, Any]:
+          max_restarts: int, resume: Path | None = None, foreground: bool = False,
+          retry_failed_cycle: Path | None = None) -> dict[str, Any]:
+    if retry_failed_cycle is not None and (
+        resume is not None or retry_failed_cycle.is_symlink() or not retry_failed_cycle.is_file()
+        or retry_failed_cycle.resolve().parent != (app_dir.resolve() / "runs") or retry_failed_cycle.suffix != ".json"
+    ):
+        raise ValueError("failed retry requires this app's run JSON in a new session")
     root = app_dir.resolve() / "overnight"
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     if resume:
@@ -265,6 +284,7 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
             "app_dir": str(app_dir.resolve()), "deadline": time.time() + hours * 3600,
             "interval_seconds": interval_minutes * 60, "minimum_free_gib": minimum_free_gib,
             "max_restarts": max_restarts, "mode": "prepare_only",
+            **({"retry_failed_cycle": str(retry_failed_cycle.resolve())} if retry_failed_cycle is not None else {}),
         })
     if foreground:
         options = json.loads((session / "session.json").read_text())
@@ -296,6 +316,8 @@ def main() -> int:
     parser.add_argument("--minimum-free-gib", type=float, default=5)
     parser.add_argument("--max-restarts", type=int, default=3)
     parser.add_argument("--foreground", action="store_true", help="Keep the task/container attached for the whole session.")
+    parser.add_argument("--retry-failed-cycle", type=Path,
+                        help="New session: retry zero-progress WorkflowError jobs from this saved run once.")
     parser.add_argument("--deadline", type=float, default=0)
     parser.add_argument("--lock-fd", type=int, default=-1)
     args = parser.parse_args()
@@ -312,7 +334,7 @@ def main() -> int:
             args.app_dir = APP_DIR
         result = start(args.app_dir, hours=args.hours, interval_minutes=args.interval_minutes,
                        minimum_free_gib=args.minimum_free_gib, max_restarts=args.max_restarts,
-                       resume=args.session, foreground=args.foreground)
+                       resume=args.session, foreground=args.foreground, retry_failed_cycle=args.retry_failed_cycle)
         print(json.dumps(result, sort_keys=True))
         return int(result.get("exit_code", 0))
     if args.session is None:

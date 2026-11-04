@@ -121,7 +121,7 @@ def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
     profile = load_profile(raw_profile)
     settings = CopilotSettings.load(config.APP_DIR)
     if prepare_only:
-        settings = settings.model_copy(update={"auto_submit": False})
+        settings = settings.model_copy(update={"auto_submit": False, "daily_submit_cap": 0})
     # These are the master résumé files selected by the applicant in init.
     # Generated cover letters and other documents still need their own review.
     resume = next((path for path in (config.RESUME_PDF_PATH, config.RESUME_PATH) if path.is_file()), None)

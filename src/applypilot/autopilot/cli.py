@@ -12,6 +12,10 @@ from applypilot.copilot.settings import CopilotSettings
 from applypilot.autopilot.schedule import install, uninstall
 
 autopilot_app = typer.Typer(help="Run and schedule approval-bound unattended preparation.", no_args_is_help=True)
+_FAILED_RETRY_OPTION = typer.Option(
+    None, "--retry-failed-cycle", exists=True, dir_okay=False,
+    help="Retry only zero-progress WorkflowError preparations from this app's saved run once; requires --prepare-only.",
+)
 
 
 @autopilot_app.command("enable")
@@ -86,10 +90,19 @@ def record_readiness(
 @autopilot_app.command("run")
 def run_cycle(
     prepare_only: bool = typer.Option(False, "--prepare-only", help="Queue preparations without submitting or using accounts; keep saved settings."),
+    retry_failed_cycle: Path | None = _FAILED_RETRY_OPTION,
 ) -> None:
     """Run one configured discovery-to-submit-gate cycle."""
     from applypilot.autopilot.runtime import build_runner
-    summary = build_runner(prepare_only=prepare_only).run()
+    if retry_failed_cycle is not None and not prepare_only:
+        raise typer.BadParameter("requires --prepare-only", param_hint="--retry-failed-cycle")
+    runner = build_runner(prepare_only=prepare_only)
+    try:
+        summary = runner.run(retry_failed_cycle=retry_failed_cycle) if retry_failed_cycle is not None else runner.run()
+    except ValueError as exc:
+        if retry_failed_cycle is None:
+            raise
+        raise typer.BadParameter(str(exc), param_hint="--retry-failed-cycle") from exc
     typer.echo(f"Run log: {summary.markdown_path}")
 
 

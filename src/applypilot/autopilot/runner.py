@@ -142,16 +142,27 @@ class AutopilotRunner:
         self.review = review
         self._submit = submit
         self._submitted = 0
+        self._preparation_retry = None
 
-    def run(self) -> RunSummary:
+    def run(self, *, retry_failed_cycle: Path | None = None) -> RunSummary:
         self.app_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         lock_path = self.app_dir / "autopilot.lock"
         descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+        owns_lock = False
         try:
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                owns_lock = True
             except BlockingIOError as exc:
                 raise RunAlreadyActive("autopilot cycle already running") from exc
+            if retry_failed_cycle is not None:
+                from applypilot.autopilot.failed_retry import FailedPreparationRetry
+                if self.settings.auto_submit or self.settings.daily_submit_cap != 0 or self.accounts is not None:
+                    raise ValueError("failed preparation retry requires prepare-only mode with submit off and cap zero")
+                checkpoint = json.loads((self.app_dir / "autopilot-seen.json").read_text())
+                self._preparation_retry = FailedPreparationRetry.load(
+                    self.app_dir, retry_failed_cycle, checkpoint, self._profile_digest(),
+                )
             discovered = self.discover()
             discovery = discovered if isinstance(discovered, DiscoveryBatch) else DiscoveryBatch(list(discovered))
             postings = list(discovery.postings)
@@ -160,6 +171,9 @@ class AutopilotRunner:
             for job in postings:
                 source = str(job.metadata.get("discovery_source") or "inbox")
                 stats = discovery.sources.setdefault(source, {})
+                if self._preparation_retry is not None and not self._preparation_retry.contains(job.job_id, job.url):
+                    stats["outside_failed_retry"] = int(stats.get("outside_failed_retry", 0)) + 1
+                    continue
                 if not self.score(job):
                     stats["filtered_by_criteria_or_country"] = int(stats.get("filtered_by_criteria_or_country", 0)) + 1
                     continue
@@ -192,6 +206,8 @@ class AutopilotRunner:
             return self._write_log(postings, queued, tuple(results), discovery.sources,
                                    started=started, cycle_status="complete")
         finally:
+            if owns_lock:
+                self._preparation_retry = None
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_UN)
             finally:
@@ -375,7 +391,13 @@ class AutopilotRunner:
         try:
             state = json.loads(path.read_text(encoding="utf-8"))
         except (FileNotFoundError, ValueError):
-            return False
+            return self._preparation_retry is not None
+        if self._preparation_retry is not None:
+            if not self._preparation_retry.permits(job.job_id, job.url, state, self._profile_digest()):
+                return True
+            from applypilot.workflow import WorkflowStore
+            with WorkflowStore(self.app_dir / "workflow.sqlite3") as store:
+                return not store.can_retry_failed_preparation(job.url)
         if state.get("profile_sha256") != self._profile_digest():
             return False
         settings = self.app_dir / "autopilot-sources.json"
@@ -399,6 +421,7 @@ class AutopilotRunner:
             rows = []
         now = datetime.now(UTC).timestamp()
         rows.extend({"job_id": job.job_id, "url": _canonical(job.url), "seen_at": now,
+                     **({"preparation_retry_of": self._preparation_retry.source.name} if self._preparation_retry is not None else {}),
                      **({"result": asdict(outcomes[job.job_id])} if outcomes and job.job_id in outcomes else {})}
                     for job in jobs)
         temporary = path.with_suffix(".tmp")
@@ -428,6 +451,8 @@ class AutopilotRunner:
         data = {"schema_version": "applypilot.autopilot-run.v1", "started_at": now.isoformat(),
                 "updated_at": datetime.now(UTC).isoformat(), "cycle_status": cycle_status,
                 "counts": dict(counts), "discovery": dict(discovery or {}), "jobs": [asdict(result) for result in jobs]}
+        if self._preparation_retry is not None:
+            data["preparation_retry_of"] = self._preparation_retry.source.name
         directory = self.app_dir / "runs"
         directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         stem = now.strftime("%Y%m%dT%H%M%S.%fZ")
