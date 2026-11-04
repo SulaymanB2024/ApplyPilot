@@ -1,6 +1,6 @@
 """A loaded career-search page stays held after actual native inspection."""
 
-from test_terra_autopilot_native import page as page
+from test_terra_autopilot_native import page as page  # noqa: PLC0414 - re-export the pytest fixture
 
 from applypilot.autofill import AutofillSettings
 from applypilot.autopilot.submit import _plan_reason
