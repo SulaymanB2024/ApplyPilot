@@ -179,3 +179,20 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - Python 3.11.13/Chromium 156 passed the launcher bootstrap and import/browser preflight. New-test Ruff passed; service lint retained the identical 34 inherited findings with zero new diagnostics.
 - The installed runtime advances to this published release, with application source equal to Cloud-tested `4d5b537` and no dependency changes.
 - Next: matching text can still be marked verified while a native input rejects its format/range, including an error triggered by a later answer. Engine/extension checks and synthetic regressions are in progress.
+
+## 2026-11-03: native validity and experience scope released
+
+- Matching text no longer verifies an invalid native value. Final required checkbox/radio validity is enforced after group selections; the extension stops Next on a failed check.
+- [Initial native Cloud check](https://chatgpt.com/codex/tasks/task_e_6aea73b60dbc8333a3fdf2f71bbccca1) at `b2badf1`: baseline 9 failed/7 passed, then 62 scoped passes, including all 16 initial native cases.
+- [Successor at `7059625`](https://chatgpt.com/codex/tasks/task_e_6aea7754c08c8333ac25e2d17f87f8a3): 31 passed; required-group baseline 4 failed/2 passed, experience baseline 11 failed/5 passed. The 62-case suite was not replayed.
+- Five generic duration queries retain the reviewed total. A total cannot establish Python, Rust, C++, domain, full-time or paid experience; the exact approved duration resolves only its job/question.
+- The unapproved scoped-duration form stays blank with one required unresolved; exact approval completes 1/1. Required boolean failures stop Next; a valid radio selection advances. All synthetic cases emitted zero submit events.
+- Python 3.11.15/Chromium 156 setup, generated-extension check, new-test Ruff and Node syntax passed. Source Ruff retains 17 engine/10 screening findings with zero new diagnostics.
+- The default runtime advances to this published release with application source equal to checked `7059625`; dependencies remain unchanged.
+
+## 2026-11-03: public diagnostic and remaining integration
+
+- [Tuning30/DEV28 at `a57e79c`](https://chatgpt.com/codex/tasks/task_e_6aea751c23588333811bbffd67e9673e): all 58 loads failed `ERR_CERT_AUTHORITY_INVALID` before discovery. Coverage, precision and completion are unavailable; zero controls cannot count as successful forms.
+- [Strict-TLS repair and current-source rerun](https://chatgpt.com/codex/tasks/task_e_6aea7a39adc883339c677317d18bf8e0) is running at `7059625`, using only a verified platform-provided CA and retaining native certificate validation.
+- The existing coordinator owns `autopilot/{runner,runtime}.py` and integrated-flow tests (`683774f`, intake successor `deb3f24`). Its [original focused Cloud job](https://chatgpt.com/codex/tasks/task_e_6aea78a04cd4833385eebe3229b5bae1) is live; no release yet.
+- Next: integrate checked default résumé/answer inputs and full-flow proof, then connect ready/blocked autopilot results to canonical review/history state. Only this lane publishes; no local browsers, real applications or Sealed-2 run.
