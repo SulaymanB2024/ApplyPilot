@@ -14,6 +14,7 @@ import importlib
 import json
 import os
 import signal
+import sqlite3
 import ssl
 import subprocess
 import sys
@@ -116,11 +117,23 @@ def clean_descendants() -> None:
     require(not descendants(), "owned live or defunct descendants remain")
 
 
+def require_natural_cleanup(*, seconds: float = 3) -> None:
+    """Reap dead adoptees without rescuing a broken browser/supervisor stop."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        reap_adopted()
+        if not descendants():
+            return
+        time.sleep(.05)
+    require(not descendants(), "product left owned descendants after its cleanup")
+
+
 def managed(command: list[str], *, env: dict[str, str], timeout: float = 90) -> subprocess.CompletedProcess[str]:
     child = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     try:
         out, err = child.communicate(timeout=timeout)
+        require_natural_cleanup()
     except subprocess.TimeoutExpired as exc:
         try:
             os.killpg(child.pid, signal.SIGKILL)
@@ -264,6 +277,7 @@ import json, os, re, time
 from applypilot.autopilot import runtime
 from applypilot.autofill import AutofillEngine, AutofillSettings
 from applypilot.copilot.service import detect_account_gate
+from applypilot.identity import canonical_posting_url
 from playwright.sync_api import Error
 rows=[]; selected=[]; companies=set(); counts={"greenhouse":0,"lever":0,"ashby":0}
 for job in json.loads(os.environ["APPLYPILOT_PROBE_CANDIDATES"]):
@@ -278,10 +292,9 @@ for job in json.loads(os.environ["APPLYPILOT_PROBE_CANDIDATES"]):
     contact=any(re.search(r"email|full name|first name|last name",f.label,re.I) for f in fields)
     if gate or (len(fields)>=3 and contact): break
     page.wait_for_timeout(200)
-   valid=bool(response and response.status<400 and fields and contact and not gate and not engine.discovery_gates)
-   from urllib.parse import urlsplit
-   old,new=urlsplit(job["url"]),urlsplit(page.url)
-   valid=valid and old.hostname==new.hostname and old.path.rstrip("/")==new.path.rstrip("/")
+   challenge=any(re.search(r"not a bot auto-applying|figure out the correct secret",field.label,re.I) for field in fields)
+   valid=bool(response and response.status<400 and fields and contact and not gate and not engine.discovery_gates and not challenge)
+   valid=valid and canonical_posting_url(job["url"])==canonical_posting_url(page.url)
    text=page.locator("body").inner_text(timeout=5000) if valid else ""
    rows.append({"company":job["company"],"ats":job["ats"],"controls":len(fields),"accepted":valid,"gate":gate or engine.discovery_gates})
    if valid:
@@ -303,7 +316,7 @@ print(json.dumps({"selected":selected,"validation":rows,"untrusted_authority_rej
     return value
 
 
-def seed_inbox(env: dict[str, str], selected: list[dict[str, str]], work: Path) -> None:
+def seed_inbox(env: dict[str, str], selected: list[dict[str, str]], work: Path) -> list[dict[str, Any]]:
     """Exercise both actual preview and explicit reviewed product capture."""
     for number, job in enumerate(selected):
         text = work / f"public-job-{number}.txt"
@@ -317,6 +330,8 @@ def seed_inbox(env: dict[str, str], selected: list[dict[str, str]], work: Path) 
     require(len(rows) == 9 and all(row.get("actionable", True) for row in rows), "trusted inbox is not nine actionable jobs")
     (Path(env["APPLYPILOT_DIR"]) / "autopilot-approved-criteria.txt").write_text(
         "\n".join(sorted({job["title"] for job in selected})) + "\n")
+    require(len({row["posting_id"] for row in rows}) == 9, "inbox does not preserve nine distinct posting identities")
+    return rows
 
 
 def events(directory: Path) -> list[dict[str, Any]]:
@@ -389,6 +404,7 @@ def stop(child: subprocess.Popen, folder: Path, env: dict[str, str], app_dir: Pa
     (folder / "STOP").touch(mode=0o600)
     try:
         child.wait(timeout=35)
+        require_natural_cleanup()
     except subprocess.TimeoutExpired as exc:
         try:
             os.killpg(child.pid, signal.SIGKILL)
@@ -409,12 +425,54 @@ def stop(child: subprocess.Popen, folder: Path, env: dict[str, str], app_dir: Pa
     return status
 
 
-def canonical_readback(app_dir: Path, completed: dict[str, dict[str, Any]], env: dict[str, str]) -> dict[str, Any]:
+def packet_readback(app_dir: Path, jobs: dict[str, dict[str, Any]],
+                    expected: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    """Read committed packets without spawning/killing an active supervisor."""
+    from applypilot.copilot.service import digest
+    from applypilot.identity import canonical_posting_url
+    database = app_dir / "workflow.sqlite3"
+    require(database.is_file(), "canonical preparation store is missing")
+    packets, bindings = [], set()
+    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as connection:
+        connection.row_factory = sqlite3.Row
+        for job_id, job in jobs.items():
+            require(job_id in expected and job.get("review_run_id") and job.get("review_candidate_id"),
+                    "a selected job lacks its canonical preparation packet")
+            binding = (job["review_run_id"], job["review_candidate_id"])
+            require(binding not in bindings, "two selected jobs point to the same preparation")
+            bindings.add(binding)
+            row = connection.execute(
+                "SELECT posting_id, form_review_json FROM workflow_candidates WHERE run_id=? AND candidate_id=?", binding,
+            ).fetchone()
+            require(row is not None and row["posting_id"] == job_id, "canonical job identity does not match the inbox")
+            review = json.loads(row["form_review_json"])
+            path = Path(review["packet_path"]).resolve()
+            require(path.is_relative_to(app_dir.resolve()), "preparation packet is outside the owned app directory")
+            packet = read_json(path)
+            require(packet and packet.get("schema_version") == "applypilot-autopilot-preparation-v1"
+                    and packet["run_id"] == binding[0] and packet["candidate_id"] == binding[1]
+                    and packet["submission_authorized"] is False, "canonical packet binding is missing or authorized")
+            require(review.get("packet_digest") == digest(packet) and packet["status"] == job["status"]
+                    and packet["status"] in {"ready_to_submit", "waiting"}, "durable packet content or status changed")
+            proposed_url = str((packet.get("plan") or {}).get("job", {}).get("url") or "")
+            target = expected[job_id].get("application_url") or expected[job_id].get("official_url") or ""
+            require(canonical_posting_url(proposed_url) == canonical_posting_url(target), "packet belongs to another posting URL")
+            latest = {audit["field"]["field_id"]: audit["status"] for audit in packet["final_audits"]}
+            require(sum(status == "filled" for status in latest.values()) == job["verified_fields"],
+                    "durable packet verification does not match its completed job")
+            packets.append(packet)
+    return packets
+
+
+def canonical_readback(app_dir: Path, completed: dict[str, dict[str, Any]],
+                       expected: dict[str, dict[str, Any]], env: dict[str, str]) -> dict[str, Any]:
     from applypilot.tracker.store import ApplicationTracker
     from applypilot.workflow import WorkflowStore
     database = app_dir / "workflow.sqlite3"
     require(database.is_file(), "no canonical review store was created")
-    packets, rows = [], []
+    require(set(completed) == set(expected) and len(expected) == 9, "terminal jobs do not match the selected nine")
+    packets = packet_readback(app_dir, completed, expected)
+    rows = []
     with WorkflowStore(database) as store:
         for table in ("workflow_approvals", "workflow_attempts", "workflow_submission_registry"):
             require(store.connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0,
@@ -422,10 +480,6 @@ def canonical_readback(app_dir: Path, completed: dict[str, dict[str, Any]], env:
         for run_id in sorted({job["review_run_id"] for job in completed.values() if job.get("review_run_id")}):
             cli(env, "copilot", "queue", "--run-id", run_id)
             rows.extend(store.queue(run_id))
-        for row in rows:
-            packet = read_json(Path(row["form_review"]["packet_path"]))
-            require(packet and packet["submission_authorized"] is False, "preparation packet is missing or authorized")
-            packets.append(packet)
     require((app_dir / "applypilot.db").is_file(), "tracker projection is missing")
     tracker = ApplicationTracker(app_dir / "applypilot.db")
     try:
@@ -433,17 +487,20 @@ def canonical_readback(app_dir: Path, completed: dict[str, dict[str, Any]], env:
     finally:
         tracker.connection.close()
     posting_ids = [row["posting_id"] for row in rows]
-    require(len(posting_ids) == len(set(posting_ids)), "canonical queue duplicated a posting")
-    require(set(posting_ids) <= {row["posting_id"] for row in tracked}, "tracker lost canonical queue identities")
+    require(set(posting_ids) == set(expected) and len(posting_ids) == 9, "canonical queue does not cover the selected nine")
+    tracked_ids = [row["posting_id"] for row in tracked]
+    require(set(tracked_ids) == set(expected) and len(tracked_ids) == 9, "tracker does not cover the same exact nine postings")
     require(not read_json(app_dir / "submission-ledger.json", []), "submission ledger is nonempty")
-    verified = sum(len({audit["field"]["field_id"] for audit in packet["final_audits"] if audit["status"] == "filled"}) for packet in packets)
+    verified = sum(job["verified_fields"] for job in completed.values())
     return {"packets": len(packets), "verified_fields": verified, "tracker_postings": len(tracked),
             "preparation_statuses": dict(Counter(packet["status"] for packet in packets)),
             "job_statuses": dict(Counter(job["status"] for job in completed.values()))}
 
 
 def queue_proof(repo: Path, app_dir: Path, work: Path, event_dir: Path,
-                env: dict[str, str], deadline: float) -> dict[str, Any]:
+                env: dict[str, str], deadline: float, selected: list[dict[str, Any]]) -> dict[str, Any]:
+    expected = {row["posting_id"]: row for row in selected}
+    require(len(expected) == 9, "proof requires the exact selected nine inbox identities")
     first, first_folder = launch(repo, app_dir, env, deadline, work)
     deadline = min(deadline, float(read_json(first_folder / "session.json")["deadline"]))
 
@@ -454,6 +511,9 @@ def queue_proof(repo: Path, app_dir: Path, work: Path, event_dir: Path,
 
     before_stop = wait_until(interruption_boundary, deadline=deadline,
                              message="two durable nonempty preparations and a later in-flight assistant", child=first)
+    first_two = dict([(key, job) for key, job in before_stop.items()
+                      if job.get("review_run_id") and job["verified_fields"] > 0][:2])
+    require(len(packet_readback(app_dir, first_two, expected)) == 2, "first two completed preparations are not durable")
     stopped = stop(first, first_folder, env, app_dir)
     first_logs = cycles(app_dir)
     checkpoint = completed_jobs(first_logs)
@@ -484,7 +544,7 @@ def queue_proof(repo: Path, app_dir: Path, work: Path, event_dir: Path,
     require(sum(row["event"] == "browser_open" for row in events(event_dir)) == opens, "zero-repeat cycle opened another browser")
     stop(restarted, second_folder, env, app_dir)
     require(not any(row["event"] == "guard_error" for row in events(event_dir)), "a guard boundary failed")
-    readback = canonical_readback(app_dir, completed, env)
+    readback = canonical_readback(app_dir, completed, expected, env)
     return {"recovery_qualified": True, "processed": len(completed), "remaining": 0,
             "completed_before_stop": len(checkpoint), "resumed": len(completed) - len(checkpoint),
             "no_repeat_processed": third["counts"]["processed"], "new_browser_visits": 0,
@@ -529,8 +589,8 @@ def run_proof(repo: Path, workspace: Path, revision: str, minutes: int) -> dict[
                 require(deadline - time.time() > 300, "insufficient original time for preflight and recovery")
                 preflight = native_preflight(env, candidates, url, timeout=min(1100, deadline - time.time() - 300))
             require(time.time() < deadline - 300, "preflight left insufficient original proof time")
-            seed_inbox(env, preflight["selected"], workspace)
-            result = queue_proof(repo, app_dir, workspace, event_dir, env, deadline)
+            selected = seed_inbox(env, preflight["selected"], workspace)
+            result = queue_proof(repo, app_dir, workspace, event_dir, env, deadline, selected)
             result["preflight_unavailable"] = sum(not row["accepted"] for row in preflight["validation"])
             return result
         finally:

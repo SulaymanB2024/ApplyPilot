@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 from collections import Counter
@@ -102,8 +103,11 @@ import importlib.util, os, subprocess, sys
 spec=importlib.util.spec_from_file_location("proof",sys.argv[1]);proof=importlib.util.module_from_spec(spec);spec.loader.exec_module(proof)
 proof.become_subreaper()
 parent="import subprocess,sys;subprocess.Popen([sys.executable,'-c','import time;time.sleep(30)'],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)"
-result=proof.managed([sys.executable,"-c",parent],env=dict(os.environ),timeout=10)
-assert result.returncode==0
+try:
+ proof.managed([sys.executable,"-c",parent],env=dict(os.environ),timeout=10)
+except proof.ProbeFailure as exc:
+ assert "product left owned descendants" in str(exc)
+else: raise AssertionError("destructive outer cleanup concealed a failed product stop")
 assert proof.descendants()==set()
 try: os.waitpid(-1,os.WNOHANG)
 except ChildProcessError: pass
@@ -112,3 +116,54 @@ else: raise AssertionError("owned child remained")
     result = subprocess.run([sys.executable, "-c", code, str(SCRIPT)], env=dict(os.environ),
                             capture_output=True, text=True, timeout=20, check=False)
     assert result.returncode == 0, result.stderr
+
+
+def _packet_fixture(tmp_path, *, job_id="one", token="101"):
+    from applypilot.copilot.service import digest
+    url = f"https://boards.greenhouse.io/embed/job_app?for=example&token={token}"
+    packet = {"schema_version": "applypilot-autopilot-preparation-v1", "run_id": "fixture",
+              "candidate_id": job_id, "status": "waiting", "submission_authorized": False,
+              "plan": {"job": {"url": url}},
+              "final_audits": [{"field": {"field_id": "name"}, "status": "filled"}]}
+    path = tmp_path / f"{job_id}.json"
+    path.write_text(json.dumps(packet))
+    with sqlite3.connect(tmp_path / "workflow.sqlite3") as connection:
+        connection.execute("CREATE TABLE IF NOT EXISTS workflow_candidates "
+                           "(run_id TEXT, candidate_id TEXT, posting_id TEXT, form_review_json TEXT)")
+        connection.execute("INSERT INTO workflow_candidates VALUES (?,?,?,?)", (
+            "fixture", job_id, job_id, json.dumps({"packet_path": str(path), "packet_digest": digest(packet)}),
+        ))
+    job = {"job_id": job_id, "review_run_id": "fixture", "review_candidate_id": job_id,
+           "status": "waiting", "verified_fields": 1}
+    return job, {job_id: {"application_url": url}}, path
+
+
+def test_packet_readback_rechecks_actual_file_and_preserves_safe_review(tmp_path):
+    job, expected, path = _packet_fixture(tmp_path)
+    packets = probe.packet_readback(tmp_path, {"one": job}, expected)
+    assert len(packets) == 1 and packets[0]["status"] == "waiting"
+    changed = json.loads(path.read_text())
+    changed["status"] = "ready_to_submit"
+    path.write_text(json.dumps(changed))
+    with pytest.raises(probe.ProbeFailure, match="content or status changed"):
+        probe.packet_readback(tmp_path, {"one": job}, expected)
+
+
+def test_packet_with_same_path_but_another_greenhouse_token_is_not_accepted(tmp_path):
+    job, _, _ = _packet_fixture(tmp_path)
+    expected = {"one": {"application_url": "https://boards.greenhouse.io/embed/job_app?for=example&token=202"}}
+    with pytest.raises(probe.ProbeFailure, match="another posting URL"):
+        probe.packet_readback(tmp_path, {"one": job}, expected)
+
+
+def test_two_packets_and_seven_failed_jobs_cannot_qualify_nine_job_proof(tmp_path):
+    first, expected, _ = _packet_fixture(tmp_path)
+    second, second_expected, _ = _packet_fixture(tmp_path, job_id="two", token="202")
+    expected.update(second_expected)
+    completed = {"one": first, "two": second}
+    for number in range(7):
+        key = f"failed-{number}"
+        completed[key] = {"job_id": key, "status": "failed", "verified_fields": 0}
+        expected[key] = {"application_url": f"https://jobs.lever.co/example/{key}/apply"}
+    with pytest.raises(probe.ProbeFailure, match="lacks its canonical preparation packet"):
+        probe.canonical_readback(tmp_path, completed, expected, {})
