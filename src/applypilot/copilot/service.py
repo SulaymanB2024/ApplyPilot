@@ -19,6 +19,7 @@ from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import answer_groups, SANCTIONS_FOLLOW_UP_REASON, SANCTIONS_PARENT_REASON
 from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
+from applypilot.autofill.application_scope import embedded_application_scope
 from applypilot.autofill.engine import _READ_SCRIPT, NAVIGATION_BUTTONS
 from applypilot.autofill.job_context import page_job_location
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
@@ -421,6 +422,7 @@ class FormAssistant:
         # Authentication responses are applicant-only and must not enter plans,
         # answer-bank lookups, tracker records, or logs.
         fields = [field for field in fields if not is_secret_field(field)]
+        application_scope = embedded_application_scope(fields)
         if recipe is None:
             embedded = [match_recipe(field.frame_url) for field in fields]
             matches = {item.name: item for item in embedded if item is not None}
@@ -468,6 +470,15 @@ class FormAssistant:
             if not grouped and field.section_heading and field.section_heading.casefold() not in question.casefold():
                 question = field.section_heading + ": " + question
             choices = field.options or ((field.label,) if field.control_type == "checkbox" else ())
+            if application_scope is not None and (field.frame_index, field.frame_url) not in application_scope:
+                results.append(FieldProposal(
+                    field.field_id, question, field.selector, field.frame_url, "unknown", "needs_review",
+                    "ambiguous_application_surfaces" if not application_scope else "outside_application_surface",
+                    field.required, options=choices, control_type=field.control_type,
+                    group_id=field.group_id, group_required=field.group_required,
+                    context_text=field.nearby_text, option_label=field.label, option_value=field.option_value,
+                ))
+                continue
             extra_site_choice = (field.control_type in {"text", "url", "textarea"}
                                  and bool(_OPTIONAL_PORTFOLIO_LINK.search(question)))
             answer_binding = answer_context(job.url, field)

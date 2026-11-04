@@ -20,6 +20,7 @@ from .labels import LABEL_RESOLVER_JS
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
 from .adapters import adapter_for_url
 from .bindings import FrameBindings
+from .application_scope import embedded_application_scope
 from .combobox import committed_value as committed_combobox_value
 from .combobox import committed_values as committed_combobox_values
 from .equivalents import one_offered
@@ -332,6 +333,7 @@ class AutofillEngine:
         self._static_choices: set[tuple[int, str]] = set()
         self._frame_bindings = FrameBindings(page)
         self._frame_contexts: dict[int, Any] = {}
+        self._application_scope: frozenset[tuple[int, str]] | None = None
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -341,6 +343,8 @@ class AutofillEngine:
         for index, frame in enumerate(self.page.frames):
             context = self._frame_bindings.capture_frame(frame)
             if self._frame_contexts.get(index) is not context:
+                if index == 0:
+                    self._application_scope = None
                 # Provider choices and committed location tokens belong to the
                 # document that supplied them, even when its URL is reused.
                 self._combobox_options = {key: value for key, value in self._combobox_options.items() if key[0] != index}
@@ -370,15 +374,27 @@ class AutofillEngine:
                 if field.control_type == "multi-select" and field.nearby_text.strip() in {"Select...", "Select…"}:
                     field = self._copy_field(field, nearby_text="")
                 fields.append(field)
-        return [self._copy_field(field, control_type="custom-dropdown")
+        discovered = [self._copy_field(field, control_type="custom-dropdown")
                 if field.control_type == "location-autocomplete"
                 and (field.frame_index, field.stable_key or field.field_id) in self._static_choices else field
                 for field in fields]
+        scope = embedded_application_scope(discovered)
+        if scope is not None:
+            self._application_scope = scope
+        return discovered
 
     def enumerate_options(self, fields: Sequence[FieldState]) -> list[FieldState]:
         """Actively expose options for custom dropdowns after passive discovery."""
         enriched = []
+        application_scope = embedded_application_scope(fields)
+        if application_scope is None:
+            application_scope = self._application_scope
         for field in fields:
+            if application_scope is not None and (field.frame_index, field.frame_url) not in application_scope:
+                # Host navigation can unmount an embedded application. Keep
+                # its descriptor, but never open it to collect answer choices.
+                enriched.append(field)
+                continue
             if field.control_type == "location-autocomplete" and not field.options:
                 # Options decide first: a short list present before any typing (Yes/No, a few office
                 # cities) is an ordinary combobox whatever the label says; a provider lookup shows
@@ -522,6 +538,10 @@ class AutofillEngine:
     def _write(self, field: FieldState, value: Any) -> FieldAction:
         try:
             frame = self._frame(field)
+            if self._application_scope is not None and (field.frame_index, field.frame_url) not in self._application_scope:
+                return FieldAction(field, FieldStatus.NEEDS_REVIEW,
+                                   "ambiguous_application_surfaces" if not self._application_scope else "outside_application_surface",
+                                   expected=value)
             adapter = adapter_for_url(frame.url)
             if adapter is not None:
                 if adapter.gate(frame):
