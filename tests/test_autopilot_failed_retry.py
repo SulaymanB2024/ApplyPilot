@@ -395,6 +395,27 @@ def test_stopped_resume_requires_complete_selection_before_factory(monkeypatch, 
     assert result.exit_code != 0 and "together" in result.output
 
 
+def test_stopped_cli_passes_exact_selection_to_prepare_only_runner(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from applypilot.autopilot import runtime
+    _runner_instance, _jobs, failed, session = _stopped_cycle(tmp_path)
+    calls = []
+    def build(**options):
+        assert options == {"prepare_only": True}
+        def run(**arguments):
+            calls.append(arguments)
+            return SimpleNamespace(markdown_path=tmp_path / "fictional.md")
+        return SimpleNamespace(run=run)
+    monkeypatch.setattr(runtime, "build_runner", build)
+    result = CliRunner().invoke(autopilot_app, [
+        "run", "--prepare-only", "--retry-failed-cycle", str(failed.json_path),
+        "--resume-stopped-job", "timeout", "--stopped-session", str(session),
+    ])
+    assert result.exit_code == 0, result.output
+    assert calls == [{"retry_failed_cycle": failed.json_path, "resume_stopped_job": "timeout", "stopped_session": session}]
+
+
 def test_stopped_supervisor_preserves_original_deadline_and_only_first_cycle_selection(tmp_path, monkeypatch):
     _runner_instance, _jobs, failed, original = _stopped_cycle(tmp_path)
     spec = importlib.util.spec_from_file_location("stopped_overnight", Path(__file__).parents[1] / "scripts/overnight_prepare.py")
