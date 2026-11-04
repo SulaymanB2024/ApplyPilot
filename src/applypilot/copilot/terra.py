@@ -43,6 +43,10 @@ class TerraFormAssistant(FormAssistant):
         # have explicit deterministic paths; they are never model context.
         self.model_facts = {key: value for key, value in confirmed.items()
                             if key in {"experience", "education", "availability", "certifications", "languages"}}
+        start_date = {key: value for key, value in confirmed.get("start_date", {}).items()
+                      if key in {"earliest", "notice_period_days"}}
+        if start_date:
+            self.model_facts["start_date"] = start_date
         screening = {key: value for key, value in confirmed.get("screening", {}).items()
                      if key in {"languages", "preferred_programming_language", "years_relevant_experience",
                                 "previous_employers", "timezone", "employment_type", "prior_internships",

@@ -182,6 +182,7 @@ Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md
 - Both one-call and two-call budgets passed; the follow-up resolver/bridge/measurement cases passed 43 checks. The live operational planner reached the configured Terra model and returned the supported fictional value in 9.54 seconds. Attempt and completed-response counts are separate.
 - Guarded hosted measurements accept `--terra-policy PATH` and use this same planner and code-policy pin. Preflight/reporting reuse validated cache without calling the model; automatic and approval phases share the job budget. The default benchmark and frozen key behavior are unchanged. Use fresh prediction storage and preserve the informed-99%-then-independent-Sealed-2 order.
 - Actual attempt and completed-response counts are retained in each canonical preparation packet, so a configured model or failed subprocess cannot be mistaken for a working live integration. The review-queue preservation case passed separately.
+- Confirmed availability now reaches Terra from both legacy and typed profiles; typed start-date notes remain excluded. The typed case failed before the fix; the focused bridge, policy and resolver suite passed 46 cases after it.
 
 ## 2026-11-04: guarded preparation installed; draw-v3 published
 

@@ -35,6 +35,7 @@ MODEL_FIELD_PROFILE_SECTIONS = (
     "languages",
     "personal",
     "screening",
+    "start_date",
     "work_authorization",
 )
 MODEL_FIELD_SECRET_KEY_PARTS = ("api_key", "credential", "password", "secret", "token")
@@ -1048,11 +1049,16 @@ def _support_fact_values(profile: dict[str, Any]) -> dict[str, Any]:
 
 def _model_field_profile(profile: dict[str, Any]) -> dict[str, Any]:
     """Return the non-secret profile sections allowed into field-model calls."""
-    return {
+    result = {
         section: _without_model_secrets(profile.get(section, {}))
         for section in MODEL_FIELD_PROFILE_SECTIONS
         if profile.get(section) not in (None, "", [], {})
     }
+    if "start_date" in result:
+        start_date = result["start_date"] if isinstance(result["start_date"], dict) else {}
+        result["start_date"] = {key: value for key, value in start_date.items()
+                                if key in {"earliest", "notice_period_days"}}
+    return result
 
 
 def _without_model_secrets(value: Any) -> Any:
