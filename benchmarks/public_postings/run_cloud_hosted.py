@@ -79,7 +79,11 @@ def mirror_snapshot(cert: Path, receipt: dict) -> tuple[Path, str]:
     command(["openssl", "verify", "-check_ss_sig", "-CAfile", "/etc/ssl/certs/ca-certificates.crt", str(cert)])
     fingerprint = command(["openssl", "x509", "-in", str(cert), "-noout", "-fingerprint", "-sha256"]).decode().strip().split("=", 1)[1]
     major = int(receipt["chromium"].split(".")[0])
-    nss = Path.home() / (".local/share/pki/nssdb" if major >= 146 else ".pki/nssdb")
+    legacy = Path.home() / ".pki/nssdb"
+    # Chromium 146+ retains an existing legacy store even when the modern
+    # location also exists. Importing into the other store cannot fix TLS.
+    # https://chromium.googlesource.com/chromium/src/+/main/docs/linux/cert_management.md
+    nss = legacy if major < 146 or legacy.exists() else Path.home() / ".local/share/pki/nssdb"
     require((nss / "cert9.db").is_file(), "the active Chromium NSS database must already exist")
     nickname = f"ApplyPilotCloud-{os.getpid()}"
     receipt["mirrored_public_root"] = {"subject": subject, "fingerprint_sha256": fingerprint, "nss": str(nss)}
