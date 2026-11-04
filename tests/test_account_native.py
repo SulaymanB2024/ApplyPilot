@@ -15,20 +15,46 @@ from applypilot.accounts import AccountFlow, AccountPolicy, CredentialRecord, Fi
 from applypilot.accounts.credentials import SecretPassword, generate_password
 from applypilot.accounts.email_verify import VerificationMessage
 from applypilot.autopilot import fill_guard
+from applypilot.platforms import ReviewedSourceBinding, resolve_platform
 
 JOB = "https://employer.example/jobs/42"
 LINK = "https://employer.example/tenant/acme/verify?token=synthetic"
 RULE = VerificationLinkRule("employer.example", r"/tenant/acme/verify")
 APPROVAL = {"approved": True, "job_url": JOB, "account_step_allowed": True}
 PROFILE = SimpleNamespace(contact=SimpleNamespace(email="morgan@example.test", first_name="Morgan", last_name="Example"))
+ACCOUNT_ACTIONS = tuple("https://employer.example/accounts/" + action for action in ("create", "login", "verify"))
+ACCOUNT_BINDING = resolve_platform(JOB, ReviewedSourceBinding(
+    employer_id="acme", posting_id="42", canonical_job_url=JOB, auth_urls=ACCOUNT_ACTIONS, reviewed=True,
+))
+assert ACCOUNT_BINDING is not None
 POLICY = AccountPolicy(("employer.example",), ("employer.example",), ("mail.employer.example",), (RULE,),
-                       otp_pattern=r"Code: (\d{6})", url_validator=lambda url, _phase: url == JOB or RULE.allows(url))
+                       otp_pattern=r"Code: (\d{6})", url_validator=ACCOUNT_BINDING.permits)
 APPLICATION = """<h1>Job application</h1><form data-application onsubmit="window.applicationSubmissions++;event.preventDefault()">
 <label>First name<input name=firstName></label><label>Resume<input type=file></label><button type=submit>Submit application</button>
 </form><script>window.applicationSubmissions=0</script>"""
 CREATE = """<h1>Create Account</h1><form method=post action=/accounts/create>
 <label>Email<input type=email></label><label>Password<input type=password></label>
 <label>Confirm password<input type=password></label>{terms}<button type=submit>Create Account</button></form>"""
+
+
+def test_fixture_account_policy_allows_only_reviewed_job_and_auth_destinations():
+    assert POLICY.url_validator(JOB, "application")
+    assert AccountFlow._trust(LINK, JOB, POLICY)
+    for target in ACCOUNT_ACTIONS:
+        assert POLICY.url_validator(target, "auth")
+        assert not POLICY.url_validator(target, "application")
+        assert AccountFlow._trust(target, JOB, POLICY)
+    for target in (
+        "https://other.example/accounts/create",
+        "https://employer.example/tenant/other/accounts/create",
+        "https://employer.example/accounts/create?company=other",
+        "https://employer.example/accounts/create?jobId=43",
+        "https://employer.example/accounts/create?redirect=https://other.example",
+        "https://employer.example/jobs/43",
+        "https://employer.example/tenant/other/verify?token=synthetic",
+    ):
+        assert not POLICY.url_validator(target, "auth")
+        assert not AccountFlow._trust(target, JOB, POLICY)
 
 
 class Mailbox:
@@ -98,6 +124,20 @@ def test_native_signup_link_clears_gate_persists_session_and_keeps_application_s
     page.get_by_role("button", name="Submit application").click()
     assert page.evaluate("window.applicationSubmissions") == 0
     assert fill_guard.blocked_attempts(page) == 1
+
+
+def test_native_foreign_tenant_account_action_is_rejected_before_credentials_are_filled(page, tmp_path):
+    markup = CREATE.format(terms="").replace("action=/accounts/create", "action=/tenant/other/accounts/create")
+    mount(page, markup)
+    mailbox = Mailbox()
+    flow = AccountFlow(app_dir=tmp_path, mailbox=mailbox)
+    result = flow.run(page, PROFILE, JOB, APPROVAL, account_policy=POLICY)
+    assert result.status == "account_form_scope_untrusted"
+    assert page.locator("input[type=email]").input_value() == ""
+    assert page.locator("input[type=password]").evaluate_all("inputs => inputs.every(input => input.value === '')")
+    assert flow.credentials.load("employer.example", PROFILE.contact.email).signup_submitted is False
+    assert mailbox.requests == []
+    assert not (tmp_path / "sessions").exists()
 
 
 def test_native_signup_email_otp_uses_exact_form_without_releasing_application_submit(page, tmp_path):

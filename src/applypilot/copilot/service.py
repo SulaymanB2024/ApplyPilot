@@ -215,7 +215,8 @@ def answer_context(job_url: str, field: FieldState) -> str:
 
 
 def _review_pending(profile: ProfileV2, path: str) -> bool:
-    return any(path == p or path.startswith(p + ".") or p.startswith(path + ".") for p in profile.review_required)
+    return any(path == p or path.startswith(p + ".") or p.startswith(path + ".")
+               for raw in profile.review_required for p in (raw.removeprefix("profile."),))
 
 
 def _profile_value(profile: ProfileV2, slot: str) -> Any:
@@ -534,6 +535,8 @@ class FormAssistant:
             )
             screening_answer = answer_screening_question(
                 control, profile_data, classifier=self.classifier, job_location=job.location,
+                job_description=job.description,
+                native_question=field.section_heading if grouped and field.section_heading else field.label,
             )
             # Provider suggestions do not exist during planning.  A complete,
             # reviewed profile location authorizes typing only; the engine must
@@ -742,6 +745,42 @@ class FormAssistant:
                     value, state, reason = group_answer.values[field.field_id], "ready", group_answer.reason
                 elif state != "ready":
                     value, state, reason = None, "needs_review", group_answer.reason
+            if state != "held_for_approval" and not legal_match and not job_specific_submission:
+                from applypilot.answers.employer_relationships import (
+                    standing_employer_relationship_choice, standing_international_rotation_choice,
+                )
+
+                observed_choices = choices
+                if field.control_type == "radio" and field.group_id:
+                    observed_choices = tuple(peer.label for peer in fields
+                                             if peer.frame_index == field.frame_index and peer.group_id == field.group_id
+                                             and peer.control_type == "radio")
+
+                def standing_value(key: str):
+                    return None if _review_pending(profile, "standing." + key) else getattr(profile.standing, key)
+
+                relationship_question = field.section_heading if grouped and field.section_heading else field.label or question
+                relationship = standing_employer_relationship_choice(
+                    relationship_question, employer=job.employer, options=observed_choices, control_type=field.control_type,
+                    prior_employment=standing_value("employer_prior_employment"),
+                    family_affiliation=standing_value("employer_family_affiliation"),
+                )
+                rotation = standing_international_rotation_choice(
+                    relationship_question, options=observed_choices, control_type=field.control_type,
+                    international_rotation=standing_value("employer_international_rotation"),
+                )
+                explicit_choice = relationship if relationship is not None else rotation
+                if explicit_choice is not None:
+                    confidence = 1.0
+                    slot = "standing.employer_relationship" if relationship is not None else "standing.employer_international_rotation"
+                    reason = "explicit standing employer relationship answer" if relationship is not None else "explicit standing international rotation answer"
+                    if field.control_type == "radio":
+                        value = explicit_choice == field.label
+                        state = "ready" if value else "skipped"
+                    else:
+                        value, state = explicit_choice, "ready"
+                    paths = ("employer_prior_employment", "employer_family_affiliation") if relationship is not None else ("employer_international_rotation",)
+                    source_fact_ids = tuple("standing." + path for path in paths if standing_value(path) is not None)
             # Deliverables are job-specific narrative work, not profile links.
             # Keep them in review even if broad link classification matched.
             if job_specific_submission:
@@ -842,6 +881,13 @@ class FormAssistant:
                 scope_problem = navigation.check(fields, allow_auth=gate is not None and accounts is not None)
                 if scope_problem:
                     blocked = scope_problem
+                    if (scope_problem == "application_frame_scope_changed_requires_review"
+                            and embedded_application_scope(fields) == frozenset()):
+                        # Preserve the observed, held controls for review. Do
+                        # not enumerate menus, expand history, or write into
+                        # either competing application surface.
+                        plan = self.plan(fields, profile, job)
+                        blocked = "ambiguous_application_surfaces"
                     break
                 if gate is not None:
                     account_record = account_approval if account_approval is not None else (

@@ -21,15 +21,17 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - Preserve `TerraFormAssistant` signatures, cache-only planning, per-job budget and completed-call metadata.
 - Focused pure checks locally; native browser checks in Cloud, with no GitHub Actions. Publish through the existing owner when idle.
 
-## Checkpoint
+## November 4 integration checkpoint
 
-- Isolated source implements registry (12 families), shared traversal, account-only submit guard, encrypted namespaced accounts/mail/session providers, repeated-record mapping and opt-in grounded narratives.
-- Focused results before interruption: registry/routing 237 pure PASS; accounts 41 pure PASS; filling/navigation 70 PASS; account guard 9 PASS. Native checks remain Cloud-only and unexecuted for this candidate.
-- Head `d37b0ec` imports the reviewed date helper; other implementation is uncommitted. Widget mask metadata/readback hooks are added; ambiguous dates stay held.
-- Runtime/policy, grounding proof and cancellation checks: 62 PASS; existing factory compatibility: 17 PASS/3 native deselected. Strict `prepare_only` always keeps accounts absent/submit off/cap 0.
-- Required-upload disappearance/recovery/conditional regressions independently passed 3 cases. Native upload lifecycle helper: 46 pure PASS; foreign chooser and stale completion marker regressions are included.
-- Future pin hook: `autopilot.employer_policy.execution_policy_fingerprint(app_dir)` must be included by owner773 before readiness can qualify opt-ins. `answers.grounded.validate_grounded_narrative` recomputes exact prose from authoritative typed facts/native context; new `narrative_fact_digest` preserves the separate raw-ledger `source_fact_digest` meaning.
-- Publisher181 retains release authority; routing failed without active turn id, so use shared board/ops44e for delivery. Production and frozen72a remain unchanged.
-- No real accounts/inbox/profile edits or improved coverage measurements. Setup still requires private mailbox credentials and reviewed tenant verification policy.
-- 85 new native cases collected (24 platform, 6 accounts, 10 composed execution, 45 uploads); none run locally. New-source Ruff, targeted legacy Ruff, diff check and six production JS syntax checks PASS.
-- Next: freeze/push candidate, run Cloud native qualification, integrate owner's future proof/pin hooks, then coordinate installation and a normal-gated preparation check. Coverage target remains unmeasured for this source.
+- Published base candidate `c80d058` on `codex/employer-site-support-20261104`; follow-ups use `codex/employer-coverage-followups-20261104`.
+- Cloud native qualification at c80: 119 passed / 7 failed / 126 collected. Registry, composed Terra, uploads, frame binding and Terra native checks passed.
+- Corrected six account fixtures to include their exact reviewed authentication actions; production scope checks stay strict. Added a foreign-tenant no-write regression.
+- Restored the held plan for competing embedded application surfaces, without menu, history or field mutation.
+- Added opt-in standing employer No/No/Yes fields and service reuse; old approved answers remain stored.
+- Added explicit education-level/latest-end schema, questionnaire end-date mapping, narrow graduation/enrollment/date-conflict decisions, and a generic graduate-enrollment guard.
+- Follow-up checks: 151 education/standing tests, 87 existing planner/assisted/wording tests, 18 schema/questionnaire tests and 5 existing screening tests passed. One native screening test was excluded locally.
+- New-source Ruff, targeted legacy Ruff and diff check pass. Browser checks remain Cloud-only.
+- Await owner773 proof/fingerprint hooks and reviewed ops083 preparation-context retry integration before publisher181 installs a combined cut.
+- Runtime/profile/policies/lease/deadlines remain owner-managed. Strict prepare-only keeps accounts absent, submission off and cap zero.
+- Mailbox credentials and tenant verification policies still require private setup. No improved live coverage percentage or all-site qualification is claimed.
+- Next: Cloud-qualify the corrected account/embedded paths, integrate owner cuts, install through publisher181 and verify a new normal-gated preparation cycle.

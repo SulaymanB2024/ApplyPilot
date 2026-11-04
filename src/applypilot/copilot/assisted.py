@@ -22,6 +22,7 @@ from datetime import date
 from typing import Any, Callable
 
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
+from applypilot.decide.forms.education_eligibility import is_level_specific_enrollment_question
 from applypilot.decide.forms.eeo import eeo_category
 from applypilot.profile_v2 import ProfileV2
 from applypilot.profile_v2.models import EEOPreferenceValue
@@ -125,6 +126,8 @@ class AssistedPolicy:
 
     def _derive(self, question: str, proposal: Any, profile: ProfileV2, job: Any) -> Any:
         """Tier-2 answers from his own data or the posting (review, Oct 29)."""
+        if is_level_specific_enrollment_question(question):
+            return None
         if _WORKED_HERE.search(question) and job.employer and job.employer.casefold() in question.casefold():
             worked = job.employer.casefold() in self.resume_text.casefold() or any(
                 job.employer.casefold() in item.organization.casefold() for item in profile.experience)

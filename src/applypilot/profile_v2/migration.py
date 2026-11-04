@@ -129,7 +129,13 @@ def migrate_legacy_profile(legacy: dict[str, Any]) -> ProfileV2:
             minimum_hourly=_optional_int(compensation.get("hourly_rate_min")),
         ),
         eeo=_migrate_eeo(_mapping(legacy.get("eeo_voluntary"))),
-        screening=ScreeningFacts(at_least_18=_optional_bool(_mapping(legacy.get("eligibility")).get("is_at_least_18"))),
+        screening=ScreeningFacts(
+            at_least_18=_optional_bool(_mapping(legacy.get("eligibility")).get("is_at_least_18")),
+            # Preserve only explicitly structured facts; free-text degree names
+            # and class years cannot establish current enrollment or availability.
+            current_education_level=_mapping(legacy.get("screening")).get("current_education_level"),
+            latest_end_date=_optional_date(_mapping(legacy.get("screening")).get("latest_end_date")),
+        ),
         standing=StandingAnswers.model_validate(_mapping(legacy.get("standing"))),
         review_required=review,
         derived=derived,
