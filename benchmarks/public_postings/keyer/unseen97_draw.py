@@ -40,8 +40,10 @@ PREFIX = {"greenhouse": "u97-g", "lever": "u97-l", "ashby": "u97-a"}
 COMMIT_RE = re.compile(r"[0-9a-f]{40}")
 IDENTITY_RE = re.compile(r"[a-z0-9](?:[a-z0-9 .&'_-]*[a-z0-9])?")
 TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
-INTERN_RE = re.compile(r"\b(intern|internship|co[ -]?op)\b", re.I)
-ENTRY_RE = re.compile(r"\b(new[ -]?grad(?:uate)?|entry[ -]?level|early[ -]?career|graduate|junior)\b", re.I)
+GREENHOUSE_ID_RE = re.compile(r"[0-9]+")
+UUID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+INTERN_RE = re.compile(r"\b(intern|internship|co[ -]?op)\b", re.IGNORECASE)
+ENTRY_RE = re.compile(r"\b(new[ -]?grad(?:uate)?|entry[ -]?level|early[ -]?career|graduate|junior)\b", re.IGNORECASE)
 
 
 class DrawError(ValueError):
@@ -83,6 +85,8 @@ def _manifest(doc: object) -> tuple[set[str], dict[str, str], set[tuple[str, str
             raise DrawError(f"{name} has missing provenance")
         if not isinstance(entry["employers"], list) or not isinstance(entry["aliases"], list) or not isinstance(entry["board_tokens"], list):
             raise DrawError(f"{name} manifest collections must be lists")
+        if not entry["employers"] or not entry["board_tokens"]:
+            raise DrawError(f"{name} must provide nonempty employers and board_tokens")
         local = {_identity(value, f"{name} employer") for value in entry["employers"]}
         employers.update(local)
         for item in entry["aliases"]:
@@ -124,11 +128,12 @@ def canonical_url(value: object) -> tuple[str, str, str]:
             parts = parts[:2]
         valid = len(parts) == 2
         board, posting = (parts[0], parts[1]) if valid else ("", "")
-    if not valid or not TOKEN_RE.fullmatch(board) or not TOKEN_RE.fullmatch(posting):
+    posting_pattern = GREENHOUSE_ID_RE if ats == "greenhouse" else UUID_RE
+    if not valid or not TOKEN_RE.fullmatch(board) or not posting_pattern.fullmatch(posting):
         raise DrawError("url is not an unambiguous direct ATS job identity")
-    board = board.casefold()
+    board_identity = board.casefold()
     canonical = urlunsplit(("https", HOSTS[ats], "/" + "/".join((board, "jobs", posting) if ats == "greenhouse" else (board, posting)), "", ""))
-    return ats, board, canonical
+    return ats, board_identity, canonical
 
 
 def _tier(title: str) -> int:
@@ -176,10 +181,16 @@ def draw(pool_doc: object, manifest_doc: object) -> dict:
                      "title": row["title"], "url": url, "source_repo": row["source_repo"],
                      "source_commit": row["source_commit"], "tier": _tier(row["title"])}
         previous = unique.get(url)
-        if previous is not None and previous != candidate:
-            raise DrawError("one canonical URL has conflicting normalized metadata")
+        if previous is not None:
+            metadata = ("ats", "employer", "display_employer", "title", "url", "tier")
+            if any(previous[field] != candidate[field] for field in metadata):
+                raise DrawError("one canonical URL has conflicting normalized metadata")
+            source_priority = {repo: index for index, repo in enumerate(SOURCE_REPOS)}
+            candidate = min((previous, candidate), key=lambda item: source_priority[item["source_repo"]])
         unique[url] = candidate
 
+    seed_urls = sorted(unique)
+    seed = hashlib.sha256("\n".join(seed_urls).encode()).hexdigest()[:16]
     taken: set[str] = set()
     eligible: dict[str, list[dict]] = {ats: [] for ats in ATS_ORDER}
     for ats in ATS_ORDER:
@@ -190,9 +201,6 @@ def draw(pool_doc: object, manifest_doc: object) -> dict:
         for employer, rows in by_employer.items():
             eligible[ats].append(min(rows, key=lambda item: (item["tier"], item["url"])))
         taken.update(by_employer)
-    seed_urls = sorted(row["url"] for rows in eligible.values() for row in rows)
-    seed = hashlib.sha256("\n".join(seed_urls).encode()).hexdigest()[:16]
-
     result = {"rule": "unseen97-draw-v1", "primary_count": PRIMARY_COUNT, "seed": seed,
               "sources": [{"repo": repo, "commit": pinned[repo]} for repo in SOURCE_REPOS], "ats": {}}
     for ats in ATS_ORDER:
