@@ -26,7 +26,7 @@ _GENERAL_EXPERIENCE_WORDS = frozenset([
     "do", "you", "your", "have", "had", "has", "total", "overall", "relevant", "related", "professional", "work",
     "working", "career", "cumulative", "please", "select", "choose",
     "enter", "provide", "state", "specify", "indicate", "required", "optional", "employment", "history",
-    "background", "screening", "information", "general",
+    "background", "screening", "information", "general", "in",
 ])
 
 

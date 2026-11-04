@@ -33,6 +33,7 @@ def _assistant(bank=None):
     "Years of experience",
     "Please select your total professional years of experience",
     "What is your overall number of years of work experience?",
+    "How many years of experience do you have in total?",
 ])
 def test_general_experience_questions_keep_the_reviewed_total(question):
     answer = _assistant().plan([_field(question)], _profile(), JOB).fields[0]
