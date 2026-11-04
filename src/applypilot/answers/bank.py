@@ -7,8 +7,8 @@ This package is licensed under the GNU Affero General Public License v3.0.
 
 from __future__ import annotations
 
-import json
 import hashlib
+import json
 import os
 import re
 import tempfile
@@ -92,6 +92,25 @@ class AnswerBank:
         self._answers[self._key(approved.question, approved.context_key, approved.choices)] = {"value": value}
         self._save()
         return approved
+
+    def fingerprint(self) -> str:
+        """Identify the effective approved answers without exposing their values.
+
+        Use the loaded bank, rather than rereading its file: a preparation must
+        be bound to the same approved answers its assistant can actually use.
+        """
+        answers = {}
+        for key, entry in self._answers.items():
+            if not isinstance(key, str) or not isinstance(entry, dict):
+                raise TypeError("invalid approved answer entry")
+            value = entry.get("value")
+            if not isinstance(value, str) and not (
+                isinstance(value, list) and all(isinstance(item, str) for item in value)
+            ):
+                raise ValueError("invalid approved answer value")
+            answers[key] = {"value": value}
+        payload = json.dumps(answers, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(payload.encode()).hexdigest()
 
     def _save(self) -> None:
         if self.path is None:

@@ -145,6 +145,10 @@ class AutopilotRunner:
         self._submit = submit
         self._submitted = 0
         self._preparation_retry = None
+        self._cycle_lock_owned = False
+        self._preparation_snapshots: dict[tuple[str, str], Any] = {}
+        self._preparation_upgrades: dict[tuple[str, str], tuple[Mapping[str, Any], str]] = {}
+        self._active_preparation: tuple[tuple[str, str], Any] | None = None
 
     def run(self, *, retry_failed_cycle: Path | None = None, resume_stopped_job: str | None = None,
             stopped_session: Path | None = None) -> RunSummary:
@@ -158,6 +162,9 @@ class AutopilotRunner:
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 owns_lock = True
+                self._cycle_lock_owned = True
+                self._preparation_snapshots.clear()
+                self._preparation_upgrades.clear()
             except BlockingIOError as exc:
                 raise RunAlreadyActive("autopilot cycle already running") from exc
             if retry_failed_cycle is not None:
@@ -199,7 +206,17 @@ class AutopilotRunner:
             self._write_log(postings, queued, (), discovery.sources, started=started, cycle_status="running")
             try:
                 for job in queued:
-                    results.append(self._process(job))
+                    key = (job.job_id, _canonical(job.url))
+                    snapshot = self._capture_preparation_context(job) if self._preparation_retry is None else None
+                    if key in self._preparation_upgrades and not self._claim_preparation_context(job, snapshot):
+                        continue  # Changed or newly uncertain inputs wait for a later cycle.
+                    if snapshot is not None:
+                        self._preparation_snapshots[key] = snapshot
+                    self._active_preparation = (key, snapshot) if snapshot is not None else None
+                    try:
+                        results.append(self._process(job))
+                    finally:
+                        self._active_preparation = None
                     # The seen checkpoint contains this terminal result, never
                     # unprocessed jobs. The run log follows the same progress.
                     self._record_seen([job], outcomes={job.job_id: results[-1]})
@@ -214,6 +231,9 @@ class AutopilotRunner:
         finally:
             if owns_lock:
                 self._preparation_retry = None
+                self._cycle_lock_owned = False
+                self._preparation_snapshots.clear()
+                self._preparation_upgrades.clear()
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_UN)
             finally:
@@ -225,7 +245,11 @@ class AutopilotRunner:
         from applypilot.workflow import WorkflowError
 
         try:
-            documents, assistant = self._preparation_documents(job)
+            active = self._active_preparation
+            if active is not None and active[0] == (job.job_id, _canonical(job.url)):
+                documents, assistant = active[1].documents, active[1].assistant
+            else:
+                documents, assistant = self._preparation_documents(job)
         except (WorkflowError, OSError, ValueError, TypeError, KeyError, AttributeError):
             return self._result(job, "waiting", "material_replacement_requires_review")
         # The applicant's standing rule: an account may be created for any job
@@ -499,7 +523,69 @@ class AutopilotRunner:
                             or readiness.state(self.app_dir, ats).get("enabled") is not True)
                 except (OSError, ValueError, TypeError, KeyError, AttributeError):
                     pass  # Unreadable or uncertain readiness never releases a job.
+        return not self._preparation_upgrade(job, state, latest)
+
+    def _capture_preparation_context(self, job: Posting) -> Any | None:
+        """Capture actual inputs before processing; missing boundaries fail closed."""
+        from applypilot.autopilot.preparation_context import snapshot
+
+        try:
+            documents, assistant = self._preparation_documents(job)
+            return snapshot(app_dir=self.app_dir, profile_sha256=self._profile_digest(), profile=self.profile,
+                            assistant=assistant, documents=documents)
+        except (ImportError, OSError, RuntimeError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+            # Context retries are optional. In particular an older build may
+            # not yet expose the explicit, app-dir-bound effective fill pin.
+            return None
+
+    def _preparation_upgrade(self, job: Posting, state: Mapping[str, Any], latest: Mapping[str, Any]) -> bool:
+        from applypilot.autopilot.preparation_context import SAFE_WAITING_REASONS, already_used, safe_history
+        from applypilot.workflow_preparation_retry import prove_unsubmitted_preparation
+
+        result = latest["result"]
+        if (result.get("status") != "waiting" or result.get("reason") not in SAFE_WAITING_REASONS
+                or latest.get("preparation_retry_of") or not safe_history(state, job)):
+            return False
+        captured = self._capture_preparation_context(job)
+        if captured is None or already_used(state, job, captured.sha256):
+            return False
+        # This proof is required even for legacy rows lacking a context digest.
+        # Absence of an old fingerprint is never evidence that history is safe.
+        if not prove_unsubmitted_preparation(self.app_dir, job=job, result=result):
+            return False
+        self._preparation_upgrades[(job.job_id, _canonical(job.url))] = (latest, captured.sha256)
         return True
+
+    def _claim_preparation_context(self, job: Posting, captured: Any | None) -> bool:
+        """Consume one upgrade atomically, under the existing cycle lock."""
+        from applypilot.autopilot.preparation_context import (
+            CLAIMS_KEY,
+            CONTEXT_KEY,
+            already_used,
+            matching_rows,
+            safe_history,
+        )
+        from applypilot.workflow_preparation_retry import prove_unsubmitted_preparation
+
+        key = (job.job_id, _canonical(job.url))
+        source, expected_context = self._preparation_upgrades[key]
+        if not self._cycle_lock_owned or captured is None or captured.sha256 != expected_context:
+            return False
+        try:
+            state = json.loads((self.app_dir / "autopilot-seen.json").read_text(encoding="utf-8"))
+            rows = matching_rows(state, job)
+            latest = max(enumerate(rows), key=lambda item: (float(item[1]["seen_at"]), item[0]))[1]
+            claims = state.get(CLAIMS_KEY, [])
+            if (state.get("profile_sha256") != self._profile_digest() or latest != source
+                    or not safe_history(state, job) or already_used(state, job, captured.sha256)
+                    or not isinstance(claims, list) or len(claims) >= 10000
+                    or not prove_unsubmitted_preparation(self.app_dir, job=job, result=latest["result"])):
+                return False
+            state[CLAIMS_KEY] = [*claims, {"job_id": job.job_id, "url": key[1], CONTEXT_KEY: captured.sha256}]
+            self._write_seen_state(state)
+            return True
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            return False
 
     def _record_seen(self, jobs: list[Posting], *, outcomes: Mapping[str, JobResult] | None = None) -> None:
         if not jobs:
@@ -509,15 +595,28 @@ class AutopilotRunner:
             old = json.loads(path.read_text(encoding="utf-8"))
             rows = list(old.get("postings", [])) if old.get("profile_sha256") == self._profile_digest() else []
         except (FileNotFoundError, ValueError):
+            old = {}
             rows = []
+        from applypilot.autopilot.preparation_context import CONTEXT_KEY
+
         now = datetime.now(UTC).timestamp()
         rows.extend({"job_id": job.job_id, "url": _canonical(job.url), "seen_at": now,
                      **({"preparation_retry_of": self._preparation_retry.source.name} if self._preparation_retry is not None else {}),
+                     **({CONTEXT_KEY: self._preparation_snapshots[(job.job_id, _canonical(job.url))].sha256}
+                        if (job.job_id, _canonical(job.url)) in self._preparation_snapshots else {}),
                      **({"result": asdict(outcomes[job.job_id])} if outcomes and job.job_id in outcomes else {})}
                     for job in jobs)
+        self._write_seen_state({**old, "profile_sha256": self._profile_digest(), "postings": rows[-10000:]})
+
+    def _write_seen_state(self, state: Mapping[str, Any]) -> None:
+        path = self.app_dir / "autopilot-seen.json"
         temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps({"profile_sha256": self._profile_digest(), "postings": rows[-10000:]}, sort_keys=True) + "\n")
-        os.chmod(temporary, 0o600)
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            os.fchmod(handle.fileno(), 0o600)
+            handle.write(json.dumps(state, sort_keys=True) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
         os.replace(temporary, path)
 
     def _write_log(self, discovered: list[Posting], queued: list[Posting], jobs: tuple[JobResult, ...],
