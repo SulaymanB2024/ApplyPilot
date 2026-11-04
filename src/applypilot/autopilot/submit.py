@@ -145,6 +145,8 @@ def _plan_reason(plan: Mapping[str, Any], final_audits: Any) -> str | None:
             # An optional essay with no approved template is the applicant's
             # to write; a conditional follow-up ("If yes, explain") stays empty.
             return "unanswered_essay"
+    if not any(field.get("state") == "ready" for field in fields):
+        return "no_verified_application_fields"
     audited = {str((audit.get("field") or {}).get("field_id", "")): str(audit.get("status", ""))
                for audit in final_audits or () if isinstance(audit, Mapping)}
     for field in fields:

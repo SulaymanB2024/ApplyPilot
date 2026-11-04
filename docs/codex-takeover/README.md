@@ -214,3 +214,9 @@ Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md
 - Python 3.11.15 Cloud bootstrap, imports and required-flag headless Chromium preflight passed with fail-keyring and `APPLYPILOT_KEYCHAIN` unset.
 - Exact focused selection `tests/test_autopilot_seen_release.py tests/test_terra_autopilot.py`: 62 collected, 62 passed in 9.21s with assertions unchanged; Ruff passed on the changed seen-release fixture and the focused diff check was clean.
 - This qualifies only the synthetic seen-release/bridge join: exact invented captures/key pairs and at least 300 synthetic claims meet the readiness contract. It makes no real submissions, model calls, ATS/readiness writes, fill-hash change, native-188 rerun, broad/public-forms claim, independent readiness-task claim or 99% claim.
+
+## 2026-11-04: require a verified application field before readiness
+
+- The real preparation cycle completed three Terra responses and 73 field readbacks. A redirected Wurl search page was incorrectly labelled ready with one unanswered optional Search control and no audits; it remains unresolved.
+- The shared post-fill guard now requires at least one ready field, then retains exact audit validation for every ready field. Search-only or wholly skipped pages cannot enter the canonical queue as ready; written and prefilled applications retain their existing checks.
+- `pytest -q tests/test_application_verification.py tests/test_autopilot_submit.py`: 74 passed. Two search-only regression cases failed on the parent; the new native regression is for Cloud. Submission code is outside the fill hash, so the frozen 72a form-filling candidate is unchanged.
