@@ -380,7 +380,13 @@ class AtsAdapter:
         for action in actions:
             old = action.field
             new = current.get((old.frame_index, old.stable_key or old.field_id))
-            if new is None or semantics(old) != semantics(new):
+            if new is not None and not engine.same_context(old, new):
+                results.append(
+                    FieldAction(
+                        old, FieldStatus.FAILED, "control_context_changed_after_other_writes", action.expected
+                    )
+                )
+            elif new is None or semantics(old) != semantics(new):
                 results.append(
                     FieldAction(
                         old, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", action.expected
