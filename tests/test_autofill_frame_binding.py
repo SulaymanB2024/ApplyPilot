@@ -218,6 +218,46 @@ def test_native_assistant_audit_refuses_same_id_sibling_prefilled_with_expected_
     assert native_page.frames[2].locator("#name").input_value() == "Morgan Example"
 
 
+@pytest.mark.parametrize("shifted", [False, True], ids=["same_context", "shifted_sibling"])
+def test_native_ats_adapter_audit_keeps_claim_in_original_context(native_page, shifted):
+    from applypilot.autofill.adapters import AtsAdapter
+
+    native_page.set_content(
+        _iframe("leading-widget", "<span>Decorative display</span>") + _iframe("intended", _name_control()),
+    )
+    intended = native_page.frames[2]
+    intended.locator("#name").wait_for(state="visible")
+    engine = AutofillEngine(native_page, AutofillSettings(dry_run=False))
+    field = next(field for field in engine.discover() if field.frame_index == 2 and field.control_id == "name")
+    claim = engine._write(field, "Morgan Example")
+    assert claim.status == FieldStatus.FILLED
+    assert intended.locator("#name").input_value() == "Morgan Example"
+    if shifted:
+        native_page.evaluate("""content => {
+          const sibling = document.createElement('iframe');
+          sibling.id = 'same-url-sibling'; sibling.srcdoc = content;
+          document.body.append(sibling);
+          document.querySelector('#leading-widget').remove();
+        }""", _name_control("Morgan Example"))
+        sibling = native_page.locator("#same-url-sibling").element_handle().content_frame()
+        assert sibling is not None
+        sibling.locator("#name").wait_for(state="visible")
+        assert native_page.frames[field.frame_index] is sibling and sibling.url == field.frame_url
+        assert sibling.locator("#name").input_value() == "Morgan Example"
+
+    audits = AtsAdapter.audit(engine, [claim])
+
+    assert len(audits) == 1
+    audit = audits[0]
+    if shifted:
+        assert audit.status == FieldStatus.FAILED
+        assert audit.field is claim.field and audit.expected == "Morgan Example"
+        assert audit.reason == "control_context_changed_after_other_writes"
+    else:
+        assert audit.status == FieldStatus.FILLED and audit.observed == "Morgan Example"
+    assert intended.locator("#name").input_value() == "Morgan Example"
+
+
 @pytest.fixture
 def binding_type():
     from applypilot.autofill.bindings import FrameBindings
