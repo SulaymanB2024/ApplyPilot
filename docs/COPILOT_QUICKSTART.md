@@ -77,6 +77,7 @@ packet survives browser shutdown in the Copilot queue and tracker:
 
 ```sh
 applypilot copilot queue --run-id RUN_ID
+applypilot copilot review --run-id RUN_ID --output /private/path/applypilot-review.html
 applypilot copilot resume-preparation --run-id RUN_ID --candidate CANDIDATE_ID \
   --snapshot /private/path/current-controls.json \
   --verification /private/path/current-first-party-verification.json \
@@ -90,6 +91,28 @@ it differs from the saved posting URL. Confirmed profile facts, eligibility,
 posting freshness and unchanged reviewed materials are checked before the
 normal form plan is saved. This step creates no approval or submission attempt.
 Continue with the normal dry-run and explicit approval below.
+
+The review page includes ready and waiting preparations. **Ready** counts
+planned field values; verified fills remain in the saved preparation's audits.
+Field holds and material reviews are listed separately. A changed answer keeps
+the job visible while its current plan is regenerated.
+
+### Review a posting's document requirements
+
+A material hold stays attached to the posting across new runs and preparations.
+For example, a combined résumé and research PDF needs both required sections.
+Use the normal material-review workflow to update that job's declared files.
+After inspecting the exact files and requirement, the applicant can record:
+
+```sh
+applypilot copilot confirm-materials --run-id RUN_ID --candidate CANDIDATE_ID \
+  --hold-id HOLD_ID --packet-digest HELD_PACKET_SHA256 \
+  --material-digest CURRENT_MATERIAL_SHA256 --confirm-contents
+```
+
+Use the hold and current material bindings from the queue/history. Changed files
+require another content review. Application approval is a separate applicant
+action after reviewing the current plan and visible dry-run.
 
 ## Start and resume one run
 
