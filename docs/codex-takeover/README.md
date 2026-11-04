@@ -6,14 +6,14 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
-**Current operation (Nov 3):** published release includes `d9a97d5`'s chip verification and `819ded1`'s restart/
-preparation-only command. [Scoped Cloud check](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6)
-passed all 36 chip/combobox/group cases; six pure runtime/CLI recovery cases passed locally. The
+**Current operation (Nov 3):** published release includes chip verification, per-job restart checkpoints,
+the qualified frame observer and a bounded preparation-only supervisor. [Scoped chip check](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6)
+passed 36; [scope/supervisor successor](https://chatgpt.com/codex/tasks/task_e_6aea9e079c748333a4a1ac447fe1644c) passed 42. The
 [full Cloud check at `49a2a6d`](https://chatgpt.com/codex/tasks/task_e_6aea97fadee083339c02b37fb0574bf5)
-finished with 1,375 passes, one optional-model skip and one stale duration assertion; focused corrections are next.
+finished with 1,375 passes, one optional-model skip and one stale duration assertion; the focused correction passed.
 The [finite Simplify queue/restart proof](https://chatgpt.com/codex/tasks/task_e_6aea9b3402b48333abf7a7cf5750268a)
 saved one packet/nine verified fields, then failed to unwind on SIGINT; forced-stop/restart qualification remains open.
-The coordinator owns frame-evidence/completion metadata. Next: integrate that qualified unit and accepted 30+DEV checks.
+Next: accepted 30+DEV checks and the actual forced-stop/restart successor. The operational coordinator owns real inbox/overnight staging.
 Sulayman explicitly chose system proof without personal-fit filtering;
 no criteria answer is pending. Submissions/accounts stay off for that preparation. No new recurring schedule.
 
@@ -262,3 +262,18 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - The real preparation-only CLI/factory saved one ready packet with nine verified fields; eight jobs remained untouched. At every observed write boundary, hard-offline canaries failed and all attached-frame counters were zero; zero submission/page/network counts.
 - SIGINT during the second assistant did not unwind within the bound; termination was required and the raw cycle remained `running` (1 processed/8 remaining). Signal delivery versus browser/adapter behavior is not diagnosed yet.
 - Resume, third-cycle, final required-completion and canonical ledger assertions were not executed. Next: the bounded process-group stop/dead-worker-status path, then actual restart from completed per-job checkpoints. This partial result is not a passed restart proof.
+
+## 2026-11-03: bounded supervisor and duration correction released
+
+- [Linux successor at `f39f72d`](https://chatgpt.com/codex/tasks/task_e_6aea9e079c748333a4a1ac447fe1644c): 42/42 passed in 29.24s, including all 17 native supervisor process/resource/deadline/stop/status cases and the scoped-duration correction.
+- The supervisor uses one process-group session, an original wall-clock deadline, bounded crash backoff and owned child cleanup. `--foreground` supports an attached Cloud task; no recurring schedule is installed.
+- Three new Ruff findings were repaired with executable mode and explicit `check=False` on the two process-state probes. Existing cached Ruff 0.17.3 rechecked all seven affected files locally in 0.09s: only the same three inherited findings remain; no dependency install or local test/browser batch.
+- The installed source advances with this release; the real Simplify inbox and any one-time production launch stay with the operational coordinator. Forced-stop/restart proof remains the launch gate.
+
+## 2026-11-03: retained frame intent and independent readbacks released
+
+- Reviewed observer candidate `920eef7` is integrated unchanged across its nine benchmark/test files; application source is unchanged. Actual ready plans and every intended/attempted resolution retain unique Frame/document identity and critical ancestors.
+- [Initial native Cloud checks](https://chatgpt.com/codex/tasks/task_e_6aea9aaaedf88333ab6dd1a192980461): 122 passed, including three actual hosted-pipeline cases. [Successor](https://chatgpt.com/codex/tasks/task_e_6aea9d498f74833383b2f3c7e82fcf78): 44 helper/counter/pin checks passed; two new race fixtures initially had no planned write and were corrected to explicit UTF-8/Resume with planned/unplanned assertions.
+- [Exact race check](https://chatgpt.com/codex/tasks/task_e_6aea9f3746d083338e2242cc0a41713c): both native upload-gate/adapter-gate cases passed in 10.26s. The same two tests failed on `ba3be0b` in 11.14s and observed a wrong same-URL Frame mutation; the successor rejects before that mutation and retains the failed attempt.
+- All current counter schemas, application/document losses, network ledgers and canaries retain their gates. Committed chips are read independently; only a singleton multi-select representation unwraps to an existing scalar key. Historical pin history is appended, input/answer keys unchanged and Sealed-2 untouched.
+- Executed automatic/after-approval completion now records required gaps, blocks and failed/missing final audits; absent output remains unknown. Next is the single accepted original30+DEV run.
