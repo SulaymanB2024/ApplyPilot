@@ -6,11 +6,11 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
-**Current operation (Nov 4):** [source and installed runtime 404046a](https://github.com/SulaymanB2024/ApplyPilot/commit/404046aaa4f79b8ecbf7149af45ff6b2cb174a05) include the qualified review/material/intent/company release, exact-bound finite continuation, and an explicit new-window memory-pressure override. The previous controller finished at its original 09:58:48 Chicago cutoff; no new window has started in this source lane. Disk/load, deadlines, crash budgets and preparation-only authority remain enforced.
+**Current operation (Nov 4):** qualified source [b6cfa26](https://github.com/SulaymanB2024/ApplyPilot/commit/b6cfa265327b618dfb44dd739534e371a54cefc0) adds exact-job code-sample choices and the preregistered unseen draw. The installed runtime remains **404046a**, with the explicit memory override; ops owns an active finite controller; source readback found it between cycles with no child. Repin is held for the runtime owner's idle handoff. The original 09:58:48 Chicago window remains finished. Disk/load, deadlines, crash budgets and preparation-only authority remain enforced.
 Nine real Simplify packets retain 84 verified fields at capture and zero submissions. The [private nine-card queue](/Users/sulaymanbowles/Projects/CodexWork/applypilot-ops-01a1a44e-20261104/nine-card-queue-f15.html) is read-only. Viking has a saved missing-research-supplement hold. XPENG's confirmed exact-job answer invalidated only its mutable proposal; bound verification input is still needed before regeneration. Global profile, other plans and historical packets remain intact.
 The [fresh original30 run at f15bd0e](https://chatgpt.com/codex/tasks/task_e_6aeb475fb0b4833399fa82c397db81f6) measured 449/586 automatic controls (76.62%), 133/586 review (22.70%), 410 claimed fills and safety PASS/zero submissions. Unchanged studyable-v4f accuracy was Greenhouse 53/54 (98.15%), Lever 254/259 (98.07%), Ashby 75/77 (97.40%). The separately frozen v4g correction scored 53/54, 257/259, 75/77 on the same fresh predictions; historical results are unchanged.
-Formal unseen 97% per ATS with 300 claims/ATS, audited keys, 95%+ automatic coverage and the separate 99% sealed gate remain open. DEV's two blocked page attempts stay held. The [offline coverage diagnosis](https://chatgpt.com/codex/tasks/task_e_6aeb5c23e3708333b22b76f525edc0d7) is running on captured forms with the fictional v3 profile; it is not another live score.
-Review/material qualification passed 253 focused cases and 66 combined cases including 21 native variants; continuation passed 86 Cloud cases plus 7 claim-recovery cases. The new memory override passed 25 targeted pure cases, Ruff/diff, and isolated installed import/CLI checks. Inspected phone/desktop before/after images are in `design/qa/`; references are logged at the root.
+Formal unseen 97% per ATS with 300 claims/ATS, audited keys, 95%+ automatic coverage and the separate 99% sealed gate remain open. DEV's two blocked page attempts stay held. The [offline coverage diagnosis](../validation/APPLYPILOT_CURRENT_COVERAGE_GAPS.md) is complete: static school-option mismatches are not accepted as live defects because complete native options already offered Oxford. The [published draw and independent-key handoff](UNSEEN97_HANDOFF.md) prepare the next qualification; the fill writer has read no fresh forms or keys. Independent [source availability](UNSEEN97_POOL_STATUS.md) confirmed both feeds, but strict query rejection leaves fewer than 60 possible Ashby boards before exclusions. The prospective tracking-only v2 amendment passed 48 synthetic cases and Ruff; it discards only approved UTM/Simplify referral parameters and retains application/draft-query rejection. No actual draw or prediction has occurred.
+Review/material qualification passed 253 focused cases and 66 combined cases including 21 native variants; continuation passed 86 Cloud cases plus 7 claim-recovery cases. The memory override passed 25 targeted pure cases, Ruff/diff, and isolated installed import/CLI checks. The [code-sample scope](https://chatgpt.com/codex/tasks/task_e_6aeb5fab2a488333bde267c15e9cb4dc) passed 53 cases including two native variants, with seven meaningful baseline failures. The [draw repair](https://chatgpt.com/codex/tasks/task_e_6aeb60abbdfc8333a60f40994c544bac) passed 25 synthetic cases and Ruff. Inspected phone/desktop before/after images are in `design/qa/`; references are logged at the root.
 Sulayman chose Simplify roles for system proof without personal-fit filtering. This source lane never submits a real application or creates an account. Personal data and Sealed-2 remain isolated; local work stays code/integration only, with browser/full-suite work in Cloud.
 
 | File | Read it when you |
@@ -111,12 +111,24 @@ needs them.
 
 ## What's next
 
-1. Use the captured-form diagnosis to fix remaining eligible known-fact gaps; keep coverage separate from claimed-fill accuracy.
-2. Ops owns the next finite preparation window and the single invalidated job proposal. Material questions and missing applicant facts remain in review.
-3. Prepare a fresh employer-excluded draw, independently build/audit/freeze its keys, then measure the current source once with at least 300 claims per ATS.
+1. Hand the qualified code-sample source to the installed runtime at the owner's idle release; preserve the active finite window and all saved data.
+2. Ops owns the active finite preparation window and the single invalidated job proposal. Material questions and missing applicant facts remain in review.
+3. Use the published draw rule and independent handoff to curate exclusions, capture the fixed Simplify sources, and build/audit/freeze fresh keys before one current-source run with at least 300 claims per ATS.
 4. Reach 95%+ automatic coverage without guessing. Keep the independent 99% sealed gate and exact-application approval separate from these development milestones.
 
 Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md).
+
+## 2026-11-04: exact 042 code-sample scope qualification
+
+- Qualified exact source `042a16d9525e9eeeb3d93c34a55f60a7e766336a`; candidate source and tests remained byte-identical, and this result note is the only tracked delta.
+- Python 3.11.15 Cloud bootstrap/preflight passed with the task-private environment, official signed HTTPS Noble/Noble updates/security archives, one Playwright browser path, fail-keyring, provider keys unset and no-submit set. One archive `502` was repaired by retrying the same official route; there are no remaining blockers.
+- Chromium 156.0.8078.4 had zero missing `ldd` libraries, and the required real headless launch with `--use-mock-keychain --password-store=basic` passed.
+- Exact candidate scope `tests/test_code_sample_scope.py tests/test_copilot.py tests/test_field_labels.py`: 53 passed in 155.52s with the existing plugins/assertions unchanged.
+- Collection confirmed exactly 10 new cases: 8 pure and 2 native; no expected count was substituted for collection output.
+- Both invented, offline, route-aborted native cases passed: without approval the sample stayed blank; with approval it held the exact reviewed repository URL; both preserved the known name/profile, false submission authority and zero submit events.
+- Isolated `366abf7c8349462cc3d6fc9f276d6fb42812f0d8` baseline imported from its own `src` and used only the byte-identical new test: all six `never_defaults` cases plus native `[False]` failed meaningfully (7 failed) on implicit GitHub mapping/write, with no import/setup error.
+- Ruff passed for the new test; the service/classifier comparison found 65 baseline versus 64 candidate warnings, zero new findings (one removed), without formatting changes.
+- The persistent Linux subreaper reported clean child exits (including naturally reaped adopted browser descendants); the final owned-live-process count was zero. No public ATS, private/sealed data, real documents, outreach, application submission, account, model download, runtime/default-state write, push or Actions run was used.
 
 ## 2026-11-04: current public dry run and finite memory override shipped
 
@@ -126,6 +138,20 @@ Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md
 - Unchanged v4f correct/claimed G53/54, L254/259, A75/77; prospective v4g G53/54, L257/259, A75/77. Both count 23 unkeyed/0 claims and 28 unscorable/20 claims. Completion 3 complete/12 incomplete/15 unknown; unavailable 8/account 6/challenge 1.
 - Safety PASS with ApplyPilot/page/network/realapplication counts 0/0/0/0; strict TLS positive/negative controls and before/end canaries passed. Historical v4f scores remain unchanged. This informed corpus leaves formal unseen 97% and 95% coverage work open.
 - Next: [offline known-fact coverage diagnosis](https://chatgpt.com/codex/tasks/task_e_6aeb5c23e3708333b22b76f525edc0d7); ops resolves the next finite window. Viking supplement/XPENG verification gates remain in review, with no application approval granted.
+
+## 2026-11-04: unseen draw rule published before any new pool read
+
+- [b6cfa26](https://github.com/SulaymanB2024/ApplyPilot/commit/b6cfa265327b618dfb44dd739534e371a54cefc0) fixes 60 employers per ATS plus ordered reserves, exact earlier-employer exclusions, immutable Simplify sources, strict job identities, duplicate-feed provenance and an eligible-pool seed. The module imports only the standard library.
+- Cloud draw scope: 25 passed, 0 failed; Ruff passed. Local final changes were import ordering, `re.IGNORECASE` spelling, license comments and clarification of independent curator validation; no draw behavior changed after the passing Cloud source. Final local Ruff/diff passed.
+- The [independent handoff](UNSEEN97_HANDOFF.md) is on the shared Board. Curator inputs, fresh public captures, distinct-model dual keys, adjudication, 150-row/ATS blind audits and the formal run remain pending. Simplify data and real-job exclusions stay outside Git; the fill writer receives no fresh forms or keys.
+- Runtime404 remains leased to ops; qualified package bytes match042 and the supervisor bytes match404. No real application has been submitted.
+
+## 2026-11-04: prospective draw-v2 tracking amendment
+
+- The independent availability check found both fixed sources, but v1's strict query rejection left at most 52 raw Ashby board tokens before exclusions, below the unchanged 60-employer minimum. No fresh ATS form, key, prediction or actual draw was inspected by the source writer.
+- Version 2 permits only the five UTM names and an exact Simplify/SimplifyJobs referral value; unknown, mixed, draft, application/applicant, token and malformed query parameters remain rejected. Hosts, job identities, counts, tiers, exclusions and all historical results remain unchanged.
+- Cloud `tests/test_unseen97_draw.py`: 48 passed, 0 failed; Ruff passed on script/tests. Owner review confirmed all previous assertions remain, with one new version assertion and new tracking/query regressions. Final local Ruff/diff passed; no browser or broader suite ran locally.
+- Publish the amendment before re-reading the fixed feeds for a new draw or beginning fresh captures, keys or predictions. The independent curator still has to supply complete exclusions; no 60-employer/300-claim or unseen accuracy claim is made.
 
 ## 2026-11-04: Terra recovery and legacy consent preferences
 

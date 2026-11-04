@@ -228,8 +228,9 @@ def test_hosted_semantic_link_prompts_use_explicit_profile_links():
 
     plan = FormAssistant().plan(fields, profile, JobContext('https://jobs.example.test/apply', 'Example', 'Engineer'))
 
-    # Keying rule 2.4: "where can we learn more about you" is his own choice, blank when optional.
-    assert [field.value for field in plan.fields] == ['https://github.com/example-candidate', None]
+    # A code example and an optional extra link each need the applicant's choice.
+    assert [field.value for field in plan.fields] == [None, None]
+    assert all(field.state == 'needs_review' for field in plan.fields)
 
 
 def test_job_specific_submission_never_uses_a_profile_link():

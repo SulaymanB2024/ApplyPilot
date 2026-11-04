@@ -197,13 +197,21 @@ def requests_completed_institution(label: str) -> bool:
     return not (date_request and date_request.start() < completed.start())
 
 
+def requests_code_sample(label: str) -> bool:
+    """A work example is an applicant choice, not a generic profile link."""
+    return bool(re.search(
+        r"\b(?:samples? of (?:your )?(?:source )?code|(?:source )?code (?:samples?|examples?))\b",
+        label, re.IGNORECASE,
+    ))
+
+
 def rules_baseline(control: FieldControl) -> SlotPrediction:
     """Return the first transparent keyword match, otherwise abstain."""
     # A site's job-search box is not an application field, and "Start date
     # year" beside an employer or school belongs to that history entry, not
     # to the applicant's availability.
     text = f"{control.label} {control.placeholder}"
-    if requests_completed_institution(control.label):
+    if requests_completed_institution(control.label) or requests_code_sample(control.label):
         return SlotPrediction(UNKNOWN_SLOT, 0.0)
     if re.search(r"^\s*search\b|\bsearch (?:by|for) (?:a )?(?:job|role|title|keyword)", text, re.IGNORECASE) or \
             re.search(r"^\s*(?:start|end) date (?:month|year)\b", control.label, re.IGNORECASE):
@@ -275,8 +283,6 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
         return SlotPrediction(UNKNOWN_SLOT, 0.0)
     if re.search(r"\bnotice\s+period\b", control.label, re.I):
         return SlotPrediction("availability.notice_period", 0.95)
-    if re.search(r"\b(?:samples? of (?:your )?code|code samples?)\b", control.label, re.I):
-        return SlotPrediction("links.github", 0.95)
     # Keying rule 2.4: another website, other or additional links, and "where can we learn more about you"
     # are the applicant's own choice (blank if optional), not his website.
     # G4a: so are additional profiles and a showcase of projects (2.4, 2.7), even when links are welcome.
