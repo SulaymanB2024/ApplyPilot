@@ -111,6 +111,19 @@ def test_pending_fact_is_removed_before_the_model_sees_it(tmp_path, monkeypatch)
     assert "Jira" not in json.dumps(requests[0]["profile_facts"])
 
 
+@pytest.mark.parametrize("typed", [False, True])
+def test_known_availability_reaches_terra_in_both_profile_schemas(tmp_path, monkeypatch, typed):
+    raw = ({"schema_version": "2.0", "start_date": {"earliest": "2027-06-01", "notes": "private-health-note"}}
+           if typed else {"availability": {"earliest_start_date": "2027-06-01"}})
+    fact = "start_date.earliest" if typed else "availability.earliest_start_date"
+    requests = model_reply(monkeypatch, value="2027-06-01", support=fact)
+    field = replace(FIELD, control_type="text", tag="input", options=(),
+                    label="Approximately when would you look to start?")
+    plan = assistant(tmp_path, raw=raw).plan([field], load_profile(raw), JOB)
+    assert (plan.fields[0].state, plan.fields[0].value) == ("ready", "2027-06-01")
+    assert "private-health-note" not in json.dumps(requests[0]["profile_facts"])
+
+
 def test_two_frames_with_the_same_css_selector_keep_distinct_identities(tmp_path, monkeypatch):
     requests = model_reply(monkeypatch)
     second = replace(FIELD, field_id="frame1-tool", frame_index=1)
