@@ -246,7 +246,13 @@ class FrameEvidence:
             frame = engine._frame(field)
         except Exception as exc:
             raise RuntimeError("field frame resolution failed") from exc
-        if frame is not self._frames[binding.document[0]].handle or not self._binding_current(field, binding):
+        return self.validate_resolution(field, frame)
+
+    def validate_resolution(self, field: Any, frame: Any) -> Any:
+        """Check each actual resolution without recording another write attempt."""
+        binding = self._binding(field)
+        if (binding is None or frame is not self._frames[binding.document[0]].handle
+                or not self._binding_current(field, binding)):
             raise RuntimeError("field frame resolution changed")
         return frame
 

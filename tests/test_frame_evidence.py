@@ -235,6 +235,37 @@ def test_same_url_frame_index_shift_is_rejected_before_resolution():
     assert engine.resolutions == 0
 
 
+def test_resolution_rejects_same_url_index_shift_after_intent_without_recounting():
+    decoration, application, sibling = Frame(), Frame(), Frame()
+    page, evidence = setup(decoration, application, sibling)
+    field = Field("2:answer", 2, application.url)
+    capture(evidence, [field])
+    engine = Engine(page)
+    assert evidence.before_write(engine, field) is application
+    detach(evidence, decoration)  # can happen during the upload guard's browser evaluations
+    shifted = engine._frame(field)
+    assert shifted is sibling  # the base engine's URL-only check still succeeds
+    with pytest.raises(RuntimeError, match="resolution changed"):
+        evidence.validate_resolution(field, shifted)
+    assert evidence.summary()["write_attempts"] == 1
+    assert evidence.summary()["unknown_roles"] == {}
+
+
+def test_freshly_captured_shifted_field_can_resolve_without_recounting_intent():
+    decoration, application, sibling = Frame(), Frame(), Frame()
+    page, evidence = setup(decoration, application, sibling)
+    field = Field("2:answer", 2, application.url)
+    capture(evidence, [field])
+    engine = Engine(page)
+    assert evidence.before_write(engine, field) is application
+    detach(evidence, decoration)
+    fresh = replace(field, field_id="1:answer", frame_index=1)
+    capture(evidence, [fresh])
+    assert evidence.validate_resolution(fresh, engine._frame(fresh)) is application
+    assert evidence.summary()["write_attempts"] == 1
+    assert_clean(evidence)
+
+
 def test_same_url_index_shift_during_discovery_cannot_create_a_binding():
     application, sibling = Frame(), Frame()
     page, evidence = setup(application, sibling)
