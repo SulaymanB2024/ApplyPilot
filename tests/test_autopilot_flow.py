@@ -88,7 +88,8 @@ def test_default_discovery_persists_and_deduplicates_the_validated_feed(tmp_path
         assert len(TrustedInbox(store).view()["jobs"]) == 1
 
 
-def test_trusted_inbox_url_correction_keeps_one_draft_and_cannot_bypass_approval(tmp_path, monkeypatch):
+@pytest.mark.parametrize("enqueue_before_correction", [True, False])
+def test_trusted_inbox_url_correction_keeps_one_draft_and_cannot_bypass_approval(tmp_path, monkeypatch, enqueue_before_correction):
     _configure(tmp_path, monkeypatch)
     config.RESUME_PATH.write_text("Fixture Candidate\nEngineer")
     (tmp_path / "autopilot-sources.json").write_text(json.dumps({"direct_ats": False}))
@@ -104,17 +105,26 @@ def test_trusted_inbox_url_correction_keeps_one_draft_and_cannot_bypass_approval
                              SimpleNamespace(status="ready_to_submit", reason=""))
 
     original = runner.discover().postings[0]
-    first = prepare(original)
+    first = prepare(original) if enqueue_before_correction else None
     current[0] = _public_release(URL.replace("/fixture/", "/fixture-new/"), "e" * 64, age_seconds=120)
     corrected = runner.discover().postings[0]
     assert corrected.url != original.url
     assert corrected.metadata["posting_id"] == original.metadata["posting_id"]
     second = prepare(corrected)
+    if first is None:
+        first = second
     assert (second["run_id"], second["candidate_id"]) == (first["run_id"], first["candidate_id"])
     with WorkflowStore(tmp_path / "workflow.sqlite3") as store, store.connection:
         rows = store.queue(first["run_id"])
         assert len(rows) == 1 and rows[0]["official_url"] == corrected.url
+        assert rows[0]["posting_id"] == corrected.metadata["posting_id"]
         store.connection.execute("UPDATE workflow_candidates SET state='authorized'")
+    tracker = ApplicationTracker(config.DB_PATH)
+    try:
+        assert len(tracker.list()) == 1
+        assert tracker.list()[0]["posting_id"] == corrected.metadata["posting_id"]
+    finally:
+        tracker.connection.close()
     current[0] = _public_release(URL.replace("/fixture/", "/fixture-newer/"), "f" * 64)
     latest = runner.discover().postings[0]
     assert latest.metadata["posting_id"] == original.metadata["posting_id"]

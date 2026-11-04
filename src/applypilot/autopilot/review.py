@@ -12,6 +12,24 @@ from applypilot.tracker.sync import refresh_tracker
 from applypilot.workflow import WorkflowStore
 
 
+def _posting_metadata(job: Any) -> dict[str, Any]:
+    """Carry the trusted inbox's preserved identity into its first workflow bind."""
+    metadata = dict(job.metadata)
+    observations = metadata.get("observations") or []
+    anchors = [metadata["posting_identity_anchor"]] if metadata.get("posting_identity_anchor") else []
+    anchors += [item["metadata"]["posting_identity_anchor"] for item in observations
+                if (item.get("metadata") or {}).get("posting_identity_anchor")]
+    decoded = [json.loads(anchor) if isinstance(anchor, str) else anchor for anchor in anchors]
+    if decoded:
+        if not all(isinstance(anchor, dict) and anchor == decoded[0] for anchor in decoded):
+            raise ValueError("conflicting preserved posting identity anchors")
+        metadata["posting_identity_anchor"] = decoded[0]
+    aliases = {str(url) for url in metadata.get("posting_url_aliases") or []}
+    aliases.update(str(item["official_url"]) for item in observations if item.get("official_url"))
+    metadata["posting_url_aliases"] = sorted(aliases)
+    return metadata
+
+
 class ReviewQueue:
     """Persist preparations only; approvals and submission remain canonical actions."""
 
@@ -46,7 +64,7 @@ class ReviewQueue:
                      "title": job.role, "requisition_id": str(job.metadata.get("requisition_id") or ""),
                      "location": str(job.metadata.get("location") or ""),
                      "description": str(job.metadata.get("description") or ""),
-                     "source": "autopilot", "metadata": dict(job.metadata)}
+                     "source": "autopilot", "metadata": _posting_metadata(job)}
         with WorkflowStore(self.app_dir / "workflow.sqlite3") as store:
             saved = store.record_autopilot_preparation(run_dir=self.run_dir, candidate=candidate, output=output,
                                                        status=result.status, reason=result.reason)

@@ -3,6 +3,7 @@
 """Unsubmitted fills survive browser shutdown in the canonical review queue."""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -218,3 +219,16 @@ def test_preparation_preserves_a_reserved_application(tmp_path, preparation):
 
     with WorkflowStore(tmp_path / "workflow.sqlite3") as store:
         assert store.connection.execute("SELECT outcome FROM workflow_submission_registry").fetchone()[0] == "reserved"
+
+
+def test_conflicting_trusted_identity_anchors_are_rejected(tmp_path, preparation):
+    queue, output, _profile, _settings = preparation
+    anchor = {"employer": JOB.employer, "role": JOB.role, "canonical_url": URL, "requisition_id": ""}
+    observations = [{"metadata": {"posting_identity_anchor": json.dumps(anchor)}},
+                    {"metadata": {"posting_identity_anchor": json.dumps({**anchor, "canonical_url": URL + "-other"})}}]
+
+    with pytest.raises(ValueError, match="conflicting preserved posting identity anchors"):
+        queue(replace(JOB, metadata={"observations": observations}), output,
+              SimpleNamespace(status="ready_to_submit", reason=""))
+
+    assert not (tmp_path / "workflow.sqlite3").exists()
