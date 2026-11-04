@@ -32,10 +32,11 @@ def write_json(path: Path, data: dict[str, Any]) -> None:
     os.replace(temporary, path)
 
 
-def resource_hold(app_dir: Path, minimum_free_gib: float, *, ignore_memory_pressure: bool = False) -> str:
+def resource_hold(app_dir: Path, minimum_free_gib: float, *, ignore_memory_pressure: bool = False,
+                  ignore_system_load: bool = False) -> str:
     if shutil.disk_usage(app_dir).free < minimum_free_gib * 1024**3:
         return "disk_space"
-    if os.getloadavg()[0] > 2 * (os.cpu_count() or 1):
+    if ignore_system_load is not True and os.getloadavg()[0] > 2 * (os.cpu_count() or 1):
         return "system_load"
     if ignore_memory_pressure is True:
         return ""
@@ -210,10 +211,9 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
                 save("waiting", next_cycle=next_cycle)
                 time.sleep(max(0, min(poll_seconds, options["deadline"] - time.time())))
                 continue
-            if options.get("ignore_memory_pressure") is True:
-                hold = resource_hold(app_dir, options["minimum_free_gib"], ignore_memory_pressure=True)
-            else:
-                hold = resource_hold(app_dir, options["minimum_free_gib"])
+            overrides = {name: True for name in ("ignore_memory_pressure", "ignore_system_load")
+                         if options.get(name) is True}
+            hold = resource_hold(app_dir, options["minimum_free_gib"], **overrides)
             if hold:
                 save("waiting_for_resources", reason=hold)
                 time.sleep(max(0, min(poll_seconds, options["deadline"] - time.time())))
@@ -318,6 +318,7 @@ def continuation_state(app_dir: Path, source: Path) -> tuple[dict[str, Any], dic
     if (interval < 60 or free_gib < 0 or due <= 0 or proof.deadline - proof.launched_at > 24 * 3600
             or any(type(value) is not int or value < 0 for value in counters) or counters[0] > 10
             or type(options.get("ignore_memory_pressure", False)) is not bool
+            or type(options.get("ignore_system_load", False)) is not bool
             or type(state.get("failed_retry_consumed", False)) is not bool
             or (options.get("retry_failed_cycle") and state.get("failed_retry_consumed") is not True)):
         raise ValueError("continuation cannot reset an invalid or unconsumed saved budget")
@@ -325,6 +326,7 @@ def continuation_state(app_dir: Path, source: Path) -> tuple[dict[str, Any], dic
                  "interval_seconds": interval, "minimum_free_gib": free_gib, "max_restarts": counters[0],
                  "mode": "prepare_only", "continued_from": str(source)}
     inherited["ignore_memory_pressure"] = options.get("ignore_memory_pressure", False)
+    inherited["ignore_system_load"] = options.get("ignore_system_load", False)
     carried = {"status": "starting", "mode": "prepare_only", "child_pid": None,
                "next_cycle": due, "failures": counters[1], "attempts": counters[2],
                "failed_retry_consumed": state.get("failed_retry_consumed", False),
@@ -336,7 +338,11 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
           max_restarts: int, resume: Path | None = None, foreground: bool = False,
           retry_failed_cycle: Path | None = None, resume_stopped_job: str | None = None,
           stopped_session: Path | None = None, continue_stopped_session: Path | None = None,
-          ignore_memory_pressure: bool = False) -> dict[str, Any]:
+          ignore_memory_pressure: bool = False, ignore_system_load: bool = False) -> dict[str, Any]:
+    if type(ignore_system_load) is not bool:
+        raise ValueError("system-load override must be an explicit boolean")
+    if ignore_system_load and resume is not None:
+        raise ValueError("set the system-load override only on a new start or exact-bound continuation")
     if type(ignore_memory_pressure) is not bool:
         raise ValueError("memory-pressure override must be an explicit boolean")
     if ignore_memory_pressure and (resume is not None or continue_stopped_session is not None):
@@ -380,12 +386,15 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
             "interval_seconds": interval_minutes * 60, "minimum_free_gib": minimum_free_gib,
             "max_restarts": max_restarts, "mode": "prepare_only",
             "ignore_memory_pressure": ignore_memory_pressure,
+            "ignore_system_load": ignore_system_load,
             **({"retry_failed_cycle": str(retry_failed_cycle.resolve())} if retry_failed_cycle is not None else {}),
             **({"resume_stopped_job": resume_stopped_job, "stopped_session": str(stopped_session.resolve())}
                if stopped_session is not None else {}),
         }
         if continued is not None:
             options, carried = continued
+            if ignore_system_load:
+                options["ignore_system_load"] = True
             write_json(session / "status.json", carried)
         write_json(session / "session.json", options)
         if continued is not None:
@@ -432,6 +441,8 @@ def main() -> int:
     parser.add_argument("--foreground", action="store_true", help="Keep the task/container attached for the whole session.")
     parser.add_argument("--ignore-memory-pressure", action="store_true",
                         help="For a new finite window, skip only memory admission; keep load and disk checks.")
+    parser.add_argument("--ignore-system-load", action="store_true",
+                        help="Skip only load admission for this finite window or exact-bound continuation; keep disk and memory checks.")
     parser.add_argument("--retry-failed-cycle", type=Path,
                         help="New session: retry zero-progress WorkflowError jobs from this saved run once.")
     parser.add_argument("--resume-stopped-job", help="New session: retry only this exact STOP-interrupted job once.")
@@ -441,6 +452,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.ignore_memory_pressure and args.command != "start":
         parser.error("--ignore-memory-pressure applies only to a new start")
+    if args.ignore_system_load and args.command != "start":
+        parser.error("--ignore-system-load applies only to a new start or exact-bound continuation")
     if args.continue_stopped_session is not None and any(
         item.split("=", 1)[0] in {"--hours", "--interval-minutes", "--minimum-free-gib", "--max-restarts", "--deadline", "--lock-fd"}
         for item in sys.argv[1:]
@@ -462,7 +475,8 @@ def main() -> int:
                        resume=args.session, foreground=args.foreground, retry_failed_cycle=args.retry_failed_cycle,
                        resume_stopped_job=args.resume_stopped_job, stopped_session=args.stopped_session,
                        continue_stopped_session=args.continue_stopped_session,
-                       ignore_memory_pressure=args.ignore_memory_pressure)
+                       ignore_memory_pressure=args.ignore_memory_pressure,
+                       ignore_system_load=args.ignore_system_load)
         print(json.dumps(result, sort_keys=True))
         return int(result.get("exit_code", 0))
     if args.session is None:
