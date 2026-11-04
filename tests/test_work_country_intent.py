@@ -35,6 +35,9 @@ PROFILE = ProfileV2.model_validate({
     "work_authorization": {"authorized": True, "countries": ["US"]},
     "relocation": {"willing": True, "destinations": ["Canada"]},
 })
+LOCATION_PROFILE = PROFILE.model_copy(update={"contact": PROFILE.contact.model_copy(update={
+    "city": "San Francisco", "region": "California",
+})})
 OPTIONS = AutofillSettings(dry_run=False, max_pages=1)
 
 
@@ -119,13 +122,10 @@ def test_intended_work_location_never_copies_home_or_relocation_facts(browser, q
              + ('role="combobox" aria-autocomplete="list" ' if autocomplete else '')
              + '><script>window.workCityEvents=[]; document.querySelector("#work-city").addEventListener('
                '"input", event => window.workCityEvents.push(event.target.value));</script>')
-    profile = PROFILE.model_copy(update={"contact": PROFILE.contact.model_copy(update={
-        "city": "San Francisco", "region": "California",
-    })})
     context, page = _open(browser, QUESTION, extra=extra)
     fields = AutofillEngine(page, OPTIONS).discover()
 
-    result = _run(page, profile=profile)
+    result = _run(page, profile=LOCATION_PROFILE)
 
     proposal = next(field for field in result["plan"]["fields"] if field["selector"] == "#work-city")
     assert proposal["state"] == "needs_review" and proposal["value"] is None
@@ -147,7 +147,7 @@ def test_exact_job_work_location_choice_is_usable_without_transferring_to_anothe
         member.field_id, member.label, "Seattle", AnswerSource.SAVED, AnswerStatus.APPROVED,
         context_key=answer_context(URL, member), choices=member.options,
     ))
-    result = _run(page, bank=bank)
+    result = _run(page, profile=LOCATION_PROFILE, bank=bank)
     assert page.locator("#work-city").input_value() == "Seattle"
     audits = [audit for audit in result["final_audits"] if audit["field"]["control_id"] == "work-city"]
     assert len(audits) == 1 and audits[0]["status"] == "filled"
@@ -155,10 +155,22 @@ def test_exact_job_work_location_choice_is_usable_without_transferring_to_anothe
     context.close()
 
     context, page = _open(browser, QUESTION, extra=extra, url="https://jobs.example.test/apply/another-job")
-    other = _run(page, bank=bank)
+    other = _run(page, profile=LOCATION_PROFILE, bank=bank)
     assert page.locator("#work-city").input_value() == ""
     assert not any(action["field"]["control_id"] == "work-city" for action in other["actions"])
     _assert_contact_filled_without_submitting(page, other)
+    context.close()
+
+
+@pytest.mark.parametrize("question", ["Current city", "Current location", "Location"])
+def test_current_residence_still_uses_the_confirmed_home_city(browser, question):
+    extra = f'<label for="work-city">{html.escape(question)}</label><input id="work-city" required>'
+    context, page = _open(browser, QUESTION, extra=extra)
+    result = _run(page, profile=LOCATION_PROFILE)
+    assert page.locator("#work-city").input_value() == "San Francisco"
+    audits = [audit for audit in result["final_audits"] if audit["field"]["control_id"] == "work-city"]
+    assert len(audits) == 1 and audits[0]["status"] == "filled"
+    _assert_contact_filled_without_submitting(page, result)
     context.close()
 
 
