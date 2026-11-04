@@ -58,7 +58,7 @@ class Assistant(FormAssistant):
         return FormPlan(job, proposals, None, "synthetic-profile")
 
 
-def run_wizard(monkeypatch, scenario="normal"):
+def run_wizard(monkeypatch, scenario="normal", *, state=None):
     page = SimpleNamespace(url=JOB.url, frames=[Frame()], step=0)
 
     class Engine:
@@ -81,7 +81,7 @@ def run_wizard(monkeypatch, scenario="normal"):
                 resume = replace(resume, label="Resume/CV reviewed.pdf", nearby_text="reviewed.pdf Uploaded")
             identifier = "second-step" if page.step else "first-step"
             fields = [FieldState(identifier, JOB.url, "#" + identifier, "input", "text", identifier, True)]
-            if not page.step or scenario != "unique-new-document":
+            if not page.step or scenario not in {"unique-new-document", "stale-before-next"}:
                 fields[:0] = [contact, resume]
             if scenario == "grounded":
                 fields.append(FieldState("narrative", JOB.url, "#why", "textarea", "textarea",
@@ -89,6 +89,9 @@ def run_wizard(monkeypatch, scenario="normal"):
             snapshot = self.bindings.capture_frame(page.frames[0])
             for field in fields:
                 self.bindings.bind(field, snapshot)
+            if scenario == "failed-context-reason" and len(self.writes) == 3 and not getattr(self, "replaced", False):
+                page.frames[0].document = object()
+                self.replaced = True
             return fields
 
         def enumerate_options(self, fields):
@@ -117,6 +120,8 @@ def run_wizard(monkeypatch, scenario="normal"):
             return FieldAction(field, FieldStatus.FILLED, "verified", expected, expected)
 
         def _open_next_tab(self, visited):
+            if not page.step and scenario == "stale-before-next":
+                page.frames[0].document = object()
             return False
 
         def _observed_page(self):
@@ -142,6 +147,8 @@ def run_wizard(monkeypatch, scenario="normal"):
     result = Assistant(settings=CopilotSettings(automatic_grounded_narratives=True)).run(page, profile, JOB, settings=AutofillSettings(
         dry_run=False, fill_all_pages=True, auto_continue=True, allow_file_uploads=True,
     ))
+    if state is not None:
+        state["next_count"] = page.step
     return result
 
 
@@ -150,7 +157,8 @@ def test_persistent_same_document_controls_converge_to_unique_current_proof(monk
     assert not result.get("blocked")
     assert _plan_reason(result["plan"], result["final_audits"]) is None
     assert len(result["audit_history"]) == 6
-    assert len(result["final_audits"]) == len(result["filled_claims"]) == 4
+    assert len(result["final_audits"]) == 4
+    assert len(result["filled_claims"]) == 6
     assert len({audit["field"]["field_id"] for audit in result["final_audits"]}) == 4
     assert result["submission_authorized"] is False
 
@@ -166,14 +174,15 @@ def test_converged_narrative_still_passes_the_strict_unique_grounded_proof_gate(
 
 
 @pytest.mark.parametrize("scenario", ["contact-fails", "resume-fails"])
-def test_latest_same_context_failure_replaces_prior_success_and_claim(monkeypatch, scenario):
+def test_latest_same_context_failure_replaces_proof_but_retains_write_claims(monkeypatch, scenario):
     result = run_wizard(monkeypatch, scenario)
     identifier = scenario.removesuffix("-fails")
     history = [audit["status"] for audit in result["audit_history"] if audit["field"]["field_id"] == identifier]
     assert history == ["filled", "failed"]
     current, = [audit for audit in result["final_audits"] if audit["field"]["field_id"] == identifier]
     assert current["status"] == "failed"
-    assert all(claim["field"]["field_id"] != identifier for claim in result["filled_claims"])
+    assert any(claim["field"]["field_id"] == identifier and claim["status"] == "filled"
+               for claim in result["filled_claims"])
     assert result["blocked"] == "write_verification_requires_review"
     assert _plan_reason(result["plan"], result["final_audits"]) == "field_not_verified"
 
@@ -192,7 +201,8 @@ def test_later_failed_write_cannot_leave_an_earlier_positive_audit_authoritative
     result = run_wizard(monkeypatch, "contact-write-fails")
     current, = [audit for audit in result["final_audits"] if audit["field"]["field_id"] == "contact"]
     assert current["status"] == "failed"
-    assert all(claim["field"]["field_id"] != "contact" for claim in result["filled_claims"])
+    original, = [claim for claim in result["filled_claims"] if claim["field"]["field_id"] == "contact"]
+    assert original["status"] == "filled" and original["observed"] == "Ada"
     assert "contact" in result["plan"]["required_unresolved"]
 
 
@@ -211,7 +221,9 @@ def test_reused_field_id_cannot_transfer_old_proof_to_another_identity(monkeypat
     proposal, = [field for field in result["plan"]["fields"] if field["field_id"] == "contact"]
     assert proposal["state"] == "needs_review" and proposal["required"]
     assert "contact" in result["plan"]["required_unresolved"]
-    assert all(claim["field"]["field_id"] != "contact" for claim in result["filled_claims"])
+    assert any(claim["field"]["field_id"] == "contact" and claim["field"]["selector"] == "#contact"
+               and claim["status"] == "filled" for claim in result["filled_claims"])
+    assert _plan_reason(result["plan"], result["final_audits"]) is not None
 
 
 def test_authorized_next_preserves_retired_proofs_when_new_document_uses_distinct_ids(monkeypatch):
@@ -225,4 +237,26 @@ def test_unconfirmed_document_transition_cannot_retire_old_positive_proofs(monke
     result = run_wizard(monkeypatch, "unexpected-document")
     assert result["blocked"] == "navigation_did_not_change_the_observed_page"
     assert all(audit["status"] == "failed" for audit in result["final_audits"])
-    assert result["filled_claims"] == []
+    assert len(result["filled_claims"]) == 3
+    assert all(claim["status"] == "filled" for claim in result["filled_claims"])
+
+
+def test_document_changed_before_next_cannot_be_laundered_by_distinct_later_ids(monkeypatch):
+    state = {}
+    result = run_wizard(monkeypatch, "stale-before-next", state=state)
+    assert state["next_count"] == 0
+    assert result["blocked"] == "write_verification_requires_review"
+    assert all(audit["status"] == "failed" for audit in result["final_audits"])
+    assert len(result["filled_claims"]) == 3
+    assert all(claim["status"] == "filled" for claim in result["filled_claims"])
+    assert result["plan"]["required_unresolved"]
+    assert _plan_reason(result["plan"], result["final_audits"]) is not None
+
+
+def test_existing_failed_native_audit_reason_survives_final_context_convergence(monkeypatch):
+    result = run_wizard(monkeypatch, "failed-context-reason")
+    assert result["blocked"] == "write_verification_requires_review"
+    assert all(audit["status"] == "failed" and audit["reason"] == "control_context_changed_after_other_writes"
+               for audit in result["final_audits"])
+    assert len(result["filled_claims"]) == 3
+    assert all(claim["status"] == "filled" for claim in result["filled_claims"])

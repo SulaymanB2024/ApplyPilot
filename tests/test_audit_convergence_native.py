@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from applypilot.autofill import AutofillSettings
+from applypilot.autofill import AutofillEngine, AutofillSettings
 from applypilot.autopilot import fill_guard
 from applypilot.autopilot.submit import _plan_reason
 from applypilot.copilot.service import FormAssistant, JobContext
@@ -103,7 +103,8 @@ def test_same_url_wizard_persistent_contacts_and_uploads_reach_unique_readiness(
     assert not result.get("blocked"), result
     assert result["plan"]["required_unresolved"] == []
     assert _plan_reason(result["plan"], result["final_audits"]) is None
-    assert len(result["final_audits"]) == len(result["filled_claims"]) == 4
+    assert len(result["final_audits"]) == 4
+    assert len(result["filled_claims"]) > len(result["final_audits"])
     assert len({audit["field"]["field_id"] for audit in result["final_audits"]}) == 4
     assert len(result["audit_history"]) > len(result["final_audits"])
     assert native_page.evaluate("window.submitCount") == 0
@@ -119,7 +120,9 @@ def test_latest_native_upload_failure_replaces_earlier_success(native_page, tmp_
     assert resume["status"] == "failed"
     assert any(field["control_type"] == "file" and field["state"] == "needs_review"
                for field in result["plan"]["fields"])
-    assert all(claim["field"]["control_type"] != "file" for claim in result["filled_claims"])
+    assert any(claim["field"]["control_type"] == "file" and claim["status"] == "filled"
+               for claim in result["filled_claims"])
+    assert _plan_reason(result["plan"], result["final_audits"]) is not None
     assert native_page.evaluate("window.submitCount") == 0
 
 
@@ -128,5 +131,63 @@ def test_same_url_replacement_document_cannot_reuse_a_verified_contact_id(native
     assert result["blocked"] == "write_verification_requires_review"
     contact, = [audit for audit in result["final_audits"] if audit["field"]["control_id"] == "first"]
     assert contact["status"] == "failed"
-    assert all(claim["field"]["control_id"] != "first" for claim in result["filled_claims"])
+    assert any(claim["field"]["control_id"] == "first" and claim["status"] == "filled"
+               for claim in result["filled_claims"])
     assert result["plan"]["required_unresolved"]
+
+
+def test_iframe_document_changed_before_next_cannot_retire_stale_proof(native_page, monkeypatch):
+    child_url = URL + "?embedded=first"
+    child_requests, writes = [], []
+    outer = f"""<!doctype html><h1>Application</h1><iframe src="{child_url}"></iframe>
+      <div id=step></div><button type=button id=next>Next</button><script>
+      window.nextCount=0;document.querySelector('#next').onclick=()=>{{
+        window.nextCount++;document.querySelector('iframe').remove();
+        document.querySelector('#step').innerHTML='<label for=email>Email</label><input id=email type=email required>';
+        document.querySelector('#next').remove();
+      }};</script>"""
+
+    def respond(route):
+        if route.request.method != "GET":
+            writes.append(route.request.url)
+            route.abort()
+        elif route.request.url == URL:
+            route.fulfill(status=200, content_type="text/html", body=outer)
+        elif route.request.url == child_url:
+            child_requests.append(True)
+            body = ('<label for=first>First name</label><input id=first required>'
+                    if len(child_requests) == 1 else '<h1>Replacement native Document</h1>')
+            route.fulfill(status=200, content_type="text/html", body=body)
+        else:
+            route.abort()
+
+    native_page.route("**/*", respond)
+    fill_guard.install(native_page)
+    native_page.goto(URL, wait_until="load")
+    staged = []
+
+    def change_native_document_before_precheck(engine, visited):
+        if not staged:
+            # This hook runs after the first native audit and before the
+            # executor's transition precheck, rather than inside advance().
+            frame = native_page.frames[1]
+            frame.goto(child_url, wait_until="domcontentloaded")
+            assert frame is native_page.frames[1] and frame.url == child_url
+            staged.append(True)
+        return False
+
+    monkeypatch.setattr(AutofillEngine, "_open_next_tab", change_native_document_before_precheck)
+    profile = ProfileV2.model_validate({"contact": {"first_name": "Ada", "email": "ada@example.test"}})
+    result = FormAssistant(settings=CopilotSettings(tailor_resume=False)).run(
+        native_page, profile, JOB, settings=AutofillSettings(dry_run=False, fill_all_pages=True, auto_continue=True),
+    )
+    assert len(child_requests) == 2 and staged
+    assert native_page.evaluate("window.nextCount") == 0
+    assert result["blocked"] == "write_verification_requires_review"
+    contact, = [audit for audit in result["final_audits"] if audit["field"]["control_id"] == "first"]
+    assert contact["status"] == "failed"
+    original, = result["filled_claims"]
+    assert original["field"]["control_id"] == "first" and original["status"] == "filled"
+    assert result["plan"]["required_unresolved"]
+    assert _plan_reason(result["plan"], result["final_audits"]) is not None
+    assert writes == [] and fill_guard.blocked_attempts(native_page) == 0

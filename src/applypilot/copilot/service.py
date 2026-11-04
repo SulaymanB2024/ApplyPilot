@@ -482,17 +482,24 @@ class _ConvergedAudits:
             self.current[identifier] = (engine, audit)
         return audit
 
-    def retire_step(self) -> None:
-        """An authorized Next preserves that step's already verified evidence."""
+    def validate_step(self) -> frozenset[int] | None:
+        """Capture positive live proofs before granting a Next transition."""
         from applypilot.autofill import FieldStatus
 
-        self.retired.update(id(audit) for _engine, audit in self.current.values() if audit.status == FieldStatus.FILLED)
+        current = self.finish()
+        if self.conflicts or any(audit.status != FieldStatus.FILLED for audit in current):
+            return None
+        return frozenset(id(audit) for audit in current if id(audit) not in self.retired)
+
+    def retire_step(self, validated: frozenset[int]) -> None:
+        """Retire only the exact proofs checked before an authorized Next."""
+        self.retired.update(validated)
 
     def finish(self) -> list[Any]:
         from applypilot.autofill import FieldAction, FieldStatus
 
         for identifier, (engine, audit) in self.current.items():
-            if id(audit) in self.retired:
+            if id(audit) in self.retired or audit.status != FieldStatus.FILLED:
                 continue
             try:
                 current = engine.same_context(audit.field, audit.field)
@@ -952,6 +959,9 @@ class FormAssistant:
         document_variants = tuple(documents)
         engine = AutofillEngine(page, options)
         actions = []
+        # Immutable write claims retain measurement evidence. Only the current
+        # final audits establish verified readiness after later mutations.
+        filled_claims = []
         audits = _ConvergedAudits()
         page_plans = []
         blocked = None
@@ -1092,6 +1102,7 @@ class FormAssistant:
                             break
                         continue
                     claims.append((field, value))
+                    filled_claims.append(asdict(action))
             else:
                 blocked = "dynamic_field_limit_requires_review"
             audit_candidates = list(claims)
@@ -1117,6 +1128,7 @@ class FormAssistant:
                                 pending_uploads.pop(old.field_id)
                                 review_after_attempt.pop(old.field_id, None)
                                 actions.append(audit)
+                                filled_claims.append(asdict(audit))
                     audit = audits.add(engine, audit)
                     if audit.status != FieldStatus.FILLED:
                         actions.append(audit)
@@ -1148,15 +1160,18 @@ class FormAssistant:
             # Every in-page tab's panel is filled before the step's Next: each tab is a pass of its own.
             if engine._open_next_tab(visited_tabs):
                 continue
+            validated = audits.validate_step()
+            if validated is None:
+                blocked = "write_verification_requires_review"
+                break
             advanced, problem = navigation.advance(engine)
             visited_tabs.clear()
             done_on_step.clear()
             if problem or not advanced:
                 blocked = problem
                 break
-            audits.retire_step()
+            audits.retire_step(validated)
         final_audits = audits.finish()
-        filled_claims = [asdict(audit) for audit in final_audits if audit.status == FieldStatus.FILLED]
         output = {"actions": [asdict(action) for action in actions], "filled_claims": filled_claims,
                   "final_audits": [asdict(audit) for audit in final_audits],
                   "audit_history": [asdict(audit) for audit in audits.history], "submission_authorized": False,
