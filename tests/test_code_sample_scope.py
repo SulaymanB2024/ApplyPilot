@@ -59,6 +59,30 @@ def test_profile_link_and_explicit_username_still_use_the_confirmed_github_fact(
     ]
 
 
+def test_legacy_consent_choices_do_not_authorize_a_code_sample_or_submission():
+    from applypilot.copilot.service import load_profile
+    from applypilot.profile_v2.models import StandingConsents
+
+    choices = {kind: True for kind in StandingConsents.model_fields}
+    profile = load_profile({
+        "personal": {"full_name": "Example Candidate", "github_url": "https://github.com/example-candidate"},
+        "standing": {"consents": choices},
+    })
+    assert profile.standing.consents.model_dump() == choices
+    fields = [
+        FieldState("recording", JOB.url, "#recording", "input", "checkbox",
+                   "I consent to my interview being recorded via BrightHire, Inc.", required=True),
+        FieldState("sample", JOB.url, "#sample", "input", "url", "Code samples", required=True),
+        FieldState("github", JOB.url, "#github", "input", "url", "GitHub profile URL"),
+    ]
+    plan = FormAssistant().plan(fields, profile, JOB)
+    assert [(field.state, field.value) for field in plan.fields] == [
+        ("ready", True), ("needs_review", None), ("ready", "https://github.com/example-candidate"),
+    ]
+    assert plan.to_dict()["required_unresolved"] == ["sample"]
+    assert plan.to_dict()["submission_authorized"] is False
+
+
 @pytest.fixture
 def native_page():
     from playwright.sync_api import sync_playwright
