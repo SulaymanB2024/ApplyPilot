@@ -365,7 +365,11 @@ class AutofillEngine:
             discovered = [FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields]
             for field in discovered:
                 self._frame_bindings.bind(field, context)
-            fields.extend(discovered)
+                # This widget display disappears when a chip commits; actual
+                # question/help text must still survive the final audit.
+                if field.control_type == "multi-select" and field.nearby_text.strip() in {"Select...", "Select…"}:
+                    field = self._copy_field(field, nearby_text="")
+                fields.append(field)
         return [self._copy_field(field, control_type="custom-dropdown")
                 if field.control_type == "location-autocomplete"
                 and (field.frame_index, field.stable_key or field.field_id) in self._static_choices else field
