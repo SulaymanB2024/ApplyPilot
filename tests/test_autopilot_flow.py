@@ -17,7 +17,7 @@ from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus
 from applypilot.autofill import FieldState
 from applypilot.autopilot import readiness, runtime
 from applypilot.autopilot.runner import AutopilotRunner, Posting
-from applypilot.autopilot.submit import SubmissionTracker
+from applypilot.autopilot.submit import SubmissionTracker, _today
 from applypilot.copilot import CopilotSettings, JobContext
 from applypilot.copilot.service import answer_context
 from applypilot.fill_path import running_fill_path_sha256
@@ -39,7 +39,7 @@ def _configure(tmp_path, monkeypatch, *, auto_submit=False):
     monkeypatch.setattr(config, "AGGREGATION_RUN_DIR", tmp_path / "aggregation-runs")
     config.PROFILE_PATH.write_text(json.dumps(PROFILE))
     (tmp_path / "autopilot-approved-criteria.txt").write_text("engineer\n")
-    CopilotSettings(auto_submit=auto_submit, daily_submit_cap=1, tailor_resume=False).save(tmp_path)
+    CopilotSettings(auto_submit=auto_submit, daily_submit_cap=2, tailor_resume=False).save(tmp_path)
 
 
 def _public_release():
@@ -234,12 +234,15 @@ def test_default_runner_completes_offline_application_and_preserves_receipt(tmp_
         elif auto_submit:
             ledger = SubmissionTracker(tmp_path)
             assert [row["status"] for row in ledger.records] == ["submit_attempted", "submitted"]
+            assert ledger.attempts_on(_today()) == 1
             assert ledger.records[1]["receipt"]["confirmation_phrase"] == "Thank you for applying"
             assert result.receipt_path and Path(result.receipt_path).is_file()
             # A fresh production assembly must retain the outcome and skip it.
             again = runtime.build_runner().run()
             assert again.jobs == ()
             assert len(snapshots) == 1
+            assert SubmissionTracker(tmp_path).attempts_on(_today()) == 1
+            assert list((tmp_path / "receipts").glob("*.png")) == [Path(result.receipt_path)]
         else:
             assert result.verified_fields == 4
             assert not (tmp_path / "receipts").exists()
