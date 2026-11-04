@@ -17,6 +17,7 @@ from applypilot.tracker.store import canonicalize_url
 
 from .credentials import CredentialRecord, CredentialStore, FileCredentialStore, generate_password
 from .email_verify import ImapMailbox, MailboxClient, VerificationLinkRule, VerificationRequest
+from .identity import normalize_account_email
 from .sessions import SessionStore
 
 
@@ -352,7 +353,7 @@ class AccountFlow:
             if not 1 <= len(emails) <= 2 or not 1 <= len(passwords) <= 2:
                 raise AccountError("account_credential_controls_ambiguous")
             for item in emails:
-                item.fill(str(profile.contact.email), timeout=_timeout(deadline))
+                item.fill(normalize_account_email(profile.contact.email), timeout=_timeout(deadline))
             for item in passwords:
                 item.fill(record.password.reveal(), timeout=_timeout(deadline))
             if kind == "create_account":
@@ -367,7 +368,8 @@ class AccountFlow:
             # Persist before the external action: uncertainty never triggers a second signup.
             record.signup_submitted = True
             record.signup_attempts += 1
-            self.credentials.save(_host(job_url), str(profile.contact.email), record, namespace=policy.tenant_namespace)
+            self.credentials.save(_host(job_url), normalize_account_email(profile.contact.email), record,
+                                  namespace=policy.tenant_namespace)
         origins = tuple("https://" + host for host in (*policy.application_hosts, *policy.auth_hosts))
         with self.guard(page, form_selector=scope["selector"], target_url=scope["target"], action=kind,
                         allowed_origins=origins):
@@ -403,9 +405,11 @@ class AccountFlow:
 
     def _run(self, page: Any, profile: Any, job_url: str, policy: AccountPolicy, deadline: float,
              *, password_policy=None) -> AccountResult:
-        host, email_address = _host(job_url), str(profile.contact.email)
-        if not re.fullmatch(r"[^\s@<>\"\\()]+@[^\s@<>\"\\()]+", email_address):
-            raise AccountError("account_contact_unavailable")
+        host = _host(job_url)
+        try:
+            email_address = normalize_account_email(profile.contact.email)
+        except ValueError:
+            raise AccountError("account_contact_unavailable") from None
         record = self.credentials.load(host, email_address, namespace=policy.tenant_namespace)
         original_state = record.state if record else None
         attempts, verified, created, mail_used = 0, False, False, False
@@ -420,7 +424,8 @@ class AccountFlow:
                 if record:
                     record.state = "active"
                     self.credentials.save(host, email_address, record, namespace=policy.tenant_namespace)
-                self.sessions.save(page.context, _host(page.url), namespace=policy.tenant_namespace)
+                self.sessions.save(page.context, _host(page.url), namespace=policy.tenant_namespace,
+                                   account_email=email_address)
                 return AccountResult("verified" if verified else "account_created" if created else "signed_in", host)
             if kind is None and not (record and record.signup_submitted and record.state == "pending"):
                 raise AccountError("account_postcondition_unconfirmed")

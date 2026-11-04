@@ -22,6 +22,7 @@ from applypilot.accounts.email_verify import (
     parse_verification_message,
     save_imap_settings,
 )
+from applypilot.accounts.identity import normalize_account_email
 from applypilot.accounts.sessions import SessionStore
 from applypilot.accounts.signup import _SURFACE, AccountFlow, AccountPolicy
 
@@ -238,18 +239,20 @@ def test_session_filters_cross_tenant_storage_and_restores_without_secret_output
                            "origins": [{"origin": "https://employer.example", "localStorage": []},
                                        {"origin": "https://other.test", "localStorage": []}]}, output)
     store = SessionStore(tmp_path)
-    path = store.save(Context(), "employer.example")
-    state = json.loads(path.read_text())
+    path = store.save(Context(), "employer.example", account_email=PROFILE.contact.email)
+    envelope = json.loads(path.read_text())
+    state = envelope["storage_state"]
     assert len(state["cookies"]) == len(state["origins"]) == 1
-    assert store.context_options("employer.example") == {"storage_state": str(path)}
+    assert store.context_options("employer.example", account_email=PROFILE.contact.email) == {"storage_state": state}
     page = SimpleNamespace(context=SimpleNamespace(add_cookies=lambda rows: state.__setitem__("restored", rows)),
                            add_init_script=lambda script: state.__setitem__("script", script))
-    assert store.restore(page, "employer.example")
+    assert store.restore(page, "employer.example", account_email=PROFILE.contact.email)
     assert state["restored"] == state["cookies"] and "location.hostname" in state["script"]
     state["cookies"][0]["domain"] = "evil.test"
-    path.write_text(json.dumps({"cookies": state["cookies"]}))
+    envelope["storage_state"] = {"cookies": state["cookies"], "origins": []}
+    path.write_text(json.dumps(envelope))
     with pytest.raises(ValueError, match="scope_invalid"):
-        store.context_options("employer.example")
+        store.context_options("employer.example", account_email=PROFILE.contact.email)
 
 
 class MemoryCredentials:
@@ -297,7 +300,13 @@ class ModelFlow(AccountFlow):
 
 
 def _flow(tmp_path, **kwargs):
-    return ModelFlow(app_dir=tmp_path, sessions=SimpleNamespace(save=lambda *_a, **_k: None), **kwargs)
+    class Sessions:
+        def __init__(self):
+            self.saved = []
+        def save(self, _context, host, *, namespace, account_email):
+            assert normalize_account_email(account_email) == account_email
+            self.saved.append((host, namespace, account_email))
+    return ModelFlow(app_dir=tmp_path, sessions=Sessions(), **kwargs)
 
 
 def test_unconfigured_mailbox_and_missing_existing_credentials_do_not_create(tmp_path):
@@ -393,16 +402,35 @@ def test_same_host_tenants_have_separate_credentials_pending_state_and_sessions(
             assert indexed_db is True
             with open(path, "w") as output:
                 json.dump({"cookies": [{"name": "session", "value": self.value, "domain": host}], "origins": []}, output)
-    sessions.save(Context("legacy"), host)
-    assert sessions.context_options(host, namespace="successfactors:Acme") == {}
-    acme_path = sessions.save(Context("Acme"), host, namespace="successfactors:Acme")
-    assert sessions.context_options(host, namespace="successfactors:Other") == {}
-    other_path = sessions.save(Context("Other"), host, namespace="successfactors:Other")
-    assert acme_path != other_path != sessions.path(host)
-    assert json.loads(acme_path.read_text())["cookies"][0]["value"] == "Acme"
-    assert json.loads(other_path.read_text())["cookies"][0]["value"] == "Other"
-    sessions.forget(host, namespace="successfactors:Other")
-    assert sessions.exists(host, namespace="successfactors:Acme") and sessions.exists(host)
+    sessions.save(Context("no_namespace"), host, account_email=email)
+    assert sessions.context_options(host, namespace="successfactors:Acme", account_email=email) == {}
+    acme_path = sessions.save(Context("Acme"), host, namespace="successfactors:Acme", account_email=email)
+    assert sessions.context_options(host, namespace="successfactors:Other", account_email=email) == {}
+    other_path = sessions.save(Context("Other"), host, namespace="successfactors:Other", account_email=email)
+    assert acme_path != other_path != sessions.path(host, account_email=email)
+    assert json.loads(acme_path.read_text())["storage_state"]["cookies"][0]["value"] == "Acme"
+    assert json.loads(other_path.read_text())["storage_state"]["cookies"][0]["value"] == "Other"
+    sessions.forget(host, namespace="successfactors:Other", account_email=email)
+    assert sessions.exists(host, namespace="successfactors:Acme", account_email=email) and sessions.exists(host, account_email=email)
+
+
+def test_account_flow_saves_only_the_effective_profile_account_identity(tmp_path):
+    effective = SimpleNamespace(contact=SimpleNamespace(email=" Override+Applications@Example.Test ",
+                                                      first_name="Morgan", last_name="Example"))
+    flow = _flow(tmp_path, credential_store=MemoryCredentials())
+    policy = replace(POLICY, tenant_namespace="fixture:Acme")
+    result = flow.run(FakePage(kind=None, authenticated=True), effective, JOB, APPROVAL, account_policy=policy)
+    assert result.status == "signed_in"
+    assert flow.sessions.saved == [("employer.example", "fixture:Acme", "override+applications@example.test")]
+
+
+@pytest.mark.parametrize("email", [None, "", "bad", "missing@"])
+def test_account_flow_missing_or_malformed_identity_cannot_save_an_authenticated_context(tmp_path, email):
+    profile = SimpleNamespace(contact=SimpleNamespace(email=email, first_name="Morgan", last_name="Example"))
+    flow = _flow(tmp_path, credential_store=MemoryCredentials())
+    result = flow.run(FakePage(kind=None, authenticated=True), profile, JOB, APPROVAL, account_policy=POLICY)
+    assert result.status == "account_contact_unavailable"
+    assert flow.sessions.saved == []
 
 
 def test_account_flow_does_not_reuse_a_different_same_host_tenant(tmp_path):

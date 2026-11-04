@@ -119,7 +119,7 @@ def test_native_signup_link_clears_gate_persists_session_and_keeps_application_s
     assert result.status == "verified"
     record = flow.credentials.load("employer.example", PROFILE.contact.email)
     assert record.state == "active" and record.signup_attempts == 1
-    assert len(mailbox.requests) == 1 and flow.sessions.exists("employer.example")
+    assert len(mailbox.requests) == 1 and flow.sessions.exists("employer.example", account_email=PROFILE.contact.email)
     assert page._verification_calls == [LINK]
     page.get_by_role("button", name="Submit application").click()
     assert page.evaluate("window.applicationSubmissions") == 0

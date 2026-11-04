@@ -6,12 +6,14 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+from collections.abc import Callable
 from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
 from applypilot import config
 from applypilot.accounts import AccountFlow
+from applypilot.accounts.identity import effective_account_email, normalize_account_email
 from applypilot.accounts.sessions import SessionStore
 from applypilot.accounts.signup import AccountError
 from applypilot.aggregation.inbox import TrustedInbox
@@ -128,10 +130,12 @@ def _browser(storage_state: str | dict | None = None) -> Iterator[Any]:
 class EmployerBrowserFactory:
     """Callable compatibility plus explicit per-posting session restoration."""
 
-    def __init__(self, app_dir: Path, *, accounts_enabled: bool = False, sessions: SessionStore | None = None) -> None:
+    def __init__(self, app_dir: Path, *, accounts_enabled: bool = False, sessions: SessionStore | None = None,
+                 account_email: Callable[[], str | None] | None = None) -> None:
         self.app_dir = Path(app_dir)
         self.accounts_enabled = accounts_enabled
         self.sessions = sessions or SessionStore(self.app_dir)
+        self.account_email = account_email
         self.bindings: dict[str, PlatformMatch] = {}
 
     def __call__(self):
@@ -144,12 +148,19 @@ class EmployerBrowserFactory:
             self.bindings[job.url] = match
         if self.accounts_enabled and match is not None:
             try:
+                email = normalize_account_email(self.account_email()) if self.account_email is not None else None
+            except ValueError:
+                email = None
+            if email is None:
+                return _browser()
+            try:
                 load_account_policy(self.app_dir, match)
             except AccountError:
                 pass  # AccountFlow reports the missing policy if a gate is met.
             else:
                 from urllib.parse import urlsplit
-                options = self.sessions.context_options(urlsplit(job.url).hostname, namespace=account_namespace(match))
+                options = self.sessions.context_options(urlsplit(job.url).hostname, namespace=account_namespace(match),
+                                                        account_email=email)
                 if options:
                     return _browser(storage_state=options["storage_state"])
         return _browser()
@@ -181,10 +192,16 @@ def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
     def score(job: Posting) -> bool:
         haystack = f"{job.role} {job.employer} {job.metadata.get('description', '')}".casefold()
         return bool(terms) and any(term in haystack for term in terms)
-    browsers = EmployerBrowserFactory(config.APP_DIR, accounts_enabled=settings.automatic_employer_accounts and not prepare_only)
+    def current_account_email() -> str | None:
+        if not runner.settings.automatic_employer_accounts:
+            return None
+        return effective_account_email(runner.profile, runner.settings)
+
+    browsers = EmployerBrowserFactory(config.APP_DIR, accounts_enabled=settings.automatic_employer_accounts and not prepare_only,
+                                      account_email=current_account_email)
     accounts = (AccountFlow(app_dir=config.APP_DIR, policy_resolver=browsers.account_policy)
                 if settings.automatic_employer_accounts and not prepare_only else None)
-    return AutopilotRunner(app_dir=config.APP_DIR, discover=lambda: _discover(terms), score=score, browser_context=browsers,
+    runner = AutopilotRunner(app_dir=config.APP_DIR, discover=lambda: _discover(terms), score=score, browser_context=browsers,
                            assistant=TerraFormAssistant(
                                settings=settings, answer_bank=AnswerBank(config.APP_DIR / "answers.json"),
                                policy=load_terra_policy(config.APP_DIR), fact_profile=raw_profile,
@@ -198,3 +215,4 @@ def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
                                                               source_binding=posting_source_binding(job)),
                            settings=settings, tracker=SubmissionTracker(config.APP_DIR),
                            accounts=accounts)
+    return runner

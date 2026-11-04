@@ -88,9 +88,11 @@ def test_enabled_factory_restores_exact_tenant_before_browser_creation(tmp_path,
     _policies(tmp_path, {account_namespace(match): _entry()})
     sessions = SimpleNamespace(context_options=lambda host, **kwargs: calls.append((host, kwargs)) or {"storage_state": "fixture-session"})
     monkeypatch.setattr(runtime, "_browser", lambda **kwargs: calls.append(kwargs) or "context")
-    factory = runtime.EmployerBrowserFactory(tmp_path, accounts_enabled=True, sessions=sessions)
+    factory = runtime.EmployerBrowserFactory(tmp_path, accounts_enabled=True, sessions=sessions,
+                                             account_email=lambda: "Morgan@Example.Test")
     assert factory.for_job(_posting()) == "context"
-    assert calls == [("acme.wd5.myworkdayjobs.com", {"namespace": account_namespace(match)}), {"storage_state": "fixture-session"}]
+    assert calls == [("acme.wd5.myworkdayjobs.com", {"namespace": account_namespace(match), "account_email": "morgan@example.test"}),
+                     {"storage_state": "fixture-session"}]
     policy = factory.account_policy(JOB)
     assert policy.tenant_namespace == account_namespace(match)
     assert policy.url_validator(JOB, "application")
@@ -101,7 +103,7 @@ def test_empty_or_unconfigured_session_preserves_mocked_no_argument_browser(tmp_
     _policies(tmp_path, {account_namespace(resolve_platform(JOB)): _entry()})
     monkeypatch.setattr(runtime, "_browser", lambda: "no-state-context")
     factory = runtime.EmployerBrowserFactory(tmp_path, accounts_enabled=True,
-        sessions=SimpleNamespace(context_options=lambda *_a, **_k: {}))
+        sessions=SimpleNamespace(context_options=lambda *_a, **_k: {}), account_email=lambda: "morgan@example.test")
     assert factory.for_job(_posting()) == "no-state-context"
     (tmp_path / "accounts" / "policies.json").unlink()
     assert factory.for_job(_posting()) == "no-state-context"
@@ -115,9 +117,10 @@ def test_shared_host_session_namespaces_and_verification_links_cannot_cross_tena
     matches = [resolve_platform(url) for url in jobs]
     _policies(tmp_path, {account_namespace(match): _entry("career5.successfactors.com", "/career/verify") for match in matches})
     names = []
-    sessions = SimpleNamespace(context_options=lambda host, namespace: names.append(namespace) or {"storage_state": namespace})
+    sessions = SimpleNamespace(context_options=lambda host, namespace, account_email: names.append(namespace) or {"storage_state": namespace})
     monkeypatch.setattr(runtime, "_browser", lambda **kwargs: kwargs["storage_state"])
-    factory = runtime.EmployerBrowserFactory(tmp_path, accounts_enabled=True, sessions=sessions)
+    factory = runtime.EmployerBrowserFactory(tmp_path, accounts_enabled=True, sessions=sessions,
+                                             account_email=lambda: "morgan@example.test")
     restored = [factory.for_job(_posting(url)) for url in jobs]
     assert len(set(restored)) == len(set(names)) == 2
     policy = factory.account_policy(jobs[0])
@@ -151,6 +154,59 @@ def test_runtime_job_context_carries_exact_platform_binding(tmp_path, monkeypatc
     assert context.source_binding.platform_id == "workday"
     assert context.source_binding.same_application(JOB)
     assert not context.source_binding.same_application(JOB.replace("R123", "R124"))
+
+
+@pytest.mark.parametrize("identity", [None, "", "not-an-email"])
+def test_enabled_factory_without_an_exact_account_identity_never_reads_sessions(tmp_path, monkeypatch, identity):
+    _policies(tmp_path, {account_namespace(resolve_platform(JOB)): _entry()})
+    sessions = SimpleNamespace(context_options=lambda *_a, **_k: pytest.fail("unbound session read"))
+    monkeypatch.setattr(runtime, "_browser", lambda: "clean-context")
+    factory = runtime.EmployerBrowserFactory(tmp_path, accounts_enabled=True, sessions=sessions,
+                                             account_email=lambda: identity)
+    assert factory.for_job(_posting()) == "clean-context"
+
+
+def test_runner_factory_uses_current_profile_and_application_email_settings(tmp_path, monkeypatch):
+    _configure(tmp_path, monkeypatch, automatic_employer_accounts=True, application_email="alternate@example.test")
+    _policies(tmp_path, {account_namespace(resolve_platform(JOB)): _entry()})
+    runner = runtime.build_runner()
+    calls = []
+    runner.browser_context.sessions = SimpleNamespace(context_options=lambda host, **kwargs: calls.append(kwargs) or {})
+    monkeypatch.setattr(runtime, "_browser", lambda: "clean-context")
+    runner.browser_context.for_job(_posting())
+    runner.profile = runner.profile.model_copy(update={"contact": runner.profile.contact.model_copy(
+        update={"email": "Other@Example.Test"})})
+    runner.browser_context.for_job(_posting())
+    runner.settings = runner.settings.model_copy(update={"use_application_email": True})
+    runner.browser_context.for_job(_posting())
+    runner.settings = runner.settings.model_copy(update={"application_email": " Third+Alias@Example.Test "})
+    runner.browser_context.for_job(_posting())
+    runner.settings = runner.settings.model_copy(update={"use_application_email": False})
+    runner.browser_context.for_job(_posting())
+    assert [call["account_email"] for call in calls] == ["synthetic@example.test", "other@example.test",
+        "alternate@example.test", "third+alias@example.test", "other@example.test"]
+    runner.settings = runner.settings.model_copy(update={"automatic_employer_accounts": False})
+    runner.browser_context.for_job(_posting())
+    assert len(calls) == 5
+
+
+def test_changed_applicant_does_not_restore_the_previous_account_from_an_injected_session_provider(tmp_path, monkeypatch):
+    _configure(tmp_path, monkeypatch, automatic_employer_accounts=True)
+    _policies(tmp_path, {account_namespace(resolve_platform(JOB)): _entry()})
+    runner = runtime.build_runner()
+
+    class Sessions:
+        def context_options(self, host, *, namespace, account_email=None):
+            # A legacy provider without an identity argument exposes the old
+            # tenant-only state; the caller must supply the current account.
+            return {"storage_state": "previous-account"} if account_email in {None, "synthetic@example.test"} else {}
+
+    runner.browser_context.sessions = Sessions()
+    monkeypatch.setattr(runtime, "_browser", lambda **options: options.get("storage_state"))
+    assert runner.browser_context.for_job(_posting()) == "previous-account"
+    runner.profile = runner.profile.model_copy(update={"contact": runner.profile.contact.model_copy(
+        update={"email": "different@example.test"})})
+    assert runner.browser_context.for_job(_posting()) is None
 
 
 @pytest.mark.parametrize("source", ["reviewed_capture", "internshipdeadlines"])
