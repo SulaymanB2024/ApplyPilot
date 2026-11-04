@@ -19,7 +19,7 @@ from applypilot.accounts.signup import AccountError
 from applypilot.aggregation.inbox import TrustedInbox
 from applypilot.aggregation.models import AggregationRequest, RawJob, SourceKind
 from applypilot.aggregation.sources.direct_ats import DirectATSSource
-from applypilot.aggregation.sources.idl_postings import DEFAULT_URL, fetch_postings
+from applypilot.aggregation.sources.idl_postings import fetch_postings
 from applypilot.aggregation.store import AggregationStore
 from applypilot.answers import AnswerBank
 from applypilot.autopilot.review import ReviewQueue
@@ -42,7 +42,9 @@ def _source_settings() -> dict[str, Any]:
         value = {}
     if not isinstance(value, dict) or set(value) - {"idl_export_url", "direct_ats", "revisit_hours"}:
         raise ValueError("autopilot-sources.json has unsupported fields")
-    return {"idl_export_url": value.get("idl_export_url", DEFAULT_URL),
+    # Sulayman retired IDL on Nov 4. Preserve old configuration and importer
+    # support, but a legacy URL must not restart automatic collection.
+    return {"idl_export_url": None,
             "direct_ats": value.get("direct_ats", True), "revisit_hours": value.get("revisit_hours", 24)}
 
 
@@ -54,7 +56,7 @@ async def _direct_jobs(terms: tuple[str, ...]) -> tuple[list[RawJob], list[dict[
 
 
 def _discover(terms: tuple[str, ...] = ()) -> DiscoveryBatch:
-    """Refresh both unattended sources, then read the durable trusted inbox."""
+    """Refresh enabled unattended sources, then read the durable trusted inbox."""
     report: dict[str, dict[str, Any]] = {
         "internshipdeadlines": {"fetched": 0, "new": 0, "already_in_inbox": 0, "filtered_by_criteria_or_country": 0, "skipped_as_seen": 0, "queued": 0},
         "direct_ats": {"fetched": 0, "new": 0, "already_in_inbox": 0, "filtered_by_criteria_or_country": 0, "skipped_as_seen": 0, "queued": 0},

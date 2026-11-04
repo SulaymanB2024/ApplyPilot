@@ -65,13 +65,23 @@ def _public_release(url=URL, release_id="c" * 64, *, age_seconds=60):
     }), now=now)
 
 
+def _use_archived_reader(monkeypatch):
+    # Exercise the preserved reader against a fictional release without
+    # re-enabling the retired production source.
+    configured = runtime._source_settings
+    monkeypatch.setattr(runtime, "_source_settings", lambda: {
+        **configured(), "idl_export_url": "https://archive.example.test/postings.json",
+    })
+
+
 def _install_feed(tmp_path, monkeypatch):
     release = _public_release()
     (tmp_path / "autopilot-sources.json").write_text(json.dumps({"direct_ats": False}))
     monkeypatch.setattr(runtime, "fetch_postings", lambda _url: release)
+    _use_archived_reader(monkeypatch)
 
 
-def test_default_discovery_persists_and_deduplicates_the_validated_feed(tmp_path, monkeypatch):
+def test_archived_discovery_persists_and_deduplicates_the_validated_feed(tmp_path, monkeypatch):
     _configure(tmp_path, monkeypatch)
     _install_feed(tmp_path, monkeypatch)
 
@@ -95,6 +105,7 @@ def test_trusted_inbox_url_correction_keeps_one_draft_and_cannot_bypass_approval
     (tmp_path / "autopilot-sources.json").write_text(json.dumps({"direct_ats": False}))
     current = [_public_release(age_seconds=180)]
     monkeypatch.setattr(runtime, "fetch_postings", lambda _url: current[0])
+    _use_archived_reader(monkeypatch)
     runner = runtime.build_runner()
 
     def prepare(job):

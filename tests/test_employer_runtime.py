@@ -329,9 +329,14 @@ def test_execution_fingerprint_tracks_flags_and_reviewed_policy_without_reading_
     assert execution_policy_fingerprint(tmp_path) != reviewed
 
 
-def test_retired_feed_can_be_disabled_without_losing_direct_ats_or_durable_inbox(tmp_path, monkeypatch):
+@pytest.mark.parametrize("idl_url", [
+    None, "https://internshipdeadlines.com/data/postings.json", "https://archive.example.test/postings.json",
+])
+def test_retired_feed_stays_off_without_losing_direct_ats_or_durable_inbox(tmp_path, monkeypatch, idl_url):
     _configure(tmp_path, monkeypatch)
-    (tmp_path / "autopilot-sources.json").write_text(json.dumps({"idl_export_url": None, "direct_ats": True}))
+    source_settings = tmp_path / "autopilot-sources.json"
+    source_settings.write_text(json.dumps({"idl_export_url": idl_url, "direct_ats": True}))
+    original_settings = source_settings.read_bytes()
     monkeypatch.setattr(runtime, "fetch_postings", lambda *_a: pytest.fail("disabled feed fetched"))
     url = "https://jobs.lever.co/acme/11111111-1111-1111-1111-111111111111"
     saved = RawJob(SourceKind.REVIEWED_CAPTURE, "saved", "Engineer", "Acme", "Remote, US", url, url, "", datetime.now(UTC),
@@ -348,8 +353,28 @@ def test_retired_feed_can_be_disabled_without_losing_direct_ats_or_durable_inbox
     assert batch.sources["internshipdeadlines"]["disabled"] is True
     assert batch.sources["direct_ats"]["fetched"] == 1
     assert "error" not in batch.sources["direct_ats"]
+    assert source_settings.read_bytes() == original_settings
 
 
-def test_other_installs_keep_existing_default_feed(tmp_path, monkeypatch):
+def test_default_install_keeps_retired_feed_disabled(tmp_path, monkeypatch):
     _configure(tmp_path, monkeypatch)
-    assert runtime._source_settings()["idl_export_url"] == runtime.DEFAULT_URL
+    assert runtime._source_settings() == {"idl_export_url": None, "direct_ats": True, "revisit_hours": 24}
+
+
+def test_retirement_does_not_enable_another_disabled_source(tmp_path, monkeypatch):
+    _configure(tmp_path, monkeypatch)
+    (tmp_path / "autopilot-sources.json").write_text(json.dumps({
+        "idl_export_url": "https://internshipdeadlines.com/data/postings.json", "direct_ats": False,
+        "revisit_hours": 12,
+    }))
+    monkeypatch.setattr(runtime, "fetch_postings", lambda *_a: pytest.fail("retired feed fetched"))
+
+    async def direct_jobs(_terms):
+        pytest.fail("disabled direct ATS source fetched")
+
+    monkeypatch.setattr(runtime, "_direct_jobs", direct_jobs)
+    batch = runtime._discover()
+    assert batch.postings == []
+    assert batch.sources["internshipdeadlines"]["disabled"] is True
+    assert batch.sources["direct_ats"]["fetched"] == 0
+    assert runtime._source_settings()["revisit_hours"] == 12
