@@ -21,6 +21,15 @@ class ScreeningFactResolution:
     reason: str = "not a screening-fact question"
 
 
+_GENERAL_EXPERIENCE_WORDS = frozenset([
+    "how", "many", "much", "what", "is", "are", "the", "a", "an", "number", "amount", "of", "year", "years", "experience",
+    "do", "you", "your", "have", "had", "has", "total", "overall", "relevant", "related", "professional", "work",
+    "working", "industry", "career", "full", "time", "paid", "cumulative", "please", "select", "choose",
+    "enter", "provide", "state", "specify", "indicate", "required", "optional", "employment", "history",
+    "background", "screening", "information", "general",
+])
+
+
 _COUNTRIES = {
     "SG": ("singapore",),
     "US": ("united states", "u.s.", "us", "usa", "america"),
@@ -190,6 +199,13 @@ def resolve_screening_fact(
         return ScreeningFactResolution(True, "screening.timezone", reason="timezone region is unsupported")
 
     if re.search(r"\byears? of\b.{0,40}?\bexperience\b", lower):
+        # A general total cannot establish time using a technology or in a
+        # particular domain, even when that skill appears in the profile.
+        if set(re.findall(r"[a-z]+", lower)) - _GENERAL_EXPERIENCE_WORDS:
+            return ScreeningFactResolution(
+                True, "screening.years_relevant_experience",
+                reason="experience in this area needs an explicit approved duration",
+            )
         years = _fact(profile, "years_relevant_experience")
         if not isinstance(years, (int, float)):
             return ScreeningFactResolution(True, "screening.years_relevant_experience", reason="experience years are missing")
