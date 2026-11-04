@@ -13,7 +13,9 @@ passed 36; [scope/supervisor successor](https://chatgpt.com/codex/tasks/task_e_6
 finished with 1,375 passes, one optional-model skip and one stale duration assertion; the focused correction passed.
 The [finite Simplify queue/restart proof](https://chatgpt.com/codex/tasks/task_e_6aea9b3402b48333abf7a7cf5750268a)
 saved one packet/nine verified fields, then failed to unwind on SIGINT; forced-stop/restart qualification remains open.
-Next: accepted 30+DEV checks and the actual forced-stop/restart successor. The operational coordinator owns real inbox/overnight staging.
+[Original30+DEV](https://chatgpt.com/codex/tasks/task_e_6aeaa1f9b50c83338ca4295ba7e54f35) and the
+[actual forced-stop/restart successor](https://chatgpt.com/codex/tasks/task_e_6aeaa63a5f148333999d22185b814fc5)
+are running at `1526651`. The operational coordinator owns real inbox/overnight staging.
 Sulayman explicitly chose system proof without personal-fit filtering;
 no criteria answer is pending. Submissions/accounts stay off for that preparation. No new recurring schedule.
 
