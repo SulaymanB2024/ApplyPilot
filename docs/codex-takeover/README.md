@@ -194,5 +194,15 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 
 - [Tuning30/DEV28 at `a57e79c`](https://chatgpt.com/codex/tasks/task_e_6aea751c23588333811bbffd67e9673e): all 58 loads failed `ERR_CERT_AUTHORITY_INVALID` before discovery. Coverage, precision and completion are unavailable; zero controls cannot count as successful forms.
 - [Strict-TLS repair and current-source rerun](https://chatgpt.com/codex/tasks/task_e_6aea7a39adc883339c677317d18bf8e0) is running at `7059625`, using only a verified platform-provided CA and retaining native certificate validation.
-- The existing coordinator owns `autopilot/{runner,runtime}.py` and integrated-flow tests (`683774f`, intake successor `deb3f24`). Its [original focused Cloud job](https://chatgpt.com/codex/tasks/task_e_6aea78a04cd4833385eebe3229b5bae1) is live; no release yet.
-- Next: integrate checked default résumé/answer inputs and full-flow proof, then connect ready/blocked autopilot results to canonical review/history state. Only this lane publishes; no local browsers, real applications or Sealed-2 run.
+- The existing coordinator owns the next adapter from ready/blocked autopilot results to canonical review/history state. Only this lane publishes; no local browsers, real applications or Sealed-2 run.
+
+## 2026-11-03: default inputs and complete fixture flow released
+
+- Production assembly now restores the approved answer bank and wizard-selected master résumé. Matched jobs receive reviewed documents through the real assistant; incomplete or failed work waits even when automatic submission is disabled.
+- Repeated final audits now count each field's latest status, including a later failure. The reviewed `683774f`/`deb3f24`/`3f924e6`/`0830a83` changes are integrated as `af23db1` with identical application source and tests.
+- [Original Cloud check](https://chatgpt.com/codex/tasks/task_e_6aea78a04cd4833385eebe3229b5bae1) retained 14 passing cases; its three failures exposed a duplicate audit count and two incorrect fixture expectations. The [corrected successor](https://chatgpt.com/codex/tasks/task_e_6aea7bacbec08333ba15d65c3dd12ee2) passed all five changed checks without replaying the other 14.
+- The actual factory path ingests a validated fictional release into SQLite, fills four fields across two pages with reviewed résumé/date, then either stops ready, holds native-invalid work or confirms a fixture-only click and stores its receipt.
+- [Final exact-node check](https://chatgpt.com/codex/tasks/task_e_6aea7e44c98c8333bd1669fe26ea2792) at `af23db1`: one collected/one passed in 4.13s. With daily cap 2, restart leaves one attempt, one receipt and no second browser/click while capacity remains.
+- Python 3.11.15/Chromium setup, both test-file Ruff checks and zero-finding runner/runtime lint passed. No real employer application was created.
+- The installed detached runtime advances to this published source. `~/.local/bin/applypilot` now points to that maintained environment; an isolated `--help` smoke passed. Quick-start installation now selects fork `main`.
+- Remaining: canonical review/history projection for the default unattended path and the strict-TLS public measurement above; the fixture result alone does not complete those tasks.

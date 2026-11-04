@@ -44,30 +44,26 @@ facts or submissions. Model research and failures are recorded under
 
 ## Verification and current limits
 
-The [accepted build report](docs/validation/APPLYPILOT_FINAL_ACCEPTANCE.md)
-records 528 passing tests with zero skips and the exact tested runtime hashes.
-The guarded public run evaluated 30 real postings: **124/124 filled fields were
-independently verified**, with **19.31% coverage** and **78.82% requiring review**.
-Greenhouse, Lever and Ashby each met the agreed 90% accuracy target among filled
-fields. Seven postings were gated and seven exposed no supported controls.
-All 30 synthetic queue entries remain unapproved. Native TLS, frame counters,
-blocked transport and final readbacks are retained in the
-[hosted evidence](docs/validation/APPLYPILOT_HOSTED_PUBLIC.md).
+The [current release record](docs/codex-takeover/README.md) tracks the installed
+runtime, focused Cloud checks and remaining completion work. The latest broad
+Cloud suite at `927667f` passed 1,244 tests with one optional ONNX-model skip.
+Subsequent field changes use the affected Cloud checks recorded there.
 
-Cloud checks passed; GitHub Actions could not start because of the account's
-billing/spending limit. The test receipt does not claim a passing Actions matrix.
+Accuracy and coverage are measured separately. Historical DEV-3 at `df310a6`
+scored **1,098/1,111 claimed fills correct (98.83%)**: Greenhouse 98.4%, Ashby
+99.0%, Lever 99.1%. The older overnight sweep at `4c89324` verified 63%, 52%
+and 49% of exposed controls respectively. Required-field completion and the
+default unattended review path remain active work in the release record.
 
-The historical [offline acceptance](docs/validation/APPLYPILOT_ACCEPTANCE.md)
-used 30 real public captures and verified 185/185 isolated control writes.
-Its 27.42% ready coverage describes 744 captured controls, not live fills.
-A separate personal-Chrome Lever pilot verified and cleared nine synthetic
-fields; location remained in review. The preliminary Cloud batch is
-[rejected diagnostic evidence](docs/validation/APPLYPILOT_HOSTED_PRELIMINARY.md)
-because its TLS, timing and final-audit method was unsuitable for acceptance.
+The [original 30-posting baseline](docs/validation/APPLYPILOT_FINAL_ACCEPTANCE.md)
+verified **124/124 filled fields**, with **19.31% coverage** and **78.82% requiring
+review**. Its [hosted evidence](docs/validation/APPLYPILOT_HOSTED_PUBLIC.md)
+records native TLS, blocked transport and final readbacks. Later measurements
+retain their own source, input and observed-control denominator.
 
-Account/challenge boundaries remain blocked. Synthetic field experiments do not establish
-completed applications, backend submission reliability or Simplify parity.
-No real application has been submitted during this build.
+Public benchmarks and intercepted fixtures use fictional applicants. They
+never create a real employer application. Account/challenge boundaries and
+the per-ATS submission hold remain separate from field checks.
 
 Real profiles and resumes stay local and outside Git. Optional remote answer
 providers receive only explicitly requested context. Consult the quick-start

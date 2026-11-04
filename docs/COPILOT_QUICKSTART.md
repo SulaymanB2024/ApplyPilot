@@ -5,9 +5,10 @@ profile, scoped reviewed answers, a tracker and local decision models to the
 existing evidence-bound workflow. Source and fixture validation are distinct
 from a live application. The public sample and measured limits are in
 [the posting benchmark](../benchmarks/public_postings/README.md).
-The [accepted build report](validation/APPLYPILOT_FINAL_ACCEPTANCE.md) records
-124/124 verified synthetic fills across the evaluated public postings, with
-19.31% coverage and all account/challenge boundaries held for review.
+The [current release record](codex-takeover/README.md) tracks the installed
+runtime, Cloud checks and completion work. The
+[original build report](validation/APPLYPILOT_FINAL_ACCEPTANCE.md) retains the
+30-posting baseline of 124/124 correct filled fields and 19.31% coverage.
 
 ## Install the fork
 
@@ -15,7 +16,7 @@ Use Python 3.11 or newer. Install this checkout, rather than the upstream PyPI
 release, to get these modules:
 
 ```sh
-git clone --branch claude/base-20261027 git@github.com:SulaymanB2024/ApplyPilot.git ApplyPilot-copilot
+git clone --branch main git@github.com:SulaymanB2024/ApplyPilot.git ApplyPilot-copilot
 cd ApplyPilot-copilot
 python3 -m venv .venv
 source .venv/bin/activate
@@ -52,8 +53,8 @@ applypilot copilot run --inbox
 
 The import validates the whole bounded local release before publishing a new
 snapshot. JSON/CSV formats and native archive compatibility are documented in
-[the InternshipDeadlines bridge](INTERNSHIPDEADLINES_BRIDGE.md). The public feed
-is not qualified or enabled by this consumer. Captures save public job facts;
+[the InternshipDeadlines bridge](INTERNSHIPDEADLINES_BRIDGE.md). These CLI
+commands accept reviewed local inputs. Captures save public job facts;
 remove form values and private page content before exporting a page.
 
 Confirmed deadlines and explicit closure control the actionable queue. Date-only
