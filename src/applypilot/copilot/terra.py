@@ -12,7 +12,7 @@ from applypilot.apply.field_resolver import CodexResolver, FieldSpec, model_fiel
 from applypilot.autofill import FieldState
 from applypilot.autonomy.facts import build_fact_ledger
 from applypilot.copilot.service import FormAssistant, FormPlan, JobContext, digest
-from applypilot.fill_path import running_fill_path_sha256
+from applypilot.fill_path import effective_fill_path_sha256
 from applypilot.profile_v2 import ProfileV2
 from applypilot.terra_policy import TerraPolicy
 
@@ -26,9 +26,15 @@ class TerraFormAssistant(FormAssistant):
     """
 
     def __init__(self, *, policy: TerraPolicy, fact_profile: Mapping[str, Any],
-                 worker_root: Path, resolvers: dict[str, CodexResolver] | None = None, **kwargs: Any) -> None:
+                 worker_root: Path, resolvers: dict[str, CodexResolver] | None = None,
+                 policy_app_dir: Path | None = None, **kwargs: Any) -> None:
         super().__init__(**kwargs)
+        if policy_app_dir is None:
+            from applypilot import config
+
+            policy_app_dir = config.APP_DIR
         self.policy = policy
+        self.policy_app_dir = Path(policy_app_dir)
         self.worker_root = Path(worker_root)
         raw = dict(fact_profile)
         ledger = build_fact_ledger(raw, resume_text="")
@@ -57,7 +63,8 @@ class TerraFormAssistant(FormAssistant):
         self._resolvers = resolvers if resolvers is not None else {}
 
     def _resolver(self, job: JobContext) -> CodexResolver:
-        scope = digest([job.url, self._fact_digest, self.policy.fingerprint(), running_fill_path_sha256()])
+        fill_pin = effective_fill_path_sha256(self.policy_app_dir, terra_policy=self.policy)
+        scope = digest([job.url, self._fact_digest, self.policy.fingerprint(), fill_pin])
         if scope not in self._resolvers:
             self._resolvers[scope] = CodexResolver(
                 model=self.policy.model, reasoning_effort=self.policy.effort,
