@@ -73,6 +73,19 @@ def test_ats_hold_released_only_after_that_exact_ats_is_enabled(tmp_path):
     assert selected == [job.job_id]
 
 
+def test_ats_hold_reason_must_match_the_job_url_provider(tmp_path):
+    task, job, selected = selection_runner(tmp_path, auto_submit=True)
+    job = replace(job, url="https://job-boards.greenhouse.io/fictional/jobs/123")
+    task.discover = lambda: [job]
+    checkpoint(task, job, status="waiting", reason="ats_held:lever")
+    before = (tmp_path / "autopilot-seen.json").read_bytes()
+    enable_ats(tmp_path, "lever")
+    assert task.run().jobs == () and selected == []
+    enable_ats(tmp_path, "greenhouse")
+    assert task.run().jobs == () and selected == []
+    assert (tmp_path / "autopilot-seen.json").read_bytes() == before
+
+
 @pytest.mark.parametrize(("status", "reason"), [
     ("waiting", "required_field_unresolved"), ("waiting", "submit_watch_unverified"),
     ("waiting", "held_for_approval"), ("waiting", "ats_held:unknown"), ("waiting", "ats_held:lever:extra"),

@@ -482,7 +482,8 @@ class AutopilotRunner:
             ats = reason.removeprefix("ats_held:")
             if ats in readiness.KNOWN_ATS:
                 try:
-                    return readiness.state(self.app_dir, ats).get("enabled") is not True
+                    return (readiness.ats_for([job.url]) != ats
+                            or readiness.state(self.app_dir, ats).get("enabled") is not True)
                 except (OSError, ValueError, TypeError, KeyError, AttributeError):
                     pass  # Unreadable or uncertain readiness never releases a job.
         return True
