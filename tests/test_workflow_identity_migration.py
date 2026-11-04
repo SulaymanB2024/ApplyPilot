@@ -112,9 +112,8 @@ def test_legacy_collision_opens_and_retains_exact_history_while_unrelated_prepar
         )]
         assert all(history["identity_conflicts"] for history in histories)
         if outcome in {"approved", "reserved"}:
-            shortlisted = store.shortlist(RUN_ID)
-            assert shortlisted[0]["actionable"] is False
-            assert shortlisted[0]["next_action"] == "reconcile_posting_identity"
+            assert store.shortlist(RUN_ID) == []  # Held history never enters the actionable shortlist.
+            assert store.candidate_status(RUN_ID, CANDIDATE_ID)["next_action"] == "reconcile_posting_identity"
         assert histories[1]["posting_id"] == "" and histories[1]["attempts"] == []
         retained = histories[0]["attempts"][0]
         assert retained["attempt_id"] == attempt["attempt_id"] and retained["bindings"] == attempt["bindings"]
@@ -164,7 +163,7 @@ def test_conflict_holds_both_sides_old_authority_and_alias_or_correction_bypasse
         before = store.candidate_history(RUN_ID, CANDIDATE_ID)
         for run, candidate in ((RUN_ID, CANDIDATE_ID), (SECOND_RUN, SECOND_CANDIDATE)):
             with pytest.raises(WorkflowError, match="reconciliation"):
-                store.create_approval(run_id=run, candidate_ids=[candidate], form_fact_digest=FORM_FACT_DIGEST)
+                store.create_approval(run_id=run, candidate_ids=[candidate], form_fact_digest=FORM_FACT_DIGEST, max_submissions=1)
             with pytest.raises(WorkflowError, match="reconciliation"):
                 store.add_posting_alias(run_id=run, candidate_id=candidate, alias_url="https://careers.example.test/alias")
             with pytest.raises(WorkflowError, match="reconciliation"):
