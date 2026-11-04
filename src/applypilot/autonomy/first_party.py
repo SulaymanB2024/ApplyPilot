@@ -114,19 +114,27 @@ class CachedFirstPartyVerifier:
         suffix = f".{self.policy_fingerprint}" if self.policy_fingerprint else ""
         return self.cache_dir / f"{candidate.candidate_id}.{self.CACHE_NAMESPACE}{suffix}.json"
 
-    def verify(self, candidate: RoleCandidate) -> FreshnessEvidence:
+    def read_cached(self, candidate: RoleCandidate) -> FreshnessEvidence | None:
+        """Read only this policy's evidence, without fetching or changing a file."""
         path = self.cache_path(candidate)
-        if path.is_file():
+        try:
             payload = json.loads(path.read_text(encoding="utf-8"))
-            if (
-                payload.get("schema_version") != self.SCHEMA_VERSION
-                or payload.get("candidate_id") != candidate.candidate_id
-                or payload.get("requested_url") != candidate.official_url
-                or (self.policy_fingerprint and payload.get("trust_policy_sha256") != self.policy_fingerprint)
-            ):
-                raise ValueError("first-party cache binding mismatch")
-            return _freshness_from_cache(payload.get("evidence"))
+        except FileNotFoundError:
+            return None
+        if (
+            not isinstance(payload, dict)
+            or payload.get("schema_version") != self.SCHEMA_VERSION
+            or payload.get("candidate_id") != candidate.candidate_id
+            or payload.get("requested_url") != candidate.official_url
+            or (self.policy_fingerprint and payload.get("trust_policy_sha256") != self.policy_fingerprint)
+        ):
+            raise ValueError("first-party cache binding mismatch")
+        return _freshness_from_cache(payload.get("evidence"))
 
+    def verify(self, candidate: RoleCandidate) -> FreshnessEvidence:
+        cached = self.read_cached(candidate)
+        if cached is not None:
+            return cached
         evidence = self.delegate.verify(candidate)
         self.cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         payload = {
@@ -137,6 +145,7 @@ class CachedFirstPartyVerifier:
         }
         if self.policy_fingerprint:
             payload["trust_policy_sha256"] = self.policy_fingerprint
+        path = self.cache_path(candidate)
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         temporary.chmod(0o600)
