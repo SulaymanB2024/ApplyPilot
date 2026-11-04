@@ -24,6 +24,7 @@ from applypilot.autofill.models import AutofillSettings
 from applypilot.autopilot import fill_guard
 from applypilot.autopilot.submit_watch import SubmitWatch
 from applypilot.copilot.settings import CopilotSettings
+from applypilot.identity import canonical_posting_url
 from applypilot.profile_v2 import DocumentVariant
 
 
@@ -363,7 +364,11 @@ class AutopilotRunner:
     def _seen(self, job: Posting) -> bool:
         canonical = _canonical(job.url)
         if self.tracker is not None and hasattr(self.tracker, "records"):
-            if any(str(row.get("job_id")) == job.job_id or (canonical and _canonical(row.get("url")) == canonical)
+            # Older submission ledgers discarded the posting query. Their
+            # ambiguous matches still hold rather than risk a second submit.
+            legacy_url = _legacy_submission_url(job.url)
+            if any(str(row.get("job_id")) == job.job_id or
+                   (legacy_url and _legacy_submission_url(row.get("url")) == legacy_url)
                    for row in self.tracker.records):
                 return True
         path = self.app_dir / "autopilot-seen.json"
@@ -454,6 +459,14 @@ class AutopilotRunner:
 
 
 def _canonical(value: Any) -> str:
+    try:
+        return canonical_posting_url(str(value or ""))
+    except ValueError:
+        return ""
+
+
+def _legacy_submission_url(value: Any) -> str:
+    """Retain the broad identity of existing submission records, fail closed."""
     return str(value or "").split("#", 1)[0].split("?", 1)[0].rstrip("/").casefold()
 
 
