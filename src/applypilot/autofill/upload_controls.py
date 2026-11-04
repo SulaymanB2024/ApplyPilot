@@ -48,24 +48,78 @@ _DOM_HELPERS = r"""
     return !parse.test(label) && /^(?:attach|upload|choose(?: a)? file|browse)(?:\s|$)/i.test(label);
   };
   const buttons = node => [...node.querySelectorAll('button,[role="button"],input[type="button"]')].filter(trigger);
+  const filenameSelector = '[data-file-name],[data-uploaded-file-name],.filename,.file-name,.uploaded-file-name,'
+    + '.file-upload__file-name,.file-upload__filename,[data-testid*="file-name"],[data-testid*="filename"],a[download]';
+  const uploadControl = node => {
+    if (!node.matches('button,[role="button"],input[type="button"]')) return false;
+    if (node.tagName === 'BUTTON' && node.form && node.type !== 'button') return false;
+    if (node.tagName === 'INPUT' && node.type !== 'button') return false;
+    if (node.tagName === 'A' && node.hasAttribute('href')) return false;
+    const label = named(node);
+    return !parse.test(label) && (/^(?:attach|upload|choose(?: a)? file|browse)(?:\s|$)/i.test(label) ||
+      /^remove(?: file| attachment)?$/i.test(label));
+  };
+  const uploadStatus = node => node.matches('progress,[role="progressbar"],[aria-busy="true"],'
+      + '[data-uploading="true"],.uploading,.upload-progress,.file-upload--uploading,'
+      + '[data-upload-complete="true"],[data-upload-error],.upload-error,.file-upload__error,[role="alert"]') ||
+    /^(?:complete|completed|uploaded|success)$/i.test(node.getAttribute('data-upload-state') ||
+      node.getAttribute('data-upload-status') || '') ||
+    (node.matches('[role="status"]') && /\b(?:uploaded|upload complete|upload successful)\b/i.test(text(node)));
+  // Project authored text without changing the DOM or dropping its label node.
+  const filteredText = (node, omit) => {
+    const visit = current => {
+      if (current.nodeType === 3) return current.textContent || '';
+      if (current.nodeType !== 1 || (current !== node && omit(current))) return '';
+      return [...current.childNodes].map(visit).join('');
+    };
+    return node ? clean(visit(node)) : '';
+  };
+  const authoredText = (node, applicationField = null) => filteredText(node, child =>
+    child === applicationField || child.matches(filenameSelector) || uploadControl(child) || uploadStatus(child));
+  const filenameText = node => filteredText(node, child => uploadControl(child) || uploadStatus(child));
+  const applicationQuestion = node => {
+    if (node.tagName !== 'LABEL') return null;
+    const cores = [...node.children].filter(child => child.matches('.application-label'));
+    const fields = [...node.children].filter(child => child.matches('.application-field'));
+    if (!cores.length && !fields.length) return null;
+    if (cores.length !== 1 || fields.length !== 1 || !visible(cores[0])) return '';
+    // The observed wrapping label owns both children. Its field is dynamic UI;
+    // any authored text outside that field remains part of the question.
+    return authoredText(node, fields[0]);
+  };
   const question = node => {
+    const application = applicationQuestion(node);
+    if (application !== null) return application;
     const own = clean(node.getAttribute('aria-label'));
     const root = node.getRootNode();
     const labelled = clean(node.getAttribute('aria-labelledby')).split(' ').filter(Boolean)
-      .map(id => text(root.getElementById?.(id))).filter(Boolean);
+      .map(id => authoredText(root.getElementById?.(id))).filter(Boolean);
     let labels = own ? [own] : labelled;
     if (!labels.length) {
       const candidates = [...node.querySelectorAll('label,legend,.application-label,[data-upload-label],'
         + '[class*="label"],[class*="Label"],[class*="question-title"]')]
         .filter(label => visible(label) && !label.closest('button,[role="button"]') &&
-          !label.matches('[data-file-name],[data-uploaded-file-name],.filename,.file-name'));
+          !label.matches(filenameSelector) &&
+          (label.matches('label,legend') || !(uploadControl(label) || uploadStatus(label))));
       const direct = candidates.filter(label => label.parentElement === node);
-      labels = (direct.length ? direct : candidates).map(text).filter(Boolean);
+      labels = (direct.length ? direct : candidates).map(label => authoredText(label)).filter(Boolean);
     }
     labels = [...new Set(labels)];
     return labels.length === 1 ? labels[0] : '';
   };
   const locate = (button, native = false) => {
+    if (native && button.matches('input[type="file"]')) {
+      const associated = [...(button.labels || [])];
+      const owned = associated.filter(label => label.contains(button) && applicationQuestion(label) !== null);
+      if (owned.length) {
+        const container = owned[0];
+        const field = [...container.children].filter(child => child.matches('.application-field'));
+        const unique = associated.length === 1 && owned.length === 1 && field.length === 1 && field[0].contains(button);
+        // An observed native control with ambiguous core labels stays bound
+        // and blocked instead of falling through to a less-specific writer.
+        return {container, label: unique ? question(container) : ''};
+      }
+    }
     let node = button.parentElement;
     for (let depth = 0; node && depth < 7; depth++, node = node.parentElement) {
       if (['FORM','BODY','HTML'].includes(node.tagName)) break;
@@ -154,7 +208,7 @@ _DISCOVER_SCRIPT = "() => {" + _DOM_HELPERS + r"""
 _READ_SCRIPT = "([container, button, expectedLabel, requireTrigger, kind]) => {" + _DOM_HELPERS + r"""
   if (!container || container.ownerDocument !== document || !visible(container)) return {found: false};
   const label = question(container);
-  if (label !== expectedLabel || parse.test(label) || !(kind === 'input' || resume.test(label) || explicit(container))) {
+  if (!label || label !== expectedLabel || parse.test(label) || !(kind === 'input' || resume.test(label) || explicit(container))) {
     return {found: false, changed_label: true};
   }
   const nativeCurrent = kind === 'input' && button?.isConnected && button.ownerDocument === document &&
@@ -181,10 +235,9 @@ _READ_SCRIPT = "([container, button, expectedLabel, requireTrigger, kind]) => {"
     progress.some(node => !progressDone(node));
   const names = new Set();
   for (const node of shown) {
-    if (!node.matches('[data-file-name],[data-uploaded-file-name],.filename,.file-name,.uploaded-file-name,'
-        + '.file-upload__file-name,.file-upload__filename,[data-testid*="file-name"],[data-testid*="filename"],a[download]')) continue;
+    if (!node.matches(filenameSelector)) continue;
     const name = clean(node.getAttribute('data-uploaded-file-name') || node.getAttribute('data-file-name') ||
-      node.getAttribute('download') || text(node));
+      node.getAttribute('download') || filenameText(node));
     if (name) names.add(name);
   }
   const completed = progress.some(progressDone) || shown.some(node =>
@@ -304,7 +357,8 @@ class NativeUploadControls:
                 elif len(self._slots) < _MAX_SLOTS:
                     match = f"native-upload:{len(self._slots) + 1}"
                     raw.update(field_id=match, stable_key=match, field_role=_INPUT_ROLE)
-                    slot = _Slot(frame, container, button, raw, kind="input", prototype=field)
+                    slot = _Slot(frame, container, button, raw, kind="input",
+                                 prototype=replace(field, label=raw["label"] or field.label))
                     self._slots[match] = slot
                 else:
                     self._dispose(container)
