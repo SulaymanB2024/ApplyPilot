@@ -154,3 +154,25 @@ def test_unbound_legacy_cache_is_preserved_but_does_not_supply_new_policy_eviden
     assert cache.verify(candidate()).resolved is True
     assert len(transport.calls) == 2
     assert legacy.read_bytes() == before
+
+
+@pytest.mark.parametrize("value", ["", None, False, 0, [], "a" * 63, "A" * 64, "x" * 64])
+def test_declared_fingerprint_cannot_fall_back_to_an_unbound_cache(tmp_path, value):
+    class InvalidPolicy:
+        def cache_fingerprint(self):
+            return value
+
+        def verify(self, _candidate):
+            pytest.fail("invalid policy reached verification")
+
+    with pytest.raises(ValueError, match="trust policy fingerprint is invalid"):
+        CachedFirstPartyVerifier(InvalidPolicy(), cache_dir=tmp_path)
+
+
+@pytest.mark.parametrize("value", [None, "", False, 0, "a" * 64])
+def test_non_callable_fingerprint_is_not_a_legacy_delegate(tmp_path, value):
+    class InvalidPolicy:
+        cache_fingerprint = value
+
+    with pytest.raises(ValueError, match="trust policy fingerprint is invalid"):
+        CachedFirstPartyVerifier(InvalidPolicy(), cache_dir=tmp_path)

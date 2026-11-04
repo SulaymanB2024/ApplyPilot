@@ -98,10 +98,16 @@ class CachedFirstPartyVerifier:
     def __init__(self, delegate: Any, *, cache_dir: Path) -> None:
         self.delegate = delegate
         self.cache_dir = cache_dir.resolve()
-        fingerprint = getattr(delegate, "cache_fingerprint", None)
-        self.policy_fingerprint = fingerprint() if callable(fingerprint) else ""
-        if self.policy_fingerprint and not re.fullmatch(r"[0-9a-f]{64}", self.policy_fingerprint):
-            raise ValueError("first-party trust policy fingerprint is invalid")
+        missing = object()
+        fingerprint = getattr(delegate, "cache_fingerprint", missing)
+        self.policy_fingerprint = ""
+        if fingerprint is not missing:
+            if not callable(fingerprint):
+                raise ValueError("first-party trust policy fingerprint is invalid")
+            self.policy_fingerprint = fingerprint()
+            if (not isinstance(self.policy_fingerprint, str)
+                    or re.fullmatch(r"[0-9a-f]{64}", self.policy_fingerprint) is None):
+                raise ValueError("first-party trust policy fingerprint is invalid")
 
     def cache_path(self, candidate: RoleCandidate) -> Path:
         """Keep earlier evidence intact when the configured trust policy changes."""
