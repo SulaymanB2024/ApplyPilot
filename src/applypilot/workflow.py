@@ -1230,7 +1230,7 @@ class WorkflowStore:
     def shortlist(self, run_id: str, *, limit: int = 10) -> list[dict[str, Any]]:
         rows = self.connection.execute(
             """
-            SELECT candidate_id, company, title, canonical_url, location, state,
+            SELECT run_id, candidate_id, company, title, canonical_url, location, state,
                    fit_score, inclusion_reasons_json, exclusion_reasons_json,
                    quality_gaps_json, score_components_json, compensation,
                    record_type, opportunity_kind, application_surface, requisition_id,
