@@ -422,8 +422,10 @@ def test_location_choice_binding_is_rechecked_and_ordinary_text_is_unchanged():
         # Existing text plus an opaque stale token is not a provider commit.
         page.locator('#city-choice').evaluate("el => el.onclick=()=>{}")
         untrusted = AutofillEngine(page, AutofillSettings(dry_run=False))
-        assert untrusted._write(location, value).status == FieldStatus.NEEDS_REVIEW
-        assert untrusted.verify(location, value).status == FieldStatus.FAILED
+        assert untrusted._write(location, value).status == FieldStatus.FAILED
+        current = next(field for field in untrusted.discover() if field.control_id == location.control_id)
+        assert untrusted._write(current, value).status == FieldStatus.NEEDS_REVIEW
+        assert untrusted.verify(current, value).status == FieldStatus.FAILED
         browser.close()
 
 

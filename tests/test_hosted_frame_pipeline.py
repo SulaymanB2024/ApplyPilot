@@ -297,7 +297,7 @@ def test_actual_hosted_pipeline_rejects_same_url_index_shift_at_late_write_resol
     assert len(intended_frames) == 1 and late_resolutions == []
     assert row["attempted"] == row["failed_attempts"] == 1
     assert row["claimed_filled"] == 0 and row["audits"] == []
-    assert row["attempts"][0]["reason"] == "browser_error:RuntimeError"
+    assert row["attempts"][0]["reason"] == "browser_error:ValueError"
     assert row["automatic_completion"]["required_complete"] is False
     assert row["frame_evidence"]["write_attempts"] == 1
     assert row["upload_decisions"][0]["allowed"] is True
