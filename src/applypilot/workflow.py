@@ -1954,6 +1954,8 @@ class WorkflowStore:
         This read-only predicate grants no browser or submission permission. It
         only distinguishes an untouched lead from a previous preparation.
         """
+        if not isinstance(url, str):
+            return False
         try:
             urls = {canonical_posting_url(canonicalize_url(url))}
             identities: set[str] = set()
@@ -1988,14 +1990,18 @@ class WorkflowStore:
             for approval in self.connection.execute("SELECT run_id,candidate_ids_json,bindings_json FROM workflow_approvals"):
                 approved_ids = json.loads(approval["candidate_ids_json"])
                 bindings = json.loads(approval["bindings_json"])
-                if not isinstance(approved_ids, list) or not isinstance(bindings, dict):
+                if (not isinstance(approved_ids, list) or not all(isinstance(item, str) for item in approved_ids)
+                        or not isinstance(bindings, dict)):
                     return False
                 if any((approval["run_id"], candidate) in selected for candidate in approved_ids):
                     return False
                 for binding in bindings.values():
                     if not isinstance(binding, dict):
                         return False
-                    if binding.get("canonical_url") and canonical_posting_url(binding["canonical_url"]) in urls:
+                    bound_url = binding.get("canonical_url")
+                    if bound_url is not None and not isinstance(bound_url, str):
+                        return False
+                    if bound_url and canonical_posting_url(bound_url) in urls:
                         return False
             for attempt in self.connection.execute("SELECT run_id,candidate_id,posting_id,bindings_json FROM workflow_attempts"):
                 if (attempt["run_id"], attempt["candidate_id"]) in selected or (attempt["posting_id"] and attempt["posting_id"] in identities):
@@ -2003,7 +2009,10 @@ class WorkflowStore:
                 binding = json.loads(attempt["bindings_json"])
                 if not isinstance(binding, dict):
                     return False
-                if binding.get("canonical_url") and canonical_posting_url(binding["canonical_url"]) in urls:
+                bound_url = binding.get("canonical_url")
+                if bound_url is not None and not isinstance(bound_url, str):
+                    return False
+                if bound_url and canonical_posting_url(bound_url) in urls:
                     return False
             for outcome in self.connection.execute("SELECT canonical_url,run_id,candidate_id FROM workflow_submission_registry"):
                 if ((outcome["run_id"], outcome["candidate_id"]) in selected
