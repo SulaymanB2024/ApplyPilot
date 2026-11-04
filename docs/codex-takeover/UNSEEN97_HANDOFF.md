@@ -6,17 +6,20 @@ This work uses fictional applicant data and never submits an application.
 
 The mechanical rule is [UNSEEN97_DRAW_PROTOCOL.md](UNSEEN97_DRAW_PROTOCOL.md);
 the implementation is `benchmarks/public_postings/keyer/unseen97_draw.py`.
-Version1 was published before independent feed availability was checked. That
-aggregate check exposed a strict-query supply impediment; version2 is a
-prospective tracking-only amendment and must be published before any new draw,
-capture, key freeze or prediction. No real pool has been drawn. The publisher
-sees aggregate supply only; fresh employer rows, forms and keys stay independent.
+The published v4 rule retains the fixed feeds, exact URL grammar, exclusions,
+seed and ranking. It preserves 60 primaries when available and uses the whole
+remaining eligible-employer population when an ATS has fewer than 60. Its
+producer contract preserves the complete active/visible source projection and
+passes every URL-eligible row, without prior exclusions, to the draw. No real
+pool has been drawn. The publisher sees aggregate supply only; fresh employer
+rows, forms and keys stay independent.
 
 1. An independent curator prepares the rule's complete exclusion manifest from
    earlier corpora. Include reserved-gate employer/board identities without
    exposing gate forms or keys to the fill writer. The operations owner supplies
-   only identities for the nine real preparation jobs; no packets or personal
-   facts are needed. Validate provenance and completeness outside the script.
+   identities for every real preparation employer, including prior closed jobs;
+   no packets or personal facts are needed. Validate provenance, explicit entity
+   relationships and completeness independently before the draw.
 2. An independent Cloud producer reads the two fixed public Simplify repositories
    at immutable commits, normalizes their public posting identities, and runs the
    published draw. Keep full feeds, Simplify data and real-job exclusions outside
