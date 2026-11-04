@@ -278,3 +278,69 @@ def test_rotation_holds_missing_duplicate_or_mixed_affirmatives(options: tuple[s
 @pytest.mark.parametrize("control_type", ["checkbox", "text", "textarea", "", "unknown"])
 def test_rotation_holds_standalone_or_unknown_controls(control_type: str) -> None:
     assert rotation_choice(ROTATION, options=OPTIONS, control_type=control_type, international_rotation="Yes") is None
+
+
+XPENG_PRIOR = "Have you ever worked at XPENG or any of its affiliates? *"
+XPENG_FAMILY = (
+    "Do you have any family members or relatives working previously or presently "
+    "at XPENG or any of its affiliates? *"
+)
+XPENG_ROTATION = "Would you be open to an international rotation as part of your career development? *"
+
+
+@pytest.mark.parametrize("question,decision,other", [
+    (XPENG_PRIOR, "prior_employment", "family_affiliation"),
+    (XPENG_FAMILY, "family_affiliation", "prior_employment"),
+])
+def test_actual_xpeng_custom_dropdowns_use_the_explicit_matching_no(
+    question: str, decision: str, other: str,
+) -> None:
+    public_control = {"employer": "XPENG", "options": ("Yes", "No"), "control_type": "custom-dropdown"}
+    assert relationship_choice(question, **public_control, **{decision: "No"}) == "No"
+    assert relationship_choice(question, **public_control) is None
+    assert relationship_choice(question, **public_control, **{other: "No"}) is None
+    assert relationship_choice(question, **{**public_control, "options": ()}, **{decision: "No"}) is None
+
+
+def test_actual_xpeng_rotation_custom_dropdown_uses_only_explicit_yes() -> None:
+    public_control = {"options": ("Yes", "No"), "control_type": "custom-dropdown"}
+    assert rotation_choice(XPENG_ROTATION, **public_control, international_rotation="Yes") == "Yes"
+    assert rotation_choice(XPENG_ROTATION, **public_control) is None
+    assert rotation_choice(XPENG_ROTATION, **{**public_control, "options": ()}, international_rotation="Yes") is None
+
+
+def test_family_time_after_working_is_independent_of_control_and_required_marker() -> None:
+    assert relationship_choice(XPENG_FAMILY.removesuffix(" *"), employer="XPENG", options=("Yes", "No"),
+                               control_type="select-one", family_affiliation="No") == "No"
+
+
+@pytest.mark.parametrize("question", [
+    "Have you never worked at XPENG or any of its affiliates? *",
+    "Have you ever worked at XPENG or any of its affiliates and do you require sponsorship? *",
+    "Do you have no family members or relatives working previously or presently at XPENG or any of its affiliates? *",
+    "Do you have any family members or relatives working previously or presently at XPENG, and can you relocate? *",
+])
+def test_custom_dropdown_required_markers_do_not_widen_relationship_scope(question: str) -> None:
+    assert relationship_choice(question, employer="XPENG", options=("Yes", "No"), control_type="custom-dropdown",
+                               prior_employment="No", family_affiliation="No") is None
+
+
+@pytest.mark.parametrize("question", [
+    "Would you not be open to an international rotation as part of your career development? *",
+    "Would you be open to an international rotation as part of your career development and would you pay for it? *",
+])
+def test_custom_dropdown_required_markers_do_not_widen_rotation_scope(question: str) -> None:
+    assert rotation_choice(question, options=("Yes", "No"), control_type="custom-dropdown",
+                           international_rotation="Yes") is None
+
+
+def test_required_marker_normalization_preserves_literal_employer_names_and_option_labels() -> None:
+    public_control = {"employer": "A+B (US)*", "options": ("Yes", "No"), "control_type": "custom-dropdown"}
+    assert relationship_choice("Have you worked at A+B (US)*? *", **public_control, prior_employment="No") == "No"
+    assert relationship_choice("Have you worked at AAAB US? *", **public_control, prior_employment="No") is None
+    assert relationship_choice("Have you worked at A+B (US)*? *", **{**public_control, "options": ("Yes", "No *")},
+                               prior_employment="No") is None
+    assert relationship_choice("Have you worked at A+B (US) *? *", **{**public_control, "employer": "A+B (US) *"},
+                               prior_employment="No") == "No"
+    assert relationship_choice("Have you worked at A+B (US) *?", **{**public_control, "employer": "A+B (US) *"},
+                               prior_employment="No") == "No"

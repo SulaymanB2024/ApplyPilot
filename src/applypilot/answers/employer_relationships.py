@@ -13,21 +13,30 @@ from collections.abc import Sequence
 from typing import Literal
 
 _Kind = Literal["prior", "family", "both"]
-_CHOICE_CONTROLS = frozenset({"select", "select-one", "combobox", "radio", "radiogroup"})
+_CHOICE_CONTROLS = frozenset({"select", "select-one", "custom-dropdown", "combobox", "radio", "radiogroup"})
 _INVERSE = re.compile(r"\b(?:never|not|no|none|neither|nor|without|false|untrue|except|excluding)\b|n't\b")
 _FAMILY = (
     r"(?:(?:any|a) (?:of )?)?(?:your )?"
-    r"(?:relatives?|(?:immediate )?family members?|members? of your (?:immediate )?family|"
+    r"(?:(?:immediate )?family members? or relatives?|relatives? or (?:immediate )?family members?|"
+    r"relatives?|(?:immediate )?family members?|members? of your (?:immediate )?family|"
     r"anyone in your (?:immediate )?family|(?:immediate )?family)"
 )
 _WHEN = r"(?:(?:currently|previously|ever|presently|formerly) )?"
 _END_WHEN = r"(?: (?:before|previously|in the past|at any time))?"
 _ROLE = r"(?:an? )?(?:(?:current or former|former or current|current|former|previous|past) )?(?:employee|intern|contractor)"
+_FAMILY_WORKING = r"working (?:(?:previously or presently|presently or previously) )?(?:for|at)"
 
 
 def _normalise(text: str) -> str:
     text = text.casefold().replace("’", "'").replace("–", "-").replace("—", "-")
     return " ".join(text.split()).strip(" ?!.:;")
+
+
+def _normalise_question(text: str) -> str:
+    # Remove one separate required marker before trimming punctuation. This
+    # preserves literal employer-name stars before '?' and never alters names
+    # passed to _target or the offered option labels.
+    return _normalise(re.sub(r"\s+\*\s*$", "", text))
 
 
 def _target(employer: str) -> str | None:
@@ -47,7 +56,7 @@ def _target(employer: str) -> str | None:
 
 
 def _relationship_kind(question: str, target: str) -> _Kind | None:
-    text = _normalise(question)
+    text = _normalise_question(question)
     if _INVERSE.search(text):
         return None
     subject = rf"you (?:or|and|and/or) {_FAMILY}"
@@ -59,10 +68,10 @@ def _relationship_kind(question: str, target: str) -> _Kind | None:
     family = (
         rf"(?:do|does|did) {_FAMILY} {_WHEN}work (?:for|at) {target}{_END_WHEN}",
         rf"(?:have|has|had) {_FAMILY} {_WHEN}(?:worked (?:for|at)|been employed (?:by|at|with)) {target}{_END_WHEN}",
-        (rf"(?:are|is|were|was) {_FAMILY} {_WHEN}(?:employed (?:by|at|with)|working (?:for|at)|affiliated with) "
+        (rf"(?:are|is|were|was) {_FAMILY} {_WHEN}(?:employed (?:by|at|with)|{_FAMILY_WORKING}|affiliated with) "
          rf"{target}{_END_WHEN}"),
         (rf"do you have {_FAMILY} (?:(?:who|that) (?:are|is) )?{_WHEN}"
-         rf"(?:employed (?:by|at|with)|working (?:for|at)|affiliated with) {target}{_END_WHEN}"),
+         rf"(?:employed (?:by|at|with)|{_FAMILY_WORKING}|affiliated with) {target}{_END_WHEN}"),
         rf"do you have {_FAMILY} (?:who|that) {_WHEN}works? (?:for|at) {target}{_END_WHEN}",
         rf"(?:do|does) {_FAMILY} have (?:an? |any )?(?:affiliation|employment relationship) with {target}",
         rf"(?:are|were) you related to (?:any |an? )?(?:(?:current|former) )?employees? (?:of|at) {target}",
@@ -162,7 +171,7 @@ _ROTATION_ACTIONS = (
 
 
 def _rotation_question(question: str, *, require_context: bool = True) -> bool:
-    text = _normalise(question)
+    text = _normalise_question(question)
     if _INVERSE.search(text):
         return False
     willingness = (
