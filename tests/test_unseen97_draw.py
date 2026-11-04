@@ -175,6 +175,65 @@ def test_source_and_query_order_do_not_change_identity_or_draw():
     assert draw_module.draw(first, manifest()) == draw_module.draw(second, manifest())
 
 
+@pytest.mark.parametrize("suffix", ["", "/", "/application", "/application/"])
+def test_ashby_embed_true_is_retained_with_complete_observed_path(suffix):
+    path = f"/CaseBoard/{uuid(999)}{suffix}"
+    value = f"https://jobs.ashbyhq.com{path}?utm_source=x&embed=true&ref=simplify"
+    ats, token, canonical = draw_module.canonical_url(value)
+    assert (ats, token) == ("ashby", "caseboard")
+    assert canonical == f"https://jobs.ashbyhq.com{path}?embed=true"
+
+
+def test_ashby_bare_and_embedded_urls_remain_distinct_seed_inputs_but_one_employer():
+    data = pool(extra=1)
+    bare = data["postings"][-1]
+    embedded = copy.deepcopy(bare)
+    embedded["url"] += "?embed=true"
+    data["postings"].append(embedded)
+    with_embed = draw_module.draw(data, manifest())
+    data["postings"].pop()
+    bare_only = draw_module.draw(data, manifest())
+    assert with_embed["seed"] != bare_only["seed"]
+    assert with_embed["ats"]["ashby"]["eligible_employers"] == bare_only["ats"]["ashby"]["eligible_employers"]
+
+
+def test_ashby_embed_tracking_order_is_invariant():
+    first = f"https://jobs.ashbyhq.com/board/{uuid(999)}/?utm_medium=a&embed=true&ref=simplify"
+    second = f"https://jobs.ashbyhq.com/board/{uuid(999)}/?ref=simplify&embed=true&utm_medium=a"
+    assert draw_module.canonical_url(first) == draw_module.canonical_url(second)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        f"https://jobs.ashbyhq.com/board/{uuid(999)}?embed=true&embed=true",
+        f"https://jobs.ashbyhq.com/board/{uuid(999)}?embed=false",
+        f"https://jobs.ashbyhq.com/board/{uuid(999)}?embed=True",
+        f"https://jobs.lever.co/board/{uuid(999)}?embed=true",
+        f"https://jobs.ashbyhq.com/board/{uuid(999)}?embed=true&unknown=x",
+        f"https://jobs.ashbyhq.com/board/{uuid(999)}?embed=true&draft=true",
+        f"https://jobs.ashbyhq.com/board/{uuid(999)}?embed=true&gh_jid=123",
+    ],
+)
+def test_embed_rejects_duplicates_unsafe_values_other_hosts_and_mixed_parameters(url):
+    with pytest.raises(draw_module.DrawError):
+        draw_module.canonical_url(url)
+
+
+@pytest.mark.parametrize("identity", ["société générale, s.a.", "東京（日本）", "o’brien & sons—group"])
+def test_identity_retains_normalized_unicode_and_punctuation(identity):
+    assert draw_module._identity(identity, "employer") == identity
+
+
+@pytest.mark.parametrize(
+    "identity",
+    ["", "   ", "ACME", "e\u0301quipe", "name\u200bcorp", "name\x00corp", "---", "x" * 201],
+)
+def test_identity_rejects_malformed_control_only_or_not_explicitly_normalized(identity):
+    with pytest.raises(draw_module.DrawError, match="explicitly normalized"):
+        draw_module._identity(identity, "employer")
+
+
 @pytest.mark.parametrize(
     "query",
     [
@@ -220,7 +279,7 @@ def test_primary_reserve_ids_and_best_posting_are_stable():
     first = draw_module.draw(data, manifest())
     second = draw_module.draw(copy.deepcopy(data), copy.deepcopy(manifest()))
     assert identities(first) == identities(second)
-    assert first["rule"] == "unseen97-draw-v2"
+    assert first["rule"] == "unseen97-draw-v3"
     for ats in draw_module.ATS_ORDER:
         rows = first["ats"][ats]["ordered"]
         assert len([row for row in rows if row["role"] == "primary"]) == 60

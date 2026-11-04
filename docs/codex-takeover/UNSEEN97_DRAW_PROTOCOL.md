@@ -1,11 +1,12 @@
 # UNSEEN-97 mechanical draw protocol
 
-Status: **prospective draw-v2 amendment; publication required before use**. No fresh capture, keying, prediction, or
-draw has occurred. Version 1's query-string rejection left at most 52 raw Ashby board tokens before exclusions across
-the fixed feeds, while the unchanged production minimum is 60 eligible employers per ATS. That strict-supply
-impediment was learned from aggregate availability metadata. The revised rule was therefore not frozen before that
-earlier availability read; this amendment must be committed and published before any new draw, source capture, key
-freeze, or prediction.
+Status: **published prospective draw-v3 amendment**. No fresh capture, keying, prediction, or
+draw has occurred. Version 1's aggregate supply check found at most 52 raw Ashby boards before exclusions. Version
+2's aggregate check still found only 49 because 531 rows carrying `embed=true` were rejected. Separate blocked
+research found first-party Ashby JavaScript documenting `embed=js`, not the observed `embed=true`; stripping it or
+inferring its meaning therefore cannot be justified as identity-preserving. Version 3 instead retains the public URI
+exactly as observed for that parameter. This amendment must be published before the next independent supply check,
+source capture, draw, key freeze, or prediction; it makes no current raw/fresh-60-employer or 300-claims claim.
 
 ## Independence boundary
 
@@ -52,6 +53,11 @@ matching. Independent curator validation of freshness and completeness is an add
 prose provenance string does not prove either property. This task does not inspect any real corpus; constructing and
 validating the production curator manifest remains pending.
 
+Producer and curator employer identities must already equal NFC-normalized, case-folded, single-ASCII-space text of
+at most 200 characters, contain a Unicode alphanumeric character, and contain no control, non-printable, or invisible
+format characters. Literal Unicode and punctuation are retained. No word or punctuation stripping, transliteration,
+corporate-name inference, or guessed aliasing occurs; explicit aliases and full prior-set provenance remain required.
+
 ## URL eligibility and deterministic selection
 
 Only credential-free HTTPS job identities on `job-boards.greenhouse.io`, `jobs.lever.co`, and
@@ -63,10 +69,16 @@ identity, and no tracking value enters output. Empty or unknown `ref`, `source`,
 application/applicant identifiers, tokens, unknown parameters, mixed allowed-and-unknown parameters, encoded
 dangerous keys, and malformed pairs are rejected.
 
+The sole addition is exactly one decoded `embed=true` pair on `jobs.ashbyhq.com`. Its canonical output retains
+literal `embed=true` and the full observed Ashby path, including an `/application` suffix or trailing slash; allowed
+UTM/ref pairs are still discarded as in v2. Bare and embedded variants remain distinct seed inputs and no equivalence
+or semantic interpretation is claimed. Duplicate embed pairs, other values/case/hosts, and unknown, draft,
+applicant, token, or `gh_jid` mixtures are rejected.
+
 The module continues to reject non-ATS and legacy hosts, ports, credentials, fragments, encoded or ambiguous paths,
 malformed identities, and non-direct paths; this amendment performs no legacy-host or fragment normalization.
-Greenhouse posting IDs must be numeric; Lever and Ashby posting IDs must be full UUIDs. Lever `/apply` and Ashby
-`/application` suffixes normalize to the underlying posting identity. The caller cannot override sources, ATS order,
+Greenhouse posting IDs must be numeric; Lever and Ashby posting IDs must be full UUIDs. Lever `/apply` and bare Ashby
+`/application` suffixes normalize to the underlying posting identity; embedded Ashby paths remain intact as above. The caller cannot override sources, ATS order,
 counts, tiers, or exclusion behavior. Board spelling and case are preserved in canonical URLs; only the separate
 board identity used for exact exclusions is case-folded.
 
@@ -82,7 +94,7 @@ The algorithm is fixed:
    every other role present in the fixed feeds third; break ties by canonical URL.
 6. Within each ATS and tier, order by SHA-256 of the fixed seed, ATS, normalized employer, and canonical URL, with
    canonical URL as the final tie-break. Assign immutable sequential IDs.
-7. Emit rule version `unseen97-draw-v2`. Take 60 primary employers per ATS and retain every remaining eligible
+7. Emit rule version `unseen97-draw-v3`. Take 60 primary employers per ATS and retain every remaining eligible
    employer, in order, as reserves. Fewer than
    60 eligible employers for any ATS is a hard failure. There is no production-limit override.
 
@@ -105,7 +117,7 @@ employers or 300 actual claims for any ATS.
 
 ## Preregistration validation
 
-* Focused synthetic tests: **48 passed, 0 failed**.
+* Focused synthetic tests: **72 passed, 0 failed**.
 * Ruff on the draw module and its synthetic tests: **2 files passed, 0 errors**.
 * Remaining inputs: immutable source pins/pool, independently freshness/completeness-validated curator manifest,
   captures, distinct-model dual keys, adjudication, blind audits, key freeze, and the live qualification.

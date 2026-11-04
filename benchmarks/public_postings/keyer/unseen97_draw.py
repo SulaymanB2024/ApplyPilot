@@ -12,6 +12,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit, urlunsplit
 
@@ -38,7 +39,7 @@ HOSTS = {
 }
 PREFIX = {"greenhouse": "u97-g", "lever": "u97-l", "ashby": "u97-a"}
 COMMIT_RE = re.compile(r"[0-9a-f]{40}")
-IDENTITY_RE = re.compile(r"[a-z0-9](?:[a-z0-9 .&'_-]*[a-z0-9])?")
+IDENTITY_MAX_LENGTH = 200
 TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 GREENHOUSE_ID_RE = re.compile(r"[0-9]+")
 UUID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
@@ -55,8 +56,18 @@ class DrawError(ValueError):
 def _identity(value: object, label: str) -> str:
     if not isinstance(value, str):
         raise DrawError(f"{label} must be a string")
-    normalized = " ".join(value.casefold().split())
-    if normalized != value or not IDENTITY_RE.fullmatch(normalized):
+    normalized = unicodedata.normalize("NFC", " ".join(value.casefold().split()))
+    has_forbidden_character = any(
+        character != " " and (not character.isprintable() or unicodedata.category(character) == "Cf")
+        for character in value
+    )
+    if (
+        normalized != value
+        or not normalized
+        or len(normalized) > IDENTITY_MAX_LENGTH
+        or has_forbidden_character
+        or not any(character.isalnum() for character in normalized)
+    ):
         raise DrawError(f"{label} must be an explicitly normalized employer identity")
     return normalized
 
@@ -121,6 +132,7 @@ def canonical_url(value: object) -> tuple[str, str, str]:
         raise DrawError("url path is encoded or ambiguous")
     if "?" in value and not parsed.query:
         raise DrawError("url query is malformed")
+    query: list[tuple[str, str]] = []
     if parsed.query:
         if INVALID_PERCENT_RE.search(parsed.query):
             raise DrawError("url query is malformed")
@@ -128,10 +140,15 @@ def canonical_url(value: object) -> tuple[str, str, str]:
             query = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=True, errors="strict")
         except (UnicodeDecodeError, ValueError) as error:
             raise DrawError("url query is malformed") from error
+        embed_pairs = [(key, query_value) for key, query_value in query if key == "embed"]
+        if embed_pairs and (parsed.hostname != HOSTS["ashby"] or embed_pairs != [("embed", "true")]):
+            raise DrawError("url query contains an invalid embed parameter")
         for key, query_value in query:
             if key in TRACKING_PARAMETERS:
                 continue
             if key == "ref" and query_value.casefold() in {"simplify", "simplifyjobs"}:
+                continue
+            if key == "embed" and query_value == "true" and parsed.hostname == HOSTS["ashby"]:
                 continue
             raise DrawError("url query contains a non-tracking parameter")
     parts = [part for part in parsed.path.split("/") if part]
@@ -149,7 +166,13 @@ def canonical_url(value: object) -> tuple[str, str, str]:
     if not valid or not TOKEN_RE.fullmatch(board) or not posting_pattern.fullmatch(posting):
         raise DrawError("url is not an unambiguous direct ATS job identity")
     board_identity = board.casefold()
-    canonical = urlunsplit(("https", HOSTS[ats], "/" + "/".join((board, "jobs", posting) if ats == "greenhouse" else (board, posting)), "", ""))
+    embedded_ashby = ats == "ashby" and ("embed", "true") in query
+    canonical_path = (
+        parsed.path
+        if embedded_ashby
+        else "/" + "/".join((board, "jobs", posting) if ats == "greenhouse" else (board, posting))
+    )
+    canonical = urlunsplit(("https", HOSTS[ats], canonical_path, "embed=true" if embedded_ashby else "", ""))
     return ats, board_identity, canonical
 
 
@@ -218,7 +241,7 @@ def draw(pool_doc: object, manifest_doc: object) -> dict:
         for employer, rows in by_employer.items():
             eligible[ats].append(min(rows, key=lambda item: (item["tier"], item["url"])))
         taken.update(by_employer)
-    result = {"rule": "unseen97-draw-v2", "primary_count": PRIMARY_COUNT, "seed": seed,
+    result = {"rule": "unseen97-draw-v3", "primary_count": PRIMARY_COUNT, "seed": seed,
               "sources": [{"repo": repo, "commit": pinned[repo]} for repo in SOURCE_REPOS], "ats": {}}
     for ats in ATS_ORDER:
         rows = sorted(eligible[ats], key=lambda item: (item["tier"], hashlib.sha256(f"{seed}\n{ats}\n{item['employer']}\n{item['url']}".encode()).hexdigest(), item["url"]))
