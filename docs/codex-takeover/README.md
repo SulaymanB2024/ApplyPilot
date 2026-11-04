@@ -32,9 +32,9 @@ no criteria answer is pending. Submissions/accounts stay off for that preparatio
 
 ## Where it stands (Nov 3)
 
-- **Accuracy is met.** On DEV-3 (109 postings from employers it had never seen, keys built and frozen before the
+- **Earlier accuracy qualification.** On DEV-3 (109 postings from employers it had never seen, keys built and frozen before the
   run), 1,098 of 1,111 filled answers were right: 98.83% overall, Greenhouse 98.4%, Ashby 99.0%, Lever 99.1%. The 97%
-  target holds on every ATS with at least 300 claims each.
+  target held on every ATS with at least 300 claims each at that earlier source. Current-source public acceptance remains open as recorded above.
 - **Coverage is not.** On the overnight sweep of 269 real postings, it filled and verified by itself 63% of
   Greenhouse fields, 52% of Ashby's and 49% of Lever's. A typical posting still has about five fields left. Almost
   none finishes with zero.
@@ -241,3 +241,10 @@ Earlier Nov 3 upload, date, link, institution and native-validity releases are i
 - `2c5c473` replaces queryless preparation checkpoint URLs with the shared posting identity: distinct Greenhouse embed tokens and case-sensitive posting paths remain distinct; query ordering, fragments and tracking aliases still deduplicate.
 - A pure interrupted-cycle regression saves the first embedded job, resumes exactly the two untouched tokens, then finds no repeat work. Three new regressions fail on the original source; all eight new and seven existing runner cases pass after the fix. No browser ran locally.
 - Historical submission ledger matches retain their conservative queryless hold. This changes preparation history only; submission rules and cap stay unchanged. Next: actual guarded Cloud stop/restart proof on the same private app directory.
+
+## 2026-11-04: live recovery and lifecycle checks
+
+- [Complete Cloud preparation probe](https://chatgpt.com/codex/tasks/task_e_6aeab709e050833397bebe832f86b375) is implementing and executing actual isolated-child enforcement, native TLS, owned-descendant cleanup, nine Simplify captures, STOP/same-app restart and a no-repeat cycle against qualified `af09c11` source. The staged draft stays off main.
+- [Public04 read-only lifecycle check](https://chatgpt.com/codex/tasks/task_e_6aeab7bf6d308333b181ba9a20b0bf96) compares the original parent with its uniquely observed same-posting ATS surface before any writes; it cannot change the application-loss gate.
+- All three Chromium launches in the Cloud TLS wrapper now carry the required mock-keychain/password-store flags. Static syntax/call-argument review and `git diff --check` pass; no local browser or broad test ran.
+- The earlier DEV-3 accuracy result is explicitly labelled historical. Current-source accepted completion and correctness still need the pending public proof.

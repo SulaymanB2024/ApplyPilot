@@ -41,7 +41,7 @@ def command(args: list[str], data: bytes | None = None) -> bytes:
 
 
 def strict_get(playwright, url: str) -> dict:
-    browser = playwright.chromium.launch(headless=True)
+    browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
     try:
         context = browser.new_context(service_workers="block", ignore_https_errors=False)
         context.route_web_socket("**/*", lambda socket: socket.close())
@@ -120,7 +120,7 @@ def reject_unknown_authority(playwright) -> None:
         thread.start()
         browser = None
         try:
-            browser = playwright.chromium.launch(headless=True)
+            browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
             page = browser.new_page(ignore_https_errors=False)
             try:
                 page.goto(f"https://localhost:{server.server_port}/", wait_until="domcontentloaded", timeout=10_000)
@@ -177,7 +177,7 @@ def main() -> None:
         captures = json.loads((HERE / "captures.json").read_text())
         figma = next(row["url"] for row in captures["postings"] if row["benchmark_id"] == "public-01")
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True)
+            browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
             receipt["chromium"] = browser.version
             browser.close()
             try:
