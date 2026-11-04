@@ -34,6 +34,8 @@ class CopilotSettings(BaseModel):
     auto_continue: bool = False
     hide_drafts: bool = False
     best_effort_ai_answers: bool = False
+    automatic_grounded_narratives: bool = False
+    automatic_employer_accounts: bool = False
     use_application_email: bool = False
     application_email: str = ""
     resume_filename_style: Literal["profile", "original"] = "profile"

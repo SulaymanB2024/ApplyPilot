@@ -25,6 +25,7 @@ class SubmitWatch:
         self.errors = 0
 
     def attach(self, page: Any) -> "SubmitWatch":
+        self._page = page
         page.on("request", self._seen)
         return self
 
@@ -35,6 +36,11 @@ class SubmitWatch:
             operation = graphql_operation(request)
             exact = looks_like_submit(request.method, request.url, operation)
             if exact or needs_review(request.method, request.url, operation):
+                if not exact and hasattr(self, "_page"):
+                    from applypilot.autopilot.fill_guard import account_request_allowed
+
+                    if account_request_allowed(self._page, request):
+                        return
                 parts = urlsplit(request.url)
                 (self.detections if exact else self.reviews).append({
                     "method": str(request.method).upper(),

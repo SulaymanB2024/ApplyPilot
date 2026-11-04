@@ -78,7 +78,7 @@ def equivalent_calendar_dates(field: FieldState, expected: object, observed: obj
             return False
         numeric_format = "yyyy-mm-dd"
     else:
-        hints = (field.label, field.placeholder)
+        hints = (field.label, field.placeholder, field.date_format)
         formats = {re.sub(r"\s", "", match[0]).casefold() for hint in hints for match in _FORMAT.finditer(hint)}
         if len(formats) > 1:
             return False

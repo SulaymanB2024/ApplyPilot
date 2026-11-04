@@ -6,34 +6,46 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from dataclasses import asdict, dataclass, replace, field as dataclass_field
+from dataclasses import asdict, dataclass, replace
+from dataclasses import field as dataclass_field
 from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Collection, Iterable, Mapping
 from urllib.parse import urlsplit
 
 from applypilot.answers import AnswerBank, AnswerService
+from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
 from applypilot.answers.standing import standing_consent_choice, standing_essay
-from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
-from applypilot.copilot.groups import (
-    answer_groups, SANCTIONS_FOLLOW_UP_REASON, SANCTIONS_PARENT_REASON, work_country_intent, work_location_intent,
-)
-from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
-from applypilot.autofill.application_scope import embedded_application_scope
-from applypilot.autofill.engine import _READ_SCRIPT, NAVIGATION_BUTTONS
-from applypilot.autofill.job_context import page_job_location
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
+from applypilot.autofill.application_scope import embedded_application_scope
+from applypilot.autofill.engine import _READ_SCRIPT
+from applypilot.autofill.equivalents import one_offered
+from applypilot.autofill.job_context import page_job_location
+from applypilot.copilot.groups import (
+    SANCTIONS_FOLLOW_UP_REASON,
+    SANCTIONS_PARENT_REASON,
+    answer_groups,
+    work_country_intent,
+    work_location_intent,
+)
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
 from applypilot.decide.forms.classifier import requests_code_sample, requests_completed_institution
 from applypilot.decide.forms.eeo import choose_eeo_option, eeo_category
-from applypilot.profile_v2 import ProfileV2, DocumentVariant, JobDocumentContext, migrate_legacy_profile, select_documents
+from applypilot.profile_v2 import (
+    DocumentVariant,
+    JobDocumentContext,
+    ProfileV2,
+    migrate_legacy_profile,
+    select_documents,
+)
 from applypilot.recipes import match_recipe
 from applypilot.tracker import ApplicationRecord, ApplicationTracker, CapturedAnswer
 from applypilot.tracker import FieldState as TrackedField
 from applypilot.tracker.store import canonicalize_url
+
 from .consents import ConsentHold, classify_consent
 from .settings import CopilotSettings
 
@@ -49,6 +61,7 @@ class JobContext:
     # Where this posting was found (his spreadsheet row's source); it answers "how did you hear
     # about us" for this job ahead of his standing answer (review, 10-31 02:33).
     heard_from: str = ""
+    source_binding: Any = None
 
 
 @dataclass(frozen=True)
@@ -75,6 +88,7 @@ class FieldProposal:
     # Assisted mode only (copilot/assisted.py): 1 verified, 2 derived, 3 drafted,
     # 4 default, 5 ask once. 0 in strict mode, which auto-submit uses.
     tier: int = 0
+    source_fact_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -88,6 +102,7 @@ class FormPlan:
     application_binding: dict[str, Any] = dataclass_field(default_factory=dict)
     holds: tuple[ConsentHold, ...] = ()
     schema_version: str = "applypilot.copilot-plan.v1"
+    narrative_fact_digest: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -160,7 +175,8 @@ def load_profile(value: Mapping[str, Any]) -> ProfileV2:
 def reviewed_navigation(official_url: str, observed_url: str, reviewed_url: str | None,
                         evidence_path: Path | None) -> dict[str, Any]:
     """Bind an explicitly reviewed Apply destination without rewriting job identity."""
-    from applypilot.workflow import WorkflowError, canonicalize_url as public_url
+    from applypilot.workflow import WorkflowError
+    from applypilot.workflow import canonicalize_url as public_url
     try:
         official, observed = public_url(official_url), public_url(observed_url)
         reviewed = public_url(reviewed_url) if reviewed_url else None
@@ -660,6 +676,16 @@ class FormAssistant:
             if state == "ready" and field.control_type == "file" and not str(slot).startswith("documents."):
                 # A file control takes a reviewed document, never a text answer.
                 value, state, reason = None, "needs_review", "a file control takes only a reviewed document"
+            source_fact_ids: tuple[str, ...] = ()
+            if field.history_group and state != "held_for_approval" and not legal_match and not job_specific_submission:
+                from applypilot.autofill.history import history_answer
+
+                history = history_answer(field, profile)
+                if history is not None:
+                    slot, value = history.slot, history.value
+                    source_fact_ids = (history.source,)
+                    state = "ready" if value is not None and value != "" else "needs_review"
+                    reason = "confirmed repeated profile record" if state == "ready" else "repeated profile fact requires review"
             if state == "ready" and field.options and field.control_type not in {"radio", "checkbox"}:
                 if slot == "contact.phone_country_code":
                     phone = re.match(r"^\s*\+(\d+)", str(value))
@@ -732,7 +758,7 @@ class FormAssistant:
                 control_type=field.control_type, group_id=field.group_id,
                 group_required=field.group_required, answer_context_key=answer_binding,
                 context_text=field.nearby_text, option_label=field.label,
-                option_value=field.option_value,
+                option_value=field.option_value, source_fact_ids=source_fact_ids,
             ))
         if standing_attestations:
             # A truthfulness certification is his to tick when he reviews the
@@ -741,6 +767,20 @@ class FormAssistant:
                        for proposal in results]
             holds.extend(standing_attestations.values())
         plan = FormPlan(job, tuple(results), recipe.name if recipe else None, digest(profile_data), source_fact_digest, document_bindings, holds=tuple(holds))
+        if self.settings.automatic_grounded_narratives:
+            from applypilot.answers.grounded import grounded_narrative, grounded_profile_digest
+
+            by_id = {field.field_id: field for field in fields}
+            drafted = []
+            for proposal in plan.fields:
+                answer = (grounded_narrative(by_id[proposal.field_id], profile, job)
+                          if proposal.state == "needs_review"
+                          and proposal.reason == "narrative or third-party context requires an explicit answer"
+                          and not requests_code_sample(proposal.label) else None)
+                drafted.append(replace(proposal, state="ready", value=answer.value,
+                                       reason="automatic narrative from confirmed source statements",
+                                       source_fact_ids=answer.sources_used) if answer else proposal)
+            plan = replace(plan, fields=tuple(drafted), narrative_fact_digest=grounded_profile_digest(profile))
         return self.assisted.upgrade(plan, profile) if self.assisted is not None else plan
 
     def run(
@@ -751,6 +791,8 @@ class FormAssistant:
         documents: Iterable[DocumentVariant] = (),
         write_only: Collection[tuple[int, str]] | None = None,
         account_approval: Mapping[str, Any] | None = None,
+        source_binding: Any = None,
+        account_deadline: float | None = None,
     ) -> dict[str, Any]:
         """Re-plan newly revealed controls and each explicitly enabled next page.
 
@@ -762,7 +804,11 @@ class FormAssistant:
         mapping ``approval`` serves both.
         """
         from applypilot.autofill import FieldAction, FieldStatus
+        from applypilot.autofill.navigation import ApplicationNavigation
         options = settings or AutofillSettings()
+        if source_binding is None:
+            source_binding = job.source_binding
+        navigation = ApplicationNavigation(page, job.url, source_binding=source_binding)
         if not job.location:
             # Job-country questions need the posting's own location.
             located = page_job_location(page)
@@ -778,19 +824,40 @@ class FormAssistant:
         gate = None
         visited_tabs: set[str] = set()  # in-page tabs opened on the current step
         done_on_step: set[tuple[int, str]] = set()  # verified on this step, so a later tab pass skips them
+        account_attempts: dict[str, int] = {}
         for page_number in range(options.max_pages):
             attempted = set()
             review_after_attempt: dict[str, str] = {}
             claims = []
+            pending_uploads: dict[str, tuple[FieldState, Any, FieldProposal]] = {}
             plan = None
+            entered_step = False
+            history_prepared = False
             for _ in range(500):
                 fields = engine.discover()
+                if any("native_upload_controls_unavailable" in error for error in engine.discovery_errors):
+                    blocked = "upload_discovery_requires_review"
+                    break
                 gate = detect_account_gate(page, fields)
+                scope_problem = navigation.check(fields, allow_auth=gate is not None and accounts is not None)
+                if scope_problem:
+                    blocked = scope_problem
+                    break
                 if gate is not None:
                     account_record = account_approval if account_approval is not None else (
                         approval if isinstance(approval, Mapping) else None)
                     if accounts is not None and account_record is not None and not options.dry_run:
-                        account_result = accounts.run(page, profile, job.url, account_record)
+                        key = str(page.url)
+                        account_attempts[key] = account_attempts.get(key, 0) + 1
+                        if account_attempts[key] > 2:
+                            blocked = "account_attempt_limit_requires_review"
+                            break
+                        extra = {"deadline": account_deadline} if account_deadline is not None else {}
+                        account_profile = profile
+                        if self.settings.use_application_email and self.settings.application_email.strip():
+                            account_profile = profile.model_copy(update={"contact": profile.contact.model_copy(
+                                update={"email": self.settings.application_email.strip()})})
+                        account_result = accounts.run(page, account_profile, job.url, account_record, **extra)
                         gate["account_status"] = account_result.status
                         if account_result.status in {"signed_in", "account_created", "verified"}:
                             gate = None
@@ -803,7 +870,25 @@ class FormAssistant:
                     gates = getattr(engine, "discovery_gates", None) or []
                     blocked = gates[0] if gates else "no_application_fields_observed"
                     break
+                if all(field.control_type == "search" or re.fullmatch(
+                        r"(?:search(?: jobs)?|keywords?|job search)", field.label.strip(), re.IGNORECASE)
+                       for field in fields):
+                    blocked = "no_application_fields_observed"
+                    break
+                if not history_prepared:
+                    from applypilot.autofill.history import expand_history_rows
+
+                    blocked = expand_history_rows(engine, profile)
+                    if blocked:
+                        break
+                    history_prepared = True
+                    fields = engine.discover()
                 fields = engine.enumerate_options(fields)
+                if not entered_step:
+                    blocked = navigation.enter_step(fields)
+                    if blocked:
+                        break
+                    entered_step = True
                 if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):
                     blocked = "applicant_challenge_requires_user_action"
                     break
@@ -842,9 +927,15 @@ class FormAssistant:
                         continue
                     if action.status == FieldStatus.NEEDS_REVIEW:
                         review_after_attempt[field.field_id] = action.reason
+                        if field.control_type == "file":
+                            proposal = next(item for item in plan.fields if item.field_id == field.field_id)
+                            pending_uploads[field.field_id] = (field, value, proposal)
                         continue
                     if action.status != FieldStatus.FILLED:
                         review_after_attempt[field.field_id] = action.reason
+                        if field.control_type == "file":
+                            proposal = next(item for item in plan.fields if item.field_id == field.field_id)
+                            pending_uploads[field.field_id] = (field, value, proposal)
                         # A rejected value is local to that field.  A detached
                         # or navigated browsing context invalidates every
                         # discovered control and remains a page-level hazard.
@@ -858,14 +949,11 @@ class FormAssistant:
                     filled_claims.append(asdict(action))
             else:
                 blocked = "dynamic_field_limit_requires_review"
-            if plan is not None:
-                if review_after_attempt:
-                    plan = replace(plan, fields=tuple(
-                        replace(proposal, state="needs_review", reason=review_after_attempt[proposal.field_id], value=None)
-                        if proposal.field_id in review_after_attempt else proposal for proposal in plan.fields
-                    ))
-                page_plans.append(plan)
-            if not options.dry_run and claims:
+            audit_candidates = list(claims)
+            claimed_ids = {field.field_id for field, _value in claims}
+            audit_candidates.extend((old, expected) for identifier, (old, expected, _proposal) in pending_uploads.items()
+                                    if identifier not in claimed_ids and review_after_attempt.get(identifier) != "file_upload_requires_explicit_job_permission")
+            if not options.dry_run and audit_candidates:
                 def semantics(field):
                     # Enumerated combobox options are absent from passive
                     # rediscovery, and a committed combobox value or uploaded
@@ -882,7 +970,7 @@ class FormAssistant:
                             field.required, field.group_required, " ".join(field.nearby_text.split()))
                 current_fields = engine.discover()
                 current_by_key = {(item.frame_index, item.stable_key or item.field_id): item for item in current_fields}
-                for old, expected in claims:
+                for old, expected in audit_candidates:
                     current = current_by_key.get((old.frame_index, old.stable_key or old.field_id))
                     if current is None:
                         audit = FieldAction(old, FieldStatus.FAILED, "control_unavailable_after_other_writes", expected)
@@ -894,10 +982,29 @@ class FormAssistant:
                         audit = engine.verify(current, expected)
                         if audit.status == FieldStatus.FILLED:
                             done_on_step.add((old.frame_index, old.stable_key or old.field_id))
+                            if old.field_id in pending_uploads:
+                                pending_uploads.pop(old.field_id)
+                                review_after_attempt.pop(old.field_id, None)
+                                actions.append(audit)
+                                filled_claims.append(asdict(audit))
                     final_audits.append(asdict(audit))
                     if audit.status != FieldStatus.FILLED:
                         actions.append(audit)
                         blocked = blocked or "write_verification_requires_review"
+            if plan is not None:
+                current = {proposal.field_id: proposal for proposal in plan.fields}
+                for identifier, (_old, _expected, proposal) in pending_uploads.items():
+                    # Preserve real, observed upload failures even when the
+                    # provider removes its input from subsequent discovery.
+                    if identifier in current and current[identifier].control_type != "file":
+                        identifier += ":unresolved-upload:" + digest(proposal.answer_context_key)[:10]
+                    current[identifier] = replace(proposal, field_id=identifier, state="needs_review", value=None,
+                                                  reason=review_after_attempt.get(proposal.field_id, "upload_verification_requires_review"))
+                plan = replace(plan, fields=tuple(
+                    replace(proposal, state="needs_review", reason=review_after_attempt[proposal.field_id], value=None)
+                    if proposal.field_id in review_after_attempt else proposal for proposal in current.values()
+                ))
+                page_plans.append(plan)
             if blocked or gate:
                 break
             if not options.fill_all_pages or not options.auto_continue or options.dry_run:
@@ -911,13 +1018,11 @@ class FormAssistant:
             # Every in-page tab's panel is filled before the step's Next: each tab is a pass of its own.
             if engine._open_next_tab(visited_tabs):
                 continue
-            before = engine._observed_page()
-            if not engine._click_named_button(NAVIGATION_BUTTONS):
-                break
+            advanced, problem = navigation.advance(engine)
             visited_tabs.clear()
             done_on_step.clear()
-            if not engine._await_page_change(before, options.page_change_timeout_ms):
-                blocked = "navigation_did_not_change_the_observed_page"
+            if problem or not advanced:
+                blocked = problem
                 break
         output = {"actions": [asdict(action) for action in actions], "filled_claims": filled_claims,
                   "final_audits": final_audits, "submission_authorized": False,

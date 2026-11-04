@@ -7,10 +7,13 @@ import asyncio
 import hashlib
 import json
 from contextlib import closing, contextmanager
+from pathlib import Path
 from typing import Any, Iterator
 
 from applypilot import config
 from applypilot.accounts import AccountFlow
+from applypilot.accounts.sessions import SessionStore
+from applypilot.accounts.signup import AccountError
 from applypilot.aggregation.inbox import TrustedInbox
 from applypilot.aggregation.models import AggregationRequest, RawJob, SourceKind
 from applypilot.aggregation.sources.direct_ats import DirectATSSource
@@ -18,12 +21,14 @@ from applypilot.aggregation.sources.idl_postings import DEFAULT_URL, fetch_posti
 from applypilot.aggregation.store import AggregationStore
 from applypilot.answers import AnswerBank
 from applypilot.autopilot.review import ReviewQueue
+from applypilot.autopilot.employer_policy import load_account_policy, posting_source_binding, account_namespace
 from applypilot.autopilot.runner import AutopilotRunner, DiscoveryBatch, Posting
 from applypilot.autopilot.submit import SubmissionTracker
 from applypilot.copilot.service import JobContext, load_profile
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.copilot.terra import TerraFormAssistant
 from applypilot.profile_v2 import DocumentKind, DocumentVariant
+from applypilot.platforms import PlatformMatch, resolve_platform
 from applypilot.terra_policy import load_terra_policy
 
 
@@ -61,16 +66,19 @@ def _discover(terms: tuple[str, ...] = ()) -> DiscoveryBatch:
         except (KeyError, ValueError):
             previous = []
         existing = {str(row.get("application_url") or row.get("official_url") or "") for row in previous}
-        try:
-            release = fetch_postings(str(settings["idl_export_url"]))
-            stats = report["internshipdeadlines"]
-            stats["fetched"] = len(release.jobs)
-            stats["already_in_inbox"] = sum(job.application_url in existing for job in release.jobs)
-            stats["new"] = stats["fetched"] - stats["already_in_inbox"]
-            inbox.save(release.jobs, source=SourceKind.INTERNSHIPDEADLINES, import_key=release.release_id,
-                       content_sha256=release.content_sha256)
-        except Exception as exc:  # one source must not stop the cycle
-            report["internshipdeadlines"]["error"] = type(exc).__name__
+        if settings["idl_export_url"] is None:
+            report["internshipdeadlines"]["disabled"] = True
+        else:
+            try:
+                release = fetch_postings(str(settings["idl_export_url"]))
+                stats = report["internshipdeadlines"]
+                stats["fetched"] = len(release.jobs)
+                stats["already_in_inbox"] = sum(job.application_url in existing for job in release.jobs)
+                stats["new"] = stats["fetched"] - stats["already_in_inbox"]
+                inbox.save(release.jobs, source=SourceKind.INTERNSHIPDEADLINES, import_key=release.release_id,
+                           content_sha256=release.content_sha256)
+            except Exception as exc:  # one source must not stop the cycle
+                report["internshipdeadlines"]["error"] = type(exc).__name__
         if settings["direct_ats"] is True:
             try:
                 jobs, errors = asyncio.run(_direct_jobs(terms))
@@ -104,17 +112,53 @@ def _row_source(row: dict[str, Any]) -> str:
 
 
 @contextmanager
-def _browser() -> Iterator[Any]:
+def _browser(storage_state: str | dict | None = None) -> Iterator[Any]:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
-        context = browser.new_context()
+        context = browser.new_context(**({"storage_state": storage_state} if storage_state is not None else {}))
         page = context.new_page()
         try:
             yield page
         finally:
             context.close()
             browser.close()
+
+
+class EmployerBrowserFactory:
+    """Callable compatibility plus explicit per-posting session restoration."""
+
+    def __init__(self, app_dir: Path, *, accounts_enabled: bool = False, sessions: SessionStore | None = None) -> None:
+        self.app_dir = Path(app_dir)
+        self.accounts_enabled = accounts_enabled
+        self.sessions = sessions or SessionStore(self.app_dir)
+        self.bindings: dict[str, PlatformMatch] = {}
+
+    def __call__(self):
+        return _browser()
+
+    def for_job(self, job: Posting):
+        match = posting_source_binding(job)
+        self.bindings.pop(job.url, None)
+        if match is not None:
+            self.bindings[job.url] = match
+        if self.accounts_enabled and match is not None:
+            try:
+                load_account_policy(self.app_dir, match)
+            except AccountError:
+                pass  # AccountFlow reports the missing policy if a gate is met.
+            else:
+                from urllib.parse import urlsplit
+                options = self.sessions.context_options(urlsplit(job.url).hostname, namespace=account_namespace(match))
+                if options:
+                    return _browser(storage_state=options["storage_state"])
+        return _browser()
+
+    def account_policy(self, job_url: str):
+        match = self.bindings.get(job_url) or resolve_platform(job_url)
+        if match is None:
+            raise AccountError("verification_policy_unconfigured")
+        return load_account_policy(self.app_dir, match)
 
 
 def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
@@ -137,7 +181,10 @@ def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
     def score(job: Posting) -> bool:
         haystack = f"{job.role} {job.employer} {job.metadata.get('description', '')}".casefold()
         return bool(terms) and any(term in haystack for term in terms)
-    return AutopilotRunner(app_dir=config.APP_DIR, discover=lambda: _discover(terms), score=score, browser_context=_browser,
+    browsers = EmployerBrowserFactory(config.APP_DIR, accounts_enabled=settings.automatic_employer_accounts and not prepare_only)
+    accounts = (AccountFlow(app_dir=config.APP_DIR, policy_resolver=browsers.account_policy)
+                if settings.automatic_employer_accounts and not prepare_only else None)
+    return AutopilotRunner(app_dir=config.APP_DIR, discover=lambda: _discover(terms), score=score, browser_context=browsers,
                            assistant=TerraFormAssistant(
                                settings=settings, answer_bank=AnswerBank(config.APP_DIR / "answers.json"),
                                policy=load_terra_policy(config.APP_DIR), fact_profile=raw_profile,
@@ -147,6 +194,7 @@ def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
                            review=ReviewQueue(config.APP_DIR, profile, settings, fact_profile=raw_profile,
                                               resume_text=config.RESUME_PATH.read_text(encoding="utf-8") if config.RESUME_PATH.is_file() else None),
                            job_context=lambda job: JobContext(url=job.url, employer=job.employer, title=job.role,
-                                                              description=str(job.metadata.get("description") or "")),
+                                                              description=str(job.metadata.get("description") or ""),
+                                                              source_binding=posting_source_binding(job)),
                            settings=settings, tracker=SubmissionTracker(config.APP_DIR),
-                           accounts=None if prepare_only else AccountFlow(app_dir=config.APP_DIR))
+                           accounts=accounts)

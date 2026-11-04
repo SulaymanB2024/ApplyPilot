@@ -1,0 +1,496 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Retain observed upload slots when native inputs disappear after upload.
+
+No input is manufactured and no upload endpoint is inferred. The engine still
+owns document review, exact-job permission, adapter gates and frame bindings.
+This helper additionally retains each actual upload container and trigger;
+matching selectors or labels cannot transfer an upload to a replacement node.
+"""
+from __future__ import annotations
+
+import time
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any
+
+from .models import FieldAction, FieldState, FieldStatus
+
+_ROLE = "native-file-chooser"
+_INPUT_ROLE = "native-file-input"
+_MAX_SLOTS = 64
+
+_DOM_HELPERS = r"""
+  const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
+  const text = node => clean(node?.innerText || node?.textContent);
+  const visible = node => Boolean(node?.isConnected && !node.hidden &&
+    !node.closest('[hidden],[aria-hidden="true"]') && node.getClientRects().length &&
+    getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none');
+  const resume = /\b(?:resume|résumé|cv)\b/i;
+  const parse = /\b(?:autofill|auto[ -]?fill|import|parse|populate)\b/i;
+  const explicit = node => node.matches('[data-file-upload],[data-upload-control],[data-upload-field]') ||
+    /(?:^|\s)(?:file[-_]upload|upload[-_]field|upload[-_]control)(?:[-_\s]|$)/i.test(node.className || '') ||
+    /file[-_]upload|upload[-_](?:control|field)/i.test(
+      [node.getAttribute('data-testid'), node.getAttribute('data-automation-id')].join(' '));
+  const named = node => {
+    const root = node.getRootNode();
+    const ids = clean(node.getAttribute('aria-labelledby')).split(' ').filter(Boolean);
+    const labelled = ids.map(id => text(root.getElementById?.(id))).filter(Boolean).join(' ');
+    return clean(node.getAttribute('aria-label') || labelled || text(node) || node.value || node.title);
+  };
+  const trigger = node => {
+    if (!visible(node) || node.disabled || node.getAttribute('aria-disabled') === 'true') return false;
+    if (node.tagName === 'BUTTON' && node.form && node.type !== 'button') return false;
+    if (node.tagName === 'INPUT' && node.type !== 'button') return false;
+    if (node.tagName === 'A' && node.hasAttribute('href')) return false;
+    const label = named(node);
+    return !parse.test(label) && /^(?:attach|upload|choose(?: a)? file|browse)(?:\s|$)/i.test(label);
+  };
+  const buttons = node => [...node.querySelectorAll('button,[role="button"],input[type="button"]')].filter(trigger);
+  const question = node => {
+    const own = clean(node.getAttribute('aria-label'));
+    const root = node.getRootNode();
+    const labelled = clean(node.getAttribute('aria-labelledby')).split(' ').filter(Boolean)
+      .map(id => text(root.getElementById?.(id))).filter(Boolean);
+    let labels = own ? [own] : labelled;
+    if (!labels.length) {
+      const candidates = [...node.querySelectorAll('label,legend,.application-label,[data-upload-label],'
+        + '[class*="label"],[class*="Label"],[class*="question-title"]')]
+        .filter(label => visible(label) && !label.closest('button,[role="button"]') &&
+          !label.matches('[data-file-name],[data-uploaded-file-name],.filename,.file-name'));
+      const direct = candidates.filter(label => label.parentElement === node);
+      labels = (direct.length ? direct : candidates).map(text).filter(Boolean);
+    }
+    labels = [...new Set(labels)];
+    return labels.length === 1 ? labels[0] : '';
+  };
+  const locate = (button, native = false) => {
+    let node = button.parentElement;
+    for (let depth = 0; node && depth < 7; depth++, node = node.parentElement) {
+      if (['FORM','BODY','HTML'].includes(node.tagName)) break;
+      const label = question(node);
+      if (label && !parse.test(label) && (native || resume.test(label) || explicit(node))) {
+        return {container: node, label};
+      }
+    }
+    return null;
+  };
+  const selectorFor = (node, prefix = '') => {
+    const root = node.getRootNode();
+    const escape = value => CSS.escape(value);
+    let local;
+    if (node.id && root.querySelectorAll('#' + escape(node.id)).length === 1) local = '#' + escape(node.id);
+    else {
+      const parts = [];
+      for (let current = node; current?.nodeType === 1; current = current.parentElement) {
+        let part = current.tagName.toLowerCase();
+        if (current.parentElement) part += ':nth-child(' + ([...current.parentElement.children].indexOf(current) + 1) + ')';
+        parts.unshift(part);
+      }
+      local = parts.join(' > ');
+    }
+    return prefix ? prefix + ' >>> ' + local : local;
+  };
+  const deep = node => {
+    const roots = [node], result = [];
+    for (let index = 0; index < roots.length && index < 32; index++) {
+      for (const child of roots[index].querySelectorAll('*')) {
+        result.push(child);
+        if (child.shadowRoot) roots.push(child.shadowRoot);
+      }
+    }
+    return result;
+  };
+"""
+
+_CAPTURE_INPUT_SCRIPT = "selector => {" + _DOM_HELPERS + r"""
+  let root = document, input;
+  for (const part of selector.split(/\s*>>>\s*/)) {
+    const matches = root.querySelectorAll(part);
+    if (matches.length !== 1) return {};
+    input = matches[0];
+    root = input.shadowRoot || input;
+  }
+  if (!input?.matches('input[type="file"]') || input.disabled) return {};
+  const found = locate(input, true);
+  if (!found || deep(found.container).filter(node => node.matches('input[type="file"]')).length !== 1) return {};
+  return {container: found.container, button: input, field: {label: found.label}};
+}
+"""
+
+_DISCOVER_SCRIPT = "() => {" + _DOM_HELPERS + r"""
+  const results = [], seen = new Set(), roots = [{root: document, prefix: ''}];
+  for (let index = 0; index < roots.length && index < 32 && results.length < 64; index++) {
+    const {root, prefix} = roots[index];
+    for (const node of root.querySelectorAll('*')) {
+      if (node.shadowRoot) roots.push({root: node.shadowRoot, prefix: selectorFor(node, prefix)});
+    }
+    for (const button of root.querySelectorAll('button,[role="button"],input[type="button"]')) {
+      if (!trigger(button)) continue;
+      const found = locate(button);
+      if (!found || seen.has(found.container)) continue;
+      const {container, label} = found;
+      seen.add(container);
+      // Existing native controls retain their original discovery and writer.
+      if (deep(container).some(node => node.matches('input[type="file"]'))) continue;
+      const candidates = buttons(container);
+      if (candidates.length !== 1 || candidates[0] !== button) continue;
+      const selector = selectorFor(container, prefix);
+      const required = container.getAttribute('aria-required') === 'true' ||
+        container.matches('[required],.required,.required-field') || /[*✱]|\brequired\b/i.test(label) ||
+        Boolean(container.querySelector('[aria-required="true"],[required],[class*="required"]'));
+      results.push({container, button, field: {selector, tag: container.tagName.toLowerCase(),
+        control_type: 'file', label, required, control_id: container.id || '',
+        name: container.getAttribute('data-field-name') || container.getAttribute('data-field-path') || '',
+        section_heading: label, nearby_text: text(container).slice(0, 2000)}});
+      if (results.length >= 64) break;
+    }
+  }
+  return results;
+}
+"""
+
+_READ_SCRIPT = "([container, button, expectedLabel, requireTrigger, kind]) => {" + _DOM_HELPERS + r"""
+  if (!container || container.ownerDocument !== document || !visible(container)) return {found: false};
+  const label = question(container);
+  if (label !== expectedLabel || parse.test(label) || !(kind === 'input' || resume.test(label) || explicit(container))) {
+    return {found: false, changed_label: true};
+  }
+  const nativeCurrent = kind === 'input' && button?.isConnected && button.ownerDocument === document &&
+    container.contains(button) && button.matches('input[type="file"]') && !button.disabled;
+  if (requireTrigger && kind === 'input' && !nativeCurrent) return {found: false, changed_trigger: true};
+  if (requireTrigger && kind !== 'input') {
+    const current = buttons(container), found = button && locate(button);
+    if (!trigger(button) || !container.contains(button) || current.length !== 1 || current[0] !== button ||
+      found?.container !== container) return {found: false, changed_trigger: true};
+  }
+  const nodes = [container, ...deep(container)];
+  const shown = nodes.filter(visible);
+  const error = shown.some(node => node.getAttribute('aria-invalid') === 'true' ||
+    (node.matches('[data-upload-error],.upload-error,.file-upload__error,[role="alert"]') && text(node)));
+  const progress = shown.filter(node => node.matches('progress,[role="progressbar"]'));
+  const progressDone = node => {
+    const current = node.tagName === 'PROGRESS' ? (node.hasAttribute('value') ? Number(node.value) : NaN) :
+      Number(node.getAttribute('aria-valuenow') ?? NaN);
+    const maximum = node.tagName === 'PROGRESS' ? Number(node.max) : Number(node.getAttribute('aria-valuemax') || 100);
+    return Number.isFinite(current) && maximum > 0 && current >= maximum;
+  };
+  const uploading = shown.some(node => node.matches('[aria-busy="true"],[data-uploading="true"],'
+      + '.uploading,.upload-progress,.file-upload--uploading') && !progressDone(node)) ||
+    progress.some(node => !progressDone(node));
+  const names = new Set();
+  for (const node of shown) {
+    if (!node.matches('[data-file-name],[data-uploaded-file-name],.filename,.file-name,.uploaded-file-name,'
+        + '.file-upload__file-name,.file-upload__filename,[data-testid*="file-name"],[data-testid*="filename"],a[download]')) continue;
+    const name = clean(node.getAttribute('data-uploaded-file-name') || node.getAttribute('data-file-name') ||
+      node.getAttribute('download') || text(node));
+    if (name) names.add(name);
+  }
+  const completed = progress.some(progressDone) || shown.some(node =>
+    node.matches('[data-uploaded-file-name],[data-upload-complete="true"],.uploaded-file-name') ||
+    /^(?:complete|completed|uploaded|success)$/i.test(node.getAttribute('data-upload-state') ||
+      node.getAttribute('data-upload-status') || '') ||
+    (node.matches('[role="status"]') && /\b(?:uploaded|upload complete|upload successful)\b/i.test(text(node))));
+  // Changing filename text under an old "uploaded" CSS class is selection,
+  // not a new completion. Only an explicit uploaded-file attribute binds this
+  // marker to a file; generic markers require an observed state transition.
+  const completedFiles = [...new Set(shown.filter(node =>
+    node.matches('[data-uploaded-file-name]')).map(node =>
+      clean(node.getAttribute('data-uploaded-file-name'))).filter(Boolean))];
+  return {found: true, files: [...names], uploading, upload_error: error, completed, completed_files: completedFiles,
+    native_current: Boolean(nativeCurrent), native_files: nativeCurrent ? [...button.files].map(file => file.name) : []};
+}
+"""
+
+_CHOOSER_OWNERSHIP_SCRIPT = r"""
+(input, container) => Boolean(input?.matches('input[type="file"]') && input.isConnected &&
+  input.ownerDocument === document && container?.isConnected && container.ownerDocument === document &&
+  container.contains(input))
+"""
+
+_CONTAINS_SCRIPT = r"""
+(container, selector) => {
+  let root = document, found;
+  for (const part of selector.split(/\s*>>>\s*/)) {
+    const matches = root.querySelectorAll(part);
+    if (matches.length !== 1) return false;
+    found = matches[0];
+    root = found.shadowRoot || found;
+  }
+  return found?.matches('input[type="file"]') && container.contains(found);
+}
+"""
+
+
+@dataclass
+class _Slot:
+    frame: Any
+    container: Any
+    button: Any
+    raw: dict[str, Any]
+    kind: str = "chooser"
+    prototype: FieldState | None = None
+    selected_name: str = ""
+    saw_progress: bool = False
+    baseline_completed: bool = False
+    baseline_completed_files: tuple[str, ...] = ()
+    saw_completion_reset: bool = False
+
+
+class NativeUploadControls:
+    """One bounded registry per engine; descriptors refer to real containers."""
+
+    def __init__(self) -> None:
+        self._slots: dict[str, _Slot] = {}
+
+    @staticmethod
+    def identifies(field: FieldState) -> bool:
+        return field.field_role in {_ROLE, _INPUT_ROLE}
+
+    @staticmethod
+    def _dispose(handle: Any) -> None:
+        try:
+            handle.dispose()
+        except Exception:  # noqa: BLE001 - Already-destroyed browser handles need no recovery.
+            return
+
+    @staticmethod
+    def _same(left: Any, right: Any) -> bool:
+        try:
+            return left.evaluate("(previous, current) => previous === current", right) is True
+        except Exception:  # noqa: BLE001 - Cross-document or detached handles cannot establish identity.
+            return False
+
+    def discover(
+        self, frame: Any, frame_index: int, existing: Sequence[FieldState] = (),
+    ) -> list[FieldState]:
+        """Capture real file controls and add observed chooser-only slots.
+
+        Pass the normal discovery list in ``existing``. A chooser that mounts a
+        native input later keeps its original slot. Likewise, a provider that
+        removes a real file input keeps the same observed slot, provided its
+        container and native document survive. Open shadow roots use the
+        engine's ``>>>`` protocol; closed roots and unlabeled widgets are held.
+        """
+        discovered: dict[str, FieldState] = {}
+        captured: set[int] = set()
+        for field in existing:
+            if field.control_type != "file" or self.identifies(field):
+                continue
+            result = frame.evaluate_handle(_CAPTURE_INPUT_SCRIPT, field.selector)
+            try:
+                metadata = result.get_property("field")
+                try:
+                    raw = metadata.json_value()
+                finally:
+                    self._dispose(metadata)
+                if not raw:
+                    continue
+                container = result.get_property("container").as_element()
+                button = result.get_property("button").as_element()
+                if container is None or button is None:
+                    self._dispose(container)
+                    self._dispose(button)
+                    continue
+                match = next((key for key, slot in self._slots.items()
+                              if slot.frame is frame and slot.raw["label"] == raw["label"]
+                              and self._same(slot.container, container)
+                              and (slot.selected_name or self._same(slot.button, button))), None)
+                if match is not None:
+                    self._dispose(container)
+                    self._dispose(button)
+                    slot = self._slots[match]
+                elif len(self._slots) < _MAX_SLOTS:
+                    match = f"native-upload:{len(self._slots) + 1}"
+                    raw.update(field_id=match, stable_key=match, field_role=_INPUT_ROLE)
+                    slot = _Slot(frame, container, button, raw, kind="input", prototype=field)
+                    self._slots[match] = slot
+                else:
+                    self._dispose(container)
+                    self._dispose(button)
+                    continue
+                discovered[match] = self._field(slot, frame, frame_index)
+                captured.add(id(field))
+            finally:
+                self._dispose(result)
+        result = frame.evaluate_handle(_DISCOVER_SCRIPT)
+        try:
+            properties = result.get_properties()
+            rows = sorted((int(key), row) for key, row in properties.items() if key.isdecimal())
+            for _, row in rows[:_MAX_SLOTS]:
+                metadata = row.get_property("field")
+                try:
+                    raw = metadata.json_value()
+                finally:
+                    self._dispose(metadata)
+                container = row.get_property("container").as_element()
+                button = row.get_property("button").as_element()
+                if container is None or button is None:
+                    self._dispose(container)
+                    self._dispose(button)
+                    continue
+                match = next((key for key, slot in self._slots.items()
+                              if slot.frame is frame and slot.raw["label"] == raw["label"]
+                              and self._same(slot.container, container)
+                              and (slot.selected_name or self._same(slot.button, button))), None)
+                if match is not None:
+                    self._dispose(container)
+                    self._dispose(button)
+                    slot = self._slots[match]
+                elif len(self._slots) < _MAX_SLOTS:
+                    match = f"native-upload:{len(self._slots) + 1}"
+                    raw.update(field_id=match, stable_key=match, field_role=_ROLE)
+                    slot = _Slot(frame, container, button, raw)
+                    self._slots[match] = slot
+                else:
+                    self._dispose(container)
+                    self._dispose(button)
+                    continue
+                # Selectors are descriptive; only retained node identity grants access.
+                if slot.kind == "chooser":
+                    slot.raw["selector"] = raw["selector"]
+                discovered[match] = self._field(slot, frame, frame_index)
+        finally:
+            for row in locals().get("properties", {}).values():
+                self._dispose(row)
+            self._dispose(result)
+        # Successful widgets may replace Attach with Remove. They remain exactly
+        # the same observed slot, but a replaced container never joins this path.
+        for key, slot in self._slots.items():
+            if slot.frame is not frame or key in discovered:
+                continue
+            if any(self._same(slot.container, self._slots[current].container) for current in discovered):
+                # A freshly observed replacement control owns the new claim;
+                # never duplicate its old descriptor or refresh the old handle.
+                continue
+            try:
+                state = self._read(frame, slot, require_trigger=False)
+            except Exception:  # noqa: BLE001 - Stale native realms must not be rediscovered from cached labels.
+                state = {}
+            if state.get("found"):
+                discovered[key] = self._field(slot, frame, frame_index)
+        kept = []
+        for field in existing:
+            if id(field) in captured:
+                continue
+            duplicate = False
+            if field.control_type == "file":
+                for key in discovered:
+                    try:
+                        duplicate = self._slots[key].container.evaluate(_CONTAINS_SCRIPT, field.selector) is True
+                    except Exception:  # noqa: BLE001 - Unproven containment cannot suppress another field.
+                        duplicate = False
+                    if duplicate:
+                        break
+            if not duplicate:
+                kept.append(field)
+        return [*kept, *discovered.values()]
+
+    @staticmethod
+    def _field(slot: _Slot, frame: Any, frame_index: int) -> FieldState:
+        if slot.prototype is not None:
+            return replace(slot.prototype, frame_url=frame.url, frame_index=frame_index,
+                           stable_key=slot.raw["stable_key"], field_role=_INPUT_ROLE)
+        return FieldState.from_dict(slot.raw, frame_url=frame.url, frame_index=frame_index)
+
+    @staticmethod
+    def _read(frame: Any, slot: _Slot, *, require_trigger: bool) -> dict[str, Any]:
+        return frame.evaluate(_READ_SCRIPT, [slot.container, slot.button, slot.raw["label"], require_trigger, slot.kind])
+
+    def _resolve(self, engine: Any, field: FieldState) -> tuple[Any, _Slot]:
+        frame = engine._frame(field)
+        slot = self._slots.get(field.stable_key)
+        label = "" if slot is None else slot.prototype.label if slot.prototype is not None else slot.raw["label"]
+        if slot is None or slot.frame is not frame or label != field.label:
+            raise ValueError("native upload slot was not observed in this frame")
+        return frame, slot
+
+    def write(self, engine: Any, field: FieldState, value: Any) -> FieldAction | None:
+        """Write a real native control after reviewed-document and job gates."""
+        if not self.identifies(field):
+            return None
+        if engine.settings.dry_run:
+            return FieldAction(field, FieldStatus.SKIPPED, "dry_run_would_fill", value, dry_run=True)
+        if not engine.settings.allow_file_uploads:
+            return FieldAction(field, FieldStatus.NEEDS_REVIEW, "file_upload_requires_explicit_job_permission", value)
+        path = Path(str(value)).expanduser()
+        if not path.is_file():
+            return FieldAction(field, FieldStatus.FAILED, "file_not_found", str(path))
+        try:
+            frame, slot = self._resolve(engine, field)
+            scope = getattr(engine, "_application_scope", None)
+            if scope is not None and (field.frame_index, field.frame_url) not in scope:
+                return FieldAction(field, FieldStatus.NEEDS_REVIEW, "outside_application_surface", value)
+            before = self._read(frame, slot, require_trigger=True)
+            if not before.get("found"):
+                return FieldAction(field, FieldStatus.FAILED, "native_upload_control_changed", value)
+            deadline = time.monotonic() + engine.settings.upload_timeout_ms / 1000
+
+            def remaining() -> int:
+                return max(1, int((deadline - time.monotonic()) * 1000))
+
+            slot.selected_name, slot.saw_progress = "", False
+            slot.baseline_completed = bool(before.get("completed"))
+            slot.baseline_completed_files = tuple(before.get("completed_files", ()))
+            slot.saw_completion_reset = False
+            if slot.kind == "input":
+                slot.button.set_input_files(str(path), timeout=remaining())
+            else:
+                with engine.page.expect_file_chooser(timeout=remaining()) as pending:
+                    slot.button.click(timeout=remaining())
+                chooser = pending.value
+                if chooser.page is not engine.page or chooser.element.owner_frame() is not frame:
+                    return FieldAction(field, FieldStatus.FAILED, "native_upload_chooser_context_changed", value)
+                self._resolve(engine, field)
+                if not self._read(frame, slot, require_trigger=True).get("found"):
+                    return FieldAction(field, FieldStatus.FAILED, "native_upload_control_changed", value)
+                # Page/frame identity cannot establish which question owns a
+                # chooser. An unbound detached picker is deliberately held.
+                if chooser.element.evaluate(_CHOOSER_OWNERSHIP_SCRIPT, slot.container) is not True:
+                    return FieldAction(field, FieldStatus.FAILED, "native_upload_chooser_slot_unproven", value)
+                chooser.set_files(str(path), timeout=remaining())
+            slot.selected_name = path.name
+            while True:
+                self._resolve(engine, field)
+                state = self._read(frame, slot, require_trigger=False)
+                slot.saw_progress = slot.saw_progress or bool(state.get("uploading"))
+                slot.saw_completion_reset = slot.saw_completion_reset or not bool(state.get("completed"))
+                action = self._result(field, value, slot, state)
+                if (action.status == FieldStatus.FILLED or not state.get("found") or state.get("upload_error")
+                        or time.monotonic() >= deadline):
+                    return action
+                frame.wait_for_timeout(min(100, remaining()))
+        except Exception as exc:  # noqa: BLE001 - Failed chooser/readback never grants an upload claim.
+            return FieldAction(field, FieldStatus.FAILED, f"native_upload_browser_error:{type(exc).__name__}", value)
+
+    @staticmethod
+    def _result(field: FieldState, expected: Any, slot: _Slot, state: dict[str, Any]) -> FieldAction:
+        observed = state.get("files", [])
+        native_selected = (slot.kind == "input" and state.get("native_current")
+                           and state.get("native_files") == [slot.selected_name])
+        native_conflict = (state.get("native_current")
+                           and state.get("native_files", []) not in ([], [slot.selected_name]))
+        new_file_completion = (slot.selected_name in state.get("completed_files", ())
+                               and slot.selected_name not in slot.baseline_completed_files)
+        fresh_completion = (state.get("completed")
+                            and (not slot.baseline_completed or slot.saw_completion_reset or new_file_completion))
+        acknowledged = observed == [slot.selected_name] and (fresh_completion or slot.saw_progress)
+        ok = (state.get("found") and slot.selected_name == Path(str(expected)).name
+              and not state.get("uploading") and not state.get("upload_error") and not native_conflict
+              and (native_selected or acknowledged))
+        if native_selected:
+            observed = state["native_files"]
+        return FieldAction(field, FieldStatus.FILLED if ok else FieldStatus.FAILED,
+                           "native_upload_verified" if ok else "native_upload_not_confirmed", expected, observed)
+
+    def verify(self, engine: Any, field: FieldState, expected: Any) -> FieldAction | None:
+        """Recheck this slot, preserving standard readback for an intact input."""
+        if not self.identifies(field):
+            return None
+        try:
+            frame, slot = self._resolve(engine, field)
+            state = self._read(frame, slot, require_trigger=False)
+            return self._result(field, expected, slot, state)
+        except Exception as exc:  # noqa: BLE001 - Final audit rejects detached nodes and replaced documents.
+            return FieldAction(field, FieldStatus.FAILED, f"native_upload_browser_error:{type(exc).__name__}", expected)

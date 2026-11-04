@@ -86,6 +86,37 @@ _DISCOVER_SCRIPT = r"""
   };
   const resolveLabel = __LABEL_RESOLVER__;
   const labelFor = (el, root) => resolveLabel(el, root).label;
+  const historyFor = (el) => {
+    let row = el.parentElement;
+    while (row) {
+      const marker = row.getAttribute('data-automation-id') || '';
+      const kind = /^(education|workExperience)-\d+$/.exec(marker);
+      const explicit = row.getAttribute('data-history-group') || row.getAttribute('data-repeat-group');
+      if (kind || ['education', 'experience'].includes(explicit)) {
+        const group = kind ? (kind[1] === 'education' ? 'education' : 'experience') : explicit;
+        const peers = [...row.parentElement.children].filter(candidate => {
+          if (kind) return new RegExp('^' + kind[1] + '-\\d+$').test(candidate.getAttribute('data-automation-id') || '');
+          return (candidate.getAttribute('data-history-group') || candidate.getAttribute('data-repeat-group')) === group;
+        });
+        return {history_group: group, history_index: peers.indexOf(row)};
+      }
+      if (row.tagName === 'FIELDSET' || row.getAttribute('role') === 'group') {
+        const heading = node => node.getAttribute('aria-label') || node.querySelector(':scope > legend')?.textContent || '';
+        const family = heading(row).trim().match(/^(education(?: history)?|(?:work )?experience|employment history)(?:\s+\d+)?$/i);
+        if (family && row.parentElement) {
+          const group = /^education/i.test(family[1]) ? 'education' : 'experience';
+          const peers = [...row.parentElement.children].filter(candidate => {
+            const value = heading(candidate).trim();
+            return group === 'education' ? /^education(?: history)?(?:\s+\d+)?$/i.test(value) :
+              /^(?:(?:work )?experience|employment history)(?:\s+\d+)?$/i.test(value);
+          });
+          return {history_group: group, history_index: peers.indexOf(row)};
+        }
+      }
+      row = row.parentElement;
+    }
+    return {};
+  };
   while (roots.length) {
     const entry = roots.shift();
     const root = entry.root;
@@ -149,6 +180,9 @@ _DISCOVER_SCRIPT = r"""
         required: Boolean(!logicalMultiple && !(el.type === 'radio' && peers.length > 1 && group) && (el.required || el.getAttribute('aria-required') === 'true' || /[*✱]/.test(label) ||
           ashbyRequired)),
         stable_key: stableKey,
+        ...historyFor(el), maxlength: el.maxLength > 0 ? el.maxLength : null,
+        date_format: [el.getAttribute('data-date-format'), el.getAttribute('data-format'), el.placeholder]
+          .find(value => /^(?:mm\s*\/\s*dd\s*\/\s*yyyy|dd\s*\/\s*mm\s*\/\s*yyyy|yyyy-mm-dd)$/i.test(value || '')) || '',
         group_id: peers.length > 1 && group ? groupKey + '|' + el.type : '',
         group_required: Boolean(peers.length > 1 && (el.closest('.required-field') ||
           /[*✱]\s*$/.test(groupLabel) || ashbyRequired || (el.type === 'radio' && peers.some(peer => peer.required)))),
@@ -334,6 +368,9 @@ class AutofillEngine:
         self._frame_bindings = FrameBindings(page)
         self._frame_contexts: dict[int, Any] = {}
         self._application_scope: frozenset[tuple[int, str]] | None = None
+        from applypilot.autofill.upload_controls import NativeUploadControls
+
+        self._upload_controls = NativeUploadControls()
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -367,6 +404,11 @@ class AutofillEngine:
                 self.discovery_errors.append(f"frame_{index}_unavailable")
                 continue
             discovered = [FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields]
+            if hasattr(frame, "evaluate_handle"):
+                try:
+                    discovered = self._upload_controls.discover(frame, index, discovered)
+                except Exception:  # noqa: BLE001 - an unverified upload surface cannot be called complete
+                    self.discovery_errors.append(f"frame_{index}_native_upload_controls_unavailable")
             for field in discovered:
                 self._frame_bindings.bind(field, context)
                 # This widget display disappears when a chip commits; actual
@@ -496,22 +538,36 @@ class AutofillEngine:
 
     def run(self, values: Mapping[str, Any]) -> list[FieldAction]:
         """Fill one or more pages without conflating navigation with submission."""
+        from applypilot.autofill.navigation import ApplicationNavigation
+
         adapter = adapter_for_url(self.page.url)
         if adapter is not None:
             return adapter.run(self, values)
+        navigation = ApplicationNavigation(self.page, self.page.url)
         for _page_number in range(self.settings.max_pages):
+            problem = navigation.enter_step(self.discover())
+            if problem:
+                self.discovery_errors.append(problem)
+                break
             self.fill(values)
             if not self.settings.fill_all_pages or not self.settings.auto_continue:
                 break
-            before = self._observed_page()
-            if not self._click_named_button(NAVIGATION_BUTTONS):
-                break
-            if not self._await_page_change(before, self.settings.page_change_timeout_ms):
-                self.discovery_errors.append("navigation_did_not_change_the_observed_page")
+            advanced, problem = navigation.advance(self)
+            if problem:
+                self.discovery_errors.append(problem)
+            if problem or not advanced:
                 break
         return list(self.actions)
 
-    _OBSERVED_PAGE = "() => location.href + document.body.innerText"
+    _OBSERVED_PAGE = r"""() => {
+      const roots = [document], controls = [];
+      for (let i = 0; i < roots.length; i++) for (const el of roots[i].querySelectorAll('*')) {
+        if (el.shadowRoot) roots.push(el.shadowRoot);
+        if (el.matches('input,textarea,select,[role=combobox],button[aria-haspopup=listbox]') &&
+            (el.type === 'file' || el.getClientRects().length)) controls.push(el.outerHTML);
+      }
+      return location.href + document.body.innerText + JSON.stringify(controls);
+    }"""
 
     def _observed_page(self) -> str:
         return self.page.evaluate(self._OBSERVED_PAGE)
@@ -552,15 +608,18 @@ class AutofillEngine:
                 # A gate can yield to navigation even when this control falls
                 # back to the generic writer instead of an adapter write.
                 frame = self._frame(field)
+            if field.control_type == "file" and self._is_resume_parse_input(field):
+                return FieldAction(field, FieldStatus.SKIPPED, "resume_parse_input", expected=value)
+            upload = self._upload_controls.write(self, field, value)
+            if upload is not None:
+                return upload
             if field.control_type == "file":
-                if self._is_resume_parse_input(field):
-                    return FieldAction(field, FieldStatus.SKIPPED, "resume_parse_input", expected=value)
                 if not self.settings.allow_file_uploads:
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "file_upload_requires_explicit_job_permission")
                 path = Path(str(value)).expanduser()
                 if not path.is_file():
                     return FieldAction(field, FieldStatus.FAILED, "file_not_found", expected=str(path))
-                self._locator(frame, field.selector).set_input_files(str(path))
+                self._locator(frame, field.selector).set_input_files(str(path), timeout=self.settings.upload_timeout_ms)
                 self._await_native_render(frame)
                 deadline = time.monotonic() + self.settings.upload_timeout_ms / 1000
                 while True:
@@ -687,7 +746,11 @@ class AutofillEngine:
                     result = {"ok": True}
                 else:
                     result = frame.evaluate(_WRITE_SCRIPT, [field.selector, field.control_type, value])
-                if not result.get("ok"):
+                from applypilot.autofill.date_equivalence import equivalent_calendar_dates
+
+                reformatted_date = (not result.get("reason")
+                                    and equivalent_calendar_dates(field, value, result.get("observed")))
+                if not result.get("ok") and not reformatted_date:
                     return FieldAction(field, FieldStatus.FAILED, result.get("reason", "write_rejected"), value, result.get("observed"))
                 # Let controlled frameworks commit a render before read-back.
                 self._await_native_render(frame)
@@ -724,6 +787,9 @@ class AutofillEngine:
                     return FieldAction(field, FieldStatus.FAILED, "account_or_challenge_gate", expected)
                 if field.control_type.startswith("ats-") or field.control_type == "select-multiple":
                     return adapter.verify(self, field, expected)
+            upload = self._upload_controls.verify(self, field, expected)
+            if upload is not None:
+                return upload
             if field.control_type != "file":
                 self._scroll_to_field(frame, field.selector)
                 if await_render:
@@ -876,6 +942,10 @@ class AutofillEngine:
         if isinstance(expected, bool):
             return observed is expected
         if str(expected) == str(observed):
+            return True
+        from applypilot.autofill.date_equivalence import equivalent_calendar_dates
+
+        if equivalent_calendar_dates(field, expected, observed):
             return True
         if field.tag == "input" and field.control_type == "tel":
             expected_text, observed_text = str(expected), str(observed)

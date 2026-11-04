@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import signal
+import time
 from collections import Counter
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field, replace
@@ -89,7 +90,8 @@ class RunAlreadyActive(RuntimeError):
     """Another process owns the non-blocking cycle lock."""
 
 
-class JobTimedOut(TimeoutError):
+class JobTimedOut(BaseException):
+    """Cancel one attempt without being swallowed by native error handlers."""
     pass
 
 
@@ -234,7 +236,9 @@ class AutopilotRunner:
         last_reason = "unknown_failure"
         for _attempt in range(self.retries + 1):
             try:
-                with _time_budget(self.job_timeout_seconds), self.browser_context() as page:
+                attempt_deadline = (time.monotonic() + self.job_timeout_seconds
+                                    if self.job_timeout_seconds > 0 else None)
+                with _time_budget(self.job_timeout_seconds), self._job_browser(job) as page:
                     # Before any write: nothing may submit the form until the
                     # submit gate's own click.
                     fill_guard.install(page)
@@ -253,6 +257,8 @@ class AutopilotRunner:
                         kwargs["documents"] = documents
                     if hasattr(self.accounts, "run"):
                         kwargs.update(accounts=self.accounts, account_approval=account_approval)
+                        if attempt_deadline is not None:
+                            kwargs["account_deadline"] = attempt_deadline
                     elif job.account_needed:
                         self.accounts.ensure_account(page, job)  # type: ignore[union-attr]
                     output = assistant.run(page, self.profile, self.job_context(job), **kwargs)
@@ -284,10 +290,12 @@ class AutopilotRunner:
                                          review_projection_pending=bool(saved.get("projection_pending")))
                     self._track(job, result)
                     return result
+            except JobTimedOut:
+                last_reason = "job_time_budget_exceeded"
             except Exception as exc:  # one posting must never stop the cycle
                 if "captcha" in str(exc).casefold():
                     return self._result(job, "skipped", "captcha_skipped")
-                last_reason = "job_time_budget_exceeded" if isinstance(exc, JobTimedOut) else type(exc).__name__
+                last_reason = type(exc).__name__
         return self._result(job, "failed", last_reason)
 
     def _preparation_documents(self, job: Posting) -> tuple[tuple[DocumentVariant, ...], Any]:
@@ -317,6 +325,11 @@ class AutopilotRunner:
         # preserves this reviewed PDF byte-for-byte. Keep the actual assistant
         # object: wrappers own mutable per-job model budgets and RPC telemetry.
         return documents, self.assistant
+
+    def _job_browser(self, job: Posting) -> Any:
+        """Restore only this job's tenant when the browser factory supports it."""
+        bound = getattr(self.browser_context, "for_job", None)
+        return bound(job) if callable(bound) else self.browser_context()
 
     def _guarded_submit(self, page: Any, job: Posting, output: Mapping[str, Any], coverage: str,
                         verified: int, digest: str) -> JobResult:
