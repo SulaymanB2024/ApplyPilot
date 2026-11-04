@@ -6,10 +6,10 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
-**Current operation (Nov 3):** installed/fork release `2fc9536`; Cloud task
-[`task_e_6aea944bdab483339b7ee87c22b3c5d6`](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6)
-checks candidate `d9a97d5`'s committed-chip audits. The existing coordinator owns frame-evidence/completion metadata;
-this publisher owns runtime/CLI restart recovery. Next: integrate qualified fixes, accepted 30+DEV checks and a
+**Current operation (Nov 3):** published release includes `d9a97d5`'s chip verification and `819ded1`'s restart/
+preparation-only command. [Scoped Cloud check](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6)
+passed all 36 chip/combobox/group cases; six pure runtime/CLI recovery cases passed locally. The existing coordinator
+owns frame-evidence/completion metadata. Next: integrate that qualified unit, accepted 30+DEV checks and a
 finite Simplify-sourced preparation run. Sulayman explicitly chose system proof without personal-fit filtering;
 no criteria answer is pending. Submissions/accounts stay off for that preparation. No new recurring schedule.
 
@@ -228,11 +228,18 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - The installed detached runtime advances to this release; documented queue/resume commands use the existing explicit approval route. No real application was submitted.
 - Next: fix committed multi-select verification and the discovered-versus-acted frame fallback, then obtain an accepted 30+DEV run. Current studyable-v4f already agrees with 11 of the 12 old-v2 claim disagreements: seven A13 choices, UK clearance, mixed portfolio link, date and duration. Preserve those rules, strict frame-evidence holds and the unspent Sealed-2 gate.
 
-## 2026-11-03: preparation-only restart candidate
+## 2026-11-03: preparation-only restart released
 
 - A restart bug marked the entire discovery queue seen before processing; interrupted cycles could hide untouched jobs for the revisit interval. Each completed outcome is now checkpointed individually, with one durable running/interrupted/complete cycle log and remaining count.
 - `autopilot status` distinguishes a live worker lock from a killed worker's unfinished log. Existing submission-ledger duplicate and cap checks remain in force.
 - `autopilot run --prepare-only` overrides submission off and omits account helpers for that cycle, preserving saved settings and the daily cap. It installs no schedule.
 - Six focused pure integration cases passed locally in 1.35s: interrupt before/after one job, resume untouched jobs once, preserve outcomes, factory override, actual CLI flag and active/dead worker status. No local browser or broad suite was used.
 - Fresh installed-runtime setup inspection found a valid profile with no pending markers and both configured résumé forms. Auto-submit is off/cap zero; no approved search criteria were saved. Sulayman then explicitly chose Simplify-sourced roles without personal-fit filtering to prove the system.
-- Next: qualify this candidate with the chip/frame units, publish the runtime and run the finite non-submitting Cloud proof on Simplify roles. No user-only blocker is pending; unanswered form facts remain review items.
+- The installed entry point advances with this release. Next: integrate the frame unit and run the finite non-submitting Cloud proof on Simplify roles. No user-only blocker is pending; unanswered form facts remain review items.
+
+## 2026-11-03: committed multi-select verification released
+
+- Source `d9a97d5` reads the exact visible committed chip list after rerender and later writes. Passive options no longer invalidate the audit; changed question/help, missing/extra/duplicate chips and raw search text still block Next.
+- [Bounded Cloud validation](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6): Linux Python 3.11.15, Chromium 156 and safe launch/import preflight passed. Both new positive cases failed unchanged on baseline `2fc9536` (2 failed in 9.94s).
+- At `d9a97d5`, `tests/test_committed_multiselect.py`, `tests/test_combobox_options.py`, `tests/test_group_answers.py` and six scoped existing typeahead/multi-step nodes passed all 36 cases in 94.15s. New test and combobox Ruff checks passed; no public or broad run was duplicated.
+- No real application was submitted. The coordinator's separate measurement adapter must observe the same committed values independently before the next public proof.
