@@ -430,6 +430,83 @@ def _held_observed_plan(fields: Iterable[FieldState], profile: ProfileV2, job: J
     return FormPlan(job, tuple(proposals), None, digest(profile.model_dump(mode="json")))
 
 
+def _audit_semantics(field: FieldState) -> tuple[Any, ...]:
+    # Committed picker/upload values can render into their labels and options.
+    if field.control_type in {"custom-dropdown", "file"}:
+        return (field.control_type, field.section_heading, field.required, field.group_required)
+    if field.control_type == "multi-select":
+        return (field.control_type, field.label, field.section_heading,
+                field.required, field.group_required, " ".join(field.nearby_text.split()))
+    return (field.control_type, field.label, field.section_heading, field.options,
+            field.required, field.group_required, " ".join(field.nearby_text.split()))
+
+
+class _ConvergedAudits:
+    """Keep one current proof without transferring claims between native realms."""
+
+    def __init__(self) -> None:
+        self.history: list[Any] = []
+        self.current: dict[str, tuple[Any, Any]] = {}
+        self.conflicts: set[str] = set()
+        self.retired: set[int] = set()
+
+    @staticmethod
+    def _identity(field: FieldState) -> tuple[Any, ...]:
+        return (field.field_id, field.frame_index, field.frame_url, field.selector,
+                field.stable_key or field.field_id, field.tag, field.name, field.control_id,
+                field.field_role, field.group_id, field.option_value, field.history_group,
+                field.history_index, _audit_semantics(field))
+
+    def add(self, engine: Any, audit: Any) -> Any:
+        from applypilot.autofill import FieldAction, FieldStatus
+
+        self.history.append(audit)
+        identifier = audit.field.field_id
+        previous = self.current.get(identifier)
+        if previous is not None:
+            owner, old = previous
+            try:
+                same = (owner is engine and self._identity(old.field) == self._identity(audit.field)
+                        and engine.same_context(old.field, audit.field))
+            except Exception:
+                same = False
+            if not same:
+                self.conflicts.add(identifier)
+        if identifier in self.conflicts:
+            owner, old = previous
+            audit = FieldAction(old.field, FieldStatus.FAILED, "control_context_changed_across_steps", old.expected)
+            self.current[identifier] = (owner, audit)
+        else:
+            # A later failed read-back replaces an earlier success, too. Only
+            # another positive read-back in this same bound context can recover.
+            self.current[identifier] = (engine, audit)
+        return audit
+
+    def retire_step(self) -> None:
+        """An authorized Next preserves that step's already verified evidence."""
+        from applypilot.autofill import FieldStatus
+
+        self.retired.update(id(audit) for _engine, audit in self.current.values() if audit.status == FieldStatus.FILLED)
+
+    def finish(self) -> list[Any]:
+        from applypilot.autofill import FieldAction, FieldStatus
+
+        for identifier, (engine, audit) in self.current.items():
+            if id(audit) in self.retired:
+                continue
+            try:
+                current = engine.same_context(audit.field, audit.field)
+            except Exception:
+                current = False
+            if not current:
+                self.conflicts.add(identifier)
+                failure = FieldAction(audit.field, FieldStatus.FAILED,
+                                      "control_context_changed_after_audit", audit.expected)
+                self.history.append(failure)
+                self.current[identifier] = (engine, failure)
+        return [audit for _engine, audit in self.current.values()]
+
+
 class FormAssistant:
     """Connect field understanding, profile facts, saved answers, and tracking.
 
@@ -875,8 +952,7 @@ class FormAssistant:
         document_variants = tuple(documents)
         engine = AutofillEngine(page, options)
         actions = []
-        filled_claims = []
-        final_audits = []
+        audits = _ConvergedAudits()
         page_plans = []
         blocked = None
         gate = None
@@ -992,12 +1068,16 @@ class FormAssistant:
                     if action.status == FieldStatus.SKIPPED:
                         continue
                     if action.status == FieldStatus.NEEDS_REVIEW:
+                        if field.field_id in audits.current:
+                            audits.add(engine, action)
                         review_after_attempt[field.field_id] = action.reason
                         if field.control_type == "file":
                             proposal = next(item for item in plan.fields if item.field_id == field.field_id)
                             pending_uploads[field.field_id] = (field, value, proposal)
                         continue
                     if action.status != FieldStatus.FILLED:
+                        if field.field_id in audits.current:
+                            audits.add(engine, action)
                         review_after_attempt[field.field_id] = action.reason
                         if field.control_type == "file":
                             proposal = next(item for item in plan.fields if item.field_id == field.field_id)
@@ -1012,7 +1092,6 @@ class FormAssistant:
                             break
                         continue
                     claims.append((field, value))
-                    filled_claims.append(asdict(action))
             else:
                 blocked = "dynamic_field_limit_requires_review"
             audit_candidates = list(claims)
@@ -1020,20 +1099,6 @@ class FormAssistant:
             audit_candidates.extend((old, expected) for identifier, (old, expected, _proposal) in pending_uploads.items()
                                     if identifier not in claimed_ids and review_after_attempt.get(identifier) != "file_upload_requires_explicit_job_permission")
             if not options.dry_run and audit_candidates:
-                def semantics(field):
-                    # Enumerated combobox options are absent from passive
-                    # rediscovery, and a committed combobox value or uploaded
-                    # file name renders into the label and nearby text.
-                    if field.control_type in {"custom-dropdown", "file"}:
-                        return (field.control_type, field.section_heading, field.required, field.group_required)
-                    if field.control_type == "multi-select":
-                        # Passive discovery has no open-menu options. Keep the
-                        # actual question/help strict; verify committed chips
-                        # separately rather than comparing the search input.
-                        return (field.control_type, field.label, field.section_heading,
-                                field.required, field.group_required, " ".join(field.nearby_text.split()))
-                    return (field.control_type, field.label, field.section_heading, field.options,
-                            field.required, field.group_required, " ".join(field.nearby_text.split()))
                 current_fields = engine.discover()
                 current_by_key = {(item.frame_index, item.stable_key or item.field_id): item for item in current_fields}
                 for old, expected in audit_candidates:
@@ -1042,7 +1107,7 @@ class FormAssistant:
                         audit = FieldAction(old, FieldStatus.FAILED, "control_unavailable_after_other_writes", expected)
                     elif not engine.same_context(old, current):
                         audit = FieldAction(old, FieldStatus.FAILED, "control_context_changed_after_other_writes", expected)
-                    elif semantics(old) != semantics(current):
+                    elif _audit_semantics(old) != _audit_semantics(current):
                         audit = FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected)
                     else:
                         audit = engine.verify(current, expected)
@@ -1052,8 +1117,7 @@ class FormAssistant:
                                 pending_uploads.pop(old.field_id)
                                 review_after_attempt.pop(old.field_id, None)
                                 actions.append(audit)
-                                filled_claims.append(asdict(audit))
-                    final_audits.append(asdict(audit))
+                    audit = audits.add(engine, audit)
                     if audit.status != FieldStatus.FILLED:
                         actions.append(audit)
                         blocked = blocked or "write_verification_requires_review"
@@ -1090,11 +1154,23 @@ class FormAssistant:
             if problem or not advanced:
                 blocked = problem
                 break
+            audits.retire_step()
+        final_audits = audits.finish()
+        filled_claims = [asdict(audit) for audit in final_audits if audit.status == FieldStatus.FILLED]
         output = {"actions": [asdict(action) for action in actions], "filled_claims": filled_claims,
-                  "final_audits": final_audits, "submission_authorized": False,
+                  "final_audits": [asdict(audit) for audit in final_audits],
+                  "audit_history": [asdict(audit) for audit in audits.history], "submission_authorized": False,
                   "discovery_errors": engine.discovery_errors, "page_plans": [p.to_dict() for p in page_plans]}
         if page_plans:
             combined = {f.field_id: f for p in page_plans for f in p.fields}
+            for identifier in audits.conflicts:
+                originals = [field for plan in page_plans for field in plan.fields if field.field_id == identifier]
+                if originals:
+                    combined[identifier] = replace(originals[0], state="needs_review", value=None,
+                                                   required=any(field.required for field in originals),
+                                                   reason="control_context_changed_across_steps")
+            if audits.conflicts:
+                blocked = blocked or "write_verification_requires_review"
             output["plan"] = replace(page_plans[-1], fields=tuple(combined.values())).to_dict()
         if blocked:
             output["blocked"] = blocked
