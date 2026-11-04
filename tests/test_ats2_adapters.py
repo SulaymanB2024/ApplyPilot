@@ -336,6 +336,9 @@ def test_browser_upload_permission_native_and_aria_controls_and_ambiguous_recipe
     fields = {f.label: f for f in engine.discover()}
     assert engine._write(fields["Resume"], str(resume)).status == FieldStatus.NEEDS_REVIEW
     engine = AutofillEngine(page, AutofillSettings(dry_run=False, allow_file_uploads=True))
+    assert engine._write(fields["Resume"], str(resume)).status == FieldStatus.FAILED
+    assert page.locator(fields["Resume"].selector).evaluate("element => element.files.length") == 0
+    fields = {field.label: field for field in engine.discover()}
     for label, value in {
         "Resume": str(resume),
         "Available date": "2026-11-01",
