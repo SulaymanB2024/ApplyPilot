@@ -41,6 +41,7 @@ _MESSAGE = re.compile(
 )
 _CONDITIONAL = re.compile(r"^\s*if (?:you|yes|no|so|other|applicable)\b|\bif (?:different|so|yes|applicable)\b", re.I)
 _APPROVED_TEXT = frozenset({"standing answer template", "exact-context user-approved answer"})
+_UTILITY_CONTROLS = frozenset({"search", "hidden", "button", "submit", "reset"})
 _FICTIONAL_DOMAINS = ("example.test", "example.com", "example.org", "example.net")
 # "possibly_submitted": a submit request was seen while filling; treated as applied.
 _ATTEMPTED = frozenset({"submit_attempted", "submitted", "submit_unconfirmed", "possibly_submitted"})
@@ -221,6 +222,10 @@ def _plan_reason(
             # An optional essay with no approved template is the applicant's
             # to write; a conditional follow-up ("If yes, explain") stays empty.
             return "unanswered_essay"
+    if not any(field.get("state") == "ready" and field.get("control_type") not in _UTILITY_CONTROLS
+               and _norm(field.get("label")) not in {"search", "search jobs", "job search"}
+               for field in fields):
+        return "no_verified_application_fields"
     for field in fields:
         if field.get("state") == "ready":
             matches = audited.get(field["field_id"], ())
