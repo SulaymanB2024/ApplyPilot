@@ -77,27 +77,31 @@ def become_subreaper() -> None:
 
 def descendants() -> set[int]:
     """Read only this process's descendants, including adopted children."""
+    by_parent: dict[int, set[int]] = {}
+    for path in Path("/proc").glob("[0-9]*/status"):
+        try:
+            fields = dict(line.split(":", 1) for line in path.read_text().splitlines() if ":" in line)
+            by_parent.setdefault(int(fields["PPid"].strip()), set()).add(int(path.parent.name))
+        except (FileNotFoundError, ProcessLookupError, PermissionError, KeyError, ValueError):
+            continue
     pending, found = [os.getpid()], set()
     while pending:
         parent = pending.pop()
-        for path in (Path("/proc") / str(parent) / "task").glob("*/children"):
-            try:
-                children = {int(value) for value in path.read_text().split()}
-            except (FileNotFoundError, ProcessLookupError):
-                continue
-            new = children - found - {os.getpid()}
-            found.update(new)
-            pending.extend(new)
+        new = by_parent.get(parent, set()) - found - {os.getpid()}
+        found.update(new)
+        pending.extend(new)
     return found
 
 
-def reap_adopted() -> None:
+def reap_adopted() -> bool:
     """Called after Popen owners have reaped their own leaders."""
-    for pid in descendants():
+    while True:
         try:
-            os.waitpid(pid, os.WNOHANG)
-        except (ChildProcessError, ProcessLookupError):
-            pass
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
+            return True
+        if pid == 0:
+            return False
 
 
 def clean_descendants() -> None:
@@ -111,10 +115,10 @@ def clean_descendants() -> None:
         deadline = time.monotonic() + seconds
         while time.monotonic() < deadline:
             reap_adopted()
-            if not descendants():
+            if not descendants() and reap_adopted():
                 return
             time.sleep(.05)
-    require(not descendants(), "owned live or defunct descendants remain")
+    require(not descendants() and reap_adopted(), "owned live or defunct descendants remain")
 
 
 def require_natural_cleanup(*, seconds: float = 3) -> None:
@@ -122,10 +126,10 @@ def require_natural_cleanup(*, seconds: float = 3) -> None:
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         reap_adopted()
-        if not descendants():
+        if not descendants() and reap_adopted():
             return
         time.sleep(.05)
-    require(not descendants(), "product left owned descendants after its cleanup")
+    require(not descendants() and reap_adopted(), "product left owned descendants after its cleanup")
 
 
 def managed(command: list[str], *, env: dict[str, str], timeout: float = 90) -> subprocess.CompletedProcess[str]:
