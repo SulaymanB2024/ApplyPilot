@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import json
+import math
 import os
 import runpy
 import shutil
@@ -262,10 +263,58 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
         os.close(descriptor)
 
 
+def continuation_state(app_dir: Path, source: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Carry one fully stopped controller's bounds without reopening its retry."""
+    from applypilot.autopilot.failed_retry import StoppedSessionProof
+
+    proof = StoppedSessionProof.load(app_dir, source)
+    source = proof.session
+    if (source / "CONTINUED").exists():
+        raise ValueError("stopped session already has a continuation")
+    options = json.loads((source / "session.json").read_text())
+    state = json.loads((source / "status.json").read_text())
+    pid = options.get("worker_pid")
+    if type(pid) is not int or pid <= 0 or state.get("pid") != pid:
+        raise ValueError("continuation requires the stopped controller's process identity")
+    for probe in (os.kill, os.killpg):
+        try:
+            probe(pid, 0)
+        except ProcessLookupError:
+            continue
+        except PermissionError as exc:
+            raise ValueError("cannot verify stopped controller exit") from exc
+        raise ValueError("stopped controller or its process group is still alive")
+    values = (options.get("interval_seconds"), options.get("minimum_free_gib"), state.get("next_cycle"))
+    if any(type(value) not in (int, float) or not math.isfinite(value) for value in values):
+        raise ValueError("continuation requires finite saved timing and resource limits")
+    interval, free_gib, due = values
+    counters = (options.get("max_restarts"), state.get("failures", 0), state.get("attempts", 0))
+    if (interval < 60 or free_gib < 0 or due <= 0 or proof.deadline - proof.launched_at > 24 * 3600
+            or any(type(value) is not int or value < 0 for value in counters) or counters[0] > 10
+            or type(state.get("failed_retry_consumed", False)) is not bool
+            or (options.get("retry_failed_cycle") and state.get("failed_retry_consumed") is not True)):
+        raise ValueError("continuation cannot reset an invalid or unconsumed saved budget")
+    inherited = {"app_dir": str(app_dir.resolve()), "deadline": proof.deadline,
+                 "interval_seconds": interval, "minimum_free_gib": free_gib, "max_restarts": counters[0],
+                 "mode": "prepare_only", "continued_from": str(source)}
+    carried = {"status": "starting", "mode": "prepare_only", "child_pid": None,
+               "next_cycle": due, "failures": counters[1], "attempts": counters[2],
+               "failed_retry_consumed": state.get("failed_retry_consumed", False),
+               "last_exit_code": state.get("last_exit_code"), "updated_at": time.time()}
+    return inherited, carried
+
+
 def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_gib: float,
           max_restarts: int, resume: Path | None = None, foreground: bool = False,
           retry_failed_cycle: Path | None = None, resume_stopped_job: str | None = None,
-          stopped_session: Path | None = None) -> dict[str, Any]:
+          stopped_session: Path | None = None, continue_stopped_session: Path | None = None) -> dict[str, Any]:
+    continued = None
+    if continue_stopped_session is not None:
+        if any(value is not None for value in (resume, retry_failed_cycle, resume_stopped_job, stopped_session)):
+            raise ValueError("continuation cannot be combined with resume or corrective retry selectors")
+        if (hours, interval_minutes, minimum_free_gib, max_restarts) != (8, 60, 5, 3):
+            raise ValueError("continuation cannot override saved timing, resource or restart limits")
+        continued = continuation_state(app_dir, continue_stopped_session)
     if (resume_stopped_job is None) != (stopped_session is None) or (
         resume_stopped_job is not None and retry_failed_cycle is None
     ):
@@ -293,14 +342,27 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
     else:
         session = root / (datetime.now(UTC).strftime("%Y%m%dT%H%M%S") + f"-{os.getpid()}")
         session.mkdir(mode=0o700)
-        write_json(session / "session.json", {
+        options = {
             "app_dir": str(app_dir.resolve()), "deadline": deadline,
             "interval_seconds": interval_minutes * 60, "minimum_free_gib": minimum_free_gib,
             "max_restarts": max_restarts, "mode": "prepare_only",
             **({"retry_failed_cycle": str(retry_failed_cycle.resolve())} if retry_failed_cycle is not None else {}),
             **({"resume_stopped_job": resume_stopped_job, "stopped_session": str(stopped_session.resolve())}
                if stopped_session is not None else {}),
-        })
+        }
+        if continued is not None:
+            options, carried = continued
+            write_json(session / "status.json", carried)
+        write_json(session / "session.json", options)
+        if continued is not None:
+            source = Path(options["continued_from"])
+            # A source is consumed once even if launch fails. The new session
+            # can use normal --session resume without resetting its bounds.
+            descriptor = os.open(source / "CONTINUED", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(descriptor, "w") as handle:
+                json.dump({"session": str(session)}, handle)
+                handle.flush()
+                os.fsync(handle.fileno())
     if foreground:
         options = json.loads((session / "session.json").read_text())
         options.update(worker_pid=os.getpid(), launched_at=time.time())
@@ -326,6 +388,8 @@ def main() -> int:
     parser.add_argument("command", choices=["start", "status", "stop", "_worker", "_cycle"])
     parser.add_argument("--app-dir", type=Path)
     parser.add_argument("--session", type=Path)
+    parser.add_argument("--continue-stopped-session", type=Path,
+                        help="Continue once with the stopped session's exact deadline, due time and consumed budget.")
     parser.add_argument("--hours", type=float, default=8)
     parser.add_argument("--interval-minutes", type=float, default=60)
     parser.add_argument("--minimum-free-gib", type=float, default=5)
@@ -338,6 +402,11 @@ def main() -> int:
     parser.add_argument("--deadline", type=float, default=0)
     parser.add_argument("--lock-fd", type=int, default=-1)
     args = parser.parse_args()
+    if args.continue_stopped_session is not None and any(
+        item.split("=", 1)[0] in {"--hours", "--interval-minutes", "--minimum-free-gib", "--max-restarts", "--deadline", "--lock-fd"}
+        for item in sys.argv[1:]
+    ):
+        parser.error("continuation inherits saved bounds; do not supply timing, resource or restart overrides")
     if not (0 < args.hours <= 24 and args.interval_minutes >= 1
             and args.minimum_free_gib >= 0 and 0 <= args.max_restarts <= 10):
         parser.error("use a finite session of at most 24 hours and nonnegative resource/restart limits")
@@ -352,7 +421,8 @@ def main() -> int:
         result = start(args.app_dir, hours=args.hours, interval_minutes=args.interval_minutes,
                        minimum_free_gib=args.minimum_free_gib, max_restarts=args.max_restarts,
                        resume=args.session, foreground=args.foreground, retry_failed_cycle=args.retry_failed_cycle,
-                       resume_stopped_job=args.resume_stopped_job, stopped_session=args.stopped_session)
+                       resume_stopped_job=args.resume_stopped_job, stopped_session=args.stopped_session,
+                       continue_stopped_session=args.continue_stopped_session)
         print(json.dumps(result, sort_keys=True))
         return int(result.get("exit_code", 0))
     if args.session is None:

@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -29,6 +30,119 @@ def session(tmp_path, *, seconds=0.1, max_restarts=0):
         "max_restarts": max_restarts, "mode": "prepare_only",
     })
     return folder
+
+
+def stopped_controller(tmp_path):
+    folder = tmp_path / "overnight" / "stopped-fixture"
+    folder.mkdir(parents=True)
+    now = time.time()
+    overnight.write_json(folder / "session.json", {
+        "app_dir": str(tmp_path), "deadline": now + 120, "launched_at": now - 60,
+        "worker_pid": 2147480000, "mode": "prepare_only", "interval_seconds": 3600,
+        "minimum_free_gib": 7, "max_restarts": 2, "retry_failed_cycle": "old-consumed-run.json",
+    })
+    (folder / "STOP").touch()
+    overnight.write_json(folder / "status.json", {
+        "status": "stopped", "mode": "prepare_only", "pid": 2147480000, "child_pid": None,
+        "updated_at": time.time(), "next_cycle": now + 90, "failures": 1, "attempts": 3,
+        "last_exit_code": 0, "failed_retry_consumed": True,
+    })
+    return folder
+
+
+def continue_fixture(app_dir, source, **changes):
+    arguments = {"hours": 8, "interval_minutes": 60, "minimum_free_gib": 5,
+                 "max_restarts": 3, "continue_stopped_session": source, **changes}
+    return overnight.start(app_dir, **arguments)
+
+
+def test_continuation_preserves_exact_bounds_budgets_and_original_files(tmp_path, monkeypatch):
+    source = stopped_controller(tmp_path)
+    originals = {name: (source / name).read_bytes() for name in ("session.json", "status.json", "STOP")}
+    old_options, old_state = (json.loads(originals[name]) for name in ("session.json", "status.json"))
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: SimpleNamespace(pid=123456))
+    result = continue_fixture(tmp_path, source)
+    target = Path(result["session"])
+    options = json.loads((target / "session.json").read_text())
+    state = json.loads((target / "status.json").read_text())
+    assert target != source and options["continued_from"] == str(source)
+    assert options["deadline"] == old_options["deadline"]
+    assert (options["interval_seconds"], options["minimum_free_gib"], options["max_restarts"]) == (3600, 7, 2)
+    assert (state["next_cycle"], state["failures"], state["attempts"], state["failed_retry_consumed"]) == (
+        old_state["next_cycle"], 1, 3, True,
+    )
+    assert "retry_failed_cycle" not in options and "resume_stopped_job" not in options
+    assert "--retry-failed-cycle" not in overnight.cycle_arguments(target)
+    assert {name: (source / name).read_bytes() for name in originals} == originals
+    assert json.loads((source / "CONTINUED").read_text())["session"] == str(target)
+    with pytest.raises(ValueError, match="already has a continuation"):
+        continue_fixture(tmp_path, source)
+
+
+@pytest.mark.parametrize("defect", ["active_pid", "active_group", "child", "due", "limits", "retry", "expired", "foreign"])
+def test_invalid_continuation_never_starts_a_controller(tmp_path, monkeypatch, defect):
+    source = stopped_controller(tmp_path)
+    options = json.loads((source / "session.json").read_text())
+    state = json.loads((source / "status.json").read_text())
+    if defect in {"active_pid", "active_group"}:
+        monkeypatch.setattr(overnight.os, "kill" if defect == "active_pid" else "killpg", lambda *_: None)
+    elif defect == "child":
+        state["child_pid"] = 123
+    elif defect == "due":
+        state.pop("next_cycle")
+    elif defect == "limits":
+        options["minimum_free_gib"] = -1
+    elif defect == "retry":
+        state["failed_retry_consumed"] = False
+    elif defect == "expired":
+        options["deadline"] = time.time() - 1
+    elif defect == "foreign":
+        options["app_dir"] = str(tmp_path / "other")
+    overnight.write_json(source / "session.json", options)
+    overnight.write_json(source / "status.json", state)
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: pytest.fail("controller launched"))
+    with pytest.raises(ValueError):
+        continue_fixture(tmp_path, source)
+    assert not (source / "CONTINUED").exists()
+
+
+def test_continuation_never_adds_a_new_corrective_selector(tmp_path):
+    source = stopped_controller(tmp_path)
+    with pytest.raises(ValueError, match="cannot be combined"):
+        continue_fixture(tmp_path, source, retry_failed_cycle=tmp_path / "retry.json")
+    assert not (source / "CONTINUED").exists()
+
+
+@pytest.mark.parametrize("override", [{"hours": 1}, {"interval_minutes": 1}, {"minimum_free_gib": 0}, {"max_restarts": 10}])
+def test_continuation_cannot_override_saved_bounds(tmp_path, override):
+    source = stopped_controller(tmp_path)
+    with pytest.raises(ValueError, match="cannot override"):
+        continue_fixture(tmp_path, source, **override)
+    assert not (source / "CONTINUED").exists()
+
+
+@pytest.mark.parametrize("option,value", [("--hours", "8"), ("--interval-minutes", "60"),
+                                         ("--minimum-free-gib", "5"), ("--max-restarts", "3"),
+                                         ("--deadline", "0"), ("--lock-fd", "-1")])
+def test_continuation_cli_rejects_even_default_valued_explicit_overrides(tmp_path, monkeypatch, option, value):
+    source = stopped_controller(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["overnight_prepare.py", "start", "--app-dir", str(tmp_path),
+                                     "--continue-stopped-session", str(source), option, value])
+    with pytest.raises(SystemExit) as raised:
+        overnight.main()
+    assert raised.value.code == 2 and not (source / "CONTINUED").exists()
+
+
+def test_continuation_keeps_an_exhausted_crash_budget(tmp_path, monkeypatch):
+    source = stopped_controller(tmp_path)
+    state = json.loads((source / "status.json").read_text())
+    state["failures"] = 3
+    overnight.write_json(source / "status.json", state)
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: pytest.fail("controller launched"))
+    result = continue_fixture(tmp_path, source, foreground=True)
+    assert result["exit_code"] == 1
+    current = json.loads((Path(result["session"]) / "status.json").read_text())
+    assert current["reason"] == "restart_limit" and current["failures"] == 3
 
 
 def test_resource_hold_does_not_launch_and_session_still_finishes(tmp_path, monkeypatch):
