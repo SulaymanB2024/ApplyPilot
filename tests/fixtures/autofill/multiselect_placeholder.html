@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only.
+     Fictional react-select-style widget derived from committed_multiselect.html.
+     The empty selection hint participates in native aria-describedby discovery,
+     then disappears when a chip commits. Real help persists independently. -->
+<html><body><form>
+  <div id="step">
+    <fieldset id="language-question">
+      <legend>Language skills</legend>
+      <label id="question" for="languages">Please select all the languages you speak fluently. *</label>
+      <p id="help" hidden></p>
+      <div id="widget"></div>
+    </fieldset>
+    <label for="name">Full name</label><input id="name" required>
+    <button id="next" type="button">Next</button>
+  </div>
+  <button type="submit">Submit application</button>
+</form><script>
+window.submits = 0;
+window.nextClicks = 0;
+window.nameWrites = 0;
+window.mounts = 0;
+window.changeAfterName = 'stable';
+window.placeholderText = 'Select...';
+window.helpText = '';
+window.selected = [];
+window.options = [
+  'Afrikaans', 'Albanian', 'Arabic', 'Armenian', 'Bengali', 'Bulgarian',
+  'Cantonese', 'Catalan', 'Croatian', 'Czech', 'Danish', 'Dutch', 'English',
+  'Estonian', 'Farsi', 'Finnish', 'French', 'German', 'Greek', 'Hebrew',
+  'Hindi', 'Hungarian', 'Indonesian', 'Italian', 'Japanese', 'Korean',
+  'Latvian', 'Lithuanian', 'Malay', 'Mandarin', 'Norwegian', 'Polish',
+  'Portuguese', 'Romanian', 'Russian', 'Spanish', 'Swedish', 'Turkish',
+  'Vietnamese'
+];
+window.mount = () => {
+  window.mounts++;
+  document.querySelector('#widget').innerHTML = '<div class="select__control" data-combobox>' +
+    '<div id="chips"></div><input id="languages" role="combobox" aria-multiselectable="true" ' +
+    'aria-required="true" aria-autocomplete="list" aria-controls="choices" ' +
+    'aria-expanded="false"></div>';
+  const input = document.querySelector('#languages');
+  input.setAttribute('aria-describedby', window.helpText ? 'help' : 'empty-selection');
+  if (!window.selected.length) {
+    const hint = document.createElement('div');
+    hint.id = 'empty-selection';
+    hint.textContent = window.placeholderText;
+    document.querySelector('#chips').after(hint);
+  }
+  for (const name of window.selected) {
+    const chip = document.createElement('div');
+    chip.className = 'css-fixture-multiValue';
+    chip.setAttribute('data-multi-value', '');
+    const label = document.createElement('div');
+    label.className = 'css-fixture-multiValueLabel';
+    label.setAttribute('data-multi-value-label', '');
+    label.textContent = name;
+    chip.append(label);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.onclick = () => {
+      window.selected = window.selected.filter(value => value !== name);
+      mount();
+    };
+    chip.append(remove);
+    document.querySelector('#chips').append(chip);
+  }
+  const close = () => {
+    document.querySelector('#choices')?.remove();
+    input.setAttribute('aria-expanded', 'false');
+  };
+  const open = () => {
+    close();
+    const menu = document.createElement('div');
+    menu.id = 'choices';
+    menu.setAttribute('role', 'listbox');
+    for (const name of window.options) {
+      const option = document.createElement('div');
+      option.setAttribute('role', 'option');
+      option.textContent = name;
+      option.onclick = () => {
+        close();
+        if (!window.selected.includes(name)) window.selected.push(name);
+        mount();
+      };
+      menu.append(option);
+    }
+    document.querySelector('#widget').append(menu);
+    input.setAttribute('aria-expanded', 'true');
+  };
+  input.onkeydown = event => {
+    if (event.key === 'ArrowDown') open();
+    if (event.key === 'Escape') close();
+  };
+  input.onmousedown = open;
+};
+window.configure = options => {
+  Object.assign(window, options);
+  document.querySelector('#help').textContent = window.helpText;
+  document.querySelector('#help').hidden = !window.helpText;
+  mount();
+};
+configure({});
+document.querySelector('#name').addEventListener('input', () => {
+  window.nameWrites++;
+  const mode = window.changeAfterName;
+  if (mode === 'missing' || mode === 'search') window.selected = [];
+  if (mode === 'extra') window.selected = ['English', 'French'];
+  if (mode === 'duplicate') window.selected = ['English', 'English'];
+  if (mode === 'label') {
+    document.querySelector('#question').textContent = 'Which programming languages do you know? *';
+  }
+  if (mode === 'help') {
+    window.helpText = 'Select only languages with professional translation certification.';
+    document.querySelector('#help').textContent = window.helpText;
+    document.querySelector('#help').hidden = false;
+  }
+  // Even the stable case replaces the search input after the later field writes.
+  mount();
+  if (mode === 'search') document.querySelector('#languages').value = 'English';
+});
+document.querySelector('#next').onclick = () => {
+  window.nextClicks++;
+  document.querySelector('#step').innerHTML = '<h2>Review your application</h2>';
+};
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  window.submits++;
+};
+</script></body></html>
