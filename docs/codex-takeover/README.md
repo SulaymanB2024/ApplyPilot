@@ -194,6 +194,7 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 
 - [Tuning30/DEV28 at `a57e79c`](https://chatgpt.com/codex/tasks/task_e_6aea751c23588333811bbffd67e9673e): all 58 loads failed `ERR_CERT_AUTHORITY_INVALID` before discovery. Coverage, precision and completion are unavailable; zero controls cannot count as successful forms.
 - [Strict-TLS repair and current-source rerun](https://chatgpt.com/codex/tasks/task_e_6aea7a39adc883339c677317d18bf8e0) is running at `7059625`, using only a verified platform-provided CA and retaining native certificate validation.
+- The live InternshipDeadlines export returned HTTP 503 on the bounded read-only consumer check; its `/applypilot/` explanation/credit page is live. Local inbox imports and synthetic source validation remain available while the producer is unavailable.
 - The existing coordinator owns the next adapter from ready/blocked autopilot results to canonical review/history state. Only this lane publishes; no local browsers, real applications or Sealed-2 run.
 
 ## 2026-11-03: default inputs and complete fixture flow released

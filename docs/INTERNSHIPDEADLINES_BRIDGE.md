@@ -2,9 +2,23 @@
 
 `applypilot inbox` accepts complete local releases and reviewed public job facts.
 No applicant, answer, approval or application-status data belongs in a release.
-There is no network importer until the producer qualifies its public contract.
-The local producer checkout was inspected read-only; its deployed state remains
-unverified. No `/data/postings.json` availability is assumed.
+Local imports work independently of the public producer. Autopilot also has the
+bounded public-export reader described below; current producer availability is
+tracked in the [release record](codex-takeover/README.md).
+
+## Public export used by Autopilot
+
+`aggregation/sources/idl_postings.py` reads
+`https://internshipdeadlines.com/data/postings.json` using native HTTPS, bounded
+redirects and a 2MiB/5000-posting limit. Its separate
+`internshipdeadlines.postings.v1` contract requires release/freshness clocks,
+country codes and explicit public posting fields; unknown fields fail validation.
+Confirmed deadlines retain their date/timezone semantics.
+
+The default runtime imports a usable response into the same trusted inbox.
+Transport, stale-release and validation failures appear in the source report;
+they retain the last usable snapshot and keep source availability separate
+from an employer's open or closed status.
 
 ## Local JSON and CSV contract
 
