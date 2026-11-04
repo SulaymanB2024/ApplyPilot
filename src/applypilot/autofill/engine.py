@@ -20,6 +20,7 @@ from .labels import LABEL_RESOLVER_JS
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
 from .adapters import adapter_for_url
 from .combobox import committed_value as committed_combobox_value
+from .combobox import committed_values as committed_combobox_values
 from .equivalents import one_offered
 from .combobox import enumerate_options as enumerate_combobox_options, select_option
 from applypilot.us_states import US_STATES as _US_STATES
@@ -614,18 +615,16 @@ class AutofillEngine:
                 # match, and re-locate the control by its stable key if the old element is gone. The
                 # wrapper is searched from the input's parent: an input that is itself
                 # aria-multiselectable would otherwise match closest() and hide its own chips.
-                chips = """el => Array.from((el.parentElement.closest('[class*=control], [class*=Control], [data-combobox], [aria-multiselectable=true]') || el.parentElement)
-                      .querySelectorAll('[class*=multiValue], [data-multi-value]')).map(node => (node.innerText || node.textContent || '').trim())"""
                 deadline = time.monotonic() + self.settings.render_timeout_ms / 1000
-                selector, observed, ok = field.selector, [], False
+                current, observed, ok = field, [], False
                 while True:
                     try:
-                        observed = self._locator(frame, selector).evaluate(chips)
+                        observed = committed_combobox_values(frame, current)
                     except Exception:
                         moved = next((item for item in self.discover() if item.frame_index == field.frame_index
                                       and field.stable_key and item.stable_key == field.stable_key), None)
-                        selector, observed = (moved.selector if moved else selector), []
-                    ok = len(observed) == len(value) and all(str(option) in observed for option in value)
+                        current, observed = moved or current, []
+                    ok = sorted(observed) == sorted(str(option) for option in value)
                     if ok or time.monotonic() >= deadline:
                         break
                     frame.wait_for_timeout(100)
@@ -689,6 +688,11 @@ class AutofillEngine:
                 if field.control_type == "custom-dropdown":
                     observed = committed_combobox_value(frame, field)
                     ok = self._equal(field, expected, observed)
+                elif field.control_type == "multi-select":
+                    observed = committed_combobox_values(frame, field)
+                    ok = (result.get("found") and isinstance(expected, Sequence)
+                          and not isinstance(expected, (str, bytes))
+                          and sorted(observed) == sorted(str(option) for option in expected))
                 elif field.control_type == "location-autocomplete":
                     binding = self._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                     is_school = "school" in (field.label + " " + field.section_heading).casefold()

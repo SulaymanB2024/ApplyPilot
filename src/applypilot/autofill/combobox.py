@@ -149,3 +149,25 @@ def committed_value(frame: Any, field: FieldState) -> str:
             ? selected : value;
         }"""
     )
+
+
+def committed_values(frame: Any, field: FieldState) -> list[str]:
+    """Read visible committed chips from this control, never its search text/menu."""
+    return _control(frame, field).evaluate(
+        """el => {
+          const owner = el.parentElement?.closest(
+            '[class*="control"], [class*="Control"], [data-combobox], [aria-multiselectable="true"]'
+          ) || el.parentElement;
+          if (!owner) return [];
+          return Array.from(owner.querySelectorAll('[class*="multiValue"], [data-multi-value]'))
+            .filter(node => node.getClientRects().length &&
+              !node.matches('[class*="multiValueLabel"], [class*="multiValueRemove"]') &&
+              !node.closest('[role="listbox"]'))
+            .map(node => {
+              const label = node.querySelector('[class*="multiValueLabel"], [data-multi-value-label]');
+              const copy = (label || node).cloneNode(true);
+              copy.querySelectorAll('button, [role="button"]').forEach(button => button.remove());
+              return (copy.textContent || '').replace(/\\s+/g, ' ').trim();
+            });
+        }"""
+    )
