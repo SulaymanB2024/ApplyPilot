@@ -124,3 +124,10 @@ v3, not Sulayman.
 - Evidence supports a before-writes retry: after uniquely verifying `for=stripe` and token/parent job id `8172510`, open the observed HTTPS Greenhouse URL in a fresh anonymous context, then repeat guard, canary, readiness, discovery and planning.
 - Keep Document-loss, detached/planned-frame, zero-counter, network and canary gates unchanged; ambiguity, identity mismatch, TLS failure or challenge must still stop.
 - Strict TLS used the active disposable NSS store with verified self-issued OpenAI egress CA (`CA:TRUE`, DER valid); an unrelated localhost self-signed authority was rejected.
+
+## 2026-11-04: current two-form and diagnostic-label findings
+
+- At `d8c7c7a`, [Public04 reproduced the retained application-frame detach](https://chatgpt.com/codex/tasks/task_e_6aeac8853e40833386f5abbd2b28a658) between enumeration/planning and the first intended First Name write; zero attempts/claims were retained. Its DOM removal trigger still needs the concrete trace; the application-loss hold stays.
+- Public06 retained its 39 language options and English chip. Source ready-field audits had no failed or missing readback, while seven independent rows used a generic failure reason. That string alone cannot distinguish failed verification from a missing legacy answer key; raw per-row booleans were not returned in the task diff.
+- [Native diagnostic qualification](https://chatgpt.com/codex/tasks/task_e_6aead2354b4c83338e8247093a087606) proves that distinction: English can be final-verified but absent from the frozen v1 whitelist. The reason-only fix preserves every score, whitelist, native readback and safety check; no wholesale descriptor relaxation is justified.
+- The actual pair remains unaccepted: Public04 is unsafe, and Public06 still has the failed résumé write and unresolved authorization/cities. No combined or DEV acceptance follows from these results.
