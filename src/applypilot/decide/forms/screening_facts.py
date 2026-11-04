@@ -24,7 +24,7 @@ class ScreeningFactResolution:
 _GENERAL_EXPERIENCE_WORDS = frozenset([
     "how", "many", "much", "what", "is", "are", "the", "a", "an", "number", "amount", "of", "year", "years", "experience",
     "do", "you", "your", "have", "had", "has", "total", "overall", "relevant", "related", "professional", "work",
-    "working", "industry", "career", "full", "time", "paid", "cumulative", "please", "select", "choose",
+    "working", "career", "cumulative", "please", "select", "choose",
     "enter", "provide", "state", "specify", "indicate", "required", "optional", "employment", "history",
     "background", "screening", "information", "general",
 ])

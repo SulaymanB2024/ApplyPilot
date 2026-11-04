@@ -46,6 +46,8 @@ def test_general_experience_questions_keep_the_reviewed_total(question):
     ("Years of experience with C++", ""),
     ("Years of experience in the healthcare industry", ""),
     ("How many years of enterprise SaaS experience do you have?", ""),
+    ("Years of full-time professional experience", ""),
+    ("Years of paid work experience", ""),
     ("Years of relevant experience", "Data Engineering"),
 ])
 def test_scoped_duration_never_comes_from_a_general_total(question, section):
