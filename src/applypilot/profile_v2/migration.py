@@ -22,6 +22,7 @@ from .models import (
     ScreeningFacts,
     Skill,
     Sponsorship,
+    StandingAnswers,
     StartDate,
     WorkAuthorization,
 )
@@ -129,6 +130,7 @@ def migrate_legacy_profile(legacy: dict[str, Any]) -> ProfileV2:
         ),
         eeo=_migrate_eeo(_mapping(legacy.get("eeo_voluntary"))),
         screening=ScreeningFacts(at_least_18=_optional_bool(_mapping(legacy.get("eligibility")).get("is_at_least_18"))),
+        standing=StandingAnswers.model_validate(_mapping(legacy.get("standing"))),
         review_required=review,
         derived=derived,
     )

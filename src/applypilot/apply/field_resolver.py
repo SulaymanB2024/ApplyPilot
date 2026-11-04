@@ -21,6 +21,9 @@ HIGH_CONFIDENCE = 0.78
 CODEX_APP_EXECUTABLE = Path("/Applications/ChatGPT.app/Contents/Resources/codex")
 CODEX_APPROVAL_POLICY = 'approval_policy="never"'
 CODEX_WEB_SEARCH_CONFIG = 'web_search="disabled"'
+RETRYABLE_RESOLUTION_FAILURES = (
+    "codex unavailable", "codex failed", "invalid codex output", "missing batch answer",
+)
 MODEL_FIELD_PROFILE_SECTIONS = (
     "availability",
     "certifications",
@@ -687,9 +690,10 @@ class CodexResolver:
             return None
         cache = self._load_cache()
         cache_key = self._cache_key(spec=spec, profile=profile, job=job)
-        if cache_key in cache:
+        cached = self._cached_answer(cache, cache_key)
+        if cached is not None:
             return self._payload_to_resolved(
-                cache[cache_key],
+                cached,
                 spec,
                 support_facts=_support_fact_values(profile),
             )
@@ -701,6 +705,7 @@ class CodexResolver:
         self.worker_dir.mkdir(parents=True, exist_ok=True)
         self.schema_path.write_text(json.dumps(FIELD_RESOLUTION_SCHEMA, indent=2), encoding="utf-8")
         output_path = self.worker_dir / f"field_resolution_{cache_key[:12]}.json"
+        output_path.unlink(missing_ok=True)
         prompt = self._build_prompt(spec=spec, profile=profile, job=job)
         cmd = [
             find_codex_executable() or "codex",
@@ -736,21 +741,21 @@ class CodexResolver:
                 timeout=self.timeout,
             )
         except (subprocess.SubprocessError, TimeoutError, FileNotFoundError):
-            self._store_cache(cache, cache_key, self._abstain_payload("codex unavailable"))
             return None
         if result.returncode != 0:
-            self._store_cache(cache, cache_key, self._abstain_payload("codex failed"))
             return None
 
         payload = self._read_output_payload(output_path, result.stdout)
         if payload is None:
-            payload = self._abstain_payload("invalid codex output")
-        self._store_cache(cache, cache_key, payload)
-        return self._payload_to_resolved(
+            return None
+        resolved = self._payload_to_resolved(
             payload,
             spec,
             support_facts=_support_fact_values(profile),
         )
+        if resolved is not None or payload.get("abstain") is True:
+            self._store_cache(cache, cache_key, payload)
+        return resolved
 
     def resolve_fields(
         self,
@@ -767,7 +772,7 @@ class CodexResolver:
             if not needs_llm_fallback(spec):
                 continue
             key = self._cache_key(spec=spec, profile=profile, job=job)
-            cached = cache.get(key)
+            cached = self._cached_answer(cache, key)
             value = (
                 self._payload_to_resolved(
                     cached,
@@ -792,6 +797,7 @@ class CodexResolver:
         )
         batch_id = hashlib.sha256("|".join(key for _, key in missing).encode("utf-8")).hexdigest()[:12]
         output_path = self.worker_dir / f"field_resolution_batch_{batch_id}.json"
+        output_path.unlink(missing_ok=True)
         prompt = self._build_batch_prompt(missing=missing, profile=profile, job=job)
         cmd = [
             find_codex_executable() or "codex",
@@ -834,20 +840,25 @@ class CodexResolver:
             if process is not None and process.returncode == 0
             else None
         )
-        answers = payload.get("answers", []) if isinstance(payload, dict) else []
+        answers = payload.get("answers") if isinstance(payload, dict) else None
+        if not isinstance(answers, list):
+            return resolved
         answers_by_id = {
             str(answer.get("field_id")): answer
             for answer in answers
             if isinstance(answer, dict) and answer.get("field_id")
         }
         for spec, key in missing:
-            answer = answers_by_id.get(key, self._abstain_payload("missing batch answer"))
-            self._store_cache(cache, key, answer)
+            answer = answers_by_id.get(key)
+            if answer is None:
+                continue
             value = self._payload_to_resolved(
                 answer,
                 spec,
                 support_facts=_support_fact_values(profile),
             )
+            if value is not None or answer.get("abstain") is True:
+                self._store_cache(cache, key, answer)
             if value is not None:
                 resolved[spec.selector] = value
         return resolved
@@ -956,6 +967,16 @@ class CodexResolver:
     def _store_cache(self, cache: dict[str, dict[str, Any]], key: str, payload: dict[str, Any]) -> None:
         cache[key] = payload
         self.cache_path.write_text(json.dumps(cache, indent=2, sort_keys=True), encoding="utf-8")
+
+    def _cached_answer(self, cache: dict[str, dict[str, Any]], key: str) -> dict[str, Any] | None:
+        payload = cache.get(key)
+        # Earlier releases stored infrastructure failures as if they were a
+        # genuine missing-fact decision. Recover those entries within the same
+        # bounded call policy; ordinary model abstentions remain cached.
+        if any(payload == self._abstain_payload(reason) for reason in RETRYABLE_RESOLUTION_FAILURES):
+            cache.pop(key, None)
+            return None
+        return payload
 
     @staticmethod
     def _read_output_payload(output_path: Path, stdout: str) -> dict[str, Any] | None:
