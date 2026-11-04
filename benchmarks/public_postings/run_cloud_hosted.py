@@ -25,7 +25,7 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "f5d85d9de29303a941a67f81c6e131be47acc9825bb85f967d2db9165319e1e0"
+FROZEN_RUNNER = "93b7bd0d2201d3e588087a6e7c60419da7fcadc79e33a819ce6ba70e7c2c2402"
 # The scorer the runner imports to score inside the VM; re-pinned and logged in sealed/PIN_LOG.md on every change.
 FROZEN_SCORER = "235c3c63db353408f26b097afcc9c10ce36d8da59d49b7e4c031a0049568ab0d"
 FROZEN_FRAME_EVIDENCE = "1a399755bb9a902a4e76f4d3cce2db27c5f9f374c1084b02c29b55542a2d167f"
@@ -145,6 +145,8 @@ def main() -> None:
     parser.add_argument("--expected-runtime-hash", required=True)
     # Passed through unchanged to the frozen runner; all default to the v1 measurement.
     parser.add_argument("--applicant", type=Path)
+    parser.add_argument("--terra-policy", type=Path)
+    parser.add_argument("--execution-policy-dir", type=Path)
     parser.add_argument("--expectations", choices=("v1", "v2"))
     parser.add_argument("--synthetic-documents", action="store_true")
     parser.add_argument("--typeahead-allowlist", action="store_true")
@@ -153,6 +155,8 @@ def main() -> None:
     parser.add_argument("--set", choices=("tuning", "dev", "sealed"), default="tuning")
     args = parser.parse_args()
     runner_options = [*(["--applicant", str(args.applicant)] if args.applicant else []),
+                      *(["--terra-policy", str(args.terra_policy)] if args.terra_policy else []),
+                      *(["--execution-policy-dir", str(args.execution_policy_dir)] if args.execution_policy_dir else []),
                       *(["--expectations", args.expectations] if args.expectations else []),
                       *(["--synthetic-documents"] if args.synthetic_documents else []),
                       *(["--typeahead-allowlist"] if args.typeahead_allowlist else []),
