@@ -358,7 +358,8 @@ class _ChildGuard:
         context.on("response", self._response)
         page.on("popup", lambda popup: popup.close())
 
-        def bootstrap_route(route: Any, request: Any) -> None:
+        def bootstrap_route(route: Any) -> None:
+            request = route.request
             method = request.method.upper()
             if method in {"GET", "HEAD"} or ashby_read_only_request(method, request.url, request.post_data):
                 route.continue_()
