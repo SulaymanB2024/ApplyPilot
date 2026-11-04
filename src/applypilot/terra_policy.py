@@ -21,7 +21,7 @@ class TerraPolicy(BaseModel):
     model: str = Field(default=APPLY_FIELD_ROUTE.requested_model, pattern=r"^gpt-[\w.]+-terra$")
     effort: str = Field(default=APPLY_FIELD_ROUTE.requested_effort, pattern=r"^(low|medium|high|xhigh|max|ultra)$")
     max_calls_per_job: int = Field(default=1, ge=1, le=2, strict=True)
-    timeout_seconds: float = Field(default=45, gt=0, le=60)
+    timeout_seconds: float = Field(default=45.0, gt=0, le=60)
 
     def fingerprint(self) -> str:
         """An enabled model policy changes the code-and-policy qualification pin."""

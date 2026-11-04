@@ -37,6 +37,8 @@ def test_model_policy_code_pin_matches_the_operational_fingerprint():
     code = "a" * 64
     assert TerraPolicy().code_pin(code) == code
     assert TerraPolicy(enabled=True).code_pin(code) != code
+    policy = TerraPolicy(enabled=True, max_calls_per_job=2)
+    assert TerraPolicy.model_validate_json(policy.model_dump_json()).code_pin(code) == policy.code_pin(code)
 
 
 def test_default_benchmark_still_uses_the_original_planner(tmp_path, monkeypatch):
