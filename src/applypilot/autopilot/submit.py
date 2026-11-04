@@ -162,7 +162,7 @@ def material_review_reason(app_dir: Any, job: Any, output: Mapping[str, Any], *,
         path = Path(app_dir) / "workflow.sqlite3"
         if not path.is_file():
             return "material_review_state_unavailable" if require_state else None
-        with WorkflowStore(path) as store:
+        with WorkflowStore(path, read_only=True) as store:
             metadata = _value(job, "metadata", {}) or {}
             if not isinstance(metadata, Mapping):
                 return "material_review_state_unavailable"
