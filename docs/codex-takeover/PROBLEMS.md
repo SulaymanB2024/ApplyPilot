@@ -114,3 +114,13 @@ v3, not Sulayman.
 - Public06's required language multi-select initially wrote and read back `['English']`. At final audit, label/type/frame/selector/required/group/heading were unchanged; its 39 enumerated options became empty and nearby text changed from `Select...` to empty. The actual audit failed `control_semantics_changed_after_other_writes` before any current chip/search readback, and the application stayed blocked.
 - Current studyable-v4f expects English for that language question. The original30 aggregate-nine wrong identities remain unavailable; this probe does not identify or replace them.
 - Next precise unit: distinguish the exact empty-selection placeholder from question/help semantics in source and independent benchmark multi-select audits, keeping changed labels, real help, required/group context and exact committed-chip proof strict. Use native positive and missing/extra/search-only chip countercases before any further public acceptance run. The source publisher owns any required frozen-runner pin update.
+
+## 2026-11-04: bounded Public04 frame-loss diagnosis
+- Snapshot `af09c11`; two anonymous, read-only Chromium observations made zero writes/uploads/submissions and all guard counters stayed zero.
+- Parent exposed exactly one first-party Greenhouse frame: `for=stripe&token=8172510`; its iframe node remained under `.careers-apply-page__form`.
+- Parent run retained the exact Frame, native Document and iframe node through freeze/readiness and 15 seconds: all stayed identical/connected; no application-frame remove, replace or `src` mutation occurred.
+- Freeze failed its origin canary and later GETs; only a late reCAPTCHA child reached `chrome-error://chromewebdata/`. The 53-control application frame did not detach, so the earlier true loss's exact trigger remains unknown.
+- Opening that observed URL top-level retained the same native Document through freeze plus 15 seconds, with 52 controls; the only parent-only control was Stripe's country chooser, while all Greenhouse question identities matched.
+- Evidence supports a before-writes retry: after uniquely verifying `for=stripe` and token/parent job id `8172510`, open the observed HTTPS Greenhouse URL in a fresh anonymous context, then repeat guard, canary, readiness, discovery and planning.
+- Keep Document-loss, detached/planned-frame, zero-counter, network and canary gates unchanged; ambiguity, identity mismatch, TLS failure or challenge must still stop.
+- Strict TLS used the active disposable NSS store with verified self-issued OpenAI egress CA (`CA:TRUE`, DER valid); an unrelated localhost self-signed authority was rejected.
