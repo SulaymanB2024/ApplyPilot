@@ -48,6 +48,7 @@ def test_repeated_current_company_label_uses_only_the_explicit_current_employer(
     "Current company - if different from the employer above",
     "Parent company of your current company",
     "Current company ✱: I agree to the terms",
+    "Current company âœ±: Current company âœ±",
 ])
 def test_company_label_repetition_does_not_remove_qualifiers_or_new_assent(label):
     assert rules_baseline(FieldControl(label=label)).slot != "employment.company"
@@ -85,7 +86,7 @@ def test_filtered_legacy_employer_follows_its_fact_ledger(confirmed):
 def test_native_company_readback_keeps_unknown_facts_in_review(known):
     from playwright.sync_api import sync_playwright
 
-    fixture = f'''<html><head><link rel="icon" href="data:,"></head><body><form>
+    fixture = f'''<html><head><meta charset="utf-8"><link rel="icon" href="data:,"></head><body><form>
       <label for="name">Full name</label><input id="name" required>
       <label for="email">Email</label><input id="email" type="email" required>
       <label for="company">{html.escape(LABELS[0])}</label><input id="company" required>
@@ -110,6 +111,7 @@ def test_native_company_readback_keeps_unknown_facts_in_review(known):
         with page.expect_event("requestfailed", predicate=lambda request: request.url == canary):
             assert page.evaluate("async url => { try { await fetch(url); return false; } catch (_) { return true; } }", canary)
         fields = AutofillEngine(page).discover()
+        assert [field.label for field in fields if field.control_id == "company"] == [" ".join(LABELS[0].split())]
         result = FormAssistant(settings=CopilotSettings(tailor_resume=False)).run(
             page, profile, JobContext(URL, "Fictional Hiring Company", "Engineer"),
             settings=AutofillSettings(dry_run=False, max_pages=1),
