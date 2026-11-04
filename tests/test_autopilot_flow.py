@@ -6,6 +6,7 @@ import json
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -23,7 +24,7 @@ from applypilot.copilot.service import answer_context
 from applypilot.fill_path import running_fill_path_sha256
 from applypilot.profile_v2 import DocumentKind
 from applypilot.tracker.store import ApplicationTracker
-from applypilot.workflow import WorkflowStore
+from applypilot.workflow import WorkflowError, WorkflowStore
 
 URL = "https://jobs.lever.co/fixture/flow"
 PROFILE = {"schema_version": "2.0", "contact": {
@@ -45,18 +46,18 @@ def _configure(tmp_path, monkeypatch, *, auto_submit=False):
     CopilotSettings(auto_submit=auto_submit, daily_submit_cap=2, tailor_resume=False).save(tmp_path)
 
 
-def _public_release():
+def _public_release(url=URL, release_id="c" * 64, *, age_seconds=60):
     now = datetime.now(UTC)
-    generated = (now - timedelta(minutes=1)).isoformat()
-    checked = (now - timedelta(minutes=2)).isoformat()
+    generated = (now - timedelta(seconds=age_seconds)).isoformat()
+    checked = (now - timedelta(seconds=age_seconds + 60)).isoformat()
     return load_postings(json.dumps({
-        "schemaVersion": "internshipdeadlines.postings.v1", "releaseId": "c" * 64,
+        "schemaVersion": "internshipdeadlines.postings.v1", "releaseId": release_id,
         "generatedAt": generated, "validUntil": (now + timedelta(days=1)).isoformat(),
         "countryCodes": ["US"], "freshnessHours": 24, "total": 1,
         "postings": [{
             "id": "km-posting-v1_" + "d" * 64, "sourcePostingId": "offline-fixture",
             "sourcePostingIds": ["offline-fixture"], "employerName": "Fixture", "title": "Engineer",
-            "requisitionId": None, "atsUrl": URL, "applicationUrl": URL,
+            "requisitionId": None, "atsUrl": url, "applicationUrl": url,
             "locations": ["United States"], "countryCodes": ["US"], "deadline": None,
             "tracks": ["Software Engineering"], "season": None, "postingExpiresAt": None,
             "availability": "open", "checkedAt": checked, "firstSeenAt": checked, "lastSeenAt": checked,
@@ -85,6 +86,43 @@ def test_default_discovery_persists_and_deduplicates_the_validated_feed(tmp_path
     assert second.sources["internshipdeadlines"]["already_in_inbox"] == 1
     with closing(AggregationStore(config.AGGREGATION_DB_PATH, run_dir=config.AGGREGATION_RUN_DIR)) as store:
         assert len(TrustedInbox(store).view()["jobs"]) == 1
+
+
+def test_trusted_inbox_url_correction_keeps_one_draft_and_cannot_bypass_approval(tmp_path, monkeypatch):
+    _configure(tmp_path, monkeypatch)
+    config.RESUME_PATH.write_text("Fixture Candidate\nEngineer")
+    (tmp_path / "autopilot-sources.json").write_text(json.dumps({"direct_ats": False}))
+    current = [_public_release(age_seconds=180)]
+    monkeypatch.setattr(runtime, "fetch_postings", lambda _url: current[0])
+    runner = runtime.build_runner()
+
+    def prepare(job):
+        field = FieldState("name", job.url, "#name", "input", "text", "Full name", required=True)
+        plan = runner.assistant.plan([field], runner.profile, JobContext(job.url, job.employer, job.role),
+                                     documents=runner.documents).to_dict()
+        return runner.review(job, {"plan": plan, "final_audits": [{"field": {"field_id": "name"}, "status": "filled"}]},
+                             SimpleNamespace(status="ready_to_submit", reason=""))
+
+    original = runner.discover().postings[0]
+    first = prepare(original)
+    current[0] = _public_release(URL.replace("/fixture/", "/fixture-new/"), "e" * 64, age_seconds=120)
+    corrected = runner.discover().postings[0]
+    assert corrected.url != original.url
+    assert corrected.metadata["posting_id"] == original.metadata["posting_id"]
+    second = prepare(corrected)
+    assert (second["run_id"], second["candidate_id"]) == (first["run_id"], first["candidate_id"])
+    with WorkflowStore(tmp_path / "workflow.sqlite3") as store, store.connection:
+        rows = store.queue(first["run_id"])
+        assert len(rows) == 1 and rows[0]["official_url"] == corrected.url
+        store.connection.execute("UPDATE workflow_candidates SET state='authorized'")
+    current[0] = _public_release(URL.replace("/fixture/", "/fixture-newer/"), "f" * 64)
+    latest = runner.discover().postings[0]
+    assert latest.metadata["posting_id"] == original.metadata["posting_id"]
+    with pytest.raises(WorkflowError, match="approved or attempted"):
+        prepare(latest)
+    with WorkflowStore(tmp_path / "workflow.sqlite3") as store:
+        assert store.connection.execute("SELECT COUNT(*) FROM workflow_candidates").fetchone()[0] == 1
+        assert store.candidate_status(first["run_id"], first["candidate_id"])["official_url"] == corrected.url
 
 
 @pytest.mark.parametrize("pdf", [False, True])

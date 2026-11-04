@@ -1896,6 +1896,47 @@ class WorkflowStore:
             raise WorkflowError("candidate does not have reviewed materials")
         return self._validated_material_paths(row)
 
+    def reviewed_autopilot_materials(
+        self, run_id: str, candidate_id: str, *, profile: dict[str, Any], fact_digest: str, evidence: Any,
+    ) -> dict[str, Any]:
+        """Recheck a preparation's facts, posting and documents before normal form review."""
+        from applypilot.autonomy.context import candidate_profile_from_data
+        from applypilot.autonomy.facts import fact_ledger_from_dict
+        from applypilot.autonomy.models import Decision, RoleCandidate
+        from applypilot.autonomy.policy import eligibility_gate, freshness_gate
+
+        row = self._candidate(run_id, candidate_id)
+        if row["source"] != "autopilot" or row["state"] not in {"review_required", "materials_ready"} or self._history_payload(run_id, candidate_id)["attempts"]:
+            raise WorkflowError("only an unapproved preparation can resume")
+        self._require_actionable_posting(row)
+        ledger = fact_ledger_from_dict(_read_json(self._validated_fact_snapshot(run_id, fact_digest)))
+        if hashlib.sha256(json.dumps(profile, sort_keys=True, ensure_ascii=False).encode()).hexdigest() != ledger.profile_sha256:
+            raise WorkflowError("resume profile differs from the confirmed fact snapshot")
+        if canonicalize_url(evidence.official_url) != row["canonical_url"] or freshness_gate(evidence).decision is not Decision.ACCEPT:
+            raise WorkflowError("resume requires accepted first-party open posting evidence")
+        if evidence.title and " ".join(evidence.title.casefold().split()) != " ".join(row["title"].casefold().split()):
+            raise WorkflowError("resume posting title differs from the saved application")
+        role = RoleCandidate(company=row["company"], title=row["title"], official_url=row["canonical_url"],
+                             location=row["location"], description=evidence.description,
+                             opportunity_kind=evidence.opportunity_kind, application_surface=evidence.application_surface,
+                             requisition_id=evidence.requisition_id)
+        decision = eligibility_gate(role, candidate_profile_from_data(profile, query=self.run_query(run_id)))
+        if decision.decision is not Decision.ACCEPT:
+            raise WorkflowError("resume eligibility requires review: " + ",".join(decision.reason_codes))
+        paths = self._validated_material_paths(row)
+        with self.connection:
+            self._upsert_candidate(run_id, {"candidate_id": candidate_id, "official_url": row["canonical_url"],
+                                            "company": row["company"], "title": row["title"],
+                                            "description": evidence.description, "record_type": "verified_job_evidence",
+                                            "opportunity_kind": evidence.opportunity_kind.value,
+                                            "application_surface": evidence.application_surface.value,
+                                            "requisition_id": evidence.requisition_id}, state="review_required")
+            self._update_candidate_fields(run_id, candidate_id, eligibility_decision="accept", freshness_decision="accept",
+                                          eligibility_reasons_json=_json(decision.reason_codes),
+                                          verified_description_digest=_sha256_text(evidence.description))
+            self._transition(run_id, candidate_id, "materials_ready", "autopilot_preparation_reviewed", {})
+        return paths
+
     def invalidate_form_review(
         self,
         *,

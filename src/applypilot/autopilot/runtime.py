@@ -117,7 +117,8 @@ def _browser() -> Iterator[Any]:
 
 def build_runner() -> AutopilotRunner:
     """Build conservative defaults; real matches require configured criteria."""
-    profile = load_profile(config.load_profile())
+    raw_profile = config.load_profile()
+    profile = load_profile(raw_profile)
     settings = CopilotSettings.load(config.APP_DIR)
     # These are the master résumé files selected by the applicant in init.
     # Generated cover letters and other documents still need their own review.
@@ -134,7 +135,9 @@ def build_runner() -> AutopilotRunner:
         return bool(terms) and any(term in haystack for term in terms)
     return AutopilotRunner(app_dir=config.APP_DIR, discover=lambda: _discover(terms), score=score, browser_context=_browser,
                            assistant=FormAssistant(settings=settings, answer_bank=AnswerBank(config.APP_DIR / "answers.json")),
-                           profile=profile, documents=documents, review=ReviewQueue(config.APP_DIR, profile, settings),
+                           profile=profile, documents=documents,
+                           review=ReviewQueue(config.APP_DIR, profile, settings, fact_profile=raw_profile,
+                                              resume_text=config.RESUME_PATH.read_text(encoding="utf-8") if config.RESUME_PATH.is_file() else None),
                            job_context=lambda job: JobContext(url=job.url, employer=job.employer, title=job.role,
                                                               description=str(job.metadata.get("description") or "")),
                            settings=settings, tracker=SubmissionTracker(config.APP_DIR),

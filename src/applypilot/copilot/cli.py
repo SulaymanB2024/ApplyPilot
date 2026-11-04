@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Annotated, Optional
 
 import typer
 
@@ -170,6 +170,27 @@ def queue(run_id: str = typer.Option(..., "--run-id"), history: bool = typer.Opt
             row["stage"], row["attempts"] = history["stage"], history["attempts"]
         Console().print_json(data={"run_id": run_id, "jobs": rows, "approval_is_per_job": True,
                                   "tracker_projection": refresh_tracker(store)})
+
+
+@copilot_app.command("resume-preparation")
+def resume_preparation_command(
+    run_id: Annotated[str, typer.Option("--run-id")], candidate: Annotated[str, typer.Option("--candidate")],
+    snapshot: Annotated[Path, typer.Option("--snapshot", exists=True, dir_okay=False)],
+    verification: Annotated[Path, typer.Option("--verification", exists=True, dir_okay=False)],
+    reviewed_application_url: Annotated[str | None, typer.Option("--reviewed-application-url")] = None,
+    navigation_evidence: Annotated[Path | None, typer.Option("--navigation-evidence", exists=True, dir_okay=False)] = None,
+) -> None:
+    """Resume a saved fill through confirmed facts, materials and current posting review."""
+    _bootstrap()
+    from rich.console import Console
+
+    from applypilot import config
+    from applypilot.autopilot.review import resume_preparation
+
+    result = resume_preparation(config.APP_DIR, run_id=run_id, candidate_id=candidate, snapshot=snapshot,
+                                 verification=verification, reviewed_application_url=reviewed_application_url,
+                                 navigation_evidence=navigation_evidence)
+    Console().print_json(data=result)
 
 
 @copilot_app.command("history")
