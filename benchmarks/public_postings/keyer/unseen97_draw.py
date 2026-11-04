@@ -13,7 +13,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlsplit, urlunsplit
 
 ATS_ORDER = ("greenhouse", "lever", "ashby")
 PRIMARY_COUNT = 60
@@ -44,6 +44,8 @@ GREENHOUSE_ID_RE = re.compile(r"[0-9]+")
 UUID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 INTERN_RE = re.compile(r"\b(intern|internship|co[ -]?op)\b", re.IGNORECASE)
 ENTRY_RE = re.compile(r"\b(new[ -]?grad(?:uate)?|entry[ -]?level|early[ -]?career|graduate|junior)\b", re.IGNORECASE)
+TRACKING_PARAMETERS = {"utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"}
+INVALID_PERCENT_RE = re.compile(r"%(?![0-9A-Fa-f]{2})")
 
 
 class DrawError(ValueError):
@@ -111,12 +113,27 @@ def canonical_url(value: object) -> tuple[str, str, str]:
     if not isinstance(value, str) or not value or any(ord(c) < 33 for c in value):
         raise DrawError("url must be a non-empty public URL without whitespace")
     parsed = urlsplit(value)
-    if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port or parsed.query or parsed.fragment:
-        raise DrawError("url must be credential-free HTTPS with no port, query, or fragment")
+    if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port or parsed.fragment:
+        raise DrawError("url must be credential-free HTTPS with no port or fragment")
     if parsed.hostname not in HOSTS.values() or parsed.netloc != parsed.hostname:
         raise DrawError("url host is not a registered direct ATS host")
     if unquote(parsed.path) != parsed.path or "//" in parsed.path:
         raise DrawError("url path is encoded or ambiguous")
+    if "?" in value and not parsed.query:
+        raise DrawError("url query is malformed")
+    if parsed.query:
+        if INVALID_PERCENT_RE.search(parsed.query):
+            raise DrawError("url query is malformed")
+        try:
+            query = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=True, errors="strict")
+        except (UnicodeDecodeError, ValueError) as error:
+            raise DrawError("url query is malformed") from error
+        for key, query_value in query:
+            if key in TRACKING_PARAMETERS:
+                continue
+            if key == "ref" and query_value.casefold() in {"simplify", "simplifyjobs"}:
+                continue
+            raise DrawError("url query contains a non-tracking parameter")
     parts = [part for part in parsed.path.split("/") if part]
     ats = next(name for name, host in HOSTS.items() if host == parsed.hostname)
     if ats == "greenhouse":
@@ -201,7 +218,7 @@ def draw(pool_doc: object, manifest_doc: object) -> dict:
         for employer, rows in by_employer.items():
             eligible[ats].append(min(rows, key=lambda item: (item["tier"], item["url"])))
         taken.update(by_employer)
-    result = {"rule": "unseen97-draw-v1", "primary_count": PRIMARY_COUNT, "seed": seed,
+    result = {"rule": "unseen97-draw-v2", "primary_count": PRIMARY_COUNT, "seed": seed,
               "sources": [{"repo": repo, "commit": pinned[repo]} for repo in SOURCE_REPOS], "ats": {}}
     for ats in ATS_ORDER:
         rows = sorted(eligible[ats], key=lambda item: (item["tier"], hashlib.sha256(f"{seed}\n{ats}\n{item['employer']}\n{item['url']}".encode()).hexdigest(), item["url"]))

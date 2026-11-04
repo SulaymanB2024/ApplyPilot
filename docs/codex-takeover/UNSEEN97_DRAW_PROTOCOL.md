@@ -1,6 +1,11 @@
 # UNSEEN-97 mechanical draw protocol
 
-Status: **preregistered draw rule only**. No production pool has been read and no real draw has been run.
+Status: **prospective draw-v2 amendment; publication required before use**. No fresh capture, keying, prediction, or
+draw has occurred. Version 1's query-string rejection left at most 52 raw Ashby board tokens before exclusions across
+the fixed feeds, while the unchanged production minimum is 60 eligible employers per ATS. That strict-supply
+impediment was learned from aggregate availability metadata. The revised rule was therefore not frozen before that
+earlier availability read; this amendment must be committed and published before any new draw, source capture, key
+freeze, or prediction.
 
 ## Independence boundary
 
@@ -8,19 +13,24 @@ The draw author must not open the fill implementation (`src/`), prediction or ru
 material, Sealed/Sealed-2 forms, private profiles, answers or databases, or Simplify account data. The author may use
 only the prior mechanical draw patterns and the public measurement summary. There is no network fetcher in the draw
 module and it must remain standard-library-only with no ApplyPilot import. No one may fetch or inspect a source pool
-until this rule is committed and published. Tests use invented fixtures only.
+anew until this amendment is committed and published. Tests use invented fixtures only.
 
 An independent pool curator supplies a normalized pool later and, like the independent keyers, never reads the fill
-implementation or results. The source publisher reads no actual pool, forms, or keys: mechanical-script review and
-publication neither makes that person a keyer nor exposes fresh captures or keys. If either fixed source is
+implementation or results. The source publisher has seen only aggregate supply, not fresh employers, forms, keys,
+or source/result contents: mechanical-script review and publication neither makes that person a keyer nor exposes
+fresh captures or keys. If either fixed source is
 unavailable, the procedure stops; there is no substitute. The sources are exactly:
 
-* `SimplifyJobs/Summer2027-Internships` at a full, lowercase 40-hex commit supplied by the producer; and
-* `SimplifyJobs/New-Grad-Positions` at a full, lowercase 40-hex commit supplied by the producer.
+* `SimplifyJobs/Summer2027-Internships`, authoritative structured path `.github/scripts/listings.json`, at a full,
+  lowercase 40-hex commit supplied by the producer; and
+* `SimplifyJobs/New-Grad-Positions`, authoritative structured path `.github/scripts/listings.json`, at a full,
+  lowercase 40-hex commit supplied by the producer.
 
-Their existence is not asserted by this preregistration. Each input posting has exactly `employer`, `title`, `url`,
+Both fixed feeds and their immutable structured source paths were recorded by the earlier availability check. The
+producer includes a source row if and only if its authoritative structured-feed fields have `active == true` and
+`is_visible == true`, as already observed by the producer. Each input posting has exactly `employer`, `title`, `url`,
 `source_repo`, and `source_commit`. The top-level JSON has exactly `sources` (the two repo/commit pins) and `postings`.
-There is no personal-fit, US, or location filtering.
+There is no personal-fit, US, location, or other discretionary filtering.
 
 ## Curator exclusions
 
@@ -45,9 +55,17 @@ validating the production curator manifest remains pending.
 ## URL eligibility and deterministic selection
 
 Only credential-free HTTPS job identities on `job-boards.greenhouse.io`, `jobs.lever.co`, and
-`jobs.ashbyhq.com` are eligible. The module rejects non-ATS hosts, ports, fragments, query strings (including draft
-queries), encoded or ambiguous paths, malformed identities, and non-direct paths. Greenhouse posting IDs must be
-numeric; Lever and Ashby posting IDs must be full UUIDs. Lever `/apply` and Ashby
+`jobs.ashbyhq.com` are eligible. A query is discarded only when every pair, decoded with standard-library
+`parse_qsl` strict parsing, has one of the five exact case-sensitive names `utm_source`, `utm_medium`,
+`utm_campaign`, `utm_content`, or `utm_term`, or has the exact name `ref` with a decoded case-folded value exactly
+`simplify` or `simplifyjobs`. Duplicate and multiple allowed tracking pairs all collapse to the same query-free
+identity, and no tracking value enters output. Empty or unknown `ref`, `source`, `gh_src`, `lever-source`, draft,
+application/applicant identifiers, tokens, unknown parameters, mixed allowed-and-unknown parameters, encoded
+dangerous keys, and malformed pairs are rejected.
+
+The module continues to reject non-ATS and legacy hosts, ports, credentials, fragments, encoded or ambiguous paths,
+malformed identities, and non-direct paths; this amendment performs no legacy-host or fragment normalization.
+Greenhouse posting IDs must be numeric; Lever and Ashby posting IDs must be full UUIDs. Lever `/apply` and Ashby
 `/application` suffixes normalize to the underlying posting identity. The caller cannot override sources, ATS order,
 counts, tiers, or exclusion behavior. Board spelling and case are preserved in canonical URLs; only the separate
 board identity used for exact exclusions is case-folded.
@@ -64,7 +82,8 @@ The algorithm is fixed:
    every other role present in the fixed feeds third; break ties by canonical URL.
 6. Within each ATS and tier, order by SHA-256 of the fixed seed, ATS, normalized employer, and canonical URL, with
    canonical URL as the final tie-break. Assign immutable sequential IDs.
-7. Take 60 primary employers per ATS and retain every remaining eligible employer, in order, as reserves. Fewer than
+7. Emit rule version `unseen97-draw-v2`. Take 60 primary employers per ATS and retain every remaining eligible
+   employer, in order, as reserves. Fewer than
    60 eligible employers for any ATS is a hard failure. There is no production-limit override.
 
 Input reordering and addition of exact duplicate rows cannot change the seed, order, IDs, or primary/reserve status.
@@ -80,11 +99,13 @@ least **330 potential claims per ATS**. The actual formal run must produce at le
 be built by independent, distinct-model blind dual keying and adjudication, and a third blind audit must cover at
 least **150 rows per ATS** and establish at least **98% key accuracy**. These are requirements, not completed work.
 The immutable source pool, actual curator manifest, capture, dual keying, adjudication, audit, key freeze, and new
-live qualification are all pending. This draw stage produces no accuracy claim.
+live qualification are all pending. The independent key owner must use the final published rule version and verify
+the complete exclusions before drawing. This draw stage produces no accuracy claim and does not assert 60 new
+employers or 300 actual claims for any ATS.
 
 ## Preregistration validation
 
-* Focused synthetic tests: **25 passed, 0 failed**.
+* Focused synthetic tests: **48 passed, 0 failed**.
 * Ruff on the draw module and its synthetic tests: **2 files passed, 0 errors**.
 * Remaining inputs: immutable source pins/pool, independently freshness/completeness-validated curator manifest,
   captures, distinct-model dual keys, adjudication, blind audits, key freeze, and the live qualification.

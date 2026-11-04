@@ -6,8 +6,11 @@ This work uses fictional applicant data and never submits an application.
 
 The mechanical rule is [UNSEEN97_DRAW_PROTOCOL.md](UNSEEN97_DRAW_PROTOCOL.md);
 the implementation is `benchmarks/public_postings/keyer/unseen97_draw.py`.
-The source publisher must finish its bounded review and publish the final rule
-before the producer reads either fixed Simplify feed. No real pool has been drawn.
+Version1 was published before independent feed availability was checked. That
+aggregate check exposed a strict-query supply impediment; version2 is a
+prospective tracking-only amendment and must be published before any new draw,
+capture, key freeze or prediction. No real pool has been drawn. The publisher
+sees aggregate supply only; fresh employer rows, forms and keys stay independent.
 
 1. An independent curator prepares the rule's complete exclusion manifest from
    earlier corpora. Include reserved-gate employer/board identities without

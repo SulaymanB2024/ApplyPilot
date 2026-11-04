@@ -147,12 +147,80 @@ def test_seed_changes_for_non_selected_alternate_posting():
     assert first_row["url"] == second_row["url"]
 
 
+@pytest.mark.parametrize(
+    "query",
+    [
+        "utm_source=Simplify&utm_medium=email&utm_campaign=fall&utm_content=card&utm_term=engineer",
+        "ref=SiMpLiFy",
+        "ref=simplifyjobs",
+        "utm_source=one&utm_source=two&ref=simplify",
+    ],
+)
+def test_allowed_tracking_queries_are_discarded(query):
+    value = f"https://jobs.lever.co/CaseBoard/{uuid(999)}?{query}"
+    ats, token, canonical = draw_module.canonical_url(value)
+    assert (ats, token) == ("lever", "caseboard")
+    assert canonical == f"https://jobs.lever.co/CaseBoard/{uuid(999)}"
+
+
+def test_source_and_query_order_do_not_change_identity_or_draw():
+    first = pool(extra=1)
+    second = copy.deepcopy(first)
+    first["postings"][0]["url"] += "?utm_source=a&utm_medium=b&ref=simplify"
+    second["postings"][0]["url"] += "?ref=simplify&utm_medium=b&utm_source=a"
+    second["sources"].reverse()
+    assert draw_module.canonical_url(first["postings"][0]["url"])[2] == draw_module.canonical_url(
+        second["postings"][0]["url"]
+    )[2]
+    assert draw_module.draw(first, manifest()) == draw_module.draw(second, manifest())
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "ref=",
+        "ref=other",
+        "source=simplify",
+        "gh_src=abc",
+        "lever-source=simplify",
+        "draft=true",
+        "application=123",
+        "applicant_id=123",
+        "token=secret",
+        "utm_source=simplify&draft=true",
+        "%64raft=true",
+        "utm_source",
+        "",
+        "utm_source=%ZZ",
+    ],
+)
+def test_unknown_dangerous_and_malformed_queries_are_rejected(query):
+    value = f"https://jobs.ashbyhq.com/board/{uuid(999)}?{query}"
+    with pytest.raises(draw_module.DrawError):
+        draw_module.canonical_url(value)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        f"https://jobs.lever.co/board/{uuid(999)}#apply",
+        f"https://user@jobs.lever.co/board/{uuid(999)}",
+        f"https://jobs.lever.co/board/{uuid(999)}/extra",
+        f"https://jobs.lever.co/Board/{uuid(999)}?UTM_source=x",
+    ],
+)
+def test_tracking_amendment_does_not_relax_fragment_credentials_path_or_key_case(url):
+    with pytest.raises(draw_module.DrawError):
+        draw_module.canonical_url(url)
+
+
 def test_primary_reserve_ids_and_best_posting_are_stable():
     data = pool(extra=2)
     data["postings"].append(posting("greenhouse", 2, title="Intern", url="https://job-boards.greenhouse.io/g2/jobs/9999"))
     first = draw_module.draw(data, manifest())
     second = draw_module.draw(copy.deepcopy(data), copy.deepcopy(manifest()))
     assert identities(first) == identities(second)
+    assert first["rule"] == "unseen97-draw-v2"
     for ats in draw_module.ATS_ORDER:
         rows = first["ats"][ats]["ordered"]
         assert len([row for row in rows if row["role"] == "primary"]) == 60
