@@ -315,7 +315,8 @@ def test_canonical_closed_hold_reaches_preparation_and_final_gate_with_stale_job
     assert (result.status, result.reason, ledger.records) == ("waiting", "posting_closed", [])
 
 
-def test_legacy_reservation_without_attempt_rows_preserves_current_binding_and_owner(tmp_path):
+@pytest.mark.parametrize("reserved_url", [URL, ALIAS, ALIAS + "?utm_source=legacy#apply"])
+def test_legacy_reservation_without_attempt_rows_preserves_current_binding_and_owner(tmp_path, reserved_url):
     store, _, _ = fixture(tmp_path)
     with store.connection:
         store.connection.execute(
@@ -325,7 +326,7 @@ def test_legacy_reservation_without_attempt_rows_preserves_current_binding_and_o
         )
         store.connection.execute(
             "INSERT INTO workflow_submission_registry (canonical_url,run_id,candidate_id,outcome,approval_id,attempted_at) "
-            "VALUES (?,?,?,?,?,?)", (URL, "legacy-owner-run", "legacy-owner-row", "reserved", "legacy-approval", OBSERVED),
+            "VALUES (?,?,?,?,?,?)", (reserved_url, "legacy-owner-run", "legacy-owner-row", "reserved", "legacy-approval", OBSERVED),
         )
     before = dict(store._candidate(RUN_ID, CANDIDATE_ID))
     registry = [dict(row) for row in store.connection.execute("SELECT * FROM workflow_submission_registry")]
@@ -336,6 +337,35 @@ def test_legacy_reservation_without_attempt_rows_preserves_current_binding_and_o
     assert [dict(row) for row in store.connection.execute("SELECT * FROM workflow_submission_registry")] == registry
     assert store.connection.execute("SELECT COUNT(*) FROM workflow_attempts").fetchone()[0] == 0
     assert store.candidate_status(RUN_ID, CANDIDATE_ID)["actionable"] is False
+    store.close()
+
+
+@pytest.mark.parametrize("owner_exists", [False, True])
+def test_a_different_job_or_known_peer_reservation_cannot_preserve_closed_pending_binding(tmp_path, owner_exists):
+    store, _, approval = fixture(tmp_path, approved=True)
+    reserved_url = URL.replace("/123?", "/456?")
+    owner_run, owner_candidate = "legacy-owner-run", "legacy-owner-row"
+    if owner_exists:
+        owner = sibling(store, state="submitting")
+        owner_run, owner_candidate = owner["run_id"], owner["candidate_id"]
+        reserved_url = URL
+    with store.connection:
+        store.connection.execute(
+            "INSERT INTO workflow_submission_registry (canonical_url,run_id,candidate_id,outcome,approval_id,attempted_at) "
+            "VALUES (?,?,?,?,?,?)", (reserved_url, owner_run, owner_candidate, "reserved", "legacy-approval", OBSERVED),
+        )
+    registry = [dict(row) for row in store.connection.execute("SELECT * FROM workflow_submission_registry")]
+    close(store)
+    closed = store._candidate(RUN_ID, CANDIDATE_ID)
+    assert closed["state"] == "review_required" and closed["form_review_json"] == "{}"
+    assert closed["form_review_digest"] == ""
+    assert store.approval_status(approval["approval_id"])["status"] == "invalidated"
+    assert store.candidate_status(RUN_ID, CANDIDATE_ID)["actionable"] is False
+    assert [dict(row) for row in store.connection.execute("SELECT * FROM workflow_submission_registry")] == registry
+    if owner_exists:
+        after = dict(store._candidate(owner_run, owner_candidate))
+        for key in owner.keys() - {"posting_metadata_json", "updated_at"}:
+            assert after[key] == owner[key]
     store.close()
 
 

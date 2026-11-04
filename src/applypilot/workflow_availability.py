@@ -103,13 +103,17 @@ def _intent_bound(store: WorkflowStore, row: Any, urls: set[str]) -> bool:
     """Preserve this row's intent, plus legacy reservations with no surviving owner row."""
     if row["state"] in TERMINAL_STATES | {"submitting"} or row["outcome"]:
         return True
-    marks = ",".join("?" for _ in urls)
     reserved = store.connection.execute(
-        "SELECT 1 FROM workflow_submission_registry r WHERE (r.run_id=? AND r.candidate_id=?) "
-        f"OR (r.canonical_url IN ({marks}) AND NOT EXISTS (SELECT 1 FROM workflow_candidates c "
-        "WHERE c.run_id=r.run_id AND c.candidate_id=r.candidate_id)) LIMIT 1",
-        (row["run_id"], row["candidate_id"], *sorted(urls)),
+        "SELECT 1 FROM workflow_submission_registry WHERE run_id=? AND candidate_id=? LIMIT 1",
+        (row["run_id"], row["candidate_id"]),
     ).fetchone()
+    if reserved is None:
+        # Legacy registry URLs can retain tracking parameters. Compare their
+        # canonical identities without changing the durable reservation/owner.
+        reserved = any(_canonical(item[0]) in urls for item in store.connection.execute(
+            "SELECT r.canonical_url FROM workflow_submission_registry r WHERE NOT EXISTS "
+            "(SELECT 1 FROM workflow_candidates c WHERE c.run_id=r.run_id AND c.candidate_id=r.candidate_id)",
+        ))
     attempted = store.connection.execute(
         f"SELECT 1 FROM workflow_attempts WHERE run_id=? AND candidate_id=? AND {_BOUND_ATTEMPT} LIMIT 1",
         (row["run_id"], row["candidate_id"]),
