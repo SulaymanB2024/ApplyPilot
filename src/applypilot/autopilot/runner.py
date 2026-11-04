@@ -222,7 +222,12 @@ class AutopilotRunner:
                         # sent while filling cannot be ruled out: never auto-submit.
                         return self._result(job, "waiting", "submit_watch_unverified")
                     actions = list(output.get("actions") or [])
-                    verified = sum(str(item.get("status", "")) == "filled" for item in output.get("final_audits", []))
+                    # Re-planning may audit a field more than once. Report its
+                    # latest result, so stale successes cannot inflate coverage.
+                    audits = {str(item["field"]["field_id"]): str(item.get("status", ""))
+                              for item in output.get("final_audits", [])
+                              if (item.get("field") or {}).get("field_id")}
+                    verified = sum(status == "filled" for status in audits.values())
                     filled = sum(str(item.get("status", "")) == "filled" for item in actions)
                     result = self._guarded_submit(page, job, output, f"{filled}/{len(actions)}", verified,
                                                   _digest(output))

@@ -230,10 +230,10 @@ def test_default_runner_completes_offline_application_and_preserves_receipt(tmp_
         assert snapshots == [{"next": 1, "submit": int(auto_submit and not invalid), "invalid": 0}]
         assert result.status == ("waiting" if invalid else "submitted" if auto_submit else "ready_to_submit")
         if invalid:
-            assert result.reason == "write_verification_requires_review"
+            assert result.reason == "required_fields_need_review"
         elif auto_submit:
             ledger = SubmissionTracker(tmp_path)
-            assert [row["status"] for row in ledger.records] == ["submit_attempted", "submitted", "submitted"]
+            assert [row["status"] for row in ledger.records] == ["submit_attempted", "submitted"]
             assert ledger.records[1]["receipt"]["confirmation_phrase"] == "Thank you for applying"
             assert result.receipt_path and Path(result.receipt_path).is_file()
             # A fresh production assembly must retain the outcome and skip it.
