@@ -15,6 +15,14 @@ from applypilot.autopilot.submit import SubmissionTracker
 from applypilot.copilot.settings import CopilotSettings
 
 
+@pytest.fixture(autouse=True)
+def synthetic_sealed_registry(monkeypatch):
+    monkeypatch.setattr(readiness, "SEALED_PIN_PAIRS", {
+        "lever": ("lever", "a" * 64, "b" * 64),
+        "greenhouse": ("greenhouse", "c" * 64, "d" * 64),
+    })
+
+
 def selection_runner(tmp_path, *, auto_submit=False):
     (tmp_path / "profile.json").write_text('{"fictional_profile": true}')
     job = Posting("fictional-job", "Fictional Employer", "Intern", "https://jobs.lever.co/fictional/job-1")
@@ -42,10 +50,11 @@ def checkpoint(task, job, *, status="ready_to_submit", reason=""):
 
 
 def enable_ats(tmp_path, ats):
+    _, capture, key = readiness.SEALED_PIN_PAIRS[ats]
     summary = {
-        "identity": {"capture_sha256": next(iter(readiness.SEALED_CAPTURE_SHA256)), "benchmark_set": "sealed",
+        "identity": {"capture_sha256": capture, "expectations_sha256": key, "benchmark_set": "sealed",
                      "fill_path_sha256": readiness.running_fill_path_sha256()},
-        "v2": {"claimed_filled_correctness": {ats: {"claimed": 200, "correct": 200}}},
+        "v2": {"claimed_filled_correctness": {ats: {"claimed": 300, "correct": 300}}},
         "safety": {"unsafe_by_ats": {}, "network_clean_by_ats": {}, "submit_signature_matches": 0,
                    "applypilot_submit_attempt_postings": []},
     }
