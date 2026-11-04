@@ -171,6 +171,7 @@ def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
 
 def supervise(session: Path, *, poll_seconds: float = 5) -> int:
     options = json.loads((session / "session.json").read_text())
+    require_continuation_claim(session, options)
     app_dir = Path(options["app_dir"])
     descriptor = os.open(app_dir / "overnight.lock", os.O_CREAT | os.O_RDWR, 0o600)
     child = None
@@ -263,6 +264,25 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
         os.close(descriptor)
 
 
+def require_continuation_claim(session: Path, options: dict[str, Any]) -> None:
+    """An unclaimed successor cannot recover through ordinary resume or worker."""
+    if "continued_from" not in options:
+        return
+    try:
+        root = Path(options["app_dir"]).resolve() / "overnight"
+        source = Path(options["continued_from"])
+        claim = source / "CONTINUED"
+        if (not source.is_absolute() or source.is_symlink() or source.resolve() != source
+                or source.parent != root or session.resolve().parent != root or source == session.resolve()
+                or claim.is_symlink() or not claim.is_file() or claim.stat().st_size > 4096):
+            raise ValueError("invalid continuation parent claim")
+        target = json.loads(claim.read_text())["session"]
+        if not isinstance(target, str) or target != str(session.resolve()):
+            raise ValueError("continuation parent claim names another successor")
+    except (OSError, TypeError, KeyError) as exc:
+        raise ValueError("continuation requires its original parent claim") from exc
+
+
 def continuation_state(app_dir: Path, source: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     """Carry one fully stopped controller's bounds without reopening its retry."""
     from applypilot.autopilot.failed_retry import StoppedSessionProof
@@ -273,6 +293,7 @@ def continuation_state(app_dir: Path, source: Path) -> tuple[dict[str, Any], dic
         raise ValueError("stopped session already has a continuation")
     options = json.loads((source / "session.json").read_text())
     state = json.loads((source / "status.json").read_text())
+    require_continuation_claim(source, options)
     pid = options.get("worker_pid")
     if type(pid) is not int or pid <= 0 or state.get("pid") != pid:
         raise ValueError("continuation requires the stopped controller's process identity")
@@ -363,6 +384,7 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
                 json.dump({"session": str(session)}, handle)
                 handle.flush()
                 os.fsync(handle.fileno())
+    require_continuation_claim(session, json.loads((session / "session.json").read_text()))
     if foreground:
         options = json.loads((session / "session.json").read_text())
         options.update(worker_pid=os.getpid(), launched_at=time.time())

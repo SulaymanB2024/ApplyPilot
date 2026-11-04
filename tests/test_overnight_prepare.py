@@ -145,6 +145,52 @@ def test_continuation_keeps_an_exhausted_crash_budget(tmp_path, monkeypatch):
     assert current["reason"] == "restart_limit" and current["failures"] == 3
 
 
+@pytest.mark.parametrize("defect", ["different_target", "missing", "malformed", "symlink"])
+def test_unclaimed_successor_cannot_use_normal_resume_or_worker(tmp_path, monkeypatch, defect):
+    source = stopped_controller(tmp_path)
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: SimpleNamespace(pid=123456))
+    target = Path(continue_fixture(tmp_path, source)["session"])
+    orphan = tmp_path / "overnight" / "unclaimed-successor"
+    orphan.mkdir()
+    for name in ("session.json", "status.json"):
+        (orphan / name).write_bytes((target / name).read_bytes())
+    claim = source / "CONTINUED"
+    if defect == "missing":
+        claim.unlink()
+    elif defect == "malformed":
+        claim.write_text("not-json")
+    elif defect == "symlink":
+        other = tmp_path / "other-claim.json"
+        other.write_text(json.dumps({"session": str(orphan)}))
+        claim.unlink()
+        claim.symlink_to(other)
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: pytest.fail("unclaimed successor launched"))
+    with pytest.raises(ValueError):
+        overnight.start(tmp_path, hours=8, interval_minutes=60, minimum_free_gib=5, max_restarts=3, resume=orphan)
+    with pytest.raises(ValueError):
+        overnight.supervise(orphan)
+
+
+def test_claimed_launch_failure_recovers_only_the_same_successor(tmp_path, monkeypatch):
+    source = stopped_controller(tmp_path)
+    old_state = json.loads((source / "status.json").read_text())
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: (_ for _ in ()).throw(OSError("fixture launch failure")))
+    with pytest.raises(OSError, match="fixture launch failure"):
+        continue_fixture(tmp_path, source)
+    target = Path(json.loads((source / "CONTINUED").read_text())["session"])
+    options = json.loads((target / "session.json").read_text())
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: SimpleNamespace(pid=987654))
+    resumed = overnight.start(tmp_path, hours=8, interval_minutes=60, minimum_free_gib=5, max_restarts=3, resume=target)
+    current = json.loads((target / "status.json").read_text())
+    assert Path(resumed["session"]) == target
+    assert json.loads((target / "session.json").read_text())["deadline"] == options["deadline"]
+    assert (current["next_cycle"], current["failures"], current["attempts"], current["failed_retry_consumed"]) == (
+        old_state["next_cycle"], old_state["failures"], old_state["attempts"], True,
+    )
+    assert (source / "STOP").is_file()
+    assert "--retry-failed-cycle" not in overnight.cycle_arguments(target)
+
+
 def test_resource_hold_does_not_launch_and_session_still_finishes(tmp_path, monkeypatch):
     folder = session(tmp_path)
     monkeypatch.setattr(overnight, "resource_hold", lambda *_: "system_load")
