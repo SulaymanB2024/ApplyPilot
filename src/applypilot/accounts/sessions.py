@@ -74,7 +74,7 @@ class SessionStore:
         return {"storage_state": path} if path else {}
 
     def restore(self, page: Any, host: str, *, namespace: str = "") -> bool:
-        """Restore cookies and install tenant localStorage before its next navigation."""
+        """Cookie/localStorage adapter; full IndexedDB restore needs context_options/new_context."""
         if not self.load(host, namespace=namespace):
             return False
         state = self._state(host, namespace=namespace)
@@ -88,6 +88,11 @@ class SessionStore:
         return True
 
     def save(self, context: Any, host: str, *, namespace: str = "") -> Path:
+        """Save full tenant auth state, including IndexedDB, with no reduced-state fallback.
+
+        Playwright >=1.51, and injected providers, must support the
+        ``storage_state(path=..., indexed_db=True)`` keyword contract.
+        """
         if self.directory.is_symlink():
             raise ValueError("account_session_directory_invalid")
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -96,7 +101,7 @@ class SessionStore:
         descriptor, temporary = tempfile.mkstemp(prefix=".session-", dir=self.directory)
         os.close(descriptor)
         try:
-            context.storage_state(path=temporary)
+            context.storage_state(path=temporary, indexed_db=True)
             state = json.loads(Path(temporary).read_text(encoding="utf-8"))
             # Browser storage includes third-party widgets; retain this tenant only.
             state["cookies"] = [cookie for cookie in state.get("cookies", [])

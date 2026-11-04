@@ -230,7 +230,8 @@ def test_imap_updates_socket_timeout_before_each_operation_with_remaining_budget
 
 def test_session_filters_cross_tenant_storage_and_restores_without_secret_output(tmp_path):
     class Context:
-        def storage_state(self, *, path):
+        def storage_state(self, *, path, indexed_db):
+            assert indexed_db is True
             with open(path, "w") as output:
                 json.dump({"cookies": [{"name": "auth", "value": "private", "domain": "employer.example"},
                                        {"name": "other", "value": "third-party", "domain": "other.test"}],
@@ -388,7 +389,8 @@ def test_same_host_tenants_have_separate_credentials_pending_state_and_sessions(
 
     class Context:
         def __init__(self, value): self.value = value
-        def storage_state(self, *, path):
+        def storage_state(self, *, path, indexed_db):
+            assert indexed_db is True
             with open(path, "w") as output:
                 json.dump({"cookies": [{"name": "session", "value": self.value, "domain": host}], "origins": []}, output)
     sessions.save(Context("legacy"), host)
