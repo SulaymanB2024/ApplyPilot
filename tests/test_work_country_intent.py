@@ -35,6 +35,9 @@ PROFILE = ProfileV2.model_validate({
     "work_authorization": {"authorized": True, "countries": ["US"]},
     "relocation": {"willing": True, "destinations": ["Canada"]},
 })
+LOCATION_PROFILE = PROFILE.model_copy(update={"contact": PROFILE.contact.model_copy(update={
+    "city": "San Francisco", "region": "California",
+})})
 OPTIONS = AutofillSettings(dry_run=False, max_pages=1)
 
 
@@ -106,6 +109,69 @@ def _assert_contact_filled_without_submitting(page, result):
     assert page.locator("#app-email").input_value() == "morgan@example.test"
     assert result["submission_authorized"] is False
     assert fill_guard.blocked_attempts(page) == 0
+
+
+@pytest.mark.parametrize(("question", "autocomplete"), [
+    ("From where do you intend to work?", False),
+    ("From where do you intend to work?", True),
+    ("Which city do you plan to work in?", True),
+    ("Where would you work from for this role?", True),
+])
+def test_intended_work_location_never_copies_home_or_relocation_facts(browser, question, autocomplete):
+    extra = (f'<label for="work-city">{html.escape(question)}</label><input id="work-city" required '
+             + ('role="combobox" aria-autocomplete="list" ' if autocomplete else '')
+             + '><script>window.workCityEvents=[]; document.querySelector("#work-city").addEventListener('
+               '"input", event => window.workCityEvents.push(event.target.value));</script>')
+    context, page = _open(browser, QUESTION, extra=extra)
+    fields = AutofillEngine(page, OPTIONS).discover()
+
+    result = _run(page, profile=LOCATION_PROFILE)
+
+    proposal = next(field for field in result["plan"]["fields"] if field["selector"] == "#work-city")
+    assert proposal["state"] == "needs_review" and proposal["value"] is None
+    assert proposal["reason"] == "work-location intent requires an exact-job answer"
+    assert page.locator("#work-city").input_value() == "" and page.evaluate("window.workCityEvents") == []
+    assert not any(action["field"]["control_id"] == "work-city" for action in result["actions"])
+    assert len(result["plan"]["fields"]) == len(fields) == 7
+    assert result["plan"]["required_unresolved"]
+    _assert_contact_filled_without_submitting(page, result)
+    context.close()
+
+
+def test_exact_job_work_location_choice_is_usable_without_transferring_to_another_job(browser):
+    extra = '<label for="work-city">From where do you intend to work?</label><input id="work-city" required>'
+    context, page = _open(browser, QUESTION, extra=extra)
+    member = next(field for field in AutofillEngine(page, OPTIONS).discover() if field.control_id == "work-city")
+    bank = AnswerBank()
+    bank.approve(Answer(
+        member.field_id, member.label, "Seattle", AnswerSource.SAVED, AnswerStatus.APPROVED,
+        context_key=answer_context(URL, member), choices=member.options,
+    ))
+    result = _run(page, profile=LOCATION_PROFILE, bank=bank)
+    assert page.locator("#work-city").input_value() == "Seattle"
+    audits = [audit for audit in result["final_audits"] if audit["field"]["control_id"] == "work-city"]
+    assert len(audits) == 1 and audits[0]["status"] == "filled"
+    _assert_contact_filled_without_submitting(page, result)
+    context.close()
+
+    context, page = _open(browser, QUESTION, extra=extra, url="https://jobs.example.test/apply/another-job")
+    other = _run(page, profile=LOCATION_PROFILE, bank=bank)
+    assert page.locator("#work-city").input_value() == ""
+    assert not any(action["field"]["control_id"] == "work-city" for action in other["actions"])
+    _assert_contact_filled_without_submitting(page, other)
+    context.close()
+
+
+@pytest.mark.parametrize("question", ["Current city", "Current location", "Location"])
+def test_current_residence_still_uses_the_confirmed_home_city(browser, question):
+    extra = f'<label for="work-city">{html.escape(question)}</label><input id="work-city" required>'
+    context, page = _open(browser, QUESTION, extra=extra)
+    result = _run(page, profile=LOCATION_PROFILE)
+    assert page.locator("#work-city").input_value() == "San Francisco"
+    audits = [audit for audit in result["final_audits"] if audit["field"]["control_id"] == "work-city"]
+    assert len(audits) == 1 and audits[0]["status"] == "filled"
+    _assert_contact_filled_without_submitting(page, result)
+    context.close()
 
 
 @pytest.mark.parametrize("question", INTENT_QUESTIONS)

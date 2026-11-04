@@ -96,6 +96,13 @@ def work_country_intent(question: str) -> bool:
     return bool(_COUNTRY.search(question) and _WORK_COUNTRY_INTENT.search(question))
 
 
+def work_location_intent(question: str) -> bool:
+    """A future work place is an applicant choice, separate from residence."""
+    return bool(_WORK_COUNTRY_INTENT.search(question) and re.search(
+        r"\b(?:where|countr(?:y|ies)|cit(?:y|ies)|locations?|offices?|remote|onsite)\b", question, re.IGNORECASE,
+    ))
+
+
 def _kind(question: str) -> str | None:
     if _EEO.search(question) or _CONSENT.search(question):
         return None

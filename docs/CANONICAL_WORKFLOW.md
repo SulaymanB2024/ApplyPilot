@@ -182,6 +182,13 @@ state, and include a non-empty local evidence artifact.
 
 ## 4. Approve one exact batch
 
+Explicit document requirements remain blocking until the applicant reviews the
+exact current files against the held preparation and confirms their contents.
+Replacing or changing those files requires another content review. An
+application approval that predates a material-review change must be replaced
+before execution. Final-action history checks open existing state read-only;
+missing or incomplete history cannot be rebuilt as evidence of no holds.
+
 Approval is a separate user action after reviewing URLs, materials, unresolved
 facts, and form evidence:
 

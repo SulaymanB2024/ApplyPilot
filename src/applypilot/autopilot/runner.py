@@ -291,6 +291,12 @@ class AutopilotRunner:
         A retry after a click is safe: the submission ledger records the
         attempt before clicking, so the next attempt waits as a duplicate.
         """
+        from applypilot.autopilot.submit import material_review_reason
+
+        material_reason = material_review_reason(self.app_dir, job, output, require_state=self.settings.auto_submit)
+        if material_reason:
+            return JobResult(job.job_id, job.employer, job.role, coverage, "waiting", material_reason,
+                             verified_fields=verified, plan_digest=digest)
         if not self.settings.auto_submit:
             from applypilot.autopilot.submit import _plan_reason
 

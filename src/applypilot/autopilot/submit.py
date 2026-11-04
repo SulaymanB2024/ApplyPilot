@@ -153,6 +153,27 @@ def _plan_reason(plan: Mapping[str, Any], final_audits: Any) -> str | None:
     return None
 
 
+def material_review_reason(app_dir: Any, job: Any, output: Mapping[str, Any], *, require_state: bool = True) -> str | None:
+    """Share the canonical material hold with preparation and final-action callers."""
+    import sqlite3
+
+    from applypilot.workflow import WorkflowError, WorkflowStore
+    try:
+        path = Path(app_dir) / "workflow.sqlite3"
+        if not path.is_file():
+            return "material_review_state_unavailable" if require_state else None
+        with WorkflowStore(path, read_only=True) as store:
+            metadata = _value(job, "metadata", {}) or {}
+            if not isinstance(metadata, Mapping):
+                return "material_review_state_unavailable"
+            holds = store.material_review_holds_for_plan(str(_value(job, "url", "")),
+                                                        dict((output.get("plan") or {}).get("documents") or {}),
+                                                        posting_identity=str(metadata.get("posting_id") or ""))
+        return "material_review_required" if holds else None
+    except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, WorkflowError):
+        return "material_review_state_unavailable"
+
+
 def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracker: SubmissionTracker | None,
                       profile: Any) -> str | None:
     """Every gate that does not need the page. None means the page may be checked."""
@@ -176,7 +197,8 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
         return "held_for_review"
     if tracker.attempts_on(_today()) >= int(_value(settings, "daily_submit_cap", 0) or 0):
         return "cap_reached"
-    return _plan_reason(output.get("plan") or {}, output.get("final_audits"))
+    plan_reason = _plan_reason(output.get("plan") or {}, output.get("final_audits"))
+    return plan_reason or material_review_reason(_value(settings, "app_dir"), job, output)
 
 
 def _submit_control(page: Any) -> tuple[Any, Any, str] | str:
