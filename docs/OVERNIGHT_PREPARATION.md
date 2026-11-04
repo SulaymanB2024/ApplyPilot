@@ -29,6 +29,14 @@ and chat. A child retains the session lock and its own wall-clock deadline if th
 supervisor is killed. `stop` affects only that session's child process group.
 An explicitly stopped or expired session cannot be revived by `--session`.
 
+When Sulayman explicitly requests ignoring memory pressure, add
+`--ignore-memory-pressure` to a **new** finite `start` window. This skips only
+memory admission; disk, load, deadline, restart and preparation-only limits still
+apply. The setting is stored in that window's `session.json` and inherited by its
+resumption or exact-bound continuation. It cannot be added to an existing window
+with `--session` or `--continue-stopped-session`; neither command extends an
+expired deadline. The default still waits for normal memory pressure.
+
 Inspect `status.json` for `running`, `waiting_for_resources`, `failed`, `stopped`
 or `finished`. `finished` marks the bounded session's end; application completion
 is established by the canonical queue/tracker and reviewed submission outcomes.

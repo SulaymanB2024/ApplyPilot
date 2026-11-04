@@ -56,6 +56,132 @@ def continue_fixture(app_dir, source, **changes):
     return overnight.start(app_dir, **arguments)
 
 
+@pytest.mark.parametrize("pressure,expected", [("1", ""), ("2", "memory_pressure"), (None, "memory_state_unavailable")])
+def test_memory_pressure_default_remains_fail_closed(tmp_path, monkeypatch, pressure, expected):
+    monkeypatch.setattr(overnight.shutil, "disk_usage", lambda _: SimpleNamespace(free=10 * 1024**3))
+    monkeypatch.setattr(overnight.os, "getloadavg", lambda: (0, 0, 0))
+    monkeypatch.setattr(overnight.sys, "platform", "darwin")
+
+    def probe(*_args, **_kwargs):
+        if pressure is None:
+            raise subprocess.TimeoutExpired("fixture-memory-probe", 5)
+        return SimpleNamespace(stdout=pressure)
+
+    monkeypatch.setattr(overnight.subprocess, "run", probe)
+    assert overnight.resource_hold(tmp_path, 5) == expected
+
+
+@pytest.mark.parametrize("disk_gib,load,expected", [(10, 0, ""), (4, 0, "disk_space"), (10, 9, "system_load")])
+def test_memory_pressure_override_keeps_disk_and_load_checks(tmp_path, monkeypatch, disk_gib, load, expected):
+    monkeypatch.setattr(overnight.shutil, "disk_usage", lambda _: SimpleNamespace(free=disk_gib * 1024**3))
+    monkeypatch.setattr(overnight.os, "getloadavg", lambda: (load, 0, 0))
+    monkeypatch.setattr(overnight.os, "cpu_count", lambda: 4)
+    monkeypatch.setattr(overnight.sys, "platform", "darwin")
+    monkeypatch.setattr(overnight.subprocess, "run", lambda *_a, **_kw: pytest.fail("memory probe was not skipped"))
+    assert overnight.resource_hold(tmp_path, 5, ignore_memory_pressure=True) == expected
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_memory_pressure_override_is_saved_only_for_its_new_window(tmp_path, monkeypatch, enabled):
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: SimpleNamespace(pid=123456))
+    before = time.time()
+    result = overnight.start(tmp_path, hours=1, interval_minutes=60, minimum_free_gib=5, max_restarts=3,
+                             ignore_memory_pressure=enabled)
+    folder = Path(result["session"])
+    options = json.loads((folder / "session.json").read_text())
+    assert options["ignore_memory_pressure"] is enabled
+    assert before + 3600 <= options["deadline"] <= time.time() + 3600
+    assert (options["mode"], options["minimum_free_gib"], options["max_restarts"]) == ("prepare_only", 5, 3)
+    assert "retry_failed_cycle" not in options and "resume_stopped_job" not in options
+    resumed = overnight.start(tmp_path, hours=24, interval_minutes=1, minimum_free_gib=0, max_restarts=10, resume=folder)
+    current = json.loads((folder / "session.json").read_text())
+    assert resumed["session"] == result["session"]
+    assert current["ignore_memory_pressure"] is enabled and current["deadline"] == options["deadline"]
+    assert (current["interval_seconds"], current["minimum_free_gib"], current["max_restarts"]) == (3600, 5, 3)
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_memory_pressure_override_is_inherited_by_exact_continuation(tmp_path, monkeypatch, enabled):
+    source = stopped_controller(tmp_path)
+    options = json.loads((source / "session.json").read_text())
+    options["ignore_memory_pressure"] = enabled
+    overnight.write_json(source / "session.json", options)
+    original = (source / "session.json").read_bytes()
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: SimpleNamespace(pid=123456))
+    target = Path(continue_fixture(tmp_path, source)["session"])
+    current = json.loads((target / "session.json").read_text())
+    assert current["ignore_memory_pressure"] is enabled and current["deadline"] == options["deadline"]
+    assert (source / "session.json").read_bytes() == original
+
+
+@pytest.mark.parametrize("resume_key", ["resume", "continue_stopped_session"])
+def test_memory_pressure_override_cannot_be_added_to_existing_window(tmp_path, monkeypatch, resume_key):
+    source = stopped_controller(tmp_path)
+    originals = {name: (source / name).read_bytes() for name in ("session.json", "status.json", "STOP")}
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: pytest.fail("new controller launched"))
+    with pytest.raises(ValueError, match="only when starting a new finite window"):
+        overnight.start(tmp_path, hours=8, interval_minutes=60, minimum_free_gib=5, max_restarts=3,
+                        ignore_memory_pressure=True, **{resume_key: source})
+    assert {name: (source / name).read_bytes() for name in originals} == originals
+    assert not (source / "CONTINUED").exists()
+
+
+@pytest.mark.parametrize("value", [1, "true", None])
+def test_memory_pressure_override_requires_boolean(tmp_path, value):
+    with pytest.raises(ValueError, match="explicit boolean"):
+        overnight.start(tmp_path, hours=8, interval_minutes=60, minimum_free_gib=5, max_restarts=3,
+                        ignore_memory_pressure=value)
+    assert not (tmp_path / "overnight").exists()
+
+
+def test_memory_pressure_override_rejects_corrupt_saved_value(tmp_path):
+    source = stopped_controller(tmp_path)
+    options = json.loads((source / "session.json").read_text())
+    options["ignore_memory_pressure"] = "true"
+    overnight.write_json(source / "session.json", options)
+    with pytest.raises(ValueError, match="invalid or unconsumed"):
+        continue_fixture(tmp_path, source)
+    assert not (source / "CONTINUED").exists()
+
+
+def test_memory_pressure_override_reaches_supervisor_without_starting_held_cycle(tmp_path, monkeypatch):
+    folder = session(tmp_path, seconds=1)
+    options = json.loads((folder / "session.json").read_text())
+    options["ignore_memory_pressure"] = True
+    overnight.write_json(folder / "session.json", options)
+    calls = []
+
+    def probe(app_dir, minimum_free_gib, **kwargs):
+        calls.append((app_dir, minimum_free_gib, kwargs))
+        (folder / "STOP").touch()
+        return "system_load"
+
+    monkeypatch.setattr(overnight, "resource_hold", probe)
+    monkeypatch.setattr(overnight.time, "sleep", lambda _: None)
+    monkeypatch.setattr(overnight.subprocess, "Popen", lambda *_a, **_kw: pytest.fail("held cycle launched"))
+    assert overnight.supervise(folder) == 0
+    assert calls == [(tmp_path, 0, {"ignore_memory_pressure": True})]
+    assert not list(folder.glob("cycle-*.log"))
+
+
+@pytest.mark.parametrize("command", ["status", "stop", "_worker", "_cycle"])
+def test_memory_pressure_override_cli_rejects_non_start_commands(tmp_path, monkeypatch, command):
+    monkeypatch.setattr(sys, "argv", ["overnight_prepare.py", command, "--app-dir", str(tmp_path),
+                                     "--ignore-memory-pressure"])
+    with pytest.raises(SystemExit) as raised:
+        overnight.main()
+    assert raised.value.code == 2 and not (tmp_path / "overnight").exists()
+
+
+def test_memory_pressure_override_cli_forwards_explicit_new_start(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(overnight, "start", lambda *_a, **kwargs: calls.append(kwargs) or {})
+    monkeypatch.setattr(sys, "argv", ["overnight_prepare.py", "start", "--app-dir", str(tmp_path),
+                                     "--hours", "1", "--ignore-memory-pressure"])
+    assert overnight.main() == 0
+    assert len(calls) == 1 and calls[0]["ignore_memory_pressure"] is True and calls[0]["hours"] == 1
+
+
 def test_continuation_preserves_exact_bounds_budgets_and_original_files(tmp_path, monkeypatch):
     source = stopped_controller(tmp_path)
     originals = {name: (source / name).read_bytes() for name in ("session.json", "status.json", "STOP")}

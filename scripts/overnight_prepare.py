@@ -32,11 +32,13 @@ def write_json(path: Path, data: dict[str, Any]) -> None:
     os.replace(temporary, path)
 
 
-def resource_hold(app_dir: Path, minimum_free_gib: float) -> str:
+def resource_hold(app_dir: Path, minimum_free_gib: float, *, ignore_memory_pressure: bool = False) -> str:
     if shutil.disk_usage(app_dir).free < minimum_free_gib * 1024**3:
         return "disk_space"
     if os.getloadavg()[0] > 2 * (os.cpu_count() or 1):
         return "system_load"
+    if ignore_memory_pressure is True:
+        return ""
     try:
         if sys.platform == "darwin":
             pressure = subprocess.run(
@@ -208,7 +210,10 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
                 save("waiting", next_cycle=next_cycle)
                 time.sleep(max(0, min(poll_seconds, options["deadline"] - time.time())))
                 continue
-            hold = resource_hold(app_dir, options["minimum_free_gib"])
+            if options.get("ignore_memory_pressure") is True:
+                hold = resource_hold(app_dir, options["minimum_free_gib"], ignore_memory_pressure=True)
+            else:
+                hold = resource_hold(app_dir, options["minimum_free_gib"])
             if hold:
                 save("waiting_for_resources", reason=hold)
                 time.sleep(max(0, min(poll_seconds, options["deadline"] - time.time())))
@@ -312,12 +317,14 @@ def continuation_state(app_dir: Path, source: Path) -> tuple[dict[str, Any], dic
     counters = (options.get("max_restarts"), state.get("failures", 0), state.get("attempts", 0))
     if (interval < 60 or free_gib < 0 or due <= 0 or proof.deadline - proof.launched_at > 24 * 3600
             or any(type(value) is not int or value < 0 for value in counters) or counters[0] > 10
+            or type(options.get("ignore_memory_pressure", False)) is not bool
             or type(state.get("failed_retry_consumed", False)) is not bool
             or (options.get("retry_failed_cycle") and state.get("failed_retry_consumed") is not True)):
         raise ValueError("continuation cannot reset an invalid or unconsumed saved budget")
     inherited = {"app_dir": str(app_dir.resolve()), "deadline": proof.deadline,
                  "interval_seconds": interval, "minimum_free_gib": free_gib, "max_restarts": counters[0],
                  "mode": "prepare_only", "continued_from": str(source)}
+    inherited["ignore_memory_pressure"] = options.get("ignore_memory_pressure", False)
     carried = {"status": "starting", "mode": "prepare_only", "child_pid": None,
                "next_cycle": due, "failures": counters[1], "attempts": counters[2],
                "failed_retry_consumed": state.get("failed_retry_consumed", False),
@@ -328,7 +335,12 @@ def continuation_state(app_dir: Path, source: Path) -> tuple[dict[str, Any], dic
 def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_gib: float,
           max_restarts: int, resume: Path | None = None, foreground: bool = False,
           retry_failed_cycle: Path | None = None, resume_stopped_job: str | None = None,
-          stopped_session: Path | None = None, continue_stopped_session: Path | None = None) -> dict[str, Any]:
+          stopped_session: Path | None = None, continue_stopped_session: Path | None = None,
+          ignore_memory_pressure: bool = False) -> dict[str, Any]:
+    if type(ignore_memory_pressure) is not bool:
+        raise ValueError("memory-pressure override must be an explicit boolean")
+    if ignore_memory_pressure and (resume is not None or continue_stopped_session is not None):
+        raise ValueError("set the memory-pressure override only when starting a new finite window")
     continued = None
     if continue_stopped_session is not None:
         if any(value is not None for value in (resume, retry_failed_cycle, resume_stopped_job, stopped_session)):
@@ -367,6 +379,7 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
             "app_dir": str(app_dir.resolve()), "deadline": deadline,
             "interval_seconds": interval_minutes * 60, "minimum_free_gib": minimum_free_gib,
             "max_restarts": max_restarts, "mode": "prepare_only",
+            "ignore_memory_pressure": ignore_memory_pressure,
             **({"retry_failed_cycle": str(retry_failed_cycle.resolve())} if retry_failed_cycle is not None else {}),
             **({"resume_stopped_job": resume_stopped_job, "stopped_session": str(stopped_session.resolve())}
                if stopped_session is not None else {}),
@@ -417,6 +430,8 @@ def main() -> int:
     parser.add_argument("--minimum-free-gib", type=float, default=5)
     parser.add_argument("--max-restarts", type=int, default=3)
     parser.add_argument("--foreground", action="store_true", help="Keep the task/container attached for the whole session.")
+    parser.add_argument("--ignore-memory-pressure", action="store_true",
+                        help="For a new finite window, skip only memory admission; keep load and disk checks.")
     parser.add_argument("--retry-failed-cycle", type=Path,
                         help="New session: retry zero-progress WorkflowError jobs from this saved run once.")
     parser.add_argument("--resume-stopped-job", help="New session: retry only this exact STOP-interrupted job once.")
@@ -424,6 +439,8 @@ def main() -> int:
     parser.add_argument("--deadline", type=float, default=0)
     parser.add_argument("--lock-fd", type=int, default=-1)
     args = parser.parse_args()
+    if args.ignore_memory_pressure and args.command != "start":
+        parser.error("--ignore-memory-pressure applies only to a new start")
     if args.continue_stopped_session is not None and any(
         item.split("=", 1)[0] in {"--hours", "--interval-minutes", "--minimum-free-gib", "--max-restarts", "--deadline", "--lock-fd"}
         for item in sys.argv[1:]
@@ -444,7 +461,8 @@ def main() -> int:
                        minimum_free_gib=args.minimum_free_gib, max_restarts=args.max_restarts,
                        resume=args.session, foreground=args.foreground, retry_failed_cycle=args.retry_failed_cycle,
                        resume_stopped_job=args.resume_stopped_job, stopped_session=args.stopped_session,
-                       continue_stopped_session=args.continue_stopped_session)
+                       continue_stopped_session=args.continue_stopped_session,
+                       ignore_memory_pressure=args.ignore_memory_pressure)
         print(json.dumps(result, sort_keys=True))
         return int(result.get("exit_code", 0))
     if args.session is None:
