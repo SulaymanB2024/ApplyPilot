@@ -24,8 +24,8 @@ from applypilot.autofill.models import AutofillSettings
 from applypilot.autopilot import fill_guard
 from applypilot.autopilot.submit_watch import SubmitWatch
 from applypilot.copilot.settings import CopilotSettings
-from applypilot.identity import canonical_posting_url
-from applypilot.profile_v2 import DocumentVariant
+from applypilot.identity import canonical_posting_url, posting_id
+from applypilot.profile_v2 import DocumentKind, DocumentVariant
 
 
 class AccountHelper(Protocol):
@@ -220,6 +220,12 @@ class AutopilotRunner:
     def _process(self, job: Posting) -> JobResult:
         if job.account_needed and self.accounts is None:
             return self._result(job, "skipped", "account_needed_awaiting_approval")
+        from applypilot.workflow import WorkflowError
+
+        try:
+            documents, assistant = self._preparation_documents(job)
+        except (WorkflowError, OSError, ValueError, TypeError, KeyError, AttributeError):
+            return self._result(job, "waiting", "material_replacement_requires_review")
         # The applicant's standing rule: an account may be created for any job
         # their criteria matched. It authorizes the account step only; consent
         # holds still need an exact-plan approval.
@@ -241,15 +247,15 @@ class AutopilotRunner:
                     kwargs: dict[str, Any] = {
                         "settings": AutofillSettings(
                             dry_run=False, fill_all_pages=True, auto_continue=True,
-                            allow_file_uploads=job.matched and any(doc.applicant_reviewed for doc in self.documents),
+                            allow_file_uploads=job.matched and any(doc.applicant_reviewed for doc in documents),
                         )}
-                    if self.documents:
-                        kwargs["documents"] = self.documents
+                    if documents:
+                        kwargs["documents"] = documents
                     if hasattr(self.accounts, "run"):
                         kwargs.update(accounts=self.accounts, account_approval=account_approval)
                     elif job.account_needed:
                         self.accounts.ensure_account(page, job)  # type: ignore[union-attr]
-                    output = self.assistant.run(page, self.profile, self.job_context(job), **kwargs)
+                    output = assistant.run(page, self.profile, self.job_context(job), **kwargs)
                     blocked = str(output.get("blocked") or "")
                     if "captcha" in blocked.casefold() or "challenge" in blocked.casefold():
                         return self._result(job, "skipped", "captcha_skipped")
@@ -283,6 +289,34 @@ class AutopilotRunner:
                     return self._result(job, "skipped", "captcha_skipped")
                 last_reason = "job_time_budget_exceeded" if isinstance(exc, JobTimedOut) else type(exc).__name__
         return self._result(job, "failed", last_reason)
+
+    def _preparation_documents(self, job: Posting) -> tuple[tuple[DocumentVariant, ...], Any]:
+        """Select exact reviewed replacements before opening a page or writing a field."""
+        import sqlite3
+
+        from applypilot.workflow import WorkflowError, WorkflowStore
+        from applypilot.workflow_material_replacement import resolve_resume_material
+
+        path = self.app_dir / "workflow.sqlite3"
+        if not path.is_file():
+            if self.review is not None:
+                raise WorkflowError("material replacement history is unavailable")
+            return self.documents, self.assistant
+        identity = str(job.metadata.get("posting_id") or posting_id(
+            employer=job.employer, role=job.role, canonical_url=job.url,
+            requisition_id=str(job.metadata.get("requisition_id") or "")))
+        try:
+            with WorkflowStore(path, read_only=True) as store:
+                replacement = resolve_resume_material(store, posting_identity=identity, official_url=job.url)
+        except sqlite3.Error as exc:
+            raise WorkflowError("material replacement history is unavailable") from exc
+        if replacement is None:
+            return self.documents, self.assistant
+        documents = tuple(doc for doc in self.documents if doc.kind != DocumentKind.RESUME) + (replacement,)
+        # The resolver requires no tailoring sidecar, so the existing hook
+        # preserves this reviewed PDF byte-for-byte. Keep the actual assistant
+        # object: wrappers own mutable per-job model budgets and RPC telemetry.
+        return documents, self.assistant
 
     def _guarded_submit(self, page: Any, job: Posting, output: Mapping[str, Any], coverage: str,
                         verified: int, digest: str) -> JobResult:
