@@ -9,6 +9,7 @@ from test_account_session_native import _READ, _SEED
 from test_account_session_native import native_browser as native_browser  # noqa: PLC0414
 from test_employer_runtime import JOB, _configure, _entry, _policies, _posting
 
+from applypilot import config
 from applypilot.accounts.sessions import SessionStore
 from applypilot.autopilot import runtime
 from applypilot.autopilot.employer_policy import account_namespace
@@ -22,6 +23,7 @@ def test_native_runtime_never_restores_a_previous_effective_applicant(native_bro
                application_email=emails[1], auto_submit=False, daily_submit_cap=0)
     match = resolve_platform(JOB)
     _policies(tmp_path, {account_namespace(match): _entry()})
+    config.PROFILE_PATH.write_text(config.PROFILE_PATH.read_text().replace("synthetic@example.test", emails[0]))
     host = urlsplit(JOB).hostname
     sessions = SessionStore(tmp_path)
 
@@ -53,8 +55,6 @@ def test_native_runtime_never_restores_a_previous_effective_applicant(native_bro
 
     monkeypatch.setattr(runtime, "_browser", browser)
     runner = runtime.build_runner()
-    runner.profile = runner.profile.model_copy(update={"contact": runner.profile.contact.model_copy(
-        update={"email": emails[0]})})
 
     def assert_account(index):
         with runner.browser_context.for_job(_posting()) as restored:
@@ -68,8 +68,10 @@ def test_native_runtime_never_restores_a_previous_effective_applicant(native_bro
             update={"email": emails[2]})})
         assert_account(2)
     elif change == "application_value":
-        runner.settings = runner.settings.model_copy(update={"application_email": emails[2]})
+        runner.settings.model_copy(update={"application_email": emails[2]}).save(tmp_path)
+        runner = runtime.build_runner()
         assert_account(2)
     else:
-        runner.settings = runner.settings.model_copy(update={"use_application_email": False})
+        runner.settings.model_copy(update={"use_application_email": False}).save(tmp_path)
+        runner = runtime.build_runner()
         assert_account(0)

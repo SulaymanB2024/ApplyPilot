@@ -178,10 +178,13 @@ def test_runner_factory_uses_current_profile_and_application_email_settings(tmp_
         update={"email": "Other@Example.Test"})})
     runner.browser_context.for_job(_posting())
     runner.settings = runner.settings.model_copy(update={"use_application_email": True})
+    runner.assistant.settings = runner.settings
     runner.browser_context.for_job(_posting())
     runner.settings = runner.settings.model_copy(update={"application_email": " Third+Alias@Example.Test "})
+    runner.assistant.settings = runner.settings
     runner.browser_context.for_job(_posting())
     runner.settings = runner.settings.model_copy(update={"use_application_email": False})
+    runner.assistant.settings = runner.settings
     runner.browser_context.for_job(_posting())
     assert [call["account_email"] for call in calls] == ["synthetic@example.test", "other@example.test",
         "alternate@example.test", "third+alias@example.test", "other@example.test"]
@@ -207,6 +210,34 @@ def test_changed_applicant_does_not_restore_the_previous_account_from_an_injecte
     runner.profile = runner.profile.model_copy(update={"contact": runner.profile.contact.model_copy(
         update={"email": "different@example.test"})})
     assert runner.browser_context.for_job(_posting()) is None
+
+
+@pytest.mark.parametrize("change", ["value", "flag", "invalid"])
+def test_divergent_execution_settings_hold_before_any_browser_or_account_action(tmp_path, monkeypatch, change):
+    _configure(tmp_path, monkeypatch, automatic_employer_accounts=True, use_application_email=change != "flag",
+               application_email="first@example.test")
+    _policies(tmp_path, {account_namespace(resolve_platform(JOB)): _entry()})
+    runner = runtime.build_runner()
+    runner.review = None
+    runner._preparation_documents = lambda job: ((), runner.assistant)
+    browser_actions, account_actions = [], []
+
+    def no_browser(**options):
+        browser_actions.append(options)
+        pytest.fail("divergent settings opened a browser")
+
+    def no_account(*args, **kwargs):
+        account_actions.append((args, kwargs))
+        pytest.fail("divergent settings performed an account action")
+
+    monkeypatch.setattr(runtime, "_browser", no_browser)
+    runner.accounts = SimpleNamespace(run=no_account)
+    changed = {"application_email": "second@example.test"} if change == "value" else (
+        {"application_email": "invalid"} if change == "invalid" else {"use_application_email": True})
+    runner.settings = runner.settings.model_copy(update=changed)
+    result = runner._process(_posting(matched=True))
+    assert (result.status, result.reason) == ("failed", "AccountIdentityChangedError")
+    assert browser_actions == account_actions == []
 
 
 @pytest.mark.parametrize("source", ["reviewed_capture", "internshipdeadlines"])

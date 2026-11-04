@@ -127,6 +127,10 @@ def _browser(storage_state: str | dict | None = None) -> Iterator[Any]:
             browser.close()
 
 
+class AccountIdentityChangedError(AccountError):
+    """Rebuild the runner when account execution settings diverge."""
+
+
 class EmployerBrowserFactory:
     """Callable compatibility plus explicit per-posting session restoration."""
 
@@ -193,9 +197,16 @@ def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
         haystack = f"{job.role} {job.employer} {job.metadata.get('description', '')}".casefold()
         return bool(terms) and any(term in haystack for term in terms)
     def current_account_email() -> str | None:
+        try:
+            selected = effective_account_email(runner.profile, runner.settings)
+            executing = effective_account_email(runner.profile, runner.assistant.settings)
+        except ValueError:
+            raise AccountIdentityChangedError("account_execution_identity_invalid_rebuild_required") from None
+        if selected != executing:
+            raise AccountIdentityChangedError("account_execution_identity_changed_rebuild_required")
         if not runner.settings.automatic_employer_accounts:
             return None
-        return effective_account_email(runner.profile, runner.settings)
+        return selected
 
     browsers = EmployerBrowserFactory(config.APP_DIR, accounts_enabled=settings.automatic_employer_accounts and not prepare_only,
                                       account_email=current_account_email)
