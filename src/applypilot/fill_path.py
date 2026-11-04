@@ -20,7 +20,7 @@ from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parent
 _SUFFIXES = {".py", ".json", ".yaml"}
-_INSIDE_AUTOPILOT = {"autopilot/fill_guard.py"}
+_INSIDE_AUTOPILOT = {"autopilot/fill_guard.py", "autopilot/runtime.py"}
 
 
 def fill_path_files(package: Path = PACKAGE) -> list[Path]:
@@ -45,4 +45,9 @@ def fill_path_sha256(package: Path = PACKAGE) -> str:
 @lru_cache(maxsize=1)
 def running_fill_path_sha256() -> str:
     """The fill-path hash of the build that is running now."""
-    return fill_path_sha256()
+    from applypilot import config
+    from applypilot.terra_policy import load_terra_policy
+
+    code = fill_path_sha256()
+    policy = load_terra_policy(config.APP_DIR).fingerprint()
+    return hashlib.sha256((code + ":" + policy).encode()).hexdigest() if policy else code
