@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""One finite, detached session of the installed preparation-only workflow."""
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import runpy
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+
+def write_json(path: Path, data: dict[str, Any]) -> None:
+    temporary = path.with_suffix(".tmp")
+    descriptor = os.open(temporary, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600)
+    with os.fdopen(descriptor, "w") as handle:
+        json.dump(data, handle, sort_keys=True)
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+
+
+def resource_hold(app_dir: Path, minimum_free_gib: float) -> str:
+    if shutil.disk_usage(app_dir).free < minimum_free_gib * 1024**3:
+        return "disk_space"
+    if os.getloadavg()[0] > 2 * (os.cpu_count() or 1):
+        return "system_load"
+    try:
+        if sys.platform == "darwin":
+            pressure = subprocess.run(
+                ["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"],
+                capture_output=True, text=True, check=True, timeout=5,
+            ).stdout.strip()
+            return "" if pressure == "1" else "memory_pressure"
+        memory = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines())
+        available = int(memory["MemAvailable"].split()[0])
+        total = int(memory["MemTotal"].split()[0])
+        return "memory_pressure" if available < total / 10 else ""
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        return "memory_state_unavailable"
+
+
+def child_environment(app_dir: Path) -> dict[str, str]:
+    env = dict(os.environ)
+    env.pop("APPLYPILOT_KEYCHAIN", None)
+    env["PYTHON_KEYRING_BACKEND"] = "keyring.backends.fail.Keyring"
+    env["APPLYPILOT_DIR"] = str(app_dir)
+    return env
+
+
+def stop_child(child: subprocess.Popen) -> None:
+    try:
+        os.killpg(child.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        child.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        os.killpg(child.pid, signal.SIGKILL)
+        child.wait(timeout=5)
+    finally:
+        # The leader may exit before a browser descendant does.
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
+def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
+    """A child retains the lock and its own deadline if the supervisor dies."""
+    if os.getpgrp() != os.getpid():
+        raise ValueError("cycle requires its own process group")
+    fcntl.fcntl(lock_fd, fcntl.F_GETFD)
+    if time.time() >= deadline:
+        return 0
+
+    def interrupt(_signum: int, _frame: Any) -> None:
+        raise KeyboardInterrupt
+
+    finished = threading.Event()
+
+    def watch() -> None:
+        while not finished.wait(min(1, max(0, deadline - time.time()))):
+            if time.time() >= deadline or (session / "STOP").exists():
+                force = threading.Timer(15, lambda: os.killpg(os.getpgrp(), signal.SIGKILL))
+                # Keep this process/its inherited lock alive until descendants
+                # are gone, even if the main thread exits after TERM.
+                force.daemon = False
+                force.start()
+                os.killpg(os.getpgrp(), signal.SIGTERM)
+                return
+
+    signal.signal(signal.SIGTERM, interrupt)
+    signal.signal(signal.SIGINT, interrupt)
+    watcher = threading.Thread(target=watch, daemon=True)
+    watcher.start()
+    sys.argv = ["applypilot", "autopilot", "run", "--prepare-only"]
+    try:
+        runpy.run_module("applypilot", run_name="__main__")
+    except KeyboardInterrupt:
+        return 130
+    finally:
+        finished.set()
+    return 0
+
+
+def supervise(session: Path, *, poll_seconds: float = 5) -> int:
+    options = json.loads((session / "session.json").read_text())
+    app_dir = Path(options["app_dir"])
+    descriptor = os.open(app_dir / "overnight.lock", os.O_CREAT | os.O_RDWR, 0o600)
+    child = None
+    stopped = False
+    handlers = {}
+    try:
+        # Inherited by the cycle: a killed supervisor cannot start an overlap.
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        previous = session / "status.json"
+        state = json.loads(previous.read_text()) if previous.exists() else {}
+        state.update(mode="prepare_only", pid=os.getpid(), child_pid=None)
+
+        def save(status: str, **updates: Any) -> None:
+            state.update(status=status, updated_at=time.time(), **updates)
+            write_json(session / "status.json", state)
+
+        def request_stop(_signum: int, _frame: Any) -> None:
+            nonlocal stopped
+            stopped = True
+
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            handlers[signum] = signal.signal(signum, request_stop)
+        failures = int(state.get("failures", 0))
+        attempts = int(state.get("attempts", 0))
+        next_cycle = float(state.get("next_cycle", time.time()))
+        if failures > options["max_restarts"]:
+            save("failed", reason="restart_limit")
+            return 1
+        while time.time() < options["deadline"]:
+            if stopped or (session / "STOP").exists():
+                save("stopped", child_pid=None)
+                return 0
+            if time.time() < next_cycle:
+                save("waiting", next_cycle=next_cycle)
+                time.sleep(max(0, min(poll_seconds, options["deadline"] - time.time())))
+                continue
+            hold = resource_hold(app_dir, options["minimum_free_gib"])
+            if hold:
+                save("waiting_for_resources", reason=hold)
+                time.sleep(max(0, min(poll_seconds, options["deadline"] - time.time())))
+                continue
+            attempts += 1
+            log_path = session / f"cycle-{attempts:04d}.log"
+            log_fd = os.open(log_path, os.O_CREAT | os.O_WRONLY | os.O_APPEND, 0o600)
+            with os.fdopen(log_fd, "w") as log:
+                child = subprocess.Popen(
+                    [sys.executable, "-I", str(Path(__file__).resolve()), "_cycle",
+                     "--deadline", str(options["deadline"]), "--lock-fd", str(descriptor),
+                     "--session", str(session)],
+                    stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                    env=child_environment(app_dir), start_new_session=True, pass_fds=(descriptor,),
+                )
+                save("running", attempts=attempts, child_pid=child.pid, reason="")
+                while child.poll() is None:
+                    if stopped or (session / "STOP").exists() or time.time() >= options["deadline"]:
+                        stop_child(child)
+                        break
+                    if log_path.stat().st_size > 5 * 1024**2:
+                        stop_child(child)
+                        save("failed", reason="cycle_log_limit", child_pid=None)
+                        return 1
+                    save("running")
+                    time.sleep(min(poll_seconds, max(0, options["deadline"] - time.time())))
+                code = child.returncode
+                stop_child(child)
+            child = None
+            save("cycle_finished", last_exit_code=code, child_pid=None)
+            if stopped or (session / "STOP").exists():
+                save("stopped")
+                return 0
+            if time.time() >= options["deadline"]:
+                break
+            failures = failures + 1 if code else 0
+            save("cycle_finished", failures=failures)
+            if failures > options["max_restarts"]:
+                save("failed", reason="restart_limit")
+                return 1
+            delay = min(600, 60 * 2 ** (failures - 1)) if failures else options["interval_seconds"]
+            next_cycle = time.time() + delay
+            save("waiting", next_cycle=next_cycle)
+        save("finished", reason="session_deadline", child_pid=None)
+        return 0
+    finally:
+        if child is not None:
+            stop_child(child)
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
+        os.close(descriptor)
+
+
+def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_gib: float,
+          max_restarts: int, resume: Path | None = None, foreground: bool = False) -> dict[str, Any]:
+    root = app_dir.resolve() / "overnight"
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if resume:
+        session = resume.resolve()
+        if session.parent != root or not (session / "session.json").is_file():
+            raise ValueError("resume must identify this app directory's existing session")
+        if json.loads((session / "session.json").read_text())["deadline"] <= time.time():
+            raise ValueError("session deadline has passed; it cannot be extended by resume")
+        if (session / "STOP").exists():
+            raise ValueError("session was explicitly stopped; create a new session")
+    else:
+        session = root / (datetime.now(UTC).strftime("%Y%m%dT%H%M%S") + f"-{os.getpid()}")
+        session.mkdir(mode=0o700)
+        write_json(session / "session.json", {
+            "app_dir": str(app_dir.resolve()), "deadline": time.time() + hours * 3600,
+            "interval_seconds": interval_minutes * 60, "minimum_free_gib": minimum_free_gib,
+            "max_restarts": max_restarts, "mode": "prepare_only",
+        })
+    if foreground:
+        code = supervise(session)
+        return {"session": str(session), "exit_code": code, "mode": "prepare_only"}
+    log_fd = os.open(session / "supervisor.log", os.O_CREAT | os.O_WRONLY | os.O_APPEND, 0o600)
+    with os.fdopen(log_fd, "w") as log:
+        child = subprocess.Popen(
+            [sys.executable, "-I", str(Path(__file__).resolve()), "_worker", "--session", str(session)],
+            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+            env=child_environment(app_dir),
+        )
+    return {"session": str(session), "pid": child.pid, "status": "starting", "mode": "prepare_only"}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["start", "status", "stop", "_worker", "_cycle"])
+    parser.add_argument("--app-dir", type=Path)
+    parser.add_argument("--session", type=Path)
+    parser.add_argument("--hours", type=float, default=8)
+    parser.add_argument("--interval-minutes", type=float, default=60)
+    parser.add_argument("--minimum-free-gib", type=float, default=5)
+    parser.add_argument("--max-restarts", type=int, default=3)
+    parser.add_argument("--foreground", action="store_true", help="Keep the task/container attached for the whole session.")
+    parser.add_argument("--deadline", type=float, default=0)
+    parser.add_argument("--lock-fd", type=int, default=-1)
+    args = parser.parse_args()
+    if not (0 < args.hours <= 24 and args.interval_minutes >= 1
+            and args.minimum_free_gib >= 0 and 0 <= args.max_restarts <= 10):
+        parser.error("use a finite session of at most 24 hours and nonnegative resource/restart limits")
+    if args.command == "_cycle":
+        if args.session is None:
+            parser.error("cycle requires --session")
+        return run_cycle(args.deadline, args.lock_fd, args.session)
+    if args.command == "start":
+        if args.app_dir is None:
+            from applypilot.config import APP_DIR
+            args.app_dir = APP_DIR
+        result = start(args.app_dir, hours=args.hours, interval_minutes=args.interval_minutes,
+                       minimum_free_gib=args.minimum_free_gib, max_restarts=args.max_restarts,
+                       resume=args.session, foreground=args.foreground)
+        print(json.dumps(result, sort_keys=True))
+        return int(result.get("exit_code", 0))
+    if args.session is None:
+        parser.error("this command requires --session")
+    if args.command == "_worker":
+        return supervise(args.session)
+    if args.command == "stop":
+        (args.session / "STOP").touch(mode=0o600)
+    print((args.session / "status.json").read_text())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
