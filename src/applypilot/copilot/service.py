@@ -696,7 +696,10 @@ class FormAssistant:
             # chosen from real options only, never planned blind.
             lazy_option_value = bool(education_semantics) or slot == "contact.country" \
                 or (rule.slot.startswith("screening.") and str(value).strip() in {"Yes", "No"})
-            if field.control_type == "custom-dropdown" and not field.options and (state != "ready" or not lazy_option_value):
+            # An unknown work-place choice needs an applicant answer before
+            # option discovery; opening its picker cannot establish that fact.
+            if (field.control_type == "custom-dropdown" and not field.options and (state != "ready" or not lazy_option_value)
+                    and not (state == "needs_review" and work_location_intent(question))):
                 value, state, reason = None, "needs_review", "async_options"
             elif field.control_type == "custom-dropdown" and field.options and education_semantics and state == "ready":
                 offered = one_offered(value, field.options)
