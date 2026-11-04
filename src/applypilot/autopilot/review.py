@@ -36,6 +36,10 @@ class ReviewQueue:
     def __init__(self, app_dir: Path, profile: Any, settings: Any, *,
                  fact_profile: dict[str, Any] | None = None, resume_text: str | None = None) -> None:
         self.app_dir = Path(app_dir)
+        # This is required state, not a best-effort post-browser side effect.
+        # Open the selected store before discovery or any browser can start.
+        with WorkflowStore(self.app_dir / "workflow.sqlite3"):
+            pass
         from applypilot.autonomy.facts import build_fact_ledger
 
         raw_profile = fact_profile if fact_profile is not None else profile.model_dump(mode="json")

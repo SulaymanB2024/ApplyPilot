@@ -106,6 +106,15 @@ class WorkflowError(RuntimeError):
     """Raised when a workflow operation would violate a product boundary."""
 
 
+class PostingIdentityConflict(WorkflowError):
+    """An identity cannot be bound until the conflicting records are reconciled."""
+
+    def __init__(self, message: str, *, canonical_url: str, posting_ids: Iterable[str] = ()) -> None:
+        super().__init__(message)
+        self.canonical_url = canonical_posting_url(canonical_url)
+        self.posting_ids = tuple(sorted({identity for identity in posting_ids if identity}))
+
+
 class WorkflowStore:
     """Transactional candidate, approval, and outcome store."""
 
@@ -114,9 +123,13 @@ class WorkflowStore:
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.connection = sqlite3.connect(self.path)
         self.connection.row_factory = sqlite3.Row
-        self.connection.execute("PRAGMA foreign_keys = ON")
-        self.connection.execute("PRAGMA journal_mode = WAL")
-        self._initialize()
+        try:
+            self.connection.execute("PRAGMA foreign_keys = ON")
+            self.connection.execute("PRAGMA journal_mode = WAL")
+            self._initialize()
+        except BaseException:
+            self.connection.close()  # Closing rolls back an unfinished migration.
+            raise
 
     def close(self) -> None:
         self.connection.close()
@@ -282,6 +295,23 @@ class WorkflowStore:
                 corrected_at TEXT NOT NULL,
                 PRIMARY KEY(posting_id, legacy_requisition_id)
             );
+            CREATE TABLE IF NOT EXISTS workflow_identity_conflicts (
+                canonical_url TEXT PRIMARY KEY,
+                reason TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS workflow_identity_conflict_members (
+                canonical_url TEXT NOT NULL,
+                run_id TEXT NOT NULL,
+                candidate_id TEXT NOT NULL,
+                posting_id TEXT NOT NULL DEFAULT '',
+                PRIMARY KEY(canonical_url, run_id, candidate_id)
+            );
+            CREATE TABLE IF NOT EXISTS workflow_identity_conflict_postings (
+                canonical_url TEXT NOT NULL,
+                posting_id TEXT NOT NULL,
+                PRIMARY KEY(canonical_url, posting_id)
+            );
             CREATE TABLE IF NOT EXISTS workflow_attempts (
                 attempt_id TEXT PRIMARY KEY,
                 run_id TEXT NOT NULL,
@@ -410,19 +440,23 @@ class WorkflowStore:
         stable = str(previous["posting_id"]) if previous is not None and previous["posting_id"] else ""
         if anchor_id:
             if stable and stable != anchor_id:
-                raise WorkflowError("preserved posting alias conflict")
+                raise PostingIdentityConflict("preserved posting alias conflict; explicit reconciliation required",
+                                              canonical_url=row["canonical_url"], posting_ids=(stable, anchor_id))
             stable = anchor_id
         if known is not None:
             if stable and stable != known[0]:
-                raise WorkflowError("posting alias conflict; explicit reconciliation required")
+                raise PostingIdentityConflict("posting alias conflict; explicit reconciliation required",
+                                              canonical_url=row["canonical_url"], posting_ids=(stable, str(known[0])))
             stable = str(known[0])
         stable = stable or identity
         canonical = canonical_posting_url(row["canonical_url"])
+        self._require_reconciled_identity(row, posting_identity=stable)
         collision = self.connection.execute(
-            "SELECT 1 FROM workflow_posting_urls WHERE canonical_url=? AND posting_id!=?", (canonical, stable),
+            "SELECT posting_id FROM workflow_posting_urls WHERE canonical_url=? AND posting_id!=?", (canonical, stable),
         ).fetchone()
         if collision is not None:
-            raise WorkflowError("posting URL has conflicting identities; explicit reconciliation required")
+            raise PostingIdentityConflict("posting URL has conflicting identities; explicit reconciliation required",
+                                          canonical_url=canonical, posting_ids=(stable, str(collision[0])))
         self.connection.execute(
             "INSERT OR IGNORE INTO workflow_posting_id_aliases VALUES (?, ?)", (identity, stable),
         )
@@ -440,13 +474,83 @@ class WorkflowStore:
                     "SELECT posting_id FROM workflow_posting_urls WHERE canonical_url=? AND posting_id!=?", (alias, stable),
                 ).fetchone()
                 if collision is not None:
-                    raise WorkflowError("preserved posting URL alias conflict")
+                    raise PostingIdentityConflict("preserved posting URL alias conflict; explicit reconciliation required",
+                                                  canonical_url=alias, posting_ids=(stable, str(collision[0])))
                 self.connection.execute("INSERT OR IGNORE INTO workflow_posting_urls VALUES (?, ?)", (stable, alias))
         self.connection.execute(
             "UPDATE workflow_candidates SET posting_id=? WHERE run_id=? AND candidate_id=?",
             (stable, row["run_id"], row["candidate_id"]),
         )
         return stable
+
+    def _identity_conflicts(
+        self, row: sqlite3.Row, *, posting_identity: str = "", extra_url: str = "",
+    ) -> list[dict[str, str]]:
+        identities = {str(row["posting_id"]), posting_identity} - {""}
+        urls = {canonical_posting_url(url) for url in (row["canonical_url"], extra_url) if url}
+        for identity in identities:
+            urls.update(item[0] for item in self.connection.execute(
+                "SELECT canonical_url FROM workflow_posting_urls WHERE posting_id=?", (identity,),
+            ))
+        conditions = ["(m.run_id=? AND m.candidate_id=?)"]
+        parameters: list[str] = [row["run_id"], row["candidate_id"]]
+        for column, values in (("c.canonical_url", urls), ("p.posting_id", identities)):
+            if values:
+                conditions.append(column + " IN (" + ",".join("?" for _ in values) + ")")
+                parameters.extend(sorted(values))
+        return [dict(item) for item in self.connection.execute(
+            "SELECT DISTINCT c.canonical_url, c.reason FROM workflow_identity_conflicts c "
+            "JOIN workflow_identity_conflict_members m ON m.canonical_url=c.canonical_url "
+            "LEFT JOIN workflow_identity_conflict_postings p ON p.canonical_url=c.canonical_url WHERE "
+            + " OR ".join(conditions) + " ORDER BY c.canonical_url", parameters,
+        )]
+
+    def _require_reconciled_identity(
+        self, row: sqlite3.Row, *, posting_identity: str = "", extra_url: str = "",
+    ) -> None:
+        conflicts = self._identity_conflicts(row, posting_identity=posting_identity, extra_url=extra_url)
+        if conflicts:
+            raise PostingIdentityConflict("posting identity requires explicit reconciliation",
+                                          canonical_url=conflicts[0]["canonical_url"],
+                                          posting_ids=(str(row["posting_id"]), posting_identity))
+
+    def _defer_identity_conflict(self, row: sqlite3.Row, conflict: PostingIdentityConflict) -> None:
+        """Keep the original rows and deny new actions for both sides of a collision."""
+        members: list[tuple[str, str, str]] = []
+        identities = set(conflict.posting_ids)
+        urls = {conflict.canonical_url}
+        for member in self.connection.execute("SELECT * FROM workflow_candidates").fetchall():
+            same_candidate = (member["run_id"], member["candidate_id"]) == (row["run_id"], row["candidate_id"])
+            same_url = bool(member["canonical_url"]) and canonical_posting_url(member["canonical_url"]) == conflict.canonical_url
+            if not (same_candidate or same_url or member["posting_id"] in conflict.posting_ids):
+                continue
+            # A proposed digest is denial evidence, never an identity assignment
+            # or an alias linking these otherwise distinct historical rows.
+            identity = str(member["posting_id"])
+            if not identity and all(member[key] for key in ("company", "title", "canonical_url")):
+                identity = posting_id(employer=member["company"], role=member["title"],
+                                      canonical_url=member["canonical_url"], requisition_id=member["requisition_id"])
+            members.append((member["run_id"], member["candidate_id"], identity))
+            if identity:
+                identities.add(identity)
+            if member["canonical_url"]:
+                urls.add(canonical_posting_url(member["canonical_url"]))
+            metadata = json.loads(member["posting_metadata_json"])
+            aliases = list(metadata.get("posting_url_aliases") or [])
+            if metadata.get("posting_identity_anchor"):
+                aliases.append(metadata["posting_identity_anchor"]["canonical_url"])
+            urls.update(canonical_posting_url(canonicalize_url(alias)) for alias in aliases)
+        for identity in identities:
+            urls.update(item[0] for item in self.connection.execute(
+                "SELECT canonical_url FROM workflow_posting_urls WHERE posting_id=?", (identity,),
+            ))
+        for url in urls:
+            self.connection.execute("INSERT OR IGNORE INTO workflow_identity_conflicts VALUES (?, ?, ?)",
+                                    (url, str(conflict), _now()))
+            self.connection.executemany("INSERT OR IGNORE INTO workflow_identity_conflict_members VALUES (?, ?, ?, ?)",
+                                        [(url, *member) for member in members])
+            self.connection.executemany("INSERT OR IGNORE INTO workflow_identity_conflict_postings VALUES (?, ?)",
+                                        [(url, identity) for identity in identities])
 
     def _ensure_attempt(
         self, row: sqlite3.Row, approval_id: str, bindings: dict[str, Any], *, when: str | None = None,
@@ -475,7 +579,15 @@ class WorkflowStore:
                 raise WorkflowError("unsupported tracker history schema")
             return
         for row in self.connection.execute("SELECT * FROM workflow_candidates").fetchall():
-            self._bind_posting_identity(row)
+            self.connection.execute("SAVEPOINT history_identity")
+            try:
+                self._bind_posting_identity(row, previous=row if row["posting_id"] else None)
+            except PostingIdentityConflict as conflict:
+                self.connection.execute("ROLLBACK TO history_identity")
+                self.connection.execute("RELEASE history_identity")
+                self._defer_identity_conflict(row, conflict)
+            else:
+                self.connection.execute("RELEASE history_identity")
         for approval in self.connection.execute("SELECT * FROM workflow_approvals").fetchall():
             bindings = json.loads(approval["bindings_json"])
             for candidate_id in json.loads(approval["candidate_ids_json"]):
@@ -536,14 +648,15 @@ class WorkflowStore:
                 "WHERE posting_id=? ORDER BY legacy_requisition_id", (row["posting_id"],),
             )],
             "attempts": attempts,
+            "identity_conflicts": self._identity_conflicts(row),
         }
 
     def _enqueue_tracker(self, run_id: str, candidate_id: str, event_kind: str) -> None:
         from applypilot.tracker.projection import event_digest
 
         payload = self._history_payload(run_id, candidate_id)
-        if not payload["posting_id"]:
-            return  # Incomplete discovery leads remain explicitly deferred.
+        if not payload["posting_id"] or payload["identity_conflicts"]:
+            return  # Incomplete or ambiguous history is deferred before creating an event.
         encoded = _json(payload)
         previous_candidate = self.connection.execute(
             "SELECT payload_json FROM workflow_tracker_outbox WHERE run_id=? AND candidate_id=? ORDER BY sequence DESC LIMIT 1",
@@ -568,7 +681,11 @@ class WorkflowStore:
         """Replay after canonical commit; a tracker failure cannot erase a receipt."""
         from applypilot.tracker.projection import project_workflow
 
-        return project_workflow(self, tracker)
+        result = project_workflow(self, tracker)
+        result["deferred_identity_candidates"] = self.connection.execute(
+            "SELECT COUNT(*) FROM (SELECT DISTINCT run_id, candidate_id FROM workflow_identity_conflict_members)",
+        ).fetchone()[0]
+        return result
 
     def candidate_history(self, run_id: str, candidate_id: str) -> dict[str, Any]:
         """Return IDs, stages and receipt references without answer/event transcripts."""
@@ -590,11 +707,13 @@ class WorkflowStore:
         """Record an explicitly corrected URL without changing any approval binding."""
         row = self._candidate(run_id, candidate_id)
         alias = canonicalize_url(alias_url)  # Preserve the workflow's public URL boundary.
+        self._require_reconciled_identity(row, extra_url=alias)
         if not row["posting_id"]:
             raise WorkflowError("posting alias requires a complete posting identity")
         identity = posting_id(
             employer=row["company"], role=row["title"], requisition_id=row["requisition_id"], canonical_url=alias,
         )
+        self._require_reconciled_identity(row, posting_identity=identity, extra_url=alias)
         with self.connection:
             collision = self.connection.execute(
                 "SELECT 1 FROM workflow_posting_urls WHERE canonical_url=? AND posting_id!=?",
@@ -618,6 +737,7 @@ class WorkflowStore:
         return str(row["posting_id"])
 
     def _submission_for_posting(self, row: sqlite3.Row) -> sqlite3.Row | None:
+        self._require_reconciled_identity(row)
         return self.connection.execute(
             "SELECT * FROM workflow_attempts WHERE posting_id=? AND status NOT IN ('approved', 'invalidated') "
             "ORDER BY created_at LIMIT 1",
@@ -634,6 +754,7 @@ class WorkflowStore:
         exact job and approval. Pending, unreserved approvals are invalidated.
         """
         row = self._candidate(run_id, candidate_id)
+        self._require_reconciled_identity(row)
         if row["requisition_id"] != legacy_requisition_id or not requisition_id.strip() or requisition_id == legacy_requisition_id:
             raise WorkflowError("legacy requisition correction requires the exact old ID and a different nonempty ID")
         stable = str(row["posting_id"])
@@ -642,6 +763,7 @@ class WorkflowStore:
         identity = posting_id(
             employer=row["company"], role=row["title"], canonical_url=row["canonical_url"], requisition_id=requisition_id,
         )
+        self._require_reconciled_identity(row, posting_identity=identity)
         known = self.connection.execute(
             "SELECT posting_id FROM workflow_posting_id_aliases WHERE alias_id=?", (identity,),
         ).fetchone()
@@ -1176,10 +1298,15 @@ class WorkflowStore:
         actionable = next_action not in {
             "retain_closed_history", "retain_expired_history", "refresh_release", "review_application_destination",
         }
+        if self._identity_conflicts(row):
+            if actionable:
+                next_action = "reconcile_posting_identity"
+            actionable = False
         return {"deadline": asdict(deadline), "deadline_label": deadline.label(),
                 "next_action": next_action, "actionable": actionable}
 
     def _require_actionable_posting(self, row: sqlite3.Row) -> None:
+        self._require_reconciled_identity(row)
         timing = self._posting_timing(row)
         if not timing["actionable"]:
             raise WorkflowError("posting requires review before a new action: " + timing["next_action"])
@@ -1816,9 +1943,64 @@ class WorkflowStore:
             "posting_id": row["posting_id"],
             "stage": history["stage"],
             "attempts": history["attempts"],
+            "identity_conflicts": history["identity_conflicts"],
             "metadata": json.loads(row["posting_metadata_json"]),
             **self._posting_timing(row),
         }
+
+    def can_retry_failed_preparation(self, url: str) -> bool:
+        """Deny retry whenever canonical history contains saved work or authority.
+
+        This read-only predicate grants no browser or submission permission. It
+        only distinguishes an untouched lead from a previous preparation.
+        """
+        try:
+            urls = {canonical_posting_url(canonicalize_url(url))}
+            identities: set[str] = set()
+            candidates = self.connection.execute("SELECT * FROM workflow_candidates").fetchall()
+            links = self.connection.execute("SELECT * FROM workflow_posting_urls").fetchall()
+            while True:
+                before = (len(urls), len(identities))
+                for link in links:
+                    if link["canonical_url"] in urls or link["posting_id"] in identities:
+                        urls.add(link["canonical_url"])
+                        identities.add(link["posting_id"])
+                for row in candidates:
+                    if row["canonical_url"] and canonical_posting_url(row["canonical_url"]) in urls and row["posting_id"]:
+                        identities.add(row["posting_id"])
+                if before == (len(urls), len(identities)):
+                    break
+            if any(item[0] in urls for item in self.connection.execute("SELECT canonical_url FROM workflow_identity_conflicts")):
+                return False
+            if any(item[0] in identities for item in self.connection.execute("SELECT posting_id FROM workflow_identity_conflict_postings")):
+                return False
+            selected = {(row["run_id"], row["candidate_id"]) for row in candidates
+                        if (row["posting_id"] and row["posting_id"] in identities)
+                        or (row["canonical_url"] and canonical_posting_url(row["canonical_url"]) in urls)}
+            for row in candidates:
+                if (row["run_id"], row["candidate_id"]) not in selected:
+                    continue
+                if (row["record_type"] != "discovery_lead" or row["state"] not in {"discovered", "review_required", "eligible", "verified"}
+                        or row["material_digest"] or row["form_review_digest"] or row["form_review_generation"]
+                        or row["outcome"] or row["evidence_path"] or json.loads(row["material_paths_json"])
+                        or json.loads(row["form_review_json"]) or json.loads(row["form_action_policy_json"])):
+                    return False
+            for approval in self.connection.execute("SELECT run_id,candidate_ids_json FROM workflow_approvals"):
+                if any((approval["run_id"], candidate) in selected for candidate in json.loads(approval["candidate_ids_json"])):
+                    return False
+            for attempt in self.connection.execute("SELECT run_id,candidate_id,posting_id FROM workflow_attempts"):
+                if (attempt["run_id"], attempt["candidate_id"]) in selected or (attempt["posting_id"] and attempt["posting_id"] in identities):
+                    return False
+            for outcome in self.connection.execute("SELECT canonical_url,run_id,candidate_id FROM workflow_submission_registry"):
+                if ((outcome["run_id"], outcome["candidate_id"]) in selected
+                        or canonical_posting_url(outcome["canonical_url"]) in urls):
+                    return False
+            for event in self.connection.execute("SELECT run_id,candidate_id,event_type FROM workflow_events"):
+                if (event["run_id"], event["candidate_id"]) in selected and event["event_type"] not in {"eligibility", "freshness", "ranking"}:
+                    return False
+            return not any(self._legacy_outcome_for_url(value) for value in urls)
+        except (WorkflowError, ValueError, TypeError, sqlite3.Error, OSError):
+            return False  # Unreadable or invalid history cannot authorize a retry.
 
     def record_autopilot_preparation(
         self, *, run_dir: Path, candidate: dict[str, Any], output: dict[str, Any],
