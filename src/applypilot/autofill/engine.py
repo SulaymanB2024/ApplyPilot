@@ -19,6 +19,7 @@ from typing import Any
 from .labels import LABEL_RESOLVER_JS
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
 from .adapters import adapter_for_url
+from .bindings import FrameBindings
 from .combobox import committed_value as committed_combobox_value
 from .combobox import committed_values as committed_combobox_values
 from .equivalents import one_offered
@@ -329,6 +330,8 @@ class AutofillEngine:
         self._combobox_options: dict[tuple[int, str, str], tuple[str, ...]] = {}
         # Typeahead-shaped controls that showed a short static list before any typing.
         self._static_choices: set[tuple[int, str]] = set()
+        self._frame_bindings = FrameBindings(page)
+        self._frame_contexts: dict[int, Any] = {}
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -336,6 +339,14 @@ class AutofillEngine:
         self.discovery_errors = []
         self.discovery_gates = []
         for index, frame in enumerate(self.page.frames):
+            context = self._frame_bindings.capture_frame(frame)
+            if self._frame_contexts.get(index) is not context:
+                # Provider choices and committed location tokens belong to the
+                # document that supplied them, even when its URL is reused.
+                self._combobox_options = {key: value for key, value in self._combobox_options.items() if key[0] != index}
+                self._static_choices = {key for key in self._static_choices if key[0] != index}
+                self._location_bindings = {key: value for key, value in self._location_bindings.items() if key[0] != index}
+                self._frame_contexts[index] = context
             try:
                 if not self._frame_chain_visible(frame):
                     continue
@@ -351,8 +362,11 @@ class AutofillEngine:
             except Exception:  # inaccessible or detached cross-origin frame
                 self.discovery_errors.append(f"frame_{index}_unavailable")
                 continue
-            fields.extend(FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields)
-        return [replace(field, control_type="custom-dropdown")
+            discovered = [FieldState.from_dict(item, frame_url=frame.url, frame_index=index) for item in raw_fields]
+            for field in discovered:
+                self._frame_bindings.bind(field, context)
+            fields.extend(discovered)
+        return [self._copy_field(field, control_type="custom-dropdown")
                 if field.control_type == "location-autocomplete"
                 and (field.frame_index, field.stable_key or field.field_id) in self._static_choices else field
                 for field in fields]
@@ -374,7 +388,7 @@ class AutofillEngine:
                 options = self._combobox_options[key]
                 if 0 < len(options) <= _STATIC_CHOICES_MAX:
                     self._static_choices.add((field.frame_index, field.stable_key or field.field_id))
-                    field = replace(field, control_type="custom-dropdown", options=options)
+                    field = self._copy_field(field, control_type="custom-dropdown", options=options)
                 enriched.append(field)
                 continue
             if field.control_type not in ("custom-dropdown", "multi-select") or field.options:
@@ -390,8 +404,17 @@ class AutofillEngine:
                 except Exception:
                     self._combobox_options[key] = ()
             options = self._combobox_options[key]
-            enriched.append(replace(field, options=options))
+            enriched.append(self._copy_field(field, options=options))
         return enriched
+
+    def _copy_field(self, field: FieldState, **changes: Any) -> FieldState:
+        copied = replace(field, **changes)
+        self._frame_bindings.inherit(field, copied)
+        return copied
+
+    def same_context(self, original: FieldState, current: FieldState) -> bool:
+        """Require both observations to belong to the same retained document."""
+        return self._frame_bindings.same_context(original, current)
 
     @staticmethod
     def _frame_chain_visible(frame: Any) -> bool:
@@ -490,7 +513,7 @@ class AutofillEngine:
         frame = self.page.frames[field.frame_index]
         if frame.url != field.frame_url:
             raise ValueError("frame navigated after discovery")
-        return frame
+        return self._frame_bindings.validate_resolution(field, frame)
 
     def _write(self, field: FieldState, value: Any) -> FieldAction:
         try:
@@ -502,6 +525,9 @@ class AutofillEngine:
                 action = adapter.write(self, field, value)
                 if action is not None:
                     return action
+                # A gate can yield to navigation even when this control falls
+                # back to the generic writer instead of an adapter write.
+                frame = self._frame(field)
             if field.control_type == "file":
                 if self._is_resume_parse_input(field):
                     return FieldAction(field, FieldStatus.SKIPPED, "resume_parse_input", expected=value)
@@ -678,6 +704,7 @@ class AutofillEngine:
                 self._scroll_to_field(frame, field.selector)
                 if await_render:
                     self._await_native_render(frame)
+            frame = self._frame(field)
             result = frame.evaluate(_READ_SCRIPT, [field.selector])
             if field.control_type == "file":
                 observed = result.get("files", [])

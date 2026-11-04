@@ -863,6 +863,8 @@ class FormAssistant:
                     current = current_by_key.get((old.frame_index, old.stable_key or old.field_id))
                     if current is None:
                         audit = FieldAction(old, FieldStatus.FAILED, "control_unavailable_after_other_writes", expected)
+                    elif not engine.same_context(old, current):
+                        audit = FieldAction(old, FieldStatus.FAILED, "control_context_changed_after_other_writes", expected)
                     elif semantics(old) != semantics(current):
                         audit = FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected)
                     else:
