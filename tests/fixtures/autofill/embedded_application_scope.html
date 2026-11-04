@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only. -->
+<html><head><meta charset="utf-8"><title>Fictional employer careers page</title>
+<link rel="icon" href="data:,"></head><body>
+<header>
+  <label id="site-country-label" for="site-country">United States.Choose your country</label>
+  <div>
+    <button type="button" id="site-country" role="combobox" aria-labelledby="site-country-label"
+            aria-controls="site-options" aria-expanded="false">United States</button>
+    <ul id="site-options" role="listbox" hidden>
+      <li role="option">United States</li><li role="option">Canada</li>
+    </ul>
+  </div>
+</header>
+<main id="__next"><!--APPLICATION_FRAMES--></main>
+<script>
+window.sitePickerEvents = [];
+const picker = document.querySelector('#site-country');
+const menu = document.querySelector('#site-options');
+function openPicker(event) {
+  window.sitePickerEvents.push(event.type + ':' + (event.key || ''));
+  menu.hidden = false; picker.setAttribute('aria-expanded', 'true');
+  // A normal native timer reproduces a site-navigation render that removes
+  // the embedded application while option enumeration is still in progress.
+  if (__REMOVE_ON_OPEN__) setTimeout(() => document.querySelector('#__next')?.remove(), 20);
+}
+picker.addEventListener('click', openPicker);
+picker.addEventListener('keydown', event => {
+  if (event.key === 'ArrowDown') openPicker(event);
+  if (event.key === 'Escape') { menu.hidden = true; picker.setAttribute('aria-expanded', 'false'); }
+});
+</script></body></html>
