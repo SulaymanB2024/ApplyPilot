@@ -283,3 +283,12 @@ raise SystemExit(module.run_cycle(time.time() + 20, descriptor, folder))
             pytest.fail("orphan STOP left a TERM-resistant descendant alive")
     finally:
         overnight.stop_child(leader)
+
+
+def test_status_does_not_report_dead_worker_as_running(tmp_path):
+    folder = session(tmp_path)
+    (tmp_path / "overnight.lock").touch()
+    overnight.write_json(folder / "status.json", {"status": "running", "pid": -1, "child_pid": None})
+    assert overnight.session_status(folder)["status"] == "interrupted"
+    # Reading status does not rewrite historical progress.
+    assert json.loads((folder / "status.json").read_text())["status"] == "running"

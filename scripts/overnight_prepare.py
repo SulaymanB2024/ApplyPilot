@@ -59,6 +59,35 @@ def child_environment(app_dir: Path) -> dict[str, str]:
     return env
 
 
+def session_status(session: Path) -> dict[str, Any]:
+    state = json.loads((session / "status.json").read_text())
+    if state.get("status") in {"finished", "failed", "stopped"}:
+        return state
+
+    def alive(pid: Any) -> bool:
+        if not isinstance(pid, int) or pid <= 0:
+            return False
+        try:
+            os.kill(pid, 0)
+            return True
+        except ProcessLookupError:
+            return False
+
+    if not alive(state.get("pid")):
+        options = json.loads((session / "session.json").read_text())
+        descriptor = os.open(Path(options["app_dir"]) / "overnight.lock", os.O_RDWR)
+        try:
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                active = False
+            except BlockingIOError:
+                active = alive(state.get("child_pid"))
+        finally:
+            os.close(descriptor)
+        state["status"] = "supervisor_missing_child_active" if active else "interrupted"
+    return state
+
+
 def stop_child(child: subprocess.Popen) -> None:
     try:
         os.killpg(child.pid, signal.SIGTERM)
@@ -275,7 +304,7 @@ def main() -> int:
         return supervise(args.session)
     if args.command == "stop":
         (args.session / "STOP").touch(mode=0o600)
-    print((args.session / "status.json").read_text())
+    print(json.dumps(session_status(args.session), sort_keys=True))
     return 0
 
 
