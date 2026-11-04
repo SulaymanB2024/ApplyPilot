@@ -297,7 +297,11 @@ def rules_baseline(control: FieldControl) -> SlotPrediction:
             and not re.search(r"\b(?:education|school|university|employment|experience|work history|employer|phone)\b",
                               " ".join((control.section_heading, control.name, control.control_id)), re.I):
         return SlotPrediction("contact.country", 0.95)
-    if re.fullmatch(r"(?:current|present|most recent|last)(?:\s*(?:/|or)\s*(?:last|most recent|previous))? "
+    # Some renderers repeat one label around required markers. Only two
+    # identical current-employer questions qualify; keep every other word.
+    company_label = re.sub(r"[\s*:✱]+", " ", control.label.casefold()).strip()
+    repeated_company = re.fullmatch(r"(?P<label>(?:current|present) (?:company|employer)(?: name)?) (?P=label)", company_label)
+    if repeated_company or re.fullmatch(r"(?:current|present|most recent|last)(?:\s*(?:/|or)\s*(?:last|most recent|previous))? "
                     r"(?:company|employer)(?: name)?[ *:✱]*", control.label.strip(), re.I) or (
         re.search(r"(?:^|:\s*)(?:company|employer)(?: name)?[ *:✱]*$", control.label.strip(), re.I)
         and re.search(r"\b(?:employment|experience|work history)\b",
