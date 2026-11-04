@@ -205,7 +205,7 @@ def render_html(queue: Mapping[str, Any]) -> str:
 {approval}</article>''')
     empty = "<p>No pending jobs with current saved plans.</p>" if not cards else ""
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ApplyPilot review queue</title><style>body{{font:16px/1.5 system-ui,sans-serif;max-width:960px;margin:auto;padding:2rem;color:#18202a;background:#f5f7fa}}article{{background:white;border:1px solid #ccd4dd;border-radius:8px;padding:1.25rem;margin:1rem 0}}code,pre{{white-space:pre-wrap;overflow-wrap:anywhere}}.counts{{font-weight:600}}a{{color:#0645ad}}</style></head>
+<title>ApplyPilot review queue</title><style>body{{font:16px/1.5 system-ui,sans-serif;max-width:960px;margin:auto;padding:2rem;color:#18202a;background:#f5f7fa;overflow-wrap:anywhere}}article{{background:white;border:1px solid #ccd4dd;border-radius:8px;padding:1.25rem;margin:1rem 0}}code,pre{{white-space:pre-wrap;overflow-wrap:anywhere}}.counts{{font-weight:600}}a{{color:#0645ad}}</style></head>
 <body><h1>ApplyPilot review queue</h1><p>Read-only review artifact. Approval remains bound to each job and plan digest.</p>{empty}{''.join(cards)}</body></html>'''
 
 
