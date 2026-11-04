@@ -26,10 +26,18 @@ unavailable, the procedure stops; there is no substitute. The sources are exactl
   lowercase 40-hex commit supplied by the producer.
 
 Both fixed feeds and their immutable structured source paths were recorded by the earlier availability check. The
-producer includes a source row if and only if its authoritative structured-feed fields have `active == true` and
-`is_visible == true`, as already observed by the producer. Each input posting has exactly `employer`, `title`, `url`,
-`source_repo`, and `source_commit`. The top-level JSON has exactly `sources` (the two repo/commit pins) and `postings`.
-There is no personal-fit, US, location, or other discretionary filtering.
+producer first retains a private raw source projection containing a source row if and only if its authoritative
+structured-feed fields have `active == true` and `is_visible == true`, as already observed by the producer. The
+normalized candidate pool supplied to the draw then contains all and only rows from that projection whose observed
+URL is accepted by the fixed `canonical_url` eligibility rules below. It preserves each accepted observed URL and
+applies no prior-corpus exclusion at this producer stage. The curator independently verifies this exact subset
+against the complete raw projection before the draw. Ineligible URLs remain in the raw projection; the draw itself
+rejects any such URL rather than silently skipping it.
+
+Each input posting has exactly `employer`, `title`, `url`, `source_repo`, and `source_commit`. The normalized pool's
+top-level JSON has exactly `sources` (the two repo/commit pins) and `postings`. There is no personal-fit, US, location,
+or other discretionary filtering. This two-stage description clarifies the existing URL eligibility rule; it does
+not change source pins, eligibility, prior exclusions, or selection.
 
 ## Curator exclusions
 
