@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -295,14 +296,34 @@ def test_preserved_identity_applies_a_hold_without_weakening_an_exact_url_match(
     store.close()
 
 
-@pytest.mark.parametrize("defect", ["missing", "unreadable"])
+@pytest.mark.parametrize("defect", ["missing", "unreadable", "empty", "schema_less", "incomplete_schema"])
 def test_final_material_guard_does_not_recreate_missing_or_unreadable_history(tmp_path, defect):
     path = tmp_path / "workflow.sqlite3"
     if defect == "unreadable":
         path.write_bytes(b"not a sqlite database")
+    elif defect == "empty":
+        path.touch()
+    elif defect == "schema_less":
+        with sqlite3.connect(path) as connection:
+            connection.execute("CREATE TABLE unrelated (value TEXT)")
+    elif defect == "incomplete_schema":
+        with WorkflowStore(path) as store:
+            store.connection.execute("DROP TABLE workflow_events")
     before = path.read_bytes() if path.exists() else None
     assert material_review_reason(tmp_path, Posting("fixture", "Example", "Role", URL), {}) == "material_review_state_unavailable"
     assert (path.read_bytes() if path.exists() else None) == before
+
+
+def test_existing_history_final_read_cannot_bootstrap_or_write(tmp_path):
+    path = tmp_path / "workflow.sqlite3"
+    with WorkflowStore(path):
+        pass
+    before = path.read_bytes()
+    assert material_review_reason(tmp_path, Posting("fixture", "Example", "Role", URL), {}) is None
+    with WorkflowStore(path, read_only=True) as store:
+        with pytest.raises(sqlite3.OperationalError, match="readonly"):
+            store.connection.execute("INSERT INTO workflow_meta VALUES ('forbidden', 'write')")
+    assert path.read_bytes() == before
 
 
 def test_confirm_materials_cli_requires_explicit_contents_review_before_bootstrap(monkeypatch):

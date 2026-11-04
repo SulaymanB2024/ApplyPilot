@@ -119,18 +119,43 @@ class PostingIdentityConflict(WorkflowError):
 class WorkflowStore(MaterialReviewMixin):
     """Transactional candidate, approval, and outcome store."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, read_only: bool = False) -> None:
         self.path = path.resolve()
-        self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.connection = sqlite3.connect(self.path)
+        if read_only:
+            self.connection = sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True)
+        else:
+            self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            self.connection = sqlite3.connect(self.path)
         self.connection.row_factory = sqlite3.Row
         try:
             self.connection.execute("PRAGMA foreign_keys = ON")
-            self.connection.execute("PRAGMA journal_mode = WAL")
-            self._initialize()
+            if read_only:
+                self._require_existing_schema()
+            else:
+                self.connection.execute("PRAGMA journal_mode = WAL")
+                self._initialize()
         except BaseException:
             self.connection.close()  # Closing rolls back an unfinished migration.
             raise
+
+    def _require_existing_schema(self) -> None:
+        """Validate existing history without creating tables or running migrations."""
+        existing = self.connection.execute(
+            "SELECT value FROM workflow_meta WHERE key='schema_version'"
+        ).fetchone()
+        if existing is None or existing["value"] != WORKFLOW_SCHEMA_VERSION:
+            raise WorkflowError("existing workflow history requires initialization or reconciliation")
+        required = {
+            "workflow_meta", "workflow_runs", "workflow_candidates", "workflow_approvals",
+            "workflow_submission_registry", "workflow_campaigns", "workflow_campaign_entries",
+            "workflow_campaign_replacements", "workflow_events", "workflow_posting_id_aliases",
+            "workflow_posting_urls", "workflow_requisition_corrections", "workflow_identity_conflicts",
+            "workflow_identity_conflict_members", "workflow_identity_conflict_postings",
+            "workflow_attempts", "workflow_tracker_outbox",
+        }
+        present = {row[0] for row in self.connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if not required <= present:
+            raise WorkflowError("existing workflow history schema is incomplete")
 
     def close(self) -> None:
         self.connection.close()
