@@ -204,7 +204,7 @@ try:
    except RuntimeError as exc: assert 'outside the frozen' in str(exc)
    else: raise AssertionError('unguarded native write executed')
    assert page.locator('#name').input_value()==''
-   output=FormAssistant().run(page,profile,JobContext(url,title='Fictional fixture'),settings=AutofillSettings(dry_run=False))
+   output=FormAssistant().run(page,profile,JobContext(url,title='Fictional fixture',employer='Fictional employer'),settings=AutofillSettings(dry_run=False))
    assert page.locator('#name').input_value()==profile.contact.full_name
    assert any(a['status']=='filled' for a in output['final_audits'])
    files=AutofillEngine(page,AutofillSettings(dry_run=False,allow_file_uploads=True))

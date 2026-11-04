@@ -190,11 +190,12 @@ def application_url(url: str) -> tuple[str, str] | None:
 def source_candidates() -> list[dict[str, str]]:
     """Read immutable public Simplify revisions without personal-fit filtering."""
     jobs, seen = [], set()
+    from applypilot.employment import OpportunityKind, classify_opportunity
     for repository, revision in SOURCES:
         source = f"https://raw.githubusercontent.com/SimplifyJobs/{repository}/{revision}/.github/scripts/listings.json"
         with urlopen(source, timeout=30) as response:
-            body = response.read(8 * 1024**2 + 1)
-        require(len(body) <= 8 * 1024**2, "public Simplify source exceeds the bounded reader")
+            body = response.read(16 * 1024**2 + 1)
+        require(len(body) <= 16 * 1024**2, "public Simplify source exceeds the bounded reader")
         rows = json.loads(body)
         require(isinstance(rows, list), "unexpected Simplify listing schema")
         for row in rows:
@@ -205,6 +206,8 @@ def source_candidates() -> list[dict[str, str]]:
             company, title = str(row.get("company_name") or "").strip(), str(row.get("title") or "").strip()
             if not resolved or not company or not title or resolved[1] in seen:
                 continue
+            if classify_opportunity(title=title, description="", official_url=resolved[1]).kind is not OpportunityKind.POSTED_EMPLOYMENT:
+                continue
             seen.add(resolved[1])
             locations = row.get("locations") or []
             jobs.append({"ats": resolved[0], "url": resolved[1], "original_url": original,
@@ -212,6 +215,27 @@ def source_candidates() -> list[dict[str, str]]:
                          "location": "; ".join(map(str, locations)) if isinstance(locations, list) else str(locations),
                          "source": source, "source_revision": revision})
     return sorted(jobs, key=lambda job: (job["company"].casefold(), job["title"].casefold(), job["url"]))
+
+
+def supplied_candidates(path: Path) -> list[dict[str, str]]:
+    """Accept only the public job fields of an already reviewed nine-role draw."""
+    from applypilot.employment import OpportunityKind, classify_opportunity
+    rows = read_json(path)
+    keys = {"ats", "url", "original_url", "title", "company", "location", "source"}
+    require(isinstance(rows, list) and len(rows) == 9, "candidate input must contain exactly nine public jobs")
+    for row in rows:
+        require(isinstance(row, dict) and set(row) == keys and all(isinstance(value, str) for value in row.values()),
+                "candidate input may contain public job fields only")
+        resolved = application_url(row["url"])
+        require(resolved == (row["ats"], row["url"]) and row["title"].strip() and row["company"].strip(),
+                "candidate application identity is unsupported")
+        require(urlsplit(row["source"]).scheme in {"http", "https"}, "candidate source is not public")
+        require(classify_opportunity(title=row["title"], description="", official_url=row["url"]).kind
+                is OpportunityKind.POSTED_EMPLOYMENT, "candidate is not a product-classified posted role")
+    require(Counter(row["ats"] for row in rows) == Counter({ats: 3 for ats in ATS}), "candidate draw must cover three roles per ATS")
+    require(len({row["company"].casefold() for row in rows}) == len({row["url"] for row in rows}) == 9,
+            "candidate draw repeats an employer or application")
+    return rows
 
 
 def choose_candidates(jobs: list[dict[str, str]], *, per_ats: int = 8) -> list[dict[str, str]]:
@@ -281,6 +305,7 @@ import json, os, re, time
 from applypilot.autopilot import runtime
 from applypilot.autofill import AutofillEngine, AutofillSettings
 from applypilot.copilot.service import detect_account_gate
+from applypilot.employment import OpportunityKind, classify_opportunity
 from applypilot.identity import canonical_posting_url
 from playwright.sync_api import Error
 rows=[]; selected=[]; companies=set(); counts={"greenhouse":0,"lever":0,"ashby":0}
@@ -299,7 +324,13 @@ for job in json.loads(os.environ["APPLYPILOT_PROBE_CANDIDATES"]):
    challenge=any(re.search(r"not a bot auto-applying|figure out the correct secret",field.label,re.I) for field in fields)
    valid=bool(response and response.status<400 and fields and contact and not gate and not engine.discovery_gates and not challenge)
    valid=valid and canonical_posting_url(job["url"])==canonical_posting_url(page.url)
-   text=page.locator("body").inner_text(timeout=5000) if valid else ""
+   body=page.locator("body").inner_text(timeout=5000) if valid else ""
+   normalize=lambda value: re.sub(r"[\W_]+"," ",value.casefold()).strip()
+   valid=valid and normalize(job["title"]) in normalize(body)
+   # Capture the source-bound public job record, not unrelated site footer copy.
+   text=f"{job['title']}\nCompany: {job['company']}\nLocation: {job['location']}\nSource: {job['source']}\nApplication: {job['url']}" if valid else ""
+   if valid:
+    valid=classify_opportunity(title=job["title"],description=text,official_url=page.url).kind is OpportunityKind.POSTED_EMPLOYMENT
    rows.append({"company":job["company"],"ats":job["ats"],"controls":len(fields),"accepted":valid,"gate":gate or engine.discovery_gates})
    if valid:
     selected.append({**job,"text":text[:100000]}); counts[job["ats"]]+=1; companies.add(job["company"].casefold())
@@ -555,7 +586,8 @@ def queue_proof(repo: Path, app_dir: Path, work: Path, event_dir: Path,
             "owned_descendants_remaining": len(descendants()), **readback}
 
 
-def run_proof(repo: Path, workspace: Path, revision: str, minutes: int) -> dict[str, Any]:
+def run_proof(repo: Path, workspace: Path, revision: str, minutes: int,
+              candidate_path: Path | None = None) -> dict[str, Any]:
     require(10 <= minutes <= 45, "finite proof must be10..45minutes")
     require(not workspace.exists(), "use a fresh owned Cloud workspace")
     workspace.mkdir(parents=True, mode=0o700)
@@ -570,7 +602,7 @@ def run_proof(repo: Path, workspace: Path, revision: str, minutes: int) -> dict[
     deadline = time.time() + minutes * 60
     snapshot_check(repo, revision, env)
     fixture = seed_fixture(repo, app_dir)
-    candidates = choose_candidates(source_candidates())
+    candidates = supplied_candidates(candidate_path) if candidate_path else choose_candidates(source_candidates())
     from cloud_preparation_guard import install_child_hook
     wrapper = importlib.import_module("run_cloud_hosted")
     with install_child_hook(repo, app_dir, event_dir, fixture_profile=fixture) as child_env:
@@ -610,8 +642,10 @@ def main() -> int:
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--source-revision", required=True)
     parser.add_argument("--minutes", type=int, default=35)
+    parser.add_argument("--candidates", type=Path, help="Nine public Simplify job records only; never applicant state.")
     args = parser.parse_args()
-    result = run_proof(Path(__file__).resolve().parents[1], args.workspace.resolve(), args.source_revision, args.minutes)
+    result = run_proof(Path(__file__).resolve().parents[1], args.workspace.resolve(), args.source_revision,
+                       args.minutes, args.candidates)
     print(json.dumps(result, sort_keys=True))
     return 0
 

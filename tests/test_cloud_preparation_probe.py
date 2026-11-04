@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import os
 import sqlite3
@@ -53,6 +54,62 @@ def test_missing_ats_cannot_be_presented_as_a_nine_role_draw():
     jobs = [{"ats": "lever", "company": str(index)} for index in range(10)]
     with pytest.raises(probe.ProbeFailure, match="fewer than three"):
         probe.choose_candidates(jobs)
+
+
+def _public_draw():
+    hosts = {"greenhouse": "job-boards.greenhouse.io", "lever": "jobs.lever.co", "ashby": "jobs.ashbyhq.com"}
+    def url(ats, index):
+        middle = "/jobs" if ats == "greenhouse" else ""
+        return f"https://{hosts[ats]}/{ats}-{index}{middle}/{index}"
+    return [
+        {"ats": ats, "company": f"{ats}-{index}", "title": "Software Engineer Intern",
+         "url": probe.application_url(url(ats, index))[1], "original_url": url(ats, index),
+         "location": "Remote", "source": "https://github.com/SimplifyJobs/Summer2027-Internships"}
+        for ats in probe.ATS for index in range(3)
+    ]
+
+
+def test_supplied_public_draw_preserves_all_nine_posting_identities(tmp_path):
+    rows = _public_draw()
+    path = tmp_path / "public-jobs.json"
+    path.write_text(json.dumps(rows))
+    assert probe.supplied_candidates(path) == rows
+
+
+@pytest.mark.parametrize("defect", ["private_field", "wrong_ats", "duplicate", "missing", "interest", "source"])
+def test_supplied_draw_rejects_private_state_and_non_job_replacements(tmp_path, defect):
+    rows = _public_draw()
+    if defect == "private_field":
+        rows[0]["profile_file"] = "/private/applicant/profile.json"
+    elif defect == "wrong_ats":
+        rows[0]["ats"] = "lever"
+    elif defect == "duplicate":
+        rows[1] = dict(rows[0])
+    elif defect == "missing":
+        rows.pop()
+    elif defect == "interest":
+        rows[0]["title"] = "General Interest Application"
+    else:
+        rows[0]["source"] = "/private/applicant/jobs.json"
+    path = tmp_path / "public-jobs.json"
+    path.write_text(json.dumps(rows))
+    with pytest.raises(probe.ProbeFailure):
+        probe.supplied_candidates(path)
+
+
+def test_public_interest_listing_does_not_displace_a_posted_role_before_draw(monkeypatch):
+    rows = [
+        {"active": True, "url": "https://job-boards.greenhouse.io/acme/jobs/1",
+         "company_name": "Acme", "title": "General Interest Application"},
+        {"active": True, "url": "https://job-boards.greenhouse.io/acme/jobs/2",
+         "company_name": "Acme", "title": "Software Engineer Intern"},
+    ]
+    monkeypatch.setattr(probe, "SOURCES", (("Summer2027-Internships", "fictional-test-revision"),))
+    monkeypatch.setattr(probe, "urlopen", lambda *args, **kwargs: io.BytesIO(json.dumps(rows).encode()))
+    chosen = probe.source_candidates()
+    assert [(row["company"], row["title"], row["url"]) for row in chosen] == [
+        ("Acme", "Software Engineer Intern", "https://job-boards.greenhouse.io/acme/jobs/2"),
+    ]
 
 
 def test_completed_checkpoint_cannot_be_counted_again_on_restart():
