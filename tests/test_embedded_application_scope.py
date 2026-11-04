@@ -276,3 +276,71 @@ def test_multiple_known_embedded_applications_hold_every_control_without_mutatio
         assert frame.locator("#app-name").input_value() == frame.locator("#app-email").input_value() == ""
     assert fill_guard.blocked_attempts(page) == 0
     context.close()
+
+
+def test_cached_scope_holds_an_outside_only_subset_and_direct_write(browser):
+    context, page, _requests = _open(browser, [APPLICATIONS[0]], destructive=False)
+    application = page.frames[1]
+    document = application.evaluate_handle("() => document")
+    engine = AutofillEngine(page, OPTIONS)
+    fields = engine.discover()
+    outside = next(field for field in fields if field.control_id == "site-country")
+
+    enriched = engine.enumerate_options([outside])
+    action = engine._write(outside, "Canada")
+
+    assert enriched == [outside]
+    assert page.evaluate("window.sitePickerEvents") == []
+    assert (action.status.value, action.reason) == ("needs_review", "outside_application_surface")
+    assert page.locator("#site-country").text_content() == "United States"
+    _assert_native_document(page, application, document)
+    assert fill_guard.blocked_attempts(page) == 0
+    context.close()
+
+
+def test_cached_scope_survives_anchor_removal_and_narrow_rediscovery(browser):
+    context, page, _requests = _open(browser, [APPLICATIONS[0]], destructive=False)
+    application = page.frames[1]
+    document = application.evaluate_handle("() => document")
+    engine = AutofillEngine(page, OPTIONS)
+    original = engine.discover()
+    outside = next(field for field in original if field.control_id == "site-country")
+    application.locator("#app-name, #app-email").evaluate_all("nodes => nodes.forEach(node => node.remove())")
+
+    rediscovered = engine.discover()
+    enriched = engine.enumerate_options(rediscovered)
+    action = engine._write(outside, "Canada")
+
+    assert [field.control_id for field in rediscovered] == ["site-country"]
+    assert enriched == rediscovered
+    assert page.evaluate("window.sitePickerEvents") == []
+    assert (action.status.value, action.reason) == ("needs_review", "outside_application_surface")
+    assert page.locator("#site-country").text_content() == "United States"
+    _assert_native_document(page, application, document)
+    assert fill_guard.blocked_attempts(page) == 0
+    context.close()
+
+
+def test_top_document_navigation_resets_scope_but_rejects_old_bound_fields(browser):
+    context, page, _requests = _open(browser, [APPLICATIONS[0]], destructive=False)
+    engine = AutofillEngine(page, OPTIONS)
+    old_fields = engine.discover()
+    old_outside = next(field for field in old_fields if field.control_id == "site-country")
+    old_document = page.main_frame.evaluate_handle("() => document")
+
+    page.goto("data:text/html,<label for='new-email'>Email</label><input id='new-email' type='email'>")
+    new_document = page.main_frame.evaluate_handle("() => document")
+    new_fields = engine.discover()
+    new_email = next(field for field in new_fields if field.control_id == "new-email")
+    action = engine._write(new_email, "morgan@example.test")
+    stale_action = engine._write(old_outside, "Canada")
+
+    with pytest.raises(Exception, match="context (?:was destroyed|with specified id)"):
+        old_document.evaluate("document => document === window.document")
+    assert page.main_frame.evaluate("current => current === document", new_document) is True
+    assert (action.status.value, action.reason) == ("filled", "verified_readback")
+    assert page.locator("#new-email").input_value() == "morgan@example.test"
+    assert stale_action.status.value == "failed"
+    assert stale_action.reason == "browser_error:ValueError"
+    assert fill_guard.blocked_attempts(page) == 0
+    context.close()
