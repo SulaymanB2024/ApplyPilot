@@ -91,6 +91,7 @@ def test_duplicate_supervisor_cannot_overlap(tmp_path):
 
 
 def test_child_watchdog_is_not_the_per_job_alarm(monkeypatch, tmp_path):
+    overnight.write_json(tmp_path / "session.json", {"mode": "prepare_only"})
     watchers = []
 
     class Thread:
@@ -192,6 +193,7 @@ def test_resource_probe_crossing_deadline_is_terminal(tmp_path, monkeypatch):
 
 
 def test_orphan_cycle_observes_stop_without_supervisor(tmp_path):
+    overnight.write_json(tmp_path / "session.json", {"mode": "prepare_only"})
     code = """
 import importlib.util, os, sys, time
 from pathlib import Path
@@ -246,6 +248,7 @@ time.sleep(0.2)
 
 
 def test_orphan_stop_cleans_term_resistant_descendant(tmp_path):
+    overnight.write_json(tmp_path / "session.json", {"mode": "prepare_only"})
     code = """
 import importlib.util, os, subprocess, sys, time
 from pathlib import Path

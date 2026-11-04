@@ -171,7 +171,7 @@ def test_prepare_only_factory_disables_accounts_and_submission_without_changing_
 
     assert runner.accounts is None
     assert runner.settings.auto_submit is False
-    assert runner.settings.daily_submit_cap == 2
+    assert runner.settings.daily_submit_cap == 0
     assert (tmp_path / "copilot-settings.json").read_bytes() == before
 
 

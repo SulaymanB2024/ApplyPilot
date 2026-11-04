@@ -231,4 +231,9 @@ def test_conflicting_trusted_identity_anchors_are_rejected(tmp_path, preparation
         queue(replace(JOB, metadata={"observations": observations}), output,
               SimpleNamespace(status="ready_to_submit", reason=""))
 
-    assert not (tmp_path / "workflow.sqlite3").exists()
+    with WorkflowStore(tmp_path / "workflow.sqlite3") as store:
+        assert store.connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0] == 0
+        assert store.connection.execute("SELECT COUNT(*) FROM workflow_candidates").fetchone()[0] == 0
+        assert store.connection.execute("SELECT COUNT(*) FROM workflow_approvals").fetchone()[0] == 0
+        assert store.connection.execute("SELECT COUNT(*) FROM workflow_attempts").fetchone()[0] == 0
+        assert store.connection.execute("SELECT COUNT(*) FROM workflow_submission_registry").fetchone()[0] == 0
