@@ -135,16 +135,30 @@ def test_employer_assembly_and_new_context_helpers_are_hashed_but_postfill_code_
     assert fill_path.fill_path_sha256(package) == after_preparation
 
 
-def test_running_pin_delegates_to_the_shared_explicit_app_dir_helper(tmp_path, monkeypatch):
+@pytest.mark.parametrize("flag", ["automatic_grounded_narratives", "automatic_employer_accounts"])
+def test_running_pin_reads_live_execution_opt_in_changes(tmp_path, monkeypatch, flag):
     from applypilot import config
 
-    calls = []
     monkeypatch.setattr(config, "APP_DIR", tmp_path)
-    monkeypatch.setattr(fill_path, "effective_fill_path_sha256", lambda app_dir: calls.append(app_dir) or "a" * 64)
-    fill_path.running_fill_path_sha256.cache_clear()
-    try:
-        assert fill_path.running_fill_path_sha256() == "a" * 64
-        assert fill_path.running_fill_path_sha256() == "a" * 64
-        assert calls == [tmp_path]
-    finally:
-        fill_path.running_fill_path_sha256.cache_clear()
+    before = fill_path.running_fill_path_sha256()
+    CopilotSettings(**{flag: True}).save(tmp_path)
+    after = fill_path.running_fill_path_sha256()
+    assert after != before
+    assert after == fill_path.effective_fill_path_sha256(tmp_path)
+
+
+def test_running_pin_reads_live_reviewed_account_policy_changes(tmp_path, monkeypatch):
+    from applypilot import config
+
+    monkeypatch.setattr(config, "APP_DIR", tmp_path)
+    document = policy_document()
+    save_policy(tmp_path, document)
+    before = fill_path.running_fill_path_sha256()
+    document["policies"]["workday:acme"]["sender_domains"] = ["changed.acme.com"]
+    save_policy(tmp_path, document)
+    after = fill_path.running_fill_path_sha256()
+    assert after != before
+    assert after == fill_path.effective_fill_path_sha256(tmp_path)
+    save_policy(tmp_path, {"schema_version": SCHEMA, "policies": {"workday:acme": {}}})
+    with pytest.raises(AccountError, match="verification_policy_unconfigured"):
+        fill_path.running_fill_path_sha256()

@@ -131,7 +131,15 @@ def _grounded_job_matches(plan_job: Any, job: Any) -> bool:
     try:
         context = JobContext(**{name: _value(job, name, item.default)
                                for name, item in JobContext.__dataclass_fields__.items()})
-        return (json.dumps(dict(plan_job), sort_keys=True, separators=(",", ":"))
+        saved = dict(plan_job)
+        if context.location is None or (isinstance(context.location, str) and not context.location.strip()):
+            # Filling may observe native location text absent from the current
+            # posting. Grounded prose is still rederived from current context;
+            # the saved location never supplies applicant or narrative facts.
+            if "location" not in saved or (saved["location"] is not None and not isinstance(saved["location"], str)):
+                return False
+            saved["location"] = context.location
+        return (json.dumps(saved, sort_keys=True, separators=(",", ":"))
                 == json.dumps(asdict(context), sort_keys=True, separators=(",", ":")))
     except (AttributeError, TypeError, ValueError):
         return False

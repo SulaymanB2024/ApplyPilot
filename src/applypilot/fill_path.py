@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -71,9 +70,8 @@ def effective_fill_path_sha256(
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-@lru_cache(maxsize=1)
 def running_fill_path_sha256() -> str:
-    """The fill-path hash of the build that is running now."""
+    """The running code and current execution policy, including live changes."""
     from applypilot import config
 
     return effective_fill_path_sha256(config.APP_DIR)

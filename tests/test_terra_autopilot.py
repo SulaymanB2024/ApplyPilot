@@ -135,14 +135,9 @@ def test_two_frames_with_the_same_css_selector_keep_distinct_identities(tmp_path
 
 def test_enabled_policy_changes_submission_qualification_pin(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "APP_DIR", tmp_path)
-    running_fill_path_sha256.cache_clear()
-    try:
-        without = running_fill_path_sha256()
-        (tmp_path / POLICY_FILENAME).write_text(TerraPolicy(enabled=True).model_dump_json())
-        running_fill_path_sha256.cache_clear()
-        assert running_fill_path_sha256() != without
-    finally:
-        running_fill_path_sha256.cache_clear()
+    without = running_fill_path_sha256()
+    (tmp_path / POLICY_FILENAME).write_text(TerraPolicy(enabled=True).model_dump_json())
+    assert running_fill_path_sha256() != without
 
 
 def test_runtime_factory_uses_the_configured_bridge_and_preserves_prepare_only(tmp_path, monkeypatch):
