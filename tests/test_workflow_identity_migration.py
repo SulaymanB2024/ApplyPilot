@@ -316,7 +316,7 @@ def test_failed_retry_rejects_conflicting_history_without_blocking_unrelated_uns
         assert store.can_retry_failed_preparation(INDEPENDENT_URL) is True
 
 
-@pytest.mark.parametrize("history", ["packet", "approval"])
+@pytest.mark.parametrize("history", ["packet", "approval", "approval_binding"])
 def test_failed_retry_rejects_saved_packets_and_surviving_approval_authority(tmp_path, history):
     store, run_dir = prepared_store(tmp_path)
     if history == "packet":
@@ -340,6 +340,12 @@ def test_failed_retry_rejects_saved_packets_and_surviving_approval_authority(tmp
                 "form_action_policy_json='{}' WHERE run_id=? AND candidate_id=?", (RUN_ID, CANDIDATE_ID),
             )
             store.connection.execute("DELETE FROM workflow_events WHERE run_id=? AND candidate_id=?", (RUN_ID, CANDIDATE_ID))
+            if history == "approval_binding":
+                # A mismatched restored row cannot hide authority bound to the
+                # original URL inside the immutable approval/attempt snapshot.
+                store.connection.execute("UPDATE workflow_candidates SET canonical_url=?,posting_id='' WHERE run_id=? AND candidate_id=?",
+                                         (INDEPENDENT_URL, RUN_ID, CANDIDATE_ID))
+                store.connection.execute("DELETE FROM workflow_posting_urls")
         target = URL
     before = store.connection.total_changes
 
