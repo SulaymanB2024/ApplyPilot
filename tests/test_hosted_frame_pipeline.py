@@ -39,12 +39,12 @@ def _iframe(identifier: str, title: str, content: str) -> str:
 
 def _fixture_html(mode: str) -> str:
     if mode == "upload_shift":
-        return ("<!doctype html><html><head><title>Fictional upload fixture</title>"
+        return ('<!doctype html><html><head><meta charset="utf-8"><title>Fictional upload fixture</title>'
                 '<link rel="icon" href="data:,"></head><body>'
                 + _iframe("leading-widget", "Decorative display",
                           '<label><input type="checkbox">Decorative marker</label>')
                 + _iframe("intended-application", "Application",
-                          '<form><label for="attachment">Résumé</label>'
+                          '<form><label for="attachment">Resume</label>'
                           '<input id="attachment" type="file" accept=".pdf" required></form>')
                 + _iframe("same-url-sibling", "Decorative chooser",
                           '<label for="attachment">Decorative file chooser</label>'
@@ -276,6 +276,12 @@ def test_actual_hosted_pipeline_rejects_same_url_index_shift_at_late_write_resol
     def gate_then_shift(page, *args, **kwargs):
         permitted, reason = original_upload_gate(page, *args, **kwargs)
         assert permitted is True
+        observer = kwargs["frame_evidence"]
+        roles = {(row["frame_identity"], row["document_generation"]): set(row["roles"])
+                 for row in observer.summary()["documents"]}
+        documents = [observer.snapshot_frame(frame) for frame in page.frames[2:4]]
+        intended, sibling = [(row["frame_identity"], row["document_generation"]) for row in documents]
+        assert "planned" in roles[intended] and "planned" not in roles.get(sibling, set())
         intended_frames.append(page.frames[2])
         assert page.frames[2].url == page.frames[3].url
         if shift_at == "upload_gate":
