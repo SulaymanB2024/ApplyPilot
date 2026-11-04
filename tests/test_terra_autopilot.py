@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -155,3 +156,19 @@ def test_invalid_operational_model_policy_fails_closed(tmp_path, value):
 
 def test_runtime_assembly_is_part_of_the_measured_fill_path():
     assert any(path.as_posix().endswith("/autopilot/runtime.py") for path in fill_path_files())
+
+
+def test_real_review_queue_retains_completed_model_call_counts(tmp_path, monkeypatch):
+    from applypilot.autopilot.review import ReviewQueue
+    from applypilot.autopilot.runner import Posting
+
+    monkeypatch.setattr(config, "APP_DIR", tmp_path)
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "tracker.sqlite3")
+    profile = load_profile(RAW)
+    review = ReviewQueue(tmp_path, profile, CopilotSettings(tailor_resume=False), fact_profile=RAW, resume_text="")
+    telemetry = {"enabled": True, "model": "gpt-5.6-terra", "calls": 1, "completed_calls": 1}
+    result = review(Posting("example-job", "Example", "Engineer", JOB.url),
+                    {"plan": {}, "terra": telemetry},
+                    SimpleNamespace(status="waiting", reason="required_field_unresolved"))
+    packet = json.loads(Path(result["packet_path"]).read_text())
+    assert packet["terra"] == telemetry

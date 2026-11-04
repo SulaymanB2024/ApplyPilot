@@ -2100,6 +2100,8 @@ class WorkflowStore(MaterialReviewMixin):
                   "submission_authorized": False, "plan": plan,
                   "actions": output.get("actions") or [], "final_audits": output.get("final_audits") or [],
                   "blocked": str(output.get("blocked") or "")}
+        if "terra" in output:
+            packet["terra"] = dict(output["terra"])
         packet_digest = digest(packet)
         packet_path = self._run_dir(run_id) / "autopilot-preparations" / f"{candidate_id}.{packet_digest}.json"
         with self.connection:
