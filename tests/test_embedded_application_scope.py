@@ -39,6 +39,11 @@ OPTIONS = AutofillSettings(dry_run=False, max_pages=1)
 def _application_html(*, dropdown=False, anchors="both"):
     name = '<label for="app-name">Full name</label><input id="app-name" name="full_name" autocomplete="name" required>'
     email = '<label for="app-email">Email</label><input id="app-email" name="email" type="email" autocomplete="email" required>'
+    if anchors == "checkbox_email":
+        email = '<label for="app-email">Email updates</label><input id="app-email" name="email_updates" type="checkbox">'
+    elif anchors == "combined":
+        name = '<label for="app-name">Full name and email</label><input id="app-name" name="full_name_email" type="text">'
+        email = ""
     country = '''<label id="residence-label" for="app-residence">Please select the country where you currently reside.</label>
       <div><button type="button" role="combobox" id="app-residence" aria-labelledby="residence-label"
         aria-controls="residence-options" aria-expanded="false">Select...</button>
@@ -231,6 +236,20 @@ def test_known_embedded_host_without_both_native_anchors_does_not_claim_scope(br
 
     assert len(fields) == 2
     assert _scope(fields) is None
+    assert fill_guard.blocked_attempts(page) == 0
+    context.close()
+
+
+@pytest.mark.parametrize("anchors,controls", [("checkbox_email", 3), ("combined", 2)])
+def test_consent_or_single_combined_control_cannot_establish_two_application_anchors(browser, anchors, controls):
+    context, page, _requests = _open(browser, [APPLICATIONS[0]], destructive=False, anchors=anchors)
+    engine = AutofillEngine(page, OPTIONS)
+    fields = engine.discover()
+
+    assert len(fields) == controls
+    assert _scope(fields) is None
+    assert len(engine.enumerate_options(fields)) == controls
+    assert page.evaluate("window.sitePickerEvents")
     assert fill_guard.blocked_attempts(page) == 0
     context.close()
 
