@@ -10,8 +10,10 @@ is the knowledge base the Claude sessions left behind. Read this page first, the
 preparation-only command. [Scoped Cloud check](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6)
 passed all 36 chip/combobox/group cases; six pure runtime/CLI recovery cases passed locally. The
 [full Cloud check at `49a2a6d`](https://chatgpt.com/codex/tasks/task_e_6aea97fadee083339c02b37fb0574bf5) is running.
-The existing coordinator owns frame-evidence/completion metadata. Next: integrate that qualified unit, accepted 30+DEV checks and a
-finite Simplify-sourced preparation run. Sulayman explicitly chose system proof without personal-fit filtering;
+The [finite Simplify queue/restart proof](https://chatgpt.com/codex/tasks/task_e_6aea9b3402b48333abf7a7cf5750268a)
+is also running at `49a2a6d`, using nine public roles and fictional data under the existing strict offline guard.
+The coordinator owns frame-evidence/completion metadata. Next: integrate that qualified unit and accepted 30+DEV checks.
+Sulayman explicitly chose system proof without personal-fit filtering;
 no criteria answer is pending. Submissions/accounts stay off for that preparation. No new recurring schedule.
 
 | File | Read it when you |
