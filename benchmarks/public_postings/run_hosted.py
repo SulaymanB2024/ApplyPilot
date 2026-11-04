@@ -677,7 +677,14 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
                 row["final_verified"] = (row["final_verified"] and detail.get("selection_confirmed") is True
                                          and binding == (str(claim.expected), detail.get("selection_token")))
             row["correct"] = row["final_verified"] and independent_readback_allowed(field, claim.expected, detail)
-            row["reason"] = observed.reason if row["correct"] else "final_readback_not_independently_verified"
+            if row["correct"]:
+                row["reason"] = observed.reason
+            elif not row["final_verified"]:
+                row["reason"] = "final_readback_not_independently_verified"
+            elif not allowed(field):
+                row["reason"] = "final_verified_without_independent_expectation"
+            else:
+                row["reason"] = "final_verified_answer_not_in_independent_allowlist"
         except Exception as exc:
             row["reason"] = "audit_unavailable:" + type(exc).__name__
         audits.append(row)
