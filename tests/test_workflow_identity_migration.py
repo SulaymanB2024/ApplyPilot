@@ -111,6 +111,10 @@ def test_legacy_collision_opens_and_retains_exact_history_while_unrelated_prepar
             (RUN_ID, CANDIDATE_ID), (SECOND_RUN, SECOND_CANDIDATE),
         )]
         assert all(history["identity_conflicts"] for history in histories)
+        if outcome in {"approved", "reserved"}:
+            shortlisted = store.shortlist(RUN_ID)
+            assert shortlisted[0]["actionable"] is False
+            assert shortlisted[0]["next_action"] == "reconcile_posting_identity"
         assert histories[1]["posting_id"] == "" and histories[1]["attempts"] == []
         retained = histories[0]["attempts"][0]
         assert retained["attempt_id"] == attempt["attempt_id"] and retained["bindings"] == attempt["bindings"]
