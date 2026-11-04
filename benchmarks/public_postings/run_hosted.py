@@ -354,7 +354,7 @@ def guard_snapshot(page: Any, detached_after_guard: list[str], navigated_after_g
         frames.append({"origin_path": path, "counters": counters,
                        **(frame_evidence.snapshot_frame(frame) if frame_evidence is not None else {})})
     counter_keys = {"submitCalls", "requestSubmitCalls", "submitEvents"}
-    unavailable = sum(not (isinstance(frame["counters"], dict) and counter_keys.issubset(frame["counters"])
+    unavailable = sum(not (isinstance(frame["counters"], dict) and counter_keys == frame["counters"].keys()
                           and all(type(value) is int and value >= 0 for value in frame["counters"].values())) for frame in frames)
     complete = bool(frames) and not detached_after_guard and not navigated_after_guard and not unavailable
     if frame_evidence is not None:
@@ -903,6 +903,10 @@ def main() -> None:
                     self.frame_evidence.capture_fields(discovered, observed_frames, documents)
                     mark_application_frames(self.page, self.frame_evidence)
                     return discovered
+                def _frame(self, field: FieldState) -> Any:
+                    # Base writes resolve again after upload gates and provider
+                    # checks; the original identity must still own that index.
+                    return self.frame_evidence.validate_resolution(field, super()._frame(field))
                 def _write(self, field: FieldState, value: Any) -> Any:
                     in_flight[:] = [field]
                     self.frame_evidence.before_write(self, field)

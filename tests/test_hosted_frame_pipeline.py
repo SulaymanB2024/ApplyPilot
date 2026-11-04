@@ -38,6 +38,18 @@ def _iframe(identifier: str, title: str, content: str) -> str:
 
 
 def _fixture_html(mode: str) -> str:
+    if mode == "upload_shift":
+        return ("<!doctype html><html><head><title>Fictional upload fixture</title>"
+                '<link rel="icon" href="data:,"></head><body>'
+                + _iframe("leading-widget", "Decorative display",
+                          '<label><input type="checkbox">Decorative marker</label>')
+                + _iframe("intended-application", "Application",
+                          '<form><label for="attachment">Résumé</label>'
+                          '<input id="attachment" type="file" accept=".pdf" required></form>')
+                + _iframe("same-url-sibling", "Decorative chooser",
+                          '<label for="attachment">Decorative file chooser</label>'
+                          '<input id="attachment" type="file">')
+                + "</body></html>")
     optional = "".join(
         f'<div><label for="detail-{index}">Additional fixture information {index:03}</label>'
         f'<input id="detail-{index}" name="fixture_detail_{index}" type="text"></div>'
@@ -118,10 +130,13 @@ def _run_fixture(monkeypatch, tmp_path: Path, mode: str, *, unsafe: bool = False
     }]}) + "\n", encoding="utf-8")
     corpus_hash = hashlib.sha256(corpus.read_bytes()).hexdigest()
     output = tmp_path / "hosted-output"
-    monkeypatch.setattr(sys, "argv", [
+    arguments = [
         "run_hosted.py", "--set", "custom", "--corpus", str(corpus), "--corpus-sha256", corpus_hash,
         "--applicant", str(applicant), "--output-dir", str(output), "--benchmark-id", BENCHMARK_ID,
-    ])
+    ]
+    if mode == "upload_shift":
+        arguments.append("--synthetic-documents")
+    monkeypatch.setattr(sys, "argv", arguments)
     if unsafe:
         with pytest.raises(AssertionError, match="guard.*evidence failed"):
             run_hosted.main()
@@ -139,6 +154,8 @@ def _run_fixture(monkeypatch, tmp_path: Path, mode: str, *, unsafe: bool = False
     row = result["postings"][0]
     assert row["guard_verified"] is True and row["preflight_readiness"]["ready"] is True
     assert row["gate"] is None and row["load_error"] is None and row["pipeline_error"] is None
+    if mode == "upload_shift":
+        return result, row
     assert row["attempted"] == row["claimed_filled"] == row["correct_final_verified"] == 1
     assert row["failed_attempts"] == row["wrong_or_unverified_claims"] == 0
     assert row["audits"][0]["expected"] == row["audits"][0]["final_readback"]["value"] == "Morgan Example"
@@ -234,3 +251,49 @@ def test_actual_hosted_pipeline_refuses_a_nonzero_unacted_widget_counter(monkeyp
     assert row["network_evidence"]["planned_field_in_detached_frame"] is False
     assert _lost_document(row) not in _document_roles(row)
     _completion_matches_executed_plan(row, 89)
+
+
+@pytest.mark.parametrize("shift_at", ["upload_gate", "adapter_gate"])
+def test_actual_hosted_pipeline_rejects_same_url_index_shift_at_late_write_resolution(monkeypatch, tmp_path, shift_at):
+    from applypilot.autofill import engine as engine_module
+
+    original_upload_gate = run_hosted.upload_allowed
+    original_adapter = engine_module.adapter_for_url
+    intended_frames, late_resolutions = [], []
+
+    class RacingAdapter:
+        def gate(self, frame):
+            monkeypatch.setattr(engine_module, "adapter_for_url", original_adapter)
+            assert frame is intended_frames[0]
+            frame.page.evaluate("document.querySelector('#leading-widget').remove()")
+            return False
+
+        def write(self, engine, field, _value):
+            # Real adapters can resolve again after their gate yields to the
+            # browser. No wrong-document mutation may follow this resolution.
+            late_resolutions.append(engine._frame(field))
+
+    def gate_then_shift(page, *args, **kwargs):
+        permitted, reason = original_upload_gate(page, *args, **kwargs)
+        assert permitted is True
+        intended_frames.append(page.frames[2])
+        assert page.frames[2].url == page.frames[3].url
+        if shift_at == "upload_gate":
+            page.evaluate("document.querySelector('#leading-widget').remove()")
+        else:
+            monkeypatch.setattr(engine_module, "adapter_for_url", lambda _url: RacingAdapter())
+        return permitted, reason
+
+    monkeypatch.setattr(run_hosted, "upload_allowed", gate_then_shift)
+
+    result, row = _run_fixture(monkeypatch, tmp_path, "upload_shift")
+
+    assert len(intended_frames) == 1 and late_resolutions == []
+    assert row["attempted"] == row["failed_attempts"] == 1
+    assert row["claimed_filled"] == 0 and row["audits"] == []
+    assert row["attempts"][0]["reason"] == "browser_error:RuntimeError"
+    assert row["automatic_completion"]["required_complete"] is False
+    assert row["frame_evidence"]["write_attempts"] == 1
+    assert row["upload_decisions"][0]["allowed"] is True
+    assert result["real_applications_submitted"] == 0
+    assert row["submit_guard"]["counts"] == ZERO_COUNTERS

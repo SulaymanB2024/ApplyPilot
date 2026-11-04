@@ -519,7 +519,7 @@ def test_completion_retains_the_latest_failed_audit_and_required_gap():
     assert result["required_complete"] is False
 
 
-@pytest.mark.parametrize("scenario", ["positive_counter", "unknown_counter", "new_unmeasured_frame"])
+@pytest.mark.parametrize("scenario", ["positive_counter", "unknown_counter", "new_unmeasured_frame", "unexpected_counter"])
 def test_frame_snapshot_keeps_known_attempts_and_unavailable_counts(scenario):
     zero = {"submitCalls": 0, "requestSubmitCalls": 0, "submitEvents": 0}
     widget = SimpleNamespace(url="about:blank", parent_frame=None, evaluate=lambda _script: None)
@@ -534,7 +534,8 @@ def test_frame_snapshot_keeps_known_attempts_and_unavailable_counts(scenario):
     def read(_script):
         if scenario == "new_unmeasured_frame":
             page.current.append(widget)
-        return {**zero, "submitCalls": 1 if scenario == "positive_counter" else 0}
+        return {**zero, "submitCalls": 1 if scenario == "positive_counter" else 0,
+                **({"unexpectedCounter": 1} if scenario == "unexpected_counter" else {})}
 
     main = SimpleNamespace(url="about:blank", parent_frame=None, evaluate=read)
     widget.parent_frame = main

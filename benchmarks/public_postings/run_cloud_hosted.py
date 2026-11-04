@@ -25,10 +25,10 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "34ed9565dbd4c84bcd13da07a2d81dafab2039c94fc272cd37b11177d9fa1d51"
+FROZEN_RUNNER = "45f07bb2f4812d458ef8621e5868ea1d99cbe4bc4f9988b5cfb38c496b9a08f7"
 # The scorer the runner imports to score inside the VM; re-pinned and logged in sealed/PIN_LOG.md on every change.
 FROZEN_SCORER = "235c3c63db353408f26b097afcc9c10ce36d8da59d49b7e4c031a0049568ab0d"
-FROZEN_FRAME_EVIDENCE = "747ce8d45af289369cef582a920bb1e39f34d6f8cfb9a8815b4c60f9306e166e"
+FROZEN_FRAME_EVIDENCE = "1a399755bb9a902a4e76f4d3cce2db27c5f9f374c1084b02c29b55542a2d167f"
 
 
 def require(condition: bool, message: str) -> None:

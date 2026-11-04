@@ -125,4 +125,4 @@ Sealed-1 is spent (review session, 10-30 06:58): its totals stand, it is never s
 
 ## 2026-11-03: informed observer revision
 
-The Cloud launcher re-pins the runner, scorer and separate frame-evidence component. The observer retains actual application/planned/intended document identities, reports executed completion metadata, and reads exact committed multi-select chips; the scorer only unwraps a single multi-select chip to its existing scalar answer representation. Input and answer-key pins are unchanged; historical results retain their original observer identity.
+The Cloud launcher re-pins the runner, scorer and separate frame-evidence component. The observer retains actual application/planned/intended document identities, reports executed completion metadata, and reads exact committed multi-select chips; the scorer only unwraps a single multi-select chip to its existing scalar answer representation. Every late engine frame resolution also checks the retained document binding, and unexpected counter keys remain unavailable. Input and answer-key pins are unchanged; historical results retain their original observer identity.
