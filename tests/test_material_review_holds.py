@@ -126,6 +126,26 @@ def test_hold_is_append_only_idempotent_and_survives_reopen(tmp_path):
         assert saved["packet"].read_bytes() == packet
 
 
+def test_confirmed_answer_change_keeps_job_visible_until_current_plan_is_regenerated(tmp_path):
+    store, run_dir = prepared_store(tmp_path)
+    saved = _save_packet(store, run_dir, tmp_path)
+    before = saved["packet"].read_bytes()
+    tracker = ApplicationTracker(tmp_path / "applypilot.db")
+    store.project_tracker(tracker)
+    store.invalidate_form_review(run_id=RUN_ID, candidate_id=CANDIDATE_ID, reason="user_reviewed_answer_changed")
+    path = run_dir / "copilot" / f"{CANDIDATE_ID}.plan.json"
+    plan = json.loads(path.read_text())
+    plan.pop("sha256")
+    path.write_text(json.dumps(plan))
+    queue = load_review_queue(RUN_ID, store, tracker)
+    assert len(queue["jobs"]) == 1
+    assert queue["jobs"][0]["approve_command"] == ""
+    assert any("Regenerate and review" in gate for gate in queue["jobs"][0]["gates"])
+    assert saved["packet"].read_bytes() == before
+    _assert_no_authority(store)
+    store.close()
+
+
 @pytest.mark.parametrize("defect", ["packet", "evidence", "empty_requirement", "changed_file", "changed_packet"])
 def test_unbound_material_hold_never_appends_an_event(tmp_path, defect):
     store, run_dir = prepared_store(tmp_path)
@@ -320,9 +340,8 @@ def test_existing_history_final_read_cannot_bootstrap_or_write(tmp_path):
         pass
     before = path.read_bytes()
     assert material_review_reason(tmp_path, Posting("fixture", "Example", "Role", URL), {}) is None
-    with WorkflowStore(path, read_only=True) as store:
-        with pytest.raises(sqlite3.OperationalError, match="readonly"):
-            store.connection.execute("INSERT INTO workflow_meta VALUES ('forbidden', 'write')")
+    with WorkflowStore(path, read_only=True) as store, pytest.raises(sqlite3.OperationalError, match="readonly"):
+        store.connection.execute("INSERT INTO workflow_meta VALUES ('forbidden', 'write')")
     assert path.read_bytes() == before
 
 
