@@ -441,6 +441,21 @@ def _audit_semantics(field: FieldState) -> tuple[Any, ...]:
             field.required, field.group_required, " ".join(field.nearby_text.split()))
 
 
+def _status_choices(field: FieldState, fields: Iterable[FieldState]) -> tuple[str, ...]:
+    if field.control_type != "radio":
+        return field.options
+    if not field.group_id or not field.section_heading:
+        return ()
+    peers = [peer for peer in fields if peer.frame_index == field.frame_index and peer.group_id == field.group_id]
+    if (any(peer.control_type != "radio" or peer.frame_url != field.frame_url
+            or peer.section_heading != field.section_heading for peer in peers)
+            or len({peer.field_id for peer in peers}) != len(peers)
+            or len({peer.selector for peer in peers}) != len(peers)
+            or len({peer.name for peer in peers if peer.name}) > 1):
+        return ()
+    return tuple(peer.label for peer in peers)
+
+
 class _ConvergedAudits:
     """Keep one current proof without transferring claims between native realms."""
 
@@ -884,6 +899,20 @@ class FormAssistant:
                         value, state = explicit_choice, "ready"
                     paths = ("employer_prior_employment", "employer_family_affiliation") if relationship is not None else ("employer_international_rotation",)
                     source_fact_ids = tuple("standing." + path for path in paths if standing_value(path) is not None)
+            if state != "held_for_approval" and not legal_match and not group_consent_hold and not job_specific_submission:
+                from applypilot.decide.forms.status_choices import resolve_status_choice
+
+                native_question = field.section_heading if field.control_type == "radio" and field.section_heading else field.label
+                explicit_status = resolve_status_choice(
+                    native_question, _status_choices(field, fields), profile_data, control_type=field.control_type,
+                )
+                if explicit_status is not None:
+                    slot, confidence = explicit_status.slot, 1.0
+                    source_fact_ids = explicit_status.source_fact_ids
+                    value, state, reason = None, "needs_review", explicit_status.reason
+                    if explicit_status.value is not None:
+                        value = explicit_status.value == field.label if field.control_type == "radio" else explicit_status.value
+                        state = "ready" if value is not False else "skipped"
             # Deliverables are job-specific narrative work, not profile links.
             # Keep them in review even if broad link classification matched.
             if job_specific_submission:
