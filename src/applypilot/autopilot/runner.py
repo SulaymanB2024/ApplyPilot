@@ -144,7 +144,10 @@ class AutopilotRunner:
         self._submitted = 0
         self._preparation_retry = None
 
-    def run(self, *, retry_failed_cycle: Path | None = None) -> RunSummary:
+    def run(self, *, retry_failed_cycle: Path | None = None, resume_stopped_job: str | None = None,
+            stopped_session: Path | None = None) -> RunSummary:
+        if (resume_stopped_job is not None or stopped_session is not None) and retry_failed_cycle is None:
+            raise ValueError("stopped preparation requires --retry-failed-cycle")
         self.app_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         lock_path = self.app_dir / "autopilot.lock"
         descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
@@ -162,6 +165,7 @@ class AutopilotRunner:
                 checkpoint = json.loads((self.app_dir / "autopilot-seen.json").read_text())
                 self._preparation_retry = FailedPreparationRetry.load(
                     self.app_dir, retry_failed_cycle, checkpoint, self._profile_digest(),
+                    stopped_job_id=resume_stopped_job, stopped_session=stopped_session,
                 )
             discovered = self.discover()
             discovery = discovered if isinstance(discovered, DiscoveryBatch) else DiscoveryBatch(list(discovered))

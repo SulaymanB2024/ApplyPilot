@@ -124,6 +124,9 @@ def cycle_arguments(session: Path) -> list[str]:
     arguments = ["applypilot", "autopilot", "run", "--prepare-only"]
     if options.get("retry_failed_cycle") and not state.get("failed_retry_consumed"):
         arguments += ["--retry-failed-cycle", options["retry_failed_cycle"]]
+        if options.get("resume_stopped_job"):
+            arguments += ["--resume-stopped-job", options["resume_stopped_job"],
+                          "--stopped-session", options["stopped_session"]]
     return arguments
 
 
@@ -261,12 +264,22 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
 
 def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_gib: float,
           max_restarts: int, resume: Path | None = None, foreground: bool = False,
-          retry_failed_cycle: Path | None = None) -> dict[str, Any]:
+          retry_failed_cycle: Path | None = None, resume_stopped_job: str | None = None,
+          stopped_session: Path | None = None) -> dict[str, Any]:
+    if (resume_stopped_job is None) != (stopped_session is None) or (
+        resume_stopped_job is not None and retry_failed_cycle is None
+    ):
+        raise ValueError("stopped preparation requires an exact job, stopped session and failed cycle together")
     if retry_failed_cycle is not None and (
         resume is not None or retry_failed_cycle.is_symlink() or not retry_failed_cycle.is_file()
         or retry_failed_cycle.resolve().parent != (app_dir.resolve() / "runs") or retry_failed_cycle.suffix != ".json"
     ):
         raise ValueError("failed retry requires this app's run JSON in a new session")
+    deadline = time.time() + hours * 3600
+    if stopped_session is not None:
+        from applypilot.autopilot.failed_retry import StoppedSessionProof
+        proof = StoppedSessionProof.load(app_dir, stopped_session)
+        deadline = min(deadline, proof.deadline)
     root = app_dir.resolve() / "overnight"
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     if resume:
@@ -281,10 +294,12 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
         session = root / (datetime.now(UTC).strftime("%Y%m%dT%H%M%S") + f"-{os.getpid()}")
         session.mkdir(mode=0o700)
         write_json(session / "session.json", {
-            "app_dir": str(app_dir.resolve()), "deadline": time.time() + hours * 3600,
+            "app_dir": str(app_dir.resolve()), "deadline": deadline,
             "interval_seconds": interval_minutes * 60, "minimum_free_gib": minimum_free_gib,
             "max_restarts": max_restarts, "mode": "prepare_only",
             **({"retry_failed_cycle": str(retry_failed_cycle.resolve())} if retry_failed_cycle is not None else {}),
+            **({"resume_stopped_job": resume_stopped_job, "stopped_session": str(stopped_session.resolve())}
+               if stopped_session is not None else {}),
         })
     if foreground:
         options = json.loads((session / "session.json").read_text())
@@ -318,6 +333,8 @@ def main() -> int:
     parser.add_argument("--foreground", action="store_true", help="Keep the task/container attached for the whole session.")
     parser.add_argument("--retry-failed-cycle", type=Path,
                         help="New session: retry zero-progress WorkflowError jobs from this saved run once.")
+    parser.add_argument("--resume-stopped-job", help="New session: retry only this exact STOP-interrupted job once.")
+    parser.add_argument("--stopped-session", type=Path, help="Original stopped prepare-only session for the exact job.")
     parser.add_argument("--deadline", type=float, default=0)
     parser.add_argument("--lock-fd", type=int, default=-1)
     args = parser.parse_args()
@@ -334,7 +351,8 @@ def main() -> int:
             args.app_dir = APP_DIR
         result = start(args.app_dir, hours=args.hours, interval_minutes=args.interval_minutes,
                        minimum_free_gib=args.minimum_free_gib, max_restarts=args.max_restarts,
-                       resume=args.session, foreground=args.foreground, retry_failed_cycle=args.retry_failed_cycle)
+                       resume=args.session, foreground=args.foreground, retry_failed_cycle=args.retry_failed_cycle,
+                       resume_stopped_job=args.resume_stopped_job, stopped_session=args.stopped_session)
         print(json.dumps(result, sort_keys=True))
         return int(result.get("exit_code", 0))
     if args.session is None:

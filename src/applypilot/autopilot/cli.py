@@ -16,6 +16,11 @@ _FAILED_RETRY_OPTION = typer.Option(
     None, "--retry-failed-cycle", exists=True, dir_okay=False,
     help="Retry only zero-progress WorkflowError preparations from this app's saved run once; requires --prepare-only.",
 )
+_STOPPED_JOB_OPTION = typer.Option(None, "--resume-stopped-job", help="Prepare only this exact STOP-interrupted job once.")
+_STOPPED_SESSION_OPTION = typer.Option(
+    None, "--stopped-session", exists=True, file_okay=False,
+    help="Original stopped prepare-only session; requires --resume-stopped-job and --retry-failed-cycle.",
+)
 
 
 @autopilot_app.command("enable")
@@ -91,14 +96,22 @@ def record_readiness(
 def run_cycle(
     prepare_only: bool = typer.Option(False, "--prepare-only", help="Queue preparations without submitting or using accounts; keep saved settings."),
     retry_failed_cycle: Path | None = _FAILED_RETRY_OPTION,
+    resume_stopped_job: str | None = _STOPPED_JOB_OPTION,
+    stopped_session: Path | None = _STOPPED_SESSION_OPTION,
 ) -> None:
     """Run one configured discovery-to-submit-gate cycle."""
     from applypilot.autopilot.runtime import build_runner
+    if (resume_stopped_job is None) != (stopped_session is None) or (
+        resume_stopped_job is not None and retry_failed_cycle is None
+    ):
+        raise typer.BadParameter("requires an exact job, --stopped-session and --retry-failed-cycle together",
+                                 param_hint="--resume-stopped-job")
     if retry_failed_cycle is not None and not prepare_only:
         raise typer.BadParameter("requires --prepare-only", param_hint="--retry-failed-cycle")
     runner = build_runner(prepare_only=prepare_only)
     try:
-        summary = runner.run(retry_failed_cycle=retry_failed_cycle) if retry_failed_cycle is not None else runner.run()
+        summary = runner.run(retry_failed_cycle=retry_failed_cycle, resume_stopped_job=resume_stopped_job,
+                             stopped_session=stopped_session) if retry_failed_cycle is not None else runner.run()
     except ValueError as exc:
         if retry_failed_cycle is None:
             raise
