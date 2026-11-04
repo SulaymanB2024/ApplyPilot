@@ -79,6 +79,25 @@ def test_auto_submit_false_never_calls_submit(tmp_path):
     assert called == []
 
 
+def test_verified_count_uses_each_fields_latest_audit(tmp_path):
+    task = runner(tmp_path)
+    task.assistant.run = lambda *_args, **_kwargs: {
+        "plan": {"fields": [{"field_id": "name", "state": "ready"},
+                            {"field_id": "email", "state": "ready"}]},
+        "actions": [],
+        "final_audits": [
+            {"field": {"field_id": "name"}, "status": "filled"},
+            {"field": {"field_id": "email"}, "status": "filled"},
+            {"field": {"field_id": "name"}, "status": "filled"},
+            {"field": {"field_id": "email"}, "status": "failed"},
+        ],
+    }
+
+    result = task._process(Posting("fixture", "Fixture", "Engineer", "https://fixture/fill", matched=True))
+
+    assert (result.status, result.reason, result.verified_fields) == ("waiting", "field_not_verified", 1)
+
+
 def test_plist():
     data = plistlib.loads(render_plist("2h", executable="/python"))
     assert data["StartInterval"] == 7200
