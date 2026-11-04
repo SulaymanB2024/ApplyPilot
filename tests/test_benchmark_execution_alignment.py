@@ -128,11 +128,7 @@ def test_declared_header_and_per_job_cache_match_the_operational_pin(applicant, 
                                      resolvers=shared, settings=settings)
     assert operational.policy_app_dir == app_dir  # operational constructor remains compatible
     header = benchmark_execution_header(app_dir, policy=policy)
-    running_fill_path_sha256.cache_clear()
-    try:
-        assert header["fill_path_sha256"] == running_fill_path_sha256()
-    finally:
-        running_fill_path_sha256.cache_clear()
+    assert header["fill_path_sha256"] == running_fill_path_sha256()
     expected_scope = digest([JOB.url, benchmark._fact_digest, policy.fingerprint(), header["fill_path_sha256"]])
     assert benchmark._resolver(JOB).worker_dir.name == expected_scope
     assert benchmark._resolver(JOB) is operational._resolver(JOB)
