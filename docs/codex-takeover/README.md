@@ -6,20 +6,20 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
-**Current operation (Nov 3):** published release includes chip verification, per-job restart checkpoints,
-the qualified frame observer and a bounded preparation-only supervisor. [Scoped chip check](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6)
-passed 36; [scope/supervisor successor](https://chatgpt.com/codex/tasks/task_e_6aea9e079c748333a4a1ac447fe1644c) passed 42. The
-[full Cloud check at `49a2a6d`](https://chatgpt.com/codex/tasks/task_e_6aea97fadee083339c02b37fb0574bf5)
-finished with 1,375 passes, one optional-model skip and one stale duration assertion; the focused correction passed.
-The [finite Simplify queue/restart proof](https://chatgpt.com/codex/tasks/task_e_6aea9b3402b48333abf7a7cf5750268a)
-saved one packet/nine verified fields, then failed to unwind on SIGINT; forced-stop/restart qualification remains open.
-[Original30](https://chatgpt.com/codex/tasks/task_e_6aeaa1f9b50c83338ca4295ba7e54f35) stopped on an actual planned
-application-frame loss; DEV was not run. The [forced-stop/restart successor](https://chatgpt.com/codex/tasks/task_e_6aeaa63a5f148333999d22185b814fc5)
-failed before any writes because its actual isolated child rejected managed TLS; recovery is still unqualified.
-The production frame/document binding repair passed [128 focused Cloud checks](https://chatgpt.com/codex/tasks/task_e_6aeaafac45c883339cc7aa40e8cbc0b7)
-and is integrated. The operational coordinator owns real inbox/overnight staging.
-Sulayman explicitly chose system proof without personal-fit filtering;
-no criteria answer is pending. Submissions/accounts stay off for that preparation. No new recurring schedule.
+**Current operation (Nov 4):** fork `main` and the immutable installed runtime include qualified `3ce31d8`
+product source. [Full Cloud regression before this focused change](https://chatgpt.com/codex/tasks/task_e_6aeac8bd29f0833380bbd4e336d1db28)
+passed 1,524 with one optional-model skip; its one root-only trust-fixture failure passed unchanged as
+[ordinary UID 1000](https://chatgpt.com/codex/tasks/task_e_6aead45d8c508333bcfbb23fcdd43813).
+Native frame/document binding, standalone ATS audits, exact multi-select hints and preparation posting identities are integrated.
+[Original30](https://chatgpt.com/codex/tasks/task_e_6aeaa1f9b50c83338ca4295ba7e54f35) remains unaccepted on real
+Public04 application-frame loss; DEV stopped. The concrete trace found parent-country option enumeration immediately
+before Stripe removed its application subtree. `3ce31d8` preserves every descriptor but holds host navigation;
+[native qualification](https://chatgpt.com/codex/tasks/task_e_6aeaddb5fd148333bf2881269a482700) passed 82 focused cases.
+The recovery driver passed 26 checks but stopped before its inbox on general-interest draws. Its
+[successor](https://chatgpt.com/codex/tasks/task_e_6aeadfd712b8833382cc25a3e0a7ffd7) uses the ops owner's exact nine
+publicly screened Simplify roles and must prove actual STOP/same-app restart/nine canonical packets/no repeat.
+Sulayman chose system proof without personal-fit filtering; no criteria answer is pending. The ops chat owns the real
+one-time launch after recovery qualification. Submissions/accounts and recurring schedules stay off in this source lane.
 
 | File | Read it when you |
 | --- | --- |
@@ -259,8 +259,16 @@ Earlier Nov 3 upload, date, link, institution and native-validity releases are i
 
 ## 2026-11-04: current regressions and full recovery execution
 
-- [Full Cloud product check at `d8c7c7a`](https://chatgpt.com/codex/tasks/task_e_6aeac8bd29f0833380bbd4e336d1db28): 1,524 passed, one optional-model skip, one root-run trust-anchor case failed in 626.39s. Its unchanged ordinary-user rerun is [pending](https://chatgpt.com/codex/tasks/task_e_6aead45d8c508333bcfbb23fcdd43813); no broad repeat or weakened assertion.
+- [Full Cloud product check at `d8c7c7a`](https://chatgpt.com/codex/tasks/task_e_6aeac8bd29f0833380bbd4e336d1db28): 1,524 passed, one optional-model skip, one root-run trust-anchor case failed in 626.39s. Its unchanged ordinary-user rerun [passed one case](https://chatgpt.com/codex/tasks/task_e_6aead45d8c508333bcfbb23fcdd43813); no broad repeat or weakened assertion.
 - [Current two-form run](https://chatgpt.com/codex/tasks/task_e_6aeac8853e40833386f5abbd2b28a658): Public04 again detached before its first intended write; zero retained attempts/claims, so the pair remains unsafe. Public06 had 17 controls/15 attempts/14 claims/one failed résumé write, 13/14 studyable-v4f keyed claims correct, and unresolved authorization/cities. Its generic diagnostic labels alone do not establish failed readbacks.
 - `95a4734` separates actual independent-readback failure from a verified answer missing from the old whitelist or outside a present whitelist. [Native Cloud qualification](https://chatgpt.com/codex/tasks/task_e_6aead2354b4c83338e8247093a087606): 13 new, 19 existing and five pipeline cases passed; two baseline reason assertions failed. Numeric scores, safety and gold are unchanged; the caller pin is aligned.
-- The complete driver/real child guard is feature `codex/cloud-recovery-driver-20261104` at `285b69a`, off main until qualified. Root review requires natural process cleanup and exact nine canonical packets; two partial successes cannot pass. [Actual complete execution](https://chatgpt.com/codex/tasks/task_e_6aead0f7cb9083339fa91811c1575134) is running against unchanged `d8c7c7a` product source, following its new native/persistence tests.
-- A concrete DOM/prototype trace of only Public04 runs with the ordinary-user check above. It forwards the original calls and retains all original safety verdicts; no parent promotion or application-loss exemption is used.
+- [Complete recovery execution](https://chatgpt.com/codex/tasks/task_e_6aead0f7cb9083339fa91811c1575134) passed 26 guard/driver tests, then stopped before its inbox: Ashby and Lever validated three each, but seven of eight Greenhouse draws were general-interest forms. It produced zero jobs/packets; no restart proof. Selection now rejects these before employer deduplication.
+- The isolated QA branch is `ad2d40c`, product source exactly `3ce31d8`. [Actual successor](https://chatgpt.com/codex/tasks/task_e_6aeadfd712b8833382cc25a3e0a7ffd7) receives only the ops owner's nine public job records, checks current titles/forms and must execute all-nine recovery with natural cleanup. Private applicant state stays local.
+- The Public04 trace above observed country-combobox `ArrowDown`, then React removal of `#__next` and the connected application iframe, before any write. Prototype wrapping can affect timing; the application-loss hold remains strict. The focused source qualification below passed; the real public rerun remains pending.
+
+## 2026-11-04: keep host navigation outside embedded applications
+
+- Qualified `3ce31d8` identifies a unique first-party embedded ATS application from distinct native name/email inputs. Discovery retains every control; host navigation stays in review without option enumeration or writes. Ambiguous applications hold all controls; direct ATS pages retain normal behavior.
+- [Cloud qualification](https://chatgpt.com/codex/tasks/task_e_6aeaddb5fd148333bf2881269a482700): 21 native cases plus 61 frame-binding/pipeline/copilot cases passed in 117.20 seconds. The baseline reproduced parent `ArrowDown`, host events and actual application removal. Three additional qualified cache/document tests are committed as `ad666ce`.
+- Same native Frame/Document bindings, direct-write guards, disappearing-anchor scope retention and top-document reset remain strict. No controls, claim denominators, scores, keys, guard counters or submission rules were removed.
+- [Original-parent Public04/Public06 validation](https://chatgpt.com/codex/tasks/task_e_6aeae06d35388333974532754a7b5cd8) and the actual nine-job recovery proof remain pending. Original30/DEV acceptance and the operational real worker stay held. No local browser or broad test ran.

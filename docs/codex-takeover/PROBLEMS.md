@@ -127,7 +127,14 @@ v3, not Sulayman.
 
 ## 2026-11-04: current two-form and diagnostic-label findings
 
-- At `d8c7c7a`, [Public04 reproduced the retained application-frame detach](https://chatgpt.com/codex/tasks/task_e_6aeac8853e40833386f5abbd2b28a658) between enumeration/planning and the first intended First Name write; zero attempts/claims were retained. Its DOM removal trigger still needs the concrete trace; the application-loss hold stays.
+- At `d8c7c7a`, [Public04 reproduced the retained application-frame detach](https://chatgpt.com/codex/tasks/task_e_6aeac8853e40833386f5abbd2b28a658) between enumeration/planning and the first intended First Name write; zero attempts/claims were retained. The concrete trace below narrows the trigger; the application-loss hold stays.
 - Public06 retained its 39 language options and English chip. Source ready-field audits had no failed or missing readback, while seven independent rows used a generic failure reason. That string alone cannot distinguish failed verification from a missing legacy answer key; raw per-row booleans were not returned in the task diff.
 - [Native diagnostic qualification](https://chatgpt.com/codex/tasks/task_e_6aead2354b4c83338e8247093a087606) proves that distinction: English can be final-verified but absent from the frozen v1 whitelist. The reason-only fix preserves every score, whitelist, native readback and safety check; no wholesale descriptor relaxation is justified.
 - The actual pair remains unaccepted: Public04 is unsafe, and Public06 still has the failed résumé write and unresolved authorization/cities. No combined or DEV acceptance follows from these results.
+
+### 2026-11-04: concrete Public04 host-navigation trace
+
+- [One original-parent observation at `d8c7c7a`](https://chatgpt.com/codex/tasks/task_e_6aead45d8c508333bcfbb23fcdd43813) enumerated 53 controls and made zero writes. The last UI operation was `ArrowDown` on Stripe's “United States. Choose your country” combobox during option enumeration.
+- About 0.96 seconds later React removed `#__next`, including the connected `for=stripe&token=8172510` Greenhouse iframe; native `framedetached` followed about 28 ms later. The first intended `#first_name` write was recorded only after enumeration ended and was correctly refused.
+- The removal stack begins `uH` at `framework-bfbcaa5a2903bc7d.js:1:85027`, through `uB` at `:84730`. Prototype wrapping can perturb timing; this is an observed sequence, not proof of an uninstrumented causal mechanism.
+- Submit/requestSubmit/submit-event and submit-shaped-network counters stayed zero; strict ATS TLS, unrelated localhost rejection and temporary CA cleanup passed. `3ce31d8` holds host navigation without dropping descriptors or weakening application-frame evidence; [82 focused native/binding/pipeline/copilot cases passed](https://chatgpt.com/codex/tasks/task_e_6aeaddb5fd148333bf2881269a482700). The current original-parent public check remains pending.
