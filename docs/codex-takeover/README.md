@@ -12,7 +12,7 @@ passed all 36 chip/combobox/group cases; six pure runtime/CLI recovery cases pas
 [full Cloud check at `49a2a6d`](https://chatgpt.com/codex/tasks/task_e_6aea97fadee083339c02b37fb0574bf5)
 finished with 1,375 passes, one optional-model skip and one stale duration assertion; focused corrections are next.
 The [finite Simplify queue/restart proof](https://chatgpt.com/codex/tasks/task_e_6aea9b3402b48333abf7a7cf5750268a)
-is also running at `49a2a6d`, using nine public roles and fictional data under the existing strict offline guard.
+saved one packet/nine verified fields, then failed to unwind on SIGINT; forced-stop/restart qualification remains open.
 The coordinator owns frame-evidence/completion metadata. Next: integrate that qualified unit and accepted 30+DEV checks.
 Sulayman explicitly chose system proof without personal-fit filtering;
 no criteria answer is pending. Submissions/accounts stay off for that preparation. No new recurring schedule.
@@ -254,3 +254,11 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - The failed old wording test used a general relevant-work total for post-college experience. That temporal scope has no confirmed fact; it must stay in review. The numeric-bucket assertions remain for general wording, with explicit post-college abstention and exact-job approved-duration cases added.
 - Ruff 0.17.3 found 13 inherited findings and four new import-order findings; the four new imports are corrected. Application answer logic is unchanged.
 - Next: only the failed/changed scope and new overnight-wrapper checks in Cloud. The 1,375 unchanged passing cases will not be replayed.
+
+## 2026-11-03: finite Simplify interruption diagnosis
+
+- [Actual nine-job Cloud run at `49a2a6d`](https://chatgpt.com/codex/tasks/task_e_6aea9b3402b48333abf7a7cf5750268a): Python 3.11.15, native strict TLS with the verified disposable managed CA; unrelated loopback TLS rejected.
+- Source draw: Simplify Summer2027 dev `07bfd7f` and New-Grad dev `c820701`, three roles per core ATS/nine employers, no fit filter. Actual preview/reviewed inbox CLI captures were saved in `/tmp/applypilot-simplify-proof-49a2a6d-tU8zBA/private-app`.
+- The real preparation-only CLI/factory saved one ready packet with nine verified fields; eight jobs remained untouched. At every observed write boundary, hard-offline canaries failed and all attached-frame counters were zero; zero submission/page/network counts.
+- SIGINT during the second assistant did not unwind within the bound; termination was required and the raw cycle remained `running` (1 processed/8 remaining). Signal delivery versus browser/adapter behavior is not diagnosed yet.
+- Resume, third-cycle, final required-completion and canonical ledger assertions were not executed. Next: the bounded process-group stop/dead-worker-status path, then actual restart from completed per-job checkpoints. This partial result is not a passed restart proof.
