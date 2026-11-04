@@ -118,7 +118,7 @@ def test_native_company_readback_keeps_unknown_facts_in_review(known):
         assert page.locator("#company").input_value() == ("Fictional Example Labs" if known else ""), {
             "discovered": [(field.label, field.section_heading, field.control_type)
                            for field in fields if field.control_id == "company"],
-            "planned": [(field["question"], field["slot"], field["state"], field["reason"], field["value"] is not None)
+            "planned": [(field["label"], field["slot"], field["state"], field["reason"], field["value"] is not None)
                         for field in result["plan"]["fields"] if field["selector"] == "#company"],
             "actions": [(action["status"], action["reason"])
                         for action in result["actions"] if action["field"]["control_id"] == "company"],
