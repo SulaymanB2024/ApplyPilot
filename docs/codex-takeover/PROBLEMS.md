@@ -106,3 +106,11 @@ v3, not Sulayman.
 6. **Prove it:** refill his ten postings end to end, then rerun the sweep for a before-and-after.
 7. **Auto-submit:** Greenhouse to 99%, one Sealed-2 run per ATS, then his go with the daily cap.
 8. **Reach:** Workday accounts and company sites, the other ~75% of jobs.
+
+### 2026-11-04: bounded Public04/Public06 diagnosis
+
+- At `1526651`, [the two-form automatic probe](https://chatgpt.com/codex/tasks/task_e_6aeab00217208333be2139261e960d70) first proved native Chromium HTTPS after a verified managed-CA import into disposable NSS, and rejected an unrelated self-signed loopback certificate. Only Public04/Public06 ran, without after-approval, accounts or submissions.
+- Public04's retained Greenhouse application Frame detached before the first intended `#first_name` write. It was an actual detach, not a same-document navigation; cached counters were zero, but its Document could not be compared after detach. The application-loss hold remains unsafe; no action/readback occurred in this probe.
+- Public06's required language multi-select initially wrote and read back `['English']`. At final audit, label/type/frame/selector/required/group/heading were unchanged; its 39 enumerated options became empty and nearby text changed from `Select...` to empty. The actual audit failed `control_semantics_changed_after_other_writes` before any current chip/search readback, and the application stayed blocked.
+- Current studyable-v4f expects English for that language question. The original30 aggregate-nine wrong identities remain unavailable; this probe does not identify or replace them.
+- Next precise unit: distinguish the exact empty-selection placeholder from question/help semantics in source and independent benchmark multi-select audits, keeping changed labels, real help, required/group context and exact committed-chip proof strict. Use native positive and missing/extra/search-only chip countercases before any further public acceptance run. The source publisher owns any required frozen-runner pin update.
