@@ -27,7 +27,7 @@ from applypilot.autofill.job_context import page_job_location
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
-from applypilot.decide.forms.classifier import requests_completed_institution
+from applypilot.decide.forms.classifier import requests_code_sample, requests_completed_institution
 from applypilot.decide.forms.eeo import choose_eeo_option, eeo_category
 from applypilot.profile_v2 import ProfileV2, DocumentVariant, JobDocumentContext, migrate_legacy_profile, select_documents
 from applypilot.recipes import match_recipe
@@ -579,6 +579,9 @@ class FormAssistant:
                     reason = "group contains a consent choice requiring exact-job approval"
                 else:
                     reason = "applicant must review this question explicitly"
+            elif requests_code_sample(question) and field.control_type in {"text", "url", "textarea"}:
+                slot, confidence = "unknown", 0.0
+                reason = "code samples require an exact-context user-approved example"
             elif work_location_intent(question):
                 reason = ("work-country intent requires an exact-job answer" if work_country_intent(question)
                           else "work-location intent requires an exact-job answer")
