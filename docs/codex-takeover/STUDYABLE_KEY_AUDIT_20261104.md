@@ -40,3 +40,7 @@ Only the three matching rows in `benchmarks/public_postings/keyer/keys/studyable
 ## Status
 
 **NOT ACCEPTED / NOT USED BY SCORER.** These are blinded, grounded proposals for independent review and explicit freezing before a future prediction run. They do not modify the frozen key, historical predictions, or historical scores; they are not retroactive acceptance and make no 97% claim.
+
+## Independent review — 2026-11-04
+
+Accepted prospectively by the separate root reviewer under the existing v4 rules. Both school answers use the exact offered approved institution. The reviewer independently checked all eight saved template match sets: exactly the project template matched the backend prompt. The accepted key uses rule2.10's first60characters as `answer_prefix`; the stricter full-answer proposal was not adopted. Freeze this version before any future prediction. The original provisional status above describes the audit at creation; historical v4f scores, safety and submission holds remain unchanged.
