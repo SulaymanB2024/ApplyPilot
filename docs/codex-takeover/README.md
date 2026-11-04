@@ -17,9 +17,9 @@ before Stripe removed its application subtree. `3ce31d8` preserves every descrip
 [native qualification](https://chatgpt.com/codex/tasks/task_e_6aeaddb5fd148333bf2881269a482700) passed 82 focused cases.
 The recovery driver passed 26 checks but stopped before its inbox on general-interest draws. Its
 [successor](https://chatgpt.com/codex/tasks/task_e_6aeadfd712b8833382cc25a3e0a7ffd7) uses the ops owner's exact nine
-publicly screened Simplify roles and must prove actual STOP/same-app restart/nine canonical packets/no repeat.
+publicly screened Simplify roles and passed actual STOP/same-app restart/nine canonical packets/no repeat.
 Sulayman chose system proof without personal-fit filtering; no criteria answer is pending. The ops chat owns the real
-one-time launch after recovery qualification. Submissions/accounts and recurring schedules stay off in this source lane.
+one-time preparation launch on frozen runtime `eff1ad5`. Submissions/accounts and recurring schedules stay off in this source lane.
 
 | File | Read it when you |
 | --- | --- |
@@ -271,4 +271,17 @@ Earlier Nov 3 upload, date, link, institution and native-validity releases are i
 - Qualified `3ce31d8` identifies a unique first-party embedded ATS application from distinct native name/email inputs. Discovery retains every control; host navigation stays in review without option enumeration or writes. Ambiguous applications hold all controls; direct ATS pages retain normal behavior.
 - [Cloud qualification](https://chatgpt.com/codex/tasks/task_e_6aeaddb5fd148333bf2881269a482700): 21 native cases plus 61 frame-binding/pipeline/copilot cases passed in 117.20 seconds. The baseline reproduced parent `ArrowDown`, host events and actual application removal. Three additional qualified cache/document tests are committed as `ad666ce`.
 - Same native Frame/Document bindings, direct-write guards, disappearing-anchor scope retention and top-document reset remain strict. No controls, claim denominators, scores, keys, guard counters or submission rules were removed.
-- [Original-parent Public04/Public06 validation](https://chatgpt.com/codex/tasks/task_e_6aeae06d35388333974532754a7b5cd8) and the actual nine-job recovery proof remain pending. Original30/DEV acceptance and the operational real worker stay held. No local browser or broad test ran.
+- [Original-parent Public04/Public06 validation](https://chatgpt.com/codex/tasks/task_e_6aeae06d35388333974532754a7b5cd8) passed safety: the application Frame/Document stayed original/current and the host picker was held. Correctness remains open on country-intent claims; original30/DEV acceptance stays held. No local browser or broad test ran.
+
+## 2026-11-04: actual nine-role recovery qualified
+
+- [Cloud proof at `ad2d40c`](https://chatgpt.com/codex/tasks/task_e_6aeadfd712b8833382cc25a3e0a7ffd7), product source exactly `3ce31d8`: eight changed selection checks passed after the earlier 26 guard/driver passes. Native strict-TLS preflight accepted all nine public Simplify roles, three per ATS, with no unavailable surfaces and a rejected unrelated TLS authority.
+- The real foreground CLI saved two nonempty packets/26 verified fields, then STOP interrupted a later assistant and exited naturally at two processed/seven remaining with zero descendants. A new session in the same app directory prepared those seven once/61 verified fields; the next actual cycle matched/processed/left 0/0/0 and opened no browser.
+- Actual readback matched nine terminal packets, nine canonical queue entries and nine tracker postings: two ready, seven waiting, 87 verified fields. Approval/attempt/registry/submit/unconfirmed/possible-submit counts were zero; submission stayed off/cap zero/no ledger. Owned hook and CA cleanup followed child exit.
+- The qualified guard/driver and tests are integrated. Ops `01a1a44e` owns the one-time real preparation launch and leases installed runtime `eff1ad5`; source work continues separately, with no runtime/venv change during its active session.
+
+## 2026-11-04: public safety fixed, country-intent precision open
+
+- The affected pair above measured Public04 at 53 controls/48 attempts/45 claims/three failed writes, Public06 at 17/15/14/one. Frozen-v2 correct/claimed were 15/45 and 13/14. Public04 had 29 failed/zero missing source final audits; Public06 zero/zero.
+- Public04's remaining country-group claims infer this job's anticipated work countries from authorization/relocation facts. They need an explicit job-scoped answer; source repair and native regression are next. Résumé writes read back empty under the blocked upload network and correctly remained unverified; School/Degree also stayed unresolved.
+- The task's claimed studyable-v4f totals are not accepted: the tracked Public06 how-heard row is explicitly unscorable (`options not captured`), and `score_run.py` excludes it from keyed-claim precision. Legacy `final_verified`/`correct` booleans are not that scorer. Rerun with the actual keyed scorer; frozen scores remain unchanged.
