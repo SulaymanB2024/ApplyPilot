@@ -2,11 +2,12 @@
 
 `applypilot inbox` accepts complete local releases and reviewed public job facts.
 No applicant, answer, approval or application-status data belongs in a release.
-Local imports work independently of the public producer. Autopilot also has the
-bounded public-export reader described below; current producer availability is
-tracked in the [release record](codex-takeover/README.md).
+Local imports work independently of the public producer. Sulayman retired the
+InternshipDeadlines service on November 4, 2026. Automatic public-feed polling is
+disabled, including legacy configured URLs. The importer, archived reader and
+saved history remain available; no producer is restarted by this bridge.
 
-## Public export used by Autopilot
+## Archived public-export reader
 
 `aggregation/sources/idl_postings.py` reads
 `https://internshipdeadlines.com/data/postings.json` using native HTTPS, bounded
@@ -15,10 +16,10 @@ redirects and a 2MiB/5000-posting limit. Its separate
 country codes and explicit public posting fields; unknown fields fail validation.
 Confirmed deadlines retain their date/timezone semantics.
 
-The default runtime imports a usable response into the same trusted inbox.
-Transport, stale-release and validation failures appear in the source report;
-they retain the last usable snapshot and keep source availability separate
-from an employer's open or closed status.
+The reader's protocol support is retained for a future explicit resumption, but
+the runtime does not call it while the service is retired. Retirement preserves
+the last usable snapshot and keeps source availability separate from an
+employer's open or closed status. Resumption requires a new direct instruction.
 
 ## Local JSON and CSV contract
 
