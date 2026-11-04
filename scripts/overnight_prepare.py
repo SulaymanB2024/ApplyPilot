@@ -60,7 +60,14 @@ def child_environment(app_dir: Path) -> dict[str, str]:
 
 
 def session_status(session: Path) -> dict[str, Any]:
-    state = json.loads((session / "status.json").read_text())
+    options = json.loads((session / "session.json").read_text())
+    try:
+        state = json.loads((session / "status.json").read_text())
+    except FileNotFoundError:
+        state = {}
+    if not state or state.get("updated_at", 0) < options.get("launched_at", 0):
+        state = {"status": "starting", "pid": options.get("worker_pid"),
+                 "deadline": options["deadline"], "mode": "prepare_only"}
     if state.get("status") in {"finished", "failed", "stopped"}:
         return state
 
@@ -74,17 +81,20 @@ def session_status(session: Path) -> dict[str, Any]:
             return False
 
     if not alive(state.get("pid")):
-        options = json.loads((session / "session.json").read_text())
-        descriptor = os.open(Path(options["app_dir"]) / "overnight.lock", os.O_RDWR)
-        try:
+        lock_path = Path(options["app_dir"]) / "overnight.lock"
+        active = False
+        if lock_path.exists():
+            descriptor = os.open(lock_path, os.O_RDWR)
             try:
-                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                active = False
-            except BlockingIOError:
-                active = alive(state.get("child_pid"))
-        finally:
-            os.close(descriptor)
+                try:
+                    fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    active = alive(state.get("child_pid"))
+            finally:
+                os.close(descriptor)
         state["status"] = "supervisor_missing_child_active" if active else "interrupted"
+    elif (session / "STOP").exists():
+        state["status"] = "stop_requested"
     return state
 
 
@@ -257,15 +267,22 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
             "max_restarts": max_restarts, "mode": "prepare_only",
         })
     if foreground:
+        options = json.loads((session / "session.json").read_text())
+        options.update(worker_pid=os.getpid(), launched_at=time.time())
+        write_json(session / "session.json", options)
         code = supervise(session)
         return {"session": str(session), "exit_code": code, "mode": "prepare_only"}
     log_fd = os.open(session / "supervisor.log", os.O_CREAT | os.O_WRONLY | os.O_APPEND, 0o600)
+    launched_at = time.time()
     with os.fdopen(log_fd, "w") as log:
         child = subprocess.Popen(
             [sys.executable, "-I", str(Path(__file__).resolve()), "_worker", "--session", str(session)],
             stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
             env=child_environment(app_dir),
         )
+    options = json.loads((session / "session.json").read_text())
+    options.update(worker_pid=child.pid, launched_at=launched_at)
+    write_json(session / "session.json", options)
     return {"session": str(session), "pid": child.pid, "status": "starting", "mode": "prepare_only"}
 
 

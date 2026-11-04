@@ -292,3 +292,28 @@ def test_status_does_not_report_dead_worker_as_running(tmp_path):
     assert overnight.session_status(folder)["status"] == "interrupted"
     # Reading status does not rewrite historical progress.
     assert json.loads((folder / "status.json").read_text())["status"] == "running"
+
+
+def test_immediate_status_and_stop_before_worker_writes_status(tmp_path):
+    folder = session(tmp_path)
+    options = json.loads((folder / "session.json").read_text())
+    options.update(worker_pid=os.getpid(), launched_at=time.time())
+    overnight.write_json(folder / "session.json", options)
+    assert overnight.session_status(folder)["status"] == "starting"
+    (folder / "STOP").touch()
+    assert overnight.session_status(folder)["status"] == "stop_requested"
+
+
+def test_actual_cli_start_then_immediate_status_and_stop(tmp_path):
+    command = [sys.executable, str(Path(overnight.__file__))]
+    result = subprocess.run(command + ["start", "--app-dir", str(tmp_path), "--hours", "0.01",
+                                       "--minimum-free-gib", str(10**9)], capture_output=True, text=True, check=True)
+    launched = json.loads(result.stdout)
+    folder = launched["session"]
+    try:
+        status = subprocess.run(command + ["status", "--session", folder], capture_output=True, text=True, check=True)
+        assert json.loads(status.stdout)["status"] in {"starting", "waiting_for_resources"}
+        stopped = subprocess.run(command + ["stop", "--session", folder], capture_output=True, text=True, check=True)
+        assert json.loads(stopped.stdout)["status"] in {"stop_requested", "stopped"}
+    finally:
+        Path(folder, "STOP").touch()
