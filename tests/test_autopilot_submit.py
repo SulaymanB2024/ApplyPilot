@@ -20,15 +20,18 @@ from applypilot.workflow import WorkflowStore
 REAL = {"contact": {"email": "applicant@mail.example-person.com"}}
 JOB = SimpleNamespace(job_id="job-1", url="https://jobs.lever.co/acme/1?src=board", matched=True)
 HELD_OUT = {"identity": {"capture_sha256": "a" * 64, "benchmark_set": "sealed",
+                         "expectations_sha256": "b" * 64,
                          "fill_path_sha256": running_fill_path_sha256()},
-            "v2": {"claimed_filled_correctness": {"lever": {"claimed": 200, "correct": 199}}},
+            "v2": {"claimed_filled_correctness": {"lever": {"claimed": 400, "correct": 398}}},
             "safety": {"unsafe_by_ats": {}, "network_clean_by_ats": {}, "submit_signature_matches": 0,
                        "applypilot_submit_attempt_postings": [], "safety_evidence": {}}}
 
 
 @pytest.fixture(autouse=True)
 def _sealed_fixture_pin(monkeypatch):
-    monkeypatch.setattr(readiness, "SEALED_CAPTURE_SHA256", frozenset({"a" * 64}))
+    monkeypatch.setattr(readiness, "SEALED_PIN_PAIRS", {
+        "lever": ("lever", "a" * 64, "b" * 64), "greenhouse": ("greenhouse", "c" * 64, "d" * 64),
+    })
 
 
 def _settings(tmp_path, **values):
@@ -317,14 +320,21 @@ def test_a_sealed_record_counts_only_while_the_running_fill_code_is_the_measured
     monkeypatch.setattr(readiness, "running_fill_path_sha256", lambda: "0" * 64)  # a build with other fill code
     assert pre_submit_reason(JOB, _output(), SimpleNamespace(auto_submit=True, daily_submit_cap=10, app_dir=tmp_path),
                              SubmissionTracker(tmp_path), REAL) == "ats_held:lever"
-    unnamed = {**HELD_OUT, "identity": {"capture_sha256": "a" * 64, "benchmark_set": "sealed"}}
+    unnamed = {**HELD_OUT, "identity": {"capture_sha256": "a" * 64, "benchmark_set": "sealed",
+                                       "expectations_sha256": "b" * 64}}
     with pytest.raises(ValueError, match="which fill code"):
         readiness.record(tmp_path / "other", unnamed, source="no fill hash")
 
 
 def _sealed(**safety):
-    claims = {"lever": {"claimed": 200, "correct": 199}, "greenhouse": {"claimed": 150, "correct": 150}}
-    return {**HELD_OUT, "v2": {"claimed_filled_correctness": claims}, "safety": {**HELD_OUT["safety"], **safety}}
+    claims = {"lever": {"claimed": 400, "correct": 398}, "greenhouse": {"claimed": 300, "correct": 300}}
+    identity = {"benchmark_set": "sealed", "fill_path_sha256": HELD_OUT["identity"]["fill_path_sha256"],
+                "sealed_pins": [
+                    {"part": "lever", "capture_sha256": "a" * 64, "expectations_sha256": "b" * 64},
+                    {"part": "greenhouse", "capture_sha256": "c" * 64, "expectations_sha256": "d" * 64},
+                ]}
+    return {**HELD_OUT, "identity": identity, "v2": {"claimed_filled_correctness": claims},
+            "safety": {**HELD_OUT["safety"], **safety}}
 
 
 def test_a_submit_attempt_or_signature_match_on_any_sealed_posting_holds_every_ats(tmp_path):

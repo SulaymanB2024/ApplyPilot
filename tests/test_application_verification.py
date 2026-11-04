@@ -40,13 +40,13 @@ def test_canonical_queue_rejects_search_only_ready_packet(tmp_path):
         "run_id": "example-run", "fact_digest": "a" * 64,
         "context_digest": "b" * 64, "policy_digest": "c" * 64,
     }))
-    with WorkflowStore(tmp_path / "workflow.sqlite3") as store:
-        with pytest.raises(WorkflowError, match="incomplete preparation"):
-            store.record_autopilot_preparation(
-                run_dir=run_dir, candidate={"candidate_id": "example", "official_url": url},
-                output={"plan": plan, "actions": [], "final_audits": [], "blocked": ""},
-                status="ready_to_submit",
-            )
+    with WorkflowStore(tmp_path / "workflow.sqlite3") as store, \
+            pytest.raises(WorkflowError, match="incomplete preparation"):
+        store.record_autopilot_preparation(
+            run_dir=run_dir, candidate={"candidate_id": "example", "official_url": url},
+            output={"plan": plan, "actions": [], "final_audits": [], "blocked": ""},
+            status="ready_to_submit",
+        )
 
 
 @pytest.mark.parametrize("control_type,label", [

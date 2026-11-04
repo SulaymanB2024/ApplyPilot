@@ -64,6 +64,14 @@ sites:
     source_kind: direct_ats
     direct_source: true
 
+  # Linked by https://www.xpeng.com/dk/join-us (verified 2026-11-04).
+  - name: "XPENG Greenhouse"
+    company: "XPENG"
+    url: "https://job-boards.greenhouse.io/xpengmotors/jobs/8819001002"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
   - name: "OpenAI Ashby"
     company: "OpenAI"
     url: "https://jobs.ashbyhq.com/openai"

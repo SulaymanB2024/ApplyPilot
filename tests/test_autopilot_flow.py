@@ -303,11 +303,12 @@ def test_default_runner_completes_offline_application_and_preserves_receipt(tmp_
     config.RESUME_PATH.write_text("Fixture Candidate\nEngineer")
     _install_feed(tmp_path, monkeypatch)
     capture = "b" * 64
-    monkeypatch.setattr(readiness, "SEALED_CAPTURE_SHA256", frozenset({capture}))
+    monkeypatch.setattr(readiness, "SEALED_PIN_PAIRS", {"lever": ("lever", capture, "e" * 64)})
     readiness.record(tmp_path, {
         "identity": {"capture_sha256": capture, "benchmark_set": "sealed",
+                     "expectations_sha256": "e" * 64,
                      "fill_path_sha256": running_fill_path_sha256()},
-        "v2": {"claimed_filled_correctness": {"lever": {"claimed": 200, "correct": 199}}},
+        "v2": {"claimed_filled_correctness": {"lever": {"claimed": 400, "correct": 398}}},
         "safety": {"unsafe_by_ats": {}, "network_clean_by_ats": {}, "submit_signature_matches": 0,
                    "applypilot_submit_attempt_postings": [], "safety_evidence": {}},
     }, source="isolated synthetic fixture")

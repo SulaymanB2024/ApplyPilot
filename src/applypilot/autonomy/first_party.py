@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import html
 import ipaddress
 import json
@@ -97,19 +98,43 @@ class CachedFirstPartyVerifier:
     def __init__(self, delegate: Any, *, cache_dir: Path) -> None:
         self.delegate = delegate
         self.cache_dir = cache_dir.resolve()
+        missing = object()
+        fingerprint = getattr(delegate, "cache_fingerprint", missing)
+        self.policy_fingerprint = ""
+        if fingerprint is not missing:
+            if not callable(fingerprint):
+                raise ValueError("first-party trust policy fingerprint is invalid")
+            self.policy_fingerprint = fingerprint()
+            if (not isinstance(self.policy_fingerprint, str)
+                    or re.fullmatch(r"[0-9a-f]{64}", self.policy_fingerprint) is None):
+                raise ValueError("first-party trust policy fingerprint is invalid")
+
+    def cache_path(self, candidate: RoleCandidate) -> Path:
+        """Keep earlier evidence intact when the configured trust policy changes."""
+        suffix = f".{self.policy_fingerprint}" if self.policy_fingerprint else ""
+        return self.cache_dir / f"{candidate.candidate_id}.{self.CACHE_NAMESPACE}{suffix}.json"
+
+    def read_cached(self, candidate: RoleCandidate) -> FreshnessEvidence | None:
+        """Read only this policy's evidence, without fetching or changing a file."""
+        path = self.cache_path(candidate)
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        if (
+            not isinstance(payload, dict)
+            or payload.get("schema_version") != self.SCHEMA_VERSION
+            or payload.get("candidate_id") != candidate.candidate_id
+            or payload.get("requested_url") != candidate.official_url
+            or (self.policy_fingerprint and payload.get("trust_policy_sha256") != self.policy_fingerprint)
+        ):
+            raise ValueError("first-party cache binding mismatch")
+        return _freshness_from_cache(payload.get("evidence"))
 
     def verify(self, candidate: RoleCandidate) -> FreshnessEvidence:
-        path = self.cache_dir / f"{candidate.candidate_id}.{self.CACHE_NAMESPACE}.json"
-        if path.is_file():
-            payload = json.loads(path.read_text(encoding="utf-8"))
-            if (
-                payload.get("schema_version") != self.SCHEMA_VERSION
-                or payload.get("candidate_id") != candidate.candidate_id
-                or payload.get("requested_url") != candidate.official_url
-            ):
-                raise ValueError("first-party cache binding mismatch")
-            return _freshness_from_cache(payload.get("evidence"))
-
+        cached = self.read_cached(candidate)
+        if cached is not None:
+            return cached
         evidence = self.delegate.verify(candidate)
         self.cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         payload = {
@@ -118,6 +143,9 @@ class CachedFirstPartyVerifier:
             "requested_url": candidate.official_url,
             "evidence": _freshness_to_cache(evidence),
         }
+        if self.policy_fingerprint:
+            payload["trust_policy_sha256"] = self.policy_fingerprint
+        path = self.cache_path(candidate)
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         temporary.chmod(0o600)
@@ -239,6 +267,14 @@ class FirstPartyVerifier:
         self.ledger = ledger
         self.transport = transport or URLTransport()
         self.trusted_sources = trusted_sources
+
+    def cache_fingerprint(self) -> str:
+        """Bind cached verdicts to the exact employer/host/path trust registry."""
+        rows = sorted((source.company, source.host, source.path_prefix, source.source_kind)
+                      for source in self.trusted_sources)
+        body = json.dumps({"policy": "first-party-trust-v1", "sources": rows},
+                          ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(body.encode()).hexdigest()
 
     def verify(self, candidate: RoleCandidate) -> FreshnessEvidence:
         parsed = urlparse(candidate.official_url)
