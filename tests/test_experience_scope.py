@@ -49,6 +49,9 @@ def test_general_experience_questions_keep_the_reviewed_total(question):
     ("How many years of enterprise SaaS experience do you have?", ""),
     ("Years of full-time professional experience", ""),
     ("Years of paid work experience", ""),
+    ("How many years of relevant, post college work experience do you have?", ""),
+    ("Years of experience since graduation", ""),
+    ("Years of experience after completing your degree", ""),
     ("Years of relevant experience", "Data Engineering"),
 ])
 def test_scoped_duration_never_comes_from_a_general_total(question, section):
@@ -58,8 +61,12 @@ def test_scoped_duration_never_comes_from_a_general_total(question, section):
     assert len(plan.to_dict()["required_unresolved"]) == 1
 
 
-def test_exact_approved_duration_resolves_only_its_job_and_question():
-    field = _field("How many years of Python experience do you have?")
+@pytest.mark.parametrize("question", [
+    "How many years of Python experience do you have?",
+    "How many years of relevant, post college work experience do you have?",
+])
+def test_exact_approved_duration_resolves_only_its_job_and_question(question):
+    field = _field(question)
     bank = AnswerBank()
     bank.approve(Answer(field.field_id, field.label, "0-1", AnswerSource.SAVED, AnswerStatus.APPROVED,
                         context_key=answer_context(JOB.url, field), choices=OPTIONS))
@@ -72,10 +79,13 @@ def test_exact_approved_duration_resolves_only_its_job_and_question():
 
 
 @pytest.mark.parametrize("approved", [False, True])
-def test_scoped_experience_form_waits_for_the_exact_duration_without_submitting(approved):
+@pytest.mark.parametrize("question", [
+    "How many years of Python experience do you have?",
+    "How many years of relevant, post college work experience do you have?",
+])
+def test_scoped_experience_form_waits_for_the_exact_duration_without_submitting(approved, question):
     from playwright.sync_api import sync_playwright
 
-    question = "How many years of Python experience do you have?"
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             headless=True, args=["--use-mock-keychain", "--password-store=basic"],

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import fcntl
+import json
 import os
 import plistlib
-import json
 from contextlib import contextmanager
 
 import pytest

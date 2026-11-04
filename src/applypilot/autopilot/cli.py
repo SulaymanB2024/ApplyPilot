@@ -33,8 +33,8 @@ def disable() -> None:
 @autopilot_app.command("status")
 def status() -> None:
     """Show submission settings, each ATS's hold, today's count, and the latest run."""
-    import json
     import fcntl
+    import json
     from datetime import datetime
 
     from applypilot.autopilot import readiness

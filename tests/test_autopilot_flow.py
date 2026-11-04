@@ -177,6 +177,7 @@ def test_prepare_only_factory_disables_accounts_and_submission_without_changing_
 
 def test_prepare_only_cli_passes_the_cycle_override(tmp_path, monkeypatch):
     from typer.testing import CliRunner
+
     from applypilot.cli import app
 
     requested = []
@@ -196,7 +197,9 @@ def test_prepare_only_cli_passes_the_cycle_override(tmp_path, monkeypatch):
 @pytest.mark.parametrize("active", [False, True])
 def test_status_distinguishes_an_active_cycle_from_a_killed_worker(tmp_path, monkeypatch, active):
     import fcntl
+
     from typer.testing import CliRunner
+
     from applypilot.cli import app
 
     _configure(tmp_path, monkeypatch)

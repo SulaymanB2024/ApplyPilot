@@ -9,7 +9,8 @@ is the knowledge base the Claude sessions left behind. Read this page first, the
 **Current operation (Nov 3):** published release includes `d9a97d5`'s chip verification and `819ded1`'s restart/
 preparation-only command. [Scoped Cloud check](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6)
 passed all 36 chip/combobox/group cases; six pure runtime/CLI recovery cases passed locally. The
-[full Cloud check at `49a2a6d`](https://chatgpt.com/codex/tasks/task_e_6aea97fadee083339c02b37fb0574bf5) is running.
+[full Cloud check at `49a2a6d`](https://chatgpt.com/codex/tasks/task_e_6aea97fadee083339c02b37fb0574bf5)
+finished with 1,375 passes, one optional-model skip and one stale duration assertion; focused corrections are next.
 The [finite Simplify queue/restart proof](https://chatgpt.com/codex/tasks/task_e_6aea9b3402b48333abf7a7cf5750268a)
 is also running at `49a2a6d`, using nine public roles and fictional data under the existing strict offline guard.
 The coordinator owns frame-evidence/completion metadata. Next: integrate that qualified unit and accepted 30+DEV checks.
@@ -246,3 +247,10 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - [Bounded Cloud validation](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6): Linux Python 3.11.15, Chromium 156 and safe launch/import preflight passed. Both new positive cases failed unchanged on baseline `2fc9536` (2 failed in 9.94s).
 - At `d9a97d5`, `tests/test_committed_multiselect.py`, `tests/test_combobox_options.py`, `tests/test_group_answers.py` and six scoped existing typeahead/multi-step nodes passed all 36 cases in 94.15s. New test and combobox Ruff checks passed; no public or broad run was duplicated.
 - No real application was submitted. The coordinator's separate measurement adapter must observe the same committed values independently before the next public proof.
+
+## 2026-11-03: full release check and scoped correction
+
+- [One full Cloud replay at `49a2a6d`](https://chatgpt.com/codex/tasks/task_e_6aea97fadee083339c02b37fb0574bf5): Linux Python 3.11.15/Chromium 156 passed setup; 1 failed, 1,375 passed, 1 skipped in 729.04s. The skip is the optional ONNX résumé model dependency.
+- The failed old wording test used a general relevant-work total for post-college experience. That temporal scope has no confirmed fact; it must stay in review. The numeric-bucket assertions remain for general wording, with explicit post-college abstention and exact-job approved-duration cases added.
+- Ruff 0.17.3 found 13 inherited findings and four new import-order findings; the four new imports are corrected. Application answer logic is unchanged.
+- Next: only the failed/changed scope and new overnight-wrapper checks in Cloud. The 1,375 unchanged passing cases will not be replayed.

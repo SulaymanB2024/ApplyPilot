@@ -51,9 +51,19 @@ def test_referral_source_answers_how_did_you_hear_but_not_who_referred_you() -> 
 
 
 def test_experience_years_wording_and_single_number_buckets() -> None:
-    question = "How many years of relevant, post college work experience do you have?"
+    question = "How many years of relevant work experience do you have?"
     assert _answer(question, ("0", "1", "2", "3", "4", "5+")).value == "2"
     assert _answer(question, ("0-1", "2-4", "5-7", "7+")).value == "2-4"
+
+
+@pytest.mark.parametrize("options", [("0", "1", "2", "3", "4", "5+"), ("0-1", "2-4", "5-7", "7+")])
+def test_post_college_experience_needs_its_own_reviewed_duration(options) -> None:
+    # A relevant-work total contains no evidence of how much happened after
+    # college. Preserve the narrower question rather than relabel the total.
+    answer = _answer("How many years of relevant, post college work experience do you have?", options)
+
+    assert (answer.state, answer.value) == ("needs_review", None)
+    assert answer.reason == "experience in this area needs an explicit approved duration"
 
 
 @pytest.mark.parametrize("location, authorized, sponsorship", [
