@@ -45,6 +45,6 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - Search/ambiguous forms retain held observations without invoking planning, models, menus or writes; seven blocked/grounded preparation checks passed.
 - Native qualification task `task_e_6aebae31739c833395e3601bf3355ae3` pins 9e and selects 48 cases, explicitly selecting installed Python 3.11 after the prior shim-only attempt ran zero tests.
 - The final release branch is `codex/employer-coverage-release-20261104`; the remote integration branch remains frozen at 9e during qualification.
-- Await owner773's explicit runtime/benchmark app-dir/settings hook and publisher181's qualified workflow handback before installation.
+- Owner773's explicit Terra/benchmark app-dir/settings hook is integrated as `b8fc2d7` + `b847621`; its owner verified 92 joint pure checks. Publisher181's qualified workflow handback is still pending.
 - User will configure IMAP locally after installation. Account-gated jobs remain queued until mailbox and reviewed tenant policies exist; confirmed standing answers can activate separately.
 - All task-owned dependency/lint/pytest scratch was removed after local checks. No current runtime/profile/lease/deadline or model budget changed.
