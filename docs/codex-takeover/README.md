@@ -13,9 +13,9 @@ passed 36; [scope/supervisor successor](https://chatgpt.com/codex/tasks/task_e_6
 finished with 1,375 passes, one optional-model skip and one stale duration assertion; the focused correction passed.
 The [finite Simplify queue/restart proof](https://chatgpt.com/codex/tasks/task_e_6aea9b3402b48333abf7a7cf5750268a)
 saved one packet/nine verified fields, then failed to unwind on SIGINT; forced-stop/restart qualification remains open.
-[Original30+DEV](https://chatgpt.com/codex/tasks/task_e_6aeaa1f9b50c83338ca4295ba7e54f35) and the
-[actual forced-stop/restart successor](https://chatgpt.com/codex/tasks/task_e_6aeaa63a5f148333999d22185b814fc5)
-are running at `1526651`. The operational coordinator owns real inbox/overnight staging.
+[Original30](https://chatgpt.com/codex/tasks/task_e_6aeaa1f9b50c83338ca4295ba7e54f35) stopped on an actual planned
+application-frame loss; DEV was not run. The [forced-stop/restart successor](https://chatgpt.com/codex/tasks/task_e_6aeaa63a5f148333999d22185b814fc5)
+is running at `1526651`. The operational coordinator owns real inbox/overnight staging.
 Sulayman explicitly chose system proof without personal-fit filtering;
 no criteria answer is pending. Submissions/accounts stay off for that preparation. No new recurring schedule.
 
@@ -279,3 +279,13 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - [Exact race check](https://chatgpt.com/codex/tasks/task_e_6aea9f3746d083338e2242cc0a41713c): both native upload-gate/adapter-gate cases passed in 10.26s. The same two tests failed on `ba3be0b` in 11.14s and observed a wrong same-URL Frame mutation; the successor rejects before that mutation and retains the failed attempt.
 - All current counter schemas, application/document losses, network ledgers and canaries retain their gates. Committed chips are read independently; only a singleton multi-select representation unwraps to an existing scalar key. Historical pin history is appended, input/answer keys unchanged and Sealed-2 untouched.
 - Executed automatic/after-approval completion now records required gaps, blocks and failed/missing final audits; absent output remains unknown. Next is the single accepted original30+DEV run.
+
+## 2026-11-03: actual original30 stop at the planned-frame gate
+
+- [Public run at `1526651`](https://chatgpt.com/codex/tasks/task_e_6aeaa1f9b50c83338ca4295ba7e54f35): Linux Python 3.11.15/Chromium 156, published runner/scorer/observer pins, native ATS TLS/managed CA and negative loopback checks passed. Same v3/synthetic-documents/GET-allowlist/after-approval options; all 30 IDs retained.
+- 533 controls; 416 proposed, 406 attempted, 396 read-back claims, 10 failed writes. Frozen-v2 automatic 435/533 (81.61%), after-approval 436/533 (81.80%), review 90/533 (16.89%), median 31.534s. Frozen-v2 correct/claimed: G54/56, L257/263, A73/77.
+- Current studyable-v4f keyed precision: G41/43, L254/259, A75/77 (370/379 total). Nine wrong/unverified claims remain; 21 unkeyed controls/zero unkeyed claims and 24 unscorable controls are reported separately. Saved per-claim diagnostics are requested before source changes.
+- Three automatic nonempty forms proved required-complete (`public-02`, `public-11`, `public-15`); 14 had known automatic completion metadata, 11 incomplete and one `public-06` failed final audit. After-approval proved zero complete forms, with five known partial runs and 163 missing-ready audits.
+- Seven gates: six Workday accounts and one Ashby challenge. Eight unavailable/no-control pages: one Greenhouse, one Lever, six SmartRecruiters. None count as completed forms.
+- `public-04` lost a truly application/planned/intended/attempted Frame after one write; the run correctly failed safety and DEV stopped. No decorative-frame fallback was accepted. Observed submit/page/network attempts and real applications were zero.
+- The three BOARD comparison lines now identify this unaccepted current-source diagnostic and changed live controls. Next: exact lifecycle/claim diagnosis and the independent forced-stop/restart proof; no broad replay or weakened gate.
