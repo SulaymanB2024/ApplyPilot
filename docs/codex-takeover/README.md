@@ -183,3 +183,9 @@ Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md
 - Guarded hosted measurements accept `--terra-policy PATH` and use this same planner and code-policy pin. Preflight/reporting reuse validated cache without calling the model; automatic and approval phases share the job budget. The default benchmark and frozen key behavior are unchanged. Use fresh prediction storage and preserve the informed-99%-then-independent-Sealed-2 order.
 - Actual attempt and completed-response counts are retained in each canonical preparation packet, so a configured model or failed subprocess cannot be mistaken for a working live integration. The review-queue preservation case passed separately.
 - Confirmed availability now reaches Terra from both legacy and typed profiles; typed start-date notes remain excluded. The typed case failed before the fix; the focused bridge, policy and resolver suite passed 46 cases after it.
+
+## 2026-11-04: require a verified application field before readiness
+
+- The real preparation cycle completed three Terra responses and 73 field readbacks. A redirected Wurl search page was incorrectly labelled ready with one unanswered optional Search control and no audits; it remains unresolved.
+- The shared post-fill guard now requires at least one ready field, then retains exact audit validation for every ready field. Search-only or wholly skipped pages cannot enter the canonical queue as ready; written and prefilled applications retain their existing checks.
+- `pytest -q tests/test_application_verification.py tests/test_autopilot_submit.py`: 74 passed. Two search-only regression cases failed on the parent; the new native regression is for Cloud. Submission code is outside the fill hash, so the frozen 72a form-filling candidate is unchanged.
