@@ -6,6 +6,13 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
+**Current operation (Nov 3):** installed/fork release `2fc9536`; Cloud task
+[`task_e_6aea944bdab483339b7ee87c22b3c5d6`](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6)
+checks candidate `d9a97d5`'s committed-chip audits. The existing coordinator owns frame-evidence/completion metadata;
+this publisher owns runtime/CLI restart recovery. Next: integrate qualified fixes, accepted 30+DEV checks and a
+finite Simplify-sourced preparation run. Sulayman explicitly chose system proof without personal-fit filtering;
+no criteria answer is pending. Submissions/accounts stay off for that preparation. No new recurring schedule.
+
 | File | Read it when you |
 | --- | --- |
 | [APPLYPILOT_SESSION.md](APPLYPILOT_SESSION.md) | pick up what was in flight: his ten real applications, the publish to fork `main`, the approval-pass fix |
@@ -195,7 +202,7 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - [Tuning30/DEV28 at `a57e79c`](https://chatgpt.com/codex/tasks/task_e_6aea751c23588333811bbffd67e9673e): all 58 loads failed `ERR_CERT_AUTHORITY_INVALID` before discovery. Coverage, precision and completion are unavailable; zero controls cannot count as successful forms.
 - [Strict-TLS repair and diagnostic](https://chatgpt.com/codex/tasks/task_e_6aea7a39adc883339c677317d18bf8e0) at `7059625`: the verified platform CA fixed Chromium trust; an untrusted loopback certificate still failed. Tuning observed 435/533 automatic (81.61%), 90/533 review (16.89%), with correct/claimed G54/56, L257/263, A73/77.
 - That diagnostic is unaccepted: `public-04` lost five guarded frames, so complete evidence remained on 29/30; zero submit attempts were observed. DEV was stopped. Three before/after lines are on BOARD; current controls differ from the 642-control baseline.
-- [Bounded diagnosis](https://chatgpt.com/codex/tasks/task_e_6aea86fe7678833380c3a7af90cc219b) now observes `public-04` without filling and audits the other 17 core postings, including wrong-claim causes and actual required/final-audit completion. Application, runner and keys remain unchanged.
+- [Completed bounded diagnosis](https://chatgpt.com/codex/tasks/task_e_6aea86fe7678833380c3a7af90cc219b): `public-04`'s 88-control application frame stayed attached during one read-only five-second observation; transient challenge/decorative frames explain the overly broad planned-frame fallback. The other 17 core postings stayed safe and queued, with zero submit attempts; only `public-02`, `public-11` and `public-15` proved nonempty required-complete, unblocked forms with no failed final audit.
 - The live InternshipDeadlines export returned HTTP 503 on the bounded read-only consumer check; its `/applypilot/` explanation/credit page is live. Local inbox imports and synthetic source validation remain available while the producer is unavailable.
 - The canonical review/resume correction below is qualified. This lane remains the sole publisher; no local browsers, real applications or Sealed-2 run.
 
@@ -219,4 +226,13 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - Review found that a first preparation after an inbox URL correction could change PostingID. Exact fix `e9230a3` carries the validated observation anchor/aliases; three pure real-inbox cases passed in 1.14s, including first-bind identity, tracker identity and conflicting-anchor rejection.
 - Reviewed `5dc68fd`/`e9618b0`/`76cb4f3`/`e9230a3` are integrated with identical application source/tests. New-module/test lint and same-version source lint delta passed; no broad or public run was duplicated.
 - The installed detached runtime advances to this release; documented queue/resume commands use the existing explicit approval route. No real application was submitted.
-- Next: fix the two source/verification failures and resolve the rule/format disagreements found by the bounded public diagnosis; retain strict frame-evidence holds and the unspent Sealed-2 gate.
+- Next: fix committed multi-select verification and the discovered-versus-acted frame fallback, then obtain an accepted 30+DEV run. Current studyable-v4f already agrees with 11 of the 12 old-v2 claim disagreements: seven A13 choices, UK clearance, mixed portfolio link, date and duration. Preserve those rules, strict frame-evidence holds and the unspent Sealed-2 gate.
+
+## 2026-11-03: preparation-only restart candidate
+
+- A restart bug marked the entire discovery queue seen before processing; interrupted cycles could hide untouched jobs for the revisit interval. Each completed outcome is now checkpointed individually, with one durable running/interrupted/complete cycle log and remaining count.
+- `autopilot status` distinguishes a live worker lock from a killed worker's unfinished log. Existing submission-ledger duplicate and cap checks remain in force.
+- `autopilot run --prepare-only` overrides submission off and omits account helpers for that cycle, preserving saved settings and the daily cap. It installs no schedule.
+- Six focused pure integration cases passed locally in 1.35s: interrupt before/after one job, resume untouched jobs once, preserve outcomes, factory override, actual CLI flag and active/dead worker status. No local browser or broad suite was used.
+- Fresh installed-runtime setup inspection found a valid profile with no pending markers and both configured résumé forms. Auto-submit is off/cap zero; no approved search criteria were saved. Sulayman then explicitly chose Simplify-sourced roles without personal-fit filtering to prove the system.
+- Next: qualify this candidate with the chip/frame units, publish the runtime and run the finite non-submitting Cloud proof on Simplify roles. No user-only blocker is pending; unanswered form facts remain review items.

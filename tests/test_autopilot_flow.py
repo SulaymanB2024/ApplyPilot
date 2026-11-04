@@ -159,6 +159,63 @@ def test_default_runner_does_not_substitute_an_unconfigured_document(tmp_path, m
     assert runtime.build_runner().documents == ()
 
 
+def test_prepare_only_factory_disables_accounts_and_submission_without_changing_saved_settings(tmp_path, monkeypatch):
+    _configure(tmp_path, monkeypatch, auto_submit=True)
+    before = (tmp_path / "copilot-settings.json").read_bytes()
+
+    def forbidden_account_helper(**_kwargs):
+        raise AssertionError("prepare-only constructed an account helper")
+
+    monkeypatch.setattr(runtime, "AccountFlow", forbidden_account_helper)
+    runner = runtime.build_runner(prepare_only=True)
+
+    assert runner.accounts is None
+    assert runner.settings.auto_submit is False
+    assert runner.settings.daily_submit_cap == 2
+    assert (tmp_path / "copilot-settings.json").read_bytes() == before
+
+
+def test_prepare_only_cli_passes_the_cycle_override(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+    from applypilot.cli import app
+
+    requested = []
+
+    def factory(*, prepare_only):
+        requested.append(prepare_only)
+        return SimpleNamespace(run=lambda: SimpleNamespace(markdown_path=tmp_path / "run.md"))
+
+    monkeypatch.setattr(runtime, "build_runner", factory)
+    result = CliRunner().invoke(app, ["autopilot", "run", "--prepare-only"])
+
+    assert result.exit_code == 0, result.output
+    assert requested == [True]
+    assert "Run log:" in result.output
+
+
+@pytest.mark.parametrize("active", [False, True])
+def test_status_distinguishes_an_active_cycle_from_a_killed_worker(tmp_path, monkeypatch, active):
+    import fcntl
+    from typer.testing import CliRunner
+    from applypilot.cli import app
+
+    _configure(tmp_path, monkeypatch)
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    (runs / "fixture.json").write_text(json.dumps({"cycle_status": "running", "counts": {"remaining": 2}}))
+    with (tmp_path / "autopilot.lock").open("wb") as handle:
+        if active:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        result = CliRunner().invoke(app, ["autopilot", "status"])
+
+    assert result.exit_code == 0, result.output
+    state = json.loads(result.output)
+    assert state["worker_active"] is active
+    assert state["last_run"]["cycle_status"] == ("running" if active else "interrupted")
+    assert state["last_run"]["counts"]["remaining"] == 2
+    assert state["submit_attempts_today"] == 0
+
+
 def test_default_runner_restores_exact_approved_answers(tmp_path, monkeypatch):
     _configure(tmp_path, monkeypatch)
     field = FieldState("website", URL, "#website", "input", "url", "Portfolio or other website")

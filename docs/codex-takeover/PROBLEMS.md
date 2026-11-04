@@ -88,6 +88,13 @@ v3, not Sulayman.
   posting is queued or submitted on a schedule with nobody watching. Each piece works, but the loop hasn't been run.
 - **His ten staged postings.** He approved the refill ("Yes to all of them"). That's the first real end-to-end check.
 
+### Nov 3 bounded public diagnosis
+
+- Current source agrees with studyable-v4f on seven first-safe referral choices, UK clearance `No`, the mixed portfolio link, `June 1, 2027` and `2 weeks`. Those 11 old-v2 disagreements are not fill fixes; frozen scores retain their original rules.
+- One actual verification defect remains in that wrong-claim list: Greenhouse's committed language chips are read as an empty search input at final audit. Recheck exact chips after rerender and later writes; a changed question/help or missing/extra chip must still block Next.
+- On 17 core postings, only `public-02`, `public-11` and `public-15` proved nonempty completion (zero required unresolved, no block or failed final audit). Unknown country/authorization/sponsorship, office/date, provider selection, narratives, ambiguous choice buttons and a missing fictional exercise URL remain concrete review items. Empty pages and alternate unchecked choices are not completed forms or required gaps.
+- `public-04`'s 88-control application frame remained attached in one five-second read-only observation. The runner currently treats every discovered frame as planned; disappearing challenge/decorative controls can invalidate evidence despite no intended write there. Track actual intended/in-flight/written frame identities, while retaining every application-frame loss, network, counter and canary hold.
+
 ## Fix order
 
 1. **Uploads:** Ashby résumé uploads (150) and the Greenhouse upload check (121). Almost no application is complete

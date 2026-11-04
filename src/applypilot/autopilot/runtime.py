@@ -115,11 +115,13 @@ def _browser() -> Iterator[Any]:
             browser.close()
 
 
-def build_runner() -> AutopilotRunner:
+def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
     """Build conservative defaults; real matches require configured criteria."""
     raw_profile = config.load_profile()
     profile = load_profile(raw_profile)
     settings = CopilotSettings.load(config.APP_DIR)
+    if prepare_only:
+        settings = settings.model_copy(update={"auto_submit": False})
     # These are the master résumé files selected by the applicant in init.
     # Generated cover letters and other documents still need their own review.
     resume = next((path for path in (config.RESUME_PDF_PATH, config.RESUME_PATH) if path.is_file()), None)
@@ -141,4 +143,4 @@ def build_runner() -> AutopilotRunner:
                            job_context=lambda job: JobContext(url=job.url, employer=job.employer, title=job.role,
                                                               description=str(job.metadata.get("description") or "")),
                            settings=settings, tracker=SubmissionTracker(config.APP_DIR),
-                           accounts=AccountFlow(app_dir=config.APP_DIR))
+                           accounts=None if prepare_only else AccountFlow(app_dir=config.APP_DIR))

@@ -173,9 +173,23 @@ class AutopilotRunner:
                 stats["queued"] = int(stats.get("queued", 0)) + 1
                 filtered.append(replace(job, matched=True))
             queued = sorted(filtered, key=_deadline)
-            self._record_seen(queued)
-            results = tuple(self._process(job) for job in queued)
-            return self._write_log(postings, queued, results, discovery.sources)
+            started = datetime.now(UTC)
+            results: list[JobResult] = []
+            self._write_log(postings, queued, (), discovery.sources, started=started, cycle_status="running")
+            try:
+                for job in queued:
+                    results.append(self._process(job))
+                    # The seen checkpoint contains this terminal result, never
+                    # unprocessed jobs. The run log follows the same progress.
+                    self._record_seen([job], outcomes={job.job_id: results[-1]})
+                    self._write_log(postings, queued, tuple(results), discovery.sources,
+                                    started=started, cycle_status="running")
+            except BaseException:
+                self._write_log(postings, queued, tuple(results), discovery.sources,
+                                started=started, cycle_status="interrupted")
+                raise
+            return self._write_log(postings, queued, tuple(results), discovery.sources,
+                                   started=started, cycle_status="complete")
         finally:
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_UN)
@@ -369,7 +383,7 @@ class AutopilotRunner:
                    (row.get("job_id") == job.job_id or (canonical and row.get("url") == canonical))
                    for row in state.get("postings", []))
 
-    def _record_seen(self, jobs: list[Posting]) -> None:
+    def _record_seen(self, jobs: list[Posting], *, outcomes: Mapping[str, JobResult] | None = None) -> None:
         if not jobs:
             return
         path = self.app_dir / "autopilot-seen.json"
@@ -379,16 +393,23 @@ class AutopilotRunner:
         except (FileNotFoundError, ValueError):
             rows = []
         now = datetime.now(UTC).timestamp()
-        rows.extend({"job_id": job.job_id, "url": _canonical(job.url), "seen_at": now} for job in jobs)
+        rows.extend({"job_id": job.job_id, "url": _canonical(job.url), "seen_at": now,
+                     **({"result": asdict(outcomes[job.job_id])} if outcomes and job.job_id in outcomes else {})}
+                    for job in jobs)
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps({"profile_sha256": self._profile_digest(), "postings": rows[-10000:]}, sort_keys=True) + "\n")
         os.chmod(temporary, 0o600)
         os.replace(temporary, path)
 
     def _write_log(self, discovered: list[Posting], queued: list[Posting], jobs: tuple[JobResult, ...],
-                   discovery: Mapping[str, Mapping[str, Any]] | None = None) -> RunSummary:
-        now = datetime.now(UTC)
+                   discovery: Mapping[str, Mapping[str, Any]] | None = None, *,
+                   started: datetime | None = None, cycle_status: str = "complete") -> RunSummary:
+        from applypilot.copilot.service import write_private_json
+
+        now = started or datetime.now(UTC)
         counts = Counter({"discovered": len(discovered), "matched": len(queued)})
+        counts["processed"] = len(jobs)
+        counts["remaining"] = len(queued) - len(jobs)
         counts["filled"] = sum(result.coverage != "0/0" for result in jobs)
         counts["verified_fields"] = sum(result.verified_fields for result in jobs)
         counts["submitted"] = sum(result.status == "submitted" for result in jobs)
@@ -400,13 +421,14 @@ class AutopilotRunner:
             if result.status == "skipped":
                 counts[f"skipped:{result.reason}"] += 1
         data = {"schema_version": "applypilot.autopilot-run.v1", "started_at": now.isoformat(),
+                "updated_at": datetime.now(UTC).isoformat(), "cycle_status": cycle_status,
                 "counts": dict(counts), "discovery": dict(discovery or {}), "jobs": [asdict(result) for result in jobs]}
         directory = self.app_dir / "runs"
         directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         stem = now.strftime("%Y%m%dT%H%M%S.%fZ")
         json_path, markdown_path = directory / f"{stem}.json", directory / f"{stem}.md"
-        json_path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        lines = [f"# Autopilot run {now.isoformat()}", "", "## Discovery"]
+        write_private_json(json_path, data)
+        lines = [f"# Autopilot run {now.isoformat()}", "", f"Cycle: {cycle_status}", "", "## Discovery"]
         for source, values in sorted((discovery or {}).items()):
             lines.append(f"- {source}: " + ", ".join(f"{key}={value}" for key, value in sorted(values.items())))
         if not discovery:
