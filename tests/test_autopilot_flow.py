@@ -22,6 +22,8 @@ from applypilot.copilot import CopilotSettings, JobContext
 from applypilot.copilot.service import answer_context
 from applypilot.fill_path import running_fill_path_sha256
 from applypilot.profile_v2 import DocumentKind
+from applypilot.tracker.store import ApplicationTracker
+from applypilot.workflow import WorkflowStore
 
 URL = "https://jobs.lever.co/fixture/flow"
 PROFILE = {"schema_version": "2.0", "contact": {
@@ -32,6 +34,7 @@ PROFILE = {"schema_version": "2.0", "contact": {
 
 def _configure(tmp_path, monkeypatch, *, auto_submit=False):
     monkeypatch.setattr(config, "APP_DIR", tmp_path)
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "tracker.sqlite3")
     monkeypatch.setattr(config, "PROFILE_PATH", tmp_path / "profile.json")
     monkeypatch.setattr(config, "RESUME_PATH", tmp_path / "resume.txt")
     monkeypatch.setattr(config, "RESUME_PDF_PATH", tmp_path / "resume.pdf")
@@ -246,4 +249,31 @@ def test_default_runner_completes_offline_application_and_preserves_receipt(tmp_
         else:
             assert result.verified_fields == 4
             assert not (tmp_path / "receipts").exists()
+        if invalid or not auto_submit:
+            assert result.review_run_id and result.review_candidate_id
+            assert f"applypilot copilot queue --run-id {result.review_run_id}" in summary.markdown_path.read_text()
+            with WorkflowStore(tmp_path / "workflow.sqlite3") as store:
+                rows = store.queue(result.review_run_id)
+                assert len(rows) == 1
+                saved = rows[0]
+                assert saved["candidate_id"] == result.review_candidate_id
+                assert saved["state"] == "review_required" and saved["attempts"] == []
+                packet = json.loads(Path(saved["form_review"]["packet_path"]).read_text())
+                assert packet["status"] == result.status
+                assert bool(packet["plan"]["required_unresolved"]) is invalid
+            tracker = ApplicationTracker(config.DB_PATH)
+            try:
+                applications = tracker.list()
+                assert len(applications) == 1
+                assert applications[0]["posting_id"] == saved["posting_id"]
+                assert tracker.get(applications[0]["application_id"])["attempts"] == []
+            finally:
+                tracker.connection.close()
+            # Closing and rebuilding preserves this same reviewable packet.
+            assert runtime.build_runner().run().jobs == ()
+            with WorkflowStore(tmp_path / "workflow.sqlite3") as store:
+                after = store.queue(result.review_run_id)
+                assert len(after) == 1 and after[0]["candidate_id"] == result.review_candidate_id
+                assert after[0]["form_review"]["packet_path"] == saved["form_review"]["packet_path"]
+            assert len(snapshots) == 1
         browser.close()

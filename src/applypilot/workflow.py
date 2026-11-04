@@ -1820,6 +1820,75 @@ class WorkflowStore:
             **self._posting_timing(row),
         }
 
+    def record_autopilot_preparation(
+        self, *, run_dir: Path, candidate: dict[str, Any], output: dict[str, Any],
+        status: str, reason: str = "",
+    ) -> dict[str, Any]:
+        """Retain an observed fill for review without granting any action authority."""
+        from applypilot.autopilot.submit import _plan_reason
+        from applypilot.copilot.service import digest
+
+        if status not in {"ready_to_submit", "waiting"}:
+            raise WorkflowError("only unsubmitted preparations enter the review queue")
+        candidate_id = _required(candidate, "candidate_id")
+        _safe_file_identifier(candidate_id, "candidate id")
+        url = canonicalize_url(_required(candidate, "official_url"))
+        plan = dict(output.get("plan") or {})
+        if plan:
+            content = {key: value for key, value in plan.items() if key != "sha256"}
+            if plan.get("schema_version") != "applypilot.copilot-plan.v1" or plan.get("sha256") != digest(content):
+                raise WorkflowError("preparation form plan digest or schema is invalid")
+            if canonicalize_url(str((plan.get("job") or {}).get("url") or "")) != url:
+                raise WorkflowError("preparation form plan belongs to another job")
+        if status == "ready_to_submit" and (output.get("blocked") or _plan_reason(plan, output.get("final_audits"))):
+            raise WorkflowError("incomplete preparation cannot be recorded as ready")
+        paths = {}
+        for kind, document in (plan.get("documents") or {}).items():
+            if kind not in {"resume", "cover_letter"}:
+                raise WorkflowError("unsupported preparation document kind")
+            path = Path(document["path"])
+            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != document["sha256"]:
+                raise WorkflowError("prepared document changed before the handoff was saved")
+            key = "resume_pdf" if kind == "resume" and path.suffix.casefold() == ".pdf" else "resume_text" if kind == "resume" else "cover_letter"
+            paths[key] = str(path)
+        run_id = self.register_run(run_dir)
+        packet = {"schema_version": "applypilot-autopilot-preparation-v1", "run_id": run_id,
+                  "candidate_id": candidate_id, "status": status, "reason": reason,
+                  "submission_authorized": False, "plan": plan,
+                  "actions": output.get("actions") or [], "final_audits": output.get("final_audits") or [],
+                  "blocked": str(output.get("blocked") or "")}
+        packet_digest = digest(packet)
+        packet_path = self._run_dir(run_id) / "autopilot-preparations" / f"{candidate_id}.{packet_digest}.json"
+        with self.connection:
+            self._upsert_candidate(run_id, candidate, state="review_required")
+            row = self._candidate(run_id, candidate_id)
+            attempts = self._history_payload(run_id, candidate_id)["attempts"]
+            reserved = self.connection.execute(
+                "SELECT 1 FROM workflow_submission_registry WHERE canonical_url=?", (row["canonical_url"],),
+            ).fetchone()
+            active_attempts = any(attempt["status"] != "invalidated" for attempt in attempts)
+            if row["state"] in TERMINAL_STATES or row["state"] in {"authorized", "submitting"} or active_attempts or reserved:
+                raise WorkflowError("preparation cannot replace an approved or attempted application")
+            _write_private_json(packet_path, packet)
+            _write_private_json(self._run_dir(run_id) / "copilot" / f"{candidate_id}.plan.json", plan)
+            self._update_candidate_fields(
+                run_id, candidate_id, material_paths_json=_json(paths), material_digest=_artifact_bundle_digest(paths),
+                form_review_json=_json({"status": "autopilot_preparation", "preparation_status": status,
+                                        "packet_path": str(packet_path), "packet_digest": packet_digest}),
+                form_review_digest="", form_action_policy_json="{}", last_error=reason,
+            )
+            self.connection.execute(
+                "UPDATE workflow_candidates SET form_review_generation=form_review_generation+1 "
+                "WHERE run_id=? AND candidate_id=?", (run_id, candidate_id),
+            )
+            self._transition(run_id, candidate_id, "review_required", "autopilot_prepared", {})
+            self._event(run_id, candidate_id, "autopilot_prepared", "review_required", "review_required",
+                        {"packet_path": str(packet_path), "packet_digest": packet_digest, "status": status})
+            self.connection.execute(
+                "UPDATE workflow_runs SET status='review_required', updated_at=? WHERE run_id=?", (_now(), run_id),
+            )
+        return {"run_id": run_id, "candidate_id": candidate_id, "packet_path": str(packet_path)}
+
     def reviewed_materials(self, run_id: str, candidate_id: str) -> dict[str, Any]:
         """Return only an unchanged, reviewed candidate's local document paths."""
         row = self._candidate(run_id, candidate_id)

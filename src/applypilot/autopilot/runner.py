@@ -70,6 +70,9 @@ class JobResult:
     verified_fields: int = 0
     plan_digest: str = ""
     receipt_path: str = ""
+    review_run_id: str = ""
+    review_candidate_id: str = ""
+    review_projection_pending: bool = False
 
 
 @dataclass(frozen=True)
@@ -127,13 +130,15 @@ class AutopilotRunner:
                  retries: int = 1, job_timeout_seconds: int = 300,
                  settings: CopilotSettings | None = None,
                  submit: Callable[..., Any] | None = None,
-                 documents: Iterable[DocumentVariant] = ()) -> None:
+                 documents: Iterable[DocumentVariant] = (),
+                 review: Callable[..., Mapping[str, Any]] | None = None) -> None:
         self.app_dir, self.discover, self.score = Path(app_dir), discover, score
         self.browser_context, self.assistant, self.profile, self.job_context = browser_context, assistant, profile, job_context
         self.tracker, self.accounts, self.retries = tracker, accounts, max(0, retries)
         self.job_timeout_seconds = job_timeout_seconds
         self.settings = settings or CopilotSettings()
         self.documents = tuple(documents)
+        self.review = review
         self._submit = submit
         self._submitted = 0
 
@@ -231,6 +236,11 @@ class AutopilotRunner:
                     filled = sum(str(item.get("status", "")) == "filled" for item in actions)
                     result = self._guarded_submit(page, job, output, f"{filled}/{len(actions)}", verified,
                                                   _digest(output))
+                    if self.review is not None and result.status in {"ready_to_submit", "waiting"}:
+                        saved = self.review(job, output, result)
+                        result = replace(result, review_run_id=str(saved["run_id"]),
+                                         review_candidate_id=str(saved["candidate_id"]),
+                                         review_projection_pending=bool(saved.get("projection_pending")))
                     self._track(job, result)
                     return result
             except Exception as exc:  # one posting must never stop the cycle
@@ -407,6 +417,10 @@ class AutopilotRunner:
         lines += [f"- {r.employer} — {r.role}: `{r.receipt_path}`" for r in jobs if r.status == "submitted"] or ["- None"]
         lines += ["", "## Possibly submitted (auto-submit turned off)"]
         lines += [f"- {r.employer} — {r.role}: {r.reason}" for r in jobs if r.status == "possibly_submitted"] or ["- None"]
+        review_runs = sorted({result.review_run_id for result in jobs if result.review_run_id})
+        if review_runs:
+            lines += ["", "## Saved applications to review"]
+            lines += [f"- `applypilot copilot queue --run-id {run_id}`" for run_id in review_runs]
         lines += ["", "## Waiting for you"]
         lines += [f"- {r.employer} — {r.role}: {r.reason}" for r in jobs if r.status in {"waiting", "skipped", "submit_unconfirmed"}] or ["- None"]
         lines += ["", "## Failures"]

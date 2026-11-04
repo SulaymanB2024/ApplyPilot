@@ -17,6 +17,7 @@ from applypilot.aggregation.sources.direct_ats import DirectATSSource
 from applypilot.aggregation.sources.idl_postings import DEFAULT_URL, fetch_postings
 from applypilot.aggregation.store import AggregationStore
 from applypilot.answers import AnswerBank
+from applypilot.autopilot.review import ReviewQueue
 from applypilot.autopilot.runner import AutopilotRunner, DiscoveryBatch, Posting
 from applypilot.autopilot.submit import SubmissionTracker
 from applypilot.copilot.service import FormAssistant, JobContext, load_profile
@@ -133,7 +134,7 @@ def build_runner() -> AutopilotRunner:
         return bool(terms) and any(term in haystack for term in terms)
     return AutopilotRunner(app_dir=config.APP_DIR, discover=lambda: _discover(terms), score=score, browser_context=_browser,
                            assistant=FormAssistant(settings=settings, answer_bank=AnswerBank(config.APP_DIR / "answers.json")),
-                           profile=profile, documents=documents,
+                           profile=profile, documents=documents, review=ReviewQueue(config.APP_DIR, profile, settings),
                            job_context=lambda job: JobContext(url=job.url, employer=job.employer, title=job.role,
                                                               description=str(job.metadata.get("description") or "")),
                            settings=settings, tracker=SubmissionTracker(config.APP_DIR),
