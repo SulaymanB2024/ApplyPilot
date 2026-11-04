@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Copyright (C) 2026 ApplyPilot contributors; SPDX-License-Identifier: AGPL-3.0-only. -->
+<html><head><meta charset="utf-8"><link rel="icon" href="data:,"></head><body>
+<form id="application">
+  <label for="app-name">Full name</label><input id="app-name" autocomplete="name" required>
+  <label for="app-email">Email</label><input id="app-email" type="email" autocomplete="email" required>
+  <fieldset id="work-countries" class="required-field">
+    <legend id="country-question">__QUESTION__</legend>
+    <!--COUNTRY_CONTROL-->
+  </fieldset>
+  <!--ADDITIONAL_GROUPS-->
+</form>
+<script>
+window.groupInputEvents = []; window.groupChoiceClicks = []; window.groupOpens = 0;
+document.querySelectorAll('#work-countries input[type=checkbox]').forEach(input => {
+  for (const type of ['input', 'change']) input.addEventListener(type, event => {
+    window.groupInputEvents.push({type: event.type, id: input.id, checked: input.checked});
+  });
+});
+const picker = document.querySelector('#work-country');
+if (picker) {
+  const menu = document.querySelector('#country-options');
+  const close = () => { menu.hidden = true; picker.setAttribute('aria-expanded', 'false'); };
+  const open = () => { window.groupOpens++; menu.hidden = false; picker.setAttribute('aria-expanded', 'true'); };
+  picker.onclick = open;
+  picker.onkeydown = event => { if (event.key === 'ArrowDown') open(); if (event.key === 'Escape') close(); };
+  menu.querySelectorAll('[role=option]').forEach(option => option.onclick = () => {
+    window.groupChoiceClicks.push(option.textContent);
+    picker.textContent = option.textContent;
+    document.querySelector('#work-selected').value = option.textContent;
+    close();
+  });
+}
+</script></body></html>
