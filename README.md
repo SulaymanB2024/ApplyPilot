@@ -52,8 +52,9 @@ Subsequent field changes use the affected Cloud checks recorded there.
 Accuracy and coverage are measured separately. Historical DEV-3 at `df310a6`
 scored **1,098/1,111 claimed fills correct (98.83%)**: Greenhouse 98.4%, Ashby
 99.0%, Lever 99.1%. The older overnight sweep at `4c89324` verified 63%, 52%
-and 49% of exposed controls respectively. Required-field completion and the
-default unattended review path remain active work in the release record.
+and 49% of exposed controls respectively. Unsubmitted unattended fills now
+persist in the canonical review queue and tracker; current public completion
+measurements and remaining form fixes are in the release record.
 
 The [original 30-posting baseline](docs/validation/APPLYPILOT_FINAL_ACCEPTANCE.md)
 verified **124/124 filled fields**, with **19.31% coverage** and **78.82% requiring

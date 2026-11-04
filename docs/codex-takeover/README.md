@@ -197,7 +197,7 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - That diagnostic is unaccepted: `public-04` lost five guarded frames, so complete evidence remained on 29/30; zero submit attempts were observed. DEV was stopped. Three before/after lines are on BOARD; current controls differ from the 642-control baseline.
 - [Bounded diagnosis](https://chatgpt.com/codex/tasks/task_e_6aea86fe7678833380c3a7af90cc219b) now observes `public-04` without filling and audits the other 17 core postings, including wrong-claim causes and actual required/final-audit completion. Application, runner and keys remain unchanged.
 - The live InternshipDeadlines export returned HTTP 503 on the bounded read-only consumer check; its `/applypilot/` explanation/credit page is live. Local inbox imports and synthetic source validation remain available while the producer is unavailable.
-- The existing coordinator owns `autopilot/review.py`, runner/runtime, `WorkflowStore.record_autopilot_preparation` and the Copilot resume handoff. Retention source `5dc68fd` passed [18 focused Cloud cases](https://chatgpt.com/codex/tasks/task_e_6aea846791908333b54f95b0f584e02f); review found missing canonical resume/fact bindings and alias coverage, so its successor is not released. Only this lane publishes; no local browsers, real applications or Sealed-2 run.
+- The canonical review/resume correction below is qualified. This lane remains the sole publisher; no local browsers, real applications or Sealed-2 run.
 
 ## 2026-11-03: default inputs and complete fixture flow released
 
@@ -209,3 +209,14 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - Python 3.11.15/Chromium setup, both test-file Ruff checks and zero-finding runner/runtime lint passed. No real employer application was created.
 - The installed detached runtime advances to this published source. `~/.local/bin/applypilot` now points to that maintained environment; an isolated `--help` smoke passed. Quick-start installation now selects fork `main`.
 - Remaining: canonical review/history projection for the default unattended path and the strict-TLS public measurement above; the fixture result alone does not complete those tasks.
+
+## 2026-11-03: resumable canonical approval queue released
+
+- Ready and blocked unattended fills now retain a private plan/material/audit packet in the canonical queue and tracker after the browser closes, with stable run/candidate/posting references and no approval or attempt created.
+- `copilot resume-preparation` binds the original fact ledger through confirmed facts, current first-party evidence, eligibility, unchanged materials and reviewed Apply navigation, then uses the existing plan/dry-run/approval gates.
+- [Retention at `5dc68fd`](https://chatgpt.com/codex/tasks/task_e_6aea846791908333b54f95b0f584e02f): 18 passed. [Actionable successor at `e9618b0`](https://chatgpt.com/codex/tasks/task_e_6aea8b4cdbf883338f398fd666a1be76): all 10 changed cases passed, including seven actual CLI cases and ready/blocked browser restart paths.
+- The actual CLI case creates zero attempts until explicit fictional approval, then exactly one approved canonical attempt and zero submit reservations. Unknown facts, changed résumé/material, closed posting, unreviewed navigation and changed title stay blocked.
+- Review found that a first preparation after an inbox URL correction could change PostingID. Exact fix `e9230a3` carries the validated observation anchor/aliases; three pure real-inbox cases passed in 1.14s, including first-bind identity, tracker identity and conflicting-anchor rejection.
+- Reviewed `5dc68fd`/`e9618b0`/`76cb4f3`/`e9230a3` are integrated with identical application source/tests. New-module/test lint and same-version source lint delta passed; no broad or public run was duplicated.
+- The installed detached runtime advances to this release; documented queue/resume commands use the existing explicit approval route. No real application was submitted.
+- Next: fix the two source/verification failures and resolve the rule/format disagreements found by the bounded public diagnosis; retain strict frame-evidence holds and the unspent Sealed-2 gate.

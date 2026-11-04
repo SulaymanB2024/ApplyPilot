@@ -63,6 +63,27 @@ expire. An expired release/permission asks for refreshed evidence and does not
 claim that the employer closed the role. `--history` retains closed roles.
 Missing cohort or track evidence stays marked for review.
 
+## Review an unattended preparation
+
+Autopilot reports include the saved run and candidate identifiers. The same
+packet survives browser shutdown in the Copilot queue and tracker:
+
+```sh
+applypilot copilot queue --run-id RUN_ID
+applypilot copilot resume-preparation --run-id RUN_ID --candidate CANDIDATE_ID \
+  --snapshot /private/path/current-controls.json \
+  --verification /private/path/current-first-party-verification.json \
+  --reviewed-application-url 'https://jobs.lever.co/example/ROLE/apply' \
+  --navigation-evidence /private/path/reviewed-navigation.png
+```
+
+Use a fresh application-control snapshot and current first-party posting
+verification from the browser handoff. Review the exact Apply destination when
+it differs from the saved posting URL. Confirmed profile facts, eligibility,
+posting freshness and unchanged reviewed materials are checked before the
+normal form plan is saved. This step creates no approval or submission attempt.
+Continue with the normal dry-run and explicit approval below.
+
 ## Start and resume one run
 
 ```sh
