@@ -163,11 +163,15 @@ def material_review_reason(app_dir: Any, job: Any, output: Mapping[str, Any], *,
     import sqlite3
 
     from applypilot.workflow import WorkflowError, WorkflowStore
+    from applypilot.workflow_availability import posting_is_unavailable
     try:
         path = Path(app_dir) / "workflow.sqlite3"
         if not path.is_file():
             return "material_review_state_unavailable" if require_state else None
         with WorkflowStore(path, read_only=True) as store:
+            store.connection.execute("BEGIN")
+            if posting_is_unavailable(store, official_url=str(_value(job, "url", ""))):
+                return "posting_closed"
             metadata = _value(job, "metadata", {}) or {}
             if not isinstance(metadata, Mapping):
                 return "material_review_state_unavailable"

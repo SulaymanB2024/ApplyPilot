@@ -1308,6 +1308,7 @@ class WorkflowStore(MaterialReviewMixin):
     def _posting_timing(self, row: sqlite3.Row) -> dict[str, Any]:
         from dataclasses import asdict
         from applypilot.aggregation.timing import Deadline, instant
+        from applypilot.workflow_availability import posting_is_unavailable
 
         metadata = json.loads(row["posting_metadata_json"])
         raw_deadline = metadata.get("deadline")
@@ -1315,7 +1316,16 @@ class WorkflowStore(MaterialReviewMixin):
         # without promoting it to a confirmed cutoff or breaking history reads.
         deadline = Deadline.from_dict(raw_deadline if isinstance(raw_deadline, dict) else {})
         next_action = str(metadata.get("next_action") or "prepare_application")
-        if metadata.get("availability") in {"closed", "withdrawn"}:
+        identity_conflicts = self._identity_conflicts(row)
+        availability = metadata.get("availability")
+        unavailable = isinstance(availability, str) and availability in {"closed", "withdrawn"}
+        availability_uncertain = availability is not None and not isinstance(availability, str)
+        if not unavailable and not identity_conflicts:
+            try:
+                unavailable = posting_is_unavailable(self, official_url=row["canonical_url"])
+            except (WorkflowError, OSError, ValueError, TypeError, KeyError, sqlite3.Error):
+                availability_uncertain = True
+        if unavailable:
             next_action = "retain_closed_history"
         elif deadline.expired():
             next_action = "retain_expired_history"
@@ -1327,8 +1337,9 @@ class WorkflowStore(MaterialReviewMixin):
             next_action = "refresh_release"
         actionable = next_action not in {
             "retain_closed_history", "retain_expired_history", "refresh_release", "review_application_destination",
+            "review_posting_availability",
         }
-        if self._identity_conflicts(row):
+        if identity_conflicts:
             if actionable:
                 next_action = "reconcile_posting_identity"
             actionable = False
@@ -1336,6 +1347,10 @@ class WorkflowStore(MaterialReviewMixin):
         if material_holds:
             if actionable:
                 next_action = "review_material_requirements"
+            actionable = False
+        if availability_uncertain:
+            if actionable or (next_action == "retain_closed_history" and not identity_conflicts):
+                next_action = "review_posting_availability"
             actionable = False
         return {"deadline": asdict(deadline), "deadline_label": deadline.label(),
                 "next_action": next_action, "actionable": actionable,
@@ -1797,6 +1812,8 @@ class WorkflowStore(MaterialReviewMixin):
         approval_id: str,
         form_fact_digest: str,
     ) -> Path | None:
+        from applypilot.workflow_availability import posting_is_unavailable
+
         _safe_file_identifier(approval_id, "approval id")
         if len(form_fact_digest) != 64:
             raise WorkflowError("current confirmed form fact digest is required")
@@ -1834,6 +1851,8 @@ class WorkflowStore(MaterialReviewMixin):
             row = self._candidate(run_id, candidate_id)
             if row["state"] in TERMINAL_STATES:
                 continue
+            if posting_is_unavailable(self, official_url=row["canonical_url"]):
+                continue  # Preserve existing intent imports, never dispatch a closed posting again.
             self._require_actionable_posting(row)
             existing = self.connection.execute(
                 "SELECT outcome, approval_id FROM workflow_submission_registry WHERE canonical_url = ?",
