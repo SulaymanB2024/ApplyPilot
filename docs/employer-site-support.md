@@ -48,3 +48,14 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - Owner773's explicit Terra/benchmark app-dir/settings hook is integrated as `b8fc2d7` + `b847621`; its owner verified 92 joint pure checks. Publisher181's qualified workflow handback is still pending.
 - User will configure IMAP locally after installation. Account-gated jobs remain queued until mailbox and reviewed tenant policies exist; confirmed standing answers can activate separately.
 - All task-owned dependency/lint/pytest scratch was removed after local checks. No current runtime/profile/lease/deadline or model budget changed.
+
+## Review fixes — pending focused Cloud qualification
+
+- Prior Cloud results: native48 at9e produced46 PASS/2 wizard failures; policy/Terra alignment at9c produced68 PASS/0 failures. Neither is an installation approval for9c.
+- Publisher round1 held session reuse across effective account-email changes and duplicate final proofs in persistent-field wizards; no other bounded review blocker remains.
+- `b791346` binds session v2 filenames/envelopes to exact host, tenant and normalized effective email; legacy state stays untouched/ineligible. Runtime reads current profile/application-email settings before each context.
+- `5e2ff96` converges final audits/claims using retained native context, preserves chronological audit history, retains latest failures and required-upload holds, and carries verified proofs across authorized Next transitions.
+- Added native cookie/IndexedDB identity changes and same-URL wizard/upload/replacement-context regressions. The parent-compatible account-change test must fail by restoring the prior account on9c.
+- New qualification will run only changed account/runtime/audit paths plus required-upload/frame safeguards and the three existing offline runner cases. The unchanged68 suite will not rerun.
+- Source-only branch: `codex/employer-identity-proof-20261104`; publisher181 will review the fixed delta while Cloud runs. Runtime/private settings, profile, lease and old deadline remain untouched.
+- Ops has prepared exact reviewed education/date normalization and standing answers. After a qualified install: grounded narrativesTrue, accountsFalse until private setup, submissionFalse/cap0, then one new normal-gated preparation cycle.
