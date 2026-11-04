@@ -235,7 +235,7 @@ time.sleep(0.2)
         overnight.stop_child(leader)
         until = time.time() + 3
         while time.time() < until:
-            result = subprocess.run(["ps", "-p", str(descendant), "-o", "stat="], capture_output=True, text=True)
+            result = subprocess.run(["ps", "-p", str(descendant), "-o", "stat="], capture_output=True, text=True, check=False)
             if not result.stdout.strip() or result.stdout.strip().startswith("Z"):
                 break
             time.sleep(0.02)
@@ -275,7 +275,7 @@ raise SystemExit(module.run_cycle(time.time() + 20, descriptor, folder))
         assert leader.wait(timeout=3) == -signal.SIGKILL
         until = time.time() + 3
         while time.time() < until:
-            result = subprocess.run(["ps", "-p", str(descendant), "-o", "stat="], capture_output=True, text=True)
+            result = subprocess.run(["ps", "-p", str(descendant), "-o", "stat="], capture_output=True, text=True, check=False)
             if not result.stdout.strip() or result.stdout.strip().startswith("Z"):
                 break
             time.sleep(0.02)
