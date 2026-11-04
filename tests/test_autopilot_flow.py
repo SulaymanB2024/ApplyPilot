@@ -3,11 +3,16 @@
 """The production runner assembles reviewed inputs and reports real readiness."""
 
 import json
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
 from applypilot import config
+from applypilot.aggregation.inbox import TrustedInbox
+from applypilot.aggregation.sources.idl_postings import load_postings
+from applypilot.aggregation.store import AggregationStore
 from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus
 from applypilot.autofill import FieldState
 from applypilot.autopilot import readiness, runtime
@@ -21,7 +26,8 @@ from applypilot.profile_v2 import DocumentKind
 URL = "https://jobs.lever.co/fixture/flow"
 PROFILE = {"schema_version": "2.0", "contact": {
     "full_name": "Fixture Candidate", "email": "candidate@fixture.invalid",
-}, "start_date": {"earliest": "2027-06-01"}}
+}, "start_date": {"earliest": "2027-06-01"},
+    "work_authorization": {"authorized": True, "countries": ["US"]}}
 
 
 def _configure(tmp_path, monkeypatch, *, auto_submit=False):
@@ -29,9 +35,53 @@ def _configure(tmp_path, monkeypatch, *, auto_submit=False):
     monkeypatch.setattr(config, "PROFILE_PATH", tmp_path / "profile.json")
     monkeypatch.setattr(config, "RESUME_PATH", tmp_path / "resume.txt")
     monkeypatch.setattr(config, "RESUME_PDF_PATH", tmp_path / "resume.pdf")
+    monkeypatch.setattr(config, "AGGREGATION_DB_PATH", tmp_path / "aggregation.sqlite3")
+    monkeypatch.setattr(config, "AGGREGATION_RUN_DIR", tmp_path / "aggregation-runs")
     config.PROFILE_PATH.write_text(json.dumps(PROFILE))
     (tmp_path / "autopilot-approved-criteria.txt").write_text("engineer\n")
     CopilotSettings(auto_submit=auto_submit, daily_submit_cap=1, tailor_resume=False).save(tmp_path)
+
+
+def _public_release():
+    now = datetime.now(UTC)
+    generated = (now - timedelta(minutes=1)).isoformat()
+    checked = (now - timedelta(minutes=2)).isoformat()
+    return load_postings(json.dumps({
+        "schemaVersion": "internshipdeadlines.postings.v1", "releaseId": "c" * 64,
+        "generatedAt": generated, "validUntil": (now + timedelta(days=1)).isoformat(),
+        "countryCodes": ["US"], "freshnessHours": 24, "total": 1,
+        "postings": [{
+            "id": "km-posting-v1_" + "d" * 64, "sourcePostingId": "offline-fixture",
+            "sourcePostingIds": ["offline-fixture"], "employerName": "Fixture", "title": "Engineer",
+            "requisitionId": None, "atsUrl": URL, "applicationUrl": URL,
+            "locations": ["United States"], "countryCodes": ["US"], "deadline": None,
+            "tracks": ["Software Engineering"], "season": None, "postingExpiresAt": None,
+            "availability": "open", "checkedAt": checked, "firstSeenAt": checked, "lastSeenAt": checked,
+        }],
+    }), now=now)
+
+
+def _install_feed(tmp_path, monkeypatch):
+    release = _public_release()
+    (tmp_path / "autopilot-sources.json").write_text(json.dumps({"direct_ats": False}))
+    monkeypatch.setattr(runtime, "fetch_postings", lambda _url: release)
+
+
+def test_default_discovery_persists_and_deduplicates_the_validated_feed(tmp_path, monkeypatch):
+    _configure(tmp_path, monkeypatch)
+    _install_feed(tmp_path, monkeypatch)
+
+    first = runtime.build_runner().discover()
+    second = runtime.build_runner().discover()
+
+    assert len(first.postings) == len(second.postings) == 1
+    assert first.postings[0].url == URL
+    assert first.postings[0].employer == "Fixture"
+    assert first.sources["internshipdeadlines"]["new"] == 1
+    assert second.sources["internshipdeadlines"]["new"] == 0
+    assert second.sources["internshipdeadlines"]["already_in_inbox"] == 1
+    with closing(AggregationStore(config.AGGREGATION_DB_PATH, run_dir=config.AGGREGATION_RUN_DIR)) as store:
+        assert len(TrustedInbox(store).view()["jobs"]) == 1
 
 
 @pytest.mark.parametrize("pdf", [False, True])
@@ -140,8 +190,7 @@ def test_default_runner_completes_offline_application_and_preserves_receipt(tmp_
 
     _configure(tmp_path, monkeypatch, auto_submit=auto_submit)
     config.RESUME_PATH.write_text("Fixture Candidate\nEngineer")
-    posting = Posting("offline-fixture", "Fixture", "Engineer", URL)
-    monkeypatch.setattr(runtime, "_discover", lambda _terms: [posting])
+    _install_feed(tmp_path, monkeypatch)
     capture = "b" * 64
     monkeypatch.setattr(readiness, "SEALED_CAPTURE_SHA256", frozenset({capture}))
     readiness.record(tmp_path, {
@@ -172,6 +221,12 @@ def test_default_runner_completes_offline_application_and_preserves_receipt(tmp_
         summary = runtime.build_runner().run()
         result = summary.jobs[0]
 
+        with closing(AggregationStore(config.AGGREGATION_DB_PATH, run_dir=config.AGGREGATION_RUN_DIR)) as store:
+            inbox = TrustedInbox(store).view()["jobs"]
+            assert len(inbox) == 1
+            assert inbox[0]["application_url"] == URL
+        discovery = json.loads(summary.json_path.read_text())["discovery"]["internshipdeadlines"]
+        assert (discovery["fetched"], discovery["new"], discovery["queued"]) == (1, 1, 1)
         assert snapshots == [{"next": 1, "submit": int(auto_submit and not invalid), "invalid": 0}]
         assert result.status == ("waiting" if invalid else "submitted" if auto_submit else "ready_to_submit")
         if invalid:
@@ -180,7 +235,7 @@ def test_default_runner_completes_offline_application_and_preserves_receipt(tmp_
             ledger = SubmissionTracker(tmp_path)
             assert [row["status"] for row in ledger.records] == ["submit_attempted", "submitted", "submitted"]
             assert ledger.records[1]["receipt"]["confirmation_phrase"] == "Thank you for applying"
-            assert result.receipt_path and (tmp_path / "receipts/offline-fixture.png").is_file()
+            assert result.receipt_path and Path(result.receipt_path).is_file()
             # A fresh production assembly must retain the outcome and skip it.
             again = runtime.build_runner().run()
             assert again.jobs == ()
