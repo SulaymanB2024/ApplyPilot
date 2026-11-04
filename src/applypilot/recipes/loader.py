@@ -10,6 +10,8 @@ from functools import lru_cache
 from importlib.resources import files
 from urllib.parse import urlsplit
 
+from applypilot.platforms import https_origin, resolve_platform
+
 from .linter import lint_recipe
 from .models import AtsRecipe
 
@@ -42,10 +44,13 @@ def load_recipe(name: str) -> AtsRecipe:
 
 
 def match_recipe(url: str) -> AtsRecipe | None:
-    """Match an HTTPS application URL without making a network request."""
-    parsed = urlsplit(url)
-    if parsed.scheme.lower() != "https" or not parsed.hostname:
+    """Find selector hints; a recipe match does not grant source or URL trust."""
+    if not https_origin(url):
         return None
+    platform = resolve_platform(url)
+    if platform is not None and platform.recipe_name in available_recipes():
+        return load_recipe(platform.recipe_name)
+    parsed = urlsplit(url)
     host = parsed.hostname.lower().rstrip(".")
     for name in available_recipes():
         recipe = load_recipe(name)

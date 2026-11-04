@@ -74,6 +74,7 @@ def _disclosure(value: str) -> str:
 # key -> (profile path, parser). Keys not listed here stay in his file: no profile field holds them yet.
 FIELDS: dict[str, tuple[str, Callable[[str], Any]]] = {
     "q05.pronouns": ("contact.pronouns", _text),
+    "q06.latest_end_date": ("screening.latest_end_date", _day),
     "q07.office_days": ("screening.max_in_office_days_per_week", _count(0, 5)),
     "q08.earliest_start": ("start_date.earliest", _day),
     "q08.notice_days": ("start_date.notice_period_days", _count(0, 365)),

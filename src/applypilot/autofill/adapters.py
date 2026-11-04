@@ -1,6 +1,6 @@
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Workday and SmartRecruiters DOM adapters. No network or submission actions.
+"""Bound employer DOM adapters. No network or submission actions.
 
 Public captures qualify SmartRecruiters' first page and Workday's account gate.
 Later-page support is qualified separately by synthetic offline flow fixtures.
@@ -14,6 +14,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Mapping
 from urllib.parse import urlsplit
+
+from applypilot.platforms import PlatformMatch, ReviewedSourceBinding, resolve_platform
 
 from .challenge import CHALLENGE_SELECTOR, SHOWN_JS
 from .models import FieldAction, FieldState, FieldStatus
@@ -142,11 +144,12 @@ class PlanGate:
 class AtsAdapter:
     """Adapter for one trusted application origin, with bounded page traversal."""
 
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, match: PlatformMatch | None = None) -> None:
         self.name = name
+        self.match = match
 
     def discover(self, frame: Any, fields: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        if self.gate(frame):
+        if self.gate(frame) or (self.match is not None and not self.match.same_application(frame.url)):
             return []
         return frame.evaluate(_DISCOVER, {"ats": self.name, "fields": fields})
 
@@ -155,16 +158,21 @@ class AtsAdapter:
         return result.code if result else None
 
     def plan_gate(self, frame: Any) -> PlanGate | None:
+        if self.match is not None and not self.match.permits(frame.url, phase="auth"):
+            return self.describe_gate(frame.url, "application_scope_changed_requires_review")
         return self.classify_surface(frame.url, frame.evaluate(_GATE))
 
     def describe_gate(self, url: str, code: str) -> PlanGate:
         host = urlsplit(url).hostname or "unknown tenant"
         tenant = host.split(".")[0] if self.name == "workday" else host
-        message = (
-            f"account required at {tenant}"
-            if code == "account_required"
-            else f"challenge requires user action at {tenant}"
-        )
+        if code == "application_scope_changed_requires_review":
+            message = "application_scope_changed_requires_review"
+        else:
+            message = (
+                f"account required at {tenant}"
+                if code == "account_required"
+                else f"challenge requires user action at {tenant}"
+            )
         return PlanGate(code, tenant, url, message)
 
     def classify_surface(self, url: str, snapshot: Mapping[str, Any]) -> PlanGate | None:
@@ -288,11 +296,14 @@ class AtsAdapter:
             "el => { const button=el.closest('button'); return !el.closest('a[href], [aria-disabled=true]') && !(el.tagName === 'INPUT' && ['submit','image'].includes(el.type)) && !(button?.form && button.getAttribute('type') !== 'button'); }"
         )
 
-    @staticmethod
-    def verify(engine: Any, field: FieldState, expected: Any) -> FieldAction:
+    def verify(self, engine: Any, field: FieldState, expected: Any) -> FieldAction:
         try:
             frame = engine._frame(field)
             engine._await_native_render(frame)
+            if self.match is not None and not self.match.same_application(frame.url):
+                return FieldAction(field, FieldStatus.FAILED, "application_scope_changed_requires_review", expected)
+            if self.gate(frame):
+                return FieldAction(field, FieldStatus.FAILED, "account_or_challenge_gate", expected)
             control = engine._locator(frame, field.selector)
             if field.control_type == "select-multiple":
                 observed = control.evaluate("el => Array.from(el.selectedOptions).map(o => o.textContent.trim())")
@@ -322,12 +333,14 @@ class AtsAdapter:
             return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", expected)
 
     def advance(self, engine: Any) -> bool:
-        if engine.settings.dry_run or self.gate(engine.page.main_frame):
+        if (engine.settings.dry_run or self.gate(engine.page.main_frame)
+                or (self.match is not None and not self.match.same_application(engine.page.url))):
             return False
         names = r"^(?:save and continue|continue|next)$" if self.name == "workday" else r"^(?:continue|next)$"
         controls = engine.page.get_by_role("button", name=re.compile(names, re.I))
         candidates = [control for control in controls.all() if control.is_visible()]
-        if len(candidates) != 1 or candidates[0].get_attribute("type") != "button":
+        if (len(candidates) != 1 or candidates[0].get_attribute("type") != "button"
+                or not self._safe(candidates[0])):
             return False
         candidates[0].click()
         return True
@@ -404,26 +417,31 @@ class AtsAdapter:
 
     @staticmethod
     def scope(url: str) -> tuple[str, str]:
+        match = resolve_platform(url)
+        if match is not None:
+            return f"{match.platform_id}:{match.tenant}", match.posting_id
         parsed = urlsplit(url)
         return parsed.netloc.lower(), parsed.path.split("/apply", 1)[0].rstrip("/")
 
     def run(self, engine: Any, values: Mapping[str, Any]) -> list[FieldAction]:
-        visited: set[str] = set()
-        scope = self.scope(engine.page.url)
+        # Imported here because the shared controller selects adapters lazily.
+        from .navigation import ApplicationNavigation
+
+        job_url = self.match.canonical_job_url if self.match is not None else engine.page.url
+        navigation = ApplicationNavigation(engine.page, job_url, source_binding=self.match)
         for number in range(engine.settings.max_pages):
-            current = adapter_for_url(engine.page.url)
-            if current is None or current.name != self.name or self.scope(engine.page.url) != scope:
-                engine.discovery_errors.append("application_scope_changed_requires_review")
+            reason = navigation.check()
+            if reason:
+                engine.discovery_errors.append(reason)
                 break
             gate = self.gate(engine.page.main_frame)
             if gate:
                 engine.discovery_errors.append(self.describe_gate(engine.page.url, gate).message)
                 break
-            before = self.signature(engine)
-            if before in visited:
-                engine.discovery_errors.append("repeated_page_requires_review")
+            reason = navigation.enter_step(engine.discover())
+            if reason:
+                engine.discovery_errors.append(reason)
                 break
-            visited.add(before)
             offset = len(engine.actions)
             engine.fill(values)
             actions = engine.actions[offset:]
@@ -460,13 +478,11 @@ class AtsAdapter:
             if number + 1 == engine.settings.max_pages:
                 engine.discovery_errors.append("page_limit_requires_review")
                 break
-            dom_before = self._dom_signature(engine)
-            if not self.advance(engine):
+            advanced, reason = navigation.advance(engine)
+            if reason:
+                engine.discovery_errors.append(reason)
                 break
-            # No arbitrary fixed sleeps and no body.innerText-only detection:
-            # shadow DOM page changes can preserve both URL and heading.
-            if not self.wait_for_change(engine, before, dom_before):
-                engine.discovery_errors.append("navigation_did_not_change_the_observed_page")
+            if not advanced:
                 break
         return list(engine.actions)
 
@@ -489,21 +505,32 @@ class AtsAdapter:
         )
 
 
-def adapter_for_url(url: str) -> AtsAdapter | None:
-    """Recognize only public HTTPS ATS application paths, never lookalike hosts."""
-    try:
-        parsed = urlsplit(url)
-        if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port not in {None, 443}:
-            return None
-        host = (parsed.hostname or "").lower().rstrip(".")
-        if any(
-            host == suffix or host.endswith("." + suffix) for suffix in ("myworkdayjobs.com", "myworkdaysite.com")
-        ) and re.search(r"/(?:job|apply)(?:/|$)", parsed.path):
-            return AtsAdapter("workday")
-        if host == "jobs.smartrecruiters.com" and re.search(
-            r"^/(?:oneclick-ui/company/[^/]+/publication/[^/]+|[^/]+/\d+[^/]*)/?$", parsed.path
-        ):
-            return AtsAdapter("smartrecruiters")
-    except ValueError:
+class NativeSemanticAdapter(AtsAdapter):
+    """Reuse verified native controls without guessing a vendor's widget API.
+
+    The engine retains its existing labels, option ownership and native write
+    verification. Only Workday/SmartRecruiters opt into the specialized widget
+    discovery above; other families gain bound traversal and account/challenge
+    holds without changing their existing parser output.
+    """
+
+    def discover(self, frame: Any, fields: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        if self.gate(frame) or (self.match is not None and not self.match.same_application(frame.url)):
+            return []
+        return fields
+
+    def compatible(self, control_name: str, field: FieldState) -> bool:
+        if self.name in {"greenhouse", "lever", "ashby"}:
+            return True  # Preserve their existing recipe/parser behavior.
+        return super().compatible(control_name, field)
+
+
+def adapter_for_url(
+    url: str, source_binding: PlatformMatch | ReviewedSourceBinding | Mapping[str, object] | None = None,
+) -> AtsAdapter | None:
+    """Bind a public job or an explicitly reviewed employer application route."""
+    match = resolve_platform(url, source_binding=source_binding)
+    if match is None:
         return None
-    return None
+    adapter = AtsAdapter if match.platform_id in {"workday", "smartrecruiters"} else NativeSemanticAdapter
+    return adapter(match.platform_id, match)

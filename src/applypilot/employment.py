@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from urllib.parse import urlsplit
 
+from applypilot.platforms import resolve_platform
+
 
 class OpportunityKind(StrEnum):
     POSTED_EMPLOYMENT = "posted_employment"
@@ -152,6 +154,8 @@ def _host_matches(host: str, candidates: frozenset[str]) -> str:
 
 
 def infer_application_surface(url: str) -> ApplicationSurface:
+    if resolve_platform(url) is not None:
+        return ApplicationSurface.PROVIDER_REQUISITION
     parsed = urlsplit(url.strip())
     host = (parsed.hostname or "").casefold().removeprefix("www.")
     path = "/" + parsed.path.strip("/")

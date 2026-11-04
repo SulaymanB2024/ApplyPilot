@@ -186,6 +186,10 @@ class ScreeningFacts(ProfileModel):
     employment_type: str | None = None
     # A standard 40-hour, Monday-Friday week for a program's full length.
     full_program_availability: bool | None = None
+    # The level currently enrolled in; a degree name or generic student status
+    # does not establish this fact.
+    current_education_level: Literal["undergraduate", "masters", "doctoral", "secondary", "other"] | None = None
+    latest_end_date: date | None = None
 
 
 class StandingConsents(ProfileModel):
@@ -236,6 +240,9 @@ class StandingAnswers(ProfileModel):
     copy_rules: CopyRules = Field(default_factory=CopyRules)
     essay_templates: list[EssayTemplate] = Field(default_factory=list)
     additional_information: str | None = None
+    employer_prior_employment: Literal["No"] | None = None
+    employer_family_affiliation: Literal["No"] | None = None
+    employer_international_rotation: Literal["Yes"] | None = None
 
 
 class SalaryRules(ProfileModel):

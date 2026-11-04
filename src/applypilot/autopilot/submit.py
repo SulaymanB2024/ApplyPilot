@@ -122,7 +122,69 @@ def _fictional(profile: Any) -> bool:
     return not domain or domain in _FICTIONAL_DOMAINS or domain.endswith((".test", ".example"))
 
 
-def _plan_reason(plan: Mapping[str, Any], final_audits: Any) -> str | None:
+def _grounded_job_matches(plan_job: Any, job: Any) -> bool:
+    """The saved context must match the independently supplied current job."""
+    from applypilot.copilot.service import JobContext
+
+    if not isinstance(plan_job, Mapping) or job is None:
+        return False
+    try:
+        context = JobContext(**{name: _value(job, name, item.default)
+                               for name, item in JobContext.__dataclass_fields__.items()})
+        saved = dict(plan_job)
+        if context.location is None or (isinstance(context.location, str) and not context.location.strip()):
+            # Filling may observe native location text absent from the current
+            # posting. Grounded prose is still rederived from current context;
+            # the saved location never supplies applicant or narrative facts.
+            if "location" not in saved or (saved["location"] is not None and not isinstance(saved["location"], str)):
+                return False
+            saved["location"] = context.location
+        return (json.dumps(saved, sort_keys=True, separators=(",", ":"))
+                == json.dumps(asdict(context), sort_keys=True, separators=(",", ":")))
+    except (AttributeError, TypeError, ValueError):
+        return False
+
+
+def _grounded_audit_matches(field: Mapping[str, Any], audit: Mapping[str, Any]) -> bool:
+    """Require the complete native descriptor and its actual text read-back."""
+    from applypilot.autofill import FieldAction, FieldState
+
+    raw = audit.get("field")
+    sources = field.get("source_fact_ids")
+    if (not isinstance(raw, dict) or FieldState.__dataclass_fields__.keys() != raw.keys()
+            or FieldAction.__dataclass_fields__.keys() != audit.keys()
+            or not isinstance(sources, (list, tuple)) or not sources
+            or any(not isinstance(source, str) or not source for source in sources)
+            or audit.get("dry_run") is not False or audit.get("observed") != field.get("value")):
+        return False
+    text_keys = ("field_id", "frame_url", "selector", "tag", "control_type", "label", "name", "control_id",
+                 "placeholder", "section_heading", "option_value", "group_id", "nearby_text", "stable_key",
+                 "field_role", "history_group", "date_format")
+    if (any(not isinstance(raw[key], str) for key in text_keys)
+            or any(type(raw[key]) is not bool for key in ("required", "group_required"))
+            or type(raw["frame_index"]) is not int or raw["frame_index"] < 0
+            or any(raw[key] is not None and (type(raw[key]) is not int or raw[key] < minimum)
+                   for key, minimum in (("history_index", 0), ("maxlength", 1)))
+            or not isinstance(raw["options"], (list, tuple))
+            or any(not isinstance(option, str) for option in raw["options"])):
+        return False
+    keys = ("field_id", "frame_url", "selector", "control_type", "required", "group_id", "group_required", "option_value")
+    if any(raw.get(key) != field.get(key) for key in keys):
+        return False
+    label, section = raw.get("label"), raw.get("section_heading")
+    if not isinstance(label, str) or not isinstance(section, str):
+        return False
+    if section and section.casefold() not in label.casefold():
+        label = section + ": " + label
+    return (field.get("label") == label and field.get("option_label") == raw["label"]
+            and field.get("context_text") == raw["nearby_text"]
+            and isinstance(field.get("options"), (list, tuple)) and tuple(field["options"]) == tuple(raw["options"]))
+
+
+def _plan_reason(
+    plan: Mapping[str, Any], final_audits: Any, *, profile: Any = None, job: Any = None,
+    allow_grounded_narratives: bool = False,
+) -> str | None:
     """Why this plan cannot be submitted unattended, or None when it can."""
     fields = list(plan.get("fields") or ())
     if not fields:
@@ -133,6 +195,19 @@ def _plan_reason(plan: Mapping[str, Any], final_audits: Any) -> str | None:
         return "held_for_approval"
     if plan.get("required_unresolved"):
         return "required_field_unresolved"
+    audited: dict[str, list[Mapping[str, Any]]] = {}
+    if final_audits is not None and not isinstance(final_audits, (list, tuple)):
+        return "field_not_verified"
+    for audit in final_audits or ():
+        if not isinstance(audit, Mapping) or not isinstance(audit.get("field"), Mapping):
+            return "field_not_verified"
+        field_id = audit["field"].get("field_id")
+        if not isinstance(field_id, str) or not field_id:
+            return "field_not_verified"
+        audited.setdefault(field_id, []).append(audit)
+    field_ids = [field.get("field_id") for field in fields]
+    if any(not isinstance(field_id, str) or not field_id for field_id in field_ids) or len(set(field_ids)) != len(field_ids):
+        return "field_not_verified"
     for field in fields:
         state, reason = str(field.get("state", "")), str(field.get("reason", ""))
         if state == "drafted" or isinstance(field.get("suggested_value"), Mapping):
@@ -141,7 +216,16 @@ def _plan_reason(plan: Mapping[str, Any], final_audits: Any) -> str | None:
             return "best_effort_ai_field"
         essay = field.get("control_type") == "textarea" or "narrative" in reason.casefold()
         if essay and state == "ready" and reason not in _APPROVED_TEXT:
-            return "new_essay"
+            from applypilot.answers.grounded import validate_grounded_narrative
+
+            matches = audited.get(field["field_id"], ())
+            if not (len(matches) == 1 and _grounded_job_matches(plan.get("job"), job)
+                    and _grounded_audit_matches(field, matches[0])
+                    and validate_grounded_narrative(
+                        field, matches[0], profile=profile, job=job,
+                        facts_digest=plan.get("narrative_fact_digest", ""), enabled=allow_grounded_narratives,
+                    )):
+                return "new_essay"
         if essay and state == "needs_review" and not _CONDITIONAL.search(str(field.get("label", ""))):
             # An optional essay with no approved template is the applicant's
             # to write; a conditional follow-up ("If yes, explain") stays empty.
@@ -150,11 +234,11 @@ def _plan_reason(plan: Mapping[str, Any], final_audits: Any) -> str | None:
                and _norm(field.get("label")) not in {"search", "search jobs", "job search"}
                for field in fields):
         return "no_verified_application_fields"
-    audited = {str((audit.get("field") or {}).get("field_id", "")): str(audit.get("status", ""))
-               for audit in final_audits or () if isinstance(audit, Mapping)}
     for field in fields:
-        if field.get("state") == "ready" and audited.get(str(field.get("field_id", ""))) != "filled":
-            return "field_not_verified"
+        if field.get("state") == "ready":
+            matches = audited.get(field["field_id"], ())
+            if len(matches) != 1 or matches[0].get("status") != "filled":
+                return "field_not_verified"
     return None
 
 
@@ -206,7 +290,25 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
         return "held_for_review"
     if tracker.attempts_on(_today()) >= int(_value(settings, "daily_submit_cap", 0) or 0):
         return "cap_reached"
-    plan_reason = _plan_reason(output.get("plan") or {}, output.get("final_audits"))
+    from applypilot.autopilot.employer_policy import posting_source_binding
+    from applypilot.copilot.service import JobContext
+
+    metadata = _value(job, "metadata", {})
+    context = None
+    if isinstance(metadata, Mapping):
+        try:
+            context = JobContext(
+                url=_value(job, "url", ""), employer=_value(job, "employer", ""),
+                title=_value(job, "title", _value(job, "role", "")),
+                description=_value(job, "description", str(metadata.get("description") or "")),
+                source_binding=_value(job, "source_binding") or posting_source_binding(job),
+            )
+        except (AttributeError, TypeError, ValueError):
+            pass
+    plan_reason = _plan_reason(
+        output.get("plan") or {}, output.get("final_audits"), profile=profile, job=context,
+        allow_grounded_narratives=_value(settings, "automatic_grounded_narratives", False),
+    )
     return plan_reason or material_review_reason(_value(settings, "app_dir"), job, output)
 
 

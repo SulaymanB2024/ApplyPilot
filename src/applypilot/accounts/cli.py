@@ -1,9 +1,10 @@
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Keychain and session administration for ATS accounts."""
+"""Private local account and mailbox administration; no Keychain access."""
 from __future__ import annotations
 
 import getpass
+
 import typer
 
 from applypilot import config
@@ -24,12 +25,12 @@ def status(host: str = typer.Argument(...), email: str = typer.Option("", "--ema
 
 @accounts_app.command("setup-email")
 def setup_email() -> None:
-    """Save IMAP settings in the operating-system keyring."""
+    """Explicitly save IMAP settings in the private encrypted local vault."""
     host = typer.prompt("IMAP host")
     user = typer.prompt("IMAP user")
     password = getpass.getpass("IMAP app password: ")
     save_imap_settings(host, user, password)
-    typer.echo("IMAP settings saved in the keyring.")
+    typer.echo("IMAP settings saved in the private encrypted local vault.")
 
 
 @accounts_app.command("forget")

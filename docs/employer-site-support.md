@@ -1,0 +1,61 @@
+# Employer application coverage — November 4, 2026
+
+Owner: chat `01a1a81d`; source branch `codex/employer-site-support-20261104`, based on frozen `72a01cf`.
+Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualification `01a1a773` are separate.
+
+## Accepted implementation
+
+- Target ≥95% automatic fields; retain ≥97% unseen correctness per ATS/300 claims and the separate 99% submission gate.
+- Cover employer applications, including accounts; exclude LinkedIn/Indeed native applications. Skip CAPTCHA barriers.
+- Use shared platform bindings and bounded navigation for every entrypoint, with verified native writes and exact job identity.
+- Add noninteractive encrypted credentials, direct runtime mailbox verification and restored tenant sessions; no Keychain prompts.
+- Account steps permit two attempts; verification waits at most 120 seconds and never past the run deadline.
+- Required narratives may use confirmed facts/approved examples; new personal claims, consent and exact-job code samples remain held.
+- Keep existing model budgets. Do not alter the active runtime, profile, policy, deadlines or frozen qualification candidate.
+
+## Ownership and integration
+
+- Root: shared traversal/submit guard, composed assistant, grounded narrative integration and runtime assembly.
+- Helper accounts: `accounts/*`, focused account tests and required dependency declaration.
+- Helper platforms: platform registry, adapters and narrow classification integrations/tests.
+- Preserve `TerraFormAssistant` signatures, cache-only planning, per-job budget and completed-call metadata.
+- Focused pure checks locally; native browser checks in Cloud, with no GitHub Actions. Publish through the existing owner when idle.
+
+## November 4 integration checkpoint
+
+- Published base candidate `c80d058` on `codex/employer-site-support-20261104`; follow-ups use `codex/employer-coverage-followups-20261104`.
+- Cloud native qualification at c80: 119 passed / 7 failed / 126 collected. Registry, composed Terra, uploads, frame binding and Terra native checks passed.
+- Corrected six account fixtures to include their exact reviewed authentication actions; production scope checks stay strict. Added a foreign-tenant no-write regression.
+- Restored the held plan for competing embedded application surfaces, without menu, history or field mutation.
+- Added opt-in standing employer No/No/Yes fields and service reuse; old approved answers remain stored.
+- Added explicit education-level/latest-end schema, questionnaire end-date mapping, narrow graduation/enrollment/date-conflict decisions, and a generic graduate-enrollment guard.
+- Follow-up checks: 151 education/standing tests, 87 existing planner/assisted/wording tests, 18 schema/questionnaire tests and 5 existing screening tests passed. One native screening test was excluded locally.
+- New-source Ruff, targeted legacy Ruff and diff check pass. Browser checks remain Cloud-only.
+- Await owner773 proof/fingerprint hooks and reviewed ops083 preparation-context retry integration before publisher181 installs a combined cut.
+- Runtime/profile/policies/lease/deadlines remain owner-managed. Strict prepare-only keeps accounts absent, submission off and cap zero.
+- Mailbox credentials and tenant verification policies still require private setup. No improved live coverage percentage or all-site qualification is claimed.
+- Next: Cloud-qualify the corrected account/embedded paths, integrate owner cuts, install through publisher181 and verify a new normal-gated preparation cycle.
+
+## Combined candidate — source only
+
+- Combined source `9e3830a` includes the reviewed proof/policy hooks, ops context retry and publisher `d581485` workflow cut; publisher qualification is pending.
+- A merge preserved unique native-audit proofs and closed-posting/material holds. Relevant combined checks: 164 passed, including all 70 submit checks.
+- Live policy/settings changes refresh the execution pin; native-only location enrichment cannot supply narrative claims. Pin/proof 53 passed and Terra 21 passed.
+- Sessions retain tenant IndexedDB state (Playwright >=1.51); account pure checks 39 passed and three native cases await Cloud.
+- Search/ambiguous forms retain held observations without invoking planning, models, menus or writes; seven blocked/grounded preparation checks passed.
+- Native qualification task `task_e_6aebae31739c833395e3601bf3355ae3` pins 9e and selects 48 cases, explicitly selecting installed Python 3.11 after the prior shim-only attempt ran zero tests.
+- The final release branch is `codex/employer-coverage-release-20261104`; the remote integration branch remains frozen at 9e during qualification.
+- Owner773's explicit Terra/benchmark app-dir/settings hook is integrated as `b8fc2d7` + `b847621`; its owner verified 92 joint pure checks. Publisher181's qualified workflow handback is still pending.
+- User will configure IMAP locally after installation. Account-gated jobs remain queued until mailbox and reviewed tenant policies exist; confirmed standing answers can activate separately.
+- All task-owned dependency/lint/pytest scratch was removed after local checks. No current runtime/profile/lease/deadline or model budget changed.
+
+## Review fixes — pending focused Cloud qualification
+
+- Prior Cloud results: native48 at9e produced46 PASS/2 wizard failures; policy/Terra alignment at9c produced68 PASS/0 failures. Neither is an installation approval for9c.
+- Publisher round1 held session reuse across effective account-email changes and duplicate final proofs in persistent-field wizards; no other bounded review blocker remains.
+- `b791346` binds session v2 filenames/envelopes to exact host, tenant and normalized effective email; legacy state stays untouched/ineligible. Runtime reads current profile/application-email settings before each context.
+- `5e2ff96` converges final audits/claims using retained native context, preserves chronological audit history, retains latest failures and required-upload holds, and carries verified proofs across authorized Next transitions.
+- Added native cookie/IndexedDB identity changes and same-URL wizard/upload/replacement-context regressions. The parent-compatible account-change test must fail by restoring the prior account on9c.
+- New qualification will run only changed account/runtime/audit paths plus required-upload/frame safeguards and the three existing offline runner cases. The unchanged68 suite will not rerun.
+- Source-only branch: `codex/employer-identity-proof-20261104`; publisher181 will review the fixed delta while Cloud runs. Runtime/private settings, profile, lease and old deadline remain untouched.
+- Ops has prepared exact reviewed education/date normalization and standing answers. After a qualified install: grounded narrativesTrue, accountsFalse until private setup, submissionFalse/cap0, then one new normal-gated preparation cycle.

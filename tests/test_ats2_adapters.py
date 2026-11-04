@@ -100,7 +100,7 @@ def test_public_inventory_has_six_source_bound_records_and_every_control_classif
         ("https://jobs.smartrecruiters.com:444/Example/744000123-test", None),
         ("https://jobs.smartrecruiters.com/", None),
         ("https://example.wd5.myworkdayjobs.com/en-US/search", None),
-        ("https://job-boards.greenhouse.io/Example/jobs/123", None),
+        ("https://job-boards.greenhouse.io/Example/jobs/123", "greenhouse"),
     ],
 )
 def test_detect_trusted_application_origins(url, expected):

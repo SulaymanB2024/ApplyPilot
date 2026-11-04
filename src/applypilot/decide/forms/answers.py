@@ -11,6 +11,7 @@ from enum import StrEnum
 from typing import Any, Mapping
 
 from .classifier import FieldClassifier, FieldControl, rules_baseline
+from .education_eligibility import resolve_education_eligibility
 from .screening_facts import job_country, resolve_screening_fact
 
 
@@ -109,6 +110,8 @@ def answer_screening_question(
     *,
     classifier: FieldClassifier | None = None,
     job_location: str | None = None,
+    job_description: str = "",
+    native_question: str | None = None,
 ) -> AnswerDecision:
     """Answer known affirmative meanings; novel/compound/negated wording abstains.
 
@@ -125,6 +128,18 @@ def answer_screening_question(
 
     def review(reason: str) -> AnswerDecision:
         return AnswerDecision(AnswerState.NEEDS_REVIEW, slot, None, prediction.confidence, reason)
+
+    eligibility = resolve_education_eligibility(
+        control.label if native_question is None else native_question, profile, job_description=job_description,
+    )
+    if eligibility is not None:
+        slot = "screening.education_eligibility"
+        rendered = "Yes" if eligibility.value else "No"
+        matches = [option for option in control.options if option.strip().casefold() == rendered.casefold()]
+        if len(matches) != 1:
+            return AnswerDecision(AnswerState.NEEDS_REVIEW, slot, None, 1.0,
+                                  "eligibility answer does not match exactly one offered option")
+        return AnswerDecision(AnswerState.FILLED, slot, matches[0], 1.0, eligibility.reason)
 
     if re.search(r"\b(not|without|unless|except|neither|unable|ineligible)\b|n't\b", label):
         return review("negated or conditional screening wording requires review")

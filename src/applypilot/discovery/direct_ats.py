@@ -14,7 +14,6 @@ import re
 import sqlite3
 import urllib.request
 from datetime import datetime, timezone
-from urllib.parse import urlparse
 
 from applypilot import config
 from applypilot.apply.runtime import canonical_job_id, domain_from_job_url
@@ -67,20 +66,12 @@ def infer_source_from_url(source: dict) -> dict:
     if result.get("ats") and result.get("slug"):
         return result
 
-    url = result.get("url", "")
-    parsed = urlparse(url)
-    host = parsed.netloc.lower()
-    parts = [part for part in parsed.path.split("/") if part]
+    from applypilot.platforms import public_board_source
 
-    if "greenhouse.io" in host and parts:
-        result.setdefault("ats", "greenhouse")
-        result.setdefault("slug", parts[0])
-    elif host == "jobs.lever.co" and parts:
-        result.setdefault("ats", "lever")
-        result.setdefault("slug", parts[0])
-    elif host == "jobs.ashbyhq.com" and parts:
-        result.setdefault("ats", "ashby")
-        result.setdefault("slug", parts[0])
+    inferred = public_board_source(result.get("url", ""))
+    if inferred is not None:
+        result.setdefault("ats", inferred[0])
+        result.setdefault("slug", inferred[1])
 
     return result
 

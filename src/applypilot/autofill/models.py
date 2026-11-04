@@ -43,6 +43,10 @@ class FieldState:
     nearby_text: str = ""
     stable_key: str = ""
     field_role: str = ""
+    history_group: str = ""
+    history_index: int | None = None
+    maxlength: int | None = None
+    date_format: str = ""
 
     @classmethod
     def from_dict(cls, value: dict[str, Any], *, frame_url: str, frame_index: int = 0) -> "FieldState":
@@ -66,6 +70,12 @@ class FieldState:
             nearby_text=str(value.get("nearby_text", "")),
             stable_key=str(value.get("stable_key", "")),
             field_role=str(value.get("field_role", "")),
+            history_group=str(value.get("history_group", "")),
+            history_index=(value["history_index"] if type(value.get("history_index")) is int
+                           and value["history_index"] >= 0 else None),
+            maxlength=(value["maxlength"] if type(value.get("maxlength")) is int
+                       and value["maxlength"] > 0 else None),
+            date_format=str(value.get("date_format", "")),
         )
 
 
