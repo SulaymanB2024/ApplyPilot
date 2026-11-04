@@ -23,3 +23,11 @@ Rules that apply to every change:
 - Run tests from the checkout root with both it and `src` importable:
   `PYTHONPATH="$PWD:$PWD/src${PYTHONPATH:+:$PYTHONPATH}" python -m pytest -q`.
   Preserve the original assertions and any external launch-safety plugin.
+- Public Cloud runs also preflight native HTTPS on an ATS host before a batch.
+  If only Chromium rejects the platform's already-trusted managed CA, verify
+  its origin and `CA:TRUE`, then import it into the disposable Linux NSS store
+  with `certutil` SSL-CA trust `C,,`. Chromium 146+ uses
+  `~/.local/share/pki/nssdb`, with an existing `~/.pki/nssdb` taking precedence.
+  Preserve existing databases; never change the Mac's trust store or bypass
+  certificate errors. An untrusted loopback certificate must still be rejected.
+  Follow [Chromium's NSS guidance](https://chromium.googlesource.com/chromium/src/+/main/docs/linux/cert_management.md).
