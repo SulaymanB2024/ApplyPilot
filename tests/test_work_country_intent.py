@@ -193,7 +193,7 @@ def test_authorization_language_citizenship_and_relocation_facts_remain_usable(b
 
 
 def test_intended_country_dropdown_cannot_fall_back_to_contact_residence(browser):
-    context, page = _open(browser, "Which countries do you intend to work in?", dropdown=True)
+    context, page = _open(browser, QUESTION, dropdown=True)
     fields = AutofillEngine(page, OPTIONS).discover()
 
     result = _run(page)
