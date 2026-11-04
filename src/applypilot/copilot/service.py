@@ -411,6 +411,25 @@ def _hold_certification(proposal: FieldProposal) -> FieldProposal:
                    reason="certification is his to tick when he reviews the form")
 
 
+def _held_observed_plan(fields: Iterable[FieldState], profile: ProfileV2, job: JobContext, reason: str) -> FormPlan:
+    """Retain blocked native observations without invoking a planner or model."""
+    proposals = []
+    for field in fields:
+        if is_secret_field(field):
+            continue
+        grouped = field.control_type in {"radio", "checkbox"} and bool(field.group_id)
+        label = field.section_heading if grouped and field.section_heading else field.label
+        if not grouped and field.section_heading and field.section_heading.casefold() not in label.casefold():
+            label = field.section_heading + ": " + label
+        proposals.append(FieldProposal(
+            field.field_id, label, field.selector, field.frame_url, "unknown", "needs_review", reason,
+            field.required, options=field.options, control_type=field.control_type,
+            group_id=field.group_id, group_required=field.group_required, context_text=field.nearby_text,
+            option_label=field.label, option_value=field.option_value,
+        ))
+    return FormPlan(job, tuple(proposals), None, digest(profile.model_dump(mode="json")))
+
+
 class FormAssistant:
     """Connect field understanding, profile facts, saved answers, and tracking.
 
@@ -886,7 +905,7 @@ class FormAssistant:
                         # Preserve the observed, held controls for review. Do
                         # not enumerate menus, expand history, or write into
                         # either competing application surface.
-                        plan = self.plan(fields, profile, job)
+                        plan = _held_observed_plan(fields, profile, job, "ambiguous_application_surfaces")
                         blocked = "ambiguous_application_surfaces"
                     break
                 if gate is not None:
@@ -920,6 +939,7 @@ class FormAssistant:
                         r"(?:search(?: jobs)?|keywords?|job search)", field.label.strip(), re.IGNORECASE)
                        for field in fields):
                     blocked = "no_application_fields_observed"
+                    plan = _held_observed_plan(fields, profile, job, blocked)
                     break
                 if not history_prepared:
                     from applypilot.autofill.history import expand_history_rows
