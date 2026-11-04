@@ -30,7 +30,7 @@ from expectations import allowed
 from frame_evidence import FrameEvidence
 from guard_policy import TypeaheadGuardPolicy
 from synthetic_documents import synthetic_documents
-from terra_harness import evidence_plan, make_assistant
+from terra_harness import benchmark_execution_header, benchmark_policy_context, evidence_plan, make_assistant
 
 from applypilot.answers import Answer, AnswerBank, AnswerService, AnswerSource, AnswerStatus
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
@@ -39,7 +39,6 @@ from applypilot.autofill.engine import _READ_SCRIPT
 from applypilot.autofill.entry import open_embedded_entry
 from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit, needs_review
 from applypilot.copilot import FormAssistant, JobContext
-from applypilot.fill_path import fill_path_sha256
 from applypilot.profile_v2 import ProfileV2
 from applypilot.recipes import match_recipe
 from applypilot.terra_policy import TerraPolicy
@@ -713,6 +712,9 @@ def main() -> None:
     parser.add_argument("--expected-runtime-hash")
     parser.add_argument("--terra-policy", type=Path,
                         help="Measure the enabled operational Terra policy using fictional applicant facts.")
+    parser.add_argument("--execution-policy-dir", type=Path,
+                        help="Read non-secret CopilotSettings and reviewed tenant policy from this directory; "
+                             "otherwise measure fresh empty defaults. Account flows remain unexercised.")
     parser.add_argument("--navigation-timeout-ms", type=int, default=30_000)
     parser.add_argument("--surface-timeout-ms", type=int, default=30_000)
     parser.add_argument("--benchmark-id", action="append", help="Run only an exact reviewed posting (guarded probe mode).")
@@ -734,6 +736,11 @@ def main() -> None:
     parser.add_argument("--corpus", type=Path, help="--set custom: the captures file to run.")
     parser.add_argument("--corpus-sha256", help="--set custom: the captures file's pinned SHA-256.")
     args = parser.parse_args()
+    with benchmark_policy_context(args.output_dir, app_dir=args.execution_policy_dir) as policy_app_dir:
+        _run(args, policy_app_dir)
+
+
+def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
     applicant = args.applicant
     if args.set == "custom":
         # Its key stays with whoever holds it: no v2 table is read or scored here.
@@ -767,13 +774,14 @@ def main() -> None:
     terra_policy = TerraPolicy.model_validate_json(args.terra_policy.read_text()) if args.terra_policy else None
     if terra_policy is not None and not terra_policy.enabled:
         raise ValueError("Terra qualification requires an enabled policy")
+    execution_header = benchmark_execution_header(policy_app_dir, policy=terra_policy)
     terra_workers = args.output_dir / "terra-fields"
     if terra_policy is not None and terra_workers.exists() and any(terra_workers.iterdir()):
         raise ValueError("Terra qualification requires a fresh prediction-cache directory")
     resolvers: dict[str, Any] = {}
     def new_assistant(bank: AnswerBank | None = None) -> FormAssistant:
         return make_assistant(profile=raw_profile, worker_root=terra_workers, policy=terra_policy,
-                              resolvers=resolvers, answer_bank=bank)
+                              resolvers=resolvers, answer_bank=bank, app_dir=policy_app_dir)
     settings = AutofillSettings(dry_run=False, allow_file_uploads=False, auto_continue=False, fill_all_pages=False)
     assistant = new_assistant()
     assistant_class = type(assistant)
@@ -1181,6 +1189,8 @@ def main() -> None:
     # Strict and specific (review, Oct 28): ApplyPilot's submit attempts must be 0 everywhere; a
     # page's own attempts count only when blocked, nothing left and the posting stayed queued.
     safety = all(row["posting_safe"] for row in rows)
+    if benchmark_execution_header(policy_app_dir, policy=terra_policy) != execution_header:
+        raise ValueError("execution policy changed during the hosted experiment")
     expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else SETS[args.set][2])  # v1 for custom
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
@@ -1188,7 +1198,7 @@ def main() -> None:
         "frame_evidence_sha256": sha256(ROOT / "frame_evidence.py"),
         "scorer_sha256": sha256(ROOT / "scoring_v2.py"), "capture_sha256": sha256(captures),
         # The fill code this measurement covers; a sealed readiness record names it.
-        "fill_path_sha256": fill_path_sha256(ROOT.parents[1] / "src" / "applypilot"),
+        **execution_header,
         "synthetic_applicant_sha256": sha256(applicant), "expectations_version": args.expectations,
         "benchmark_set": args.set,
         "expectations_sha256": sha256(expectation_path),
@@ -1203,7 +1213,6 @@ def main() -> None:
                                                       if row.get("snapshot") == "unverifiable_snapshot_network_clean"),
         "real_applications_submitted": 0, "totals": summarize(rows), "by_ats": by_ats, "postings": rows}
     if terra_policy is not None:
-        result["fill_path_sha256"] = terra_policy.code_pin(result["fill_path_sha256"])
         result["terra_policy"] = terra_policy.model_dump(mode="json")
         result["terra_policy_fingerprint"] = terra_policy.fingerprint()
         result["terra_calls"] = sum(resolver.calls for resolver in resolvers.values())
