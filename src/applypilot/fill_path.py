@@ -20,7 +20,7 @@ from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parent
 _SUFFIXES = {".py", ".json", ".yaml"}
-_INSIDE_AUTOPILOT = {"autopilot/fill_guard.py", "autopilot/runtime.py"}
+_INSIDE_AUTOPILOT = {"autopilot/fill_guard.py", "autopilot/runtime.py", "autopilot/runner.py"}
 
 
 def fill_path_files(package: Path = PACKAGE) -> list[Path]:

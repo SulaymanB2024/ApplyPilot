@@ -366,10 +366,10 @@ def test_the_fill_path_hash_moves_with_fill_code_and_ignores_the_submit_step(tmp
         (package / name).parent.mkdir(parents=True, exist_ok=True)
         (package / name).write_text(f"# {name}\n")
     base = fill_path_sha256(package)
-    for name in ("autopilot/submit.py", "autopilot/runner.py", "autopilot/new_step.py"):  # submit path only
+    for name in ("autopilot/submit.py", "autopilot/new_step.py"):  # submit path only
         (package / name).write_text("# changed\n")
         assert fill_path_sha256(package) == base, name
-    for name in ("autopilot/fill_guard.py", "autofill/engine.py", "copilot/service.py",
+    for name in ("autopilot/fill_guard.py", "autopilot/runner.py", "autofill/engine.py", "copilot/service.py",
                  "autofill/recipes/lever.yaml", "autofill/new_adapter.py"):  # the fill path, guard included
         before = fill_path_sha256(package)
         (package / name).write_text("# changed\n")
