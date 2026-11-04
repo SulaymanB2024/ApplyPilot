@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 import copy
 import importlib.util
+import inspect
 import sys
 from pathlib import Path
 
@@ -279,9 +280,12 @@ def test_primary_reserve_ids_and_best_posting_are_stable():
     first = draw_module.draw(data, manifest())
     second = draw_module.draw(copy.deepcopy(data), copy.deepcopy(manifest()))
     assert identities(first) == identities(second)
-    assert first["rule"] == "unseen97-draw-v3"
+    assert first["rule"] == "unseen97-draw-v4"
+    assert first["primary_count"] == 60
     for ats in draw_module.ATS_ORDER:
         rows = first["ats"][ats]["ordered"]
+        assert first["ats"][ats]["primary_count"] == 60
+        assert first["ats"][ats]["selection_mode"] == "nominal"
         assert len([row for row in rows if row["role"] == "primary"]) == 60
         assert len([row for row in rows if row["role"] == "reserve"]) == 2
         assert [row["rank"] for row in rows] == list(range(1, 63))
@@ -289,11 +293,57 @@ def test_primary_reserve_ids_and_best_posting_are_stable():
     assert chosen["title"] == "Intern"
 
 
-def test_shortage_below_production_60_fails_clearly():
+@pytest.mark.parametrize("count", [37, 59])
+def test_undersupply_uses_entire_population_as_census_primaries(count):
     data = pool()
-    data["postings"].pop()
-    with pytest.raises(draw_module.DrawError, match=r"ashby has 59 eligible employers; production draw requires 60"):
+    data["postings"] = [
+        row for row in data["postings"]
+        if row["employer"].startswith("greenhouse") or int(row["employer"].rsplit(" ", 1)[1]) < count
+    ]
+    result = draw_module.draw(data, manifest())
+    for ats in ("lever", "ashby"):
+        summary = result["ats"][ats]
+        assert summary["eligible_employers"] == summary["primary_count"] == count
+        assert summary["selection_mode"] == "census"
+        assert len(summary["ordered"]) == count
+        assert {row["role"] for row in summary["ordered"]} == {"primary"}
+
+
+def test_exactly_60_is_nominal_and_61_has_one_reserve():
+    exact = draw_module.draw(pool(), manifest())
+    surplus = draw_module.draw(pool(extra=1), manifest())
+    for ats in draw_module.ATS_ORDER:
+        assert exact["ats"][ats]["primary_count"] == 60
+        assert exact["ats"][ats]["selection_mode"] == "nominal"
+        assert {row["role"] for row in exact["ats"][ats]["ordered"]} == {"primary"}
+        assert surplus["ats"][ats]["primary_count"] == 60
+        assert surplus["ats"][ats]["selection_mode"] == "nominal"
+        assert [row["role"] for row in surplus["ats"][ats]["ordered"]].count("reserve") == 1
+
+
+def test_zero_eligible_employers_remains_a_hard_error():
+    data = pool()
+    data["postings"] = [row for row in data["postings"] if not row["employer"].startswith("ashby")]
+    with pytest.raises(draw_module.DrawError, match="ashby has zero eligible employers"):
         draw_module.draw(data, manifest())
+
+
+def test_census_is_deterministic_under_reordering_duplicates_and_alternate_seed_input():
+    data = pool()
+    data["postings"] = [row for row in data["postings"] if int(row["employer"].rsplit(" ", 1)[1]) < 37]
+    expected = draw_module.draw(data, manifest())
+    changed = copy.deepcopy(data)
+    changed["postings"] = list(reversed(changed["postings"])) + [copy.deepcopy(changed["postings"][0])]
+    assert draw_module.draw(changed, manifest()) == expected
+    alternate = copy.deepcopy(data)
+    alternate["postings"].append(
+        posting("greenhouse", 0, title="Designer", url="https://job-boards.greenhouse.io/g0/jobs/999999")
+    )
+    assert draw_module.draw(alternate, manifest())["seed"] != expected["seed"]
+
+
+def test_draw_has_no_runtime_count_or_mode_knob():
+    assert tuple(inspect.signature(draw_module.draw).parameters) == ("pool_doc", "manifest_doc")
 
 
 def test_missing_prior_set_coverage_fails():

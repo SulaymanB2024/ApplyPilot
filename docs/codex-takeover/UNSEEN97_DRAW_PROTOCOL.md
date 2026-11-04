@@ -1,20 +1,18 @@
 # UNSEEN-97 mechanical draw protocol
 
-Status: **published prospective draw-v3 amendment**. No fresh capture, keying, prediction, or
+Status: **published prospective draw-v4 scarcity amendment**. No fresh capture, keying, prediction, or
 draw has occurred. Version 1's aggregate supply check found at most 52 raw Ashby boards before exclusions. Version
 2's aggregate check still found only 49 because 531 rows carrying `embed=true` were rejected. Separate blocked
 research found first-party Ashby JavaScript documenting `embed=js`, not the observed `embed=true`; stripping it or
 inferring its meaning therefore cannot be justified as identity-preserving. Version 3 instead retains the public URI
-exactly as observed for that parameter. This amendment must be published before the next independent supply check,
-source capture, draw, key freeze, or prediction; it makes no current raw/fresh-60-employer or 300-claims claim.
+exactly as observed for that parameter. After v3 publication, but before any actual seed, draw, selection, capture, key, or prediction, an independent metadata join at immutable Summer commit `7fdf3b38055df0d5a6521dc05900e17074c98678` and New Grad commit `ef4eb867aeb4b1963534c2ff1db912ebece60af3` proved that a fixed 60 is impossible: pre-cross-ATS distinct-employer upper bounds after known exclusions were Greenhouse 176, Lever 37, and Ashby 184. Missing exclusions can only reduce those bounds. The publisher learned only these aggregate availability figures—no fresh forms, identities, keys, predictions, scores, or field difficulty—and this availability-informed amendment is prospective. It must be published before any actual source capture or draw. It makes no claim that any ATS has 60 fresh employers, 330 potential claims, or 300 actual claims.
 
 ## Independence boundary
 
-The draw author must not open the fill implementation (`src/`), prediction or run output, expectation/key/audit
-material, Sealed/Sealed-2 forms, private profiles, answers or databases, or Simplify account data. The author may use
+The draw-v4 author did not open the fill implementation (`src/`), prediction or run output, expectation/key/audit
+material, reserved or Sealed-2 forms, private profiles, answers or databases, or Simplify account data. The author may use
 only the prior mechanical draw patterns and the public measurement summary. There is no network fetcher in the draw
-module and it must remain standard-library-only with no ApplyPilot import. No one may fetch or inspect a source pool
-anew until this amendment is committed and published. Tests use invented fixtures only.
+module and it must remain standard-library-only with no ApplyPilot import. No one may fetch or inspect a source pool anew until this amendment is published. Tests use invented fixtures only.
 
 An independent pool curator supplies a normalized pool later and, like the independent keyers, never reads the fill
 implementation or results. The source publisher has seen only aggregate supply, not fresh employers, forms, keys,
@@ -47,8 +45,9 @@ identities, explicit employer aliases, and normalized `(ats, board token)` ident
 7. `real-simplify-proof`
 8. `reserved-gates`
 
-The draw fails if any named set or provenance field is absent, if an employer or board-identity list is empty, or if any identity, alias, or board identity is
-malformed. An alias must explicitly target an employer listed in the same named set. There is no fuzzy company-name
+`reserved-gates` is the conservative union of all eight committed posting manifests under `sealed/`, `sealed2/`, and `sealed2r/`, including retired, top-up, and reserve manifests. It requires every literal employer and the observable or recoverable board identity for every prior-corpus posting. Wrappers or encoded URIs that the unchanged v3 URL grammar cannot select do not justify invented board tokens. Independent completeness and entity validation of the production manifest remain mandatory; the draw-v4 author opens no actual metadata, and no new manifest fields or inferred aliases are permitted.
+
+The draw fails if any named set or provenance field is absent, if an employer or board-identity list is empty, or if any identity, alias, or board identity is malformed. An alias must explicitly target an employer listed in the same named set. There is no fuzzy company-name
 matching. Independent curator validation of freshness and completeness is an additional independently validated input; a
 prose provenance string does not prove either property. This task does not inspect any real corpus; constructing and
 validating the production curator manifest remains pending.
@@ -94,30 +93,23 @@ The algorithm is fixed:
    every other role present in the fixed feeds third; break ties by canonical URL.
 6. Within each ATS and tier, order by SHA-256 of the fixed seed, ATS, normalized employer, and canonical URL, with
    canonical URL as the final tie-break. Assign immutable sequential IDs.
-7. Emit rule version `unseen97-draw-v3`. Take 60 primary employers per ATS and retain every remaining eligible
-   employer, in order, as reserves. Fewer than
-   60 eligible employers for any ATS is a hard failure. There is no production-limit override.
+7. Emit rule version `unseen97-draw-v4`. The global `primary_count` remains 60 as a **nominal** compatibility value. For each ATS with at least 60 eligible employers, preserve v3 behavior byte-semantically: take the first 60 as primaries and retain every later row, in order, as reserves. For an ATS with 1–59 eligible employers, take the entire remaining eligible-employer population as census primaries, with no discretionary drop, promotion, fallback, or limit override. Zero eligible employers is a hard error. Each ATS summary records its actual `primary_count` and `selection_mode` (`nominal` or `census`), and every ordered row's role follows that actual count.
 
 Input reordering and addition of exact duplicate rows cannot change the seed, order, IDs, or primary/reserve status.
-Ranks must never be changed after fill performance is observed. Reserves may be captured and keyed only before any
-predictions. A shortage discovered after scoring requires a newly published rule, not reserve promotion or reranking.
+Ranks must never be changed after fill performance is observed. Reserves may be captured and keyed only before any predictions. This amendment changes only prospective scarcity handling; it is not a regression fix. It does not permit pooling across ATSs, recycling or reusing employers, fallback feeds, reserve promotion, or any means-to-pass-a-gate workaround.
 
 ## Qualification work still pending
 
-Sixty postings are not a promise of 300 claims. Pool curators and keyers are independent and never read the fill
-implementation or its results; fill-implementation imports are forbidden throughout this draw and keying path.
-Scoring is forbidden until independently built keys project at
-least **330 potential claims per ATS**. The actual formal run must produce at least **300 claims per ATS**. Keys must
-be built by independent, distinct-model blind dual keying and adjudication, and a third blind audit must cover at
-least **150 rows per ATS** and establish at least **98% key accuracy**. These are requirements, not completed work.
-The immutable source pool, actual curator manifest, capture, dual keying, adjudication, audit, key freeze, and new
-live qualification are all pending. The independent key owner must use the final published rule version and verify
-the complete exclusions before drawing. This draw stage produces no accuracy claim and does not assert 60 new
-employers or 300 actual claims for any ATS.
+The hard qualification standards are unchanged. The curator manifest must be independently validated as complete. Keys require blind dual keying by distinct models, adjudication, and a separate blind audit of at least **150 rows per ATS** establishing at least **98% key accuracy**. At least **330 potential claims per ATS** must be frozen before any prediction. The actual formal run must produce at least **300 claims per ATS**, at least **97% correct per ATS**, and a safety **PASS**. The separate **99% Sealed-2 gate** remains untouched.
+
+If a census population cannot supply any threshold, the procedure stops without scoring, pooling ATSs, recycling or reusing employers, or using fallback feeds. Neither scarcity nor census mode changes a gate or supplies a workaround. The immutable source pool, actual curator manifest, capture, dual keys, adjudication, audit, key freeze, predictions, and live qualification all remain pending. This draw stage produces no qualification or accuracy claim.
 
 ## Preregistration validation
 
-* Focused synthetic tests: **72 passed, 0 failed**.
-* Ruff on the draw module and its synthetic tests: **2 files passed, 0 errors**.
-* Remaining inputs: immutable source pins/pool, independently freshness/completeness-validated curator manifest,
-  captures, distinct-model dual keys, adjudication, blind audits, key freeze, and the live qualification.
+* Focused invented tests: **77 passed, 0 failed**; includes 37/59 census, 60 nominal, 61 reserve, zero error, determinism, seed sensitivity, counts/roles, and no runtime knob.
+* Ruff on the draw module and invented tests: **2 files passed, 0 errors**.
+* No actual pool, seed, draw, identity, profile, key, prediction, or score was read or produced.
+* Remaining publication gate: publish draw-v4 before any actual capture or draw.
+* Remaining draw gate: immutable pins/pool plus independently complete/entity-validated curator manifest.
+* Remaining key gates: distinct-model blind dual keys/adjudication, 150-row audits and 98% key accuracy, then freeze 330 potential claims per ATS before prediction.
+* Remaining run gates: 300 actual claims and 97% correct per ATS with safety PASS; separate 99% Sealed-2 gate unchanged.

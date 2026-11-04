@@ -241,17 +241,22 @@ def draw(pool_doc: object, manifest_doc: object) -> dict:
         for employer, rows in by_employer.items():
             eligible[ats].append(min(rows, key=lambda item: (item["tier"], item["url"])))
         taken.update(by_employer)
-    result = {"rule": "unseen97-draw-v3", "primary_count": PRIMARY_COUNT, "seed": seed,
+    result = {"rule": "unseen97-draw-v4", "primary_count": PRIMARY_COUNT, "seed": seed,
               "sources": [{"repo": repo, "commit": pinned[repo]} for repo in SOURCE_REPOS], "ats": {}}
     for ats in ATS_ORDER:
         rows = sorted(eligible[ats], key=lambda item: (item["tier"], hashlib.sha256(f"{seed}\n{ats}\n{item['employer']}\n{item['url']}".encode()).hexdigest(), item["url"]))
-        if len(rows) < PRIMARY_COUNT:
-            raise DrawError(f"{ats} has {len(rows)} eligible employers; production draw requires {PRIMARY_COUNT}")
+        if not rows:
+            raise DrawError(f"{ats} has zero eligible employers")
+        actual_primary_count = min(len(rows), PRIMARY_COUNT)
+        selection_mode = "nominal" if len(rows) >= PRIMARY_COUNT else "census"
         ordered = []
         for rank, row in enumerate(rows, 1):
             ordered.append({"rank": rank, "benchmark_id": f"{PREFIX[ats]}{rank:03d}",
-                            "role": "primary" if rank <= PRIMARY_COUNT else "reserve", **row})
-        result["ats"][ats] = {"eligible_employers": len(rows), "ordered": ordered}
+                            "role": "primary" if rank <= actual_primary_count else "reserve", **row})
+        result["ats"][ats] = {"eligible_employers": len(rows),
+                              "primary_count": actual_primary_count,
+                              "selection_mode": selection_mode,
+                              "ordered": ordered}
     return result
 
 
