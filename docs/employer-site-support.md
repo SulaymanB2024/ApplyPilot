@@ -35,3 +35,16 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - Runtime/profile/policies/lease/deadlines remain owner-managed. Strict prepare-only keeps accounts absent, submission off and cap zero.
 - Mailbox credentials and tenant verification policies still require private setup. No improved live coverage percentage or all-site qualification is claimed.
 - Next: Cloud-qualify the corrected account/embedded paths, integrate owner cuts, install through publisher181 and verify a new normal-gated preparation cycle.
+
+## Combined candidate — source only
+
+- Combined source `9e3830a` includes the reviewed proof/policy hooks, ops context retry and publisher `d581485` workflow cut; publisher qualification is pending.
+- A merge preserved unique native-audit proofs and closed-posting/material holds. Relevant combined checks: 164 passed, including all 70 submit checks.
+- Live policy/settings changes refresh the execution pin; native-only location enrichment cannot supply narrative claims. Pin/proof 53 passed and Terra 21 passed.
+- Sessions retain tenant IndexedDB state (Playwright >=1.51); account pure checks 39 passed and three native cases await Cloud.
+- Search/ambiguous forms retain held observations without invoking planning, models, menus or writes; seven blocked/grounded preparation checks passed.
+- Native qualification task `task_e_6aebae31739c833395e3601bf3355ae3` pins 9e and selects 48 cases, explicitly selecting installed Python 3.11 after the prior shim-only attempt ran zero tests.
+- The final release branch is `codex/employer-coverage-release-20261104`; the remote integration branch remains frozen at 9e during qualification.
+- Await owner773's explicit runtime/benchmark app-dir/settings hook and publisher181's qualified workflow handback before installation.
+- User will configure IMAP locally after installation. Account-gated jobs remain queued until mailbox and reviewed tenant policies exist; confirmed standing answers can activate separately.
+- All task-owned dependency/lint/pytest scratch was removed after local checks. No current runtime/profile/lease/deadline or model budget changed.
