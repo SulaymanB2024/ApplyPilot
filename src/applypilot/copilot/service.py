@@ -17,7 +17,7 @@ from applypilot.answers.drafts import build_narrative_draft, is_optional_additio
 from applypilot.answers.standing import standing_consent_choice, standing_essay
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.copilot.groups import (
-    answer_groups, SANCTIONS_FOLLOW_UP_REASON, SANCTIONS_PARENT_REASON, work_country_intent,
+    answer_groups, SANCTIONS_FOLLOW_UP_REASON, SANCTIONS_PARENT_REASON, work_country_intent, work_location_intent,
 )
 from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
@@ -530,7 +530,8 @@ class FormAssistant:
             )
             # A question about a place ("authorized to work in the location(s) you selected?")
             # shares the typeahead markup but never takes the applicant's location.
-            location_question = bool(_ABOUT_A_LOCATION.search(field.label) or _NAMES_A_SCHOOL.search(field.label))
+            location_question = bool(_ABOUT_A_LOCATION.search(field.label) or _NAMES_A_SCHOOL.search(field.label)
+                                     or work_location_intent(question))
             if education_semantics is not None:
                 value = _education_value(profile, *education_semantics)
                 if value is not None and str(value).strip():
@@ -578,8 +579,9 @@ class FormAssistant:
                     reason = "group contains a consent choice requiring exact-job approval"
                 else:
                     reason = "applicant must review this question explicitly"
-            elif work_country_intent(question):
-                reason = "work-country intent requires an exact-job answer"
+            elif work_location_intent(question):
+                reason = ("work-country intent requires an exact-job answer" if work_country_intent(question)
+                          else "work-location intent requires an exact-job answer")
             elif screening_answer.state == "filled" and not history_date:
                 slot, confidence = screening_answer.slot, screening_answer.confidence
                 value, reason, state = screening_answer.value, screening_answer.reason, "ready"
