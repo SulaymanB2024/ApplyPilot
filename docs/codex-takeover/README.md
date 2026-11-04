@@ -8,8 +8,9 @@ is the knowledge base the Claude sessions left behind. Read this page first, the
 
 **Current operation (Nov 3):** published release includes `d9a97d5`'s chip verification and `819ded1`'s restart/
 preparation-only command. [Scoped Cloud check](https://chatgpt.com/codex/tasks/task_e_6aea944bdab483339b7ee87c22b3c5d6)
-passed all 36 chip/combobox/group cases; six pure runtime/CLI recovery cases passed locally. The existing coordinator
-owns frame-evidence/completion metadata. Next: integrate that qualified unit, accepted 30+DEV checks and a
+passed all 36 chip/combobox/group cases; six pure runtime/CLI recovery cases passed locally. The
+[full Cloud check at `49a2a6d`](https://chatgpt.com/codex/tasks/task_e_6aea97fadee083339c02b37fb0574bf5) is running.
+The existing coordinator owns frame-evidence/completion metadata. Next: integrate that qualified unit, accepted 30+DEV checks and a
 finite Simplify-sourced preparation run. Sulayman explicitly chose system proof without personal-fit filtering;
 no criteria answer is pending. Submissions/accounts stay off for that preparation. No new recurring schedule.
 
@@ -203,7 +204,7 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 - [Strict-TLS repair and diagnostic](https://chatgpt.com/codex/tasks/task_e_6aea7a39adc883339c677317d18bf8e0) at `7059625`: the verified platform CA fixed Chromium trust; an untrusted loopback certificate still failed. Tuning observed 435/533 automatic (81.61%), 90/533 review (16.89%), with correct/claimed G54/56, L257/263, A73/77.
 - That diagnostic is unaccepted: `public-04` lost five guarded frames, so complete evidence remained on 29/30; zero submit attempts were observed. DEV was stopped. Three before/after lines are on BOARD; current controls differ from the 642-control baseline.
 - [Completed bounded diagnosis](https://chatgpt.com/codex/tasks/task_e_6aea86fe7678833380c3a7af90cc219b): `public-04`'s 88-control application frame stayed attached during one read-only five-second observation; transient challenge/decorative frames explain the overly broad planned-frame fallback. The other 17 core postings stayed safe and queued, with zero submit attempts; only `public-02`, `public-11` and `public-15` proved nonempty required-complete, unblocked forms with no failed final audit.
-- The live InternshipDeadlines export returned HTTP 503 on the bounded read-only consumer check; its `/applypilot/` explanation/credit page is live. Local inbox imports and synthetic source validation remain available while the producer is unavailable.
+- The InternshipDeadlines owner independently reproduced HTTP 503: its qualified Oct 28 release expired Oct 29, and the producer correctly rejects stale data. Fresh collection/publication stays with that owner; the `/applypilot/` explanation/credit page and bounded local inbox imports remain available.
 - The canonical review/resume correction below is qualified. This lane remains the sole publisher; no local browsers, real applications or Sealed-2 run.
 
 ## 2026-11-03: default inputs and complete fixture flow released
