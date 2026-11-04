@@ -63,6 +63,11 @@ def _legacy_fixture(tmp_path, outcome="reserved", *, keep_outbox=False):
         run = store.connection.execute("SELECT * FROM workflow_runs WHERE run_id=?", (RUN_ID,)).fetchone()
         second_dir = tmp_path / SECOND_RUN
         second_dir.mkdir()
+        write_json(second_dir / "run_manifest.json", {**json.loads((run_dir / "run_manifest.json").read_text()), "run_id": SECOND_RUN})
+        snapshot = second_dir / "workflow-facts" / f"facts.{FORM_FACT_DIGEST}.json"
+        snapshot.parent.mkdir()
+        snapshot.write_bytes((run_dir / "workflow-facts" / snapshot.name).read_bytes())
+        snapshot.chmod(0o600)
         _insert_copy(store.connection, "workflow_runs", run, run_id=SECOND_RUN, source_run_dir=str(second_dir))
         row = store.connection.execute("SELECT * FROM workflow_candidates WHERE run_id=?", (RUN_ID,)).fetchone()
         _insert_copy(store.connection, "workflow_candidates", row, run_id=SECOND_RUN, candidate_id=SECOND_CANDIDATE,
