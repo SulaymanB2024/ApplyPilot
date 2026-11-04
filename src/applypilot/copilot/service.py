@@ -16,7 +16,9 @@ from applypilot.answers import AnswerBank, AnswerService
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
 from applypilot.answers.standing import standing_consent_choice, standing_essay
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
-from applypilot.copilot.groups import answer_groups, SANCTIONS_FOLLOW_UP_REASON, SANCTIONS_PARENT_REASON
+from applypilot.copilot.groups import (
+    answer_groups, SANCTIONS_FOLLOW_UP_REASON, SANCTIONS_PARENT_REASON, work_country_intent,
+)
 from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.autofill.application_scope import embedded_application_scope
@@ -576,6 +578,8 @@ class FormAssistant:
                     reason = "group contains a consent choice requiring exact-job approval"
                 else:
                     reason = "applicant must review this question explicitly"
+            elif work_country_intent(question):
+                reason = "work-country intent requires an exact-job answer"
             elif screening_answer.state == "filled" and not history_date:
                 slot, confidence = screening_answer.slot, screening_answer.confidence
                 value, reason, state = screening_answer.value, screening_answer.reason, "ready"

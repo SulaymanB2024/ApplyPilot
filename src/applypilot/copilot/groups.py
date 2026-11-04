@@ -30,6 +30,15 @@ _REFERRAL = re.compile(r"\b(?:how|where)(?:'d| did| do)? you (?:first )?(?:hear|
 _MULTI_CONTROL_TYPES = {"custom-dropdown", "combobox", "multi-select"}
 # Residence is the contact country, not a work-authorization list.
 _RESIDENCE = re.compile(r"\b(?:reside|residence|currently live|based in)\b", re.I)
+# Authorization and relocation facts do not establish an applicant's choice of
+# work countries for this job. Exact reviewed answers still resolve normally.
+_WORK_COUNTRY_INTENT = re.compile(
+    r"\b(?:anticipat\w*\s+(?:\w+\s+){0,3}work\w*|"
+    r"(?:plan\w*|intend\w*|expect\w*|want\w*|prefer\w*|wish\w*)\s+(?:(?:to|on)\s+)?work\w*|"
+    r"would\s+(?:you\s+)?(?:like\s+to\s+)?work\w*)\b", re.I,
+)
+_COUNTRY_AUTHORIZATION = re.compile(r"\b(?:authori[sz]\w*|right to work|allowed to work|permitted to work|can work)\b", re.I)
+_COUNTRY_RELOCATION = re.compile(r"\brelocat\w*\b", re.I)
 _YES_NO = re.compile(r"^(?:yes|no)\b", re.I)
 # Reasons the run loop uses to gate the follow-up on its parent's verified readback.
 SANCTIONS_PARENT_REASON = "explicit citizenship and residence facts exclude listed sanctions jurisdictions"
@@ -62,7 +71,7 @@ def _matches(wanted: str, option: str, *, kind: str) -> bool:
     option_text = " ".join(_words(option))
     if not wanted_text:
         return False
-    if kind in {"country", "citizenship", "permanent_residence"}:
+    if kind in {"country", "relocation_country", "citizenship", "permanent_residence"}:
         aliases = {
             "us": {"us", "usa", "united states", "united states of america"},
             "gb": {"gb", "uk", "united kingdom", "great britain"},
@@ -82,6 +91,11 @@ def _question(field: FieldState) -> str:
     return field.section_heading or field.label
 
 
+def work_country_intent(question: str) -> bool:
+    """A role-specific country choice needs its own confirmed answer."""
+    return bool(_COUNTRY.search(question) and _WORK_COUNTRY_INTENT.search(question))
+
+
 def _kind(question: str) -> str | None:
     if _EEO.search(question) or _CONSENT.search(question):
         return None
@@ -91,8 +105,11 @@ def _kind(question: str) -> str | None:
         return "citizenship"
     if _LANGUAGE.search(question):
         return "language"
-    if _COUNTRY.search(question) and not _RESIDENCE.search(question):
-        return "country"
+    if _COUNTRY.search(question) and not (_RESIDENCE.search(question) or work_country_intent(question)):
+        if _COUNTRY_RELOCATION.search(question):
+            return "relocation_country"
+        if _COUNTRY_AUTHORIZATION.search(question):
+            return "country"
     if _REFERRAL.search(question):
         return "referral"
     return None
@@ -102,7 +119,9 @@ def _wanted(profile: ProfileV2, kind: str) -> list[str]:
     if kind == "language":
         return list(profile.screening.languages)
     if kind == "country":
-        return list(dict.fromkeys(profile.work_authorization.countries + profile.relocation.destinations))
+        return list(profile.work_authorization.countries)
+    if kind == "relocation_country":
+        return list(profile.relocation.destinations)
     if kind == "citizenship":
         return list(profile.screening.citizenships)
     if kind == "permanent_residence":

@@ -31,7 +31,7 @@ def test_language_group_plans_every_member_true_or_false():
 
 
 def test_country_alias_and_referral_are_profile_backed():
-    countries = _fields("Please select the country or countries you anticipate working in", ["US", "Canada", "Other"])
+    countries = _fields("Please select the country or countries where you are authorized to work", ["US", "Canada", "Other"])
     profile = ProfileV2(work_authorization={"countries": ["United States"]})
     assert [field.value for field in FormAssistant().plan(countries, profile, JOB).fields] == [True, False, False]
     referrals = _fields("How did you hear about OpenAI?", ["LinkedIn", "Conference", "Other"])
@@ -41,7 +41,7 @@ def test_country_alias_and_referral_are_profile_backed():
 
 
 def test_country_group_uses_visible_options_not_opaque_browser_values():
-    fields = _fields("Countries you anticipate working in", ["US", "UK"])
+    fields = _fields("Countries where you are authorized to work", ["US", "UK"])
     fields = [FieldState(**{**field.__dict__, "option_value": f"database-{index}"})
               for index, field in enumerate(fields)]
     profile = ProfileV2(work_authorization={"countries": ["US"]})
@@ -154,7 +154,7 @@ def test_yes_no_and_residence_questions_are_not_country_lists() -> None:
 
     fields = [combobox("auth", "Are you authorized to work in the country for which you applied?", ("Yes", "No")),
               combobox("home", "Please select the country where you currently reside.", ("Canada", "United States")),
-              combobox("work", "Which countries would you work in?", ("Canada", "United States"))]
+              combobox("work", "Which countries are you authorized to work in?", ("Canada", "United States"))]
     answers = answer_groups(fields, profile)
     assert "auth" not in answers and "home" not in answers
     assert answers["work"].values == {"work": "United States"}
