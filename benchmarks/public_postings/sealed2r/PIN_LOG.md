@@ -141,3 +141,14 @@ Widening 2 result (10-30 23:53): 3 more captured (`s2r-a35`–`s2r-a37`). **The 
 tried, 33 excluded, 40 reachable. At the frozen part's 8.5 claims per posting, 7 postings add about
 60, for about 314; the keyer's count decides. postings `d40006839a92e120d0449c08a7f009b1d4f8a662fd2dabbb88ff1b2b75b0666b`, captures `80f9c9c02ac099030182ec8911a8e6ecf171613e55edb877371130ffc056eee2`.
 Captures only: no ApplyPilot planner or runner has touched these postings, and this lane reads no key.
+
+## Full capture checksum metadata (2026-11-04)
+
+Opaque SHA-256 streaming of the immutable `7c41b69` capture blobs; each matches its published prefix above.
+No form content was parsed or exposed, and no key or expectation bytes were accessed.
+
+| Capture blob at `7c41b69` | SHA-256 |
+| --- | --- |
+| `greenhouse/captures.json` | `054a9c28cf61aa92354d66b7521d80008df04195ea73db2f69ea82a5c238ef79` |
+| `lever/captures.json` | `381b11036ef462a0e1c86efd0eb0aef9f53d2bff1206659d28a115fd7e636a1b` |
+| `ashby/captures.json` | `3f716fa60be8b149dddd5cb168fcd940c36160316b9256af55a29bf1165418a6` |
