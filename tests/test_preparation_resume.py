@@ -47,7 +47,7 @@ def handoff(tmp_path, monkeypatch):
     saved = runner.review(job, {"plan": plan, "final_audits": [{"field": {"field_id": "phone"}, "status": "filled"}]},
                           SimpleNamespace(status="ready_to_submit", reason=""))
     snapshot = tmp_path / "snapshot.json"
-    snapshot.write_text(json.dumps({"url": URL + "/apply", "fields": [asdict(field)]}))
+    snapshot.write_text(json.dumps({"url": URL + "/apply", "fields": [{**asdict(field), "frame_url": URL + "/apply"}]}))
     navigation = tmp_path / "navigation.txt"
     navigation.write_text("Observed Apply from the official posting to its application")
     role = RoleCandidate(company="Fixture", title=TITLE, official_url=URL, location="Austin, TX")
@@ -76,6 +76,9 @@ def test_actual_cli_resume_reaches_normal_dry_run_then_explicit_fictional_approv
     assert resumed.exit_code == 0, resumed.output
     plan = json.loads(resumed.output)
     assert plan["submission_authorized"] is False and plan["required_unresolved"] == []
+    bound_plan = json.loads(Path(plan["plan_path"]).read_text())
+    assert bound_plan["source_fact_digest"]
+    assert bound_plan["fields"][0]["frame_url"] == bound_plan["application_binding"]["application_url"] == URL + "/apply"
     with WorkflowStore(tmp_path / "workflow.sqlite3") as store:
         assert store.candidate_status(saved["run_id"], saved["candidate_id"])["state"] == "materials_ready"
         assert store.connection.execute("SELECT COUNT(*) FROM workflow_attempts").fetchone()[0] == 0
