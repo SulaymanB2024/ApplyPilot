@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -37,9 +38,9 @@ def _latest(state: Any, job_id: str, url: str = "") -> dict[str, Any] | None:
     return found
 
 
-def _zero_progress_failure(result: Any) -> bool:
+def _zero_progress_failure(result: Any, reason: str = "WorkflowError") -> bool:
     return (isinstance(result, dict) and result.get("status") == "failed"
-            and result.get("reason") == "WorkflowError" and result.get("coverage") == "0/0"
+            and result.get("reason") == reason and result.get("coverage") == "0/0"
             and result.get("verified_fields") == 0
             and all(result.get(key, "") == "" for key in (
                 "plan_digest", "receipt_path", "review_run_id", "review_candidate_id",
@@ -53,6 +54,59 @@ def _instant(value: Any) -> datetime:
     return parsed.astimezone(UTC)
 
 
+def _bounded_object(path: Path) -> dict[str, Any]:
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 4 * 1024 * 1024:
+        raise ValueError("stopped preparation proof requires bounded regular files")
+    value = json.loads(path.read_bytes())
+    if not isinstance(value, dict):
+        raise ValueError("stopped preparation proof must be a JSON object")  # noqa: TRY004 - invalid CLI proof
+    return value
+
+
+@dataclass(frozen=True)
+class StoppedSessionProof:
+    """Bind a closed target to an explicit STOP, never to a generic browser crash."""
+
+    session: Path
+    launched_at: float
+    deadline: float
+    stopped_at: float
+    updated_at: float
+
+    @classmethod
+    def load(cls, app_dir: Path, session: Path) -> StoppedSessionProof:
+        session = Path(session)
+        if (session.is_symlink() or not session.is_dir()
+                or session.resolve().parent != (app_dir.resolve() / "overnight")):
+            raise ValueError("stopped session must belong to this app's overnight directory")
+        options = _bounded_object(session / "session.json")
+        state = _bounded_object(session / "status.json")
+        stop = session / "STOP"
+        if stop.is_symlink() or not stop.is_file():
+            raise ValueError("stopped preparation requires the original STOP file")
+        if (options.get("mode") != "prepare_only" or state.get("mode") != "prepare_only"
+                or state.get("status") != "stopped" or "child_pid" not in state or state["child_pid"] is not None
+                or not isinstance(options.get("app_dir"), str)
+                or Path(options["app_dir"]).resolve() != app_dir.resolve()):
+            raise ValueError("stopped preparation requires an idle prepare-only session bound to this app")
+        try:
+            launched, deadline, updated = (float(options["launched_at"]), float(options["deadline"]),
+                                           float(state["updated_at"]))
+            stat = stop.stat()
+            stopped = max(stat.st_mtime, getattr(stat, "st_birthtime", stat.st_mtime))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("stopped preparation has invalid timestamps") from exc
+        if (not all(math.isfinite(value) for value in (launched, deadline, stopped, updated))
+                or not launched <= stopped <= updated <= deadline or launched >= deadline
+                or datetime.now(UTC).timestamp() >= deadline):
+            raise ValueError("stopped preparation is outside its original session deadline")
+        return cls(session.resolve(), launched, deadline, stopped, updated)
+
+    def covers(self, started: datetime, updated: datetime, seen_at: float) -> bool:
+        return (self.launched_at <= started.timestamp() <= self.stopped_at <= updated.timestamp() <= self.updated_at
+                and self.stopped_at <= seen_at <= self.updated_at)
+
+
 @dataclass(frozen=True)
 class FailedPreparationRetry:
     """Exact checkpoint rows, never a general cooldown exemption."""
@@ -60,9 +114,15 @@ class FailedPreparationRetry:
     source: Path
     profile_digest: str
     targets: dict[str, dict[str, Any]]
+    stopped_job_id: str | None = None
+    stopped_session: StoppedSessionProof | None = None
 
     @classmethod
-    def load(cls, app_dir: Path, source: Path, state: Any, profile_digest: str) -> FailedPreparationRetry:
+    def load(cls, app_dir: Path, source: Path, state: Any, profile_digest: str, *,
+             stopped_job_id: str | None = None, stopped_session: Path | None = None) -> FailedPreparationRetry:
+        if (stopped_job_id is None) != (stopped_session is None) or stopped_job_id == "":
+            raise ValueError("stopped preparation requires both an exact job ID and its original stopped session")
+        stopped = StoppedSessionProof.load(app_dir, stopped_session) if stopped_session is not None else None
         source = Path(source)
         if source.is_symlink() or source.resolve().parent != (app_dir / "runs").resolve() or source.suffix != ".json":
             raise ValueError("retry source must be a run JSON in this app's runs directory")
@@ -91,7 +151,10 @@ class FailedPreparationRetry:
             if not isinstance(job_id, str) or not job_id or job_id in identities:
                 raise ValueError("failed preparation run has ambiguous job IDs")
             identities.add(job_id)
-            if not _zero_progress_failure(result):
+            if stopped is not None and job_id != stopped_job_id:
+                continue
+            reason = "TargetClosedError" if stopped is not None else "WorkflowError"
+            if not _zero_progress_failure(result, reason):
                 continue
             seen = _latest(state, job_id)
             url = _url(seen.get("url")) if seen else ""
@@ -99,20 +162,30 @@ class FailedPreparationRetry:
             if not seen or not url or seen.get("job_id") != job_id or seen.get("result") != result or seen.get("preparation_retry_of"):
                 continue
             try:
-                within_run = started.timestamp() <= float(seen["seen_at"]) <= updated.timestamp()
+                seen_at = float(seen["seen_at"])
+                within_run = started.timestamp() <= seen_at <= updated.timestamp()
+                if stopped is not None:
+                    within_run = within_run and stopped.covers(started, updated, seen_at)
             except (KeyError, TypeError, ValueError):
                 within_run = False
             if within_run:
                 targets[job_id] = seen
         # A consumed source is a no-op. It must never make later failures or
         # successful preparations eligible again, even after normal expiry.
-        return cls(source.resolve(), profile_digest, targets)
+        return cls(source.resolve(), profile_digest, targets, stopped_job_id, stopped)
 
     def contains(self, job_id: str, url: str) -> bool:
         target = self.targets.get(job_id)
         return target is not None and bool(_url(url)) and _url(target.get("url")) == _url(url)
 
     def permits(self, job_id: str, url: str, state: Any, profile_digest: str) -> bool:
+        if self.stopped_session is not None:
+            try:
+                current = StoppedSessionProof.load(self.source.parent.parent, self.stopped_session.session)
+            except (OSError, ValueError):
+                return False
+            if current != self.stopped_session:
+                return False
         return (self.contains(job_id, url) and profile_digest == self.profile_digest
                 and isinstance(state, dict) and state.get("profile_sha256") == self.profile_digest
                 and _latest(state, job_id, _url(url)) == self.targets[job_id])
