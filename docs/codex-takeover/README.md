@@ -235,3 +235,9 @@ Earlier Nov 3 upload, date, link, institution and native-validity releases are i
 - The [probe draft](https://chatgpt.com/codex/tasks/task_e_6aeaaeb3b8308333827ccae7ce17cb3d) implements preflight scaffolding only. It is unpublished and unqualified; an environment marker is not write enforcement. Complete the guarded queue/restart path in a fresh task snapshot rather than fetching private main in a running task.
 - [Two-form diagnosis](https://chatgpt.com/codex/tasks/task_e_6aeab00217208333be2139261e960d70): Public04 genuinely loses its application frame and remains held; Public06 rejects a disappearing empty Select placeholder. Its exact fix and regression qualification remain with the helper.
 - Earlier release journal entries are archived in [RELEASE_HISTORY.md](RELEASE_HISTORY.md). Next: publish/pin the qualified source, then complete Cloud recovery before the coordinator's real one-time preparation launch. No accounts, submissions or recurring schedule.
+
+## 2026-11-04: preserve untouched jobs across restart
+
+- `2c5c473` replaces queryless preparation checkpoint URLs with the shared posting identity: distinct Greenhouse embed tokens and case-sensitive posting paths remain distinct; query ordering, fragments and tracking aliases still deduplicate.
+- A pure interrupted-cycle regression saves the first embedded job, resumes exactly the two untouched tokens, then finds no repeat work. Three new regressions fail on the original source; all eight new and seven existing runner cases pass after the fix. No browser ran locally.
+- Historical submission ledger matches retain their conservative queryless hold. This changes preparation history only; submission rules and cap stay unchanged. Next: actual guarded Cloud stop/restart proof on the same private app directory.
