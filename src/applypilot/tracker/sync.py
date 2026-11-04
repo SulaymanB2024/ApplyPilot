@@ -14,16 +14,17 @@ if TYPE_CHECKING:
     from applypilot.workflow import WorkflowStore
 
 
-def tracker_path() -> Path:
+def tracker_path(workflow: WorkflowStore | None = None) -> Path:
     from applypilot import config
-    return config.APP_DIR / config.DB_PATH.name
+    app_dir = workflow.path.parent if workflow is not None else config.APP_DIR
+    return app_dir / config.DB_PATH.name
 
 
 def refresh_tracker(workflow: WorkflowStore) -> dict[str, Any]:
     """A tracker outage cannot turn a committed outcome into a failed action."""
     tracker = None
     try:
-        tracker = ApplicationTracker(tracker_path())
+        tracker = ApplicationTracker(tracker_path(workflow))
         return {"pending": False, **workflow.project_tracker(tracker)}
     except (sqlite3.Error, OSError, ProjectionConflict, TrackerIdentityConflict) as exc:
         blocked = isinstance(exc, (ProjectionConflict, TrackerIdentityConflict))
