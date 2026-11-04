@@ -141,6 +141,11 @@ v3, not Sulayman.
 
 ### 2026-11-04: country intent and current measurement
 
-- Public04 still claimed 29 false country members that failed final source audit. The question asks where the applicant anticipates working for this role; authorization/relocation lists do not establish that exact-job choice. Keep those controls for review unless an exact approved answer exists; native regression and the source hold are in progress.
+- Public04 claimed 29 false country members that failed final source audit. The question asks where the applicant anticipates working for this role; authorization/relocation lists do not establish that exact-job choice. `ec91bfc` now holds that question unless an exact approved answer exists; [84 focused Cloud cases passed](https://chatgpt.com/codex/tasks/task_e_6aeae7b9ae8c833390367e9d5078499f), including all eight meaningful baseline failures.
 - Public06's verified `AfroTech` readback lacks a legacy independent expectation. Its studyable-v4f how-heard row is explicitly unscorable (`options not captured`), so the task's claimed 13/14 v4f result is not accepted; run unchanged `keyer/score_run.py`, reporting unscorable claims separately. Do not relabel old scores or edit gold from these outputs.
 - Both public résumé writes read back empty while upload traffic was blocked and correctly failed; never manufacture server acknowledgement. Actual recovery is now qualified on all nine separate public roles; the source runtime lease belongs to the operational owner.
+
+### 2026-11-04: legacy workflow-store compatibility
+
+- The real operational cycle stopped with zero verified fields/new review IDs/submissions: the default store cannot open because `_migrate_tracker_history` aborts on historical posting-URL/identity collisions. The original database is unchanged; an in-memory inspection found six affected rows in four clusters, none intersecting the current nine roles.
+- Preserve every historical candidate, artifact, authority binding and outcome. Quarantine ambiguity on both sides without alias reassignment or automatic reconciliation; restore constructor/history and unrelated preparation with a synthetic legacy regression. The installed runtime remains frozen until a qualified preserving fix is coordinated with the stopped ops owner.

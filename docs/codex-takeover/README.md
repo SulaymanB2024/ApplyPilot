@@ -6,8 +6,8 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
-**Current operation (Nov 4):** fork `main` and the immutable installed runtime include qualified `3ce31d8`
-product source. [Full Cloud regression before this focused change](https://chatgpt.com/codex/tasks/task_e_6aeac8bd29f0833380bbd4e336d1db28)
+**Current operation (Nov 4):** fork `main` includes qualified `ec91bfc` country-fact scoping; the installed runtime
+remains `eff1ad5`/product `3ce31d8` while the real owner's legacy-store blocker is repaired. [Full Cloud regression before these focused changes](https://chatgpt.com/codex/tasks/task_e_6aeac8bd29f0833380bbd4e336d1db28)
 passed 1,524 with one optional-model skip; its one root-only trust-fixture failure passed unchanged as
 [ordinary UID 1000](https://chatgpt.com/codex/tasks/task_e_6aead45d8c508333bcfbb23fcdd43813).
 Native frame/document binding, standalone ATS audits, exact multi-select hints and preparation posting identities are integrated.
@@ -19,7 +19,9 @@ The recovery driver passed 26 checks but stopped before its inbox on general-int
 [successor](https://chatgpt.com/codex/tasks/task_e_6aeadfd712b8833382cc25a3e0a7ffd7) uses the ops owner's exact nine
 publicly screened Simplify roles and passed actual STOP/same-app restart/nine canonical packets/no repeat.
 Sulayman chose system proof without personal-fit filtering; no criteria answer is pending. The ops chat owns the real
-one-time preparation launch on frozen runtime `eff1ad5`. Submissions/accounts and recurring schedules stay off in this source lane.
+one-time preparation launch on frozen runtime `eff1ad5`; its first real cycle stopped with zero new packets because the
+existing workflow store has historical identity conflicts. A preserving synthetic compatibility fix is in progress.
+Submissions/accounts and recurring schedules stay off in this source lane.
 
 | File | Read it when you |
 | --- | --- |
@@ -285,3 +287,9 @@ Earlier Nov 3 upload, date, link, institution and native-validity releases are i
 - The affected pair above measured Public04 at 53 controls/48 attempts/45 claims/three failed writes, Public06 at 17/15/14/one. Frozen-v2 correct/claimed were 15/45 and 13/14. Public04 had 29 failed/zero missing source final audits; Public06 zero/zero.
 - Public04's remaining country-group claims infer this job's anticipated work countries from authorization/relocation facts. They need an explicit job-scoped answer; source repair and native regression are next. Résumé writes read back empty under the blocked upload network and correctly remained unverified; School/Degree also stayed unresolved.
 - The task's claimed studyable-v4f totals are not accepted: the tracked Public06 how-heard row is explicitly unscorable (`options not captured`), and `score_run.py` excludes it from keyed-claim precision. Legacy `final_verified`/`correct` booleans are not that scorer. Rerun with the actual keyed scorer; frozen scores remain unchanged.
+
+## 2026-11-04: job-scoped work-country answers qualified
+
+- `ec91bfc` stops inferring a job's intended work countries from residence/authorization/relocation facts. Exact-job approved choices remain usable; authorization countries and relocation destinations resolve from their own confirmed fields. All controls remain in the plan and review denominator.
+- [Native Cloud qualification](https://chatgpt.com/codex/tasks/task_e_6aeae7b9ae8c833390367e9d5078499f): all eight baseline cases failed meaningfully; candidate 84 focused cases passed in 57.79 seconds. Unknown intent retained the existing checkbox/dropdown selections without writes; exact approval applied only to its job; authorization selected only US and relocation only Canada. Source and tests needed no further edits.
+- The full original30/DEV rerun follows at this qualified product source using the actual unchanged keyed scorer. Installed runtime stays frozen while the ops owner is stopped for historical database compatibility; no user database or private applicant data enters Cloud.
