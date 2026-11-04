@@ -450,9 +450,43 @@ class AutopilotRunner:
         except (FileNotFoundError, KeyError, ValueError, TypeError, json.JSONDecodeError):
             hours = 24
         cutoff = datetime.now(UTC).timestamp() - max(0, hours) * 3600
-        return any(float(row.get("seen_at", 0)) >= cutoff and
-                   (row.get("job_id") == job.job_id or (canonical and row.get("url") == canonical))
-                   for row in state.get("postings", []))
+        recent = [row for row in state.get("postings", []) if float(row.get("seen_at", 0)) >= cutoff and
+                  (row.get("job_id") == job.job_id or (canonical and row.get("url") == canonical))]
+        if not recent:
+            return False
+        # Only known preparation outcomes can lose their cooldown. Unknown or
+        # uncertain history remains held even if a later row claims readiness.
+        results = [row.get("result") for row in recent]
+        uncertain = {"submit_watch_unverified", "submit_shaped_request_needs_review", "submit_request_seen_while_filling"}
+        if not state.get("profile_sha256") or any(
+            not isinstance(result, Mapping) or not isinstance(result.get("status"), str)
+            or result.get("status") not in {"ready_to_submit", "waiting", "failed", "skipped"}
+            or not isinstance(result.get("reason"), str) or result.get("reason") in uncertain for result in results
+        ):
+            return True
+        # Equal timestamps retain append order: an older preparation must not
+        # hide a newer outcome, and an older ready result cannot release a hold.
+        latest = max(enumerate(recent), key=lambda item: (float(item[1]["seen_at"]), item[0]))[1]
+        result = latest["result"]
+        if (latest.get("job_id") != job.job_id or latest.get("url") != canonical
+                or result.get("job_id") != job.job_id or result.get("employer") != job.employer
+                or result.get("role") != job.role or result.get("receipt_path")
+                or result.get("review_projection_pending")):
+            return True
+        if result.get("status") == "ready_to_submit" and result.get("reason") == "" and self.settings.auto_submit:
+            return False
+        reason = result.get("reason")
+        if result.get("status") == "waiting" and isinstance(reason, str) and reason.startswith("ats_held:"):
+            from applypilot.autopilot import readiness
+
+            ats = reason.removeprefix("ats_held:")
+            if ats in readiness.KNOWN_ATS:
+                try:
+                    return (readiness.ats_for([job.url]) != ats
+                            or readiness.state(self.app_dir, ats).get("enabled") is not True)
+                except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                    pass  # Unreadable or uncertain readiness never releases a job.
+        return True
 
     def _record_seen(self, jobs: list[Posting], *, outcomes: Mapping[str, JobResult] | None = None) -> None:
         if not jobs:
