@@ -34,6 +34,7 @@ def disable() -> None:
 def status() -> None:
     """Show submission settings, each ATS's hold, today's count, and the latest run."""
     import json
+    import fcntl
     from datetime import datetime
 
     from applypilot.autopilot import readiness
@@ -43,13 +44,24 @@ def status() -> None:
     today = datetime.now().astimezone().date().isoformat()
     runs = sorted((config.APP_DIR / "runs").glob("*.json")) if (config.APP_DIR / "runs").exists() else []
     summary = json.loads(runs[-1].read_text(encoding="utf-8")) if runs else None
+    active = False
+    try:
+        with (config.APP_DIR / "autopilot.lock").open("rb") as handle:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                active = True
+    except FileNotFoundError:
+        pass
+    if summary and summary.get("cycle_status") == "running" and not active:
+        summary = {**summary, "cycle_status": "interrupted"}
     ats = {name: readiness.state(config.APP_DIR, name) for name in readiness.KNOWN_ATS}
     typer.echo(json.dumps({"auto_submit": settings.auto_submit, "daily_submit_cap": settings.daily_submit_cap,
                            "submit_attempts_today": tracker.attempts_on(today),
                            "ats": {name: {"submission": "enabled" if row["enabled"] else "held",
                                           "claimed_fills_correct": f"{row['correct']}/{row['claimed']}",
                                           "rate": row["rate"], "reason": row["reason"]} for name, row in ats.items()},
-                           "last_run": summary}, indent=2, sort_keys=True))
+                           "worker_active": active, "last_run": summary}, indent=2, sort_keys=True))
 
 
 @autopilot_app.command("record-readiness")
@@ -72,10 +84,12 @@ def record_readiness(
 
 
 @autopilot_app.command("run")
-def run_cycle() -> None:
+def run_cycle(
+    prepare_only: bool = typer.Option(False, "--prepare-only", help="Queue preparations without submitting or using accounts; keep saved settings."),
+) -> None:
     """Run one configured discovery-to-submit-gate cycle."""
     from applypilot.autopilot.runtime import build_runner
-    summary = build_runner().run()
+    summary = build_runner(prepare_only=prepare_only).run()
     typer.echo(f"Run log: {summary.markdown_path}")
 
 

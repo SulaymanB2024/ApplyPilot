@@ -849,6 +849,12 @@ class FormAssistant:
                     # file name renders into the label and nearby text.
                     if field.control_type in {"custom-dropdown", "file"}:
                         return (field.control_type, field.section_heading, field.required, field.group_required)
+                    if field.control_type == "multi-select":
+                        # Passive discovery has no open-menu options. Keep the
+                        # actual question/help strict; verify committed chips
+                        # separately rather than comparing the search input.
+                        return (field.control_type, field.label, field.section_heading,
+                                field.required, field.group_required, " ".join(field.nearby_text.split()))
                     return (field.control_type, field.label, field.section_heading, field.options,
                             field.required, field.group_required, " ".join(field.nearby_text.split()))
                 current_fields = engine.discover()

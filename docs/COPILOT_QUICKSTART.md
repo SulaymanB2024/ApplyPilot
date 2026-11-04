@@ -65,6 +65,13 @@ Missing cohort or track evidence stays marked for review.
 
 ## Review an unattended preparation
 
+For one preparation-only cycle, run `applypilot autopilot run --prepare-only`.
+This uses your saved criteria and trusted inbox, queues ready/blocked forms,
+and disables submissions and account helpers for that cycle without changing
+your saved settings. Completed job outcomes are checkpointed individually;
+after an interruption, running it again resumes the untouched jobs. No new
+schedule is installed by this command.
+
 Autopilot reports include the saved run and candidate identifiers. The same
 packet survives browser shutdown in the Copilot queue and tracker:
 

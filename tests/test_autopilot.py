@@ -5,6 +5,7 @@ from __future__ import annotations
 import fcntl
 import os
 import plistlib
+import json
 from contextlib import contextmanager
 
 import pytest
@@ -103,3 +104,42 @@ def test_plist():
     assert data["StartInterval"] == 7200
     assert data["ProgramArguments"] == ["/python", "-m", "applypilot", "autopilot", "run"]
     assert data["RunAtLoad"] is False
+
+
+@pytest.mark.parametrize("completed", [0, 1])
+def test_interrupted_cycle_retains_outcomes_and_resumes_every_untouched_job(tmp_path, completed):
+    jobs = [Posting(str(index), "Fixture", "Intern", f"https://fixture/{index}") for index in range(3)]
+    first = runner(tmp_path)
+    first.discover = lambda: jobs
+    visited = []
+    original = first.assistant.run
+
+    def interrupt(page, profile, job, **kwargs):
+        if len(visited) == completed:
+            raise KeyboardInterrupt("fixture interruption")
+        visited.append(job.job_id)
+        return original(page, profile, job, **kwargs)
+
+    first.assistant.run = interrupt
+    with pytest.raises(KeyboardInterrupt, match="fixture interruption"):
+        first.run()
+
+    checkpoint = json.loads(next((tmp_path / "runs").glob("*.json")).read_text())
+    assert checkpoint["cycle_status"] == "interrupted"
+    assert (checkpoint["counts"]["processed"], checkpoint["counts"]["remaining"]) == (completed, 3 - completed)
+    assert [job["job_id"] for job in checkpoint["jobs"]] == [str(index) for index in range(completed)]
+    if completed:
+        seen = json.loads((tmp_path / "autopilot-seen.json").read_text())["postings"]
+        assert [(item["job_id"], item["result"]["status"]) for item in seen] == [("0", "ready_to_submit")]
+
+    resumed = runner(tmp_path)
+    resumed.discover = lambda: jobs
+    summary = resumed.run()
+    assert [item.job_id for item in summary.jobs] == [str(index) for index in range(completed, 3)]
+    assert all(item.status == "ready_to_submit" for item in summary.jobs)
+    terminal = json.loads(summary.json_path.read_text())
+    assert terminal["cycle_status"] == "complete"
+    assert (terminal["counts"]["processed"], terminal["counts"]["remaining"]) == (3 - completed, 0)
+    again = runner(tmp_path)
+    again.discover = lambda: jobs
+    assert again.run().jobs == ()
