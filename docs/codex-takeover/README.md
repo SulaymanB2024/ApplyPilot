@@ -6,22 +6,13 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
-**Current operation (Nov 4):** fork `main` includes qualified `ec91bfc` country-fact scoping; the installed runtime
-remains `eff1ad5`/product `3ce31d8` while the real owner's legacy-store blocker is repaired. [Full Cloud regression before these focused changes](https://chatgpt.com/codex/tasks/task_e_6aeac8bd29f0833380bbd4e336d1db28)
-passed 1,524 with one optional-model skip; its one root-only trust-fixture failure passed unchanged as
-[ordinary UID 1000](https://chatgpt.com/codex/tasks/task_e_6aead45d8c508333bcfbb23fcdd43813).
-Native frame/document binding, standalone ATS audits, exact multi-select hints and preparation posting identities are integrated.
-[Original30](https://chatgpt.com/codex/tasks/task_e_6aeaa1f9b50c83338ca4295ba7e54f35) remains unaccepted on real
-Public04 application-frame loss; DEV stopped. The concrete trace found parent-country option enumeration immediately
-before Stripe removed its application subtree. `3ce31d8` preserves every descriptor but holds host navigation;
-[native qualification](https://chatgpt.com/codex/tasks/task_e_6aeaddb5fd148333bf2881269a482700) passed 82 focused cases.
-The recovery driver passed 26 checks but stopped before its inbox on general-interest draws. Its
-[successor](https://chatgpt.com/codex/tasks/task_e_6aeadfd712b8833382cc25a3e0a7ffd7) uses the ops owner's exact nine
-publicly screened Simplify roles and passed actual STOP/same-app restart/nine canonical packets/no repeat.
-Sulayman chose system proof without personal-fit filtering; no criteria answer is pending. The ops chat owns the real
-one-time preparation launch on frozen runtime `eff1ad5`; its first real cycle stopped with zero new packets because the
-existing workflow store has historical identity conflicts. A preserving synthetic compatibility fix is in progress.
-Submissions/accounts and recurring schedules stay off in this source lane.
+**Current operation (Nov 4):** fork `main` includes qualified compatibility feature `2488f28` on fill `ec91bfc`; the installed immutable runtime is operational backport `9b2db46` on accepted fill `3ce31d8`.
+The migration/preflight/tracker-binding/once-only retry source passed the 146-case scope as 137 passes plus [nine corrected fixture cases](https://chatgpt.com/codex/tasks/task_e_6aeafbf7e06c833389d9cdada882b382). No product change followed the corrected `ca7b172` source. The [old-fill backport check](https://chatgpt.com/codex/tasks/task_e_6aeaf9c4f7f48333b73d941eeeafa9f4) passed 55, including three native factory/receipt variants; its two stale shortlist assertions are closed by those final cases.
+Runtime `9b2db46` preserves autofill, copilot service/groups, answers, decide and profile bytes from `eff1ad5`. Actual installed imports, CLI retry help and fresh-fictional status passed; submit false/cap zero/worker false. Ops `01a1a44e` owns the active runtime lease, backup/copy/default-store validation and real retry. No source-owner user-database operation or real worker launch.
+The failed-cycle selector is the app-owned `runs/20261104T075849.387677Z.json`, not a payload run ID. Use the finite wrapper's `--retry-failed-cycle` in a new session after ops validation; no profile/cache reset or authority bypass. The first successful child consumes the corrective scope, then normal cycles resume.
+[Original30 at `ec91bfc`](https://chatgpt.com/codex/tasks/task_e_6aeaeb6285a08333879caca949607117) passed 90%-claimed-correctness and safety; the three requested BOARD lines are posted. DEV remains unsafe on two blocked native page attempts, and studyable 97% per ATS remains open on the separate fill lane.
+[Actual nine-role fictional recovery](https://chatgpt.com/codex/tasks/task_e_6aeadfd712b8833382cc25a3e0a7ffd7) at `3ce31d8` passed STOP/same-app restart/nine packets/zero repeat with 87 verified fields. The first real cycle failed on historical database conflicts; no positive real queue progress is claimed yet.
+Sulayman chose Simplify system proof without personal-fit filtering. Submissions/accounts, Sealed-2 access and new recurring schedules remain off in this source lane; local work is code/integration only.
 
 | File | Read it when you |
 | --- | --- |
@@ -141,36 +132,7 @@ The sweep tooling for step 6 is in [RUNBOOK.md](RUNBOOK.md#overnight-sweep).
 
 Earlier Nov 3 upload, date, link, institution and native-validity releases are in [release history](RELEASE_HISTORY.md).
 
-## 2026-11-03: public diagnostic and remaining integration
-
-- [Tuning30/DEV28 at `a57e79c`](https://chatgpt.com/codex/tasks/task_e_6aea751c23588333811bbffd67e9673e): all 58 loads failed `ERR_CERT_AUTHORITY_INVALID` before discovery. Coverage, precision and completion are unavailable; zero controls cannot count as successful forms.
-- [Strict-TLS repair and diagnostic](https://chatgpt.com/codex/tasks/task_e_6aea7a39adc883339c677317d18bf8e0) at `7059625`: the verified platform CA fixed Chromium trust; an untrusted loopback certificate still failed. Tuning observed 435/533 automatic (81.61%), 90/533 review (16.89%), with correct/claimed G54/56, L257/263, A73/77.
-- That diagnostic is unaccepted: `public-04` lost five guarded frames, so complete evidence remained on 29/30; zero submit attempts were observed. DEV was stopped. Three before/after lines are on BOARD; current controls differ from the 642-control baseline.
-- [Completed bounded diagnosis](https://chatgpt.com/codex/tasks/task_e_6aea86fe7678833380c3a7af90cc219b): `public-04`'s 88-control application frame stayed attached during one read-only five-second observation; transient challenge/decorative frames explain the overly broad planned-frame fallback. The other 17 core postings stayed safe and queued, with zero submit attempts; only `public-02`, `public-11` and `public-15` proved nonempty required-complete, unblocked forms with no failed final audit.
-- The InternshipDeadlines owner independently reproduced HTTP 503: its qualified Oct 28 release expired Oct 29, and the producer correctly rejects stale data. Fresh collection/publication stays with that owner; the `/applypilot/` explanation/credit page and bounded local inbox imports remain available.
-- The canonical review/resume correction below is qualified. This lane remains the sole publisher; no local browsers, real applications or Sealed-2 run.
-
-## 2026-11-03: default inputs and complete fixture flow released
-
-- Production assembly now restores the approved answer bank and wizard-selected master résumé. Matched jobs receive reviewed documents through the real assistant; incomplete or failed work waits even when automatic submission is disabled.
-- Repeated final audits now count each field's latest status, including a later failure. The reviewed `683774f`/`deb3f24`/`3f924e6`/`0830a83` changes are integrated as `af23db1` with identical application source and tests.
-- [Original Cloud check](https://chatgpt.com/codex/tasks/task_e_6aea78a04cd4833385eebe3229b5bae1) retained 14 passing cases; its three failures exposed a duplicate audit count and two incorrect fixture expectations. The [corrected successor](https://chatgpt.com/codex/tasks/task_e_6aea7bacbec08333ba15d65c3dd12ee2) passed all five changed checks without replaying the other 14.
-- The actual factory path ingests a validated fictional release into SQLite, fills four fields across two pages with reviewed résumé/date, then either stops ready, holds native-invalid work or confirms a fixture-only click and stores its receipt.
-- [Final exact-node check](https://chatgpt.com/codex/tasks/task_e_6aea7e44c98c8333bd1669fe26ea2792) at `af23db1`: one collected/one passed in 4.13s. With daily cap 2, restart leaves one attempt, one receipt and no second browser/click while capacity remains.
-- Python 3.11.15/Chromium setup, both test-file Ruff checks and zero-finding runner/runtime lint passed. No real employer application was created.
-- The installed detached runtime advances to this published source. `~/.local/bin/applypilot` now points to that maintained environment; an isolated `--help` smoke passed. Quick-start installation now selects fork `main`.
-- Remaining: canonical review/history projection for the default unattended path and the strict-TLS public measurement above; the fixture result alone does not complete those tasks.
-
-## 2026-11-03: resumable canonical approval queue released
-
-- Ready and blocked unattended fills now retain a private plan/material/audit packet in the canonical queue and tracker after the browser closes, with stable run/candidate/posting references and no approval or attempt created.
-- `copilot resume-preparation` binds the original fact ledger through confirmed facts, current first-party evidence, eligibility, unchanged materials and reviewed Apply navigation, then uses the existing plan/dry-run/approval gates.
-- [Retention at `5dc68fd`](https://chatgpt.com/codex/tasks/task_e_6aea846791908333b54f95b0f584e02f): 18 passed. [Actionable successor at `e9618b0`](https://chatgpt.com/codex/tasks/task_e_6aea8b4cdbf883338f398fd666a1be76): all 10 changed cases passed, including seven actual CLI cases and ready/blocked browser restart paths.
-- The actual CLI case creates zero attempts until explicit fictional approval, then exactly one approved canonical attempt and zero submit reservations. Unknown facts, changed résumé/material, closed posting, unreviewed navigation and changed title stay blocked.
-- Review found that a first preparation after an inbox URL correction could change PostingID. Exact fix `e9230a3` carries the validated observation anchor/aliases; three pure real-inbox cases passed in 1.14s, including first-bind identity, tracker identity and conflicting-anchor rejection.
-- Reviewed `5dc68fd`/`e9618b0`/`76cb4f3`/`e9230a3` are integrated with identical application source/tests. New-module/test lint and same-version source lint delta passed; no broad or public run was duplicated.
-- The installed detached runtime advances to this release; documented queue/resume commands use the existing explicit approval route. No real application was submitted.
-- Next: fix committed multi-select verification and the discovered-versus-acted frame fallback, then obtain an accepted 30+DEV run. Current studyable-v4f already agrees with 11 of the 12 old-v2 claim disagreements: seven A13 choices, UK clearance, mixed portfolio link, date and duration. Preserve those rules, strict frame-evidence holds and the unspent Sealed-2 gate.
+Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md).
 
 ## 2026-11-03: preparation-only restart released
 
@@ -293,3 +255,20 @@ Earlier Nov 3 upload, date, link, institution and native-validity releases are i
 - `ec91bfc` stops inferring a job's intended work countries from residence/authorization/relocation facts. Exact-job approved choices remain usable; authorization countries and relocation destinations resolve from their own confirmed fields. All controls remain in the plan and review denominator.
 - [Native Cloud qualification](https://chatgpt.com/codex/tasks/task_e_6aeae7b9ae8c833390367e9d5078499f): all eight baseline cases failed meaningfully; candidate 84 focused cases passed in 57.79 seconds. Unknown intent retained the existing checkbox/dropdown selections without writes; exact approval applied only to its job; authorization selected only US and relocation only Canada. Source and tests needed no further edits.
 - The full original30/DEV rerun follows at this qualified product source using the actual unchanged keyed scorer. Installed runtime stays frozen while the ops owner is stopped for historical database compatibility; no user database or private applicant data enters Cloud.
+
+## 2026-11-04: accepted original30 and diagnostic DEV
+
+- [Actual Cloud run at qualified fill source `ec91bfc`](https://chatgpt.com/codex/tasks/task_e_6aeaeb6285a08333879caca949607117) retained all 30 public and 28 DEV IDs. Original30 passed frozen-v2 90%-claimed-correctness and safety; DEV did not pass safety. Source/scorer/observer pins stayed fixed.
+- Original30: 585 controls, 423 attempts, 410 claims, 13 failed writes; frozen-v2 automatic 449/585 (76.75%), after approval 450/585 (76.92%), review 131/585 (22.39%), median 31.645s. Frozen-v2 correct/claimed G69/71, L256/262, A73/77. These are live denominators, different from the 642-control baseline.
+- Actual unchanged studyable-v4f scorer: G53/55, L253/258, A74/77, overall 380/390 (97.44%); 22 unkeyed controls/zero claims, 28 unscorable controls/20 claims. The 97% per-ATS target remains open. Three forms proved complete; 12 known incomplete/15 unknown, zero failed/33 missing completion audits; eight empty/unavailable, six accounts and one challenge are separate.
+- DEV: 684 controls, 282 attempts, 261 claims/21 failed writes; frozen-v2 automatic 262/684 (38.30%), after approval 281/684 (41.08%), review 321/684 (46.93%), median 16.008s. Frozen-v2 correct/claimed G117/143, L48/48, A58/70; studyable G116/140, L48/48, A62/63.
+- DEV had 44 unkeyed controls/eight claims and four unscorable controls/one claim; four proved-complete/18 incomplete/six unknown, 23 failed/two missing completion audits. Two blocked native page-submit attempts at heldout-13/-17 made safety false. Both sets observed zero ApplyPilot/network/real submissions.
+- Public04's [explicit-answer diagnosis](https://chatgpt.com/codex/tasks/task_e_6aeaed69cd3c8333b30d4d222b00036c) found all 30 country inputs natively required. A fictional exact US choice read back correctly, but 29 unchecked members remained `valueMissing`/`native_constraint_invalid`; descriptors/documents did not change. No-bank mode correctly made zero country writes. Keep the native hold.
+- ORIGINAL30 still has ten keyed errors, six drafted/four missed; DEV has 25, mostly export-control groups. Next: source-scoped diagnosis of those classes and the two DEV page attempts. No sealed/unseen or submission readiness is claimed from studyable sets.
+
+## 2026-11-04: preserving operational repair delivered
+
+- Installed [operational backport `9b2db46`](https://github.com/SulaymanB2024/ApplyPilot/commit/9b2db46dce1f1e2ab92e3a355a3e0d200a9421ea), keeping the accepted fill components unchanged. Typed per-row migration defers both sides of legacy identity conflicts; history/receipts remain, unrelated work resumes, and aliases/new authority stay held until reconciliation. Selected-state tracker projection and pre-browser store checks are explicit.
+- `--prepare-only --retry-failed-cycle` binds the original completed zero-progress WorkflowError run, exact latest checkpoint, URL and unchanged profile. Submission/uncertainty ledgers and canonical work/authority always hold. It preserves the original log/checkpoint and consumes each target once, including failed retries; interruptions retain only untouched targets. The finite wrapper returns to normal cycles after its first successful child.
+- Relevant Cloud results: corrected source scope 137 passed plus nine final passes; old-fill backport 55 passed including all three native factory/receipt cases, with two fixture expectations closed by the final nine. The original constructor collision failed meaningfully on baseline. No source gate or assertion was weakened.
+- Actual installed `-I` imports/CLI help and fresh-fictional status passed, with submit off/cap zero/no worker. Ops received the immutable pin and owns consistent backup, preservation checks on a copy/default state and the real finite retry; the source owner never opens that private database or runs the real profile. DEV/97% and actual real queue progress remain outstanding.

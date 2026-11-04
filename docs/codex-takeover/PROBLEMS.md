@@ -148,4 +148,9 @@ v3, not Sulayman.
 ### 2026-11-04: legacy workflow-store compatibility
 
 - The real operational cycle stopped with zero verified fields/new review IDs/submissions: the default store cannot open because `_migrate_tracker_history` aborts on historical posting-URL/identity collisions. The original database is unchanged; an in-memory inspection found six affected rows in four clusters, none intersecting the current nine roles.
-- Preserve every historical candidate, artifact, authority binding and outcome. Quarantine ambiguity on both sides without alias reassignment or automatic reconciliation; restore constructor/history and unrelated preparation with a synthetic legacy regression. The installed runtime remains frozen until a qualified preserving fix is coordinated with the stopped ops owner.
+- Preserve every historical candidate, artifact, authority binding and outcome. Quarantine ambiguity on both sides without alias reassignment or automatic reconciliation; restore constructor/history and unrelated preparation with a synthetic legacy regression. Qualified preserving old-fill backport `9b2db46` is installed and handed to ops; source passed 137 checks plus all nine corrected fixture cases. Ops owns backup/copy/default-state validation and the actual retry. The one-time retry is bound to the original app-owned completed failure/checkpoint, with ledger/canonical-authority checks and no profile/cache reset.
+
+### 2026-11-04: current public and DEV acceptance
+
+- Original30 passed frozen-v2 90%-claimed-correctness/safety at `ec91bfc`; the before/after lines are posted. Studyable-v4f per-ATS precision is G53/55, L253/258, A74/77, so 97% remains open. DEV is diagnostic: 25 keyed errors and two blocked native page-submit attempts at heldout-13/-17. Diagnose exact actions/questions before any further acceptance claim.
+- Public04's exact approved US test proves the 29 remaining country failures are native `required`/`valueMissing` constraints despite correct false readbacks; descriptors and native documents stayed identical. No-bank mode now makes zero country writes. Retain native constraints and the review hold.
