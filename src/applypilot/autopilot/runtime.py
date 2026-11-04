@@ -3,24 +3,25 @@
 """Production dependency assembly for an autopilot cycle."""
 from __future__ import annotations
 
-from contextlib import closing, contextmanager
 import asyncio
 import hashlib
 import json
+from contextlib import closing, contextmanager
 from typing import Any, Iterator
 
 from applypilot import config
+from applypilot.accounts import AccountFlow
 from applypilot.aggregation.inbox import TrustedInbox
-from applypilot.aggregation.store import AggregationStore
 from applypilot.aggregation.models import AggregationRequest, RawJob, SourceKind
 from applypilot.aggregation.sources.direct_ats import DirectATSSource
 from applypilot.aggregation.sources.idl_postings import DEFAULT_URL, fetch_postings
+from applypilot.aggregation.store import AggregationStore
+from applypilot.answers import AnswerBank
 from applypilot.autopilot.runner import AutopilotRunner, DiscoveryBatch, Posting
 from applypilot.autopilot.submit import SubmissionTracker
-from applypilot.accounts import AccountFlow
-from applypilot.copilot.service import FormAssistant
+from applypilot.copilot.service import FormAssistant, JobContext, load_profile
 from applypilot.copilot.settings import CopilotSettings
-from applypilot.copilot.service import JobContext, load_profile
+from applypilot.profile_v2 import DocumentKind, DocumentVariant
 
 
 def _source_settings() -> dict[str, Any]:
@@ -117,6 +118,13 @@ def build_runner() -> AutopilotRunner:
     """Build conservative defaults; real matches require configured criteria."""
     profile = load_profile(config.load_profile())
     settings = CopilotSettings.load(config.APP_DIR)
+    # These are the master résumé files selected by the applicant in init.
+    # Generated cover letters and other documents still need their own review.
+    resume = next((path for path in (config.RESUME_PDF_PATH, config.RESUME_PATH) if path.is_file()), None)
+    documents = (() if resume is None else (
+        DocumentVariant(document_id="master-resume", kind=DocumentKind.RESUME,
+                        path=str(resume), applicant_reviewed=True),
+    ))
     # The local criteria file is deliberately explicit. Absence matches nothing.
     criteria = config.APP_DIR / "autopilot-approved-criteria.txt"
     terms = tuple(line.strip().casefold() for line in criteria.read_text().splitlines() if line.strip()) if criteria.exists() else ()
@@ -124,7 +132,8 @@ def build_runner() -> AutopilotRunner:
         haystack = f"{job.role} {job.employer} {job.metadata.get('description', '')}".casefold()
         return bool(terms) and any(term in haystack for term in terms)
     return AutopilotRunner(app_dir=config.APP_DIR, discover=lambda: _discover(terms), score=score, browser_context=_browser,
-                           assistant=FormAssistant(settings=settings), profile=profile,
+                           assistant=FormAssistant(settings=settings, answer_bank=AnswerBank(config.APP_DIR / "answers.json")),
+                           profile=profile, documents=documents,
                            job_context=lambda job: JobContext(url=job.url, employer=job.employer, title=job.role,
                                                               description=str(job.metadata.get("description") or "")),
                            settings=settings, tracker=SubmissionTracker(config.APP_DIR),

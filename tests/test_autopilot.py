@@ -18,8 +18,9 @@ class Assistant:
     def run(self, page, profile, job, *, settings, **_kwargs):
         if "captcha" in job.url:
             return {"blocked": "captcha challenge"}
-        return {"actions": [{"status": "filled"}], "final_audits": [{"status": "filled"}],
-                "plan": {"sha256": "abc"}}
+        return {"actions": [{"status": "filled"}],
+                "final_audits": [{"field": {"field_id": "name"}, "status": "filled"}],
+                "plan": {"sha256": "abc", "fields": [{"field_id": "name", "state": "ready"}]}}
 
 
 class Page:

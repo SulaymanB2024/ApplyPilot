@@ -24,6 +24,7 @@ from applypilot.autofill.models import AutofillSettings
 from applypilot.autopilot import fill_guard
 from applypilot.autopilot.submit_watch import SubmitWatch
 from applypilot.copilot.settings import CopilotSettings
+from applypilot.profile_v2 import DocumentVariant
 
 
 class AccountHelper(Protocol):
@@ -125,12 +126,14 @@ class AutopilotRunner:
                  tracker: Tracker | None = None, accounts: AccountHelper | None = None,
                  retries: int = 1, job_timeout_seconds: int = 300,
                  settings: CopilotSettings | None = None,
-                 submit: Callable[..., Any] | None = None) -> None:
+                 submit: Callable[..., Any] | None = None,
+                 documents: Iterable[DocumentVariant] = ()) -> None:
         self.app_dir, self.discover, self.score = Path(app_dir), discover, score
         self.browser_context, self.assistant, self.profile, self.job_context = browser_context, assistant, profile, job_context
         self.tracker, self.accounts, self.retries = tracker, accounts, max(0, retries)
         self.job_timeout_seconds = job_timeout_seconds
         self.settings = settings or CopilotSettings()
+        self.documents = tuple(documents)
         self._submit = submit
         self._submitted = 0
 
@@ -196,7 +199,12 @@ class AutopilotRunner:
                     except Exception:
                         pass  # the assistant reports a page without fields
                     kwargs: dict[str, Any] = {
-                        "settings": AutofillSettings(dry_run=False, fill_all_pages=True, auto_continue=True)}
+                        "settings": AutofillSettings(
+                            dry_run=False, fill_all_pages=True, auto_continue=True,
+                            allow_file_uploads=job.matched and any(doc.applicant_reviewed for doc in self.documents),
+                        )}
+                    if self.documents:
+                        kwargs["documents"] = self.documents
                     if hasattr(self.accounts, "run"):
                         kwargs.update(accounts=self.accounts, account_approval=account_approval)
                     elif job.account_needed:
@@ -234,6 +242,14 @@ class AutopilotRunner:
         attempt before clicking, so the next attempt waits as a duplicate.
         """
         if not self.settings.auto_submit:
+            from applypilot.autopilot.submit import _plan_reason
+
+            reason = str(output.get("blocked") or "") or _plan_reason(
+                output.get("plan") or {}, output.get("final_audits"),
+            )
+            if reason:
+                return JobResult(job.job_id, job.employer, job.role, coverage, "waiting", reason,
+                                 verified_fields=verified, plan_digest=digest)
             return JobResult(job.job_id, job.employer, job.role, coverage, "ready_to_submit",
                              verified_fields=verified, plan_digest=digest)
         from types import SimpleNamespace
