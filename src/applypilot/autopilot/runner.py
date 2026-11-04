@@ -373,6 +373,8 @@ class AutopilotRunner:
 
             reason = str(output.get("blocked") or "") or _plan_reason(
                 output.get("plan") or {}, output.get("final_audits"),
+                profile=self.profile, job=self.job_context(job),
+                allow_grounded_narratives=self.settings.automatic_grounded_narratives,
             )
             if reason:
                 return JobResult(job.job_id, job.employer, job.role, coverage, "waiting", reason,
