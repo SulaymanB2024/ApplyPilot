@@ -8,8 +8,10 @@ from pathlib import Path
 import pytest
 
 from applypilot.autonomy.facts import build_fact_ledger
-from applypilot.autonomy.first_party import CachedFirstPartyVerifier
+from applypilot.autonomy.first_party import CachedFirstPartyVerifier, FirstPartyVerifier, configured_trusted_sources
 from applypilot.autonomy.models import RoleCandidate
+from applypilot.autonomy.policy import FunnelBudget
+from applypilot.autonomy.telemetry import UsageLedger
 from applypilot.apply.browser_actions import BrowserInterventionPolicy
 from applypilot.workflow import (
     BROWSER_ACTION_SCHEMA_VERSION,
@@ -223,10 +225,16 @@ def write_verified_cache(run_dir: Path, description: str) -> None:
         location="Austin, TX",
         description="Python and SQL analytics internship.",
     )
+    cache = CachedFirstPartyVerifier(
+        FirstPartyVerifier(ledger=UsageLedger(run_id="workflow-fixture", budget=FunnelBudget()),
+                           trusted_sources=configured_trusted_sources()),
+        cache_dir=run_dir / "verification",
+    )
     write_json(
-        run_dir / "verification" / f"{role.candidate_id}.v4.json",
+        cache.cache_path(role),
         {
             "schema_version": CachedFirstPartyVerifier.SCHEMA_VERSION,
+            "trust_policy_sha256": cache.policy_fingerprint,
             "candidate_id": role.candidate_id,
             "requested_url": official_url,
             "evidence": {
