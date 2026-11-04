@@ -50,6 +50,37 @@ def test_honest_native_proof_passes_with_current_authoritative_context(narrative
     assert reason(narrative) is None
 
 
+@pytest.fixture
+def native_location_narrative(narrative):
+    native_job = replace(narrative.job, location="Austin, Texas")
+    native = FieldState(**narrative.audits[0]["field"])
+    planner = FormAssistant(settings=CopilotSettings(automatic_grounded_narratives=True, tailor_resume=False))
+    narrative.plan = planner.plan([native], narrative.profile, native_job,
+                                  source_fact_digest=narrative.plan["source_fact_digest"]).to_dict()
+    return narrative
+
+
+@pytest.mark.parametrize("location", [None, "", "   "])
+def test_native_location_enrichment_passes_when_current_posting_has_no_location(native_location_narrative, location):
+    case = native_location_narrative
+    assert case.plan["job"]["location"] == "Austin, Texas"
+    assert reason(case, job=replace(case.job, location=location)) is None
+
+
+def test_native_location_must_match_an_independently_supplied_location(native_location_narrative):
+    case = native_location_narrative
+    assert reason(case, job=replace(case.job, location="London, UK")) == "new_essay"
+    assert reason(case, job=replace(case.job, location="Austin, Texas")) is None
+
+
+def test_saved_native_location_cannot_authorize_new_location_prose(native_location_narrative):
+    case = native_location_narrative
+    prose = case.plan["fields"][0]["value"] + " I live in Austin, Texas."
+    case.plan["fields"][0]["value"] = prose
+    case.audits[0].update(expected=prose, observed=prose)
+    assert reason(case) == "new_essay"
+
+
 def test_existing_context_free_callers_and_disabled_or_incomplete_context_stay_held(narrative):
     assert _plan_reason(narrative.plan, narrative.audits) == "new_essay"
     assert reason(narrative, allow_grounded_narratives=False) == "new_essay"
