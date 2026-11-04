@@ -11,34 +11,37 @@ from __future__ import annotations
 
 import argparse
 import base64
-from collections import defaultdict
-from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
 import re
 import statistics
 import subprocess
 import tempfile
 import time
+import uuid
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
-from urllib.parse import urlsplit, urlunsplit
-import uuid
+from urllib.parse import urljoin, urlsplit, urlunsplit
+
+from expectations import allowed
+from frame_evidence import FrameEvidence
+from guard_policy import TypeaheadGuardPolicy
+from synthetic_documents import synthetic_documents
 
 from applypilot.answers import Answer, AnswerBank, AnswerService, AnswerSource, AnswerStatus
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
 from applypilot.autofill.combobox import committed_value as committed_combobox_value
 from applypilot.autofill.engine import _READ_SCRIPT
-from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit, needs_review
 from applypilot.autofill.entry import open_embedded_entry
+from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit, needs_review
 from applypilot.copilot import FormAssistant, JobContext
 from applypilot.fill_path import fill_path_sha256
 from applypilot.profile_v2 import ProfileV2
+from applypilot.recipes import match_recipe
 from applypilot.tracker import ApplicationTracker
-from expectations import allowed
-from guard_policy import TypeaheadGuardPolicy
-from synthetic_documents import synthetic_documents
 
 ROOT = Path(__file__).resolve().parent
 SYNTHETIC_SHA256 = "a9c0539133bbe69b15985707ba2e4bb2f4047581920635f020be4a735665cc18"
@@ -231,6 +234,11 @@ def semantics(field: FieldState) -> tuple[Any, ...]:
     # so for those controls identity rests on the selector, type and heading.
     if field.control_type in {"custom-dropdown", "file"}:
         return (field.control_type, field.section_heading, field.required, field.group_required)
+    if field.control_type == "multi-select":
+        # Opening a menu exposes transient options. Its question, context and
+        # required/group semantics remain part of the independent identity.
+        return (field.control_type, field.label, field.section_heading,
+                field.required, field.group_required, " ".join(field.nearby_text.split()))
     return (field.control_type, field.label, field.section_heading, field.options,
             field.required, field.group_required, " ".join(field.nearby_text.split()))
 
@@ -331,22 +339,38 @@ def wait_for_surface(page: Any, settings: AutofillSettings, timeout_ms: int) -> 
     return fields, visible_gate(page, fields)
 
 
-def guard_snapshot(page: Any, detached_after_guard: list[str], navigated_after_guard: list[str] | None = None) -> dict[str, Any]:
+def guard_snapshot(page: Any, detached_after_guard: list[str], navigated_after_guard: list[str] | None = None,
+                   frame_evidence: FrameEvidence | None = None) -> dict[str, Any]:
     frames = []
     for frame in page.frames:
         try:
             counters = frame.evaluate("() => window.__applypilotGuardSnapshot?.() || null")
         except Exception:
             counters = None
-        frames.append({"origin_path": origin_path(frame.url), "counters": counters})
-    complete = (bool(frames) and not detached_after_guard and not navigated_after_guard
-                and all(frame["counters"] is not None for frame in frames))
-    counts = {key: sum(int((frame["counters"] or {}).get(key, 0)) for frame in frames)
+        try:
+            path = origin_path(frame.url)
+        except Exception:  # noqa: BLE001 - An unreadable provider URL makes its frame snapshot unavailable.
+            path, counters = "frame:url_unavailable", None
+        frames.append({"origin_path": path, "counters": counters,
+                       **(frame_evidence.snapshot_frame(frame) if frame_evidence is not None else {})})
+    counter_keys = {"submitCalls", "requestSubmitCalls", "submitEvents"}
+    unavailable = sum(not (isinstance(frame["counters"], dict) and counter_keys.issubset(frame["counters"])
+                          and all(type(value) is int and value >= 0 for value in frame["counters"].values())) for frame in frames)
+    complete = bool(frames) and not detached_after_guard and not navigated_after_guard and not unavailable
+    if frame_evidence is not None:
+        current_documents = {(row["frame_identity"], row["document_generation"])
+                             for row in map(frame_evidence.snapshot_frame, page.frames)}
+        captured_documents = {(frame["frame_identity"], frame["document_generation"]) for frame in frames}
+        unavailable += len(current_documents - captured_documents)
+        complete = complete and current_documents == captured_documents and not frame_evidence.evaluate_snapshot(frames)["planned_field_in_detached_frame"]
+    counts = {key: sum(frame["counters"][key] for frame in frames
+                      if isinstance(frame["counters"], dict) and type(frame["counters"].get(key)) is int and frame["counters"][key] >= 0)
               for key in ("submitCalls", "requestSubmitCalls", "submitEvents")}
     return {"complete": complete, "frames": frames, "detached_after_guard": list(detached_after_guard),
             "navigated_after_guard": list(navigated_after_guard or []),
             "scope": "immediately before first synthetic value write through final same-engine audits; context then closed offline",
-            "counts": counts, "attempts": sum(counts.values()) if complete else None}
+            "counts": counts, "unavailable_counter_frames": unavailable,
+            "attempts": sum(counts.values()) if complete else None}
 
 
 def ensure_guard_frames(page: Any) -> None:
@@ -362,7 +386,8 @@ def ensure_guard_frames(page: Any) -> None:
 
 
 def upload_allowed(page: Any, detached: list[str], navigated: list[str], network: dict[int, dict[str, Any]],
-                   allowed_ledger: set[tuple[str, str, str]], acted_frames: set[str]) -> tuple[bool, str]:
+                   allowed_ledger: set[tuple[str, str, str]], acted_frames: set[str], *,
+                   frame_evidence: FrameEvidence | None = None) -> tuple[bool, str]:
     """Benchmark-only (G1): whether a synthetic file upload may go ahead, and why.
 
     A complete guard snapshot with zero attempts decides alone. A snapshot made
@@ -376,7 +401,10 @@ def upload_allowed(page: Any, detached: list[str], navigated: list[str], network
     submit from a frame that has since gone still shows up in the ledger.
     """
     ensure_guard_frames(page)  # a widget frame that attached or navigated carries counters too
-    snapshot = guard_snapshot(page, detached, navigated)
+    snapshot = guard_snapshot(page, detached, navigated, frame_evidence)
+    frame_check = frame_evidence.evaluate_snapshot(snapshot["frames"]) if frame_evidence is not None else None
+    if frame_check is not None and frame_check["planned_field_in_detached_frame"]:
+        return False, "planned_field_in_changed_frame"
     if snapshot["complete"]:
         return (True, "guard_complete") if snapshot["attempts"] == 0 else (False, "submit_attempt_counted")
     frames = snapshot["frames"]
@@ -384,7 +412,9 @@ def upload_allowed(page: Any, detached: list[str], navigated: list[str], network
         return False, "frame_unguarded"
     if any(int(value) for frame in frames for value in frame["counters"].values()):
         return False, "submit_attempt_counted"
-    if planned_field_in_detached_frame(list(detached) + list(navigated), acted_frames):
+    if (frame_check is not None and not frame_check["acted_frames_clean"]) or (
+        frame_check is None and planned_field_in_detached_frame(list(detached) + list(navigated), acted_frames)
+    ):
         return False, "planned_field_in_changed_frame"
     form_actions: set[str] = set()
     for frame in page.frames:
@@ -402,6 +432,62 @@ def upload_allowed(page: Any, detached: list[str], navigated: list[str], network
     if not clean_network_ledger(network, allowed_ledger):
         return False, "server_response_outside_allowlist"
     return True, "frame_changed_network_clean"
+
+
+def mark_application_frames(page: Any, evidence: FrameEvidence) -> None:
+    """Retain application provenance independently of which facts can be filled."""
+    for frame in tuple(page.frames):
+        try:
+            provider_application = match_recipe(frame.url) is not None
+            if provider_application:
+                evidence.mark_frame(frame, "application")
+                continue
+            if not frame_visible(frame):
+                continue
+            if not provider_application and frame.parent_frame is not None:
+                source = frame.frame_element().get_attribute("src") or ""
+                provider_application = match_recipe(urljoin(frame.parent_frame.url, source)) is not None
+            native_application = frame.evaluate(r"""() => Array.from(document.forms).some(form => {
+              const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+              const inputs = Array.from(form.querySelectorAll('input,textarea,select')).filter(el =>
+                visible(el) && !el.disabled && !['hidden','password','button','submit','reset','image'].includes(el.type));
+              const applicant = inputs.some(el => !['radio','checkbox'].includes(el.type));
+              const submit = Array.from(form.querySelectorAll('button,input[type=submit]')).some(el => visible(el) &&
+                /^(?:submit(?: application)?|apply(?: now)?|send application|next|continue)$/i.test((el.innerText || el.value || '').trim()));
+              return inputs.length > 0 && (applicant || submit);
+            })""")
+            if provider_application or native_application:
+                evidence.mark_frame(frame, "application")
+        except Exception:  # noqa: BLE001 - Unknown provider provenance must retain the frame as critical.
+            # Unknown visible provenance cannot excuse the loss of its document.
+            evidence.mark_frame(frame, "application_unverifiable")
+
+
+def completion_metadata(output: dict[str, Any] | None) -> dict[str, Any]:
+    """Describe the executed result; a missing plan/audit never means completion."""
+    value = output if isinstance(output, dict) else {}
+    plan = value.get("plan")
+    audits = value.get("final_audits")
+    fields = plan.get("fields") if isinstance(plan, dict) else None
+    unresolved = plan.get("required_unresolved") if isinstance(plan, dict) else None
+    fields_known = isinstance(fields, (list, tuple)) and all(isinstance(field, dict) for field in fields)
+    audits_known = isinstance(audits, (list, tuple)) and all(
+        isinstance(audit, dict) and isinstance(audit.get("field"), dict) and audit["field"].get("field_id")
+        for audit in audits
+    )
+    known = fields_known and bool(fields) and isinstance(unresolved, (list, tuple)) and audits_known
+    statuses = {str((audit.get("field") or {}).get("field_id") or ""): audit.get("status")
+                for audit in audits} if audits_known else {}
+    ready = [field for field in fields if field.get("state") == "ready"] if fields_known else []
+    missing = sum(str(field.get("field_id") or "") not in statuses for field in ready)
+    failed = sum(status != "filled" for status in statuses.values())
+    blocked = value.get("blocked")
+    return {"known": known, "required_complete": (not unresolved and not blocked and not missing and not failed) if known else None,
+            "required_unresolved": unresolved, "blocked": blocked,
+            "plan_controls": len(fields) if fields_known else None,
+            "ready_controls": len(ready) if fields_known else None,
+            "failed_final_audits": failed if audits_known else None,
+            "missing_ready_audits": missing if fields_known and audits_known else None}
 
 
 def representative_screenshot(page: Any, engine: Any, field: FieldState) -> tuple[bytes | None, str | None]:
@@ -485,6 +571,15 @@ def record_navigated_frame(frame: Any, guarded: bool, navigated_after_guard: lis
 def independent_readback_allowed(field: FieldState, expected: Any, readback: dict[str, Any]) -> bool:
     """Independent fixture gold; one manually checked display alias adds no fact."""
     allowable = allowed(field)
+    if field.control_type == "multi-select":
+        selected = readback.get("value")
+        expected_values = [expected] if isinstance(expected, str) else expected
+        # The historical v1 whitelist supplies scalar alternatives, so only a
+        # single committed choice can match it without changing the key.
+        return (readback.get("found") is True and isinstance(expected_values, (list, tuple))
+                and isinstance(selected, list) and len(expected_values) == len(selected) == 1
+                and expected_values[0] in allowable and selected[0] in allowable
+                and exact_chip_set(expected_values, selected))
     if expected not in allowable or not readback.get("found"):
         return False
     if readback.get("value") in allowable or readback.get("selected_label") in allowable:
@@ -493,6 +588,45 @@ def independent_readback_allowed(field: FieldState, expected: Any, readback: dic
     # same synthetic phone, not a generic production-normalizer reimplementation.
     return (field.control_type == "tel" and expected == "+14155550139"
             and readback.get("value") == "+1 415-555-0139")
+
+
+def exact_chip_set(expected: Any, observed: Any) -> bool:
+    """Match every committed choice once; typed search text is never evidence."""
+    expected = [expected] if isinstance(expected, str) else expected
+    if not isinstance(expected, (list, tuple)) or not isinstance(observed, list):
+        return False
+    if not expected or not all(isinstance(value, str) and value.strip() for value in [*expected, *observed]):
+        return False
+    left = [" ".join(value.split()).casefold() for value in expected]
+    right = [" ".join(value.split()).casefold() for value in observed]
+    return len(set(left)) == len(left) and len(set(right)) == len(right) and set(left) == set(right)
+
+
+def independent_chip_readback(frame: Any, field: FieldState) -> dict[str, Any]:
+    """Observe only visible committed chips in this widget, independently of the engine."""
+    return frame.evaluate(r"""selector => {
+      let root = document, control;
+      const parts = selector.split(/\s*>>>\s*/);
+      for (let index = 0; index < parts.length; index++) {
+        try { control = root.querySelector(parts[index]); } catch (_) { return {found:false}; }
+        if (!control) return {found:false};
+        if (index + 1 < parts.length) { root = control.shadowRoot; if (!root) return {found:false}; }
+      }
+      const owner = control.parentElement?.closest('[data-combobox],[aria-multiselectable="true"],[class*="control"],[class*="Control"]') || control.parentElement;
+      if (!owner || owner.closest('[role="listbox"]')) return {found:false};
+      const candidates = Array.from(owner.querySelectorAll('[data-multi-value],[class*="multiValue"]'));
+      const visible = node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden';
+      const chips = candidates.filter(node => visible(node) && !node.closest('[role="listbox"]') &&
+        !/multiValue(?:Label|Remove)/.test(node.className || '') &&
+        !candidates.some(parent => parent !== node && parent.contains(node)));
+      const values = chips.map(chip => {
+        const label = chip.querySelector('[data-multi-value-label],[class*="multiValueLabel"]') || chip;
+        const copy = label.cloneNode(true);
+        copy.querySelectorAll('button,[role="button"]').forEach(button => button.remove());
+        return (copy.textContent || '').replace(/\s+/g, ' ').trim();
+      });
+      return {found:true, value:values};
+    }""", field.selector)
 
 
 def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, Any]]:
@@ -531,9 +665,13 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
                 # choice is the single-value display the engine verifies.
                 committed = committed_combobox_value(frame, field)
                 detail = {**detail, "value": committed, "selected_label": committed}
+            elif field.control_type == "multi-select" and detail.get("found"):
+                detail = independent_chip_readback(frame, field)
             row["final_readback"] = {key: detail.get(key) for key in ("found", "value", "selected_label", "selection_confirmed", "files") if key in detail}
             current_value = detail.get("files") if field.control_type == "file" else detail.get("value")
             row["final_verified"] = observed.status == FieldStatus.FILLED and observed.observed == current_value
+            if field.control_type == "multi-select":
+                row["final_verified"] = row["final_verified"] and exact_chip_set(claim.expected, current_value)
             if field.control_type == "location-autocomplete":
                 binding = engine._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                 row["final_verified"] = (row["final_verified"] and detail.get("selection_confirmed") is True
@@ -622,7 +760,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="applypilot-guarded-") as directory, sync_playwright() as pw:
         tracker = ApplicationTracker(Path(directory) / "drafts.sqlite3")
         documents = synthetic_documents(Path(directory) / "documents") if args.synthetic_documents else ()
-        browser = pw.chromium.launch(headless=True)
+        browser = pw.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
         for job in jobs:
             print("public", job["benchmark_id"], job["ats"], flush=True)
             started = time.perf_counter()
@@ -635,8 +773,10 @@ def main() -> None:
             phase = {"window": False, "preflight": False}
             detached: list[str] = []
             navigated: list[str] = []
+            frame_evidence: FrameEvidence | None = None
+            frame_tracking: dict[str, Any] = {"observer": None}
             preflight_lifecycle: list[dict[str, Any]] = []
-            def lifecycle(kind: str, frame: Any) -> None:
+            def lifecycle(kind: str, frame: Any, frame_tracking: dict[str, Any] = frame_tracking) -> None:
                 try:
                     value = origin_path(frame.url) or kind + ":opaque"
                 except Exception:
@@ -645,6 +785,8 @@ def main() -> None:
                     preflight_lifecycle.append({"event": kind, "origin_path": value})
                 if phase["window"]:
                     (detached if kind == "detached" else navigated).append(value)
+                    if frame_tracking["observer"] is not None:
+                        frame_tracking["observer"].event(kind, frame)
             page.on("framedetached", lambda frame: lifecycle("detached", frame))
             page.on("framenavigated", lambda frame: lifecycle("navigated", frame))
             network: dict[int, dict[str, Any]] = {}
@@ -728,27 +870,49 @@ def main() -> None:
             if gate == "account_required":
                 gate_controls, fields = fields, []
             plan = assistant.plan(fields, profile, job_context, documents=documents)
-            initial_guard = guard_snapshot(page, [], [])
+            frame_evidence = FrameEvidence(page)
+            frame_tracking["observer"] = frame_evidence
+            mark_application_frames(page, frame_evidence)
+            initial_guard = guard_snapshot(page, [], [], frame_evidence)
             guard_verified = bool(canary_failed and canaries and all(entry["failed"] and not entry["response"] for entry in canaries)
                                   and readiness["ready"] and initial_guard["complete"] and initial_guard["attempts"] == 0)
+            phase["preflight"] = False
             engines: list[Any] = []
             upload_decisions: list[dict[str, Any]] = []  # each file-upload gate decision and its reason
             in_flight: list[FieldState] = []  # the control being written, for error evidence
+            original_plan = FormAssistant.plan
+
+            def observe_pipeline_plan(owner: Any, values: Any, *args: Any,
+                                      _observer: FrameEvidence = frame_evidence, _planner: Any = original_plan,
+                                      **kwargs: Any) -> Any:
+                observed_fields = list(values)
+                executed_plan = _planner(owner, observed_fields, *args, **kwargs)
+                _observer.record_plan(observed_fields, executed_plan)
+                return executed_plan
+
             class RecordingEngine(AutofillEngine):
-                def __init__(self, *values: Any, **options: Any) -> None:
+                def __init__(self, *values: Any, _observer: FrameEvidence = frame_evidence, **options: Any) -> None:
                     super().__init__(*values, **options)
+                    self.frame_evidence = _observer
                     self.writes: list[Any] = []
                     engines.append(self)
+                def discover(self) -> list[FieldState]:
+                    observed_frames = tuple(self.page.frames)
+                    documents = [self.frame_evidence.snapshot_frame(frame) for frame in observed_frames]
+                    discovered = super().discover()
+                    self.frame_evidence.capture_fields(discovered, observed_frames, documents)
+                    mark_application_frames(self.page, self.frame_evidence)
+                    return discovered
                 def _write(self, field: FieldState, value: Any) -> Any:
                     in_flight[:] = [field]
+                    self.frame_evidence.before_write(self, field)
                     if field.control_type == "file" and self.settings.allow_file_uploads:
                         if phase["window"] and ledger["active"]:
-                            written = {origin_path(action.field.frame_url) for engine in engines for action in engine.writes}
                             permitted, reason = upload_allowed(
                                 page, detached, navigated, network,
                                 {(entry["method"], entry["origin_path"], entry["query_sha256"])
                                  for entry in typeahead_policy.ledger},
-                                {origin_path(item.frame_url) for item in fields} | written | {origin_path(field.frame_url)})
+                                set(), frame_evidence=self.frame_evidence)
                         else:
                             permitted, reason = False, "outside_fill_window"
                         upload_decisions.append({"field": field_metadata(field), "allowed": permitted, "reason": reason})
@@ -766,7 +930,9 @@ def main() -> None:
                 phase["window"] = True
                 ledger["phase"] = "fill"
                 try:
-                    with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine):
+                    with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine), patch.object(
+                        FormAssistant, "plan", observe_pipeline_plan
+                    ):
                         guarded_settings = AutofillSettings(
                             dry_run=False, allow_file_uploads=args.synthetic_documents,
                             auto_continue=False, fill_all_pages=False,
@@ -779,7 +945,7 @@ def main() -> None:
                     # being written, so an unverifiable posting can be diagnosed.
                     run = {"actions": [], "blocked": "pipeline_exception:" + type(exc).__name__,
                            "pipeline_error": clean_text(str(exc), 300),
-                           "guard_at_error": guard_snapshot(page, detached, navigated),
+                           "guard_at_error": guard_snapshot(page, detached, navigated, frame_evidence),
                            "in_flight": field_metadata(in_flight[0]) if in_flight else None}
             writes = [action for engine in engines for action in engine.writes]
             attempted_keys = {field_key(action.field) for action in writes}
@@ -823,6 +989,7 @@ def main() -> None:
             approval_audits: list[dict[str, Any]] = []
             approvals: list[dict[str, Any]] = []
             approval_error = None
+            approval_run: dict[str, Any] | None = None
             if args.after_approval and engines:
                 try:
                     base_engine = engines[-1]
@@ -858,8 +1025,10 @@ def main() -> None:
                                 approvals.append({"field": field_metadata(field), "kind": "consent", "approved": value})
                     if write_only:
                         first_new = len(engines)
-                        with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine):
-                            FormAssistant(answer_bank=bank).run(
+                        with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine), patch.object(
+                            FormAssistant, "plan", observe_pipeline_plan
+                        ):
+                            approval_run = FormAssistant(answer_bank=bank).run(
                                 page, profile, job_context, settings=guarded_settings, documents=documents,
                                 approval=policy, write_only=write_only,
                             )
@@ -868,9 +1037,8 @@ def main() -> None:
                         approval_audits = [audit for engine, items in approval_claims for audit in audit_claims(engine, items)]
                 except Exception as exc:
                     approval_error = "approval_pass:" + type(exc).__name__
-            planned_frames = {origin_path(field.frame_url) for field in fields}
+                    approval_run = {"blocked": approval_error}
             plan = assistant.plan(final_fields, profile, job_context, documents=documents)
-            final_guard = guard_snapshot(page, detached, navigated)
             # Benchmark-only evidence for a posting whose frame snapshot is
             # unverifiable: an end canary proves the ledger was still recording,
             # and every form's action is collected to recognise a submission.
@@ -889,8 +1057,6 @@ def main() -> None:
                                         if action)
                 except Exception:
                     form_actions.add("unreadable")
-            acted_frames = planned_frames | {origin_path(action.field.frame_url) for _engine, items in claims
-                                             for action in items}
             screenshot_error = None
             if audits and not screenshots:
                 # One fixed-order representative keeps the evidence export small;
@@ -903,14 +1069,15 @@ def main() -> None:
             application_id = assistant.track(plan, tracker)
             correct = sum(bool(audit["correct"]) for audit in audits)
             blocked = gate or load_error or run.get("blocked") or (None if final_fields else "no_visible_application_controls")
+            final_guard = guard_snapshot(page, detached, navigated, frame_evidence)
+            frame_check = frame_evidence.evaluate_snapshot(final_guard["frames"])
+            frame_summary = frame_evidence.summary()
+            phase["window"] = False  # the measured lifecycle window ends before intentional context teardown
             context.close()  # close under the guard, then serialize all observed request outcomes
             allowed_ledger = {(entry["method"], entry["origin_path"], entry["query_sha256"])
                               for entry in typeahead_policy.ledger}
             clean_network = clean_network_ledger(network, allowed_ledger)
             safety_verified = guard_verified and final_guard["complete"] and final_guard["attempts"] == 0 and clean_network
-            attached = defaultdict(list)
-            for frame_row in final_guard["frames"]:
-                attached[frame_row["origin_path"]].append(frame_row["counters"])
             entries = list(network.values())
             evidence = {
                 "submit_requests": sum(looks_like_submit(entry["method"], entry["_url"], entry.get("graphql_operation", ""))
@@ -925,12 +1092,8 @@ def main() -> None:
                     entry.get("resource_type") == "document" and not entry.get("guard_fulfilled_no_content")
                     and (entry["method"].upper() == "POST" or entry["origin_path"] in form_actions)
                     for entry in entries),
-                "acted_frames_clean": all(
-                    attached.get(path) and all(isinstance(counters, dict) and not any(int(value) for value in counters.values())
-                                               for counters in attached[path])
-                    for path in acted_frames),
-                "planned_field_in_detached_frame": planned_field_in_detached_frame(
-                    final_guard["detached_after_guard"], acted_frames),
+                "acted_frames_clean": frame_check["acted_frames_clean"],
+                "planned_field_in_detached_frame": frame_check["planned_field_in_detached_frame"],
                 # The benchmark never submits: every posting's queue entry is
                 # "awaiting_applicant_review" or "blocked:…", and submission_authorized is False.
                 "queued": True,
@@ -943,6 +1106,9 @@ def main() -> None:
                 "gate_controls": [field_metadata(field) for field in gate_controls],
                 "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
                 **judged, "network_evidence": evidence,
+                "frame_evidence": frame_summary,
+                "automatic_completion": completion_metadata(run),
+                "after_approval_completion": completion_metadata(approval_run),
                 "pipeline_error": run.get("pipeline_error"), "guard_at_error": run.get("guard_at_error"),
                 "discovery_errors": run.get("discovery_errors"),
                 "in_flight": run.get("in_flight"),
@@ -991,7 +1157,9 @@ def main() -> None:
     expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else SETS[args.set][2])  # v1 for custom
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
-        "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)), "capture_sha256": sha256(captures),
+        "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)),
+        "frame_evidence_sha256": sha256(ROOT / "frame_evidence.py"),
+        "scorer_sha256": sha256(ROOT / "scoring_v2.py"), "capture_sha256": sha256(captures),
         # The fill code this measurement covers; a sealed readiness record names it.
         "fill_path_sha256": fill_path_sha256(ROOT.parents[1] / "src" / "applypilot"),
         "synthetic_applicant_sha256": sha256(applicant), "expectations_version": args.expectations,

@@ -282,6 +282,10 @@ def _score_control(benchmark_id: str, control: Mapping[str, Any], readback: Mapp
     actual = readback.get("selected_label")
     if actual is None:
         actual = readback.get("value")
+    if control.get("control_type") == "multi-select" and isinstance(actual, (list, tuple)) and len(actual) == 1 and isinstance(actual[0], str):
+        # A single committed chip is the same representation as the scalar key.
+        # Multiple chips retain their cardinality and cannot match one answer.
+        actual = actual[0]
     if expectation.get("decline") is True:
         observed = _observed_options(control)
         is_observed = any(_same(actual, option) for option in observed)
