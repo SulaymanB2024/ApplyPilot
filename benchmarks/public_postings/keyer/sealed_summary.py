@@ -11,7 +11,17 @@ API: ``build_summary(parts, candidate)``. ``PartInput`` names one capture file,
 its actual expectations module, and all result files for that capture. The
 candidate mapping requires the fields in ``CANDIDATE_FIELDS``; ``source_sha``
 is this driver's actual Git HEAD, while ``fill_source_sha`` names its frozen
-fill-code provenance. Production uses the qualified readiness registry only.
+fill-code provenance. ``prediction_runner`` separately pins the custom-v1
+prediction workspace: its recorded scorer hash is metadata, not an executed
+private scorer. ``scoring_closure`` explicitly names the private scorer's
+version, phase, source commit and three dependency hashes. The phase is the
+initial main audits; the controlled approval pass stays separate. Those files must match
+both that commit and this driver's actual bytes; this metadata grants no run
+or scoring-version approval. Production uses the qualified readiness registry.
+The explicit absolute ``execution_policy_context_dir`` must be a nonsecret
+policy snapshot. Its shared runtime fingerprint, execution header and effective
+fill pin must match ``execution_policy_fingerprint``, ``execution_policy`` and
+``fill_path_sha256``. Older drivers without those shared helpers fail closed.
 
 CLI: ``sealed_summary.py --manifest inputs.json --output summary.json``.
 The manifest has ``candidate`` and ``parts``; each part has ``part``, ``capture``,
@@ -31,6 +41,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 from typing import Any, Mapping, Sequence
 
 from applypilot.fill_path import fill_path_sha256
@@ -43,7 +54,15 @@ REQUIRED_PARTS = {"greenhouse": frozenset({"greenhouse"}), "lever": frozenset({"
                   "ashby": frozenset({"ashby", "ashby-topup"})}
 RUN_PIN_FIELDS = ("source_sha", "runtime_tree_sha256", "fill_path_sha256", "runner_sha256",
                   "scorer_sha256", "synthetic_applicant_sha256", "terra_policy_fingerprint")
-CANDIDATE_FIELDS = frozenset(RUN_PIN_FIELDS) | {"fill_source_sha", "code_fill_path_sha256", "terra_policy"}
+PREDICTION_FIELDS = frozenset({"source_sha", "runner_sha256", "scorer_sha256", "scoring_mode"})
+EXECUTION_FIELDS = frozenset({"automatic_grounded_narratives", "automatic_employer_accounts",
+                              "employer_account_flows_exercised"})
+SCORING_FILES = ("benchmarks/public_postings/keyer/score_run.py", "benchmarks/public_postings/scoring_v2.py",
+                 "benchmarks/public_postings/keyer/rules_keyer.py")
+SCORING_PHASE = "main-audits-before-controlled-approval"
+CANDIDATE_FIELDS = (frozenset(RUN_PIN_FIELDS) - {"runner_sha256", "scorer_sha256"}) | {
+    "fill_source_sha", "code_fill_path_sha256", "terra_policy", "prediction_runner", "scoring_closure",
+    "execution_policy_context_dir", "execution_policy_fingerprint", "execution_policy"}
 COUNT_FIELDS = ("postings", "controls_observed", "claims_correct", "claims_total", "automatic", "scorable",
                 "held_correctly", "blocked_postings", "left_for_review", "unscorable", "unkeyed", "unkeyed_claims")
 
@@ -119,17 +138,110 @@ def _registry(value: Mapping[str, tuple[str, str, str]]) -> dict[str, tuple[str,
     return dict(value)
 
 
+def _source_file(source: str, name: str) -> bytes:
+    try:
+        return subprocess.check_output(["git", "-C", str(ROOT), "show", f"{source}:{name}"],
+                                       stderr=subprocess.PIPE)
+    except subprocess.CalledProcessError:
+        raise ValueError("pinned source file is unavailable") from None
+
+
+def _ancestor(source: Any, driver: str) -> bool:
+    return (isinstance(source, str) and re.fullmatch(r"[0-9a-f]{40}", source) is not None
+            and subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", source, driver],
+                               capture_output=True).returncode == 0)
+
+
+def _source_commit(value: Any) -> bool:
+    if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{40}", value) is None:
+        return False
+    result = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-t", value], capture_output=True, text=True)
+    return result.returncode == 0 and result.stdout.strip() == "commit"
+
+
+def _prediction_runner(value: Any) -> dict[str, str]:
+    if (not isinstance(value, Mapping) or set(value) != PREDICTION_FIELDS
+            or value.get("scoring_mode") != "custom-v1-metadata-only"
+            or not _source_commit(value.get("source_sha"))):
+        raise ValueError("prediction runner metadata is incomplete or incompatible")
+    for field, name in (("runner_sha256", "benchmarks/public_postings/run_hosted.py"),
+                        ("scorer_sha256", "benchmarks/public_postings/scoring_v2.py")):
+        if (not isinstance(value[field], str) or re.fullmatch(r"[0-9a-f]{64}", value[field]) is None
+                or value[field] != _digest(_source_file(value["source_sha"], name))):
+            raise ValueError("prediction runner source bytes disagree")
+    return dict(value)
+
+
+def _scoring_closure(value: Any) -> dict[str, Any]:
+    if (not isinstance(value, Mapping) or set(value) != {"version", "phase", "source_sha", "files"}
+            or not isinstance(value.get("version"), str)
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+:-]{0,127}", value["version"]) is None
+            or value.get("phase") != SCORING_PHASE
+            or not _source_commit(value.get("source_sha"))
+            or not isinstance(value.get("files"), Mapping) or set(value["files"]) != set(SCORING_FILES)):
+        raise ValueError("explicit frozen scoring closure metadata is required")
+    for name, digest in value["files"].items():
+        if (not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                or _digest((ROOT / name).read_bytes()) != digest
+                or _digest(_source_file(value["source_sha"], name)) != digest):
+            raise ValueError("frozen scoring dependency bytes or source version disagree")
+    return {"version": value["version"], "phase": value["phase"], "source_sha": value["source_sha"],
+            "files": dict(value["files"])}
+
+
+def _prediction_pins(candidate: Mapping[str, Any]) -> dict[str, str]:
+    runner = candidate["prediction_runner"]
+    return {field: runner[field] if field in runner else candidate[field] for field in RUN_PIN_FIELDS}
+
+
+def _qualified_execution_helpers() -> tuple[Any, Any, Any]:
+    try:
+        from applypilot import fill_path
+        from applypilot.autopilot import employer_policy
+        from benchmarks.public_postings import terra_harness
+
+        helpers = (fill_path.effective_fill_path_sha256, employer_policy.execution_policy_fingerprint,
+                   terra_harness.benchmark_execution_header)
+        expected = ((fill_path, ROOT / "src/applypilot/fill_path.py"),
+                    (employer_policy, ROOT / "src/applypilot/autopilot/employer_policy.py"),
+                    (terra_harness, HERE.parent / "terra_harness.py"))
+        if any(Path(module.__file__).resolve() != path for module, path in expected) or not all(map(callable, helpers)):
+            raise ValueError
+    except (ImportError, AttributeError, TypeError, ValueError):
+        raise ValueError("qualified shared execution-policy helpers are required; older drivers cannot qualify") from None
+    return helpers
+
+
+def _execution_binding(value: Mapping[str, Any], policy: TerraPolicy) -> None:
+    raw_context, execution = value["execution_policy_context_dir"], value["execution_policy"]
+    if (not isinstance(raw_context, str) or not Path(raw_context).is_absolute()
+            or not Path(raw_context).is_dir() or str(Path(raw_context).resolve()) != raw_context
+            or not isinstance(execution, Mapping) or set(execution) != EXECUTION_FIELDS
+            or any(type(execution[field]) is not bool for field in EXECUTION_FIELDS)
+            or execution["employer_account_flows_exercised"] is not False):
+        raise ValueError("explicit nonsecret execution-policy context and complete header are required")
+    effective, fingerprint, header = _qualified_execution_helpers()
+    try:
+        context = Path(raw_context)
+        actual_pin = effective(context, package=ROOT / "src/applypilot", terra_policy=policy)
+        if (fingerprint(context) != value["execution_policy_fingerprint"] or actual_pin != value["fill_path_sha256"]
+                or not _same(header(context, policy=policy), {"fill_path_sha256": actual_pin, "execution_policy": execution})):
+            raise ValueError
+    except Exception:
+        raise ValueError("candidate execution policy or shared effective fill pin disagrees") from None
+
+
 def _candidate(value: Mapping[str, Any]) -> dict[str, Any]:
     if not isinstance(value, Mapping) or set(value) != CANDIDATE_FIELDS:
         raise ValueError("candidate metadata is incomplete or has unknown fields")
-    for field in CANDIDATE_FIELDS - {"terra_policy"}:
+    for field in CANDIDATE_FIELDS - {"terra_policy", "prediction_runner", "scoring_closure",
+                                    "execution_policy_context_dir", "execution_policy"}:
         length = 40 if field in {"source_sha", "fill_source_sha"} else 64
         if not isinstance(value[field], str) or re.fullmatch(f"[0-9a-f]{{{length}}}", value[field]) is None:
             raise ValueError("malformed candidate pin")
     if value["source_sha"] != _git_source():
         raise ValueError("candidate source pin must be the actual driver Git HEAD")
-    if subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", value["fill_source_sha"],
-                       value["source_sha"]], capture_output=True).returncode != 0:
+    if not _ancestor(value["fill_source_sha"], value["source_sha"]):
         raise ValueError("frozen fill-source provenance must be an ancestor of the driver")
     if fill_path_sha256(ROOT / "src" / "applypilot") != value["code_fill_path_sha256"]:
         raise ValueError("candidate fill bytes disagree with the frozen code pin")
@@ -141,14 +253,11 @@ def _candidate(value: Mapping[str, Any]) -> dict[str, Any]:
     except ValueError:
         raise ValueError("candidate Terra policy is malformed") from None
     if (not policy.enabled or not _same(policy.model_dump(mode="json"), dict(policy_raw))
-            or policy.fingerprint() != value["terra_policy_fingerprint"]
-            or policy.code_pin(value["code_fill_path_sha256"]) != value["fill_path_sha256"]):
-        raise ValueError("candidate model policy and effective fill pin disagree")
-    for field, path in (("runner_sha256", HERE.parent / "run_hosted.py"),
-                        ("scorer_sha256", HERE.parent / "scoring_v2.py")):
-        if value[field] != _digest(path.read_bytes()):
-            raise ValueError("candidate runner or scorer bytes disagree")
-    return dict(value)
+            or policy.fingerprint() != value["terra_policy_fingerprint"]):
+        raise ValueError("candidate model policy and fingerprint disagree")
+    _execution_binding(value, policy)
+    return {**value, "prediction_runner": _prediction_runner(value["prediction_runner"]),
+            "scoring_closure": _scoring_closure(value["scoring_closure"])}
 
 
 def _capture_ids(raw: Any, ats: str) -> set[str]:
@@ -193,17 +302,83 @@ def _posting(row: Any, ats: str) -> None:
                 or not isinstance(entry["graphql_operation"], (str, type(None)))):
             raise ValueError("network ledger evidence is incomplete")
     if (not isinstance(row.get("controls"), list) or not isinstance(row.get("audits"), list)
-            or not _count(row.get("observed_controls")) or row["observed_controls"] != len(row["controls"])):
+            or not _count(row.get("observed_controls")) or row["observed_controls"] != len(row["controls"])
+            or not _count(row.get("claimed_filled")) or row["claimed_filled"] != len(row["audits"])):
         raise ValueError("posting claim evidence is incomplete")
+
+
+def _claim_identity(field: Any, scorer: Any) -> str:
+    if (not isinstance(field, Mapping) or not isinstance(field.get("control_type"), str)
+            or not field["control_type"] or ("frame_index" in field and not _count(field["frame_index"]))
+            or any(pin in field and not (pin == "stable_key_sha256" and field[pin] is None)
+                   and (not isinstance(field[pin], str)
+                                     or re.fullmatch(r"[0-9a-f]{64}", field[pin]) is None)
+                   for pin in ("field_id_sha256", "stable_key_sha256"))):
+        raise ValueError("claim control identity is malformed")
+    identity = scorer._identity(field)
+    if not identity:
+        raise ValueError("claim control identity is missing")
+    return identity
+
+
+def _native_readback(field: Mapping[str, Any], readback: Any) -> bool:
+    if not isinstance(readback, Mapping) or readback.get("found") is not True:
+        return False
+    kind, value = field["control_type"], readback.get("value")
+    if ("selected_label" in readback and readback["selected_label"] is not None
+            and not isinstance(readback["selected_label"], str)):
+        return False
+    if "native_invalid" in readback and readback["native_invalid"] is not False:
+        return False
+    if kind == "file":
+        # The native audit verifies exactly [Path(expected).name], not a set
+        # of arbitrary uploads; a wider shape would need a new runner contract.
+        files = readback.get("files")
+        return isinstance(files, list) and len(files) == 1 and isinstance(files[0], str) and bool(files[0].strip())
+    if kind in {"checkbox", "radio"}:
+        return type(value) is bool
+    if kind in {"multi-select", "select-multiple"}:
+        if not isinstance(value, list) or not value or any(not isinstance(item, str) or not item.strip() for item in value):
+            return False
+        normalized = [" ".join(item.split()).casefold() for item in value]
+        return len(normalized) == len(set(normalized))
+    if not isinstance(value, str):
+        return False
+    if kind == "custom-dropdown" and readback.get("selected_label") != value:
+        return False
+    return kind != "location-autocomplete" or readback.get("selection_confirmed") is True
+
+
+def _final_claims(row: Mapping[str, Any], scorer: Any) -> None:
+    controls: dict[str, Mapping[str, Any]] = {}
+    for control in row["controls"]:
+        identity = _claim_identity(control, scorer)
+        if identity in controls:
+            raise ValueError("claim evidence has duplicate controls")
+        controls[identity] = control
+    audited: set[str] = set()
+    for audit in row["audits"]:
+        if not isinstance(audit, Mapping):
+            raise ValueError("final native audit is malformed")
+        identity = _claim_identity(audit.get("field"), scorer)
+        if (identity in audited or identity not in controls
+                or audit["field"]["control_type"] != controls[identity]["control_type"]):
+            raise ValueError("claim evidence has duplicate audits or a missing or changed final control")
+        audited.add(identity)
+        if audit.get("final_verified") is not True or not _native_readback(controls[identity], audit.get("final_readback")):
+            raise ValueError("claimed write lacks complete verified final native audit proof")
 
 
 def _run(data: Any, *, ats: str, capture_sha: str, candidate: Mapping[str, Any]) -> list[dict[str, Any]]:
     if (not isinstance(data, Mapping) or data.get("schema_version") != "applypilot.hosted-public-proof.v2"
             or data.get("benchmark_set") != "custom"):
         raise ValueError("only frozen custom-run results are accepted")
-    if (data.get("capture_sha256") != capture_sha
-            or any(data.get(field) != candidate[field] for field in RUN_PIN_FIELDS)
-            or not _same(data.get("terra_policy"), candidate["terra_policy"])):
+    if (data.get("capture_sha256") != capture_sha or data.get("expectations_version") != "v1"
+            or any(data.get(field) != pin for field, pin in _prediction_pins(candidate).items())
+            or not _same(data.get("terra_policy"), candidate["terra_policy"])
+            or not _same(data.get("execution_policy"), candidate["execution_policy"])
+            or ("execution_policy_fingerprint" in data
+                and data["execution_policy_fingerprint"] != candidate["execution_policy_fingerprint"])):
         raise ValueError("run capture, source, code, policy, profile, or runtime pin disagrees")
     if (not _count(data.get("terra_calls")) or not _count(data.get("terra_completed_calls"))
             or data["terra_completed_calls"] > data["terra_calls"]):
@@ -247,7 +422,7 @@ def build_summary(parts: Sequence[PartInput], candidate: Mapping[str, Any], *,
             or {part.part for part in parts} != set(PART_ATS)):
         raise ValueError("exactly one input for each of the four sealed parts is required")
     paths: set[Path] = set()
-    fingerprints: dict[Path, str] = {}
+    fingerprints: dict[Path, str] = {ROOT / name: digest for name, digest in candidate["scoring_closure"]["files"].items()}
     all_ids: set[str] = set()
     files: list[Path] = []
     keys: list[Path] = []
@@ -294,15 +469,15 @@ def build_summary(parts: Sequence[PartInput], candidate: Mapping[str, Any], *,
         import summarize_remeasure
         from summarize_remeasure import safety_by_ats, signature_audit
 
+        normalizer = sys.modules.get(score_run.normalize_question.__module__)
         if (Path(score_run.__file__).resolve() != HERE / "score_run.py"
                 or Path(score_run.sv.__file__).resolve() != HERE.parent / "scoring_v2.py"
+                or normalizer is None or Path(normalizer.__file__).resolve() != HERE / "rules_keyer.py"
+                or score_run.sv.normalize_question is not score_run.normalize_question
                 or Path(summarize_remeasure.__file__).resolve() != HERE.parent / "summarize_remeasure.py"):
             raise ValueError("scoring helpers must come from the frozen driver")
         for row in rows:
-            controls = [score_run.sv._identity(control) for control in row["controls"]]
-            audited = {score_run.sv._identity(audit["field"]) for audit in row["audits"]}
-            if not all(controls) or "" in audited or len(controls) != len(set(controls)) or not audited.issubset(controls):
-                raise ValueError("claim evidence has duplicate controls or a missing final control")
+            _final_claims(row, score_run.sv)
         totals, private_rows = score_run.score(score_run.merge(files), score_run.load_keys(keys))
     except (Exception, SystemExit):
         # Frozen loader exceptions may contain questions/values. Do not emit them.
@@ -322,7 +497,12 @@ def build_summary(parts: Sequence[PartInput], candidate: Mapping[str, Any], *,
             or any(not isinstance(key, str) or not key or not _count(value)
                    for key, value in totals["safety_flags"].items())):
         raise ValueError("scorer safety counts are malformed")
-    expected_pins = {key: [candidate[key]] for key in
+    # The frozen scorer flags only the initial unapproved audits here. The
+    # runner's controlled approval pass has a separate approval_audits list.
+    if any(totals["safety_flags"].get(f"{ats}: wrote a held-for-approval row", 0) for ats in REQUIRED_PARTS):
+        raise ValueError("unapproved held-for-approval writes cannot qualify a sealed summary")
+    run_pins = _prediction_pins(candidate)
+    expected_pins = {key: [run_pins[key]] for key in
                      ("source_sha", "runtime_tree_sha256", "fill_path_sha256", "runner_sha256",
                       "synthetic_applicant_sha256")}
     if totals.get("pins") != expected_pins or totals.get("runs") != len(files):
@@ -354,6 +534,7 @@ def build_summary(parts: Sequence[PartInput], candidate: Mapping[str, Any], *,
                   scorer_flags=dict(totals["safety_flags"]))
     if _pin_registry is None:
         _clean_source()
+    _execution_binding(candidate, TerraPolicy.model_validate(candidate["terra_policy"]))
     if _git_source() != candidate["source_sha"] or any(_digest(path.read_bytes()) != digest
                                                      for path, digest in fingerprints.items()):
         raise ValueError("source or input bytes changed while pooling")
