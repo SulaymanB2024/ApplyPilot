@@ -176,3 +176,37 @@ def test_non_callable_fingerprint_is_not_a_legacy_delegate(tmp_path, value):
 
     with pytest.raises(ValueError, match="trust policy fingerprint is invalid"):
         CachedFirstPartyVerifier(InvalidPolicy(), cache_dir=tmp_path)
+
+
+def test_current_policy_cache_read_never_fetches_or_creates_files(tmp_path):
+    transport = RecordingTransport()
+    directory = tmp_path / "missing-cache"
+    cache = cached_verifier(directory, transport, configured_trusted_sources())
+    assert cache.read_cached(candidate()) is None
+    assert transport.calls == [] and not directory.exists()
+    expected = cache.verify(candidate())
+    path = cache.cache_path(candidate())
+    before = path.read_bytes()
+    assert cache.read_cached(candidate()) == expected
+    assert len(transport.calls) == 1 and path.read_bytes() == before
+
+
+def test_read_only_cache_lookup_does_not_accept_unbound_policy_history(tmp_path):
+    transport = RecordingTransport()
+    cache = cached_verifier(tmp_path, transport, configured_trusted_sources())
+    cache.verify(candidate())
+    legacy = tmp_path / f"{candidate().candidate_id}.v4.json"
+    cache.cache_path(candidate()).rename(legacy)
+    before = legacy.read_bytes()
+    assert cache.read_cached(candidate()) is None
+    assert len(transport.calls) == 1 and legacy.read_bytes() == before
+
+
+@pytest.mark.parametrize("payload", [None, [], 42, "wrong"])
+def test_read_only_cache_rejects_non_object_evidence_without_a_fetch(tmp_path, payload):
+    transport = RecordingTransport()
+    cache = cached_verifier(tmp_path, transport, configured_trusted_sources())
+    cache.cache_path(candidate()).write_text(json.dumps(payload))
+    with pytest.raises(ValueError, match="cache binding mismatch"):
+        cache.read_cached(candidate())
+    assert transport.calls == []

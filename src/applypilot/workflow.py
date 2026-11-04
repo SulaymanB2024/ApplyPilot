@@ -2843,8 +2843,10 @@ class WorkflowStore(MaterialReviewMixin):
         ):
             return row
 
-        from applypilot.autonomy.first_party import CachedFirstPartyVerifier
+        from applypilot.autonomy.first_party import CachedFirstPartyVerifier, FirstPartyVerifier, configured_trusted_sources
         from applypilot.autonomy.models import RoleCandidate
+        from applypilot.autonomy.policy import FunnelBudget
+        from applypilot.autonomy.telemetry import UsageLedger
 
         role = RoleCandidate(
             company=row["company"],
@@ -2859,12 +2861,16 @@ class WorkflowStore(MaterialReviewMixin):
             requisition_id=row["requisition_id"],
         )
         cache_dir = self._run_dir(run_id) / "verification"
-        cache_path = cache_dir / f"{role.candidate_id}.v4.json"
-        if cache_path.is_file():
-            try:
-                evidence = CachedFirstPartyVerifier(None, cache_dir=cache_dir).verify(role)
-            except (OSError, ValueError, TypeError, json.JSONDecodeError):
-                return None
+        cache = CachedFirstPartyVerifier(
+            FirstPartyVerifier(ledger=UsageLedger(run_id="workflow-cache-read", budget=FunnelBudget()),
+                               trusted_sources=configured_trusted_sources()),
+            cache_dir=cache_dir,
+        )
+        try:
+            evidence = cache.read_cached(role)
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            return None
+        if evidence is not None:
             if (
                 evidence.first_party
                 and evidence.resolved
