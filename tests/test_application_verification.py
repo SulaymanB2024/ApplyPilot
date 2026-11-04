@@ -1,10 +1,14 @@
 """An unfilled search page cannot become a ready application."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
-from applypilot.autopilot.submit import _plan_reason
+from applypilot.autopilot import readiness
+from applypilot.autopilot.runner import AutopilotRunner
+from applypilot.autopilot.submit import SubmissionTracker, _plan_reason, pre_submit_reason
+from applypilot.copilot import CopilotSettings
 from applypilot.copilot.service import digest
 from applypilot.workflow import WorkflowError, WorkflowStore
 
@@ -43,3 +47,26 @@ def test_canonical_queue_rejects_search_only_ready_packet(tmp_path):
                 output={"plan": plan, "actions": [], "final_audits": [], "blocked": ""},
                 status="ready_to_submit",
             )
+
+
+@pytest.mark.parametrize("control_type,label", [
+    ("search", "Keywords"), ("hidden", "Metadata"), ("button", "Continue"),
+    ("submit", "Apply"), ("reset", "Reset"), ("text", "Search"),
+])
+def test_audited_utility_controls_cannot_enable_preparation_or_submission(tmp_path, monkeypatch, control_type, label):
+    plan = {"fields": [{"field_id": "utility", "label": label, "control_type": control_type,
+                        "required": False, "state": "ready", "value": "Example"}]}
+    output = {"plan": plan, "actions": [], "blocked": "",
+              "final_audits": [{"field": {"field_id": "utility"}, "status": "filled"}]}
+    job = SimpleNamespace(job_id="example", employer="Example", role="Engineer",
+                          url="https://jobs.lever.co/example/role", matched=True)
+    profile = {"contact": {"email": "applicant@mail.example-person.com"}}
+    monkeypatch.setattr(readiness, "state", lambda *_a, **_k: {"enabled": True})
+    monkeypatch.setattr("applypilot.autopilot.submit.material_review_reason", lambda *_a, **_k: None)
+    runner = AutopilotRunner(app_dir=tmp_path, discover=lambda: (), score=lambda _: True,
+                             browser_context=lambda: None, assistant=None, profile=profile,
+                             job_context=lambda _: None, settings=CopilotSettings(auto_submit=False))
+    prepared = runner._guarded_submit(None, job, output, "0/0", 0, "example-digest")
+    assert (prepared.status, prepared.reason) == ("waiting", "no_verified_application_fields")
+    settings = SimpleNamespace(auto_submit=True, daily_submit_cap=1, app_dir=tmp_path)
+    assert pre_submit_reason(job, output, settings, SubmissionTracker(tmp_path), profile) == "no_verified_application_fields"
