@@ -3,14 +3,16 @@
 """Executed browser regressions for the non-submitting hosted benchmark boundary."""
 from __future__ import annotations
 
-from copy import deepcopy
-from http.server import BaseHTTPRequestHandler, HTTPServer
 import importlib.util
-from pathlib import Path
 import ssl
 import subprocess
 import sys
 import threading
+from copy import deepcopy
+from dataclasses import replace
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from playwright.sync_api import Error, sync_playwright
@@ -28,7 +30,7 @@ SPEC.loader.exec_module(run_hosted)
 @pytest.fixture
 def browser():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+        browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
         yield browser
         browser.close()
 
@@ -469,16 +471,139 @@ def test_the_cloud_launcher_pins_the_exact_runner_and_scorer_bytes() -> None:
     from pathlib import Path
     root = Path(__file__).resolve().parents[1] / "benchmarks" / "public_postings"
     source = (root / "run_cloud_hosted.py").read_text()
-    for name, constant in (("run_hosted.py", "FROZEN_RUNNER"), ("scoring_v2.py", "FROZEN_SCORER")):
+    for name, constant in (("run_hosted.py", "FROZEN_RUNNER"), ("scoring_v2.py", "FROZEN_SCORER"),
+                           ("frame_evidence.py", "FROZEN_FRAME_EVIDENCE")):
         pinned = source.split(f'{constant} = "', 1)[1].split('"', 1)[0]
         assert hashlib.sha256((root / name).read_bytes()).hexdigest() == pinned, f"re-pin {constant} and log it in sealed/PIN_LOG.md"
     assert 'require(run_hosted.sha256(HERE / "scoring_v2.py") == FROZEN_SCORER' in source
+    assert 'require(run_hosted.sha256(HERE / "frame_evidence.py") == FROZEN_FRAME_EVIDENCE' in source
 
 
 # G1: the upload gate after a widget frame cycles (proposals/G1-upload-guard.md).
 WIDGET_FORM = ('<form id="application" action="https://boards.example/apply"><input id="resume" type="file"></form>'
                '<iframe id="widget" srcdoc="<div>recaptcha</div>"></iframe>')
 FORM_FRAME = {"about:blank"}  # set_content's document, where the planned fields live
+
+
+@pytest.mark.parametrize("output,known,complete", [
+    (None, False, None),
+    ({"blocked": "pipeline_exception"}, False, None),
+    ({"plan": {"fields": [], "required_unresolved": []}, "final_audits": []}, False, None),
+    ({"plan": {"fields": [{"field_id": "name", "state": "ready"}], "required_unresolved": []},
+      "final_audits": [{"field": {"field_id": "name"}, "status": "filled"}]}, True, True),
+    ({"plan": {"fields": [{"field_id": "name", "state": "ready"}], "required_unresolved": []},
+      "final_audits": []}, True, False),
+    ({"plan": {"fields": [{"field_id": "name", "state": "ready"}], "required_unresolved": []},
+      "final_audits": [{"field": {"field_id": "name"}, "status": "failed"}]}, True, False),
+    ({"plan": {"fields": [{"field_id": "name", "state": "needs_review"}], "required_unresolved": ["name"]},
+      "final_audits": []}, True, False),
+    ({"plan": {"fields": [{"field_id": "name", "state": "ready"}], "required_unresolved": []},
+      "final_audits": [{"field": {"field_id": "name"}, "status": "filled"}], "blocked": "challenge"}, True, False),
+    ({"plan": {"fields": ["invalid"], "required_unresolved": []}, "final_audits": {}}, False, None),
+])
+def test_completion_is_bound_to_actual_nonempty_executed_result(output, known, complete):
+    result = run_hosted.completion_metadata(output)
+    assert result["known"] is known
+    assert result["required_complete"] is complete
+    if output is None or "final_audits" not in output or isinstance(output["final_audits"], dict):
+        assert result["failed_final_audits"] is None
+
+
+def test_completion_retains_the_latest_failed_audit_and_required_gap():
+    output = {"plan": {"fields": [{"field_id": "name", "state": "ready"}], "required_unresolved": ["other"]},
+              "final_audits": [{"field": {"field_id": "name"}, "status": "filled"},
+                               {"field": {"field_id": "name"}, "status": "failed"}]}
+    result = run_hosted.completion_metadata(output)
+    assert result["failed_final_audits"] == 1
+    assert result["required_unresolved"] == ["other"]
+    assert result["required_complete"] is False
+
+
+@pytest.mark.parametrize("scenario", ["positive_counter", "unknown_counter", "new_unmeasured_frame", "unexpected_counter"])
+def test_frame_snapshot_keeps_known_attempts_and_unavailable_counts(scenario):
+    zero = {"submitCalls": 0, "requestSubmitCalls": 0, "submitEvents": 0}
+    widget = SimpleNamespace(url="about:blank", parent_frame=None, evaluate=lambda _script: None)
+
+    class Page:
+        @property
+        def frames(self):
+            return list(self.current)
+
+    page = Page()
+
+    def read(_script):
+        if scenario == "new_unmeasured_frame":
+            page.current.append(widget)
+        return {**zero, "submitCalls": 1 if scenario == "positive_counter" else 0,
+                **({"unexpectedCounter": 1} if scenario == "unexpected_counter" else {})}
+
+    main = SimpleNamespace(url="about:blank", parent_frame=None, evaluate=read)
+    widget.parent_frame = main
+    page.main_frame, page.current = main, [main]
+    if scenario == "unknown_counter":
+        page.current.append(widget)
+    evidence = run_hosted.FrameEvidence(page)
+
+    snapshot = run_hosted.guard_snapshot(page, [], [], evidence)
+
+    if scenario == "positive_counter":
+        assert snapshot["complete"] is True and snapshot["attempts"] == 1
+        assert snapshot["counts"]["submitCalls"] == 1
+        assert snapshot["unavailable_counter_frames"] == 0
+    else:
+        assert snapshot["complete"] is False and snapshot["attempts"] is None
+        assert snapshot["unavailable_counter_frames"] == 1
+
+
+@pytest.mark.parametrize("expected,observed,correct", [
+    ("English", ["English"], True),
+    (["English", "French"], ["French", "English"], True),
+    (["English"], ["English", "French"], False),
+    (["English"], ["English", "English"], False),
+    (["English"], [], False),
+    (["English"], "English", False),
+    ([], [], False),
+])
+def test_chip_readback_requires_the_exact_committed_set(expected, observed, correct):
+    assert run_hosted.exact_chip_set(expected, observed) is correct
+
+
+def test_multiselect_passive_options_preserve_question_help_and_required_semantics():
+    from applypilot.autofill import FieldState
+
+    active = FieldState("languages", "about:blank", "#languages", "input", "multi-select", "Languages",
+                        options=("English", "French"), nearby_text="Choose every fluent language", required=True)
+    assert run_hosted.semantics(active) == run_hosted.semantics(replace(active, options=()))
+    for changes in ({"label": "Programming languages"}, {"nearby_text": "Professional certification required"},
+                    {"required": False}, {"group_required": True}):
+        assert run_hosted.semantics(active) != run_hosted.semantics(replace(active, **changes))
+
+
+@pytest.mark.parametrize("mode,verified", [("stable", True), ("search", False), ("extra", False),
+                                             ("help", False), ("removed", False)])
+def test_independent_multiselect_audit_reads_committed_chips_and_preserves_claim(browser, mode, verified):
+    from applypilot.autofill import AutofillEngine, AutofillSettings, FieldStatus
+
+    page = browser.new_page()
+    page.route("**/*", lambda route: route.abort())
+    page.set_content((ROOT / "tests/fixtures/autofill/committed_multiselect.html").read_text())
+    engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+    field = next(item for item in engine.discover() if item.control_id == "languages")
+    active = engine.enumerate_options([field])[0]
+    claim = engine._write(active, ["English"])
+    assert claim.status == FieldStatus.FILLED
+    page.evaluate("mode => window.changeAfterName = mode", mode)
+    page.locator("#name").fill("Example Candidate")
+
+    audits = run_hosted.audit_claims(engine, [claim])
+
+    assert len(audits) == 1  # a disappeared/changed claim remains in the denominator
+    assert audits[0]["final_verified"] is verified
+    if verified:
+        assert audits[0]["final_readback"]["value"] == ["English"]
+        assert page.locator("#languages").input_value() == ""
+    assert page.evaluate("window.submits") == 0
+    page.close()
 
 
 def _widget_page(browser):

@@ -122,3 +122,7 @@ Found before launch: deriving the S3 prompts from the S2 ones by renaming "2" to
 S3 result: all three tasks completed at head cbf0ba9 with every pin matched, and each ATS's first completed result was accepted and recorded with `applypilot autopilot record-readiness`. Release candidate 5bff012 clears no ATS: claims correct 706/769 (91.8%) across the sealed set, against 302/302 on DEV. Every ATS stays held. This sealed set has now been measured, so it cannot lift a hold for a later release candidate; that needs a new set sealed before the next candidate is frozen.
 
 Sealed-1 is spent (review session, 10-30 06:58): its totals stand, it is never studied, and it never gates again. The old DEV set joins tuning. The next gate is Sealed-2 (`../sealed2/PIN_LOG.md`).
+
+## 2026-11-03: informed observer revision
+
+The Cloud launcher re-pins the runner, scorer and separate frame-evidence component. The observer retains actual application/planned/intended document identities, reports executed completion metadata, and reads exact committed multi-select chips; the scorer only unwraps a single multi-select chip to its existing scalar answer representation. Every late engine frame resolution also checks the retained document binding, and unexpected counter keys remain unavailable. Input and answer-key pins are unchanged; historical results retain their original observer identity.

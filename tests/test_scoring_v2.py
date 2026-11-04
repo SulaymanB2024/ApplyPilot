@@ -1,11 +1,32 @@
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
+import pytest
+
 from benchmarks.public_postings.scoring_v2 import score_results
 
 
 def control(identifier: str, label: str, section: str = "", control_type: str = "text") -> dict:
     return {"field_id_sha256": identifier, "label": label, "section_heading": section,
             "control_type": control_type}
+
+
+@pytest.mark.parametrize("kind,value,correct", [("multi-select", ["English"], 1),
+                                                  ("multi-select", ["English", "French"], 0),
+                                                  ("multi-select", ["English", "English"], 0),
+                                                  ("multi-select", [], 0), ("text", ["English"], 0)])
+def test_single_chip_representation_preserves_key_and_control_denominator(kind, value, correct):
+    expectations = {("tiny", "language"): {"category": "expected", "answer": "English"}}
+    data = {"postings": [{"benchmark_id": "tiny", "ats": "greenhouse", "needs_review": 0,
+                           "timing_ms": {"total": 1}, "controls": [control("language", "Language", control_type=kind)],
+                           "audits": [{"field": {"field_id_sha256": "language"}, "final_verified": True,
+                                       "final_readback": {"found": True, "value": value}}]}]}
+
+    summary = score_results(data, expectations)["summary"]
+
+    assert summary["observed"] == 1
+    assert summary["correct"] == correct
+    assert summary["missed"] == 1 - correct
+    assert expectations[("tiny", "language")]["answer"] == "English"
 
 
 def test_scores_verified_group_states_categories_and_missing_readbacks() -> None:

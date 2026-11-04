@@ -25,9 +25,10 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "0621a4acea365fc4cd378fbc6b0756998e42ca018c8589643bb7e959e7351139"
+FROZEN_RUNNER = "45f07bb2f4812d458ef8621e5868ea1d99cbe4bc4f9988b5cfb38c496b9a08f7"
 # The scorer the runner imports to score inside the VM; re-pinned and logged in sealed/PIN_LOG.md on every change.
-FROZEN_SCORER = "a2290b43c4d494f2a3072900eb873e6a650ac267b24499e0e3ed65018a74cdf6"
+FROZEN_SCORER = "235c3c63db353408f26b097afcc9c10ce36d8da59d49b7e4c031a0049568ab0d"
+FROZEN_FRAME_EVIDENCE = "1a399755bb9a902a4e76f4d3cce2db27c5f9f374c1084b02c29b55542a2d167f"
 
 
 def require(condition: bool, message: str) -> None:
@@ -157,6 +158,7 @@ def main() -> None:
     require(sys.platform == "linux", "do not run this Cloud trust mirror on the Mac")
     require(run_hosted.sha256(HERE / "run_hosted.py") == FROZEN_RUNNER, "frozen runner bytes changed")
     require(run_hosted.sha256(HERE / "scoring_v2.py") == FROZEN_SCORER, "frozen scorer bytes changed")
+    require(run_hosted.sha256(HERE / "frame_evidence.py") == FROZEN_FRAME_EVIDENCE, "frozen frame observer bytes changed")
     require(run_hosted.runtime_tree_sha256() == args.expected_runtime_hash, "production source hash changed")
     require(not args.output_dir.exists(), "use a fresh owned output directory; never overwrite a prior run")
     args.output_dir.mkdir(parents=True)
@@ -164,6 +166,7 @@ def main() -> None:
                "wrapper_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                "runtime_tree_sha256": args.expected_runtime_hash, "runner_sha256": FROZEN_RUNNER,
                "scorer_sha256": FROZEN_SCORER,
+               "frame_evidence_sha256": FROZEN_FRAME_EVIDENCE,
                "runner_options": runner_options}
     imported = None
     try:
