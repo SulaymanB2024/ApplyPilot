@@ -126,3 +126,10 @@ Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md
 - Unchanged v4f correct/claimed G53/54, L254/259, A75/77; prospective v4g G53/54, L257/259, A75/77. Both count 23 unkeyed/0 claims and 28 unscorable/20 claims. Completion 3 complete/12 incomplete/15 unknown; unavailable 8/account 6/challenge 1.
 - Safety PASS with ApplyPilot/page/network/realapplication counts 0/0/0/0; strict TLS positive/negative controls and before/end canaries passed. Historical v4f scores remain unchanged. This informed corpus leaves formal unseen 97% and 95% coverage work open.
 - Next: [offline known-fact coverage diagnosis](https://chatgpt.com/codex/tasks/task_e_6aeb5c23e3708333b22b76f525edc0d7); ops resolves the next finite window. Viking supplement/XPENG verification gates remain in review, with no application approval granted.
+
+## 2026-11-04: Terra recovery and legacy consent preferences
+
+- The resolver can recover from temporary CLI failures, malformed output and missing batch answers within its existing call budget. Older cached infrastructure failures are retried; supported answers and genuine missing-fact abstentions remain cached. A retry discards output left by a previous failed process.
+- Legacy profile loading now preserves the applicant's explicit `standing` preferences. Missing choices remain unanswered and invalid fields fail validation; the planner's existing consent and certification checks still apply.
+- `pytest -q tests/test_terra_resolver_recovery.py tests/test_field_resolver.py tests/test_harness.py`: 77 passed. `pytest -q tests/test_legacy_standing_consents.py tests/test_standing_answers.py tests/test_profile_v2.py`: 19 passed. New regression cases reproduced 18 recovery failures and five legacy-choice failures before their fixes.
+- A fictional live `gpt-5.6-terra` CLI call recovered after an injected timeout in 11.62 seconds and returned the supported value within one call. Source publication and installed-runtime adoption remain with the existing publisher and operations owner.
