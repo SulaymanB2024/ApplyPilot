@@ -15,6 +15,7 @@ from applypilot.autopilot.submit import (SubmissionTracker, _payload_matches, _t
                                          submit_application)
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.fill_path import fill_path_sha256, running_fill_path_sha256
+from applypilot.workflow import WorkflowStore
 
 REAL = {"contact": {"email": "applicant@mail.example-person.com"}}
 JOB = SimpleNamespace(job_id="job-1", url="https://jobs.lever.co/acme/1?src=board", matched=True)
@@ -31,6 +32,8 @@ def _sealed_fixture_pin(monkeypatch):
 
 
 def _settings(tmp_path, **values):
+    with WorkflowStore(tmp_path / "workflow.sqlite3"):
+        pass
     readiness.record(tmp_path, HELD_OUT, source="sealed fixture")
     return SimpleNamespace(**{"auto_submit": True, "daily_submit_cap": 10, "app_dir": tmp_path, **values})
 
@@ -151,6 +154,8 @@ class _Assistant:
 
 
 def _runner(tmp_path, *, output, submit, accounts=None, settings=None):
+    with WorkflowStore(tmp_path / "workflow.sqlite3"):
+        pass
     @contextmanager
     def browser():
         yield _Page()
@@ -372,6 +377,8 @@ def test_the_fill_path_hash_moves_with_fill_code_and_ignores_the_submit_step(tmp
 
 
 def test_an_ats_submits_only_after_a_held_out_measurement_meets_99_percent(tmp_path):
+    with WorkflowStore(tmp_path / "workflow.sqlite3"):
+        pass
     settings = SimpleNamespace(auto_submit=True, daily_submit_cap=10, app_dir=tmp_path)
     reason = pre_submit_reason(JOB, _output(), settings, SubmissionTracker(tmp_path), REAL)
     assert reason == "ats_held:lever"
