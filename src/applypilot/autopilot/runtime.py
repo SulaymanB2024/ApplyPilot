@@ -20,9 +20,11 @@ from applypilot.answers import AnswerBank
 from applypilot.autopilot.review import ReviewQueue
 from applypilot.autopilot.runner import AutopilotRunner, DiscoveryBatch, Posting
 from applypilot.autopilot.submit import SubmissionTracker
-from applypilot.copilot.service import FormAssistant, JobContext, load_profile
+from applypilot.copilot.service import JobContext, load_profile
 from applypilot.copilot.settings import CopilotSettings
+from applypilot.copilot.terra import TerraFormAssistant
 from applypilot.profile_v2 import DocumentKind, DocumentVariant
+from applypilot.terra_policy import load_terra_policy
 
 
 def _source_settings() -> dict[str, Any]:
@@ -136,7 +138,11 @@ def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
         haystack = f"{job.role} {job.employer} {job.metadata.get('description', '')}".casefold()
         return bool(terms) and any(term in haystack for term in terms)
     return AutopilotRunner(app_dir=config.APP_DIR, discover=lambda: _discover(terms), score=score, browser_context=_browser,
-                           assistant=FormAssistant(settings=settings, answer_bank=AnswerBank(config.APP_DIR / "answers.json")),
+                           assistant=TerraFormAssistant(
+                               settings=settings, answer_bank=AnswerBank(config.APP_DIR / "answers.json"),
+                               policy=load_terra_policy(config.APP_DIR), fact_profile=raw_profile,
+                               worker_root=config.APP_DIR / "terra-fields",
+                           ),
                            profile=profile, documents=documents,
                            review=ReviewQueue(config.APP_DIR, profile, settings, fact_profile=raw_profile,
                                               resume_text=config.RESUME_PATH.read_text(encoding="utf-8") if config.RESUME_PATH.is_file() else None),

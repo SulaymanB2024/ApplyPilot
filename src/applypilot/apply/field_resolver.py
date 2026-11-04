@@ -681,6 +681,7 @@ class CodexResolver:
         self.timeout = timeout
         self.max_calls = max_calls
         self.calls = 0
+        self.completed_calls = 0
         self.schema_path = worker_dir / "field_resolution.schema.json"
         self.cache_path = worker_dir / "field_resolution_cache.json"
 
@@ -748,6 +749,7 @@ class CodexResolver:
         payload = self._read_output_payload(output_path, result.stdout)
         if payload is None:
             return None
+        self.completed_calls += 1
         resolved = self._payload_to_resolved(
             payload,
             spec,
@@ -763,6 +765,7 @@ class CodexResolver:
         *,
         profile: dict,
         job: dict,
+        allow_model_call: bool = True,
     ) -> dict[str, ResolvedField]:
         """Resolve all cache misses in one schema-constrained model call."""
         cache = self._load_cache()
@@ -787,7 +790,7 @@ class CodexResolver:
             elif cached is None:
                 missing.append((spec, key))
 
-        if not missing or self.calls >= self.max_calls:
+        if not missing or not allow_model_call or self.calls >= self.max_calls:
             return resolved
         self.calls += 1
         self.worker_dir.mkdir(parents=True, exist_ok=True)
@@ -843,6 +846,7 @@ class CodexResolver:
         answers = payload.get("answers") if isinstance(payload, dict) else None
         if not isinstance(answers, list):
             return resolved
+        self.completed_calls += 1
         answers_by_id = {
             str(answer.get("field_id")): answer
             for answer in answers

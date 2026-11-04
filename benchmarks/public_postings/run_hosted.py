@@ -30,6 +30,7 @@ from expectations import allowed
 from frame_evidence import FrameEvidence
 from guard_policy import TypeaheadGuardPolicy
 from synthetic_documents import synthetic_documents
+from terra_harness import evidence_plan, make_assistant
 
 from applypilot.answers import Answer, AnswerBank, AnswerService, AnswerSource, AnswerStatus
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
@@ -41,6 +42,7 @@ from applypilot.copilot import FormAssistant, JobContext
 from applypilot.fill_path import fill_path_sha256
 from applypilot.profile_v2 import ProfileV2
 from applypilot.recipes import match_recipe
+from applypilot.terra_policy import TerraPolicy
 from applypilot.tracker import ApplicationTracker
 
 ROOT = Path(__file__).resolve().parent
@@ -709,6 +711,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--expected-runtime-hash")
+    parser.add_argument("--terra-policy", type=Path,
+                        help="Measure the enabled operational Terra policy using fictional applicant facts.")
     parser.add_argument("--navigation-timeout-ms", type=int, default=30_000)
     parser.add_argument("--surface-timeout-ms", type=int, default=30_000)
     parser.add_argument("--benchmark-id", action="append", help="Run only an exact reviewed posting (guarded probe mode).")
@@ -758,9 +762,21 @@ def main() -> None:
         jobs = [job for job in jobs if job["benchmark_id"] in requested]
         if len(jobs) != len(requested):
             raise ValueError("every probe benchmark id must name an exact reviewed posting")
-    profile = ProfileV2.model_validate_json(applicant.read_text())
+    raw_profile = json.loads(applicant.read_text())
+    profile = ProfileV2.model_validate(raw_profile)
+    terra_policy = TerraPolicy.model_validate_json(args.terra_policy.read_text()) if args.terra_policy else None
+    if terra_policy is not None and not terra_policy.enabled:
+        raise ValueError("Terra qualification requires an enabled policy")
+    terra_workers = args.output_dir / "terra-fields"
+    if terra_policy is not None and terra_workers.exists() and any(terra_workers.iterdir()):
+        raise ValueError("Terra qualification requires a fresh prediction-cache directory")
+    resolvers: dict[str, Any] = {}
+    def new_assistant(bank: AnswerBank | None = None) -> FormAssistant:
+        return make_assistant(profile=raw_profile, worker_root=terra_workers, policy=terra_policy,
+                              resolvers=resolvers, answer_bank=bank)
     settings = AutofillSettings(dry_run=False, allow_file_uploads=False, auto_continue=False, fill_all_pages=False)
-    assistant = FormAssistant()
+    assistant = new_assistant()
+    assistant_class = type(assistant)
     rows, queue, screenshots = [], [], []
     args.output_dir.mkdir(parents=True, exist_ok=True)
     from playwright.sync_api import sync_playwright
@@ -853,7 +869,7 @@ def main() -> None:
                 job["url"], job["employer"], job["title"],
                 location=job.get("location") or job.get("public_location"),
             )
-            plan = assistant.plan(fields, profile, job_context, documents=documents)
+            plan = evidence_plan(assistant, fields, profile, job_context, documents=documents)
             context.route("**/*", typeahead_policy.handle)
             ledger["active"] = True
             phase["preflight"] = True
@@ -876,7 +892,7 @@ def main() -> None:
             gate = visible_gate(page, fields) or gate
             if gate == "account_required":
                 gate_controls, fields = fields, []
-            plan = assistant.plan(fields, profile, job_context, documents=documents)
+            plan = evidence_plan(assistant, fields, profile, job_context, documents=documents)
             frame_evidence = FrameEvidence(page)
             frame_tracking["observer"] = frame_evidence
             mark_application_frames(page, frame_evidence)
@@ -887,7 +903,7 @@ def main() -> None:
             engines: list[Any] = []
             upload_decisions: list[dict[str, Any]] = []  # each file-upload gate decision and its reason
             in_flight: list[FieldState] = []  # the control being written, for error evidence
-            original_plan = FormAssistant.plan
+            original_plan = assistant_class.plan
 
             def observe_pipeline_plan(owner: Any, values: Any, *args: Any,
                                       _observer: FrameEvidence = frame_evidence, _planner: Any = original_plan,
@@ -942,7 +958,7 @@ def main() -> None:
                 ledger["phase"] = "fill"
                 try:
                     with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine), patch.object(
-                        FormAssistant, "plan", observe_pipeline_plan
+                        assistant_class, "plan", observe_pipeline_plan
                     ):
                         guarded_settings = AutofillSettings(
                             dry_run=False, allow_file_uploads=args.synthetic_documents,
@@ -1006,7 +1022,7 @@ def main() -> None:
                     base_engine = engines[-1]
                     base_fields = base_engine.enumerate_options(base_engine.discover())
                     by_id = {field.field_id: field for field in base_fields}
-                    base_plan = assistant.plan(base_fields, profile, job_context, documents=documents)
+                    base_plan = evidence_plan(assistant, base_fields, profile, job_context, documents=documents)
                     drafted = FormAssistant.suggest(base_plan, AnswerService(AnswerBank()), profile)
                     bank = AnswerBank(Path(directory) / f"approved-answers-{job['benchmark_id']}.json")
                     write_only: set[tuple[int, str]] = set()
@@ -1037,9 +1053,9 @@ def main() -> None:
                     if write_only:
                         first_new = len(engines)
                         with patch("applypilot.copilot.service.AutofillEngine", RecordingEngine), patch.object(
-                            FormAssistant, "plan", observe_pipeline_plan
+                            assistant_class, "plan", observe_pipeline_plan
                         ):
-                            approval_run = FormAssistant(answer_bank=bank).run(
+                            approval_run = new_assistant(bank).run(
                                 page, profile, job_context, settings=guarded_settings, documents=documents,
                                 approval=policy, write_only=write_only,
                             )
@@ -1049,7 +1065,7 @@ def main() -> None:
                 except Exception as exc:
                     approval_error = "approval_pass:" + type(exc).__name__
                     approval_run = {"blocked": approval_error}
-            plan = assistant.plan(final_fields, profile, job_context, documents=documents)
+            plan = evidence_plan(assistant, final_fields, profile, job_context, documents=documents)
             # Benchmark-only evidence for a posting whose frame snapshot is
             # unverifiable: an end canary proves the ledger was still recording,
             # and every form's action is collected to recognise a submission.
@@ -1186,6 +1202,12 @@ def main() -> None:
         "unverifiable_snapshot_network_clean": sorted(row["benchmark_id"] for row in rows
                                                       if row.get("snapshot") == "unverifiable_snapshot_network_clean"),
         "real_applications_submitted": 0, "totals": summarize(rows), "by_ats": by_ats, "postings": rows}
+    if terra_policy is not None:
+        result["fill_path_sha256"] = terra_policy.code_pin(result["fill_path_sha256"])
+        result["terra_policy"] = terra_policy.model_dump(mode="json")
+        result["terra_policy_fingerprint"] = terra_policy.fingerprint()
+        result["terra_calls"] = sum(resolver.calls for resolver in resolvers.values())
+        result["terra_completed_calls"] = sum(resolver.completed_calls for resolver in resolvers.values())
     (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
     (args.output_dir / "hosted-approval-queue.synthetic.json").write_text(json.dumps({"synthetic_only": True, "jobs": queue}, indent=2) + "\n")
     (args.output_dir / "hosted-screenshots.base64.json").write_text(json.dumps({"screenshots": screenshots}, indent=2) + "\n")

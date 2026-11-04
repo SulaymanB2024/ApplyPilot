@@ -5,9 +5,9 @@
 The fill path is everything ApplyPilot runs to plan and fill a form: the
 planner, autofill and its ATS adapters, the decision rules, profiles and
 answers, and what they import, which in practice is the whole package. The
-exception is the autopilot package, which runs after filling (discovery, the
-Submit step, the submission ledger, readiness itself); its fill guard watches
-the fill and is part of the fill path. A change outside the fill path keeps a
+exception is the post-fill autopilot code (Submit, the submission ledger and
+readiness). Its fill guard, runtime assembly and runner belong to the fill
+path because they choose the planner and documents. A change outside it keeps a
 sealed readiness record valid; any change inside it holds every ATS again
 until a new sealed run.
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parent
 _SUFFIXES = {".py", ".json", ".yaml"}
-_INSIDE_AUTOPILOT = {"autopilot/fill_guard.py"}
+_INSIDE_AUTOPILOT = {"autopilot/fill_guard.py", "autopilot/runtime.py", "autopilot/runner.py"}
 
 
 def fill_path_files(package: Path = PACKAGE) -> list[Path]:
@@ -45,4 +45,7 @@ def fill_path_sha256(package: Path = PACKAGE) -> str:
 @lru_cache(maxsize=1)
 def running_fill_path_sha256() -> str:
     """The fill-path hash of the build that is running now."""
-    return fill_path_sha256()
+    from applypilot import config
+    from applypilot.terra_policy import load_terra_policy
+
+    return load_terra_policy(config.APP_DIR).code_pin(fill_path_sha256())
