@@ -57,8 +57,12 @@ def _ats(plan: Mapping[str, Any], url: str) -> str:
 
 
 def _labels(fields: list[Mapping[str, Any]], identifiers: Iterable[object]) -> list[str]:
-    by_id = {str(field.get("field_id") or ""): str(field.get("label") or field.get("field_id") or "") for field in fields}
+    by_id = {str(field.get("field_id") or ""): _question(field) for field in fields}
     return [by_id.get(str(item), str(item)) for item in identifiers]
+
+
+def _question(field: Mapping[str, Any]) -> str:
+    return str(field.get("question") or field.get("label") or field.get("field_id") or "")
 
 
 def build_review_queue(
@@ -100,10 +104,15 @@ def build_review_queue(
         }
         consent_fields = [field for field in fields if str(field.get("state")) in {"held", "held_for_approval"} and (
             str(field.get("slot") or "").casefold() == "consent" or
-            any(word in (str(field.get("label") or "") + " " + str(field.get("reason") or "")).casefold()
+            any(word in (_question(field) + " " + str(field.get("reason") or "")).casefold()
                 for word in ("consent", "agree", "certify", "privacy", "attest"))
         )]
         gates = list(plan.get("gates") or [])
+        material_holds = list(row.get("material_review_holds") or [])
+        gates.extend("Material review required: " + str(hold.get("requirement") or hold.get("reason_code") or "")
+                     for hold in material_holds)
+        if row.get("actionable") is False and not material_holds:
+            gates.append("Posting review required: " + str(row.get("next_action") or "unknown"))
         account_gate = plan.get("account_gate")
         if not isinstance(account_gate, Mapping) and isinstance(plan.get("gate"), Mapping):
             account_gate = plan.get("gate")
@@ -135,16 +144,17 @@ def build_review_queue(
             "closes": f"closes in {days} days" if days is not None else "no deadline",
             "plan_digest": digest, "counts": counts,
             "unresolved_required_fields": _labels(fields, plan.get("required_unresolved") or []),
-            "consents": [str(field.get("label") or field.get("field_id") or "") for field in consent_fields],
+            "consents": [_question(field) for field in consent_fields],
             "drafted_answers": [{
-                "question": str(field.get("label") or field.get("field_id") or ""),
+                "question": _question(field),
                 "answer": (field.get("suggested_value") or {}).get("value")
                 if isinstance(field.get("suggested_value"), Mapping)
                 else field.get("drafted_value"),
             } for field in drafted],
             "gates": list(dict.fromkeys(str(gate) for gate in gates if gate)),
             "account_gate": dict(account_gate) if isinstance(account_gate, Mapping) else None,
-            "approve_command": command,
+            "material_review_holds": material_holds,
+            "approve_command": "" if material_holds or row.get("actionable") is False else command,
         })
     jobs.sort(key=lambda item: (item["deadline"] is None, item["deadline"] or "", item["employer"].casefold(), item["candidate_id"]))
     return {"schema_version": "applypilot.review-queue.v1", "run_id": run_id, "approval_is_per_job": True,
@@ -153,7 +163,7 @@ def build_review_queue(
 
 def load_review_queue(run_id: str, store: Any, tracker: Any, *, now: datetime | None = None) -> dict[str, Any]:
     """Read the current run's saved plans and drafted application records."""
-    rows = store.shortlist(run_id, limit=100)
+    rows = store.queue(run_id)
     plans: dict[str, Mapping[str, Any]] = {}
     root = store.source_run_dir(run_id) / "copilot"
     for row in rows:

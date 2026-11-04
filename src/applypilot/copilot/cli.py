@@ -371,6 +371,31 @@ def approve(
         Console().print_json(data={**approval, "tracker_projection": refresh_tracker(store)})
 
 
+@copilot_app.command("confirm-materials")
+def confirm_materials(
+    run_id: Annotated[str, typer.Option("--run-id")],
+    candidate: Annotated[str, typer.Option("--candidate")],
+    hold_id: Annotated[str, typer.Option("--hold-id")],
+    packet_digest: Annotated[str, typer.Option("--packet-digest")],
+    material_digest: Annotated[str, typer.Option("--material-digest")],
+    confirm_contents: Annotated[bool, typer.Option("--confirm-contents")] = False,
+) -> None:
+    """Record your review of the exact files and requirement for this job."""
+    if not confirm_contents:
+        raise typer.BadParameter("requires --confirm-contents after reviewing the exact files and material requirement")
+    _bootstrap()
+    from applypilot import config
+    from applypilot.workflow import WorkflowStore
+    from rich.console import Console
+    with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
+        require_tracker_consistency(store)
+        review = store.confirm_material_review(
+            run_id, candidate, hold_id=hold_id, packet_digest=packet_digest,
+            material_digest=material_digest, applicant_confirmed_contents=True,
+        )
+        Console().print_json(data={"material_review": review, "tracker_projection": refresh_tracker(store)})
+
+
 @copilot_app.command("execute")
 def execute(
     approval_id: str = typer.Option(..., "--approval-id"),

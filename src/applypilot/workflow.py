@@ -20,6 +20,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from applypilot.apply.browser_actions import BrowserInterventionPolicy
 from applypilot.identity import attempt_id, canonical_posting_url, posting_id
+from applypilot.workflow_material_review import MaterialReviewMixin
 
 if TYPE_CHECKING:
     from applypilot.tracker.store import ApplicationTracker
@@ -115,7 +116,7 @@ class PostingIdentityConflict(WorkflowError):
         self.posting_ids = tuple(sorted({identity for identity in posting_ids if identity}))
 
 
-class WorkflowStore:
+class WorkflowStore(MaterialReviewMixin):
     """Transactional candidate, approval, and outcome store."""
 
     def __init__(self, path: Path) -> None:
@@ -630,7 +631,7 @@ class WorkflowStore:
             "filled" if row["state"] in {"dry_run_ready", "authorized", "submitting"} else
             "preparing" if row["material_digest"] else "saved"
         )
-        return {
+        payload = {
             "schema_version": "workflow-tracker-v1", "run_id": run_id, "candidate_id": candidate_id,
             "posting_id": row["posting_id"], "employer": row["company"], "role": row["title"],
             "requisition_id": row["requisition_id"], "canonical_url": row["canonical_url"],
@@ -650,6 +651,9 @@ class WorkflowStore:
             "attempts": attempts,
             "identity_conflicts": self._identity_conflicts(row),
         }
+        if self._material_review_epoch(row):
+            payload["material_review_holds"] = self._active_material_review_holds(row)
+        return payload
 
     def _enqueue_tracker(self, run_id: str, candidate_id: str, event_kind: str) -> None:
         from applypilot.tracker.projection import event_digest
@@ -835,6 +839,7 @@ class WorkflowStore:
             raise WorkflowError("approval is not active for a new attempt")
         row = self._candidate(approval["run_id"], candidate_id)
         self._require_actionable_posting(row)
+        self._require_material_review_epoch(row, json.loads(approval["bindings_json"]).get(candidate_id) or {})
         identity = attempt_id(run_id=row["run_id"], candidate_id=candidate_id, approval_id=approval_id)
         with self.connection:
             updated = self.connection.execute(
@@ -1302,8 +1307,14 @@ class WorkflowStore:
             if actionable:
                 next_action = "reconcile_posting_identity"
             actionable = False
+        material_holds = self._active_material_review_holds(row)
+        if material_holds:
+            if actionable:
+                next_action = "review_material_requirements"
+            actionable = False
         return {"deadline": asdict(deadline), "deadline_label": deadline.label(),
-                "next_action": next_action, "actionable": actionable}
+                "next_action": next_action, "actionable": actionable,
+                "material_review_holds": material_holds}
 
     def _require_actionable_posting(self, row: sqlite3.Row) -> None:
         self._require_reconciled_identity(row)
@@ -1699,6 +1710,7 @@ class WorkflowStore:
                 "form_fact_digest": form_fact_digest,
                 "fact_snapshot_path": str(fact_snapshot_path),
                 "copilot_plan_digest": copilot_digest,
+                "material_review_epoch": self._material_review_epoch(row),
             }
         issued = datetime.now(timezone.utc)
         approval_id = "approval-" + secrets.token_hex(12)
@@ -1823,6 +1835,7 @@ class WorkflowStore:
                     f"candidate {candidate_id} already has legacy submission state {legacy_outcome}"
                 )
             binding = bindings.get(candidate_id) or {}
+            self._require_material_review_epoch(row, binding)
             if binding.get("copilot_plan_digest", "") != self._copilot_plan_digest(run_id, candidate_id, form_fact_digest):
                 raise WorkflowError("approved form plan changed after review")
             if (
