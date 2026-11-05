@@ -25,6 +25,7 @@ from applypilot.autofill.application_scope import embedded_application_scope
 from applypilot.autofill.engine import _READ_SCRIPT
 from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill.job_context import page_job_location
+from applypilot.autofill.verified_choice import VerifiedChoice
 from applypilot.copilot.groups import (
     SANCTIONS_FOLLOW_UP_REASON,
     SANCTIONS_PARENT_REASON,
@@ -1125,6 +1126,8 @@ class FormAssistant:
             attempted = set()
             review_after_attempt: dict[str, str] = {}
             claims = []
+            choice_proofs: dict[str, tuple[VerifiedChoice, FieldProposal]] = {}
+            retained_choices: dict[str, FieldProposal] = {}
             pending_uploads: dict[str, tuple[FieldState, Any, FieldProposal]] = {}
             plan = None
             entered_step = False
@@ -1225,8 +1228,18 @@ class FormAssistant:
                     # a pre-ticked box is still unticked.
                     continue
                 else:
+                    choice_proof = None
+                    if field.control_type == "custom-dropdown":
+                        original_proposal = next(item for item in plan.fields if item.field_id == field.field_id)
+                        if original_proposal.reason == "exact-context user-approved answer":
+                            choice_proof = VerifiedChoice.observe(engine, field, value)
                     action = engine._write(field, value)
                     actions.append(action)
+                    if choice_proof is not None:
+                        if action.status == FieldStatus.FILLED:
+                            choice_proofs[field.field_id] = (choice_proof, original_proposal)
+                        else:
+                            choice_proof.close()
                     if action.status == FieldStatus.SKIPPED:
                         continue
                     if action.status == FieldStatus.NEEDS_REVIEW:
@@ -1274,6 +1287,17 @@ class FormAssistant:
                         audit = FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected)
                     else:
                         audit = engine.verify(current, expected)
+                        retained = choice_proofs.get(old.field_id)
+                        if audit.status == FieldStatus.FILLED and retained is not None:
+                            proof, approved = retained
+                            saved = self.answer_bank.lookup(approved.field_id, approved.label,
+                                                          context_key=approved.answer_context_key,
+                                                          choices=approved.options)
+                            if (not proof.current(engine, current) or saved is None or saved.value != expected):
+                                audit = FieldAction(current, FieldStatus.FAILED,
+                                                    "approved_choice_context_changed_after_write", expected)
+                            elif not current.nearby_text.strip():
+                                retained_choices[old.field_id] = approved
                         if audit.status == FieldStatus.FILLED:
                             done_on_step.add((old.frame_index, old.stable_key or old.field_id))
                             if old.field_id in pending_uploads:
@@ -1283,10 +1307,21 @@ class FormAssistant:
                                 filled_claims.append(asdict(audit))
                     audit = audits.add(engine, audit)
                     if audit.status != FieldStatus.FILLED:
+                        if old.field_id in choice_proofs:
+                            retained_choices.pop(old.field_id, None)
+                            review_after_attempt[old.field_id] = audit.reason
                         actions.append(audit)
                         blocked = blocked or "write_verification_requires_review"
+            for proof, _approved in choice_proofs.values():
+                proof.close()
             if plan is not None:
                 current = {proposal.field_id: proposal for proposal in plan.fields}
+                for identifier, approved in retained_choices.items():
+                    proposal = current.get(identifier)
+                    if (proposal is not None and proposal.state == "needs_review" and not proposal.context_text.strip()
+                            and proposal.reason in {"no confirmed profile mapping", "async_options"}
+                            and proposal.label == approved.label and proposal.options in {(), approved.options}):
+                        current[identifier] = approved
                 for identifier, (_old, _expected, proposal) in pending_uploads.items():
                     # Preserve real, observed upload failures even when the
                     # provider removes its input from subsequent discovery.
