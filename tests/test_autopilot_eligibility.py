@@ -1,0 +1,101 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Pure eligibility regressions with fictional applicant availability."""
+from datetime import date
+
+import pytest
+
+from applypilot.autopilot.eligibility import availability_reason
+
+
+SPRING = "Software Engineer Intern/Co-op - Spring 2027"
+SUMMER = "Software Engineer Intern/Co-op - Summer 2027"
+UNDATED = "Software Engineer Intern/Co-op"
+START = date(2027, 5, 9)
+END = date(2027, 8, 19)
+OUTSIDE = "role_outside_confirmed_availability"
+
+
+def _reason(title: str, description: str = "", *, start: date | None = START, end: date | None = END) -> str | None:
+    return availability_reason(title=title, description=description, available_start=start, available_end=end)
+
+
+@pytest.mark.parametrize("title", [
+    SPRING,
+    "Software Engineer Intern (Spring 2027)",
+    "Spring 2027 Software Engineer Co-op",
+    "Software Engineer Intern Spring 2027",
+    "Software Engineer Intern - Fall 2028",
+])
+def test_single_internship_term_outside_confirmed_months_is_held(title):
+    assert _reason(title) == OUTSIDE
+
+
+@pytest.mark.parametrize("title", [
+    SUMMER,
+    UNDATED,
+    "Software Engineer Intern - Fall 2027",
+    "Software Engineer Intern - Spring/Summer 2027",
+    "Software Engineer Intern - Spring 2027 or Summer 2027",
+    "Software Engineer Intern - Spring 2027/2028",
+    "Spring 2027-28 Software Engineer Intern",
+    "Spring 2027 through ’28 Software Engineer Intern",
+    "Software Engineer Intern - Winter 2027",
+    "Software Engineer Intern (Class of Spring 2027)",
+    "Spring 2027 Class Software Engineer Intern",
+    "Graduation Spring 2027 - Software Engineer Intern",
+    "Software Engineer Intern - Spring Boot 2027",
+    "Java Spring 2027 Engineer Intern",
+    "Engineer, Spring 2027 Operations",
+    "Software Engineer - Spring 2027",
+    "Coop Solutions Engineer - Spring 2027",
+])
+def test_compatible_ambiguous_or_undated_role_is_not_held(title):
+    assert _reason(title) is None
+
+
+@pytest.mark.parametrize("description", [
+    "Internship start date: 2027-05-08",
+    "Co-op start date: September 1, 2027",
+    "Internship end date: August 20, 2027",
+    "Internship program dates: May 9, 2027 – August 20, 2027",
+    "Work term date range: 2027-05-08 to 2027-08-19",
+    "Job schedule: 2027-05-09 through 2027-08-20",
+    "Internship schedule:\n- Start date: May 9, 2027\n- End date: August 20, 2027",
+    "Start date: 2027-09-01",
+])
+def test_authoritative_precise_boundary_outside_available_days_is_held(description):
+    assert _reason(SUMMER, description) == OUTSIDE
+
+
+def test_authoritative_start_can_override_inferred_season_and_bounds_are_inclusive():
+    assert _reason(SPRING, "Internship dates: 2027-05-09 - 2027-08-19") is None
+
+
+def test_end_inside_bounds_does_not_disprove_an_incompatible_inferred_start():
+    assert _reason(SPRING, "Internship end date: 2027-08-19") == OUTSIDE
+
+
+@pytest.mark.parametrize("description", [
+    "Graduation date: 2028-05-15\nApply by September 1, 2027",
+    "Applications schedule:\nStart date: 2027-02-01\nEnd date: 2027-04-01",
+    "We expect candidates who can start in September 2027.",
+    "Internship start date: 09/01/2027",
+    "Internship start date: September 1, 2027 or July 1, 2027",
+    "Internship start date: February 29, 2027",
+    "Internship start date: 2027-09-01\nInternship start date: 2027-06-01",
+    "Internship dates: 2027-09-01 to 2027-08-01",
+])
+def test_unrelated_invalid_and_conflicting_description_dates_are_ignored(description):
+    assert _reason(UNDATED, description) is None
+
+
+def test_one_confirmed_bound_is_sufficient_when_it_decides_eligibility():
+    assert _reason(SPRING, end=None) == OUTSIDE
+    assert _reason(SPRING, start=None) is None
+    assert _reason(UNDATED, "Internship end date: 2027-08-20", start=None) == OUTSIDE
+    assert _reason(SPRING, start=None, end=None) is None
+
+
+def test_noninternship_is_outside_rule_even_with_explicit_dates():
+    assert _reason("Software Engineer", "Role start date: 2027-09-01") is None
