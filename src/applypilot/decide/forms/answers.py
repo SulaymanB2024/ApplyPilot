@@ -12,7 +12,7 @@ from typing import Any, Mapping
 
 from .classifier import FieldClassifier, FieldControl, rules_baseline
 from .education_eligibility import resolve_education_eligibility
-from .screening_facts import job_country, resolve_screening_fact
+from .screening_facts import job_country, references_selected_country, resolve_screening_fact, selected_country_code
 
 
 class AnswerState(StrEnum):
@@ -96,6 +96,12 @@ _BENIGN_ALTERNATIVES = re.compile(
     r"\b(?:role|position|job) is (?:located )?in [a-z .,]{2,40} and i am willing\b|\btraveling to or working in\b"
 )
 
+_SELECTED_COUNTRY_AUTHORIZATION = re.compile(
+    r"(?:are you (?:legally )?authori[sz]ed to work|do you have (?:the )?right to work) in "
+    r"(?:that country|(?:the|your) (?:selected|chosen) country|"
+    r"the country (?:you (?:selected|chose|entered|indicated)|selected|chosen)(?: above| earlier)?)\s*[?*.✱]*"
+)
+
 
 def _without_benign_alternatives(label: str) -> str:
     label = re.sub(r"\b((?:worked|been (?:\w+ )?employed|consulted|interned) (?:for|at|by|with))\s+[^?]*", r"\1 them", label)
@@ -112,12 +118,15 @@ def answer_screening_question(
     job_location: str | None = None,
     job_description: str = "",
     native_question: str | None = None,
+    selected_country: str | None = None,
 ) -> AnswerDecision:
     """Answer known affirmative meanings; novel/compound/negated wording abstains.
 
     ProfileV2 owns the schema. Selected legacy paths are accepted explicitly;
     missing future sponsorship or country scope is never silently filled from a
     broader fact. Model probabilities never authorize screening facts.
+
+    ``selected_country`` is the exact approved country choice verified on the same native form.
     """
     prediction = rules_baseline(control)
     rule_matched = prediction.slot != "unknown"
@@ -128,6 +137,31 @@ def answer_screening_question(
 
     def review(reason: str) -> AnswerDecision:
         return AnswerDecision(AnswerState.NEEDS_REVIEW, slot, None, prediction.confidence, reason)
+
+    native_label = label if native_question is None else " ".join(native_question.lower().split())
+    if references_selected_country(label) or references_selected_country(native_label):
+        if native_label != label or not _SELECTED_COUNTRY_AUTHORIZATION.fullmatch(label):
+            return review("selected-country wording requires a separately scoped fact")
+        slot = "screening.work_authorization"
+        country = selected_country_code(selected_country) if selected_country is not None else None
+        if country is None:
+            return review("selected country is not verified and supported")
+        fact_paths = ("work_authorization.authorized", "work_authorization.countries")
+        pending = profile.get("review_required") or ()
+        if any(path == flag or path.startswith(flag + ".") or flag.startswith(path + ".")
+               for flag in pending if isinstance(flag, str) for path in fact_paths):
+            return review("authorization facts have not been reviewed")
+        authorized, countries = (_get(profile, path) for path in fact_paths)
+        if not isinstance(authorized, bool) or not isinstance(countries, list) or not countries:
+            return review("explicit authorization and authorized country list are required")
+        known = {selected_country_code(item) for item in countries}
+        if None in known:
+            return review("authorized country list contains an unsupported country")
+        offered = {option.strip().casefold(): option for option in control.options}
+        if len(control.options) != 2 or set(offered) != {"yes", "no"}:
+            return review("selected-country authorization needs exact Yes and No options")
+        value = offered["yes" if authorized and country in known else "no"]
+        return AnswerDecision(AnswerState.FILLED, slot, value, 1.0, "explicit reviewed authorization for the selected country")
 
     eligibility = resolve_education_eligibility(
         control.label if native_question is None else native_question, profile, job_description=job_description,
@@ -169,7 +203,7 @@ def answer_screening_question(
         if re.search(r"\b(permanent(?:ly)?|unrestricted|indefinite)\b", label):
             return review("permanent or unrestricted authorization requires a separately scoped fact")
         application_scope = bool(re.search(
-            r"country.*(?:job|role|position|based|locat|appl)|country (?:where|in which|for which)|that country"
+            r"country.*(?:job|role|position|based|locat|appl)|country (?:where|in which|for which)"
             r"|\b(?:stated|specified|listed|posted) location\b|\blocation of (?:this|the) (?:role|job|position)\b",
             label,
         ))

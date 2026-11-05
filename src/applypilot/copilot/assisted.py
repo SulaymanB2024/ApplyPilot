@@ -24,9 +24,12 @@ from typing import Any, Callable
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
 from applypilot.decide.forms.education_eligibility import is_level_specific_enrollment_question
 from applypilot.decide.forms.eeo import eeo_category
+from applypilot.decide.forms.screening_facts import references_selected_country
 from applypilot.profile_v2 import ProfileV2
 from applypilot.profile_v2.models import EEOPreferenceValue
 from applypilot.us_states import US_STATES
+
+from .groups import work_country_intent
 
 VERIFIED, DERIVED, DRAFTED, DEFAULT, ASK = 1, 2, 3, 4, 5
 
@@ -259,6 +262,9 @@ class AssistedPolicy:
                 fields.append(proposal)  # tiered with its group below
                 continue
             question = (proposal.label or "").strip()
+            if references_selected_country(question) or work_country_intent(question):
+                fields.append(proposal)
+                continue
             conditional = (proposal.reason or "").startswith("conditional follow-up")
             derived = None if proposal.control_type == "file" or conditional else self._derive(question, proposal, profile, job)
             if derived is not None:

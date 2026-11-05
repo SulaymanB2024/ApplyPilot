@@ -29,6 +29,7 @@ from applypilot.us_states import US_STATES as _US_STATES
 
 if TYPE_CHECKING:
     from .conditional_explanation import ConditionalExplanation
+    from .country_authorization import CountryAuthorization
     from .verified_choice import VerifiedChoice
 
 # The only buttons navigation may press: a step's own non-submitting Next (type=button only).
@@ -603,8 +604,17 @@ class AutofillEngine:
         return self._frame_bindings.validate_resolution(field, frame)
 
     def _write(self, field: FieldState, value: Any, *, conditional: ConditionalExplanation | None = None,
-               choice: VerifiedChoice | None = None) -> FieldAction:
+               choice: VerifiedChoice | None = None,
+               country_authorization: CountryAuthorization | None = None) -> FieldAction:
         try:
+            from applypilot.decide.forms.screening_facts import references_selected_country
+
+            if country_authorization is not None and field.control_type != "button-choice":
+                return FieldAction(field, FieldStatus.NEEDS_REVIEW, "unsupported_country_authorization_control", value)
+            if country_authorization is None and (
+                references_selected_country(field.label) or references_selected_country(field.section_heading)
+            ):
+                return FieldAction(field, FieldStatus.NEEDS_REVIEW, "selected_work_country_not_verified", value)
             if conditional is not None and field.control_type not in {"text", "textarea"}:
                 return FieldAction(field, FieldStatus.NEEDS_REVIEW, "unsupported_conditional_control", value)
             if choice is not None and field.control_type != "custom-dropdown":
@@ -621,7 +631,7 @@ class AutofillEngine:
             if native_date is not None:
                 return native_date
             if adapter is not None:
-                action = adapter.write(self, field, value) if conditional is None else None
+                action = adapter.write(self, field, value) if conditional is None and country_authorization is None else None
                 if action is not None:
                     return action
                 # A gate can yield to navigation even when this control falls
@@ -696,18 +706,24 @@ class AutofillEngine:
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_selection_not_committed", expected=value, observed=observed)
             elif field.control_type == "button-choice":
                 self._scroll_to_field(frame, field.selector)
-                control = self._locator(frame, field.selector)
-                buttons = control.get_by_role("button", name=str(value), exact=True)
-                visible = [buttons.nth(index) for index in range(buttons.count())
-                           if buttons.nth(index).is_visible()]
-                if len(visible) != 1 or not visible[0].evaluate(
-                    "el => el.getAttribute('type') === 'button' || !el.form"
-                ):
-                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "choice_button_could_submit_or_is_ambiguous")
-                visible[0].click()
+                if country_authorization is not None:
+                    if not country_authorization.select(self._frame(field), field, value):
+                        return FieldAction(field, FieldStatus.NEEDS_REVIEW, "selected_work_country_not_verified", value)
+                else:
+                    control = self._locator(frame, field.selector)
+                    buttons = control.get_by_role("button", name=str(value), exact=True)
+                    visible = [buttons.nth(index) for index in range(buttons.count())
+                               if buttons.nth(index).is_visible()]
+                    if len(visible) != 1 or not visible[0].evaluate(
+                        "el => el.getAttribute('type') === 'button' || !el.form"
+                    ):
+                        return FieldAction(field, FieldStatus.NEEDS_REVIEW, "choice_button_could_submit_or_is_ambiguous")
+                    visible[0].click()
                 self._await_native_render(frame)
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed, ok = result.get("value"), result.get("found") and self._equal(field, value, result.get("value"))
+                if country_authorization is not None and not country_authorization.current(self, field):
+                    return FieldAction(field, FieldStatus.FAILED, "selected_work_country_changed_after_write", value, observed)
             elif field.control_type == "custom-dropdown":
                 if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "single_select_requires_scalar", expected=value)

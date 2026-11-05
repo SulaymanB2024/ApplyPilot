@@ -34,7 +34,7 @@ _RESIDENCE = re.compile(r"\b(?:reside|residence|currently live|based in)\b", re.
 # work countries for this job. Exact reviewed answers still resolve normally.
 _WORK_COUNTRY_INTENT = re.compile(
     r"\b(?:anticipat\w*\s+(?:\w+\s+){0,3}work\w*|"
-    r"(?:plan\w*|intend\w*|expect\w*|want\w*|prefer\w*|wish\w*)\s+(?:(?:to|on)\s+)?work\w*|"
+    r"(?:plan\w*|intend\w*|expect\w*|want\w*|prefer\w*|wish\w*|seek\w*)\s+(?:(?:to|on)\s+)?work\w*|"
     r"would\s+(?:you\s+)?(?:like\s+to\s+)?work\w*)\b", re.I,
 )
 _COUNTRY_AUTHORIZATION = re.compile(r"\b(?:authori[sz]\w*|right to work|allowed to work|permitted to work|can work)\b", re.I)

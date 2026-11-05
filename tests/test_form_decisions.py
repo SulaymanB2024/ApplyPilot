@@ -13,6 +13,11 @@ from applypilot.decide.forms import (
     answer_screening_question,
     rules_baseline,
 )
+from applypilot.decide.forms.screening_facts import (
+    references_selected_country,
+    resolve_screening_fact,
+    selected_country_code,
+)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "public_ats_forms_30.json"
 
@@ -92,6 +97,79 @@ def test_missing_sensitive_or_novel_answer_needs_review() -> None:
     novel = answer_screening_question(FieldControl(label="What is your race?"), {})
     assert missing.state is AnswerState.NEEDS_REVIEW and missing.value is None
     assert novel.state is AnswerState.NEEDS_REVIEW and novel.value is None
+
+
+def test_authorization_uses_the_selected_country_even_when_job_country_differs() -> None:
+    control = FieldControl(label="Are you legally authorized to work in that country?",
+                           control_type="button-choice", options=("Yes", "No"))
+    profile = {"work_authorization": {"authorized": True, "countries": ["US"]}}
+    for selected, location, expected in (
+        ("United States", "Toronto, Canada", "Yes"),
+        ("CA", "Remote — United States", "No"),
+    ):
+        decision = answer_screening_question(control, profile, job_location=location, selected_country=selected)
+        assert (decision.state, decision.value) == (AnswerState.FILLED, expected)
+
+    # When the parent drifts, the caller drops its binding. The job still has a country.
+    drifted = answer_screening_question(control, profile, job_location="Remote — United States")
+    assert (drifted.state, drifted.value) == (AnswerState.NEEDS_REVIEW, None)
+
+
+def test_selected_country_authorization_holds_without_exact_reviewed_evidence() -> None:
+    question = "Are you authorized to work in the country you selected above?"
+    control = FieldControl(label=question, control_type="button-choice", options=("Yes", "No"))
+    profile = {"work_authorization": {"authorized": True, "countries": ["US"]}}
+    assert selected_country_code(" United States of America ") == "US"
+    for label in ("Other", "America", "United States or Canada", "Canada (remote)"):
+        assert selected_country_code(label) is None
+        decision = answer_screening_question(control, profile, selected_country=label)
+        assert (decision.state, decision.value) == (AnswerState.NEEDS_REVIEW, None)
+
+    for incomplete in (
+        {"work_authorization": {"authorized": True}},
+        {"work_authorization": {"countries": ["US"]}},
+        {"work_authorization": {"authorized": True, "countries": ["US or Canada"]}},
+        {**profile, "review_required": ["work_authorization.countries.0"]},
+    ):
+        decision = answer_screening_question(control, incomplete, selected_country="US")
+        assert (decision.state, decision.value) == (AnswerState.NEEDS_REVIEW, None)
+
+    for unsafe in (
+        FieldControl(label="Are you permanently authorized to work in that country?", options=("Yes", "No")),
+        FieldControl(label="Are you not authorized to work in that country?", options=("Yes", "No")),
+        FieldControl(label=question, options=("Yes", "YES", "No")),
+    ):
+        decision = answer_screening_question(unsafe, profile, selected_country="US")
+        assert (decision.state, decision.value) == (AnswerState.NEEDS_REVIEW, None)
+
+
+def test_only_selected_country_authorization_uses_the_new_scope() -> None:
+    profile = {
+        "work_authorization": {"authorized": True, "countries": ["US"]},
+        "sponsorship": {"requires_now": False, "requires_future": False},
+        "screening": {"citizenships": ["United States"]},
+    }
+    options = ("Yes", "No")
+    for label in (
+        "Will you require visa sponsorship in the country selected above?",
+        "Are you a citizen of that country?",
+        "Do you require a visa there?",
+    ):
+        assert references_selected_country(label)
+        direct = resolve_screening_fact(label, options, profile, job_location="United States")
+        assert direct.matched and direct.value is None
+        decision = answer_screening_question(FieldControl(label=label, options=options), profile,
+                                             job_location="United States", selected_country="US")
+        assert (decision.state, decision.value) == (AnswerState.NEEDS_REVIEW, None)
+
+    for label in (
+        "Are you legally authorized to work in Canada?",
+        "Are you legally authorized to work in the country where this job is located?",
+    ):
+        assert not references_selected_country(label)
+        decision = answer_screening_question(FieldControl(label=label, options=options), profile,
+                                             job_location="Toronto, Canada", selected_country="US")
+        assert (decision.state, decision.value) == (AnswerState.FILLED, "No")
 
 
 def test_start_date_keeps_iso_for_a_date_input_and_follows_a_stated_format() -> None:

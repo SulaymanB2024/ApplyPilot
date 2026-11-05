@@ -43,6 +43,39 @@ _COUNTRIES = {
 }
 
 
+_COUNTRY_SCOPE = r"(?:countr(?:y|ies)|locations?|jurisdictions?)"
+_COUNTRY_FACT = re.compile(
+    r"\b(?:authori[sz]\w*|eligib\w*|right to work|work permit|sponsor\w*|visa|citizen\w*|permanent resid\w*)\b",
+    re.I,
+)
+_SELECTED_COUNTRY_REFERENCE = re.compile(
+    rf"\b(?:that|this|those|these|the same|selected|chosen) {_COUNTRY_SCOPE}\b"
+    rf"|\b{_COUNTRY_SCOPE}(?:\(s\))? (?:(?:where|in which) )?(?:you (?:have )?(?:previously )?)?"
+    r"(?:selected|chose|chosen|picked|entered|provided|indicated)\b"
+    rf"|\b(?:previous|prior|preceding|earlier|above) (?:response|answer|selection|choice|dropdown|{_COUNTRY_SCOPE})\b"
+    r"|\b(?:work|employed|employment|visa|sponsor(?:ship)?) (?:in )?there\b",
+    re.I,
+)
+
+
+def references_selected_country(question: str) -> bool:
+    """Recognize references that need a separately established country scope."""
+    text = " ".join(question.split())
+    return bool(_COUNTRY_FACT.search(text) and _SELECTED_COUNTRY_REFERENCE.search(text))
+
+
+def selected_country_code(label: str) -> str | None:
+    """Resolve only an exact supported country name or code from a choice."""
+    if not isinstance(label, str):
+        return None
+    name = " ".join(label.casefold().split())
+    for code, aliases in _COUNTRIES.items():
+        if name in (code.casefold(), aliases[0]):
+            return code
+    return {"united states of america": "US", "u.s.": "US", "usa": "US", "u.s.a.": "US",
+            "uk": "GB", "u.k.": "GB"}.get(name)
+
+
 def _country(value: str) -> str | None:
     normalized = re.sub(r"[^a-z0-9]+", " ", value.casefold()).strip()
     for code, aliases in _COUNTRIES.items():
@@ -129,6 +162,8 @@ def resolve_screening_fact(
     """
     text = " ".join(question.split())
     lower = text.casefold()
+    if references_selected_country(text):
+        return ScreeningFactResolution(True, reason="selected-country wording requires a separately scoped fact")
 
     residence_kind = None
     if re.search(r"\b(?:permanent resident|permanent residency)\b", lower):

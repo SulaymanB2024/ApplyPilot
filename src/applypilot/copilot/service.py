@@ -24,6 +24,7 @@ from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.autofill.application_scope import embedded_application_scope
 from applypilot.autofill.conditional_explanation import ConditionalExplanation
+from applypilot.autofill.country_authorization import CountryAuthorization
 from applypilot.autofill.engine import _READ_SCRIPT
 from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill.job_context import page_job_location
@@ -39,6 +40,7 @@ from applypilot.decide import decide
 from applypilot.decide.forms import FieldClassifier, FieldControl, answer_screening_question, rules_baseline
 from applypilot.decide.forms.classifier import requests_code_sample, requests_completed_institution
 from applypilot.decide.forms.eeo import choose_eeo_option, eeo_category
+from applypilot.decide.forms.screening_facts import references_selected_country, selected_country_code
 from applypilot.profile_v2 import (
     DocumentVariant,
     JobDocumentContext,
@@ -286,6 +288,26 @@ def _profile_value(profile: ProfileV2, slot: str) -> Any:
 
 
 _ABOUT_A_LOCATION = re.compile(r"\b(?:authori[sz]ed|sponsor\w*|eligib\w*|willing|open to|relocat\w*|previous (?:response|answer)|you selected)\b", re.I)
+_OTHER_COUNTRY_DETAIL = re.compile(r"""^\s*if you (?:selected|chose) ["“']?other\b""", re.I)
+
+
+def _country_followup(fields: list[FieldState], parent: FieldState) -> tuple[FieldState, FieldState | None] | None:
+    """Find one adjacent country-dependent question, optionally after Other details."""
+    if (parent.control_type not in {"custom-dropdown", "select", "select-one"}
+            or not work_country_intent(parent.label)):
+        return None
+    start = fields.index(parent) + 1
+    following = fields[start:start + 2]
+    intermediate = None
+    if (following and following[0].control_type in {"text", "textarea"} and not following[0].required
+            and _OTHER_COUNTRY_DETAIL.search(following[0].label)):
+        intermediate = following.pop(0)
+    if (following and following[0].control_type == "button-choice"
+            and references_selected_country(following[0].label)):
+        return following[0], intermediate
+    return None
+
+
 # A school typeahead ("Please select your current school") shares the location markup.
 _NAMES_A_SCHOOL = re.compile(r"\b(?:school|university|college|institution)\b", re.I)
 _OPTIONAL_PORTFOLIO_LINK = re.compile(
@@ -616,6 +638,8 @@ class FormAssistant:
             elif (proposal.state == "needs_review" and not field.history_group
                   and proposal.reason not in {"excluded_by_settings", "outside_application_surface",
                                               "ambiguous_application_surfaces"}
+                  and not references_selected_country(proposal.label)
+                  and not work_country_intent(proposal.label)
                   and not requests_code_sample(proposal.label)
                   and not proposal.reason.startswith("job-specific submission")):
                 answer = propose_autonomous_response(
@@ -655,10 +679,16 @@ class FormAssistant:
         return replace(plan, fields=tuple(resolved),
                        holds=tuple(hold for hold in plan.holds if hold.field_id not in released_holds))
 
+    def _country_approval_current(self, proof: CountryAuthorization, approved: FieldProposal) -> bool:
+        saved = self.answer_bank.lookup(approved.field_id, approved.label,
+                                        context_key=approved.answer_context_key, choices=approved.options)
+        return saved is not None and saved.value == proof.country
+
     def plan(
         self, fields: Iterable[FieldState], profile: ProfileV2, job: JobContext,
         *, source_fact_digest: str = "", documents: Iterable[DocumentVariant] = (),
         _conditional_parents: Mapping[str, tuple[str, ...]] | None = None,
+        _selected_countries: Mapping[str, str] | None = None,
     ) -> FormPlan:
         original_profile = profile
         response_policy = self._response_policy()
@@ -763,10 +793,12 @@ class FormAssistant:
             job_specific_submission = bool(
                 field.control_type in {"text", "url"} and _JOB_SPECIFIC_SUBMISSION.search(reviewed_text)
             )
+            native_question = field.section_heading if grouped and field.section_heading else field.label
+            dependent_country = references_selected_country(native_question)
+            selected_country = (_selected_countries or {}).get(field.field_id)
             screening_answer = answer_screening_question(
                 control, profile_data, classifier=self.classifier, job_location=job.location,
-                job_description=job.description,
-                native_question=field.section_heading if grouped and field.section_heading else field.label,
+                job_description=job.description, native_question=native_question, selected_country=selected_country,
             )
             # Provider suggestions do not exist during planning.  A complete,
             # reviewed profile location authorizes typing only; the engine must
@@ -1049,6 +1081,13 @@ class FormAssistant:
             # Keep them in review even if broad link classification matched.
             if job_specific_submission:
                 value, state, reason = None, "needs_review", "job-specific submission requires an explicit answer"
+            if dependent_country and state != "held_for_approval":
+                slot, confidence = screening_answer.slot, screening_answer.confidence
+                verified = (field.control_type == "button-choice" and selected_country is not None
+                            and screening_answer.state == "filled" and not legal_match and not job_specific_submission)
+                state, value = ("ready", screening_answer.value) if verified else ("needs_review", None)
+                reason = screening_answer.reason if verified else "selected work country needs verified native selection"
+                source_fact_ids = ("work_authorization.authorized", "work_authorization.countries") if verified else ()
             category = _field_category(slot, reviewed_text, field.control_type)
             question_key = field.stable_key or field.field_id
             exact_keys = {field.field_id, question_key, answer_binding}
@@ -1143,6 +1182,7 @@ class FormAssistant:
             retained_choices: dict[str, FieldProposal] = {}
             conditional_proofs: dict[str, ConditionalExplanation | None] = {}
             written_conditionals: dict[str, ConditionalExplanation] = {}
+            country_proofs: dict[str, tuple[CountryAuthorization, FieldProposal]] = {}
             pending_uploads: dict[str, tuple[FieldState, Any, FieldProposal]] = {}
             plan = None
             entered_step = False
@@ -1230,6 +1270,14 @@ class FormAssistant:
                                     and (ids := proof.verified_parent_ids(engine, child, claims))):
                                 parents[child.field_id] = ids
                 conditional_context = {"_conditional_parents": parents} if parents else {}
+                selected_countries = {}
+                for field in fields:
+                    if (binding := country_proofs.get(field.field_id)) is not None:
+                        proof, approved = binding
+                        if self._country_approval_current(proof, approved) and proof.current(engine, field):
+                            selected_countries[field.field_id] = proof.country
+                if selected_countries:
+                    conditional_context["_selected_countries"] = selected_countries
                 plan = self.plan(fields, profile, job, documents=document_variants, **conditional_context)
                 ready = {f.field_id: f.value for f in plan.fields if f.state == "ready"}
                 if approval is not None and not options.dry_run:
@@ -1260,6 +1308,15 @@ class FormAssistant:
                     continue
                 else:
                     original_proposal = next(item for item in plan.fields if item.field_id == field.field_id)
+                    country_parent = None
+                    if (original_proposal.reason == "exact-context user-approved answer"
+                            and isinstance(value, str) and selected_country_code(value) is not None
+                            and (dependent := _country_followup(fields, field)) is not None):
+                        child, intermediate = dependent
+                        country_parent = CountryAuthorization.observe(engine, field, child, intermediate, value)
+                    country_binding = country_proofs.get(field.field_id)
+                    guarded_country = (references_selected_country(field.label)
+                                       or references_selected_country(field.section_heading))
                     choice_proof = None
                     conditional_parent = (isinstance(value, str) and value.casefold() == "no"
                                           and any(proof is not None and field in proof.parents
@@ -1274,6 +1331,14 @@ class FormAssistant:
                     conditional = conditional_proofs.get(field.field_id) if original_proposal.conditional_parent_ids else None
                     if guarded_choice and choice_proof is None:
                         action = FieldAction(field, FieldStatus.NEEDS_REVIEW, "approved_choice_native_widget_unproven", value)
+                    elif guarded_country:
+                        if (country_binding is None
+                                or selected_countries.get(field.field_id) != country_binding[0].country
+                                or original_proposal.state != "ready" or original_proposal.value != value
+                                or not self._country_approval_current(*country_binding)):
+                            action = FieldAction(field, FieldStatus.NEEDS_REVIEW, "selected_work_country_not_verified", value)
+                        else:
+                            action = engine._write(field, value, country_authorization=country_binding[0])
                     elif guarded_conditional or original_proposal.conditional_parent_ids:
                         if (conditional is None or not original_proposal.conditional_parent_ids
                                 or parents.get(field.field_id) != original_proposal.conditional_parent_ids):
@@ -1296,7 +1361,13 @@ class FormAssistant:
                             choice_proofs[field.field_id] = (choice_proof, original_proposal)
                         else:
                             choice_proof.close()
-                    if (guarded_choice or guarded_conditional or original_proposal.conditional_parent_ids) and action.status != FieldStatus.FILLED:
+                    if country_parent is not None:
+                        if action.status == FieldStatus.FILLED and country_parent.current(engine, country_parent.child):
+                            country_proofs[country_parent.child.field_id] = (country_parent, original_proposal)
+                        else:
+                            country_parent.close()
+                    if (guarded_choice or guarded_country or guarded_conditional
+                            or original_proposal.conditional_parent_ids) and action.status != FieldStatus.FILLED:
                         review_after_attempt[field.field_id] = action.reason
                         blocked = "write_verification_requires_review"
                         break
@@ -1347,6 +1418,17 @@ class FormAssistant:
                         audit = FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected)
                     else:
                         audit = engine.verify(current, expected)
+                        country_binding = country_proofs.get(old.field_id)
+                        if audit.status == FieldStatus.FILLED and country_binding is not None:
+                            proof, approved = country_binding
+                            if not proof.current(engine, current) or not self._country_approval_current(proof, approved):
+                                audit = FieldAction(current, FieldStatus.FAILED,
+                                                    "selected_work_country_changed_after_write", expected)
+                        if audit.status == FieldStatus.FILLED:
+                            for proof, approved in country_proofs.values():
+                                if (proof.parent.field_id == old.field_id and self._country_approval_current(proof, approved)
+                                        and proof.current(engine, proof.child)):
+                                    retained_choices[old.field_id] = approved
                         dependency = written_conditionals.get(old.field_id)
                         if (audit.status == FieldStatus.FILLED and dependency is not None
                                 and not dependency.current(engine, current, expected=expected)):
@@ -1373,7 +1455,7 @@ class FormAssistant:
                                 filled_claims.append(asdict(audit))
                     audit = audits.add(engine, audit)
                     if audit.status != FieldStatus.FILLED:
-                        if old.field_id in choice_proofs or old.field_id in written_conditionals:
+                        if old.field_id in choice_proofs or old.field_id in written_conditionals or old.field_id in country_proofs:
                             retained_choices.pop(old.field_id, None)
                             review_after_attempt[old.field_id] = audit.reason
                         actions.append(audit)
@@ -1383,13 +1465,17 @@ class FormAssistant:
             for proof in conditional_proofs.values():
                 if proof is not None:
                     proof.close()
+            for proof, _approved in country_proofs.values():
+                proof.close()
             if plan is not None:
                 current = {proposal.field_id: proposal for proposal in plan.fields}
                 for identifier, approved in retained_choices.items():
                     proposal = current.get(identifier)
-                    if (proposal is not None and proposal.state == "needs_review" and not proposal.context_text.strip()
-                            and proposal.reason in {"no confirmed profile mapping", "async_options"}
-                            and proposal.label == approved.label and proposal.options in {(), approved.options}):
+                    if (proposal is not None and proposal.state == "needs_review"
+                            and proposal.label == approved.label and proposal.options in {(), approved.options}
+                            and (proposal.reason == "work-country intent requires an exact-job answer"
+                                 or (not proposal.context_text.strip()
+                                     and proposal.reason in {"no confirmed profile mapping", "async_options"}))):
                         current[identifier] = approved
                 for identifier, (_old, _expected, proposal) in pending_uploads.items():
                     # Preserve real, observed upload failures even when the
