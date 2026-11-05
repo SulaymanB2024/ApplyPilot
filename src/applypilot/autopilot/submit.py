@@ -23,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
 
+from applypilot.answers.narrative_controls import is_structured_choice_control
 from applypilot.autofill.challenge import challenge_shown
 from applypilot.autopilot import fill_guard, readiness
 
@@ -214,7 +215,11 @@ def _plan_reason(
             return "new_essay"
         if "best-effort ai" in reason.casefold():
             return "best_effort_ai_field"
-        essay = field.get("control_type") == "textarea" or "narrative" in reason.casefold()
+        # Older plans can retain the broad narrative reason on a native choice.
+        # Its authored wording cannot make that control a free-text essay.
+        essay = not is_structured_choice_control(field.get("control_type", "")) and (
+            field.get("control_type") == "textarea" or "narrative" in reason.casefold()
+        )
         if essay and state == "ready" and reason not in _APPROVED_TEXT:
             from applypilot.answers.grounded import validate_grounded_narrative
 
