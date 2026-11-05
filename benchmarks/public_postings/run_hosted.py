@@ -1020,6 +1020,16 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                            "guard_at_error": guard_snapshot(page, detached, navigated, frame_evidence),
                            "in_flight": field_metadata(in_flight[0]) if in_flight else None}
             writes = [action for engine in engines for action in engine.writes]
+            if args.set == "tuning" and args.benchmark_id == ["public-16"]:
+                for action in writes:
+                    if action.field.control_type == "file":
+                        print("ASHBY_OWNER_TRACE write", action.field.field_role or "generic",
+                              action.status.value, action.reason, flush=True)
+                for row in run.get("final_audits", ()):
+                    field = row.get("field", {})
+                    if field.get("control_type") == "file":
+                        print("ASHBY_OWNER_TRACE final", field.get("field_role") or "generic",
+                              row.get("status"), row.get("reason"), flush=True)
             attempted_keys = {field_key(action.field) for action in writes}
             claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
             audits = [audit for engine, items in claims for audit in audit_claims(engine, items)]
