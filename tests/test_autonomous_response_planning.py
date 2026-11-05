@@ -243,6 +243,26 @@ def test_confirmed_attestation_cannot_override_an_exact_field_exclusion(tmp_path
     assert not answer.autonomous_response and not plan.holds
 
 
+def test_bare_assent_stays_held_even_when_autonomous_attestation_is_enabled(tmp_path):
+    original = profile(standing={"consents": {
+        "attestation": True, "privacy_acknowledgement": True, "marketing_opt_in": False,
+    }})
+    bare = replace(
+        field("future-contact", "I agree", nearby_text=(
+            "May Example contact you about other openings? Recruiting Privacy Policy. I agree."
+        )), tag="input", control_type="checkbox", required=False,
+    )
+    explicit = replace(field("truth", "I certify that the information provided is true and complete."),
+                       tag="input", control_type="checkbox")
+    plan = assistant(tmp_path).plan([bare, explicit], original, JOB)
+    assent, attestation = plan.fields
+    assert (assent.state, assent.value) == ("held_for_approval", None)
+    assert (attestation.state, attestation.value) == ("ready", True)
+    assert [(hold.field_id, hold.proposed_choice) for hold in plan.holds] == [("future-contact", None)]
+    approval = {"copilot_plan_digest": plan.to_dict()["sha256"], "consent_holds": {"future-contact": False}}
+    assert plan.approved_hold_values(approval) == {"future-contact": False}
+
+
 @pytest.mark.parametrize("enabled", [False, True])
 @pytest.mark.parametrize("kind,label", [
     ("attestation", "I certify that the information provided is true and complete."),
