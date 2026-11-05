@@ -246,40 +246,64 @@ def guarded_native_tls_probe(route, page, expected_url, permitted, rejected):
         route.abort('blockedbyclient')
         return
     permitted.append(request)
-    # Only the controlled blank-page fetch below reaches this native allowance.
-    # Its redirect:'error' mode rejects a redirect before any redirected request.
+    # The inert document's redirect:'error' fetch rejects any redirect.
     route.continue_()
 
 
 def native_tls_positive_control(browser, expected_url):
     context = browser.new_context(ignore_https_errors=False, service_workers='block')
     page = context.new_page()
+    source_requests = []
+    source_ready = False
     permitted, rejected, observed = [], [], []
     network_failures = []
-    context.route('**/*', lambda route: guarded_native_tls_probe(route, page, expected_url, permitted, rejected))
+
+    def handle_route(route):
+        if source_ready:
+            guarded_native_tls_probe(route, page, expected_url, permitted, rejected)
+            return
+        request = route.request
+        if (source_requests or request.method != 'GET' or request.url != expected_url
+                or request.resource_type != 'document' or not request.is_navigation_request()
+                or request.frame is not page.main_frame or request.redirected_from is not None):
+            rejected.append('inert_source_scope')
+            route.abort('blockedbyclient')
+            return
+        source_requests.append(request)
+        route.fulfill(status=200, content_type='text/html; charset=utf-8',
+                      headers={'content-security-policy': "default-src 'none'; connect-src 'self'; img-src data:; form-action 'none'"},
+                      body='<title>TLS probe</title><link rel="icon" href="data:,">')
+
+    context.route('**/*', handle_route)
     context.on('request', lambda request: observed.append(request))
     context.on('requestfailed', lambda request: network_failures.append(request.failure))
     try:
+        source = page.goto(expected_url, wait_until='domcontentloaded', timeout=10000)
+        if (source is None or len(source_requests) != 1 or source.request is not source_requests[0]
+                or page.url != expected_url or page.title() != 'TLS probe'):
+            raise RuntimeError('Native TLS probe could not establish its inert same-origin document')
+        source_ready = True
         with page.expect_event('requestfinished', predicate=lambda request: request in permitted, timeout=20000):
             result = page.evaluate("""async url => {
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), 15000);
                 try {
-                    const response = await fetch(url, {method:'GET', redirect:'error', credentials:'omit', mode:'no-cors', cache:'no-store', signal:controller.signal});
-                    return {opaque: response.type === 'opaque', redirected: response.redirected};
+                    const response = await fetch(url, {method:'GET', redirect:'error', credentials:'omit', mode:'same-origin', cache:'no-store', signal:controller.signal});
+                    return response.ok && response.url === url && !response.redirected;
                 } finally {
                     clearTimeout(timer);
                 }
             }""", expected_url)
-        if (result != {'opaque': True, 'redirected': False} or rejected or len(permitted) != 1
-                or observed != permitted or permitted[0].redirected_to is not None):
+        if (result is not True or rejected or len(permitted) != 1
+                or observed != [*source_requests, *permitted] or permitted[0].redirected_to is not None):
             raise RuntimeError('Native TLS positive control was redirected or outside the exact probe scope')
         response = permitted[0].response()
-        if response is None or response.url != expected_url or not 200 <= response.status < 300:
-            raise RuntimeError('Native TLS positive control requires an exact HTTP 2xx response')
+        if (response is None or response.url != expected_url or not 200 <= response.status < 300
+                or response.security_details() is None):
+            raise RuntimeError('Native TLS positive control requires an exact HTTP 2xx response with native TLS details')
     except Exception as error:
         raise RuntimeError('Native TLS positive control failed '
-                           f'(observed={len(observed)}, permitted={len(permitted)}, '
+                           f'(observed={len(observed)}, inert={len(source_requests)}, permitted={len(permitted)}, '
                            f'rejected={rejected}, network_failures={network_failures})') from error
     finally:
         context.close()
