@@ -1,17 +1,17 @@
 # Employer application coverage — November 4, 2026
 
-Owner: chat `01a1a81d`; source branch `codex/employer-site-support-20261104`, based on frozen `72a01cf`.
+Owner: chat `01a1a81d`; current source branch `codex/autonomous-response-planning-20261105`, based on the qualified upload release.
 Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualification `01a1a773` are separate.
 
 ## Accepted implementation
 
-- Target ≥95% automatic fields; retain ≥97% unseen correctness per ATS/300 claims and the separate 99% submission gate.
+- Target ≥95% automatic fields and measure correctness on the unchanged benchmark plus unseen ATS cohorts. The applicant's latest autonomous-response instruction makes statistical qualification diagnostic; exact-job authority, native proof, caps and duplicate protection still apply.
 - Cover employer applications, including accounts; exclude LinkedIn/Indeed native applications. Skip CAPTCHA barriers.
 - Use shared platform bindings and bounded navigation for every entrypoint, with verified native writes and exact job identity.
 - Add noninteractive encrypted credentials, direct runtime mailbox verification and restored tenant sessions; no Keychain prompts.
 - Account steps permit two attempts; verification waits at most 120 seconds and never past the run deadline.
-- Required narratives may use confirmed facts/approved examples; new personal claims, consent and exact-job code samples remain held.
-- Keep existing model budgets. Do not alter the active runtime, profile, policy, deadlines or frozen qualification candidate.
+- Required narratives may use confirmed facts/approved examples and logged reasonable inference. Reuse confirmed consent; unsupported personal facts and exact-job code samples remain unresolved without routine applicant questions.
+- Keep existing model budgets and current runtime/release ownership. Private activation and live preparation remain with operations after qualified installation.
 
 ## Ownership and integration
 
@@ -68,3 +68,14 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - The exact `d2941aa` parent plus only the new native test failed eight meaningful cases: six lost original upload slots, one nested Remove label polluted the filename, and the public Lever topology polluted the authored question. No setup failure was counted.
 - Followup `09cafee` preserves existing exact-context approved native status choices when typed status facts are absent; 76 focused pure tests passed, including the reproduced parent failure. Its focused Cloud check and failure-only upload diagnostics are pending.
 - Publisher181 retains installation ownership; account setup, actual readiness and the unchanged/fresh per-ATS qualification remain separate remaining gates. No 95% coverage result is claimed.
+
+## Autonomous response integration — November 5 UTC
+
+- Installed `7aa03bc` preparation reached 86 verified fields across eight applications, one verified-ready SoloPulse application and zero submissions. Its run and leases ended normally.
+- The clean source cut adds explicit applicant-policy provenance for reasonable inferences, grounded example narratives, bounded availability preferences, offered non-disclosure and confirmed consent reuse.
+- Original applicant/profile, posting, native field, value, current instructions and answer-bank identity bind each generated answer; generated answers are not relabeled human-confirmed.
+- Unknown optional answers remain blank. Unsupported required personal facts retain an application hold without recurring applicant questions. Excluded fields, materials and mechanical context checks stay authoritative.
+- Focused local checks: 155 proposer/planner/standing/grounded/Terra cases and 21 new planning/provenance cases passed; AST and whitespace checks passed. Two composed native-browser cases await Cloud qualification.
+- The isolated Greenhouse correction remains on its own branch: actual Playwright handle serialization lost a tuple's retained controls; a list transport preserves the same native ownership checks.
+- Publisher181 owns qualification/installation, operations44e owns private activation and a fresh targeted preparation, and execution773 retains its own exact-job submission authority.
+- Mailbox setup remains applicant-local. The unchanged benchmark and fresh per-ATS cohort have not established 95% coverage or all-site completion.
