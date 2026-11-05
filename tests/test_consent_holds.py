@@ -142,3 +142,25 @@ def test_future_opportunity_contact_is_marketing_consent() -> None:
                             required=False, options=("Palantir Technologies has my consent to contact me about future job opportunities.",),
                             control_type="checkbox")
     assert hold is not None and hold.kind == "marketing_opt_in"
+
+
+def test_bare_assent_cannot_reuse_a_standing_attestation_or_privacy_decision():
+    url = "https://jobs.ashbyhq.com/example/12345678-abcd-4321-9876-abcdef123456/application"
+    profile = ProfileV2()
+    profile.standing.consents.attestation = True
+    profile.standing.consents.privacy_acknowledgement = True
+    profile.standing.consents.marketing_opt_in = False
+    bare = FieldState(
+        "future-contact", url, "#future-contact", "input", "checkbox", "I agree", False,
+        nearby_text="May Example contact you about other openings? Recruiting Privacy Policy. I agree.",
+    )
+    privacy = FieldState(
+        "privacy", url, "#privacy", "input", "checkbox",
+        "I acknowledge that my application is processed under the Recruiting Privacy Policy", True,
+    )
+    plan = FormAssistant().plan([bare, privacy], profile, JobContext(url, "Example", "Engineer"))
+    assent, acknowledgement = plan.fields
+    assert assent.state == "held_for_approval" and assent.value is None
+    assert acknowledgement.state == "ready" and acknowledgement.value is True
+    assert [(hold.field_id, hold.proposed_choice) for hold in plan.holds] == [("future-contact", None)]
+    assert plan.to_dict()["submission_authorized"] is False

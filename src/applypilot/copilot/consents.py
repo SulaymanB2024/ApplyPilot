@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Literal, Sequence
 
 ConsentKind = Literal[
+    "unscoped_consent",
     "attestation",
     "privacy_acknowledgement",
     "arbitration",
@@ -33,6 +34,7 @@ _MARKETING = re.compile(r"\b(whats\s*app|sms|text messages?|marketing|promotiona
 _ARBITRATION = re.compile(r"\barbitration\b", re.I)
 _PRIVACY = re.compile(r"\b(privacy|data (?:processing|protection)|processed in accordance)\b", re.I)
 _ATTESTATION = re.compile(r"\b(certif(?:y|ication)|attest|acknowledge|i understand|agree|true and (?:correct|complete)|information provided)\b", re.I)
+_BARE_ASSENT = re.compile(r"(?:i )?(?:agree|accept|consent|acknowledge|certify|attest|understand)[.!:]?", re.I)
 _DECLINES = re.compile(r"\b(no|decline|cannot|do not|don't|opt[ -]?out|not consent)\b", re.I)
 _AFFIRMS = re.compile(r"\b(yes|agree|accept|acknowledge|confirm|consent|certify|i do)\b", re.I)
 
@@ -52,11 +54,16 @@ def classify_consent(
 ) -> ConsentHold | None:
     """Return a hold only for a recognized consent or attestation question.
 
-    Ambiguous legal-looking controls remain ordinary ``needs_review`` fields.
+    Bare assent requires exact-job review without a proposed choice. Other
+    ambiguous legal-looking controls remain ordinary ``needs_review`` fields.
     Proposals are exact offered values, except a standalone required checkbox,
     whose affirmative choice is the boolean value ``True``.
     """
     offered = tuple(str(option) for option in options if str(option).strip())
+    # A checkbox can say only "I agree" while its separate terms authorize
+    # unrelated contact or data use. No standing decision covers bare assent.
+    if _BARE_ASSENT.fullmatch(" ".join(text.split())):
+        return ConsentHold(field_id, "unscoped_consent", required, offered, None)
     if _RECORDING.search(text):
         kind: ConsentKind = "recording_consent"
     elif _MARKETING.search(text):
