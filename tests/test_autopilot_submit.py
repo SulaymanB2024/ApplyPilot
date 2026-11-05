@@ -597,14 +597,17 @@ def test_the_real_gate_refuses_a_form_that_would_send_something_else(tmp_path):
         browser.close()
 
 
-@pytest.mark.parametrize(("selected", "token", "expected"), [
-    ("Yes", None, "submitted"),
-    ("Yes", "1", "submitted"),
-    ("No", "0", "waiting"),
-    ("", "1", "waiting"),
-    ("Yes", "", "waiting"),
+@pytest.mark.parametrize(("selected", "token", "adjacent_id", "expected"), [
+    ("Yes", None, "adjacent", "submitted"),
+    ("Yes", "1", "adjacent", "submitted"),
+    ("No", "0", "adjacent", "waiting"),
+    ("", "1", "adjacent", "waiting"),
+    ("Yes", "", "adjacent", "waiting"),
+    pytest.param("Yes", "1", "authorization", "waiting", id="ambiguous-selector"),
 ])
-def test_greenhouse_final_payload_uses_the_committed_choice_in_its_own_control(tmp_path, selected, token, expected):
+def test_greenhouse_final_payload_uses_the_committed_choice_in_its_own_control(
+    tmp_path, selected, token, adjacent_id, expected,
+):
     playwright_api = pytest.importorskip("playwright.sync_api")
 
     def choice(field_id, displayed, value):
@@ -626,7 +629,7 @@ def test_greenhouse_final_payload_uses_the_committed_choice_in_its_own_control(t
     form = f"""
       <form onsubmit="event.preventDefault(); document.body.innerText = 'Your application was submitted.';">
         {choice("authorization", selected, token)}
-        {choice("adjacent", "Yes", "1")}
+        {choice(adjacent_id, "Yes", "1")}
         <button type="submit">Submit application</button>
       </form>
     """

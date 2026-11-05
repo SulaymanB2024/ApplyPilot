@@ -408,7 +408,7 @@ _PAYLOAD = """(form, fields) => {""" + PAYLOAD_DATE_GUARD + """
   return fields.map(({selector, type, dateProof}) => {
     const matches = [...document.querySelectorAll(selector)];
     const el = matches[0];
-    if (!el || !form.contains(el)) return {found: false};
+    if (!el || !form.contains(el) || (type === 'custom-dropdown' && matches.length !== 1)) return {found: false};
     const ownedDate = datePayload(form, matches, dateProof);
     if (ownedDate === false) return {found: false};
     const named = el.name && !el.disabled
