@@ -1782,6 +1782,10 @@ def approve_workflow_batch(
         help="Maximum final submissions permitted by this one approval.",
     ),
     valid_hours: int = typer.Option(24, "--valid-hours", min=1, max=72),
+    preview: bool = typer.Option(False, "--preview", help="Show the exact batch without granting approval."),
+    reviewed_batch_sha256: str | None = typer.Option(
+        None, "--reviewed-batch-sha256", help="Digest printed by --preview after you review the batch.",
+    ),
     campaign_id: str = typer.Option("", "--campaign-id", help="Optional canonical campaign ledger."),
     season: str = typer.Option("", "--season", help="Campaign season: summer_2027 or fall_2026."),
     allow_account_creation: bool = typer.Option(
@@ -1795,7 +1799,7 @@ def approve_workflow_batch(
         help="Authorize email OTP when --no-autonomous-auth is selected.",
     ),
     autonomous_auth: bool = typer.Option(
-        True,
+        False,
         "--autonomous-auth/--no-autonomous-auth",
         help="Handle saved login, account creation, and email OTP without asking the applicant; return a structured blocker if unavailable.",
     ),
@@ -1806,6 +1810,9 @@ def approve_workflow_batch(
     ),
 ) -> None:
     """Authorize one exact, evidence-bound batch after candidate review."""
+    if preview == (reviewed_batch_sha256 is not None):
+        raise typer.BadParameter("choose --preview or supply its reviewed batch digest",
+                                 param_hint="--reviewed-batch-sha256")
     _bootstrap_config_only()
     from applypilot import config
     from applypilot.apply.browser_actions import BrowserInterventionPolicy
@@ -1813,9 +1820,12 @@ def approve_workflow_batch(
     from applypilot.tracker.sync import require_tracker_consistency
 
     try:
-        with WorkflowStore(config.APP_DIR / "workflow.sqlite3") as store:
-            require_tracker_consistency(store)
-            form_fact_digest, _profile = _confirmed_form_fact_snapshot(store, run_id)
+        with WorkflowStore(config.APP_DIR / "workflow.sqlite3", read_only=preview) as store:
+            if not preview:
+                require_tracker_consistency(store)
+            form_fact_digest, _profile = _workflow_fact_snapshot(
+                store, run_id, require_submission_facts=True, persist=False,
+            )
             approval = store.create_approval(
                 run_id=run_id,
                 candidate_ids=candidate,
@@ -1824,6 +1834,8 @@ def approve_workflow_batch(
                 valid_hours=valid_hours,
                 campaign_id=campaign_id,
                 season=season,
+                preview_only=preview,
+                expected_batch_sha256=reviewed_batch_sha256,
                 action_policy=BrowserInterventionPolicy.for_application_handoff(
                     autonomous_auth=autonomous_auth,
                     allow_account_creation=allow_account_creation,
@@ -1831,6 +1843,9 @@ def approve_workflow_batch(
                     applicant_confirmations=applicant_confirmation or (),
                 ),
             )
+            if preview:
+                console.print_json(data=approval)
+                return
             approval["candidates"] = [
                 item
                 for item in store.shortlist(run_id, limit=20)
@@ -1931,6 +1946,7 @@ def _workflow_fact_snapshot(
     run_id: str,
     *,
     require_submission_facts: bool,
+    persist: bool = True,
 ) -> tuple[str, dict[str, Any]]:
     """Persist the current monotonic fact view, optionally requiring form facts."""
     from applypilot import config
@@ -1962,7 +1978,8 @@ def _workflow_fact_snapshot(
             "dry-run and approval require confirmed phone, work authorization, sponsorship, "
             "and earliest start date: " + ",".join(blockers)
         )
-    store.persist_fact_snapshot(run_id, ledger.to_dict())
+    if persist:
+        store.persist_fact_snapshot(run_id, ledger.to_dict())
     return ledger.digest, profile
 
 
