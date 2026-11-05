@@ -79,3 +79,13 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - The isolated Greenhouse correction remains on its own branch: actual Playwright handle serialization lost a tuple's retained controls; a list transport preserves the same native ownership checks.
 - Publisher181 owns qualification/installation, operations44e owns private activation and a fresh targeted preparation, and execution773 retains its own exact-job submission authority.
 - Mailbox setup remains applicant-local. The unchanged benchmark and fresh per-ATS cohort have not established 95% coverage or all-site completion.
+
+## Scoped release and pending verification restart — November 5 UTC
+
+- Shipped/installed [73da514](https://github.com/SulaymanB2024/ApplyPilot/commit/73da5149fb7e04e4f5f004cf64f32991cc283f7a): scoped autonomous execution policy and exact-job targeting. Cloud 357 passed; locked installation, imports and isolated CLI passed. General answer generation is a separate pending increment.
+- Operations44e activates the supported policy, then hands the idle lease directly to execution773 for its own authorized SoloPulse cycle. No extra preparation or seen reset is needed.
+- The isolated Greenhouse repair passed 103/103 Cloud cases with the actual runtime versions and unchanged native ownership checks; publisher181 has its three-file increment.
+- The next source unit preserves nonsecret account status and permits one durable, pre-browser verification resume for an exact persisted pending request. Submitted/uncertain history, manual account holds and active locks still block it.
+- The resume binds the current effective application email, tenant, posting and original issued time. It preserves the existing signup/password and never changes the original applicant profile.
+- Two meaningful baseline restart failures are fixed. Initial runner/account regressions passed 115 tests; the final 21 composed restart/identity cases passed, including old-account versus application-email isolation and a consumed-timeout third cycle.
+- Account source changes await publisher qualification and installation. Mailbox credentials remain a one-time local setup; no new live coverage percentage or account completion is claimed.

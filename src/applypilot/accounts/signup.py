@@ -3,6 +3,8 @@
 """Bounded, exact-job account actions with injected unattended services."""
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import secrets
 import time
@@ -260,6 +262,37 @@ class AccountFlow:
         if not self._mailbox.configured:
             raise AccountError("mailbox_unconfigured")
         return self._mailbox
+
+    def pending_resume_binding(self, profile: Any, job_url: str) -> dict[str, str] | None:
+        """Identify one exact persisted signup without exposing account secrets.
+
+        This read-only probe grants no navigation or account action. The runner
+        must retain its cycle lock, authority and durable one-resume limit.
+        """
+        from applypilot.identity import canonical_posting_url
+
+        try:
+            policy = self.policy_resolver(job_url) if self.policy_resolver else None
+            host = _host(job_url)
+            if (not host or not isinstance(policy, AccountPolicy) or not policy.tenant_namespace
+                    or not policy.sender_domains or not (policy.verification_links or policy.otp_pattern)
+                    or not self._trust(job_url, job_url, policy)):
+                return None
+            email = normalize_account_email(profile.contact.email)
+            record = self.credentials.load(host, email, namespace=policy.tenant_namespace)
+            if (not isinstance(record, CredentialRecord) or record.state != "pending"
+                    or record.signup_submitted is not True or type(record.signup_attempts) is not int
+                    or not 1 <= record.signup_attempts <= 2 or not record.requested_at
+                    or canonical_posting_url(record.job_url) != canonical_posting_url(job_url)):
+                return None
+            issued = datetime.fromisoformat(record.requested_at)
+            if issued.tzinfo is None or issued > datetime.now(timezone.utc):
+                return None
+            request = ["applypilot.pending-account-resume.v1", host, policy.tenant_namespace,
+                       email, canonical_posting_url(job_url), issued.astimezone(timezone.utc).isoformat()]
+            return {"request_sha256": hashlib.sha256(json.dumps(request, separators=(",", ":")).encode()).hexdigest()}
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError):
+            return None
 
     @staticmethod
     def _trust(url: str, job_url: str, policy: AccountPolicy) -> bool:

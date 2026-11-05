@@ -75,6 +75,7 @@ class JobResult:
     review_run_id: str = ""
     review_candidate_id: str = ""
     review_projection_pending: bool = False
+    account_status: str = ""
 
 
 @dataclass(frozen=True)
@@ -307,6 +308,10 @@ class AutopilotRunner:
                     filled = sum(str(item.get("status", "")) == "filled" for item in actions)
                     result = self._guarded_submit(page, job, output, f"{filled}/{len(actions)}", verified,
                                                   _digest(output))
+                    account_status = output.get("account_status", "")
+                    if (isinstance(account_status, str) and account_status.isascii()
+                            and len(account_status) <= 96 and account_status.replace("_", "").isalnum()):
+                        result = replace(result, account_status=account_status)
                     if self.review is not None and result.status in {"ready_to_submit", "waiting"}:
                         saved = self.review(job, output, result)
                         result = replace(result, review_run_id=str(saved["run_id"]),
@@ -527,7 +532,46 @@ class AutopilotRunner:
                             or readiness.state(self.app_dir, ats).get("enabled") is not True)
                 except (OSError, ValueError, TypeError, KeyError, AttributeError):
                     pass  # Unreadable or uncertain readiness never releases a job.
+        if self._pending_account_resume(job, state, latest):
+            return False
         return not self._preparation_upgrade(job, state, latest)
+
+    def _pending_account_resume(self, job: Posting, state: Mapping[str, Any], latest: Mapping[str, Any]) -> bool:
+        """Claim one exact verification restart before any browser is opened."""
+        result = latest.get("result")
+        if (not self._cycle_lock_owned or self.settings.automatic_employer_accounts is not True
+                or not isinstance(result, Mapping) or result.get("status") != "waiting"
+                or result.get("reason") != "account_gate_requires_specific_job_review"
+                or result.get("account_status") != "verification_email_timeout"):
+            return False
+        probe = getattr(self.accounts, "pending_resume_binding", None)
+        if not callable(probe):
+            return False
+        try:
+            from applypilot.accounts.identity import effective_account_email
+
+            email = effective_account_email(self.profile, self.settings)
+            assistant_email = effective_account_email(self.profile, getattr(self.assistant, "settings", self.settings))
+            if not email or email != assistant_email:
+                return False
+            account_profile = self.profile.model_copy(update={"contact": self.profile.contact.model_copy(
+                update={"email": email})})
+            binding = probe(account_profile, job.url)
+            if not isinstance(binding, Mapping) or set(binding) != {"request_sha256"}:
+                return False
+            request = binding["request_sha256"]
+            claims = state.get("account_resume_claims", [])
+            def valid_hash(value: Any) -> bool:
+                return (isinstance(value, str) and len(value) == 64
+                        and all(char in "0123456789abcdef" for char in value))
+
+            if (not valid_hash(request) or not isinstance(claims, list) or len(claims) >= 10000
+                    or any(not valid_hash(value) for value in claims) or request in claims):
+                return False
+            self._write_seen_state({**state, "account_resume_claims": [*claims, request]})
+            return True
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError):
+            return False
 
     def _capture_preparation_context(self, job: Posting) -> Any | None:
         """Capture actual inputs before processing; missing boundaries fail closed."""
