@@ -143,6 +143,21 @@ def configured(page, behavior="normal"):
     return engine, field
 
 
+def test_first_capture_error_never_writes_or_audits_the_input_as_generic(page, monkeypatch):
+    page.evaluate(_SETUP, {"behavior": "normal"})
+    engine = AutofillEngine(page, AutofillSettings(dry_run=False, render_timeout_ms=250))
+
+    def unreadable(*_args):
+        raise RuntimeError("fixture: first native capture unreadable")
+
+    monkeypatch.setattr(engine._native_dates, "_capture", unreadable)
+    field = next(field for field in engine.discover() if field.control_id == "start")
+    assert engine._write(field, "2026-11-05").status is not FieldStatus.FILLED
+    assert engine.verify(field, "2026-11-05").status is not FieldStatus.FILLED
+    assert page.locator("#start").input_value() == ""
+    assert page.evaluate("window.rawInputs") == 0
+
+
 @pytest.mark.parametrize("target", ["2026-11-05", "2026-12-05", "2026-10-05"])
 def test_owned_unknown_format_picker_write_and_final_proof(page, target):
     engine, field = configured(page)
@@ -255,6 +270,44 @@ def test_final_payload_requires_the_live_reopened_selected_day_and_exact_named_d
     assert _payload_reason(page, page.main_frame, page.locator('#application'), [plan]) is None
     page.locator('#start').evaluate("input => input.value = '2026-11-05'")
     assert _payload_reason(page, page.main_frame, page.locator('#application'), [plan]) == 'payload_mismatch'
+
+
+@pytest.mark.parametrize("heading_change", ["different_internship", "ambiguous"])
+def test_role_title_stays_exact_after_the_ashby_calendar_closes(page, tmp_path, monkeypatch, heading_change):
+    from types import SimpleNamespace
+
+    from applypilot.autopilot import fill_guard, submit as submit_module
+
+    engine, field = configured(page)
+    fill_guard.install(page)
+    target = "2026-11-05"
+    assert engine._write(field, target).status == FieldStatus.FILLED
+    title = "Invented Engineering Intern - Summer 2027"
+    job = SimpleNamespace(job_id="fixture", role=title, url=_URL.removesuffix("/application"))
+    profile = {"start_date": {"earliest": "2027-05-09"}, "screening": {"latest_end_date": "2027-08-19"}}
+    settings = SimpleNamespace(app_dir=tmp_path)
+    page.evaluate("""({title, change}) => {
+      const heading = document.createElement('h1');
+      heading.textContent = title;
+      document.body.prepend(heading);
+      document.querySelector('#start').addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (change === 'different_internship') heading.textContent = 'Invented Product Intern - Summer 2027';
+        else if (!document.querySelector('#second-heading')) {
+          const duplicate = heading.cloneNode(true);
+          duplicate.id = 'second-heading';
+          heading.after(duplicate);
+        }
+      });
+    }""", {"title": title, "change": heading_change})
+    form = page.locator("#application")
+    assert submit_module._live_role_reason(page.main_frame, form, job, profile, settings) is None
+    monkeypatch.setattr(submit_module, "pre_submit_reason", lambda *_args: None)
+    ledger = submit_module.SubmissionTracker(tmp_path)
+    plan = {**asdict(field), "state": "ready", "value": target}
+    outcome = submit_module.submit_application(page, job, {"plan": {"fields": [plan]}}, settings, ledger, profile)
+    assert (outcome.status, outcome.reason) == ("waiting", "role_context_unverified")
+    assert ledger.records == [] and page.evaluate("window.submitCount") == 0
 
 
 @pytest.mark.parametrize("shape", ["unnamed", "duplicate", "file"])

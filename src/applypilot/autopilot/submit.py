@@ -350,12 +350,9 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
     metadata = _value(job, "metadata", {})
     description = str(_value(job, "description", metadata.get("description") if isinstance(metadata, Mapping) else "") or "")
     policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
-    binding = resolve_platform(_value(job, "url", ""))
-    require_source = bool(binding and binding.platform_id == "ashby" and isinstance(metadata, Mapping)
-                          and metadata.get("discovery_source") == "direct_ats")
     eligibility = confirmed_availability_reason(title=_posting_title(job), description=description,
                                                 profile=profile, instructions=policy.instructions,
-                                                require_source=require_source)
+                                                require_full_coverage=True)
     if eligibility:
         return eligibility
     context = None
@@ -562,11 +559,14 @@ def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: A
     except Exception:
         return mismatch
     policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
-    if (bound and internship_window_applies(title, profile, policy.instructions)
-            and not internship_window_applies(live_title, profile, policy.instructions)):
+    instructions = policy.instructions
+    conflict = confirmed_availability_reason(title=live_title, description="", profile=profile,
+                                             instructions=instructions)
+    if conflict:
+        return conflict
+    if bound and internship_window_applies(title, profile, instructions):
         return "role_context_unverified"
-    return confirmed_availability_reason(title=live_title, description="", profile=profile,
-                                         instructions=policy.instructions)
+    return None
 
 
 def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings: Any,

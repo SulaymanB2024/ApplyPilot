@@ -252,10 +252,9 @@ class NativeDates:
                 previously_bound = any(self._related(slot.prototype, field) for slot in current + unreadable)
                 self._capture(frame, field, current, previous, previously_bound)
             except Exception as exc:
-                # This candidate may have lost every authored identifier. Keep
-                # it from generic writing if we could not check its native alias.
-                if remembered:
-                    self._hold(frame, field)
+                # An unreadable candidate may be a native date even on its
+                # first discovery. Never fall through to raw input in that case.
+                self._hold(frame, field)
                 if error is None:
                     error = exc
         if error is not None:

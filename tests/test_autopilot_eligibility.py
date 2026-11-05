@@ -86,7 +86,20 @@ def test_authoritative_term_heading_holds_an_undated_winter_role():
 def test_an_employment_type_stub_is_not_role_schedule_evidence():
     assert confirmed_availability_reason(title=UNDATED, description="Intern", profile={
         "start_date": {"earliest": "2027-05-09"},
-    }, instructions={}, require_source=True) == "role_schedule_source_unavailable"
+    }, instructions={}, require_full_coverage=True) == "role_schedule_source_unavailable"
+
+
+@pytest.mark.parametrize(("description", "expected"), [
+    ("A twelve week internship working with a product engineering team.", "role_schedule_unconfirmed"),
+    ("Internship start date: June 1, 2027", "role_schedule_unconfirmed"),
+    ("Internship end date: August 10, 2027", "role_schedule_unconfirmed"),
+    ("AMER Internship Dates: June 1, 2027 – August 10, 2027", None),
+    ("Full-time availability to participate from June 1, 2027, through August 10, 2027", None),
+])
+def test_submit_requires_explicit_start_and_end_for_a_confirmed_window(description, expected):
+    profile = {"start_date": {"earliest": START}, "screening": {"latest_end_date": END}}
+    assert confirmed_availability_reason(title=SUMMER, description=description, profile=profile, instructions={},
+                                         require_full_coverage=True) == expected
 
 
 @pytest.mark.parametrize("description", [

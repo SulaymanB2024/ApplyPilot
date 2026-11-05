@@ -25,11 +25,13 @@ _MONTHS = {
         "July", "August", "September", "October", "November", "December",
     ), 1)
 }
+_MONTHS.update({name[:3]: value for name, value in tuple(_MONTHS.items())})
 _FULL_DATE = r"(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[A-Za-z]+ +[0-9]{1,2}, +[0-9]{4})"
 _SCHEDULE_HEADING = re.compile(rf"{_ROLE_SCOPE}\s+schedule:?", re.I)
 _BOUND = re.compile(rf"(?:(?P<scope>{_ROLE_SCOPE})\s+)?(?P<edge>start|end)\s+date\s*:\s*(?P<value>.+)", re.I)
-_RANGE = re.compile(rf"{_ROLE_SCOPE}\s+(?:dates|date range|schedule)\s*:\s*(?P<value>.+)", re.I)
-_DATE_RANGE = re.compile(rf"({_FULL_DATE})(?:\s+(?:to|through)\s+|\s+-\s+|\s*[–—]\s*)({_FULL_DATE})\.?", re.I)
+_RANGE = re.compile(rf"(?:(?:AMER|EMEA|APAC|US|U\.S\.)\s+)?{_ROLE_SCOPE}\s+(?:dates|date range|schedule)\s*:\s*(?P<value>.+)", re.I)
+_DATE_RANGE = re.compile(rf"({_FULL_DATE}),?(?:\s+(?:to|through)\s+|\s*[-–—]\s*)({_FULL_DATE})\.?", re.I)
+_REQUIRED_DATE_RANGE = re.compile(rf"full[- ]time availability to participate from (?P<value>{_FULL_DATE}.*)", re.I)
 _TERM_RANGE = re.compile(
     r"(?P<label>(?:internship\s+|work\s+)?term\s*:\s*)?(?:winter|spring|summer|fall|autumn)\s+(?P<year>20[0-9]{2})\s*:\s*"
     r"(?P<start>[A-Za-z]+ +[0-9]{1,2})(?:\s+(?:to|through|-)\s+|\s*[–—]\s*)"
@@ -66,7 +68,7 @@ def _explicit_schedule(description: str) -> tuple[date | None, date | None] | No
                     return None
                 starts.add(start)
                 ends.add(end)
-        elif match := _RANGE.fullmatch(line):
+        elif match := (_RANGE.fullmatch(line) or _REQUIRED_DATE_RANGE.fullmatch(line)):
             dates = _DATE_RANGE.fullmatch(match["value"])
             if dates is None:
                 return None
@@ -172,7 +174,7 @@ def internship_window_applies(title: str, profile: Any, instructions: Mapping[st
 
 
 def confirmed_availability_reason(
-    *, title: str, description: str, profile: Any, instructions: Mapping[str, Any], require_source: bool = False,
+    *, title: str, description: str, profile: Any, instructions: Mapping[str, Any], require_full_coverage: bool = False,
 ) -> str | None:
     """Apply only the applicant's structured or explicitly confirmed dates."""
     if not _INTERNSHIP.search(title):
@@ -184,8 +186,11 @@ def confirmed_availability_reason(
         return "role_availability_conflict"
     description = html_to_text(description)
     reason = availability_reason(title=title, description=description, available_start=start, available_end=end)
-    if not reason and (start or end) and require_source and description.casefold().strip() in {
-        "", "intern", "internship", "fulltime", "parttime", "temporary", "contract",
-    }:
+    if reason or not require_full_coverage or not (start or end):
+        return reason
+    if description.casefold().strip() in {"", "intern", "internship", "fulltime", "parttime", "temporary", "contract"}:
         return "role_schedule_source_unavailable"
-    return reason
+    schedule = _explicit_schedule(description)
+    if schedule is None or not all(schedule):
+        return "role_schedule_unconfirmed"
+    return None

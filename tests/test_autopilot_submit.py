@@ -61,10 +61,14 @@ def test_a_fully_verified_matched_application_passes_every_pre_click_gate(tmp_pa
 def test_a_trusted_off_season_role_cannot_submit_even_if_marked_matched(tmp_path):
     profile = {**REAL, "start_date": {"earliest": "2027-05-09"}, "screening": {"latest_end_date": "2027-08-19"}}
     spring = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Spring 2027")
-    summer = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Summer 2027")
+    summer = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Summer 2027",
+                             description="Internship dates: 2027-05-10 to 2027-08-10")
+    undated = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Summer 2027",
+                              description="A twelve week internship with a product team.")
     settings = _settings(tmp_path)
     ledger = SubmissionTracker(tmp_path)
     assert pre_submit_reason(spring, _output(), settings, ledger, profile) == "role_outside_confirmed_availability"
+    assert pre_submit_reason(undated, _output(), settings, ledger, profile) == "role_schedule_unconfirmed"
     assert pre_submit_reason(summer, _output(), settings, ledger, profile) is None
 
 
@@ -257,7 +261,8 @@ def test_the_real_gate_clicks_once_and_keeps_a_receipt(tmp_path):
 def test_a_current_lever_role_heading_is_bound_to_the_exact_posting(tmp_path, live_path, heading, expected):
     playwright_api = pytest.importorskip("playwright.sync_api")
     job = SimpleNamespace(**{**vars(JOB), "url": "https://jobs.lever.co/acme/0e1f23ab-4b56-4789-8156-abcd12345678"},
-                          role="Invented Engineering Intern - Summer 2027")
+                          role="Invented Engineering Intern - Summer 2027",
+                          description="Internship dates: 2027-05-10 to 2027-08-10")
     live_url = f"https://jobs.lever.co{live_path}"
     profile = {**REAL, "start_date": {"earliest": "2027-05-09"}, "screening": {"latest_end_date": "2027-08-19"}}
     title = "<header><h2>Invented Engineering Intern - Spring 2027</h2></header>" if heading else ""
