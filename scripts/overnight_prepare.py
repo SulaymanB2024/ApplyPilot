@@ -24,6 +24,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -41,12 +42,17 @@ def write_json(path: Path, data: dict[str, Any]) -> None:
 
 
 def resource_hold(app_dir: Path, minimum_free_gib: float, *, ignore_memory_pressure: bool = False,
-                  ignore_system_load: bool = False) -> str:
+                  ignore_system_load: bool = False, submitting: bool = False, active: bool = False) -> str:
+    if submitting:
+        minimum_free_gib = max(minimum_free_gib, (512 if active else 640) / 1024)
     if shutil.disk_usage(app_dir).free < minimum_free_gib * 1024**3:
         return "disk_space"
-    if ignore_system_load is not True and os.getloadavg()[0] > 2 * (os.cpu_count() or 1):
+    load_limit = 2 * (os.cpu_count() or 1)
+    if submitting:
+        load_limit = min(16, load_limit)
+    if (submitting or ignore_system_load is not True) and os.getloadavg()[0] > load_limit:
         return "system_load"
-    if ignore_memory_pressure is True:
+    if ignore_memory_pressure is True and not submitting:
         return ""
     try:
         if sys.platform == "darwin":
@@ -54,7 +60,9 @@ def resource_hold(app_dir: Path, minimum_free_gib: float, *, ignore_memory_press
                 ["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"],
                 capture_output=True, text=True, check=True, timeout=5,
             ).stdout.strip()
-            return "" if pressure == "1" else "memory_pressure"
+            if pressure == "1" or (submitting and pressure == "2" and ignore_memory_pressure is True):
+                return ""
+            return "memory_pressure"
         memory = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines())
         available = int(memory["MemAvailable"].split()[0])
         total = int(memory["MemTotal"].split()[0])
@@ -246,11 +254,15 @@ def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
         return 0
     options = json.loads((session / "session.json").read_text())
     submitting = options.get("mode") == "submit"
+    window = nullcontext()
     if submitting:
+        from applypilot.autopilot.submit_window import finite_submit_window
+
         if deadline != options["deadline"] or (session / "STOP").exists():
             raise ValueError("submit cycle requires its original active deadline")
         if submit_admission(Path(options["app_dir"]), options)["reason"]:
             return 1
+        window = finite_submit_window(deadline, session / "STOP")
 
     def interrupt(_signum: int, _frame: Any) -> None:
         raise KeyboardInterrupt
@@ -259,14 +271,16 @@ def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
 
     def watch() -> None:
         while not finished.wait(min(1, max(0, deadline - time.time()))):
+            cancelled = time.time() >= deadline or (session / "STOP").exists()
             submit_hold = ""
-            if submitting:
+            if submitting and not cancelled:
                 submit_hold = active_submit_hold(Path(options["app_dir"]), options)
-            if submitting and not submit_hold:
+            if submitting and not cancelled and not submit_hold:
                 overrides = {name: True for name in ("ignore_memory_pressure", "ignore_system_load")
                              if options.get(name) is True}
-                submit_hold = resource_hold(Path(options["app_dir"]), options["minimum_free_gib"], **overrides)
-            if time.time() >= deadline or (session / "STOP").exists() or submit_hold:
+                submit_hold = resource_hold(Path(options["app_dir"]), options["minimum_free_gib"],
+                                            submitting=True, active=True, **overrides)
+            if cancelled or time.time() >= deadline or (session / "STOP").exists() or submit_hold:
                 force = threading.Timer(15, lambda: os.killpg(os.getpgrp(), signal.SIGKILL))
                 # Keep this process/its inherited lock alive until descendants
                 # are gone, even if the main thread exits after TERM.
@@ -281,7 +295,8 @@ def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
     watcher.start()
     sys.argv = cycle_arguments(session, options=options) if submitting else cycle_arguments(session)
     try:
-        runpy.run_module("applypilot", run_name="__main__")
+        with window:
+            runpy.run_module("applypilot", run_name="__main__")
     except KeyboardInterrupt:
         return 130
     finally:
@@ -338,7 +353,8 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
                 continue
             overrides = {name: True for name in ("ignore_memory_pressure", "ignore_system_load")
                          if options.get(name) is True}
-            hold = resource_hold(app_dir, options["minimum_free_gib"], **overrides)
+            mode = {"submitting": True} if submitting else {}
+            hold = resource_hold(app_dir, options["minimum_free_gib"], **mode, **overrides)
             if hold:
                 if submitting:
                     save("stopped", reason=hold, child_pid=None)
@@ -346,6 +362,9 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
                 save("waiting_for_resources", reason=hold)
                 time.sleep(max(0, min(poll_seconds, options["deadline"] - time.time())))
                 continue
+            if submitting and (stopped or time.time() >= options["deadline"] or (session / "STOP").exists()):
+                save("stopped", child_pid=None)
+                return 0
             attempts += 1
             log_path = session / f"cycle-{attempts:04d}.log"
             log_fd = os.open(log_path, os.O_CREAT | os.O_WRONLY | os.O_APPEND, 0o600)
@@ -364,7 +383,7 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
                         break
                     if submitting:
                         hold = active_submit_hold(app_dir, options) or resource_hold(
-                            app_dir, options["minimum_free_gib"], **overrides)
+                            app_dir, options["minimum_free_gib"], submitting=True, active=True, **overrides)
                         if hold:
                             stop_child(child)
                             save("stopped", reason=hold, child_pid=None)

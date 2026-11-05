@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
+from hashlib import sha256
 
 import pytest
 
@@ -55,6 +56,7 @@ def cycle(tmp_path, *, first_status="failed", ledger=None, auto_submit=True):
 
 def attempt(job, status="submit_attempted", receipt=None):
     return {"job_id": job.job_id, "url": job.url, "status": status, "receipt": receipt,
+            "attempt_id": sha256(job.job_id.encode()).hexdigest()[:32],
             "occurred_at": datetime.now().astimezone().isoformat()}
 
 
@@ -91,7 +93,7 @@ def test_confirmed_receipt_allows_the_next_job_and_preserves_receipt_bytes(tmp_p
     rows = []
 
     def confirmed(job):
-        rows.extend([attempt(job), attempt(job, "submitted", {"confirmation": "invented receipt"})])
+        rows.extend(_confirmed_rows(tmp_path, job))
         return rows
 
     task, jobs, effects = cycle(tmp_path, first_status="submitted", ledger=confirmed)
@@ -100,6 +102,24 @@ def test_confirmed_receipt_allows_the_next_job_and_preserves_receipt_bytes(tmp_p
     for name in ("jobs", "browsers", "models"):
         assert effects[name] == [job.job_id for job in jobs]
     assert json.loads((tmp_path / "submission-ledger.json").read_text()) == rows
+
+
+def test_a_confirmed_final_attempt_stops_before_the_next_browser_or_model(tmp_path):
+    task, jobs, effects = cycle(tmp_path, first_status="submitted", ledger=lambda job: _confirmed_rows(tmp_path, job))
+    task.settings = task.settings.model_copy(update={"daily_submit_cap": 1})
+    assert_stopped_after_checkpoint(task, jobs, effects)
+    path = next((tmp_path / "runs").glob("*.json"))
+    assert json.loads(path.read_text())["cycle_status"] == "cap_reached"
+
+
+def _confirmed_rows(app_dir, job):
+    path = app_dir / "receipts" / "fixture.png"
+    path.parent.mkdir(exist_ok=True)
+    payload = b"fixture receipt screenshot"
+    path.write_bytes(payload)
+    receipt = {"confirmation_phrase": "Thank you for applying", "final_url": job.url,
+               "screenshot_path": str(path), "screenshot_sha256": sha256(payload).hexdigest()}
+    return [attempt(job), attempt(job, "submitted", receipt)]
 
 
 def test_missing_ledger_preserves_normal_two_job_processing(tmp_path):

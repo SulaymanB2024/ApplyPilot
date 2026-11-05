@@ -227,6 +227,36 @@ def test_second_timeout_consumes_the_pending_request_resume_before_a_third_cycle
     assert state.credentials.record.requested_at == issued
 
 
+def test_submit_cap_does_not_consume_a_later_account_resume_claim(pending):
+    from hashlib import sha256
+
+    from applypilot.autopilot.runner import JobResult
+
+    runner = pending.runner()
+    runner.settings = runner.settings.model_copy(update={"auto_submit": True, "daily_submit_cap": 1})
+    first = Posting("first", "Invented", "Invented role", "https://jobs.lever.co/invented/role",
+                    deadline="2027-01-01")
+    runner.discover = lambda: [JOB, first]
+    original_claims = pending.checkpoint().get("account_resume_claims", [])
+
+    def process(job):
+        assert job.job_id == first.job_id
+        path = pending.app / "receipts" / "fixture.png"
+        path.parent.mkdir()
+        payload = b"fixture receipt screenshot"
+        path.write_bytes(payload)
+        receipt = {"confirmation_phrase": "Thank you for applying", "final_url": job.url,
+                   "screenshot_path": str(path), "screenshot_sha256": sha256(payload).hexdigest()}
+        runner.tracker.record(job, status="submit_attempted", reason="fixture", attempt_id="a" * 32)
+        runner.tracker.record(job, status="submitted", reason="fixture", receipt=receipt, attempt_id="a" * 32)
+        return JobResult(job.job_id, job.employer, job.role, "1/1", "submitted")
+
+    runner._process = process
+    assert [job.job_id for job in runner.run().jobs] == [first.job_id]
+    assert pending.checkpoint().get("account_resume_claims", []) == original_claims
+    assert len(pending.browser_calls) == len(pending.mailbox.requests) == 1
+
+
 def test_pending_probe_is_read_only_opaque_and_keeps_requisition_query_identity(pending):
     state = pending
     flow = TransportFlow(state)

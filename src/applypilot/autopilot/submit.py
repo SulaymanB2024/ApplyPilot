@@ -18,7 +18,9 @@ import hashlib
 import json
 import os
 import re
+import tempfile
 import time
+import uuid
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -29,8 +31,10 @@ from applypilot.answers.response_policy import load_response_policy
 from applypilot.autofill.challenge import challenge_shown
 from applypilot.autofill.native_dates import PAYLOAD_DATE_GUARD, prepare_payload_date
 from applypilot.autopilot import fill_guard, readiness
-from applypilot.autopilot.eligibility import confirmed_availability_reason
+from applypilot.autopilot.eligibility import confirmed_availability_reason, internship_window_applies
+from applypilot.autopilot.submit_window import finite_submit_hold
 from applypilot.identity import canonical_posting_url
+from applypilot.platforms import resolve_platform
 
 _CONFIRMATION = re.compile(
     r"(thank you for (?:your )?(?:applying|application|interest)|application (?:has been |was )?(?:submitted|received)|"
@@ -75,29 +79,54 @@ class SubmissionTracker:
 
     def __init__(self, app_dir: Path) -> None:
         self.path = Path(app_dir) / "submission-ledger.json"
+        self.refresh()
+
+    def refresh(self) -> None:
+        """Reload after acquiring the cycle lease, before any append."""
         try:
             self.records: list[dict[str, Any]] = json.loads(self.path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             self.records = []
 
     def statuses_for(self, job: Any) -> set[str]:
-        identity, url = _identity(job), _canonical_url(_value(job, "url", ""))
+        identity, raw_url = _identity(job), _value(job, "url", "")
+        url = _canonical_url(raw_url)
+        bound = resolve_platform(raw_url)
         return {str(row["status"]) for row in self.records
-                if row.get("job_id") == identity or (url and row.get("url") == url)}
+                if row.get("job_id") == identity or (url and _canonical_url(row.get("url")) == url)
+                or (bound and bound.platform_id in {"ashby", "lever"}
+                    and bound.same_application(str(row.get("url") or "")))}
 
     def attempts_on(self, day: str) -> int:
         return sum(row.get("status") == "submit_attempted" and str(row.get("occurred_at", ""))[:10] == day
                    for row in self.records)
 
-    def record(self, job: Any, *, status: str, reason: str, receipt: Mapping[str, Any] | None = None) -> None:
-        self.records.append({"job_id": _identity(job), "url": _canonical_url(_value(job, "url", "")),
-                             "status": status, "reason": reason,
-                             "occurred_at": datetime.now().astimezone().isoformat(), "receipt": receipt})
+    def record(self, job: Any, *, status: str, reason: str, receipt: Mapping[str, Any] | None = None,
+               attempt_id: str | None = None) -> None:
+        row = {"job_id": _identity(job), "url": canonical_posting_url(_value(job, "url", "")),
+               "status": status, "reason": reason,
+               "occurred_at": datetime.now().astimezone().isoformat(), "receipt": receipt}
+        if attempt_id is not None:
+            if not re.fullmatch(r"[0-9a-f]{32}", attempt_id):
+                raise ValueError("invalid submission attempt identity")
+            row["attempt_id"] = attempt_id
+        self._append(row)
+
+    def _append(self, row: Mapping[str, Any]) -> None:
+        records = [*self.records, dict(row)]
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(self.records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.chmod(temporary, 0o600)
-        os.replace(temporary, self.path)
+        descriptor, temporary = tempfile.mkstemp(dir=self.path.parent, prefix=".submission-ledger-")
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                json.dump(records, stream, indent=2, sort_keys=True)
+                stream.write("\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.path)
+            self.records = records
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
 
     def record_status(self, job: Any, status: str, *, reason: str = "", **_values: Any) -> None:
         # Preparation states are logged by the runner; only ``record`` above
@@ -295,6 +324,8 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
     """Every gate that does not need the page. None means the page may be checked."""
     if not _value(settings, "auto_submit", False) or os.environ.get("APPLYPILOT_NO_SUBMIT") is not None:
         return "auto_submit_disabled"
+    if hold := finite_submit_hold():
+        return hold
     if _fictional(profile):
         return "fictional_identity"
     if _value(job, "matched", False) is not True:
@@ -319,8 +350,12 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
     metadata = _value(job, "metadata", {})
     description = str(_value(job, "description", metadata.get("description") if isinstance(metadata, Mapping) else "") or "")
     policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
+    binding = resolve_platform(_value(job, "url", ""))
+    require_source = bool(binding and binding.platform_id == "ashby" and isinstance(metadata, Mapping)
+                          and metadata.get("discovery_source") == "direct_ats")
     eligibility = confirmed_availability_reason(title=_posting_title(job), description=description,
-                                                profile=profile, instructions=policy.instructions)
+                                                profile=profile, instructions=policy.instructions,
+                                                require_source=require_source)
     if eligibility:
         return eligibility
     context = None
@@ -496,21 +531,40 @@ def _confirmation(page: Any, before_url: str, before_text: str) -> tuple[Any, An
     return match, (url != before_url and _CONFIRMATION_URL.search(url)) or None
 
 
-def _live_role_reason(frame: Any, job: Any, profile: Any, settings: Any) -> str | None:
-    """A changed role heading on the exact current application can veto a click."""
+_LIVE_ROLE = """(form, selector) => {
+  if (!(form instanceof HTMLFormElement) || !form.isConnected || form.ownerDocument !== document) return null;
+  const headings = [...document.querySelectorAll(selector)].filter(h =>
+    h.getClientRects().length && getComputedStyle(h).visibility === 'visible');
+  return {url: document.URL, title: headings.length === 1 ? headings[0].innerText.trim() : ''};
+}"""
+
+
+def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: Any) -> str | None:
+    """Read the current role heading in the bound form's own document."""
+    raw_target = _value(job, "url", "")
+    binding = resolve_platform(raw_target)
+    bound = binding if binding is not None and binding.platform_id in {"ashby", "lever"} else None
+    mismatch = "submit_control_outside_application" if bound else None
     try:
-        target = canonical_posting_url(_value(job, "url", ""))
-        if canonical_posting_url(frame.url) != target:
-            return None
-        headings = frame.locator("h1:visible")
-        if headings.count() != 1:
-            return None
-        live_title = headings.first.inner_text(timeout=1500).strip()
-        if canonical_posting_url(frame.url) != target or _norm(live_title) == _norm(_posting_title(job)):
+        frame_url = canonical_posting_url(frame.url)
+        if not (bound.same_application(frame.url) if bound else frame_url == canonical_posting_url(raw_target)):
+            return mismatch
+        # Lever's hosted apply page uses h2 for the role and h4 for form sections.
+        selector = "h2" if bound and bound.platform_id == "lever" else "h1"
+        observed = form.evaluate(_LIVE_ROLE, selector, timeout=1500)
+        if (not observed or canonical_posting_url(observed["url"]) != frame_url
+                or canonical_posting_url(frame.url) != frame_url):
+            return mismatch
+        live_title = observed["title"]
+        title = _posting_title(job)
+        if live_title and _norm(live_title) == _norm(title):
             return None
     except Exception:
-        return None  # This is an additional veto; source evidence and DOM gates still apply.
+        return mismatch
     policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
+    if (bound and internship_window_applies(title, profile, policy.instructions)
+            and not internship_window_applies(live_title, profile, policy.instructions)):
+        return "role_context_unverified"
     return confirmed_availability_reason(title=live_title, description="", profile=profile,
                                          instructions=policy.instructions)
 
@@ -552,17 +606,24 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     except Exception:
         return SubmissionResult("waiting", "submit_control_outside_application")
 
-    reason = _live_role_reason(frame, job, profile, settings)
-    if reason:
-        return SubmissionResult("waiting", reason)
+    before_url, before_text = page.url, page.locator("body").inner_text()
     reason = _payload_reason(page, frame, form.first, ready)
     if reason:
         return SubmissionResult("waiting", reason)
+    reason = _live_role_reason(frame, form.first, job, profile, settings)
+    if reason:
+        return SubmissionResult("waiting", reason)
 
+    if hold := finite_submit_hold():
+        return SubmissionResult("waiting", hold)
     assert tracker is not None  # pre_submit_reason refuses a missing ledger
-    tracker.record(job, status="submit_attempted", reason="clicking_final_submit")
-    before_url, before_text = page.url, page.locator("body").inner_text()
+    attempt_id = uuid.uuid4().hex
+    tracker.record(job, status="submit_attempted", reason="clicking_final_submit", attempt_id=attempt_id)
+    if hold := finite_submit_hold():
+        return SubmissionResult("waiting", hold)
     fill_guard.allow(frame)
+    if hold := finite_submit_hold():
+        return SubmissionResult("waiting", hold)
     control.click()
     # From here ApplyPilot only looks. A challenge shown after the click is
     # never touched and the click is never repeated; a confirmation that
@@ -592,5 +653,5 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     status = "submitted" if match or confirmed_url else "submit_unconfirmed"
     reason = ("confirmation_detected" if status == "submitted" else
               "challenge_at_submit_not_confirmed" if challenge else "confirmation_not_detected")
-    tracker.record(job, status=status, reason=reason, receipt=receipt)
+    tracker.record(job, status=status, reason=reason, receipt=receipt, attempt_id=attempt_id)
     return SubmissionResult(status, reason, receipt)

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from hashlib import sha256
 import importlib.util
 import json
 from pathlib import Path
@@ -51,11 +52,20 @@ def start(app, **changes):
 
 def row(status, job="fixture-job"):
     return {"job_id": job, "url": f"https://jobs.lever.co/invented/{job}", "status": status,
+            "attempt_id": sha256(job.encode()).hexdigest()[:32],
             "occurred_at": datetime.now().astimezone().isoformat(),
             "receipt": {"confirmation": "invented receipt"} if status == "submitted" else None}
 
 
 def ledger(app, rows):
+    for row in rows if isinstance(rows, list) else []:
+        if isinstance(row, dict) and row.get("receipt") == {"confirmation": "invented receipt"}:
+            path = app / "receipts" / f"{row['attempt_id']}.png"
+            path.parent.mkdir(exist_ok=True)
+            payload = b"fixture receipt screenshot"
+            path.write_bytes(payload)
+            row["receipt"] = {"confirmation_phrase": "Thank you for applying", "final_url": row["url"],
+                              "screenshot_path": str(path), "screenshot_sha256": sha256(payload).hexdigest()}
     overnight.write_json(app / "submission-ledger.json", rows)
 
 
@@ -212,14 +222,19 @@ def test_a_submitted_label_without_its_canonical_receipt_does_not_clear_intent(a
 
 
 def test_later_canonical_receipt_resolves_earlier_uncertainty_without_resetting_history(app):
-    confirmation = row("submitted", "legacy-alias")
-    confirmation["url"] = "https://JOBS.LEVER.CO/invented/fixture-job"
-    ledger(app, [row("submit_attempted"), row("submit_unconfirmed"), confirmation])
+    ledger(app, [row("submit_attempted"), row("submit_unconfirmed"), row("submitted")])
     path = app / "submission-ledger.json"
     before = path.read_bytes()
     assert overnight.submit_admission(app)["reason"] == ""
     assert path.read_bytes() == before
     assert len(json.loads(before)) == 3
+
+
+def test_same_url_with_a_different_id_cannot_clear_uncertainty(app):
+    confirmation = row("submitted", "legacy-alias")
+    confirmation["url"] = URL
+    ledger(app, [row("submit_attempted"), row("submit_unconfirmed"), confirmation])
+    assert overnight.submit_admission(app)["reason"] == "submission_uncertain"
 
 
 def test_unrelated_receipt_cannot_resolve_another_jobs_uncertainty(app):
@@ -362,6 +377,27 @@ def test_submit_resource_margin_stops_without_launch(app, monkeypatch, hold):
     assert overnight.supervise(folder) == 0
     state = json.loads((folder / "status.json").read_text())
     assert state["status"] == "stopped" and state["reason"] == hold
+
+
+def test_stop_arriving_during_resource_probe_prevents_submit_worker_launch(app, monkeypatch):
+    folder, _ = session(app, monkeypatch)
+
+    def resources(*_args, **_kwargs):
+        (folder / "STOP").touch()
+        return ""
+
+    monkeypatch.setattr(overnight, "resource_hold", resources)
+    assert overnight.supervise(folder) == 0
+    assert json.loads((folder / "status.json").read_text())["status"] == "stopped"
+
+
+@pytest.mark.parametrize(("pressure", "expected"), [("1", ""), ("2", ""), ("4", "memory_pressure")])
+def test_submit_warning_override_never_permits_critical_pressure(app, monkeypatch, pressure, expected):
+    monkeypatch.setattr(overnight.shutil, "disk_usage", lambda _path: SimpleNamespace(free=6 * 1024**3))
+    monkeypatch.setattr(overnight.os, "getloadavg", lambda: (0, 0, 0))
+    monkeypatch.setattr(overnight.sys, "platform", "darwin")
+    monkeypatch.setattr(overnight.subprocess, "run", lambda *_a, **_kw: SimpleNamespace(stdout=pressure))
+    assert overnight.resource_hold(app, 5, submitting=True, ignore_memory_pressure=True) == expected
 
 
 def test_resource_margin_also_stops_an_active_submit_worker(app, monkeypatch):
