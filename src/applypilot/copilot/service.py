@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 from applypilot.answers import AnswerBank, AnswerService
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
+from applypilot.answers.narrative_controls import is_structured_choice_control
 from applypilot.answers.standing import standing_consent_choice, standing_essay
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
@@ -313,7 +314,9 @@ def _field_category(slot: str, text: str, control_type: str) -> str:
         return "documents"
     if re.search(r"\b(work authori[sz]|sponsor|citizen|visa)\b", text, re.I):
         return "work_authorization"
-    if control_type == "textarea" or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b", text, re.I):
+    if not is_structured_choice_control(control_type) and (
+            control_type == "textarea"
+            or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b", text, re.I)):
         return "narrative"
     return "screening"
 
@@ -745,7 +748,8 @@ class FormAssistant:
                 state = "ready" if answer.state == "filled" else "needs_review"
             elif not field.required and extra_site_choice:
                 reason = "optional extra website needs an explicit approved choice"
-            elif ((field.control_type == "textarea" and slot != "contact.address")
+            elif not is_structured_choice_control(field.control_type) and (
+                  (field.control_type == "textarea" and slot != "contact.address")
                   or is_optional_additional_information(question, required=field.required)
                   or re.search(r"^(?:please\s+)?(?:tell|describe|explain|why|how|share|let)\b|\b(referral|referred|referrer|previously applied|if different)\b", question, re.I)):
                 reason = "narrative or third-party context requires an explicit answer"
@@ -1258,6 +1262,7 @@ class FormAssistant:
             if profile is not None
             and field.state == "needs_review"
             and field.reason == "narrative or third-party context requires an explicit answer"
+            and not is_structured_choice_control(field.control_type)
             and not is_optional_additional_information(field.label, required=field.required)
         }
         candidates = [field for field in plan.fields if field.state == "needs_review"
