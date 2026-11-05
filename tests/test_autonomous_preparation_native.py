@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Cloud-only composed autonomous planning, writes, readback and final-action guard."""
 from dataclasses import asdict
+import json
 
 import pytest
 
 from applypilot.answers import AnswerBank
-from applypilot.answers.response_policy import ResponsePolicy, is_authorized_response
+from applypilot.answers.response_policy import INSTRUCTION_PATH, is_authorized_response, load_response_policy
 from applypilot.autofill import AutofillSettings
 from applypilot.autopilot.fill_guard import install
+from applypilot.autopilot.runner import AutopilotRunner, Posting
 from applypilot.copilot import CopilotSettings, JobContext
 from applypilot.copilot.terra import TerraFormAssistant
 from applypilot.profile_v2 import ProfileV2
@@ -26,8 +28,20 @@ def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(
 
     monkeypatch.setattr("applypilot.apply.field_resolver.subprocess.run", no_model)
     bank = AnswerBank()
-    policy = ResponsePolicy(True, "a" * 64, "b" * 64, bank.fingerprint(), "fixture authority")
     settings = CopilotSettings(automatic_application_answers=True, tailor_resume=False)
+    settings.save(tmp_path)
+    instruction_path = tmp_path / INSTRUCTION_PATH
+    instruction_path.parent.mkdir(mode=0o700)
+    instruction_path.write_text(json.dumps({
+        "schema_version": "applypilot.confirmed_response_instructions.v1", "authority": "Fictional fixture authority",
+        "autonomous_answering": {"enabled": True, "allow_reasonable_grounded_inference": True,
+                                "ask_application_questions": False, "some_answer_errors_acceptable": True,
+                                "uncertainty_action": "record_and_continue", "unknown_optional": "leave_blank_or_decline",
+                                "unanswerable_required": "valid_nonassertive_option_or_skip_application"},
+    }))
+    instruction_path.chmod(0o600)
+    policy = load_response_policy(tmp_path, settings=settings)
+    assert policy.enabled
     profile = ProfileV2.model_validate({"contact": {"full_name": "Morgan Fixture"},
                                         "standing": {"consents": {"attestation": True}},
                                         "review_required": ["standing.consents"] if pending_consent else []})
@@ -77,5 +91,14 @@ def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(
         assert not output["plan"]["submission_authorized"]
         assert output["terra"]["calls"] == output["terra"]["completed_calls"] == 0
         assert assistant.policy.max_calls_per_job == 2
+        runner = AutopilotRunner(
+            app_dir=tmp_path, discover=lambda: (), score=lambda _job: True, browser_context=lambda: None,
+            assistant=assistant, profile=profile, job_context=lambda _job: job, settings=settings,
+        )
+        posting = Posting("fixture", job.employer, job.title, job.url)
+        result = runner._guarded_submit(page, posting, output, "fixture", len(output["final_audits"]),
+                                        output["plan"]["sha256"])
+        assert result.status == ("waiting" if unknown_required or pending_consent else "ready_to_submit")
+        assert page.evaluate("window.submitCount") == 0
         context.close()
         browser.close()
