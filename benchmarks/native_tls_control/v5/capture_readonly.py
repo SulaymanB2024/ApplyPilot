@@ -283,7 +283,11 @@ def native_tls_positive_control(browser, expected_url):
                 or page.url != expected_url or page.title() != 'TLS probe'):
             raise RuntimeError('Native TLS probe could not establish its inert same-origin document')
         source_ready = True
-        with page.expect_event('requestfinished', predicate=lambda request: request in permitted, timeout=20000):
+        # TLS is established by native response headers. No page body is used.
+        with page.expect_response(
+            lambda candidate: candidate.url == expected_url and candidate.request.resource_type == 'fetch',
+            timeout=20000,
+        ) as native_response:
             result = page.evaluate("""async url => {
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), 15000);
@@ -297,8 +301,8 @@ def native_tls_positive_control(browser, expected_url):
         if (result is not True or rejected or len(permitted) != 1
                 or observed != [*source_requests, *permitted] or permitted[0].redirected_to is not None):
             raise RuntimeError('Native TLS positive control was redirected or outside the exact probe scope')
-        response = permitted[0].response()
-        if (response is None or response.url != expected_url or not 200 <= response.status < 300
+        response = native_response.value
+        if (response.request is not permitted[0] or not 200 <= response.status < 300
                 or response.security_details() is None):
             raise RuntimeError('Native TLS positive control requires an exact HTTP 2xx response with native TLS details')
     except Exception as error:

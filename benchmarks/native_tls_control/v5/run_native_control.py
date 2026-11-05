@@ -11,7 +11,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 EXPECTED = {
-    "capture_readonly.py": "484d2a8ec7a6c414629f81d640b31bbdcd1b70830b7015323992ea75817128ff",
+    "capture_readonly.py": "4fff15ce59f1f4c9115a6b19ec55e959252f6d6741b71b951744e7c90175f88d",
     "bootstrap_guard.py": "e80707df4b99a88ef75742595f051656ee2365e063df4d3b3d3b06c652a918b1",
     "native_guard.js": "64e40dac807b4c31fcc53a8cd239c992683cf6739f566a76fc64b5cc07ff385d",
 }
