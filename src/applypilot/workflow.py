@@ -864,7 +864,15 @@ class WorkflowStore(MaterialReviewMixin):
             raise WorkflowError("approval is not active for a new attempt")
         row = self._candidate(approval["run_id"], candidate_id)
         self._require_actionable_posting(row)
-        self._require_material_review_epoch(row, json.loads(approval["bindings_json"]).get(candidate_id) or {})
+        binding = json.loads(approval["bindings_json"]).get(candidate_id) or {}
+        self._require_material_review_epoch(row, binding)
+        if binding.get("reviewed_batch_sha256"):
+            if (not self._approval_candidate_current(row, binding)
+                    or binding.get("copilot_plan_digest") != self._copilot_plan_digest(
+                        row["run_id"], candidate_id, binding["form_fact_digest"])):
+                raise WorkflowError("reviewed batch candidate changed before the final action")
+            self._validated_material_paths(row)
+            self._validate_persisted_evidence(json.loads(row["form_review_json"]))
         identity = attempt_id(run_id=row["run_id"], candidate_id=candidate_id, approval_id=approval_id)
         with self.connection:
             updated = self.connection.execute(
@@ -1686,8 +1694,15 @@ class WorkflowStore(MaterialReviewMixin):
         campaign_id: str = "",
         season: str = "",
         action_policy: BrowserInterventionPolicy | None = None,
+        preview_only: bool = False,
+        expected_batch_sha256: str | None = None,
     ) -> dict[str, Any]:
-        ids = tuple(dict.fromkeys(str(value) for value in candidate_ids if str(value)))
+        requested = tuple(str(value) for value in candidate_ids)
+        ids = tuple(dict.fromkeys(value for value in requested if value))
+        if preview_only and expected_batch_sha256 is not None:
+            raise WorkflowError("a preview cannot also approve a batch")
+        if (preview_only or expected_batch_sha256 is not None) and ids != requested:
+            raise WorkflowError("reviewed batch requires distinct nonempty candidate IDs")
         if not 1 <= len(ids) <= 5:
             raise WorkflowError("approval must bind one to five exact candidates")
         if not 1 <= max_submissions <= min(3, len(ids)):
@@ -1709,6 +1724,7 @@ class WorkflowStore(MaterialReviewMixin):
                 raise WorkflowError("approval could exceed the campaign season target")
         fact_snapshot_path = self._validated_fact_snapshot(run_id, form_fact_digest)
         bindings: dict[str, Any] = {}
+        jobs: list[dict[str, Any]] = []
         for candidate_id in ids:
             _safe_file_identifier(candidate_id, "candidate id")
             row = self._candidate(run_id, candidate_id)
@@ -1752,6 +1768,45 @@ class WorkflowStore(MaterialReviewMixin):
                 "copilot_plan_digest": copilot_digest,
                 "material_review_epoch": self._material_review_epoch(row),
             }
+            if preview_only or expected_batch_sha256 is not None:
+                jobs.append({
+                    "candidate_id": candidate_id,
+                    "posting_id": row["posting_id"],
+                    "official_url": row["canonical_url"],
+                    "company": row["company"],
+                    "title": row["title"],
+                    "material_digest": row["material_digest"],
+                    "material_review_epoch": bindings[candidate_id]["material_review_epoch"],
+                    "form_review_digest": row["form_review_digest"],
+                    "copilot_plan_digest": copilot_digest,
+                })
+        if preview_only or expected_batch_sha256 is not None:
+            if len({job["posting_id"] for job in jobs}) != len(jobs) or len(
+                {job["official_url"] for job in jobs}
+            ) != len(jobs):
+                raise WorkflowError("reviewed batch must contain distinct postings")
+            manifest = {
+                "schema": "applypilot.reviewed-approval-batch.v1",
+                "run_id": run_id,
+                "jobs": jobs,
+                "form_fact_digest": form_fact_digest,
+                "max_submissions": max_submissions,
+                "valid_hours": valid_hours,
+                "campaign_id": campaign_id,
+                "season": season,
+                "action_policy_sha256": hashlib.sha256(_json(policy_payload).encode()).hexdigest(),
+                "account_creation": policy.account_creation,
+                "email_otp": policy.email_otp,
+            }
+            batch_sha256 = hashlib.sha256(_json(manifest).encode()).hexdigest()
+            if preview_only:
+                return {"batch": manifest, "batch_sha256": batch_sha256, "submission_authorized": False}
+            if batch_sha256 != expected_batch_sha256:
+                raise WorkflowError("reviewed batch changed; preview the exact batch again")
+            for job in jobs:
+                binding = bindings[job["candidate_id"]]
+                binding["posting_id"] = job["posting_id"]
+                binding["reviewed_batch_sha256"] = batch_sha256
         issued = datetime.now(timezone.utc)
         approval_id = "approval-" + secrets.token_hex(12)
         approval = {
@@ -1805,6 +1860,15 @@ class WorkflowStore(MaterialReviewMixin):
                 self._enqueue_tracker(run_id, candidate_id, "approval_created")
             self._event(run_id, "", "batch_authorized", "", "", approval)
         return approval
+
+    @staticmethod
+    def _approval_candidate_current(row: sqlite3.Row, binding: dict[str, Any]) -> bool:
+        return (
+            binding.get("posting_id", row["posting_id"]) == row["posting_id"]
+            and binding.get("canonical_url") == row["canonical_url"]
+            and binding.get("material_digest") == row["material_digest"]
+            and binding.get("form_review_digest") == row["form_review_digest"]
+        )
 
     def create_submission_request(
         self,
@@ -1883,9 +1947,7 @@ class WorkflowStore(MaterialReviewMixin):
             if binding.get("copilot_plan_digest", "") != self._copilot_plan_digest(run_id, candidate_id, form_fact_digest):
                 raise WorkflowError("approved form plan changed after review")
             if (
-                binding.get("canonical_url") != row["canonical_url"]
-                or binding.get("material_digest") != row["material_digest"]
-                or binding.get("form_review_digest") != row["form_review_digest"]
+                not self._approval_candidate_current(row, binding)
                 or binding.get("form_fact_digest") != form_fact_digest
                 or binding.get("fact_snapshot_path") != str(fact_snapshot_path)
             ):

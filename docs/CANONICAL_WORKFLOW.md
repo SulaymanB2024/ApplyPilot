@@ -189,24 +189,28 @@ application approval that predates a material-review change must be replaced
 before execution. Final-action history checks open existing state read-only;
 missing or incomplete history cannot be rebuilt as evidence of no holds.
 
-Approval is a separate user action after reviewing URLs, materials, unresolved
-facts, and form evidence:
+Preview the exact batch after reviewing URLs, materials, unresolved facts, and
+form evidence. This command does not authorize submission:
 
 ```bash
 applypilot approve --run-id RUN_ID \
   --candidate CANDIDATE_ID_1 \
   --candidate CANDIDATE_ID_2 \
   --max-submissions 2 \
-  --applicant-confirmation "I confirm the named applicant certification and privacy-policy agreement."
+  --preview
 ```
+
+To approve, run the same command with `--reviewed-batch-sha256 BATCH_SHA256`
+in place of `--preview`. Use the digest shown in the preview. A change to the
+jobs, reviewed files or answers, cap, or action policy requires a new preview.
 
 An approval binds one to five exact candidates, their canonical URLs, material
 digests, form-review digests, and exact fact-snapshot digest and path. It permits
 at most three final submissions and expires. It also binds the browser
 intervention policy. Browser-managed login and harmless popup dismissal are
-available without exposing credentials; Google Password Manager account
-creation and email OTP handling are included by default without authentication
-prompts. A certification, privacy agreement, or other legal attestation may be
+available without exposing credentials. Account creation and email OTP are
+off by default and must be explicitly included in the reviewed batch. A
+certification, privacy agreement, or other legal attestation may be
 accepted only when an exact `--applicant-confirmation` is bound into the
 approval; the response records that confirmation's SHA-256, never a password or
 OTP. Sending an email is never included.

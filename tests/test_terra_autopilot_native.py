@@ -5,6 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from applypilot.answers import AnswerBank
+from applypilot.answers.response_policy import ResponsePolicy, is_authorized_response
 from applypilot.autofill import AutofillSettings
 from applypilot.autopilot.fill_guard import install
 from applypilot.copilot import CopilotSettings, JobContext
@@ -44,7 +46,10 @@ def page():
 
 
 @pytest.mark.parametrize("answer,expected", [("Jira", "Jira"), ("Asana", "")])
-def test_terra_native_write_uses_supported_fact_and_keeps_final_action_gates(page, tmp_path, monkeypatch, answer, expected):
+@pytest.mark.parametrize("required", [True, False])
+def test_terra_native_write_uses_supported_fact_and_keeps_final_action_gates(
+    page, tmp_path, monkeypatch, answer, expected, required,
+):
     calls = []
 
     def model(_args, **kwargs):
@@ -58,9 +63,20 @@ def test_terra_native_write_uses_supported_fact_and_keeps_final_action_gates(pag
 
     monkeypatch.setattr("applypilot.apply.field_resolver.subprocess.run", model)
     raw = {"personal": {"full_name": "Example Candidate"},
-           "experience": {"primary_tool": "Jira"}, "standing": {"consents": {"attestation": True}}}
+           "experience": {"primary_tool": "Jira"}}
+    if required:
+        raw["standing"] = {"consents": {"attestation": True}}
+    bank = AnswerBank()
+    policy = ResponsePolicy(
+        enabled=not required, fingerprint="1" * 64, instruction_sha256="2" * 64,
+        answer_bank_sha256=bank.fingerprint(),
+    )
+    page.locator("#tool").evaluate("(select, required) => select.required = required", required)
     assistant = TerraFormAssistant(policy=TerraPolicy(enabled=True, max_calls_per_job=2), fact_profile=raw,
-                                   worker_root=tmp_path / "model", settings=CopilotSettings(tailor_resume=False))
+                                   policy_app_dir=tmp_path, worker_root=tmp_path / "model",
+                                   settings=CopilotSettings(tailor_resume=False,
+                                                            automatic_application_answers=not required),
+                                   answer_bank=bank, response_policy=policy)
     original_plan = TerraFormAssistant.plan
     observed = []
 
@@ -70,19 +86,24 @@ def test_terra_native_write_uses_supported_fact_and_keeps_final_action_gates(pag
         return plan
 
     monkeypatch.setattr(TerraFormAssistant, "plan", observe)
-    output = assistant.run(page, load_profile(raw), JobContext("https://example.test/job", "Example", "Engineer"),
-                           settings=AutofillSettings(dry_run=False))
+    profile, job = load_profile(raw), JobContext("https://example.test/job", "Example", "Engineer")
+    output = assistant.run(page, profile, job, settings=AutofillSettings(dry_run=False))
     assert page.locator("#name").input_value() == "Example Candidate"
     assert page.locator("#tool").input_value() == expected
     assert not page.locator("#certify").is_checked()
     assert page.evaluate("window.submitCount") == 0
     assert 1 <= output["terra"]["calls"] == len(calls) <= 2
     assert output["terra"]["completed_calls"] == len(calls)
+    assert not output["plan"]["submission_authorized"]
+    assert output["plan"]["holds"]
     assert observed
     tool = next(field for field in output["plan"]["fields"] if "collaboration tool" in field["label"])
     if expected:
         assert tool["state"] == "ready" and tool["value"] == "Jira"
+        if not required:
+            assert tool["source_fact_ids"] == ("experience.primary_tool",)
+            assert is_authorized_response(tool, policy=policy, profile=profile, job=job)
         assert any(audit["field"]["field_id"] == tool["field_id"] and audit["status"] == "filled"
                    for audit in output["final_audits"])
     else:
-        assert tool["state"] == "needs_review"
+        assert tool["state"] == ("needs_review" if required else "skipped")
