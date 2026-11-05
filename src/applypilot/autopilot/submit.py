@@ -5,10 +5,11 @@
 This is the only ApplyPilot module that activates a final submit control. It
 submits a job only when the applicant's criteria matched it, at most
 ``daily_submit_cap`` times per local day, never twice, and only when every
-required field was filled from verified profile facts, standing answers or
-approved templates and read back, only on an ATS whose sealed-set claimed fills
-are at least 99% correct, and only when the values the form will actually send
-match the plan. Anything else waits in the applicant's queue with its reason.
+required field was filled from verified profile facts, standing answers,
+approved templates or the current applicant response policy and read back,
+only on an ATS permitted by the current readiness policy, and only when the
+values the form will actually send match the plan. Anything else waits in the
+applicant's queue with its reason.
 It never sends an employer message.
 """
 from __future__ import annotations
@@ -184,14 +185,22 @@ def _grounded_audit_matches(field: Mapping[str, Any], audit: Mapping[str, Any]) 
 
 def _plan_reason(
     plan: Mapping[str, Any], final_audits: Any, *, profile: Any = None, job: Any = None,
-    allow_grounded_narratives: bool = False,
+    allow_grounded_narratives: bool = False, response_policy: Any = None,
 ) -> str | None:
     """Why this plan cannot be submitted unattended, or None when it can."""
     fields = list(plan.get("fields") or ())
     if not fields:
         return "no_plan"
-    if any(int(field.get("tier") or 0) in {2, 3, 4} for field in fields):
-        return "assisted_plan_needs_applicant_review"  # derived, drafted or defaulted: he reviews it
+    authorized: set[int] = set()
+    if response_policy is not None:
+        from applypilot.answers.response_policy import is_authorized_response
+
+        authorized = {id(field) for field in fields
+                      if field.get("state") == "ready" and field.get("autonomous_response") is not None
+                      and is_authorized_response(field, policy=response_policy, profile=profile, job=job) is True}
+    if (any(field.get("autonomous_response") is not None and id(field) not in authorized for field in fields)
+            or any(int(field.get("tier") or 0) in {2, 3, 4} and id(field) not in authorized for field in fields)):
+        return "assisted_plan_needs_applicant_review"
     if plan.get("holds") or any(field.get("state") == "held_for_approval" for field in fields):
         return "held_for_approval"
     if plan.get("required_unresolved"):
@@ -211,13 +220,14 @@ def _plan_reason(
         return "field_not_verified"
     for field in fields:
         state, reason = str(field.get("state", "")), str(field.get("reason", ""))
-        if state == "drafted" or isinstance(field.get("suggested_value"), Mapping):
+        permitted_response = id(field) in authorized
+        if (state == "drafted" or isinstance(field.get("suggested_value"), Mapping)) and not permitted_response:
             return "new_essay"
-        if "best-effort ai" in reason.casefold():
+        if "best-effort ai" in reason.casefold() and not permitted_response:
             return "best_effort_ai_field"
         control_type = field.get("control_type", "")
         narrative = control_type == "textarea" or "narrative" in reason.casefold()
-        if narrative and state == "ready" and reason not in _APPROVED_TEXT:
+        if narrative and state == "ready" and reason not in _APPROVED_TEXT and not permitted_response:
             from applypilot.answers.grounded import validate_grounded_narrative
 
             matches = audited.get(field["field_id"], ())
@@ -283,7 +293,7 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
         return "criteria_not_matched"
     fields = (output.get("plan") or {}).get("fields") or ()
     ats = readiness.ats_for([*(field.get("frame_url", "") for field in fields), _value(job, "url", "")])
-    if not readiness.state(Path(_value(settings, "app_dir")), ats)["enabled"]:
+    if not readiness.state(Path(_value(settings, "app_dir")), ats, settings=settings)["enabled"]:
         return f"ats_held:{ats}"
     if output.get("blocked"):
         return str(output["blocked"])
@@ -295,6 +305,7 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
         return "held_for_review"
     if tracker.attempts_on(_today()) >= int(_value(settings, "daily_submit_cap", 0) or 0):
         return "cap_reached"
+    from applypilot.answers.response_policy import load_response_policy
     from applypilot.autopilot.employer_policy import posting_source_binding
     from applypilot.copilot.service import JobContext
 
@@ -313,6 +324,7 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
     plan_reason = _plan_reason(
         output.get("plan") or {}, output.get("final_audits"), profile=profile, job=context,
         allow_grounded_narratives=_value(settings, "automatic_grounded_narratives", False),
+        response_policy=load_response_policy(_value(settings, "app_dir"), settings=settings),
     )
     return plan_reason or material_review_reason(_value(settings, "app_dir"), job, output)
 

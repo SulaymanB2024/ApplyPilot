@@ -211,4 +211,9 @@ def execution_policy_fingerprint(app_dir: Path) -> str:
     payload = {"automatic_grounded_narratives": settings.automatic_grounded_narratives,
                "automatic_employer_accounts": settings.automatic_employer_accounts,
                "account_policies": _policy_document(Path(app_dir))}
+    if settings.automatic_application_answers:
+        from applypilot.answers.response_policy import load_response_policy
+
+        policy = load_response_policy(Path(app_dir), settings=settings)
+        payload["autonomous_response_policy"] = {"enabled": policy.enabled, "fingerprint": policy.fingerprint}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

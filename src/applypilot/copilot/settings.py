@@ -35,6 +35,7 @@ class CopilotSettings(BaseModel):
     hide_drafts: bool = False
     best_effort_ai_answers: bool = False
     automatic_grounded_narratives: bool = False
+    automatic_application_answers: bool = False
     automatic_employer_accounts: bool = False
     use_application_email: bool = False
     application_email: str = ""

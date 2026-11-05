@@ -175,7 +175,7 @@ def test_pre_submit_uses_current_settings_profile_and_posting_context(narrative,
     from applypilot.autopilot import submit
 
     monkeypatch.delenv("APPLYPILOT_NO_SUBMIT", raising=False)
-    monkeypatch.setattr(submit.readiness, "state", lambda *args: {"enabled": True})
+    monkeypatch.setattr(submit.readiness, "state", lambda *args, **kwargs: {"enabled": True})
     monkeypatch.setattr(submit, "material_review_reason", lambda *args: None)
     output = {"plan": narrative.plan, "final_audits": narrative.audits}
     settings = SimpleNamespace(app_dir=tmp_path, auto_submit=True, daily_submit_cap=1, automatic_grounded_narratives=True)
@@ -192,7 +192,7 @@ def test_pre_submit_preserves_duplicate_cap_and_material_holds(narrative, tmp_pa
     from applypilot.autopilot import submit
 
     monkeypatch.delenv("APPLYPILOT_NO_SUBMIT", raising=False)
-    monkeypatch.setattr(submit.readiness, "state", lambda *args: {"enabled": True})
+    monkeypatch.setattr(submit.readiness, "state", lambda *args, **kwargs: {"enabled": True})
     monkeypatch.setattr(submit, "material_review_reason", lambda *args: "material_review_required")
     output = {"plan": narrative.plan, "final_audits": narrative.audits}
     settings = SimpleNamespace(app_dir=tmp_path, auto_submit=True, daily_submit_cap=1, automatic_grounded_narratives=True)
