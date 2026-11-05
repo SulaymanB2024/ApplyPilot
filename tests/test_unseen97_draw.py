@@ -1,6 +1,7 @@
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
 import copy
+import hashlib
 import importlib.util
 import inspect
 import sys
@@ -280,7 +281,7 @@ def test_primary_reserve_ids_and_best_posting_are_stable():
     first = draw_module.draw(data, manifest())
     second = draw_module.draw(copy.deepcopy(data), copy.deepcopy(manifest()))
     assert identities(first) == identities(second)
-    assert first["rule"] == "unseen97-draw-v4"
+    assert first["rule"] == "unseen97-draw-v5"
     assert first["primary_count"] == 60
     for ats in draw_module.ATS_ORDER:
         rows = first["ats"][ats]["ordered"]
@@ -415,3 +416,234 @@ def test_module_has_no_network_or_applypilot_imports(monkeypatch):
     assert not any(f"import {name}" in source or f"from {name}" in source for name in forbidden)
     assert "subprocess" not in source
     assert not any(name == "applypilot" or name.startswith("applypilot.") for name in sys.modules)
+
+
+def board_url(ats, board, number):
+    hosts = {
+        "greenhouse": f"https://job-boards.greenhouse.io/{board}/jobs/{1000 + number}",
+        "lever": f"https://jobs.lever.co/{board}/{uuid(number)}",
+        "ashby": f"https://jobs.ashbyhq.com/{board}/{uuid(number)}",
+    }
+    return hosts[ats]
+
+
+def ambiguous_rows():
+    rows = [
+        posting("greenhouse", 800, employer="ambiguous alpha", url=board_url("greenhouse", "SharedBoard", 800)),
+        posting("greenhouse", 801, employer="ambiguous beta", url=board_url("greenhouse", "sharedboard", 801)),
+        posting("greenhouse", 802, employer="ambiguous alpha"),
+    ]
+    for ats in ("lever", "ashby"):
+        rows.extend([
+            posting(ats, 800, employer="ambiguous alpha"),
+            posting(ats, 801, employer="ambiguous beta"),
+        ])
+    return rows
+
+
+def test_all_names_on_ambiguous_board_are_withheld_across_every_ats_and_board_before_seed():
+    data = pool()
+    expected = draw_module.draw(data, manifest())
+    data["postings"].extend(ambiguous_rows())
+    actual = draw_module.draw(data, manifest())
+    assert actual["seed"] == expected["seed"]
+    assert actual["ats"] == expected["ats"]
+    assert actual["mechanical_exclusions"] == {
+        "ambiguous_board_groups": 1,
+        "ambiguous_employers": 2,
+        "prior_board_employers": 0,
+        "withheld_employers": 2,
+        "withheld_canonical_postings": 7,
+    }
+
+
+def test_prior_exclusions_cannot_hide_ambiguity_and_only_explicit_aliases_are_resolved():
+    data = pool()
+    exclusions = manifest()
+    prior = exclusions["named_sets"]["original30"]
+    prior_name = prior["employers"][0]
+    prior["aliases"] = [{"alias": "recorded alias", "employer": prior_name}]
+    names = [prior_name, "recorded alias", "fresh label"]
+    data["postings"].extend(
+        posting("greenhouse", 800 + number, employer=name,
+                url=board_url("greenhouse", "shared", 800 + number))
+        for number, name in enumerate(names)
+    )
+    data["postings"].extend(posting(ats, 900, employer="fresh label") for ats in draw_module.ATS_ORDER)
+    expected = draw_module.draw(pool(), exclusions)
+    actual = draw_module.draw(data, exclusions)
+    assert actual["ats"] == expected["ats"]
+    assert actual["seed"] == expected["seed"]
+    assert actual["mechanical_exclusions"] == {
+        "ambiguous_board_groups": 1,
+        "ambiguous_employers": 2,
+        "prior_board_employers": 0,
+        "withheld_employers": 2,
+        "withheld_canonical_postings": 6,
+    }
+
+
+def test_unregistered_pool_name_on_prior_board_is_withheld_everywhere_without_inferring_alias():
+    data = pool()
+    exclusions = manifest()
+    prior_board = exclusions["named_sets"]["original30"]["board_tokens"][0]
+    data["postings"].append(
+        posting("greenhouse", 800, employer="unregistered pool label",
+                url=board_url("greenhouse", prior_board["token"].upper(), 800))
+    )
+    data["postings"].extend(
+        posting(ats, 900, employer="unregistered pool label") for ats in draw_module.ATS_ORDER
+    )
+    actual = draw_module.draw(data, exclusions)
+    expected = draw_module.draw(pool(), exclusions)
+    assert actual["ats"] == expected["ats"]
+    assert actual["seed"] == expected["seed"]
+    assert actual["mechanical_exclusions"] == {
+        "ambiguous_board_groups": 0,
+        "ambiguous_employers": 0,
+        "prior_board_employers": 1,
+        "withheld_employers": 1,
+        "withheld_canonical_postings": 4,
+    }
+    assert exclusions == manifest()
+
+
+def test_overlapping_mechanical_reasons_count_canonical_pool_union_once():
+    data = pool()
+    data["postings"].extend(ambiguous_rows())
+    exclusions = manifest()
+    exclusions["named_sets"]["original30"]["board_tokens"].append(
+        {"ats": "greenhouse", "token": "sharedboard"}
+    )
+    duplicate = copy.deepcopy(data["postings"][-1])
+    duplicate.update(source_repo=REPOS[1], source_commit=COMMITS[1])
+    data["postings"].extend([duplicate, copy.deepcopy(duplicate)])
+    actual = draw_module.draw(data, exclusions)
+    assert actual["mechanical_exclusions"] == {
+        "ambiguous_board_groups": 1,
+        "ambiguous_employers": 2,
+        "prior_board_employers": 2,
+        "withheld_employers": 2,
+        "withheld_canonical_postings": 7,
+    }
+    data["postings"].reverse()
+    data["sources"].reverse()
+    assert draw_module.draw(data, exclusions) == actual
+
+
+def test_unambiguous_v4_seed_tiers_order_and_output_fields_are_preserved():
+    data = pool()
+    chosen = [row for row in data["postings"] if int(row["employer"].rsplit(" ", 1)[1]) < 3]
+    alternate = posting("greenhouse", 0, title="Designer", url=board_url("greenhouse", "g0", 999999))
+    data["postings"] = chosen + [alternate]
+    result = draw_module.draw(data, manifest())
+    expected_ats = {}
+    for ats in draw_module.ATS_ORDER:
+        expected_rows = []
+        for rank, row in enumerate((row for row in chosen if row["employer"].startswith(ats)), 1):
+            expected_rows.append({
+                "rank": rank, "benchmark_id": f"{draw_module.PREFIX[ats]}{rank:03d}", "role": "primary",
+                "ats": ats, "employer": row["employer"], "display_employer": row["employer"],
+                "title": row["title"], "url": row["url"], "source_repo": row["source_repo"],
+                "source_commit": row["source_commit"], "tier": rank,
+            })
+        expected_ats[ats] = {
+            "eligible_employers": 3, "primary_count": 3, "selection_mode": "census", "ordered": expected_rows,
+        }
+    assert result == {
+        "rule": "unseen97-draw-v5", "primary_count": 60,
+        "seed": hashlib.sha256("\n".join(sorted(row["url"] for row in data["postings"])).encode()).hexdigest()[:16],
+        "sources": data["sources"], "ats": expected_ats,
+        "mechanical_exclusions": {
+            "ambiguous_board_groups": 0, "ambiguous_employers": 0, "prior_board_employers": 0,
+            "withheld_employers": 0, "withheld_canonical_postings": 0,
+        },
+    }
+
+
+def excluded_candidate(data, exclusions, reason):
+    row = posting("greenhouse", 800, employer="withheld label")
+    if reason == "prior_employer":
+        row["employer"] = exclusions["named_sets"]["original30"]["employers"][0]
+    elif reason == "prior_board":
+        token = exclusions["named_sets"]["original30"]["board_tokens"][0]["token"]
+        row["url"] = board_url("greenhouse", token, 800)
+    else:
+        data["postings"].append(posting("greenhouse", 801, employer="other label",
+                                         url=board_url("greenhouse", "g800", 801)))
+    data["postings"].append(row)
+    return row
+
+
+@pytest.mark.parametrize("reason", ["prior_employer", "prior_board", "ambiguous_board"])
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("employer", "UPPERCASE"), ("title", " "), ("source_repo", "unregistered"), ("source_repo", []),
+     ("source_commit", "3" * 40), ("url", "https://example.com/board/role")],
+)
+def test_malformed_rows_cannot_be_hidden_by_any_exclusion(reason, field, value):
+    data = pool()
+    exclusions = manifest()
+    row = excluded_candidate(data, exclusions, reason)
+    row[field] = value
+    with pytest.raises(draw_module.DrawError):
+        draw_module.draw(data, exclusions)
+
+
+@pytest.mark.parametrize("reason", ["prior_employer", "prior_board", "ambiguous_board"])
+@pytest.mark.parametrize(("field", "value"), [("employer", "different label"), ("title", "Different title")])
+def test_conflicting_canonical_metadata_cannot_be_hidden_by_any_exclusion(reason, field, value):
+    data = pool()
+    exclusions = manifest()
+    row = excluded_candidate(data, exclusions, reason)
+    duplicate = copy.deepcopy(row)
+    duplicate.update(source_repo=REPOS[1], source_commit=COMMITS[1])
+    duplicate[field] = value
+    data["postings"].append(duplicate)
+    with pytest.raises(draw_module.DrawError, match="conflicting normalized metadata"):
+        draw_module.draw(data, exclusions)
+
+
+def test_board_groups_require_exact_ats_and_token_and_names_have_no_suffix_or_punctuation_inference():
+    data = pool()
+    exclusions = manifest()
+    exclusions["named_sets"]["original30"]["employers"].append("literal name")
+    extras = [
+        posting("greenhouse", 800, employer="literal name inc.", url=board_url("greenhouse", "same", 800)),
+        posting("lever", 800, employer="literal name, inc.", url=board_url("lever", "same", 800)),
+        posting("ashby", 800, employer="literal-name", url=board_url("ashby", "same", 800)),
+        posting("greenhouse", 801, employer="literal name", url=board_url("greenhouse", "same-inc", 801)),
+        posting("greenhouse", 802, employer="literal name inc", url=board_url("greenhouse", "same.inc", 802)),
+    ]
+    data["postings"].extend(extras)
+    result = draw_module.draw(data, exclusions)
+    actual_names = {row["employer"] for ats in result["ats"].values() for row in ats["ordered"]}
+    assert {row["employer"] for row in extras} - {"literal name"} <= actual_names
+    assert "literal name" not in actual_names
+    assert set(result["mechanical_exclusions"].values()) == {0}
+
+
+@pytest.mark.parametrize("location", ["pool", "manifest", "prior_set"])
+def test_no_discretionary_exclusion_list_is_accepted(location):
+    data = pool()
+    exclusions = manifest()
+    target = data if location == "pool" else exclusions if location == "manifest" else exclusions["named_sets"]["original30"]
+    target["exclude_employers"] = ["greenhouse employer 0"]
+    with pytest.raises(draw_module.DrawError):
+        draw_module.draw(data, exclusions)
+
+
+@pytest.mark.parametrize("ats", draw_module.ATS_ORDER)
+@pytest.mark.parametrize("reason", ["ambiguous_board", "prior_board"])
+def test_mechanical_exclusion_of_an_entire_ats_remains_a_hard_error(ats, reason):
+    data = pool()
+    data["postings"] = [row for row in data["postings"] if not row["employer"].startswith(ats)]
+    data["postings"].append(posting(ats, 800, employer="last label", url=board_url(ats, "last-board", 800)))
+    exclusions = manifest()
+    if reason == "ambiguous_board":
+        data["postings"].append(posting(ats, 801, employer="other last label",
+                                         url=board_url(ats, "last-board", 801)))
+    else:
+        exclusions["named_sets"]["original30"]["board_tokens"].append({"ats": ats, "token": "last-board"})
+    with pytest.raises(draw_module.DrawError, match=f"{ats} has zero eligible employers"):
+        draw_module.draw(data, exclusions)

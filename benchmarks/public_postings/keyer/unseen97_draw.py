@@ -205,18 +205,18 @@ def draw(pool_doc: object, manifest_doc: object) -> dict:
         raise DrawError("postings must be a list")
 
     unique: dict[str, dict] = {}
+    board_employers: dict[tuple[str, str], set[str]] = {}
+    source_priority = {repo: index for index, repo in enumerate(SOURCE_REPOS)}
     for row in pool_doc["postings"]:
         if not isinstance(row, dict) or set(row) != {"employer", "title", "url", "source_repo", "source_commit"}:
             raise DrawError("posting schema is employer, title, url, source_repo, source_commit")
         employer = _identity(row["employer"], "posting employer")
         if not isinstance(row["title"], str) or not row["title"].strip() or row["title"] != row["title"].strip():
             raise DrawError("posting title must be a non-empty trimmed string")
-        if row["source_repo"] not in pinned or row["source_commit"] != pinned.get(row["source_repo"]):
+        if not isinstance(row["source_repo"], str) or row["source_repo"] not in pinned or row["source_commit"] != pinned.get(row["source_repo"]):
             raise DrawError("posting source does not match an immutable pinned source")
         ats, token, url = canonical_url(row["url"])
         canonical_employer = aliases.get(employer, employer)
-        if canonical_employer in excluded or (ats, token) in excluded_boards:
-            continue
         candidate = {"ats": ats, "employer": canonical_employer, "display_employer": row["employer"],
                      "title": row["title"], "url": url, "source_repo": row["source_repo"],
                      "source_commit": row["source_commit"], "tier": _tier(row["title"])}
@@ -225,9 +225,30 @@ def draw(pool_doc: object, manifest_doc: object) -> dict:
             metadata = ("ats", "employer", "display_employer", "title", "url", "tier")
             if any(previous[field] != candidate[field] for field in metadata):
                 raise DrawError("one canonical URL has conflicting normalized metadata")
-            source_priority = {repo: index for index, repo in enumerate(SOURCE_REPOS)}
             candidate = min((previous, candidate), key=lambda item: source_priority[item["source_repo"]])
         unique[url] = candidate
+        board_employers.setdefault((ats, token), set()).add(canonical_employer)
+
+    # Only inspect complete validated groups: prior exclusions cannot hide a
+    # conflicting URL or one of the names responsible for a board ambiguity.
+    ambiguous_boards = {board for board, employers in board_employers.items() if len(employers) > 1}
+    ambiguous_employers = {employer for board in ambiguous_boards for employer in board_employers[board]}
+    prior_board_employers = {
+        employer for board in excluded_boards for employer in board_employers.get(board, ())
+    }
+    withheld_employers = ambiguous_employers | prior_board_employers
+    mechanical_exclusions = {
+        "ambiguous_board_groups": len(ambiguous_boards),
+        "ambiguous_employers": len(ambiguous_employers),
+        "prior_board_employers": len(prior_board_employers),
+        "withheld_employers": len(withheld_employers),
+        "withheld_canonical_postings": sum(row["employer"] in withheld_employers for row in unique.values()),
+    }
+    excluded_employers = excluded | withheld_employers
+    unique = {
+        url: row for url, row in unique.items()
+        if row["employer"] not in excluded_employers
+    }
 
     seed_urls = sorted(unique)
     seed = hashlib.sha256("\n".join(seed_urls).encode()).hexdigest()[:16]
@@ -241,7 +262,8 @@ def draw(pool_doc: object, manifest_doc: object) -> dict:
         for employer, rows in by_employer.items():
             eligible[ats].append(min(rows, key=lambda item: (item["tier"], item["url"])))
         taken.update(by_employer)
-    result = {"rule": "unseen97-draw-v4", "primary_count": PRIMARY_COUNT, "seed": seed,
+    result = {"rule": "unseen97-draw-v5", "primary_count": PRIMARY_COUNT, "seed": seed,
+              "mechanical_exclusions": mechanical_exclusions,
               "sources": [{"repo": repo, "commit": pinned[repo]} for repo in SOURCE_REPOS], "ats": {}}
     for ats in ATS_ORDER:
         rows = sorted(eligible[ats], key=lambda item: (item["tier"], hashlib.sha256(f"{seed}\n{ats}\n{item['employer']}\n{item['url']}".encode()).hexdigest(), item["url"]))
