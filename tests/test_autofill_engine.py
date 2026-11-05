@@ -737,6 +737,80 @@ def test_button_comboboxes_and_typeahead_without_aria_controls_commit_their_own_
         browser.close()
 
 
+@pytest.mark.parametrize("menu_kind", ["wrapper", "portal", "missing"])
+def test_combobox_ignores_a_visible_menu_owned_by_another_control(menu_kind):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        page = browser.new_page()
+        page.set_content(f'''<form>
+          <div id="owner" data-combobox>
+            <label for="target">Work authorization</label>
+            <button id="target" type="button" role="combobox" data-menu="{menu_kind}">Select</button>
+            <input id="token" type="hidden" name="answer">
+          </div>
+          <button type="button" role="combobox" aria-controls="decoy-menu">Unrelated choice</button>
+          <ul id="decoy-menu" role="listbox"><li id="decoy" role="option">Yes</li>
+            <li role="option">Maybe</li></ul>
+          <button type="submit">Submit</button>
+          </form>'''+'''<script>
+          const target = document.getElementById('target');
+          const menu = document.createElement('ul');
+          menu.id = 'target:choices';
+          menu.setAttribute('role', 'listbox');
+          let timer;
+          window.decoyClicks = window.submits = 0;
+          document.getElementById('decoy').onclick = () => { window.decoyClicks++; };
+          document.querySelector('form').onsubmit = event => { event.preventDefault(); window.submits++; };
+          function close() {
+            clearTimeout(timer);
+            timer = null;
+            menu.remove();
+            target.removeAttribute('aria-controls');
+          }
+          function openMenu() {
+            if (timer || menu.isConnected || target.dataset.menu === 'missing') return;
+            timer = setTimeout(() => {
+              const portal = target.dataset.menu === 'portal';
+              (portal ? document.body : target.parentElement).append(menu);
+              if (portal) target.setAttribute('aria-controls', menu.id);
+            }, 220);
+          }
+          for (const text of ['Yes', 'No']) {
+            const option = document.createElement('li');
+            option.setAttribute('role', 'option');
+            option.textContent = text;
+            option.onclick = () => {
+              target.textContent = text;
+              document.getElementById('token').value = text;
+              close();
+            };
+            menu.append(option);
+          }
+          target.onclick = openMenu;
+          target.onkeydown = event => {
+            if (event.key === 'ArrowDown') openMenu();
+            if (event.key === 'Escape') close();
+          };
+          </script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field = next(item for item in engine.discover() if item.control_id == 'target')
+        field, = engine.enumerate_options([field])
+        action = engine._write(field, "Yes")
+        assert page.evaluate("window.decoyClicks + window.submits") == 0
+        if menu_kind == "missing":
+            assert not field.options and action.status == FieldStatus.NEEDS_REVIEW
+            assert page.locator('#token').input_value() == ''
+        else:
+            assert field.options == ("Yes", "No") and action.status == FieldStatus.FILLED, action.reason
+            assert page.locator('#token').input_value() == 'Yes'
+            assert engine.verify(field, "Yes").status == FieldStatus.FILLED
+        browser.close()
+
+
 def test_navigation_presses_save_and_continue_but_never_a_submission_name():
     from applypilot.autofill.engine import NAVIGATION_BUTTONS
     assert "save and continue" in NAVIGATION_BUTTONS

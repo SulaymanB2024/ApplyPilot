@@ -28,39 +28,56 @@ def _open(frame: Any, field: FieldState) -> tuple[Any, Any]:
     control = _control(frame, field)
     # A button combobox is safe only as an explicit type="button" (the default type submits).
     safe = control.evaluate(
-        "el => (el.tagName !== 'BUTTON' || el.getAttribute('type') === 'button') && el.type !== 'submit' && "
-        "(!el.closest('button') || el.closest('button').type !== 'submit')"
+        "el => !el.closest('a[href]') && (el.tagName !== 'BUTTON' || el.getAttribute('type') === 'button') && "
+        "el.type !== 'submit' && (!el.closest('button') || el.closest('button').type !== 'submit')"
     )
     if not safe:
         raise ValueError("combobox interaction could submit")
     control.focus()
     control.press("ArrowDown")
-    listbox = _listbox(frame, control)
-    if not _shown(frame, listbox):
+    listbox = _wait_for_listbox(frame, control)
+    if listbox is None:
         control.click()
-        _shown(frame, listbox)
+        listbox = _wait_for_listbox(frame, control)
     return control, listbox
 
 
 def _listbox(frame: Any, control: Any) -> Any:
-    """The control's own menu: named by aria-controls or aria-owns, else the one menu in a wrapper
-    within three levels of it, else the menu shown on the page once it is open."""
-    listbox_id = control.get_attribute("aria-controls") or control.get_attribute("aria-owns")
-    if listbox_id:
-        return frame.locator(f"[role='listbox'][id='{listbox_id}']")
-    wrapper = control.locator("xpath=ancestor::*[position()<=3][.//*[@role='listbox']][1]").locator("[role='listbox']")
-    if wrapper.count() == 1:
-        return wrapper
-    return frame.locator("[role='listbox']:visible")
+    """Find the explicitly linked menu or a listbox in the control's own wrapper."""
+    reference = control.evaluate(r"""el => {
+      const popupIds = node => [...new Set(['aria-controls', 'aria-owns'].flatMap(name =>
+        (node.getAttribute(name) || '').split(/\s+/).filter(Boolean)))];
+      const ids = popupIds(el);
+      if (!ids.length) return null;
+      if (ids.length !== 1) return false;
+      const root = el.getRootNode();
+      const escaped = CSS.escape(ids[0]);
+      const nodes = root.querySelectorAll(`#${escaped}`);
+      const shared = [...root.querySelectorAll('[aria-controls], [aria-owns]')]
+        .some(other => other !== el && popupIds(other).includes(ids[0]));
+      return !shared && nodes.length === 1 && nodes[0].matches('[role="listbox"]') ? escaped : false;
+    }""")
+    if reference is False:
+        return None
+    if reference:
+        return frame.locator(f"#{reference}[role='listbox']")
+    if control.get_attribute("role") != "combobox":
+        return None
+    wrapper = control.locator(
+        "xpath=ancestor::*[position()<=3][not(self::form or self::body or self::html or @role='form')]"
+        "[count(.//*[@role='combobox'])=1][.//*[@role='listbox']][1]"
+    )
+    return wrapper.locator("[role='listbox']:visible")
 
 
-def _shown(frame: Any, listbox: Any, wait_ms: int = 600, step_ms: int = 150) -> bool:
-    """Whether the menu is visible, allowing a menu that renders a moment after opening."""
+def _wait_for_listbox(frame: Any, control: Any, wait_ms: int = 600, step_ms: int = 150) -> Any:
+    """Wait for the control's menu and any late aria-controls binding."""
     for _ in range(wait_ms // step_ms + 1):
-        if listbox.count() and listbox.first.is_visible():
-            return True
+        listbox = _listbox(frame, control)
+        if listbox is not None and listbox.count() == 1 and listbox.is_visible():
+            return listbox
         frame.wait_for_timeout(step_ms)
-    return False
+    return None
 
 
 def enumerate_options(frame: Any, field: FieldState) -> tuple[str, ...]:
@@ -68,20 +85,20 @@ def enumerate_options(frame: Any, field: FieldState) -> tuple[str, ...]:
     control, listbox = _open(frame, field)
     labels: list[str] = []
     try:
-        if listbox.count() == 0:
+        if listbox is None:
             return ()
         previous_height = -1
         for _ in range(_MAX_OPTIONS):
-            options = listbox.first.get_by_role("option")
+            options = listbox.get_by_role("option")
             for index in range(options.count()):
                 label = " ".join(options.nth(index).inner_text().split())
                 if label and label not in labels:
                     labels.append(label)
                     if len(labels) == _MAX_OPTIONS:
                         return tuple(labels)
-            height = listbox.first.evaluate("el => el.scrollHeight")
-            position = listbox.first.evaluate("el => { el.scrollTop += el.clientHeight; return el.scrollTop; }")
-            if height == previous_height and position >= height - listbox.first.evaluate("el => el.clientHeight"):
+            height = listbox.evaluate("el => el.scrollHeight")
+            position = listbox.evaluate("el => { el.scrollTop += el.clientHeight; return el.scrollTop; }")
+            if height == previous_height and position >= height - listbox.evaluate("el => el.clientHeight"):
                 break
             previous_height = height
         return tuple(labels)
@@ -92,19 +109,29 @@ def enumerate_options(frame: Any, field: FieldState) -> tuple[str, ...]:
 def select_option(frame: Any, field: FieldState, label: str) -> str:
     """Select one exact observed option and return its committed display text."""
     control, listbox = _open(frame, field)
-    if listbox.count() != 1:
+    if listbox is None or listbox.count() != 1:
         control.press("Escape")
         raise ValueError("combobox listbox is unavailable or ambiguous")
     option = listbox.get_by_role("option", name=label, exact=True)
     if option.count() != 1:
         control.press("Escape")
         raise ValueError("combobox option is unavailable or ambiguous")
-    if not option.evaluate(
-        "el => !el.closest('a[href]') && (!el.closest('button') || el.closest('button').type !== 'submit')"
-    ):
-        control.press("Escape")
-        raise ValueError("combobox option could navigate or submit")
-    option.click()
+    selected = option.element_handle()
+    try:
+        current = _listbox(frame, control)
+        if current is None or current.count() != 1 or not current.evaluate(
+            "(menu, node) => node.closest('[role=listbox]') === menu", selected,
+        ):
+            control.press("Escape")
+            raise ValueError("combobox option left its own listbox")
+        if not selected.evaluate(
+            "el => !el.closest('a[href]') && (!el.closest('button') || el.closest('button').type !== 'submit')"
+        ):
+            control.press("Escape")
+            raise ValueError("combobox option could navigate or submit")
+        selected.click()
+    finally:
+        selected.dispose()
     committed = committed_value(frame, field)
     if committed:
         control.evaluate(
