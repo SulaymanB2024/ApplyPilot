@@ -22,7 +22,7 @@ OPTIONS = (APPROVED, "Platform tooling")
 DRIFTED_OPTIONS = (APPROVED, "Design research")
 HELP_BEFORE = "This choice applies to the current program."
 HELP_AFTER = "This choice applies to a different program."
-BEFORE_SELECTION_HOLDS = ("write-options-drift", "shared-aria-controls", "shared-aria-owns", "foreign-menu-open")
+BEFORE_SELECTION_HOLDS = ("write-options-drift", "shared-aria-controls", "shared-aria-owns", "foreign-menu-open", "ambiguous-hint")
 
 
 HTML = """<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
@@ -42,6 +42,10 @@ const labels = __OPTIONS__;
 const driftedLabels = __DRIFTED_OPTIONS__;
 const owner = document.getElementById('choice-owner');
 const input = document.getElementById('react-select-5-input');
+if (behavior === 'ambiguous-hint') {
+  const hint = owner.querySelector('#react-select-5-placeholder');
+  document.body.append(hint.cloneNode(true));
+}
 const originalHint = document.getElementById('react-select-5-placeholder');
 const menuId = 'react-select-5-listbox';
 const help = document.createElement('p');
@@ -194,6 +198,8 @@ def test_verified_closed_choice_retains_only_its_original_native_approval(page, 
         assert other.get_attribute(behavior.removeprefix("shared-")) == MENU_ID
     if behavior == "foreign-menu-open":
         assert page.locator("#foreign-menu").is_visible()
+    if behavior == "ambiguous-hint":
+        assert page.locator(f"[id='{PLACEHOLDER_ID}']").count() == 2
 
     profile, bank = ProfileV2(), AnswerBank()
     assistant = FormAssistant(answer_bank=bank, settings=CopilotSettings(tailor_resume=False))
@@ -218,6 +224,8 @@ def test_verified_closed_choice_retains_only_its_original_native_approval(page, 
         if behavior == "foreign-menu-open":
             assert len(opened) == 2
             assert page.locator("#foreign-menu").is_visible()
+        if behavior == "ambiguous-hint":
+            assert len(opened) == 2 and output["actions"][0]["reason"] == "approved_choice_native_widget_unproven"
         assert page.locator(f"#choice-owner #{PLACEHOLDER_ID}").inner_text() == "Select…"
         assert page.locator(f"#{INPUT_ID}").input_value() == ""
         assert page.locator("#choice-owner [data-single-value]").count() == 0

@@ -1264,12 +1264,15 @@ class FormAssistant:
                     conditional_parent = (isinstance(value, str) and value.casefold() == "no"
                                           and any(proof is not None and field in proof.parents
                                                   for proof in conditional_proofs.values()))
-                    if field.control_type == "custom-dropdown" and (
+                    guarded_choice = VerifiedChoice.requires_proof(field, value) and (
                         original_proposal.reason == "exact-context user-approved answer" or conditional_parent
-                    ):
+                    )
+                    if guarded_choice:
                         choice_proof = VerifiedChoice.observe(engine, field, value)
                     conditional = conditional_proofs.get(field.field_id) if original_proposal.conditional_parent_ids else None
-                    if original_proposal.conditional_parent_ids:
+                    if guarded_choice and choice_proof is None:
+                        action = FieldAction(field, FieldStatus.NEEDS_REVIEW, "approved_choice_native_widget_unproven", value)
+                    elif original_proposal.conditional_parent_ids:
                         if conditional is None or parents.get(field.field_id) != original_proposal.conditional_parent_ids:
                             action = FieldAction(field, FieldStatus.NEEDS_REVIEW, "conditional_parent_proof_missing", value)
                         else:
@@ -1290,6 +1293,10 @@ class FormAssistant:
                             choice_proofs[field.field_id] = (choice_proof, original_proposal)
                         else:
                             choice_proof.close()
+                    if (guarded_choice or original_proposal.conditional_parent_ids) and action.status != FieldStatus.FILLED:
+                        review_after_attempt[field.field_id] = action.reason
+                        blocked = "write_verification_requires_review"
+                        break
                     if action.status == FieldStatus.SKIPPED:
                         continue
                     if action.status == FieldStatus.NEEDS_REVIEW:

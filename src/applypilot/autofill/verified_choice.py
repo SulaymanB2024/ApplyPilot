@@ -112,13 +112,18 @@ class VerifiedChoice:
     document: Any
     widget: Any
 
+    @staticmethod
+    def requires_proof(field: FieldState, value: Any) -> bool:
+        """Identify the widget family before resolving any native handles."""
+        return (field.control_type == "custom-dropdown" and field.tag == "input" and ">>>" not in field.selector
+                and _PLACEHOLDER.fullmatch(" ".join(field.nearby_text.split())) is not None
+                and isinstance(value, str) and field.options.count(value) == 1)
+
     @classmethod
     def observe(cls, engine: Any, field: FieldState, value: Any) -> VerifiedChoice | None:
         """Capture only an input with one provably owned placeholder description."""
         placeholder = " ".join(field.nearby_text.split())
-        if (field.control_type != "custom-dropdown" or field.tag != "input" or ">>>" in field.selector
-                or not _PLACEHOLDER.fullmatch(placeholder) or not isinstance(value, str)
-                or field.options.count(value) != 1):
+        if not cls.requires_proof(field, value):
             return None
         widget = None
         try:

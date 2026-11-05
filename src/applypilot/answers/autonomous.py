@@ -241,6 +241,18 @@ def propose_autonomous_response(
     native_tokens = re.sub(r"[^a-z0-9]", "", native.casefold())
     if re.search(r"password|passwd|socialsecurity|ssn|birthdate|dateofbirth|passport|taxid|bankaccount|creditcard|routingnumber|onetimecode|verificationcode|email|phone", native_tokens):
         return None
+    authored = (field.get("section_heading") if control_type in {"radio", "checkbox"}
+                else field.get("native_label") or field.get("label")) or question
+    if re.match(r"\s*(?:\(\s*)?if\b", str(authored), re.I) or re.match(r"\s*if\b", question, re.I):
+        if _LEGAL.search(question + " " + native):
+            return None
+        if conditional_sources := _neutral_conditional(field, all_fields, profile, job):
+            neutral = [option for option in options if _norm(option) in _NA]
+            if len(neutral) == 1 or (not options and control_type in {"text", "textarea"}):
+                return _response(field, neutral[0] if neutral else "N/A", "default",
+                                 "Explicitly linked standing-No parents make this Yes explanation inapplicable.",
+                                 conditional_sources)
+        return None
     signature = re.search(r"signature|typed[_-]?name", native, re.I)
     if signature and _fact(profile, "standing.consents.typed_signature") is True:
         if re.search(r"\b(?:birth|start|end|available)\b", question, re.I):
@@ -281,13 +293,7 @@ def propose_autonomous_response(
     declines = [option for option in options if is_decline_option(option)]
     if len(declines) == 1:
         return _response(field, declines[0], "declined", "Unknown information; offered non-disclosure selected.")
-    if conditional_sources := _neutral_conditional(field, all_fields, profile, job):
-        neutral = [option for option in options if _norm(option) in _NA]
-        if len(neutral) == 1 or (not options and control_type in {"text", "textarea"}):
-            return _response(field, neutral[0] if neutral else "N/A", "default",
-                             "Explicitly linked standing-No parents make this Yes explanation inapplicable.",
-                             conditional_sources)
-    if re.match(r"\s*if\b", question, re.I) or _PROTECTED.search(question):
+    if _PROTECTED.search(question):
         return None
     if "exposure" in question.casefold() and control_type == "checkbox":
         confirmed = instructions.get("confirmed_viking_exposures", ())

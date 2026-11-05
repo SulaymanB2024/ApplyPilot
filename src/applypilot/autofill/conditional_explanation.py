@@ -18,12 +18,13 @@ const live = el => visible(el) && !el.matches(':disabled') && !el.readOnly &&
 const textChild = el => el.matches('textarea, input[type="text"], input:not([type])') &&
   !el.matches('[role="combobox"], [contenteditable="true"]') && (el.maxLength < 0 || el.maxLength >= 3);
 const parentOwner = el => el.tagName === 'SELECT' ? el.parentElement : ownerFor(el);
+const scopeFor = el => el.closest('fieldset, [role="group"], [role="radiogroup"], [data-application-section]') || el.form;
 const editor = 'textarea, input:not([type="hidden"],[type="submit"],[type="reset"],[type="image"],[type="button"]), ' +
   'select, iframe, [role="combobox"], [role="radio"], [role="textbox"], [role="checkbox"], ' +
   '[contenteditable="true"], button[aria-pressed], button[data-option], h1, h2, h3, legend, ' +
   '[data-file-upload], [data-upload-control], [data-upload-field], .file-upload';
-function preceding(form, child, count, uploads) {
-  const nodes = form.querySelectorAll('*');
+function preceding(scope, child, count, uploads) {
+  const nodes = scope.querySelectorAll('*');
   if (nodes.length > 6000) return [];
   const before = [];
   for (const el of nodes) {
@@ -45,17 +46,20 @@ function description(el, owner, oldHint) {
     /^(?:select|choose)(?:\.\.\.|…)?$/i.test(text(matches[0])) ?
       {node: matches[0], id, value: text(matches[0])} : null;
 }
-function parentMatches(parent, form) {
-  const {el, owner, authored, selector, options, hint} = parent;
-  if (exact(document, selector) !== el || !live(el) || el.form !== form || parentOwner(el) !== owner ||
+const nativeOptions = select => [...select.options].filter(option => !option.matches(':disabled') && option.value !== '')
+  .map(option => [text(option), option.value]);
+function parentMatches(parent, form, scope) {
+  const {el, owner, authored, selector, options, hint, nativeMapping} = parent;
+  if (exact(document, selector) !== el || !live(el) || el.form !== form || scopeFor(el) !== scope || parentOwner(el) !== owner ||
       label(el, document).label !== authored || owner?.closest('[inert]')) return false;
   const described = description(el, el.tagName === 'SELECT' ? null : owner, hint);
   if (described === null || (described.node && described.node !== hint.node) ||
       (hint.node?.isConnected && (!owner.contains(hint.node) || hint.node.id !== hint.id || text(hint.node) !== hint.value))) return false;
   if (el.tagName === 'SELECT') {
-    const actual = [...el.options].filter(option => !option.matches(':disabled') && option.value !== '');
-    return !el.multiple && JSON.stringify(actual.map(text)) === JSON.stringify(options) &&
-      new Set(actual.map(option => option.value)).size === actual.length;
+    const actual = nativeOptions(el);
+    return !el.multiple && JSON.stringify(actual) === JSON.stringify(nativeMapping) &&
+      JSON.stringify(actual.map(([label]) => label)) === JSON.stringify(options) &&
+      new Set(actual.map(([,value]) => value)).size === actual.length;
   }
   return el.matches('input[role="combobox"]') && owner?.querySelectorAll('[role="combobox"]').length === 1;
 }
@@ -63,8 +67,9 @@ function committedNo(parent) {
   const {el, owner, options} = parent;
   const no = options.find(option => option.toLowerCase() === 'no');
   if (el.tagName === 'SELECT') {
-    return el.selectedOptions.length === 1 && !el.selectedOptions[0].matches(':disabled') &&
-      text(el.selectedOptions[0]) === no && (!el.willValidate || el.validity.valid);
+    const outgoing = parent.nativeMapping.find(([label]) => label === no)?.[1];
+    return Boolean(outgoing) && el.selectedOptions.length === 1 && !el.selectedOptions[0].matches(':disabled') &&
+      text(el.selectedOptions[0]) === no && el.value === outgoing && (!el.willValidate || el.validity.valid);
   }
   if (el.getAttribute('aria-expanded') === 'true') return false;
   const displays = [...owner.querySelectorAll('[class*="singleValue"], [data-single-value]')].filter(visible);
@@ -80,7 +85,9 @@ _CAPTURE = r"""([doc, childInfo, count, candidates, uploads]) => {
       label(child, doc).label !== childInfo.authored || description(child, null) === null) return null;
   const form = child.form;
   if (!form?.contains(child) || !form.isConnected || form.getRootNode() !== doc) return null;
-  const before = preceding(form, child, count, uploads);
+  const scope = scopeFor(child);
+  if (!scope || !form.contains(scope)) return null;
+  const before = preceding(scope, child, count, uploads);
   if (before.length !== count) return null;
   const parents = [];
   for (const el of before) {
@@ -89,25 +96,26 @@ _CAPTURE = r"""([doc, childInfo, count, candidates, uploads]) => {
     const owner = parentOwner(el);
     const hint = description(el, el.tagName === 'SELECT' ? null : owner);
     if (hint === null) return null;
-    const parent = {...found[0], el, owner, hint};
-    if (!parentMatches(parent, form)) return null;
+    const parent = {...found[0], el, owner, hint, nativeMapping: el.tagName === 'SELECT' ? nativeOptions(el) : null};
+    if (!parentMatches(parent, form, scope)) return null;
     parents.push(parent);
   }
-  return {child, childInfo, form, parents, uploads, childAttrs: attrs(child), url: location.href,
+  return {child, childInfo, form, scope, parents, uploads, childAttrs: attrs(child), url: location.href,
     parentIds: parents.map(item => item.id)};
 }""".replace("__NATIVE__", _NATIVE)
 
 _CURRENT = r"""([doc, proof, expected]) => {
   __NATIVE__
   if (doc !== document || !proof || location.href !== proof.url) return false;
-  const {child, childInfo, form, parents, uploads} = proof;
+  const {child, childInfo, form, scope, parents, uploads} = proof;
   if (exact(doc, childInfo.selector) !== child || !textChild(child) || !live(child) ||
-      child.form !== form || !form.contains(child) || label(child, doc).label !== childInfo.authored ||
+      child.form !== form || !form.contains(scope) || scopeFor(child) !== scope ||
+      label(child, doc).label !== childInfo.authored ||
       description(child, null) === null || !attrs(child).every((attr, index) => attr === proof.childAttrs[index]) ||
       (expected != null && (child.value !== expected || (child.willValidate && !child.validity.valid)))) return false;
-  const before = preceding(form, child, parents.length, uploads);
+  const before = preceding(scope, child, parents.length, uploads);
   return before.length === parents.length && parents.every((parent, index) =>
-    before[index] === parent.el && parentMatches(parent, form) && committedNo(parent));
+    before[index] === parent.el && parentMatches(parent, form, scope) && committedNo(parent));
 }""".replace("__NATIVE__", _NATIVE)
 
 

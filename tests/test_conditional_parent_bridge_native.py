@@ -5,7 +5,7 @@ from html import escape
 import pytest
 
 from applypilot.answers import AnswerBank
-from applypilot.answers.response_policy import ResponsePolicy
+from applypilot.answers.response_policy import ResponsePolicy, is_authorized_response
 from applypilot.autofill import AutofillEngine, AutofillSettings
 from applypilot.autopilot import fill_guard
 from applypilot.copilot.service import JobContext
@@ -19,6 +19,7 @@ JOB = JobContext("https://jobs.example.test/fictional/apply", "Fictional Motors"
 PRIOR = "Have you ever been employed by Fictional Motors or its affiliates? *"
 FAMILY = "Do you have any relatives working previously or presently at Fictional Motors or its affiliates? *"
 EXPLAIN = 'If you answered “Yes” to either of the questions above, please explain. *'
+DATE_EXPLAIN = "If yes, please explain when you are available to start. *"
 
 
 def _parent(identifier, question, *, combo=False):
@@ -88,9 +89,19 @@ def _page_body(behavior):
     intervening = """<div><label for="supplement">Optional cover letter</label>
       <input id="supplement" name="cover_letter" type="file" accept="application/pdf"></div>""" if behavior == "intervening-file" else ""
     drift = "true" if behavior == "parent-drift" else "false"
+    swap_values = "true" if behavior == "value-drift" else "false"
+    parents = _parent("prior", PRIOR, combo=combo) + _parent("family", FAMILY, combo=combo)
+    question = DATE_EXPLAIN if behavior == "section-prefixed" else EXPLAIN
+    child = f'<div><label for="explain">{escape(question)}</label><textarea id="explain" name="explain" required></textarea></div>'
+    questions = parents + intervening + child
+    if behavior == "cross-group":
+        questions = f'<fieldset id="parents">{parents}</fieldset><fieldset id="child">{child}</fieldset>'
+    elif behavior == "same-group":
+        questions = f'<fieldset id="parents">{questions}</fieldset>'
+    elif behavior == "section-prefixed":
+        questions = f'<fieldset><legend>Availability</legend>{child}</fieldset>' + parents
     return f"""<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
-      <form>{_parent('prior', PRIOR, combo=combo)}{_parent('family', FAMILY, combo=combo)}{intervening}
-      <div><label for="explain">{escape(EXPLAIN)}</label><textarea id="explain" name="explain" required></textarea></div>
+      <form>{questions}
       <button type="submit">Submit</button></form>
       <script>
         const prior = document.getElementById('prior');
@@ -114,6 +125,12 @@ def _page_body(behavior):
           if ({drift} && family.value === 'no') {{
             window.fixtureForcePriorYes();
             window.fixtureEvents.push(['drift', prior.value]);
+          }}
+          if ({swap_values} && family.value === 'no') {{
+            const [yes, no] = [...prior.options].filter(option => !option.disabled);
+            yes.value = 'no';
+            no.value = 'yes';
+            window.fixtureEvents.push(['value-drift', prior.selectedOptions[0].text, prior.value]);
           }}
         }});
         explain.addEventListener('input', () => {{
@@ -144,7 +161,10 @@ def _rows(output, bucket, identifier):
     return [row for row in output[bucket] if row["field"]["control_id"] == identifier]
 
 
-@pytest.mark.parametrize("behavior", ["intact", "owned-combobox", "parent-drift", "scroll-drift", "intervening-file"])
+@pytest.mark.parametrize("behavior", [
+    "intact", "owned-combobox", "same-group", "parent-drift", "scroll-drift", "intervening-file", "cross-group",
+    "section-prefixed", "value-drift",
+])
 def test_conditionally_inapplicable_explanation_requires_both_current_native_no_parents(page, tmp_path, monkeypatch, behavior):
     requests = []
 
@@ -171,6 +191,12 @@ def test_conditionally_inapplicable_explanation_requires_both_current_native_no_
         assert page.locator("form :is(select,input,textarea)").evaluate_all("els => els.map(el => el.id)") == [
             "prior", "family", "supplement", "explain",
         ]
+    if behavior in {"same-group", "cross-group"}:
+        assert page.locator("form legend").count() == 0
+        assert page.locator("#parents :is(select,textarea)").evaluate_all("els => els.map(el => el.id)") == (
+            ["prior", "family", "explain"] if behavior == "same-group" else ["prior", "family"]
+        )
+        assert page.locator("#explain").evaluate("el => el.form === document.querySelector('form')")
     boundary = []
     if behavior == "scroll-drift":
         original_scroll = AutofillEngine._scroll_to_field
@@ -186,7 +212,7 @@ def test_conditionally_inapplicable_explanation_requires_both_current_native_no_
                 }"""))
 
         monkeypatch.setattr(AutofillEngine, "_scroll_to_field", drift_after_child_scroll)
-    profile = ProfileV2.model_validate({"standing": {
+    profile = ProfileV2.model_validate({"start_date": {"earliest": "2028-06-01"}, "standing": {
         "employer_prior_employment": "No", "employer_family_affiliation": "No",
     }})
     original = profile.model_dump(mode="json")
@@ -221,7 +247,10 @@ def test_conditionally_inapplicable_explanation_requires_both_current_native_no_
             assert [identifier, True, True, ["Yes", "No"]] in portals
     else:
         assert page.locator("#family").input_value() == "no"
-        assert page.locator("#prior").input_value() == ("yes" if drifted else "no")
+        assert page.locator("#prior").input_value() == ("yes" if drifted or behavior == "value-drift" else "no")
+    if behavior == "value-drift":
+        assert ["value-drift", "No", "yes"] in events
+        assert page.locator("#prior option:checked").inner_text() == "No"
     if behavior == "scroll-drift":
         assert boundary == [["no", "no"]]
         assert events.index(["family", "no"]) < events.index(["scroll-drift", "yes"])
@@ -232,9 +261,11 @@ def test_conditionally_inapplicable_explanation_requires_both_current_native_no_
     family, = _rows(output, "final_audits", "family")
     assert family["status"] == "filled" and family["expected"] == "No"
     assert prior["status"] == ("failed" if drifted else "filled")
-    child = next(field for field in output["plan"]["fields"] if "questions above, please explain" in field["label"])
+    child = next(field for field in output["plan"]["fields"] if field["selector"] == "#explain")
+    if behavior == "section-prefixed":
+        assert child["label"] == "Availability: " + DATE_EXPLAIN
     child_events = [event for event in events if event[0] == "explain"]
-    if behavior in {"intact", "owned-combobox"}:
+    if behavior in {"intact", "owned-combobox", "same-group"}:
         assert page.locator("#explain").input_value() == "N/A"
         assert child_events == [["explain", "N/A", "no", "no"]]
         assert events.index(["family", "no"]) < events.index(child_events[0])
@@ -246,6 +277,10 @@ def test_conditionally_inapplicable_explanation_requires_both_current_native_no_
         assert verified.index("prior") < verified.index("explain")
         assert verified.index("family") < verified.index("explain")
         assert child["field_id"] not in output["plan"]["required_unresolved"]
+        assert tuple(child["conditional_parent_ids"]) == (prior["field"]["field_id"], family["field"]["field_id"])
+        assert is_authorized_response(child, policy=response_policy, profile=profile, job=JOB)
+        assert not is_authorized_response({**child, "conditional_parent_ids": tuple(reversed(child["conditional_parent_ids"]))},
+                                          policy=response_policy, profile=profile, job=JOB)
     else:
         assert page.locator("#explain").input_value() == "" and not child_events
         assert not _rows(output, "filled_claims", "explain")
