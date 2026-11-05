@@ -339,3 +339,12 @@ Current operation and recent results remain in [README.md](README.md).
 - The unchanged six-case follow-up failed meaningfully against isolated parent `00b6052` at `ready_to_submit` (6 failed in 0.66s), with correct imports and no setup failure.
 - Ruff passed the two verification modules and `src/applypilot/autopilot/submit.py`; `git diff --check` passed. Fill hash `72a` remains unchanged.
 - Limitations: no broad/old-70 suite, Actions, public batch, real data/account/application, submission, provider probe or sealed/fresh-DEV content was used; separate native task `task_e_6aeb950ff40883339899d41d644fc84f` was not counted.
+
+## 2026-11-04: readiness pin reconciliation qualified
+
+- Qualified exact source `5ae9ff8` against `33e663574208ef553eabfb7b9c5e1f31c5c7f82c`; source, tests and assertions remained unchanged, and source-owner181 remains the sole publisher.
+- Python 3.11.15 bootstrap, Chromium 156.0.8078.4 provisioning and the required headless mock-keychain/basic-password-store launch passed with fail-keyring and no configured keychain.
+- Exact requested scope passed 115 tests in 45.86s. The native offline application fixture passed with its original safety plugins and assertions retained.
+- In isolated temporary trees, a synthetic sealed summary using retired capture `8521f73f…`, a synthetic expectations pin, proper code hash, 400 claimed/398 correct and complete zero-event safety was accepted and enabled by exact baseline `33e6635`, but exact candidate `5ae9ff8` rejected it without writing readiness state.
+- The registered full capture/expectations pairs, complete pooled Ashby provenance, 300-claim minimum, unchanged 99% floor, and fail-closed import/stored-row behavior are covered by the passing synthetic readiness regressions; no sealed bytes were opened.
+- Ruff passed all changed Python source/tests and the final diff check passed. This metadata-only qualification made no implementation/test change, public-form batch, Actions run, ATS enablement, real-state/profile/answer access, model/account call, receipt or JSON/log artifact; source publication remains outside this lane.
