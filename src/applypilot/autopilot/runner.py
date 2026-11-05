@@ -23,7 +23,9 @@ from typing import Any, Callable, ContextManager, Iterable, Mapping, Protocol
 
 from applypilot.autofill.models import AutofillSettings
 from applypilot.autopilot import fill_guard
+from applypilot.autopilot.submission_state import submission_hold_reason
 from applypilot.autopilot.submit_watch import SubmitWatch
+from applypilot.autopilot.submit_window import finite_submit_hold
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.identity import canonical_posting_url, posting_id
 from applypilot.profile_v2 import DocumentKind, DocumentVariant
@@ -168,6 +170,10 @@ class AutopilotRunner:
                 self._preparation_upgrades.clear()
             except BlockingIOError as exc:
                 raise RunAlreadyActive("autopilot cycle already running") from exc
+            from applypilot.autopilot.submit import SubmissionTracker
+
+            if isinstance(self.tracker, SubmissionTracker):
+                self.tracker.refresh()
             if retry_failed_cycle is not None:
                 from applypilot.autopilot.failed_retry import FailedPreparationRetry
                 if self.settings.auto_submit or self.settings.daily_submit_cap != 0 or self.accounts is not None:
@@ -177,11 +183,16 @@ class AutopilotRunner:
                     self.app_dir, retry_failed_cycle, checkpoint, self._profile_digest(),
                     stopped_job_id=resume_stopped_job, stopped_session=stopped_session,
                 )
+            submitting = self.settings.auto_submit and os.environ.get("APPLYPILOT_NO_SUBMIT") is None
+            hold = self._submit_cycle_hold() if submitting else ""
+            if hold:
+                return self._write_log([], [], (), cycle_status=hold)
             discovered = self.discover()
             discovery = discovered if isinstance(discovered, DiscoveryBatch) else DiscoveryBatch(list(discovered))
             postings = list(discovery.postings)
             self._submitted = 0
             filtered: list[Posting] = []
+            deferred_accounts: set[tuple[str, str]] = set()
             for job in postings:
                 source = str(job.metadata.get("discovery_source") or "inbox")
                 stats = discovery.sources.setdefault(source, {})
@@ -196,7 +207,7 @@ class AutopilotRunner:
                 if countries and authorized and countries.isdisjoint(authorized):
                     stats["filtered_by_criteria_or_country"] = int(stats.get("filtered_by_criteria_or_country", 0)) + 1
                     continue
-                if self._seen(job):
+                if self._seen(job, deferred_accounts=deferred_accounts):
                     stats["skipped_as_seen"] = int(stats.get("skipped_as_seen", 0)) + 1
                     continue
                 stats["queued"] = int(stats.get("queued", 0)) + 1
@@ -207,7 +218,11 @@ class AutopilotRunner:
             self._write_log(postings, queued, (), discovery.sources, started=started, cycle_status="running")
             try:
                 for job in queued:
+                    if submitting and (hold := self._submit_cycle_hold()):
+                        break
                     key = (job.job_id, _canonical(job.url))
+                    if key in deferred_accounts and self._seen(job):
+                        continue  # This exact account request changed or was already used.
                     snapshot = self._capture_preparation_context(job) if self._preparation_retry is None else None
                     if key in self._preparation_upgrades and not self._claim_preparation_context(job, snapshot):
                         continue  # Changed or newly uncertain inputs wait for a later cycle.
@@ -223,12 +238,20 @@ class AutopilotRunner:
                     self._record_seen([job], outcomes={job.job_id: results[-1]})
                     self._write_log(postings, queued, tuple(results), discovery.sources,
                                     started=started, cycle_status="running")
+                    if results[-1].status == "possibly_submitted":
+                        hold = "submission_uncertain"
+                    elif submitting:
+                        hold = ("submission_uncertain" if results[-1].status == "submit_unconfirmed"
+                                or results[-1].reason == "submit_shaped_request_needs_review"
+                                else self._submit_cycle_hold())
+                    if hold:
+                        break
             except BaseException:
                 self._write_log(postings, queued, tuple(results), discovery.sources,
                                 started=started, cycle_status="interrupted")
                 raise
             return self._write_log(postings, queued, tuple(results), discovery.sources,
-                                   started=started, cycle_status="complete")
+                                   started=started, cycle_status=hold or "complete")
         finally:
             if owns_lock:
                 self._preparation_retry = None
@@ -239,6 +262,9 @@ class AutopilotRunner:
                 fcntl.flock(descriptor, fcntl.LOCK_UN)
             finally:
                 os.close(descriptor)
+
+    def _submit_cycle_hold(self) -> str:
+        return finite_submit_hold() or submission_hold_reason(self.app_dir, daily_cap=self.settings.daily_submit_cap)
 
     def _process(self, job: Posting) -> JobResult:
         if job.account_needed and self.accounts is None:
@@ -259,6 +285,7 @@ class AutopilotRunner:
         account_approval = ({"approved": True, "job_url": job.url, "account_step_allowed": True,
                              "basis": "criteria_match"} if job.matched else None)
         last_reason = "unknown_failure"
+        submitting = self.settings.auto_submit and os.environ.get("APPLYPILOT_NO_SUBMIT") is None
         for _attempt in range(self.retries + 1):
             try:
                 attempt_deadline = (time.monotonic() + self.job_timeout_seconds
@@ -325,6 +352,20 @@ class AutopilotRunner:
                 if "captcha" in str(exc).casefold():
                     return self._result(job, "skipped", "captcha_skipped")
                 last_reason = type(exc).__name__
+            if submitting:
+                # An exception after the click or intent must not reopen a
+                # browser, even if a receipt was already written.
+                hold = self._submit_cycle_hold()
+                if not hold:
+                    from applypilot.autopilot.submit import SubmissionTracker
+
+                    try:
+                        if SubmissionTracker(self.app_dir).statuses_for(job):
+                            hold = "submission_attempt_already_recorded"
+                    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                        hold = "submission_ledger_invalid"
+                if hold:
+                    return JobResult(job.job_id, job.employer, job.role, "0/0", "failed", hold)
         return self._result(job, "failed", last_reason)
 
     def _preparation_documents(self, job: Posting) -> tuple[tuple[DocumentVariant, ...], Any]:
@@ -467,8 +508,12 @@ class AutopilotRunner:
         path = self.app_dir / "profile.json"
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
 
-    def _seen(self, job: Posting) -> bool:
+    def _seen(self, job: Posting, *, deferred_accounts: set[tuple[str, str]] | None = None) -> bool:
+        from applypilot.autopilot.submit import SubmissionTracker
+
         canonical = _canonical(job.url)
+        if isinstance(self.tracker, SubmissionTracker) and self.tracker.statuses_for(job):
+            return True
         if self.tracker is not None and hasattr(self.tracker, "records"):
             # Older submission ledgers discarded the posting query. Their
             # ambiguous matches still hold rather than risk a second submit.
@@ -532,11 +577,14 @@ class AutopilotRunner:
                             or readiness.state(self.app_dir, ats).get("enabled") is not True)
                 except (OSError, ValueError, TypeError, KeyError, AttributeError):
                     pass  # Unreadable or uncertain readiness never releases a job.
-        if self._pending_account_resume(job, state, latest):
+        if self._pending_account_resume(job, state, latest, claim=deferred_accounts is None):
+            if deferred_accounts is not None:
+                deferred_accounts.add((job.job_id, canonical))
             return False
         return not self._preparation_upgrade(job, state, latest)
 
-    def _pending_account_resume(self, job: Posting, state: Mapping[str, Any], latest: Mapping[str, Any]) -> bool:
+    def _pending_account_resume(self, job: Posting, state: Mapping[str, Any], latest: Mapping[str, Any],
+                                *, claim: bool = True) -> bool:
         """Claim one exact verification restart before any browser is opened."""
         result = latest.get("result")
         if (not self._cycle_lock_owned or self.settings.automatic_employer_accounts is not True
@@ -568,7 +616,8 @@ class AutopilotRunner:
             if (not valid_hash(request) or not isinstance(claims, list) or len(claims) >= 10000
                     or any(not valid_hash(value) for value in claims) or request in claims):
                 return False
-            self._write_seen_state({**state, "account_resume_claims": [*claims, request]})
+            if claim:
+                self._write_seen_state({**state, "account_resume_claims": [*claims, request]})
             return True
         except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError):
             return False

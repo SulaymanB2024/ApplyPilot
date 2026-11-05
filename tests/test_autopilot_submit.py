@@ -58,6 +58,16 @@ def test_a_fully_verified_matched_application_passes_every_pre_click_gate(tmp_pa
     assert pre_submit_reason(JOB, _output(), _settings(tmp_path), SubmissionTracker(tmp_path), REAL) is None
 
 
+def test_a_trusted_off_season_role_cannot_submit_even_if_marked_matched(tmp_path):
+    profile = {**REAL, "start_date": {"earliest": "2027-05-09"}, "screening": {"latest_end_date": "2027-08-19"}}
+    spring = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Spring 2027")
+    summer = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Summer 2027")
+    settings = _settings(tmp_path)
+    ledger = SubmissionTracker(tmp_path)
+    assert pre_submit_reason(spring, _output(), settings, ledger, profile) == "role_outside_confirmed_availability"
+    assert pre_submit_reason(summer, _output(), settings, ledger, profile) is None
+
+
 @pytest.mark.parametrize(("change", "reason"), [
     ({"settings": {"auto_submit": False}}, "auto_submit_disabled"),
     ({"profile": {"contact": {"email": "morgan@example.test"}}}, "fictional_identity"),
@@ -185,6 +195,19 @@ def test_the_runner_hands_matched_jobs_and_the_ledger_to_the_single_submit_gate(
     assert "receipts/job-1.png" in summary.markdown_path.read_text()
 
 
+def test_exception_after_durable_intent_never_reopens_the_job(tmp_path):
+    def submit(_page, job, _output, _settings, ledger, _profile):
+        ledger.record(job, status="submit_attempted", reason="clicking_final_submit")
+        raise RuntimeError("invented error after intent")
+
+    assistant, runner = _runner(tmp_path, output=_output(), submit=submit)
+    runner.retries = 2
+    summary = runner.run()
+    assert len(assistant.calls) == 1
+    assert summary.jobs[0].reason == "submission_uncertain"
+    assert [row["status"] for row in SubmissionTracker(tmp_path).records] == ["submit_attempted"]
+
+
 def test_account_approval_is_separate_from_consent_approval(tmp_path):
     class Accounts:
         def run(self, *_args, **_kwargs):
@@ -216,10 +239,87 @@ def test_the_real_gate_clicks_once_and_keeps_a_receipt(tmp_path):
         assert result.receipt["confirmation_phrase"] == "Thank you for applying"
         assert (tmp_path / "receipts" / "job-1.png").stat().st_mode & 0o777 == 0o600
         assert [row["status"] for row in ledger.records] == ["submit_attempted", "submitted"]
+        assert ledger.records[0]["attempt_id"] == ledger.records[1]["attempt_id"]
+        assert ledger.records[0]["url"] == JOB.url
         page.set_content(form)
         fill_guard.install(page)
         again = submit_application(page, JOB, _output(), _settings(tmp_path), SubmissionTracker(tmp_path), REAL)
         assert (again.status, again.reason) == ("waiting", "duplicate")
+        browser.close()
+
+
+@pytest.mark.parametrize(("live_path", "heading", "expected"), [
+    ("/acme/0e1f23ab-4b56-4789-8156-abcd12345678/apply", True, "role_outside_confirmed_availability"),
+    ("/acme/0e1f23ab-4b56-4789-8156-abcd12345678/apply", False, "role_context_unverified"),
+    ("/other/0e1f23ab-4b56-4789-8156-abcd12345678/apply", True, "submit_control_outside_application"),
+    ("/acme/1e1f23ab-4b56-4789-8156-abcd12345678/apply", True, "submit_control_outside_application"),
+])
+def test_a_current_lever_role_heading_is_bound_to_the_exact_posting(tmp_path, live_path, heading, expected):
+    playwright_api = pytest.importorskip("playwright.sync_api")
+    job = SimpleNamespace(**{**vars(JOB), "url": "https://jobs.lever.co/acme/0e1f23ab-4b56-4789-8156-abcd12345678"},
+                          role="Invented Engineering Intern - Summer 2027")
+    live_url = f"https://jobs.lever.co{live_path}"
+    profile = {**REAL, "start_date": {"earliest": "2027-05-09"}, "screening": {"latest_end_date": "2027-08-19"}}
+    title = "<header><h2>Invented Engineering Intern - Spring 2027</h2></header>" if heading else ""
+    html = title + """<form onsubmit="event.preventDefault(); document.body.dataset.clicked = 'true'">
+        <h4>Submit your application</h4>
+        <input id="first" value="Pat"><button type="submit">Submit application</button></form>"""
+    with playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=html)
+                   if route.request.url == live_url else route.abort())
+        fill_guard.install(page)
+        page.goto(live_url)
+        ledger = SubmissionTracker(tmp_path)
+        field = {**_field("first"), "frame_url": live_url}
+        result = submit_application(page, job, _output(field), _settings(tmp_path), ledger, profile)
+        assert (result.status, result.reason) == ("waiting", expected)
+        assert ledger.records == [] and page.locator("body").get_attribute("data-clicked") is None
+        browser.close()
+
+
+@pytest.mark.parametrize("after_intent", [False, True])
+def test_finite_stop_vetoes_click_after_native_payload_or_intent(tmp_path, monkeypatch, after_intent):
+    import time
+
+    from applypilot.autopilot import submit as submit_module
+    from applypilot.autopilot.submit_window import finite_submit_window
+
+    playwright_api = pytest.importorskip("playwright.sync_api")
+    stop = tmp_path / "STOP"
+    ledger = SubmissionTracker(tmp_path)
+    if after_intent:
+        record = ledger.record
+
+        def stop_after_record(*args, **kwargs):
+            record(*args, **kwargs)
+            stop.touch()
+
+        monkeypatch.setattr(ledger, "record", stop_after_record)
+    else:
+        payload = submit_module._payload_reason
+
+        def stop_after_payload(*args):
+            reason = payload(*args)
+            assert reason is None
+            stop.touch()
+            return reason
+
+        monkeypatch.setattr(submit_module, "_payload_reason", stop_after_payload)
+    html = """<form onsubmit="event.preventDefault(); document.body.dataset.clicked = 'true'">
+        <input id="first" value="Pat"><button type="submit">Submit application</button></form>"""
+    with playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
+        page = browser.new_page()
+        page.set_content(html)
+        fill_guard.install(page)
+        settings = _settings(tmp_path)
+        with finite_submit_window(time.time() + 10, stop):
+            result = submit_application(page, JOB, _output(), settings, ledger, REAL)
+        assert (result.status, result.reason) == ("waiting", "submit_stop_requested")
+        assert len(ledger.records) == int(after_intent)
+        assert page.locator("body").get_attribute("data-clicked") is None
         browser.close()
 
 

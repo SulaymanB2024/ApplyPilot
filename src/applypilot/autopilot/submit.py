@@ -18,15 +18,23 @@ import hashlib
 import json
 import os
 import re
+import tempfile
 import time
+import uuid
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
 
 from applypilot.answers.narrative_controls import is_structured_choice_control
+from applypilot.answers.response_policy import load_response_policy
 from applypilot.autofill.challenge import challenge_shown
+from applypilot.autofill.native_dates import PAYLOAD_DATE_GUARD, prepare_payload_date
 from applypilot.autopilot import fill_guard, readiness
+from applypilot.autopilot.eligibility import confirmed_availability_reason, internship_window_applies
+from applypilot.autopilot.submit_window import finite_submit_hold
+from applypilot.identity import canonical_posting_url
+from applypilot.platforms import resolve_platform
 
 _CONFIRMATION = re.compile(
     r"(thank you for (?:your )?(?:applying|application|interest)|application (?:has been |was )?(?:submitted|received)|"
@@ -71,29 +79,54 @@ class SubmissionTracker:
 
     def __init__(self, app_dir: Path) -> None:
         self.path = Path(app_dir) / "submission-ledger.json"
+        self.refresh()
+
+    def refresh(self) -> None:
+        """Reload after acquiring the cycle lease, before any append."""
         try:
             self.records: list[dict[str, Any]] = json.loads(self.path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             self.records = []
 
     def statuses_for(self, job: Any) -> set[str]:
-        identity, url = _identity(job), _canonical_url(_value(job, "url", ""))
+        identity, raw_url = _identity(job), _value(job, "url", "")
+        url = _canonical_url(raw_url)
+        bound = resolve_platform(raw_url)
         return {str(row["status"]) for row in self.records
-                if row.get("job_id") == identity or (url and row.get("url") == url)}
+                if row.get("job_id") == identity or (url and _canonical_url(row.get("url")) == url)
+                or (bound and bound.platform_id in {"ashby", "lever"}
+                    and bound.same_application(str(row.get("url") or "")))}
 
     def attempts_on(self, day: str) -> int:
         return sum(row.get("status") == "submit_attempted" and str(row.get("occurred_at", ""))[:10] == day
                    for row in self.records)
 
-    def record(self, job: Any, *, status: str, reason: str, receipt: Mapping[str, Any] | None = None) -> None:
-        self.records.append({"job_id": _identity(job), "url": _canonical_url(_value(job, "url", "")),
-                             "status": status, "reason": reason,
-                             "occurred_at": datetime.now().astimezone().isoformat(), "receipt": receipt})
+    def record(self, job: Any, *, status: str, reason: str, receipt: Mapping[str, Any] | None = None,
+               attempt_id: str | None = None) -> None:
+        row = {"job_id": _identity(job), "url": canonical_posting_url(_value(job, "url", "")),
+               "status": status, "reason": reason,
+               "occurred_at": datetime.now().astimezone().isoformat(), "receipt": receipt}
+        if attempt_id is not None:
+            if not re.fullmatch(r"[0-9a-f]{32}", attempt_id):
+                raise ValueError("invalid submission attempt identity")
+            row["attempt_id"] = attempt_id
+        self._append(row)
+
+    def _append(self, row: Mapping[str, Any]) -> None:
+        records = [*self.records, dict(row)]
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(self.records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.chmod(temporary, 0o600)
-        os.replace(temporary, self.path)
+        descriptor, temporary = tempfile.mkstemp(dir=self.path.parent, prefix=".submission-ledger-")
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                json.dump(records, stream, indent=2, sort_keys=True)
+                stream.write("\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.path)
+            self.records = records
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
 
     def record_status(self, job: Any, status: str, *, reason: str = "", **_values: Any) -> None:
         # Preparation states are logged by the runner; only ``record`` above
@@ -282,11 +315,17 @@ def material_review_reason(app_dir: Any, job: Any, output: Mapping[str, Any], *,
         return "material_review_state_unavailable"
 
 
+def _posting_title(job: Any) -> str:
+    return str(_value(job, "title", _value(job, "role", "")) or "")
+
+
 def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracker: SubmissionTracker | None,
                       profile: Any) -> str | None:
     """Every gate that does not need the page. None means the page may be checked."""
     if not _value(settings, "auto_submit", False) or os.environ.get("APPLYPILOT_NO_SUBMIT") is not None:
         return "auto_submit_disabled"
+    if hold := finite_submit_hold():
+        return hold
     if _fictional(profile):
         return "fictional_identity"
     if _value(job, "matched", False) is not True:
@@ -305,18 +344,26 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
         return "held_for_review"
     if tracker.attempts_on(_today()) >= int(_value(settings, "daily_submit_cap", 0) or 0):
         return "cap_reached"
-    from applypilot.answers.response_policy import load_response_policy
     from applypilot.autopilot.employer_policy import posting_source_binding
     from applypilot.copilot.service import JobContext
 
     metadata = _value(job, "metadata", {})
+    description = str(_value(job, "description", metadata.get("description") if isinstance(metadata, Mapping) else "") or "")
+    policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
+    binding = resolve_platform(_value(job, "url", ""))
+    require_source = bool(binding and binding.platform_id == "ashby" and isinstance(metadata, Mapping)
+                          and metadata.get("discovery_source") == "direct_ats")
+    eligibility = confirmed_availability_reason(title=_posting_title(job), description=description,
+                                                profile=profile, instructions=policy.instructions,
+                                                require_source=require_source)
+    if eligibility:
+        return eligibility
     context = None
     if isinstance(metadata, Mapping):
         try:
             context = JobContext(
                 url=_value(job, "url", ""), employer=_value(job, "employer", ""),
-                title=_value(job, "title", _value(job, "role", "")),
-                description=_value(job, "description", str(metadata.get("description") or "")),
+                title=_posting_title(job), description=description,
                 source_binding=_value(job, "source_binding") or posting_source_binding(job),
             )
         except (AttributeError, TypeError, ValueError):
@@ -324,7 +371,7 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
     plan_reason = _plan_reason(
         output.get("plan") or {}, output.get("final_audits"), profile=profile, job=context,
         allow_grounded_narratives=_value(settings, "automatic_grounded_narratives", False),
-        response_policy=load_response_policy(_value(settings, "app_dir"), settings=settings),
+        response_policy=policy,
     )
     return plan_reason or material_review_reason(_value(settings, "app_dir"), job, output)
 
@@ -359,13 +406,18 @@ _CONTAINS = """(root, selectors) => selectors.every(selector => {
 # What the form will send for each written control: its FormData entries (a
 # disabled or unnamed control sends nothing), hidden inputs beside a custom
 # dropdown, and the committed display a react-select style control shows.
-_PAYLOAD = """(form, fields) => {
+_PAYLOAD = """(form, fields) => {""" + PAYLOAD_DATE_GUARD + """
   const data = new FormData(form);
-  return fields.map(({selector, type}) => {
-    const el = document.querySelector(selector);
+  return fields.map(({selector, type, dateProof}) => {
+    const matches = [...document.querySelectorAll(selector)];
+    const el = matches[0];
     if (!el || !form.contains(el)) return {found: false};
-    const named = el.name && !el.disabled ? data.getAll(el.name).map(v => typeof v === 'string' ? v : v.name) : null;
+    const ownedDate = datePayload(form, matches, dateProof);
+    if (ownedDate === false) return {found: false};
+    const named = el.name && !el.disabled
+      ? data.getAll(el.name).map(v => typeof v === 'string' ? v : ownedDate ? null : v.name) : null;
     const out = {found: true, disabled: Boolean(el.disabled), name: el.name || '', sent: named};
+    if (ownedDate === true) return {...out, ownedDate, value: el.value, own: el.value};
     if (el.type === 'file') return {...out, files: Array.from(el.files || []).map(f => f.name)};
     if (el.type === 'checkbox' || el.type === 'radio') return {...out, checked: el.checked, own: el.value || 'on'};
     if (el.matches('.ashby-application-form-input-yesno')) {
@@ -434,6 +486,39 @@ def _payload_matches(field: Mapping[str, Any], sent: Mapping[str, Any]) -> bool:
     return named is None or value in named
 
 
+def _payload_reason(page: Any, frame: Any, form: Any, ready: list[Mapping[str, Any]]) -> str | None:
+    # Opening a calendar can blur or rerender other controls. Finish every
+    # live selection check before reading any outgoing field.
+    proofs, fields = [], []
+    for field in ready:
+        proof = prepare_payload_date(page, frame, field)
+        if proof is False:
+            return "payload_mismatch"
+        proofs.append(proof)
+        fields.append({"selector": str(field.get("selector", "")), "type": str(field.get("control_type", "")),
+                       "dateProof": proof.argument() if proof is not None else None})
+    if any(proof is not None for proof in proofs):
+        stopped = fill_guard.blocked_attempts(page)
+        if stopped is None:
+            return "fill_guard_unverified"
+        if stopped:
+            return "premature_submit_blocked"
+        if challenge_shown(page):
+            return "captcha_skipped"
+    try:
+        observed = form.evaluate(_PAYLOAD, fields)
+    except Exception:
+        return "payload_unreadable"
+    if not isinstance(observed, list) or len(observed) != len(ready):
+        return "payload_unreadable"
+    for field, sent, proof in zip(ready, observed, proofs):
+        if not isinstance(sent, Mapping):
+            return "payload_unreadable"
+        if not (proof.matches(sent) if proof is not None else _payload_matches(field, sent)):
+            return "payload_mismatch"
+    return None
+
+
 def _confirmation(page: Any, before_url: str, before_text: str) -> tuple[Any, Any]:
     """A confirmation phrase new since the click, or a confirmation URL; (None, None) while navigating."""
     try:
@@ -444,6 +529,44 @@ def _confirmation(page: Any, before_url: str, before_text: str) -> tuple[Any, An
     if match and _CONFIRMATION.search(before_text):
         match = None  # the phrase was already on the form, so it confirms nothing
     return match, (url != before_url and _CONFIRMATION_URL.search(url)) or None
+
+
+_LIVE_ROLE = """(form, selector) => {
+  if (!(form instanceof HTMLFormElement) || !form.isConnected || form.ownerDocument !== document) return null;
+  const headings = [...document.querySelectorAll(selector)].filter(h =>
+    h.getClientRects().length && getComputedStyle(h).visibility === 'visible');
+  return {url: document.URL, title: headings.length === 1 ? headings[0].innerText.trim() : ''};
+}"""
+
+
+def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: Any) -> str | None:
+    """Read the current role heading in the bound form's own document."""
+    raw_target = _value(job, "url", "")
+    binding = resolve_platform(raw_target)
+    bound = binding if binding is not None and binding.platform_id in {"ashby", "lever"} else None
+    mismatch = "submit_control_outside_application" if bound else None
+    try:
+        frame_url = canonical_posting_url(frame.url)
+        if not (bound.same_application(frame.url) if bound else frame_url == canonical_posting_url(raw_target)):
+            return mismatch
+        # Lever's hosted apply page uses h2 for the role and h4 for form sections.
+        selector = "h2" if bound and bound.platform_id == "lever" else "h1"
+        observed = form.evaluate(_LIVE_ROLE, selector, timeout=1500)
+        if (not observed or canonical_posting_url(observed["url"]) != frame_url
+                or canonical_posting_url(frame.url) != frame_url):
+            return mismatch
+        live_title = observed["title"]
+        title = _posting_title(job)
+        if live_title and _norm(live_title) == _norm(title):
+            return None
+    except Exception:
+        return mismatch
+    policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
+    if (bound and internship_window_applies(title, profile, policy.instructions)
+            and not internship_window_applies(live_title, profile, policy.instructions)):
+        return "role_context_unverified"
+    return confirmed_availability_reason(title=live_title, description="", profile=profile,
+                                         instructions=policy.instructions)
 
 
 def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings: Any,
@@ -483,19 +606,24 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     except Exception:
         return SubmissionResult("waiting", "submit_control_outside_application")
 
-    try:
-        observed = form.first.evaluate(_PAYLOAD, [{"selector": str(field.get("selector", "")),
-                                                   "type": str(field.get("control_type", ""))} for field in ready])
-    except Exception:
-        return SubmissionResult("waiting", "payload_unreadable")
-    for field, sent in zip(ready, observed):
-        if not _payload_matches(field, sent):
-            return SubmissionResult("waiting", "payload_mismatch")
-
-    assert tracker is not None  # pre_submit_reason refuses a missing ledger
-    tracker.record(job, status="submit_attempted", reason="clicking_final_submit")
     before_url, before_text = page.url, page.locator("body").inner_text()
+    reason = _payload_reason(page, frame, form.first, ready)
+    if reason:
+        return SubmissionResult("waiting", reason)
+    reason = _live_role_reason(frame, form.first, job, profile, settings)
+    if reason:
+        return SubmissionResult("waiting", reason)
+
+    if hold := finite_submit_hold():
+        return SubmissionResult("waiting", hold)
+    assert tracker is not None  # pre_submit_reason refuses a missing ledger
+    attempt_id = uuid.uuid4().hex
+    tracker.record(job, status="submit_attempted", reason="clicking_final_submit", attempt_id=attempt_id)
+    if hold := finite_submit_hold():
+        return SubmissionResult("waiting", hold)
     fill_guard.allow(frame)
+    if hold := finite_submit_hold():
+        return SubmissionResult("waiting", hold)
     control.click()
     # From here ApplyPilot only looks. A challenge shown after the click is
     # never touched and the click is never repeated; a confirmation that
@@ -525,5 +653,5 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     status = "submitted" if match or confirmed_url else "submit_unconfirmed"
     reason = ("confirmation_detected" if status == "submitted" else
               "challenge_at_submit_not_confirmed" if challenge else "confirmation_not_detected")
-    tracker.record(job, status=status, reason=reason, receipt=receipt)
+    tracker.record(job, status=status, reason=reason, receipt=receipt, attempt_id=attempt_id)
     return SubmissionResult(status, reason, receipt)
