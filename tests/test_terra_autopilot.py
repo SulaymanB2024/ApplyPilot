@@ -164,8 +164,9 @@ def test_optional_choice_excludes_sensitive_conditional_and_deliberately_omitted
     assert requests == []
 
 
-def test_pending_fact_is_removed_before_the_model_sees_it(tmp_path, monkeypatch):
-    raw = {**RAW, "review_required": ["experience.primary_tool"]}
+@pytest.mark.parametrize("pending", ["experience.primary_tool", "profile.experience.primary_tool", "profile.experience"])
+def test_pending_fact_is_removed_before_the_model_sees_it(tmp_path, monkeypatch, pending):
+    raw = {**RAW, "review_required": [pending]}
     requests = model_reply(monkeypatch)
     plan = assistant(tmp_path, raw=raw).plan([FIELD], load_profile(raw), JOB)
     assert plan.fields[0].state == "needs_review"
