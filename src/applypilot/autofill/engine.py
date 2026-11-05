@@ -787,7 +787,15 @@ class AutofillEngine:
                 if field.control_type in {"checkbox", "radio"} and not isinstance(value, bool):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "explicit_boolean_required")
                 if field.control_type in {"checkbox", "radio"}:
-                    self._locator(frame, field.selector).set_checked(value)
+                    control = self._locator(frame, field.selector)
+                    if (field.control_type == "checkbox" and value is False and control.evaluate(
+                        "el => el.matches('input[type=checkbox][required]') && el.willValidate",
+                    ) is True):
+                        # A grouped label does not change an individual native
+                        # checkbox constraint. Do not assert the opposite fact
+                        # or claim the invalid unchecked state as a fill.
+                        return FieldAction(field, FieldStatus.NEEDS_REVIEW, "native_required_checkbox_needs_review", value)
+                    control.set_checked(value)
                     result = {"ok": True}
                 else:
                     result = (conditional.write(self._frame(field), field, value, _WRITE_SCRIPT)
