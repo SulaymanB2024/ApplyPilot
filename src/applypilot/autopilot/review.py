@@ -36,6 +36,8 @@ class ReviewQueue:
     def __init__(self, app_dir: Path, profile: Any, settings: Any, *,
                  fact_profile: dict[str, Any] | None = None, resume_text: str | None = None) -> None:
         self.app_dir = Path(app_dir)
+        self.profile = profile
+        self.settings = settings
         # This is required state, not a best-effort post-browser side effect.
         # Open the selected store before discovery or any browser can start.
         with WorkflowStore(self.app_dir / "workflow.sqlite3"):
@@ -54,6 +56,10 @@ class ReviewQueue:
                          "context_digest": digest({"kind": "autopilot-preparation-v1"})}
 
     def __call__(self, job: Any, output: dict[str, Any], result: Any) -> dict[str, Any]:
+        from applypilot.answers.response_policy import load_response_policy
+        from applypilot.autopilot.employer_policy import posting_source_binding
+        from applypilot.copilot.service import JobContext
+
         manifest_path = self.run_dir / "run_manifest.json"
         if not manifest_path.exists():
             write_private_json(manifest_path, self.manifest)
@@ -69,9 +75,18 @@ class ReviewQueue:
                      "location": str(job.metadata.get("location") or ""),
                      "description": str(job.metadata.get("description") or ""),
                      "source": "autopilot", "metadata": _posting_metadata(job)}
+        context = JobContext(
+            url=job.url, employer=job.employer, title=getattr(job, "title", job.role),
+            description=getattr(job, "description", str(job.metadata.get("description") or "")),
+            source_binding=getattr(job, "source_binding", None) or posting_source_binding(job),
+        )
         with WorkflowStore(self.app_dir / "workflow.sqlite3") as store:
             saved = store.record_autopilot_preparation(run_dir=self.run_dir, candidate=candidate, output=output,
-                                                       status=result.status, reason=result.reason)
+                                                       status=result.status, reason=result.reason,
+                                                       profile=self.profile, job_context=context,
+                                                       response_policy=load_response_policy(self.app_dir, settings=self.settings),
+                                                       allow_grounded_narratives=getattr(
+                                                           self.settings, "automatic_grounded_narratives", False))
             projection = refresh_tracker(store)
         return {**saved, "projection_pending": bool(projection.get("pending"))}
 

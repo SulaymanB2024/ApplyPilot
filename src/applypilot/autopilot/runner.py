@@ -369,12 +369,14 @@ class AutopilotRunner:
             return JobResult(job.job_id, job.employer, job.role, coverage, "waiting", material_reason,
                              verified_fields=verified, plan_digest=digest)
         if not self.settings.auto_submit:
+            from applypilot.answers.response_policy import load_response_policy
             from applypilot.autopilot.submit import _plan_reason
 
             reason = str(output.get("blocked") or "") or _plan_reason(
                 output.get("plan") or {}, output.get("final_audits"),
                 profile=self.profile, job=self.job_context(job),
                 allow_grounded_narratives=self.settings.automatic_grounded_narratives,
+                response_policy=load_response_policy(self.app_dir, settings=self.settings),
             )
             if reason:
                 return JobResult(job.job_id, job.employer, job.role, coverage, "waiting", reason,
