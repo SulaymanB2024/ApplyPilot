@@ -284,6 +284,44 @@ def test_a_current_lever_role_heading_is_bound_to_the_exact_posting(tmp_path, li
         browser.close()
 
 
+@pytest.mark.parametrize("heading", ["Invented Product Intern - Summer 2027", ""])
+def test_greenhouse_internship_requires_its_exact_current_role_heading(tmp_path, heading):
+    playwright_api = pytest.importorskip("playwright.sync_api")
+    url = "https://job-boards.greenhouse.io/acme/jobs/1234567"
+    live_url = f"{url}/apply"
+    job = SimpleNamespace(job_id="gh-fixture", url=url, matched=True, role="Invented Engineering Intern - Summer 2027",
+                          description="Internship dates: 2027-05-10 to 2027-08-10")
+    profile = {**REAL, "start_date": {"earliest": "2027-05-09"}, "screening": {"latest_end_date": "2027-08-19"}}
+    html = f"""<h1>{heading}</h1>
+        <form onsubmit="event.preventDefault(); document.body.dataset.clicked = 'true'">
+        <input id="first" value="Pat"><button type="submit">Submit application</button></form>"""
+    with playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=html)
+                   if route.request.url == live_url else route.abort())
+        fill_guard.install(page)
+        page.goto(live_url)
+        ledger = SubmissionTracker(tmp_path)
+        field = {**_field("first"), "frame_url": live_url}
+        settings = _settings(tmp_path, automatic_application_answers=True)
+        from applypilot.answers.response_policy import INSTRUCTION_PATH
+
+        instructions = tmp_path / INSTRUCTION_PATH
+        instructions.parent.mkdir()
+        instructions.write_text(json.dumps({"schema_version": "applypilot.confirmed_response_instructions.v1",
+            "authority": "Invented applicant", "autonomous_answering": {
+                "enabled": True, "allow_reasonable_grounded_inference": True, "ask_application_questions": False,
+                "some_answer_errors_acceptable": True, "uncertainty_action": "record_and_continue",
+                "unknown_optional": "leave_blank_or_decline",
+                "unanswerable_required": "valid_nonassertive_option_or_skip_application"}}))
+        instructions.chmod(0o600)
+        result = submit_application(page, job, _output(field), settings, ledger, profile)
+        assert (result.status, result.reason) == ("waiting", "role_context_unverified")
+        assert ledger.records == [] and page.locator("body").get_attribute("data-clicked") is None
+        browser.close()
+
+
 @pytest.mark.parametrize("after_intent", [False, True])
 def test_finite_stop_vetoes_click_after_native_payload_or_intent(tmp_path, monkeypatch, after_intent):
     import time

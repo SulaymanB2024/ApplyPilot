@@ -539,8 +539,15 @@ _LIVE_ROLE = """(form, selector) => {
 def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: Any) -> str | None:
     """Read the current role heading in the bound form's own document."""
     raw_target = _value(job, "url", "")
+    title = _posting_title(job)
+    policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
+    instructions = policy.instructions
+    applicable = internship_window_applies(title, profile, instructions)
     binding = resolve_platform(raw_target)
-    bound = binding if binding is not None and binding.platform_id in {"ashby", "lever"} else None
+    supported = {"ashby", "lever", "greenhouse"} if applicable else {"ashby", "lever"}
+    bound = binding if binding is not None and binding.platform_id in supported else None
+    if applicable and bound is None:
+        return "role_context_unverified"
     mismatch = "submit_control_outside_application" if bound else None
     try:
         frame_url = canonical_posting_url(frame.url)
@@ -553,18 +560,15 @@ def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: A
                 or canonical_posting_url(frame.url) != frame_url):
             return mismatch
         live_title = observed["title"]
-        title = _posting_title(job)
         if live_title and _norm(live_title) == _norm(title):
             return None
     except Exception:
         return mismatch
-    policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
-    instructions = policy.instructions
     conflict = confirmed_availability_reason(title=live_title, description="", profile=profile,
                                              instructions=instructions)
     if conflict:
         return conflict
-    if bound and internship_window_applies(title, profile, instructions):
+    if applicable:
         return "role_context_unverified"
     return None
 
