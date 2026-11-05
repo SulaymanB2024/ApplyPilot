@@ -272,6 +272,39 @@ def test_native_generic_aria_upload_owner_keeps_its_existing_writer(native_page,
     assert engine.verify(field, document).status == FieldStatus.FILLED
 
 
+def test_native_retained_greenhouse_label_cannot_switch_to_a_legacy_question_strategy(native_page, document):
+    """On 8a7bc896, the same-text strategy switch incorrectly writes/FILLED."""
+    native_page.evaluate("""() => {
+      const host = document.querySelector('#fixture');
+      host.innerHTML = '<form></form>';
+      const owner = document.createElement('label'); owner.id = 'retained_owner'; owner.className = 'file-upload';
+      owner.setAttribute('aria-labelledby', 'retained_title');
+      const title = document.createElement('div'); title.id = 'retained_title';
+      title.className = 'label upload-label'; title.textContent = 'Resume';
+      const action = document.createElement('div'); action.className = 'file-upload__wrapper';
+      const input = document.createElement('input'); input.type = 'file'; input.id = 'retained_resume';
+      action.append(input); owner.append(title, action); host.querySelector('form').append(owner);
+      window.retainedUploadCount = 0;
+      input.onchange = () => { window.retainedUploadCount++; };
+    }""")
+    engine = AutofillEngine(native_page, AutofillSettings(dry_run=False, allow_file_uploads=True))
+    field, = [item for item in engine.discover() if item.control_type == "file"]
+    assert field.label == "Resume"
+    native_page.evaluate("""() => {
+      const owner = document.querySelector('#retained_owner');
+      const input = document.querySelector('#retained_resume');
+      owner.removeAttribute('aria-labelledby'); owner.classList.remove('file-upload');
+      const title = document.createElement('div'); title.className = 'application-label'; title.textContent = 'Resume';
+      const action = document.createElement('div'); action.className = 'application-field';
+      action.append(input); owner.replaceChildren(title, action);
+    }""")
+    written = engine._write(field, document)
+    verified = engine.verify(field, document)
+    assert (written.status, verified.status) == (FieldStatus.FAILED, FieldStatus.FAILED)
+    assert native_page.locator('#retained_resume').evaluate("input => input.isConnected && input.files.length === 0")
+    assert native_page.evaluate("window.retainedUploadCount") == 0
+
+
 def test_native_greenhouse_reviewed_job_bound_document_reaches_planning_write_and_final_audit(
     native_page, document, monkeypatch,
 ):

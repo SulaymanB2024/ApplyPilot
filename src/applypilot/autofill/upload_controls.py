@@ -122,6 +122,7 @@ _DOM_HELPERS = r"""
     return {container: node, author, action, label};
   };
   const question = (node, control = null, binding = null) => {
+    if (binding) return fileUploadQuestion(node, control, binding).label;
     const application = applicationQuestion(node);
     if (application !== null) return application;
     const field = fileUploadQuestion(node, control, binding);
