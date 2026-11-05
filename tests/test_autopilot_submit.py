@@ -597,6 +597,56 @@ def test_the_real_gate_refuses_a_form_that_would_send_something_else(tmp_path):
         browser.close()
 
 
+@pytest.mark.parametrize(("selected", "token", "expected"), [
+    ("Yes", None, "submitted"),
+    ("Yes", "1", "submitted"),
+    ("No", "0", "waiting"),
+    ("", "1", "waiting"),
+    ("Yes", "", "waiting"),
+])
+def test_greenhouse_final_payload_uses_the_committed_choice_in_its_own_control(tmp_path, selected, token, expected):
+    playwright_api = pytest.importorskip("playwright.sync_api")
+
+    def choice(field_id, displayed, value):
+        hidden = "" if value is None else f'<input type="hidden" name="{field_id}_token" value="{value}">'
+        return f"""
+        <div class="select__container">
+          <div class="select__control">
+            <div class="select__value-container">
+              <div class="select__single-value">{displayed}</div>
+              <div class="select__input-container">
+                <input id="{field_id}" class="select__input" role="combobox">
+              </div>
+            </div>
+          </div>
+          {hidden}
+        </div>
+        """
+
+    form = f"""
+      <form onsubmit="event.preventDefault(); document.body.innerText = 'Your application was submitted.';">
+        {choice("authorization", selected, token)}
+        {choice("adjacent", "Yes", "1")}
+        <button type="submit">Submit application</button>
+      </form>
+    """
+    with playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(args=["--use-mock-keychain", "--password-store=basic"])
+        page = browser.new_page()
+        page.set_content(form)
+        fill_guard.install(page)
+        ledger = SubmissionTracker(tmp_path)
+        plan = _output(_field("authorization", control_type="custom-dropdown", value="Yes"))
+        result = submit_application(page, JOB, plan, _settings(tmp_path), ledger, REAL)
+        assert result.status == expected
+        if expected == "submitted":
+            assert [row["status"] for row in ledger.records] == ["submit_attempted", "submitted"]
+        else:
+            assert result.reason == "payload_mismatch"
+            assert ledger.records == []
+        browser.close()
+
+
 def test_a_submit_triggered_while_filling_is_stopped_and_keeps_the_job_waiting(tmp_path):
     playwright_api = pytest.importorskip("playwright.sync_api")
     form = """<form onsubmit="event.preventDefault(); document.body.dataset.sent = 'yes'">
