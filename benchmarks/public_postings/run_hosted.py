@@ -729,13 +729,13 @@ def main() -> None:
                              "of consent proposals and essay drafts, write only those fields and audit them.")
     parser.add_argument("--typeahead-allowlist", action="store_true",
                         help="Permit only the audited GET-only ATS typeahead endpoints while guarded.")
-    parser.add_argument("--set", choices=tuple(SETS) + ("custom",), default="tuning",
-                        help="tuning (30 postings), dev, or sealed; dev and sealed use v2 expectations only. "
-                             "custom: any captures file (--corpus, pinned by --corpus-sha256), run unscored so a "
-                             "key held elsewhere can score hosted-results.synthetic.json.")
+    parser.add_argument("--set", choices=("tuning",), default="tuning",
+                        help="This prospective writer version is for the original public tuning set only.")
     parser.add_argument("--corpus", type=Path, help="--set custom: the captures file to run.")
     parser.add_argument("--corpus-sha256", help="--set custom: the captures file's pinned SHA-256.")
     args = parser.parse_args()
+    if args.corpus is not None or args.corpus_sha256 is not None:
+        parser.error("a custom or held corpus requires its own frozen runner")
     with benchmark_policy_context(args.output_dir, app_dir=args.execution_policy_dir) as policy_app_dir:
         _run(args, policy_app_dir)
 
@@ -938,7 +938,7 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                     # Base writes resolve again after upload gates and provider
                     # checks; the original identity must still own that index.
                     return self.frame_evidence.validate_resolution(field, super()._frame(field))
-                def _write(self, field: FieldState, value: Any) -> Any:
+                def _write(self, field: FieldState, value: Any, **write_guards: Any) -> Any:
                     in_flight[:] = [field]
                     self.frame_evidence.before_write(self, field)
                     if field.control_type == "file" and self.settings.allow_file_uploads:
@@ -954,7 +954,7 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                         # An explicit raise, not an assert: this gate must survive python -O.
                         if not permitted:
                             raise RuntimeError("file upload requires the active network guard: " + reason)
-                    action = super()._write(field, value)
+                    action = super()._write(field, value, **write_guards)
                     self.writes.append(action)
                     return action
             run: dict[str, Any] = {"actions": [], "blocked": gate or load_error or (
