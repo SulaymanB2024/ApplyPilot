@@ -8,11 +8,12 @@ from applypilot.autopilot import fill_guard
 from applypilot.copilot import FormAssistant, JobContext
 from applypilot.copilot.service import answer_context
 from applypilot.profile_v2 import ProfileV2
-from test_audit_convergence_native import native_page  # noqa: F401 - shared Cloud-only page fixture
+from test_audit_convergence_native import native_page as _native_page
 
 
 URL = "https://job-boards.greenhouse.io/fictional/jobs/123"
 OPTIONS = ("English", "Spanish", "French", "German", "Italian")
+native_page = _native_page
 
 
 @pytest.mark.parametrize(("required", "initial_checked"), [(True, False), (True, True), (False, True)])
