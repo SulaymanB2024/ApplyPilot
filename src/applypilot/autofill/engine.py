@@ -422,8 +422,10 @@ _BUTTON_CHOICE_PROOF = r"""
   if (option.matches('[aria-label], [aria-labelledby]') &&
       resolveLabel(option, option.getRootNode()).label !== expected) return null;
   const tokens = buttons.map(button => button.getAttribute('data-option'));
-  if (phase === 'capture') return {group, option, form, buttons, tokens};
+  if (phase === 'capture') return {group, option, form, buttons, tokens, label, offered, expected, url: location.href};
   if (!proof || group !== proof.group || option !== proof.option || form !== proof.form ||
+      label !== proof.label || expected !== proof.expected || location.href !== proof.url ||
+      offered.length !== proof.offered.length || offered.some((name, i) => name !== proof.offered[i]) ||
       buttons.length !== proof.buttons.length ||
       buttons.some((button, i) => button !== proof.buttons[i] || tokens[i] !== proof.tokens[i])) return null;
   if (phase === 'click') {

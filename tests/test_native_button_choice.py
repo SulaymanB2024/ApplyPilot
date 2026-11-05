@@ -18,6 +18,7 @@ URL = "https://application.example.test/choice"
     ("ashby", "replace-option"),
     ("ashby", "replace-group"),
     ("ashby", "replace-after-write"),
+    ("pressed", "change-question-after-write"),
     ("pressed", "does-not-commit"),
 ])
 def test_button_choice_binds_owned_option_through_activation_and_readback(monkeypatch, widget, behavior):
@@ -94,14 +95,19 @@ def test_button_choice_binds_owned_option_through_activation_and_readback(monkey
             monkeypatch.setattr(engine, "_scroll_to_field", replace_during_scroll)
 
         action = engine._write(choice, "No")
-        if behavior in {"unrelated", "replace-after-write"}:
+        if behavior in {"unrelated", "replace-after-write", "change-question-after-write"}:
             assert (action.status, action.observed) == (FieldStatus.FILLED, "No")
             if behavior == "replace-after-write":
                 page.evaluate("() => { const group = document.getElementById('choice'); "
                               "group.replaceWith(group.cloneNode(true)); }")
+            if behavior == "change-question-after-write":
+                page.locator("#question").evaluate("label => label.textContent = 'Choose a different response'")
             current, = [field for field in engine.discover() if field.control_type == "button-choice"]
+            if behavior == "change-question-after-write":
+                assert current.label == "Choose a different response"
+                assert current.options == choice.options
             verify = engine.verify(current, "No")
-            assert verify.status == (FieldStatus.FAILED if behavior == "replace-after-write" else FieldStatus.FILLED)
+            assert verify.status == (FieldStatus.FILLED if behavior == "unrelated" else FieldStatus.FAILED)
             assert page.evaluate("window.fixtureClicks") == ["no"]
         elif behavior == "does-not-commit":
             assert (action.status, action.observed) == (FieldStatus.FAILED, None)
