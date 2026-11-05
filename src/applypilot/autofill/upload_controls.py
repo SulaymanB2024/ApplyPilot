@@ -13,7 +13,7 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from .models import FieldAction, FieldState, FieldStatus
 
@@ -48,24 +48,78 @@ _DOM_HELPERS = r"""
     return !parse.test(label) && /^(?:attach|upload|choose(?: a)? file|browse)(?:\s|$)/i.test(label);
   };
   const buttons = node => [...node.querySelectorAll('button,[role="button"],input[type="button"]')].filter(trigger);
+  const filenameSelector = '[data-file-name],[data-uploaded-file-name],.filename,.file-name,.uploaded-file-name,'
+    + '.file-upload__file-name,.file-upload__filename,[data-testid*="file-name"],[data-testid*="filename"],a[download]';
+  const uploadControl = node => {
+    if (!node.matches('button,[role="button"],input[type="button"]')) return false;
+    if (node.tagName === 'BUTTON' && node.form && node.type !== 'button') return false;
+    if (node.tagName === 'INPUT' && node.type !== 'button') return false;
+    if (node.tagName === 'A' && node.hasAttribute('href')) return false;
+    const label = named(node);
+    return !parse.test(label) && (/^(?:attach|upload|choose(?: a)? file|browse)(?:\s|$)/i.test(label) ||
+      /^remove(?: file| attachment)?$/i.test(label));
+  };
+  const uploadStatus = node => node.matches('progress,[role="progressbar"],[aria-busy="true"],'
+      + '[data-uploading="true"],.uploading,.upload-progress,.file-upload--uploading,'
+      + '[data-upload-complete="true"],[data-upload-error],.upload-error,.file-upload__error,[role="alert"]') ||
+    /^(?:complete|completed|uploaded|success)$/i.test(node.getAttribute('data-upload-state') ||
+      node.getAttribute('data-upload-status') || '') ||
+    (node.matches('[role="status"]') && /\b(?:uploaded|upload complete|upload successful)\b/i.test(text(node)));
+  // Project authored text without changing the DOM or dropping its label node.
+  const filteredText = (node, omit) => {
+    const visit = current => {
+      if (current.nodeType === 3) return current.textContent || '';
+      if (current.nodeType !== 1 || (current !== node && omit(current))) return '';
+      return [...current.childNodes].map(visit).join('');
+    };
+    return node ? clean(visit(node)) : '';
+  };
+  const authoredText = (node, applicationField = null) => filteredText(node, child =>
+    child === applicationField || child.matches(filenameSelector) || uploadControl(child) || uploadStatus(child));
+  const filenameText = node => filteredText(node, child => uploadControl(child) || uploadStatus(child));
+  const applicationQuestion = node => {
+    if (node.tagName !== 'LABEL') return null;
+    const cores = [...node.children].filter(child => child.matches('.application-label'));
+    const fields = [...node.children].filter(child => child.matches('.application-field'));
+    if (!cores.length && !fields.length) return null;
+    if (cores.length !== 1 || fields.length !== 1 || !visible(cores[0])) return '';
+    // The observed wrapping label owns both children. Its field is dynamic UI;
+    // any authored text outside that field remains part of the question.
+    return authoredText(node, fields[0]);
+  };
   const question = node => {
+    const application = applicationQuestion(node);
+    if (application !== null) return application;
     const own = clean(node.getAttribute('aria-label'));
     const root = node.getRootNode();
     const labelled = clean(node.getAttribute('aria-labelledby')).split(' ').filter(Boolean)
-      .map(id => text(root.getElementById?.(id))).filter(Boolean);
+      .map(id => authoredText(root.getElementById?.(id))).filter(Boolean);
     let labels = own ? [own] : labelled;
     if (!labels.length) {
       const candidates = [...node.querySelectorAll('label,legend,.application-label,[data-upload-label],'
         + '[class*="label"],[class*="Label"],[class*="question-title"]')]
         .filter(label => visible(label) && !label.closest('button,[role="button"]') &&
-          !label.matches('[data-file-name],[data-uploaded-file-name],.filename,.file-name'));
+          !label.matches(filenameSelector) &&
+          (label.matches('label,legend') || !(uploadControl(label) || uploadStatus(label))));
       const direct = candidates.filter(label => label.parentElement === node);
-      labels = (direct.length ? direct : candidates).map(text).filter(Boolean);
+      labels = (direct.length ? direct : candidates).map(label => authoredText(label)).filter(Boolean);
     }
     labels = [...new Set(labels)];
     return labels.length === 1 ? labels[0] : '';
   };
   const locate = (button, native = false) => {
+    if (native && button.matches('input[type="file"]')) {
+      const associated = [...(button.labels || [])];
+      const owned = associated.filter(label => label.contains(button) && applicationQuestion(label) !== null);
+      if (owned.length) {
+        const container = owned[0];
+        const field = [...container.children].filter(child => child.matches('.application-field'));
+        const unique = associated.length === 1 && owned.length === 1 && field.length === 1 && field[0].contains(button);
+        // An observed native control with ambiguous core labels stays bound
+        // and blocked instead of falling through to a less-specific writer.
+        return {container, label: unique ? question(container) : ''};
+      }
+    }
     let node = button.parentElement;
     for (let depth = 0; node && depth < 7; depth++, node = node.parentElement) {
       if (['FORM','BODY','HTML'].includes(node.tagName)) break;
@@ -154,7 +208,7 @@ _DISCOVER_SCRIPT = "() => {" + _DOM_HELPERS + r"""
 _READ_SCRIPT = "([container, button, expectedLabel, requireTrigger, kind]) => {" + _DOM_HELPERS + r"""
   if (!container || container.ownerDocument !== document || !visible(container)) return {found: false};
   const label = question(container);
-  if (label !== expectedLabel || parse.test(label) || !(kind === 'input' || resume.test(label) || explicit(container))) {
+  if (!label || label !== expectedLabel || parse.test(label) || !(kind === 'input' || resume.test(label) || explicit(container))) {
     return {found: false, changed_label: true};
   }
   const nativeCurrent = kind === 'input' && button?.isConnected && button.ownerDocument === document &&
@@ -181,10 +235,9 @@ _READ_SCRIPT = "([container, button, expectedLabel, requireTrigger, kind]) => {"
     progress.some(node => !progressDone(node));
   const names = new Set();
   for (const node of shown) {
-    if (!node.matches('[data-file-name],[data-uploaded-file-name],.filename,.file-name,.uploaded-file-name,'
-        + '.file-upload__file-name,.file-upload__filename,[data-testid*="file-name"],[data-testid*="filename"],a[download]')) continue;
+    if (!node.matches(filenameSelector)) continue;
     const name = clean(node.getAttribute('data-uploaded-file-name') || node.getAttribute('data-file-name') ||
-      node.getAttribute('download') || text(node));
+      node.getAttribute('download') || filenameText(node));
     if (name) names.add(name);
   }
   const completed = progress.some(progressDone) || shown.some(node =>
@@ -221,6 +274,88 @@ _CONTAINS_SCRIPT = r"""
   return found?.matches('input[type="file"]') && container.contains(found);
 }
 """
+
+_FAILURE_SNAPSHOT_SCRIPT = r"""
+([container, control, capturedDocument, kind, expectedName]) => {
+  const values = {native_document_current: capturedDocument ? capturedDocument === document : null};
+  if (!container || !capturedDocument) return values;
+  values.container_connected = Boolean(container.isConnected);
+  values.container_document_current = container.ownerDocument === capturedDocument && capturedDocument === document;
+  if (!values.container_connected || !values.container_document_current) return values;
+  const visible = node => Boolean(node?.isConnected && !node.hidden &&
+    !node.closest('[hidden],[aria-hidden="true"]') && node.getClientRects().length &&
+    getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none');
+  values.container_visible = visible(container);
+  if (control) {
+    values.control_connected = Boolean(control.isConnected);
+    values.control_owned = Boolean(control.isConnected && control.ownerDocument === capturedDocument &&
+      container.contains(control));
+    if (kind === 'input' && control.matches('input[type="file"]')) {
+      values.control_disabled = Boolean(control.disabled);
+      if (values.control_owned) {
+        values.native_file_count = control.files.length;
+        values.native_files_match_expected = expectedName === null ? null :
+          control.files.length === 1 && control.files[0].name === expectedName;
+      }
+    }
+  }
+  // These exact visible Lever states are diagnostic only, never completion proof.
+  const owner = container.parentElement;
+  if (container.tagName === 'LABEL' && owner?.matches('li.application-question.resume') &&
+      [...owner.children].filter(node => node.tagName === 'LABEL').length === 1) {
+    const fields = [...container.children].filter(node => node.matches('.application-field'));
+    const cores = [...container.children].filter(node => node.matches('.application-label'));
+    if (fields.length === 1 && cores.length === 1) {
+      for (const state of ['working', 'failure', 'success']) {
+        const nodes = [...fields[0].children].filter(node => node.matches('.resume-upload-' + state));
+        if (nodes.length) values['lever_' + state + '_visible'] = nodes.some(visible);
+      }
+      const oversize = [...owner.children].filter(node => node.matches('.resume-upload-oversize'));
+      if (oversize.length) values.lever_oversize_visible = oversize.some(visible);
+    }
+  }
+  return values;
+}
+"""
+
+
+@dataclass(frozen=True)
+class UploadFailureDiagnostics:
+    """A later failure snapshot, distinct from the already rejected readback."""
+
+    readback_phase: Literal["pre_write", "chooser_readback", "post_write", "verification"]
+    readback_stage: Literal["unobserved", "unavailable", "question_changed", "trigger_changed", "read"]
+    control_kind: Literal["input", "chooser", "unknown"]
+    stage: Literal["failure_snapshot"] = "failure_snapshot"
+    snapshot_native_document_current: bool | None = None
+    snapshot_container_connected: bool | None = None
+    snapshot_container_document_current: bool | None = None
+    snapshot_container_visible: bool | None = None
+    snapshot_control_connected: bool | None = None
+    snapshot_control_owned: bool | None = None
+    snapshot_control_disabled: bool | None = None
+    snapshot_native_file_count: int | None = None
+    snapshot_native_files_match_expected: bool | None = None
+    readback_question_changed: bool | None = None
+    readback_trigger_changed: bool | None = None
+    readback_filename_count: int | None = None
+    readback_filename_matches_expected: bool | None = None
+    readback_uploading: bool | None = None
+    readback_upload_error: bool | None = None
+    readback_completed: bool | None = None
+    readback_fresh_completion: bool | None = None
+    baseline_completed: bool | None = None
+    saw_progress: bool | None = None
+    saw_completion_reset: bool | None = None
+    snapshot_lever_working_visible: bool | None = None
+    snapshot_lever_failure_visible: bool | None = None
+    snapshot_lever_success_visible: bool | None = None
+    snapshot_lever_oversize_visible: bool | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class _UploadFailureAction(FieldAction):
+    upload_diagnostics: UploadFailureDiagnostics
 
 
 @dataclass
@@ -304,7 +439,8 @@ class NativeUploadControls:
                 elif len(self._slots) < _MAX_SLOTS:
                     match = f"native-upload:{len(self._slots) + 1}"
                     raw.update(field_id=match, stable_key=match, field_role=_INPUT_ROLE)
-                    slot = _Slot(frame, container, button, raw, kind="input", prototype=field)
+                    slot = _Slot(frame, container, button, raw, kind="input",
+                                 prototype=replace(field, label=raw["label"] or field.label))
                     self._slots[match] = slot
                 else:
                     self._dispose(container)
@@ -406,6 +542,96 @@ class NativeUploadControls:
             raise ValueError("native upload slot was not observed in this frame")
         return frame, slot
 
+    def _failure_snapshot(
+        self, engine: Any, action: FieldAction, slot: _Slot, state: dict[str, Any], *,
+        phase: Literal["pre_write", "chooser_readback", "post_write", "verification"],
+        require_trigger: bool = False, baseline_observed: bool = False,
+    ) -> FieldAction:
+        """Annotate only a terminal failed read; snapshot errors cannot change it."""
+        if action.status != FieldStatus.FAILED or action.field.control_type != "file" or not self.identifies(action.field):
+            return action
+        try:
+            return self._failure_snapshot_data(engine, action, slot, state, phase=phase,
+                                               require_trigger=require_trigger, baseline_observed=baseline_observed)
+        except Exception:  # noqa: BLE001 - Even diagnostic construction failures preserve the original action.
+            return action
+
+    def _failure_snapshot_data(
+        self, engine: Any, action: FieldAction, slot: _Slot, state: dict[str, Any], *,
+        phase: Literal["pre_write", "chooser_readback", "post_write", "verification"],
+        require_trigger: bool, baseline_observed: bool,
+    ) -> FieldAction:
+        expected_name = Path(str(action.expected)).name if action.expected is not None else None
+        snapshot: dict[str, Any] = {}
+        try:
+            binding = engine._frame_bindings._binding(action.field)
+            if binding is not None and binding.frame is slot.frame:
+                result = slot.frame.evaluate(_FAILURE_SNAPSHOT_SCRIPT,
+                    [slot.container, slot.button, binding.document, slot.kind, expected_name])
+                if isinstance(result, dict):
+                    snapshot = result
+        except Exception:  # noqa: BLE001 - Diagnostic reads may never alter the rejected action.
+            snapshot = {}
+
+        def boolean(value: Any) -> bool | None:
+            return value if type(value) is bool else None
+
+        def count(value: Any) -> int | None:
+            return value if type(value) is int and 0 <= value <= 1_000_000 else None
+
+        found = state.get("found") is True
+        question_changed = boolean(state.get("changed_label"))
+        if found:
+            question_changed = False
+        trigger_changed = boolean(state.get("changed_trigger"))
+        if found and require_trigger:
+            trigger_changed = False
+        if trigger_changed is True and question_changed is None:
+            question_changed = False
+        stage = ("question_changed" if question_changed else "trigger_changed" if trigger_changed else
+                 "read" if found else "unavailable" if state.get("found") is False else "unobserved")
+        names = state.get("files") if found else None
+        names_observed = isinstance(names, (list, tuple)) and all(isinstance(name, str) for name in names)
+        completed = boolean(state.get("completed")) if found else None
+        baseline = boolean(slot.baseline_completed) if baseline_observed else None
+        progress = boolean(slot.saw_progress) if baseline_observed else None
+        reset = boolean(slot.saw_completion_reset) if baseline_observed else None
+        fresh: bool | None = None
+        if completed is False:
+            fresh = False
+        elif completed is True and baseline is not None and reset is not None:
+            completed_files = state.get("completed_files")
+            new_file = (isinstance(completed_files, (list, tuple)) and slot.selected_name in completed_files
+                        and slot.selected_name not in slot.baseline_completed_files)
+            fresh = not baseline or reset or new_file
+        diagnostics = UploadFailureDiagnostics(
+            readback_phase=phase, readback_stage=stage,
+            control_kind=slot.kind if slot.kind in {"input", "chooser"} else "unknown",
+            snapshot_native_document_current=boolean(snapshot.get("native_document_current")),
+            snapshot_container_connected=boolean(snapshot.get("container_connected")),
+            snapshot_container_document_current=boolean(snapshot.get("container_document_current")),
+            snapshot_container_visible=boolean(snapshot.get("container_visible")),
+            snapshot_control_connected=boolean(snapshot.get("control_connected")),
+            snapshot_control_owned=boolean(snapshot.get("control_owned")),
+            snapshot_control_disabled=boolean(snapshot.get("control_disabled")),
+            snapshot_native_file_count=count(snapshot.get("native_file_count")),
+            snapshot_native_files_match_expected=boolean(snapshot.get("native_files_match_expected")),
+            readback_question_changed=question_changed, readback_trigger_changed=trigger_changed,
+            readback_filename_count=count(len(names)) if names_observed else None,
+            readback_filename_matches_expected=(list(names) == [expected_name] if names_observed and expected_name else None),
+            readback_uploading=boolean(state.get("uploading")) if found else None,
+            readback_upload_error=boolean(state.get("upload_error")) if found else None,
+            readback_completed=completed, readback_fresh_completion=fresh,
+            baseline_completed=baseline, saw_progress=progress, saw_completion_reset=reset,
+            snapshot_lever_working_visible=boolean(snapshot.get("lever_working_visible")),
+            snapshot_lever_failure_visible=boolean(snapshot.get("lever_failure_visible")),
+            snapshot_lever_success_visible=boolean(snapshot.get("lever_success_visible")),
+            snapshot_lever_oversize_visible=boolean(snapshot.get("lever_oversize_visible")),
+        )
+        return _UploadFailureAction(field=action.field, status=action.status, reason=action.reason,
+                                    expected=action.expected, observed=action.observed, dry_run=action.dry_run,
+                                    upload_diagnostics=diagnostics)
+
     def write(self, engine: Any, field: FieldState, value: Any) -> FieldAction | None:
         """Write a real native control after reviewed-document and job gates."""
         if not self.identifies(field):
@@ -424,7 +650,8 @@ class NativeUploadControls:
                 return FieldAction(field, FieldStatus.NEEDS_REVIEW, "outside_application_surface", value)
             before = self._read(frame, slot, require_trigger=True)
             if not before.get("found"):
-                return FieldAction(field, FieldStatus.FAILED, "native_upload_control_changed", value)
+                action = FieldAction(field, FieldStatus.FAILED, "native_upload_control_changed", value)
+                return self._failure_snapshot(engine, action, slot, before, phase="pre_write", require_trigger=True)
             deadline = time.monotonic() + engine.settings.upload_timeout_ms / 1000
 
             def remaining() -> int:
@@ -443,8 +670,11 @@ class NativeUploadControls:
                 if chooser.page is not engine.page or chooser.element.owner_frame() is not frame:
                     return FieldAction(field, FieldStatus.FAILED, "native_upload_chooser_context_changed", value)
                 self._resolve(engine, field)
-                if not self._read(frame, slot, require_trigger=True).get("found"):
-                    return FieldAction(field, FieldStatus.FAILED, "native_upload_control_changed", value)
+                readback = self._read(frame, slot, require_trigger=True)
+                if not readback.get("found"):
+                    action = FieldAction(field, FieldStatus.FAILED, "native_upload_control_changed", value)
+                    return self._failure_snapshot(engine, action, slot, readback, phase="chooser_readback",
+                                                  require_trigger=True, baseline_observed=True)
                 # Page/frame identity cannot establish which question owns a
                 # chooser. An unbound detached picker is deliberately held.
                 if chooser.element.evaluate(_CHOOSER_OWNERSHIP_SCRIPT, slot.container) is not True:
@@ -459,7 +689,7 @@ class NativeUploadControls:
                 action = self._result(field, value, slot, state)
                 if (action.status == FieldStatus.FILLED or not state.get("found") or state.get("upload_error")
                         or time.monotonic() >= deadline):
-                    return action
+                    return self._failure_snapshot(engine, action, slot, state, phase="post_write", baseline_observed=True)
                 frame.wait_for_timeout(min(100, remaining()))
         except Exception as exc:  # noqa: BLE001 - Failed chooser/readback never grants an upload claim.
             return FieldAction(field, FieldStatus.FAILED, f"native_upload_browser_error:{type(exc).__name__}", value)
@@ -491,6 +721,8 @@ class NativeUploadControls:
         try:
             frame, slot = self._resolve(engine, field)
             state = self._read(frame, slot, require_trigger=False)
-            return self._result(field, expected, slot, state)
+            action = self._result(field, expected, slot, state)
+            return self._failure_snapshot(engine, action, slot, state, phase="verification",
+                                          baseline_observed=bool(slot.selected_name))
         except Exception as exc:  # noqa: BLE001 - Final audit rejects detached nodes and replaced documents.
             return FieldAction(field, FieldStatus.FAILED, f"native_upload_browser_error:{type(exc).__name__}", expected)

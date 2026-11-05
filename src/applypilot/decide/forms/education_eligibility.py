@@ -41,6 +41,10 @@ _ENROLLMENT = re.compile(
     rf"(?:are you (?:currently |presently )?enrolled|currently enrolled) in (?:an? )?"
     rf"(?P<levels>{_LEVEL_WORD}(?: or {_LEVEL_WORD})*) (?:degree )?programs?",
 )
+_QUANTITATIVE_PROGRAM = (
+    "are you currently enrolled in a master's or phd program in data science, economics, finance, "
+    "statistics, operations research, or related quantitative fields"
+)
 _AVAILABILITY_BASE = (
     r"(?:(?:are you|will you be) available for|can you commit to) (?:the )?(?:full|entire) "
     r"(?:(?:duration|length) of (?:the|this) (?:internship|program)|(?:internship|program)(?: (?:duration|length))?)"
@@ -131,6 +135,32 @@ def is_level_specific_enrollment_question(question: str) -> bool:
     return bool(re.search(r"\benroll(?:ed|ment)\b", text) and re.search(rf"\b{level}\b", text))
 
 
+def is_quantitative_program_enrollment_question(question: str) -> bool:
+    return _normalize(question) == _QUANTITATIVE_PROGRAM
+
+
+def _current_undergraduate(profile: Mapping[str, Any]) -> bool:
+    screening = profile.get("screening")
+    if (not isinstance(screening, Mapping) or screening.get("current_education_level") != "undergraduate"
+            or not _reviewed(profile, "screening.current_education_level")):
+        return False
+    education = profile.get("education") or []
+    if isinstance(education, Mapping):
+        return True  # Past records do not override an explicit current-level fact.
+    if not isinstance(education, list):
+        return False
+    for index, record in enumerate(education):
+        if not isinstance(record, Mapping):
+            return False
+        if not _reviewed(profile, f"education.{index}.current"):
+            continue
+        current = record.get("current")
+        if current is True and re.search(r"\b(?:master|ph\.?d|doctor(?:al|ate)?|m\.?s\.?\b|m\.?a\.?\b|mba\b)",
+                                         str(record.get("degree") or ""), re.I):
+            return False
+    return True
+
+
 def _level_name(word: str) -> str:
     if word.startswith(("master", "ph", "doctor")):
         return "masters" if word.startswith("master") else "doctoral"
@@ -212,6 +242,11 @@ def resolve_education_eligibility(
             return None
         return EligibilityFact(low <= when <= high, ("education.0.end_date",),
                                "confirmed graduation month compared with the inclusive requested window")
+    if is_quantitative_program_enrollment_question(question):
+        if _current_undergraduate(profile):
+            return EligibilityFact(False, ("screening.current_education_level",),
+                                   "explicit current undergraduate level excludes the requested graduate programs")
+        return None
     if match := _ENROLLMENT.fullmatch(text):
         screening = profile.get("screening")
         level = screening.get("current_education_level") if isinstance(screening, Mapping) else None

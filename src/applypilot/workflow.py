@@ -2119,6 +2119,9 @@ class WorkflowStore(MaterialReviewMixin):
                   "submission_authorized": False, "plan": plan,
                   "actions": output.get("actions") or [], "final_audits": output.get("final_audits") or [],
                   "blocked": str(output.get("blocked") or "")}
+        for key in ("audit_history", "filled_claims"):
+            if key in output:
+                packet[key] = output[key]
         if "terra" in output:
             packet["terra"] = dict(output["terra"])
         packet_digest = digest(packet)

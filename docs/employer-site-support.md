@@ -59,3 +59,12 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - New qualification will run only changed account/runtime/audit paths plus required-upload/frame safeguards and the three existing offline runner cases. The unchanged68 suite will not rerun.
 - Source-only branch: `codex/employer-identity-proof-20261104`; publisher181 will review the fixed delta while Cloud runs. Runtime/private settings, profile, lease and old deadline remain untouched.
 - Ops has prepared exact reviewed education/date normalization and standing answers. After a qualified install: grounded narrativesTrue, accountsFalse until private setup, submissionFalse/cap0, then one new normal-gated preparation cycle.
+
+## Upload/status qualification — November 5 UTC
+
+- Installed base `dde8b6a`/product-equivalent `d2941aa` passed focused account coherence (38) and native audit/runner qualification (29). Its real preparation processed nine jobs, retained 83 verified readbacks, reached zero verified-ready applications and submitted none; the lease ended normally.
+- Frozen `bce44eb` adds authored upload-question identity, verbatim preparation histories and three finite confirmed status choices. Cloud task `task_e_6aebc687f8a08333bfe55ba94ef99b68` passed all 216 selected tests in 154.14 seconds, including headless native upload and audit cases.
+- Python 3.11.15, Playwright 1.64.1 and cryptography 50.0.2 matched the installed runtime. Safeguard preflight, new-file Ruff, focused legacy Ruff and diff checks passed.
+- The exact `d2941aa` parent plus only the new native test failed eight meaningful cases: six lost original upload slots, one nested Remove label polluted the filename, and the public Lever topology polluted the authored question. No setup failure was counted.
+- Followup `09cafee` preserves existing exact-context approved native status choices when typed status facts are absent; 76 focused pure tests passed, including the reproduced parent failure. Its focused Cloud check and failure-only upload diagnostics are pending.
+- Publisher181 retains installation ownership; account setup, actual readiness and the unchanged/fresh per-ATS qualification remain separate remaining gates. No 95% coverage result is claimed.
