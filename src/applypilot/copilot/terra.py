@@ -88,6 +88,11 @@ class TerraFormAssistant(FormAssistant):
         self._fact_digest = digest(self.model_facts)
         self._resolvers = resolvers if resolvers is not None else {}
 
+    def _fill_plan_passes(self) -> tuple[dict[str, Any], ...]:
+        # Known writes can reveal more required fields. Batch the remaining
+        # questions once the current step has no known writes left.
+        return ({"allow_model_call": False}, {}) if self.policy.enabled else super()._fill_plan_passes()
+
     def _resolver(self, job: JobContext) -> CodexResolver:
         fill_pin = effective_fill_path_sha256(self.policy_app_dir, terra_policy=self.policy)
         scope = digest([job.url, self._fact_digest, self.policy.fingerprint(), fill_pin])

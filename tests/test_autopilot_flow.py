@@ -15,6 +15,7 @@ from applypilot.aggregation.inbox import TrustedInbox
 from applypilot.aggregation.sources.idl_postings import load_postings
 from applypilot.aggregation.store import AggregationStore
 from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus
+from applypilot.answers.response_policy import INSTRUCTION_PATH, INSTRUCTION_SCHEMA
 from applypilot.autofill import FieldState
 from applypilot.autopilot import readiness, runtime
 from applypilot.autopilot.runner import AutopilotRunner, Posting
@@ -23,6 +24,7 @@ from applypilot.copilot import CopilotSettings, JobContext
 from applypilot.copilot.service import answer_context
 from applypilot.fill_path import running_fill_path_sha256
 from applypilot.profile_v2 import DocumentKind
+from applypilot.terra_policy import POLICY_FILENAME, TerraPolicy
 from applypilot.tracker.store import ApplicationTracker
 from applypilot.workflow import WorkflowError, WorkflowStore
 
@@ -282,12 +284,13 @@ def test_disabled_submission_keeps_fully_verified_work_ready_without_clicking(tm
     assert result.status == "ready_to_submit"
 
 
-def _fixture_form(*, invalid):
+def _fixture_form(*, invalid, first_page_fields=""):
     return '''<!doctype html><title>Offline application fixture</title>
       <form id="application"><section id="first-page">
         <label for="name">Full name</label><input id="name" name="name" required>
         <label for="email">Email</label><input id="email" name="email" type="email" required>
         <label for="resume">Resume</label><input id="resume" name="resume" type="file" required>
+      ''' + first_page_fields + '''
         <button id="next" type="button" onclick="firstPage.hidden=true; secondPage.hidden=false; nextCount++">Next</button>
       </section><section id="second-page" hidden>
         <label for="start">Earliest start date?</label>
@@ -396,4 +399,92 @@ def test_default_runner_completes_offline_application_and_preserves_receipt(tmp_
                 assert len(after) == 1 and after[0]["candidate_id"] == result.review_candidate_id
                 assert after[0]["form_review"]["packet_path"] == saved["form_review"]["packet_path"]
             assert len(snapshots) == 1
+        browser.close()
+
+
+def test_terra_batches_revealed_requirements_before_two_consecutive_receipts(tmp_path, monkeypatch):
+    """Exercise the default runner through native multi-page forms and two fixture confirmations."""
+    from playwright.sync_api import sync_playwright
+
+    _configure(tmp_path, monkeypatch, auto_submit=True)
+    config.PROFILE_PATH.write_text(json.dumps({
+        **PROFILE, "screening": {"preferred_programming_language": "Rust"},
+    }))
+    config.RESUME_PATH.write_text("Fixture Candidate\nEngineer")
+    CopilotSettings(auto_submit=True, daily_submit_cap=3, tailor_resume=False,
+                    automatic_application_answers=True).save(tmp_path)
+    instructions = tmp_path / INSTRUCTION_PATH
+    instructions.parent.mkdir()
+    instructions.write_text(json.dumps({
+        "schema_version": INSTRUCTION_SCHEMA,
+        "authority": "Fictional applicant instructions for an offline test.",
+        "autonomous_answering": {
+            "enabled": True, "allow_reasonable_grounded_inference": True, "ask_application_questions": False,
+            "some_answer_errors_acceptable": True, "uncertainty_action": "record_and_continue",
+            "unknown_optional": "leave_blank_or_decline",
+            "unanswerable_required": "valid_nonassertive_option_or_skip_application",
+        },
+    }))
+    instructions.chmod(0o600)
+    (tmp_path / POLICY_FILENAME).write_text(TerraPolicy(enabled=True, max_calls_per_job=1).model_dump_json())
+    jobs = [Posting(slug, "Fixture", "Engineer", f"https://jobs.lever.co/fixture/{slug}")
+            for slug in ("first", "second")]
+    urls = {job.url for job in jobs}
+    monkeypatch.setattr(runtime, "_discover", lambda _terms: jobs)
+    batches = []
+
+    def model(_args, **kwargs):
+        request = json.loads(kwargs["input"])
+        batches.append([field["field"]["label"] for field in request["fields"]])
+        return SimpleNamespace(returncode=0, stdout=json.dumps({"answers": [
+            {"field_id": field["field_id"], "value": "Rust", "confidence": 0.99, "abstain": False,
+             "support_fact_ids": ["screening.preferred_programming_language"], "reason": "Supplied preference"}
+            for field in request["fields"]
+        ]}))
+
+    monkeypatch.setattr("applypilot.apply.field_resolver.subprocess.run", model)
+    initial_label = "Which language would you choose for the coding exercise?"
+    revealed_label = "Which language should the starter template use?"
+    form = _fixture_form(invalid=False, first_page_fields=f'''
+        <label for="exercise">{initial_label}</label>
+        <select id="exercise" name="exercise" required><option value="">Select</option><option>Rust</option><option>Go</option></select>
+        <div id="template-section" hidden>
+          <label for="template">{revealed_label}</label>
+          <select id="template" name="template" required><option value="">Select</option><option>Rust</option><option>Go</option></select>
+        </div>
+        <script>
+          document.querySelector('#email').addEventListener('input', () => {{
+            document.querySelector('#template-section').hidden = false;
+          }});
+        </script>
+    ''')
+    snapshots = []
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
+
+        @contextmanager
+        def offline_browser():
+            context = browser.new_context(service_workers="block")
+            page = context.new_page()
+            page.route("**/*", lambda route: route.fulfill(body=form, content_type="text/html")
+                       if route.request.url in urls else route.abort())
+            try:
+                yield page
+                snapshots.append(page.evaluate("({next: nextCount, submit: submitCount})"))
+            finally:
+                context.close()
+
+        monkeypatch.setattr(runtime, "_browser", offline_browser)
+        summary = runtime.build_runner().run()
+        assert [(job.job_id, job.status, job.reason) for job in summary.jobs] == [
+            (job.job_id, "submitted", "confirmation_detected") for job in jobs
+        ]
+        assert batches == [[initial_label, revealed_label], [initial_label, revealed_label]]
+        assert snapshots == [{"next": 1, "submit": 1}] * 2
+        ledger = SubmissionTracker(tmp_path)
+        assert [row["status"] for row in ledger.records] == ["submit_attempted", "submitted"] * 2
+        assert len({job.receipt_path for job in summary.jobs if job.receipt_path}) == 2
+        assert runtime.build_runner().run().jobs == ()
+        assert len(snapshots) == 2
+        assert SubmissionTracker(tmp_path).attempts_on(_today()) == 2
         browser.close()
