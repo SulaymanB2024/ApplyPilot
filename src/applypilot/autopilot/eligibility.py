@@ -30,6 +30,11 @@ _SCHEDULE_HEADING = re.compile(rf"{_ROLE_SCOPE}\s+schedule:?", re.I)
 _BOUND = re.compile(rf"(?:(?P<scope>{_ROLE_SCOPE})\s+)?(?P<edge>start|end)\s+date\s*:\s*(?P<value>.+)", re.I)
 _RANGE = re.compile(rf"{_ROLE_SCOPE}\s+(?:dates|date range|schedule)\s*:\s*(?P<value>.+)", re.I)
 _DATE_RANGE = re.compile(rf"({_FULL_DATE})(?:\s+(?:to|through)\s+|\s+-\s+|\s*[–—]\s*)({_FULL_DATE})\.?", re.I)
+_TERM_RANGE = re.compile(
+    r"(?P<label>(?:internship\s+|work\s+)?term\s*:\s*)?(?:winter|spring|summer|fall|autumn)\s+(?P<year>20[0-9]{2})\s*:\s*"
+    r"(?P<start>[A-Za-z]+ +[0-9]{1,2})(?:\s+(?:to|through|-)\s+|\s*[–—]\s*)"
+    r"(?P<end>[A-Za-z]+ +[0-9]{1,2})\.?", re.I,
+)
 
 
 def _parse_date(value: str) -> date | None:
@@ -52,8 +57,15 @@ def _explicit_schedule(description: str) -> tuple[date | None, date | None] | No
     under_schedule_heading = False
     lines = [line.strip().lstrip("-•* ") for line in description.splitlines() if line.strip()]
     for line in lines:
-        if _SCHEDULE_HEADING.fullmatch(line):
+        if _SCHEDULE_HEADING.fullmatch(line) or re.fullmatch(r"(?:internship\s+|work\s+)?term:?", line, re.I):
             under_schedule_heading = True
+        elif term := _TERM_RANGE.fullmatch(line):
+            if term["label"] or under_schedule_heading:
+                start, end = (_parse_date(f"{term[edge]}, {term['year']}") for edge in ("start", "end"))
+                if start is None or end is None:
+                    return None
+                starts.add(start)
+                ends.add(end)
         elif match := _RANGE.fullmatch(line):
             dates = _DATE_RANGE.fullmatch(match["value"])
             if dates is None:
@@ -143,14 +155,7 @@ def _bound_date(value: Any) -> date | None:
     return None
 
 
-def confirmed_availability_reason(
-    *, title: str, description: str, profile: Any, instructions: Mapping[str, Any],
-) -> str | None:
-    """Apply only the applicant's structured or explicitly confirmed dates."""
-    if not _INTERNSHIP.search(title):
-        return None
-    from applypilot.resume_tailor.posting import html_to_text
-
+def _confirmed_bounds(profile: Any, instructions: Mapping[str, Any]) -> tuple[date | None, date | None]:
     start = _bound_date(_get(_get(profile, "start_date"), "earliest"))
     end = _bound_date(_get(_get(profile, "screening"), "latest_end_date"))
     preference = instructions.get("confirmed_onsite_preference")
@@ -159,7 +164,28 @@ def confirmed_availability_reason(
     if policy_start and policy_end and policy_start <= policy_end:
         start = max(start, policy_start) if start else policy_start
         end = min(end, policy_end) if end else policy_end
+    return start, end
+
+
+def internship_window_applies(title: str, profile: Any, instructions: Mapping[str, Any]) -> bool:
+    return bool(_INTERNSHIP.search(title)) and any(_confirmed_bounds(profile, instructions))
+
+
+def confirmed_availability_reason(
+    *, title: str, description: str, profile: Any, instructions: Mapping[str, Any], require_source: bool = False,
+) -> str | None:
+    """Apply only the applicant's structured or explicitly confirmed dates."""
+    if not _INTERNSHIP.search(title):
+        return None
+    from applypilot.resume_tailor.posting import html_to_text
+
+    start, end = _confirmed_bounds(profile, instructions)
     if start and end and start > end:
         return "role_availability_conflict"
-    return availability_reason(title=title, description=html_to_text(description),
-                               available_start=start, available_end=end)
+    description = html_to_text(description)
+    reason = availability_reason(title=title, description=description, available_start=start, available_end=end)
+    if not reason and (start or end) and require_source and description.casefold().strip() in {
+        "", "intern", "internship", "fulltime", "parttime", "temporary", "contract",
+    }:
+        return "role_schedule_source_unavailable"
+    return reason

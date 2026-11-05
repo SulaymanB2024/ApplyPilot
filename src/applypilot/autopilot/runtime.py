@@ -92,7 +92,7 @@ def _discover(terms: tuple[str, ...] = ()) -> DiscoveryBatch:
                 stats["fetched"] = len(jobs)
                 stats["already_in_inbox"] = sum(job.application_url in existing for job in jobs)
                 stats["new"] = stats["fetched"] - stats["already_in_inbox"]
-                digest = hashlib.sha256(json.dumps([(job.source_job_id, job.application_url) for job in jobs], sort_keys=True).encode()).hexdigest()
+                digest = _direct_content_digest(jobs)
                 inbox.save(jobs, source=SourceKind.DIRECT_ATS, import_key=digest, content_sha256=digest)
                 if errors:
                     stats["error"] = f"{len(errors)} board fetch error(s)"
@@ -115,6 +115,13 @@ def _row_source(row: dict[str, Any]) -> str:
     observations = row.get("observations") or []
     values = {str(item.get("source")) for item in observations}
     return "internshipdeadlines" if SourceKind.INTERNSHIPDEADLINES.value in values else "direct_ats"
+
+
+def _direct_content_digest(jobs: list[RawJob]) -> str:
+    # Same requisitions can gain a first-party description or corrected dates
+    # without changing their IDs. Refresh the source evidence in that case.
+    material = sorted((job.source_job_id, job.application_url or "", job.title, job.description) for job in jobs)
+    return hashlib.sha256(json.dumps(material, separators=(",", ":")).encode()).hexdigest()
 
 
 @contextmanager

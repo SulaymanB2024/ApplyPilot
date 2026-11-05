@@ -78,6 +78,17 @@ def test_end_inside_bounds_does_not_disprove_an_incompatible_inferred_start():
     assert _reason(SPRING, "Internship end date: 2027-08-19") == OUTSIDE
 
 
+def test_authoritative_term_heading_holds_an_undated_winter_role():
+    assert _reason(UNDATED, "TERM\nWinter 2027: January 11 – April 16.") == OUTSIDE
+    assert _reason(UNDATED, "Applications we accepted last year:\nWinter 2027: January 11 – April 16.") is None
+
+
+def test_an_employment_type_stub_is_not_role_schedule_evidence():
+    assert confirmed_availability_reason(title=UNDATED, description="Intern", profile={
+        "start_date": {"earliest": "2027-05-09"},
+    }, instructions={}, require_source=True) == "role_schedule_source_unavailable"
+
+
 @pytest.mark.parametrize("description", [
     "Graduation date: 2028-05-15\nApply by September 1, 2027",
     "Applications schedule:\nStart date: 2027-02-01\nEnd date: 2027-04-01",
