@@ -6,7 +6,7 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
-**Current operation (Nov 5 UTC):** [source 3afbeb5](https://github.com/SulaymanB2024/ApplyPilot/commit/3afbeb59539b2209abeaa4279e3d9265512e6439) is qualified and published on fork main: full autonomous answer production, corrected Greenhouse upload ownership/handle transport, and exact pending-account restart, preserving the earlier scoped policy and target guards. The [release qualification](../validation/AUTONOMOUS_COMPLETION_RELEASE.md) records 321 core, 23 handoff/benchmark and four corrected native cases passing across scoped Cloud runs; source code stayed unchanged while fixture-only mistakes were fixed. Actual generated answers survive ReviewQueue/JSON restoration and fresh pre-submit checks; corrupt provenance is rejected while the original packet remains intact. [Runtime 73da514](https://github.com/SulaymanB2024/ApplyPilot/commit/73da5149fb7e04e4f5f004cf64f32991cc283f7a) remains installed clean/locked with its shared answer policy active; the broader producer is not installed during the exclusive Nueces housing window. Ops last readback kept accounts/submission off with cap 0 and both leases released. The last actual preparation at `7aa03bc` processed eight jobs, verified 86 fields and three model responses, reached one ready with seven waiting, and submitted zero applications. Six Lever/Ashby uploads had verified actions/readbacks; all eight packets retain audit history and filled claims. The original expired session remains unchanged. IDL polling stays retired.
+**Current operation (Nov 5 UTC):** [source 6eab65c](https://github.com/SulaymanB2024/ApplyPilot/commit/6eab65ca6207e3e454e8fb239111f872f6181f11) is qualified and published on fork main: full autonomous answer production, offered non-disclosure radio choices, corrected Greenhouse upload ownership/handle transport, and exact pending-account restart, preserving the earlier scoped policy and target guards. The [release qualification](../validation/AUTONOMOUS_COMPLETION_RELEASE.md) records 321 core, 23 handoff/benchmark and four corrected native cases passing across scoped Cloud runs; source code stayed unchanged while fixture-only mistakes were fixed. The separate [radio qualification](../validation/autonomous-radio-declines-1b79f86.md) passed 39 cases, including two native cases, with each integrated source blob matching the independently tested increment. Actual generated answers survive ReviewQueue/JSON restoration and fresh pre-submit checks; corrupt provenance is rejected while the original packet remains intact. [Runtime 73da514](https://github.com/SulaymanB2024/ApplyPilot/commit/73da5149fb7e04e4f5f004cf64f32991cc283f7a) remains installed clean/locked with its shared answer policy active; the broader producer is not installed during the exclusive Nueces housing window. Ops last readback kept accounts/submission off with cap 0 and both leases released. The last actual preparation at `7aa03bc` processed eight jobs, verified 86 fields and three model responses, reached one ready with seven waiting, and submitted zero applications. Six Lever/Ashby uploads had verified actions/readbacks; all eight packets retain audit history and filled claims. The original expired session remains unchanged. IDL polling stays retired.
 **Latest direction (Nov 5 UTC):** stop routine applicant questions; answer from confirmed facts, prior answers and reasonable inference/defaults, recording uncertainty for later review. Answer quality remains measured; the former 99% threshold is diagnostic in the explicitly authorized mode. The new native fixtures retain unknown required facts and pending consent as holds, with no increased model budget or actual provider call.
 
 The roadmap history/inbox milestones are shipped: canonical posting and attempt history with durable tracker projection, reviewed URL/text/export capture, and validated local imports into the shared shortlist. The [history/inbox qualification](../validation/APPLYPILOT_HISTORY_INBOX_CANDIDATE.md) covers receipt recovery, replay, aliases, backup restoration, capture and timing; current packet-retention and offline-runner cases passed in the final Cloud scope. IDL polling is retired under Sulayman’s November 4 instruction, with local imports and saved history available.
@@ -45,7 +45,7 @@ Sulayman chose Simplify roles for system proof without personal-fit filtering. T
 
 | Branch | Head | What it is |
 | --- | --- | --- |
-| `fork/main` | qualified `3afbeb5` product plus current record | Published source; installed runtime is recorded above |
+| `fork/main` | qualified `6eab65c` product plus current record | Published source; installed runtime is recorded above |
 | `codex/applypilot-takeover-20261103` | historical integration branch | Earlier Claude coverage/keyer takeover; use the current source record above |
 | `claude/coverage-20261028` | `541ad04` | The working fill-path branch the Claude "ApplyPilot auto-applier push" session used. Worktree `CodexWork/applypilot-coverage-20261028` (locked) |
 | `claude/keyer-20261030` | `b05c7e4` | The independent keyer, **including the Sealed-2 keys**. Worktree `CodexWork/applypilot-keyer-20261030` (locked) |
@@ -116,12 +116,19 @@ and their Git metadata under the local operations policy.
 
 ## What's next
 
-1. Install qualified `3afbeb5` only after the Nueces owner reports FULL END and the resource owner clears the light runtime update. Keep the original expired window unchanged.
+1. Install qualified `6eab65c` only after the Nueces owner reports FULL END and the resource owner clears the light runtime update. Keep the original expired window unchanged.
 2. Ops retains private inputs. The execution owner may prepare and submit only under its own human approval and a new finite resource grant; preserve the original expired window and seen history.
 3. Continue public completion diagnostics, then independent v5 capture/key/audit qualification before one fresh current-source measurement with at least 300 claims per ATS.
 4. Reach 95%+ automatic coverage while reporting accuracy separately. Preserve fresh native field/material/readback, exact-job, dedupe, cap and receipt guards in the authorized mode.
 
 Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md).
+
+## 2026-11-05 UTC: offered non-disclosure radio choices published
+
+- [6eab65c](https://github.com/SulaymanB2024/ApplyPilot/commit/6eab65ca6207e3e454e8fb239111f872f6181f11) integrates only the three source and two test paths from qualified `1b79f86`; all three pre-change source blobs matched its tested parent and all five final blobs match the tested increment.
+- [Cloud qualification](https://chatgpt.com/codex/tasks/task_e_6aec0605c16883338de8a66f5fd0c502): 39 collected/passed, zero failures/skips, 25.57s; two native cases, 28 new pure and nine adjacent guards. Ruff/diff passed, with no source changes in Cloud.
+- A unique offered non-disclosure radio can be selected without asserting an unknown trait. Native checks show the old factual selection clears, exactly one answer is claimed/read back, and profile facts remain unchanged; zero model/submission calls.
+- Installed runtime stays `73da514` during Nueces. Fresh public30 is still the earlier core diagnostic; current radio/date/controller public completion is unmeasured. Date and finite-controller followups remain separate.
 
 ## 2026-11-05 UTC: full answer producer and upload/restart cut qualified
 

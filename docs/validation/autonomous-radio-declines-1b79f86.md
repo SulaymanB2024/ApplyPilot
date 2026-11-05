@@ -1,0 +1,12 @@
+# Autonomous protected-radio non-disclosure qualification
+- Frozen source: `1b79f86f56c8f2cef6ffe5e3ca2d79ae9dd94a00`.
+- Runtime: Linux; CPython `3.11.15` at `/root/.pyenv/versions/3.11.15/bin/python3.11`; Playwright `1.64.1`; cryptography `50.0.2`; Chromium `156.0.8078.4` (Playwright build 1248).
+- Isolation: external `TASKSCRATCH` held `APPLYPILOT_DIR`, constraints, basetemp, JUnit XML, and logs; bytecode disabled, fail keyring selected, `APPLYPILOT_KEYCHAIN` unset, checkout root and `src` retained on `PYTHONPATH`.
+- Bootstrap/preflight: `cloud_release_check.py --bootstrap` installed `.[dev]`, Chromium with Linux libraries, verified checkout imports, and launched headless Chromium with `--use-mock-keychain --password-store=basic`; no certificate bypass.
+- Selection: autonomous radio declines `28`; autonomous native `2`; native constraints `6`; EEO Chromium fixture `1`; consent holds `2` (the nine requested selections only).
+- Pytest: `39` collected, `39` passed, `0` failed, `0` skipped in `25.57s`; exit `0`.
+- Focused Ruff (full rules, four requested increment files): passed, exit `0`.
+- Legacy Ruff (`F821` only, four requested legacy targets): passed, exit `0`.
+- `git diff --check`: passed, exit `0`.
+- `git diff -- src tests pyproject.toml scripts`: empty.
+- Scope: synthetic/local/intercepted qualification only; no real application, external-site/provider call, private data access, or provider/Codex/LLM invocation.
