@@ -22,6 +22,8 @@ from applypilot.aggregation.sources.direct_ats import DirectATSSource
 from applypilot.aggregation.sources.idl_postings import fetch_postings
 from applypilot.aggregation.store import AggregationStore
 from applypilot.answers import AnswerBank
+from applypilot.answers.response_policy import load_response_policy
+from applypilot.autopilot.eligibility import confirmed_availability_reason
 from applypilot.autopilot.review import ReviewQueue
 from applypilot.autopilot.employer_policy import load_account_policy, posting_source_binding, account_namespace
 from applypilot.autopilot.runner import AutopilotRunner, DiscoveryBatch, Posting
@@ -195,9 +197,14 @@ def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
     # The local criteria file is deliberately explicit. Absence matches nothing.
     criteria = config.APP_DIR / "autopilot-approved-criteria.txt"
     terms = tuple(line.strip().casefold() for line in criteria.read_text().splitlines() if line.strip()) if criteria.exists() else ()
+    instructions = load_response_policy(config.APP_DIR, settings=settings).instructions
+
     def score(job: Posting) -> bool:
-        haystack = f"{job.role} {job.employer} {job.metadata.get('description', '')}".casefold()
-        return bool(terms) and any(term in haystack for term in terms)
+        description = str(job.metadata.get("description") or "")
+        haystack = f"{job.role} {job.employer} {description}".casefold()
+        return any(term in haystack for term in terms) and not confirmed_availability_reason(
+            title=job.role, description=description, profile=profile, instructions=instructions,
+        )
     def current_account_email() -> str | None:
         try:
             selected = effective_account_email(runner.profile, runner.settings)

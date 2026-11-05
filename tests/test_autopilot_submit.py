@@ -58,6 +58,16 @@ def test_a_fully_verified_matched_application_passes_every_pre_click_gate(tmp_pa
     assert pre_submit_reason(JOB, _output(), _settings(tmp_path), SubmissionTracker(tmp_path), REAL) is None
 
 
+def test_a_trusted_off_season_role_cannot_submit_even_if_marked_matched(tmp_path):
+    profile = {**REAL, "start_date": {"earliest": "2027-05-09"}, "screening": {"latest_end_date": "2027-08-19"}}
+    spring = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Spring 2027")
+    summer = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Summer 2027")
+    settings = _settings(tmp_path)
+    ledger = SubmissionTracker(tmp_path)
+    assert pre_submit_reason(spring, _output(), settings, ledger, profile) == "role_outside_confirmed_availability"
+    assert pre_submit_reason(summer, _output(), settings, ledger, profile) is None
+
+
 @pytest.mark.parametrize(("change", "reason"), [
     ({"settings": {"auto_submit": False}}, "auto_submit_disabled"),
     ({"profile": {"contact": {"email": "morgan@example.test"}}}, "fictional_identity"),
@@ -220,6 +230,28 @@ def test_the_real_gate_clicks_once_and_keeps_a_receipt(tmp_path):
         fill_guard.install(page)
         again = submit_application(page, JOB, _output(), _settings(tmp_path), SubmissionTracker(tmp_path), REAL)
         assert (again.status, again.reason) == ("waiting", "duplicate")
+        browser.close()
+
+
+def test_a_current_off_season_role_heading_vetoes_a_stale_discovery_match(tmp_path):
+    playwright_api = pytest.importorskip("playwright.sync_api")
+    job = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Summer 2027")
+    profile = {**REAL, "start_date": {"earliest": "2027-05-09"}, "screening": {"latest_end_date": "2027-08-19"}}
+    html = """<h1>Invented Engineering Intern - Spring 2027</h1>
+        <form onsubmit="event.preventDefault(); document.body.dataset.clicked = 'true'">
+        <input id="first" value="Pat"><button type="submit">Submit application</button></form>"""
+    with playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.fulfill(content_type="text/html", body=html)
+                   if route.request.url == job.url else route.abort())
+        fill_guard.install(page)
+        page.goto(job.url)
+        ledger = SubmissionTracker(tmp_path)
+        field = {**_field("first"), "frame_url": job.url}
+        result = submit_application(page, job, _output(field), _settings(tmp_path), ledger, profile)
+        assert (result.status, result.reason) == ("waiting", "role_outside_confirmed_availability")
+        assert ledger.records == [] and page.locator("body").get_attribute("data-clicked") is None
         browser.close()
 
 

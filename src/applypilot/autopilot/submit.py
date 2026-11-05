@@ -25,9 +25,12 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from applypilot.answers.narrative_controls import is_structured_choice_control
+from applypilot.answers.response_policy import load_response_policy
 from applypilot.autofill.challenge import challenge_shown
 from applypilot.autofill.native_dates import PAYLOAD_DATE_GUARD, prepare_payload_date
 from applypilot.autopilot import fill_guard, readiness
+from applypilot.autopilot.eligibility import confirmed_availability_reason
+from applypilot.identity import canonical_posting_url
 
 _CONFIRMATION = re.compile(
     r"(thank you for (?:your )?(?:applying|application|interest)|application (?:has been |was )?(?:submitted|received)|"
@@ -283,6 +286,10 @@ def material_review_reason(app_dir: Any, job: Any, output: Mapping[str, Any], *,
         return "material_review_state_unavailable"
 
 
+def _posting_title(job: Any) -> str:
+    return str(_value(job, "title", _value(job, "role", "")) or "")
+
+
 def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracker: SubmissionTracker | None,
                       profile: Any) -> str | None:
     """Every gate that does not need the page. None means the page may be checked."""
@@ -306,18 +313,22 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
         return "held_for_review"
     if tracker.attempts_on(_today()) >= int(_value(settings, "daily_submit_cap", 0) or 0):
         return "cap_reached"
-    from applypilot.answers.response_policy import load_response_policy
     from applypilot.autopilot.employer_policy import posting_source_binding
     from applypilot.copilot.service import JobContext
 
     metadata = _value(job, "metadata", {})
+    description = str(_value(job, "description", metadata.get("description") if isinstance(metadata, Mapping) else "") or "")
+    policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
+    eligibility = confirmed_availability_reason(title=_posting_title(job), description=description,
+                                                profile=profile, instructions=policy.instructions)
+    if eligibility:
+        return eligibility
     context = None
     if isinstance(metadata, Mapping):
         try:
             context = JobContext(
                 url=_value(job, "url", ""), employer=_value(job, "employer", ""),
-                title=_value(job, "title", _value(job, "role", "")),
-                description=_value(job, "description", str(metadata.get("description") or "")),
+                title=_posting_title(job), description=description,
                 source_binding=_value(job, "source_binding") or posting_source_binding(job),
             )
         except (AttributeError, TypeError, ValueError):
@@ -325,7 +336,7 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
     plan_reason = _plan_reason(
         output.get("plan") or {}, output.get("final_audits"), profile=profile, job=context,
         allow_grounded_narratives=_value(settings, "automatic_grounded_narratives", False),
-        response_policy=load_response_policy(_value(settings, "app_dir"), settings=settings),
+        response_policy=policy,
     )
     return plan_reason or material_review_reason(_value(settings, "app_dir"), job, output)
 
@@ -485,6 +496,25 @@ def _confirmation(page: Any, before_url: str, before_text: str) -> tuple[Any, An
     return match, (url != before_url and _CONFIRMATION_URL.search(url)) or None
 
 
+def _live_role_reason(frame: Any, job: Any, profile: Any, settings: Any) -> str | None:
+    """A changed role heading on the exact current application can veto a click."""
+    try:
+        target = canonical_posting_url(_value(job, "url", ""))
+        if canonical_posting_url(frame.url) != target:
+            return None
+        headings = frame.locator("h1:visible")
+        if headings.count() != 1:
+            return None
+        live_title = headings.first.inner_text(timeout=1500).strip()
+        if canonical_posting_url(frame.url) != target or _norm(live_title) == _norm(_posting_title(job)):
+            return None
+    except Exception:
+        return None  # This is an additional veto; source evidence and DOM gates still apply.
+    policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
+    return confirmed_availability_reason(title=live_title, description="", profile=profile,
+                                         instructions=policy.instructions)
+
+
 def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings: Any,
                        tracker: SubmissionTracker | None, profile: Any) -> SubmissionResult:
     """Run every safety gate, click once, and durably describe the outcome."""
@@ -522,6 +552,9 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     except Exception:
         return SubmissionResult("waiting", "submit_control_outside_application")
 
+    reason = _live_role_reason(frame, job, profile, settings)
+    if reason:
+        return SubmissionResult("waiting", reason)
     reason = _payload_reason(page, frame, form.first, ready)
     if reason:
         return SubmissionResult("waiting", reason)

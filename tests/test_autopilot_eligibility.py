@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Pure eligibility regressions with fictional applicant availability."""
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 
-from applypilot.autopilot.eligibility import availability_reason
+from applypilot.autopilot.eligibility import availability_reason, confirmed_availability_reason
 
 
 SPRING = "Software Engineer Intern/Co-op - Spring 2027"
@@ -25,6 +26,7 @@ def _reason(title: str, description: str = "", *, start: date | None = START, en
     "Software Engineer Intern (Spring 2027)",
     "Spring 2027 Software Engineer Co-op",
     "Software Engineer Intern Spring 2027",
+    "Graduate Research Intern - Spring 2027",
     "Software Engineer Intern - Fall 2028",
 ])
 def test_single_internship_term_outside_confirmed_months_is_held(title):
@@ -99,3 +101,34 @@ def test_one_confirmed_bound_is_sufficient_when_it_decides_eligibility():
 
 def test_noninternship_is_outside_rule_even_with_explicit_dates():
     assert _reason("Software Engineer", "Role start date: 2027-09-01") is None
+
+
+def test_actual_runner_filters_by_confirmed_window_before_opening_a_form(tmp_path, monkeypatch):
+    from applypilot import config
+    from applypilot.autopilot import runtime
+    from applypilot.autopilot.runner import Posting
+
+    instructions = {"confirmed_onsite_preference": {"availability_start": START.isoformat(),
+                                                   "availability_end": END.isoformat()}}
+    monkeypatch.setattr(config, "APP_DIR", tmp_path)
+    for key, filename in (("PROFILE_PATH", "profile.json"), ("RESUME_PATH", "resume.txt"),
+                          ("RESUME_PDF_PATH", "resume.pdf")):
+        monkeypatch.setattr(config, key, tmp_path / filename)
+    config.PROFILE_PATH.write_text("{}")
+    monkeypatch.setattr(runtime, "load_response_policy", lambda *_a, **_k: SimpleNamespace(instructions=instructions))
+    (tmp_path / "autopilot-approved-criteria.txt").write_text("intern\n")
+    runner = runtime.build_runner(prepare_only=True)
+    url = "https://jobs.lever.co/invented/role"
+    assert not runner.score(Posting("spring", "Invented", SPRING, url))
+    assert runner.score(Posting("summer", "Invented", SUMMER, url))
+    assert not runner.score(Posting("late", "Invented", SUMMER, url, metadata={
+        "description": "<p>Internship schedule:</p><ul><li>End date: August 20, 2027</li></ul>",
+    }))
+
+
+def test_conflicting_confirmed_profile_and_instructions_hold_internships():
+    assert confirmed_availability_reason(title=UNDATED, description="", profile={
+        "start_date": {"earliest": "2027-09-01"},
+    }, instructions={"confirmed_onsite_preference": {
+        "availability_start": START.isoformat(), "availability_end": END.isoformat(),
+    }}) == "role_availability_conflict"

@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import date
+from typing import Any
 
 
 _OUTSIDE = "role_outside_confirmed_availability"
@@ -12,7 +14,7 @@ _INTERNSHIP = re.compile(r"\b(?:intern(?:ship)?|co[- ]op)\b", re.I)
 _SEASON = re.compile(r"\b(?:spring|summer|fall|autumn|winter)\b", re.I)
 _SEASON_YEAR = re.compile(r"\b(spring|summer|fall)\s+(20[0-9]{2})\b", re.I)
 _YEAR = re.compile(r"\b[0-9]{4}\b")
-_NON_SCHEDULE_TITLE = re.compile(r"\b(?:class|academic\s+year|grad(?:uation|uating)?|graduate[ds]?)\b", re.I)
+_NON_SCHEDULE_TITLE = re.compile(r"\b(?:class|academic\s+year|graduation|graduating|graduated)\b", re.I)
 _LEADING_YEAR_RANGE = re.compile(r"(?:[/–—-]\s*|(?:to|through)\s+)?['’]?[0-9]", re.I)
 _START_MONTHS = {"spring": (1, 4), "summer": (5, 7), "fall": (8, 10)}
 _ROLE_SCOPE = r"(?:internship(?: program)?|co[- ]op|work term|role|job|employment)"
@@ -127,3 +129,37 @@ def availability_reason(
         ):
             return _OUTSIDE
     return None
+
+
+def _get(value: Any, key: str) -> Any:
+    return value.get(key) if isinstance(value, Mapping) else getattr(value, key, None)
+
+
+def _bound_date(value: Any) -> date | None:
+    if type(value) is date:
+        return value
+    if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        return _parse_date(value)
+    return None
+
+
+def confirmed_availability_reason(
+    *, title: str, description: str, profile: Any, instructions: Mapping[str, Any],
+) -> str | None:
+    """Apply only the applicant's structured or explicitly confirmed dates."""
+    if not _INTERNSHIP.search(title):
+        return None
+    from applypilot.resume_tailor.posting import html_to_text
+
+    start = _bound_date(_get(_get(profile, "start_date"), "earliest"))
+    end = _bound_date(_get(_get(profile, "screening"), "latest_end_date"))
+    preference = instructions.get("confirmed_onsite_preference")
+    policy_start = _bound_date(_get(preference, "availability_start"))
+    policy_end = _bound_date(_get(preference, "availability_end"))
+    if policy_start and policy_end and policy_start <= policy_end:
+        start = max(start, policy_start) if start else policy_start
+        end = min(end, policy_end) if end else policy_end
+    if start and end and start > end:
+        return "role_availability_conflict"
+    return availability_reason(title=title, description=html_to_text(description),
+                               available_start=start, available_end=end)
