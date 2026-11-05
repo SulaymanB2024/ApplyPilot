@@ -23,6 +23,7 @@ from typing import Any, Callable, ContextManager, Iterable, Mapping, Protocol
 
 from applypilot.autofill.models import AutofillSettings
 from applypilot.autopilot import fill_guard
+from applypilot.autopilot.submission_state import submission_hold_reason
 from applypilot.autopilot.submit_watch import SubmitWatch
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.identity import canonical_posting_url, posting_id
@@ -204,6 +205,11 @@ class AutopilotRunner:
             queued = sorted(filtered, key=_deadline)
             started = datetime.now(UTC)
             results: list[JobResult] = []
+            submitting = self.settings.auto_submit and os.environ.get("APPLYPILOT_NO_SUBMIT") is None
+            hold = submission_hold_reason(self.app_dir) if submitting else ""
+            if hold:
+                return self._write_log(postings, queued, (), discovery.sources, started=started,
+                                       cycle_status=hold)
             self._write_log(postings, queued, (), discovery.sources, started=started, cycle_status="running")
             try:
                 for job in queued:
@@ -223,12 +229,20 @@ class AutopilotRunner:
                     self._record_seen([job], outcomes={job.job_id: results[-1]})
                     self._write_log(postings, queued, tuple(results), discovery.sources,
                                     started=started, cycle_status="running")
+                    if results[-1].status == "possibly_submitted":
+                        hold = "submission_uncertain"
+                    elif submitting:
+                        hold = ("submission_uncertain" if results[-1].status == "submit_unconfirmed"
+                                or results[-1].reason == "submit_shaped_request_needs_review"
+                                else submission_hold_reason(self.app_dir))
+                    if hold:
+                        break
             except BaseException:
                 self._write_log(postings, queued, tuple(results), discovery.sources,
                                 started=started, cycle_status="interrupted")
                 raise
             return self._write_log(postings, queued, tuple(results), discovery.sources,
-                                   started=started, cycle_status="complete")
+                                   started=started, cycle_status=hold or "complete")
         finally:
             if owns_lock:
                 self._preparation_retry = None

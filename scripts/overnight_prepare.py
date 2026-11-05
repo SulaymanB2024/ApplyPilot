@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
-"""One finite, detached session of the installed preparation-only workflow."""
+"""One finite, detached preparation session, or an explicitly opted-in submit session.
+
+Submit mode grants no approval. Before launching it, the operator must already
+have the applicant's typed go in the submitting session and saved authorization.
+Uncertainty stays held until a later canonical receipt confirms that same job.
+The controller never rewrites this history or retries an already attempted job.
+"""
 from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import json
 import math
 import os
 import runpy
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import threading
@@ -63,6 +71,87 @@ def child_environment(app_dir: Path) -> dict[str, str]:
     return env
 
 
+def file_sha256(path: Path, *, required: bool = False) -> str | None:
+    """Hash private bytes opaquely; never copy their contents into session state."""
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        if required:
+            raise
+        return None
+    try:
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise ValueError("submit input must be a regular file")
+        digest = hashlib.sha256()
+        while content := os.read(descriptor, 1024 * 1024):
+            digest.update(content)
+        return digest.hexdigest()
+    finally:
+        os.close(descriptor)
+
+
+def submit_scope_sha256(app_dir: Path, job_id: str | None, url: str | None) -> str:
+    from applypilot.autopilot.target import ApplicationTarget
+
+    target = ApplicationTarget.from_options(job_id, url)
+    scope = {"target": {"job_id": target.job_id, "url": target.url} if target is not None else None,
+             "criteria_sha256": file_sha256(app_dir / "autopilot-approved-criteria.txt"),
+             "sources_sha256": file_sha256(app_dir / "autopilot-sources.json")}
+    return hashlib.sha256(json.dumps(scope, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def submit_admission(app_dir: Path, options: dict[str, Any] | None = None, *, active_cycle: bool = False,
+                     only_job_id: str | None = None, only_job_url: str | None = None) -> dict[str, Any]:
+    """Read existing authorization and canonical attempts; never change either."""
+    from applypilot.answers.response_policy import load_response_policy
+    from applypilot.autopilot.submission_state import read_submission_progress
+    from applypilot.copilot.settings import CopilotSettings
+
+    try:
+        settings = CopilotSettings.load(app_dir)
+        policy = load_response_policy(app_dir, settings=settings)
+        if not settings.automatic_application_answers or not policy.enabled:
+            return {"reason": "autonomous_response_policy_required"}
+        if (not settings.auto_submit or settings.daily_submit_cap <= 0
+                or os.environ.get("APPLYPILOT_NO_SUBMIT") is not None):
+            return {"reason": "positive_enabled_submit_cap_required"}
+        job_id = options.get("only_job_id") if options is not None else only_job_id
+        url = options.get("only_job_url") if options is not None else only_job_url
+        bound = {"response_policy_fingerprint": policy.fingerprint, "submit_daily_cap": settings.daily_submit_cap,
+                 "profile_sha256": file_sha256(app_dir / "profile.json", required=True),
+                 "submit_scope_sha256": submit_scope_sha256(app_dir, job_id, url)}
+        if options is not None and options.get("profile_sha256") != bound["profile_sha256"]:
+            return {"reason": "submit_profile_changed"}
+        if options is not None and options.get("submit_scope_sha256") != bound["submit_scope_sha256"]:
+            return {"reason": "submit_scope_changed"}
+        if options is not None and any(options.get(key) != value for key, value in bound.items()):
+            return {"reason": "submit_authorization_changed"}
+        if options is not None and (type(options.get("deadline")) not in (int, float)
+                                    or not math.isfinite(options["deadline"])
+                                    or options["deadline"] > time.time() + 24 * 3600):
+            return {"reason": "submit_deadline_invalid"}
+        try:
+            progress = read_submission_progress(app_dir)
+        except (OSError, ValueError, TypeError):
+            return {"reason": "submission_ledger_invalid"}
+        if progress.terminal_uncertainty:
+            return {"reason": "submission_uncertain"}
+        if progress.pending and not active_cycle:
+            return {"reason": "submission_uncertain"}
+        if progress.attempts_today >= settings.daily_submit_cap and not progress.pending:
+            return {"reason": "cap_reached"}
+        return {"reason": "", **bound}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return {"reason": "submit_state_unavailable"}
+
+
+def active_submit_hold(app_dir: Path, options: dict[str, Any]) -> str:
+    hold = submit_admission(app_dir, options, active_cycle=True)["reason"]
+    # The runner stops before the next job. Let the current cycle record its
+    # terminal checkpoint; killing it here can race with that last write.
+    return "" if hold in {"submission_uncertain", "cap_reached"} else hold
+
+
 def session_status(session: Path) -> dict[str, Any]:
     options = json.loads((session / "session.json").read_text())
     try:
@@ -71,7 +160,7 @@ def session_status(session: Path) -> dict[str, Any]:
         state = {}
     if not state or state.get("updated_at", 0) < options.get("launched_at", 0):
         state = {"status": "starting", "pid": options.get("worker_pid"),
-                 "deadline": options["deadline"], "mode": "prepare_only"}
+                 "deadline": options["deadline"], "mode": options.get("mode", "prepare_only")}
     if state.get("status") in {"finished", "failed", "stopped"}:
         return state
 
@@ -120,12 +209,26 @@ def stop_child(child: subprocess.Popen) -> None:
             pass
 
 
-def cycle_arguments(session: Path) -> list[str]:
+def cycle_arguments(session: Path, *, options: dict[str, Any] | None = None) -> list[str]:
     """A corrective retry applies only to the first successful cycle."""
-    options = json.loads((session / "session.json").read_text())
+    if options is None:
+        options = json.loads((session / "session.json").read_text())
     state_path = session / "status.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
     arguments = ["applypilot", "autopilot", "run", "--prepare-only"]
+    if options.get("mode") == "submit":
+        from applypilot.autopilot.target import ApplicationTarget
+
+        target = ApplicationTarget.from_options(options.get("only_job_id"), options.get("only_job_url"))
+        if bool(target) is not options.get("submit_targeted"):
+            raise ValueError("submit session target scope changed")
+        current_scope = submit_scope_sha256(Path(options["app_dir"]), options.get("only_job_id"),
+                                           options.get("only_job_url"))
+        if current_scope != options.get("submit_scope_sha256"):
+            raise ValueError("submit session target scope changed")
+        arguments = ["applypilot", "autopilot", "run"]
+        if target is not None:
+            arguments += ["--only-job-id", options["only_job_id"], "--only-job-url", options["only_job_url"]]
     if options.get("retry_failed_cycle") and not state.get("failed_retry_consumed"):
         arguments += ["--retry-failed-cycle", options["retry_failed_cycle"]]
         if options.get("resume_stopped_job"):
@@ -141,6 +244,13 @@ def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
     fcntl.fcntl(lock_fd, fcntl.F_GETFD)
     if time.time() >= deadline:
         return 0
+    options = json.loads((session / "session.json").read_text())
+    submitting = options.get("mode") == "submit"
+    if submitting:
+        if deadline != options["deadline"] or (session / "STOP").exists():
+            raise ValueError("submit cycle requires its original active deadline")
+        if submit_admission(Path(options["app_dir"]), options)["reason"]:
+            return 1
 
     def interrupt(_signum: int, _frame: Any) -> None:
         raise KeyboardInterrupt
@@ -149,7 +259,14 @@ def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
 
     def watch() -> None:
         while not finished.wait(min(1, max(0, deadline - time.time()))):
-            if time.time() >= deadline or (session / "STOP").exists():
+            submit_hold = ""
+            if submitting:
+                submit_hold = active_submit_hold(Path(options["app_dir"]), options)
+            if submitting and not submit_hold:
+                overrides = {name: True for name in ("ignore_memory_pressure", "ignore_system_load")
+                             if options.get(name) is True}
+                submit_hold = resource_hold(Path(options["app_dir"]), options["minimum_free_gib"], **overrides)
+            if time.time() >= deadline or (session / "STOP").exists() or submit_hold:
                 force = threading.Timer(15, lambda: os.killpg(os.getpgrp(), signal.SIGKILL))
                 # Keep this process/its inherited lock alive until descendants
                 # are gone, even if the main thread exits after TERM.
@@ -162,7 +279,7 @@ def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
     signal.signal(signal.SIGINT, interrupt)
     watcher = threading.Thread(target=watch, daemon=True)
     watcher.start()
-    sys.argv = cycle_arguments(session)
+    sys.argv = cycle_arguments(session, options=options) if submitting else cycle_arguments(session)
     try:
         runpy.run_module("applypilot", run_name="__main__")
     except KeyboardInterrupt:
@@ -175,6 +292,7 @@ def run_cycle(deadline: float, lock_fd: int, session: Path) -> int:
 def supervise(session: Path, *, poll_seconds: float = 5) -> int:
     options = json.loads((session / "session.json").read_text())
     require_continuation_claim(session, options)
+    submitting = options.get("mode") == "submit"
     app_dir = Path(options["app_dir"])
     descriptor = os.open(app_dir / "overnight.lock", os.O_CREAT | os.O_RDWR, 0o600)
     child = None
@@ -185,7 +303,9 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
         fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         previous = session / "status.json"
         state = json.loads(previous.read_text()) if previous.exists() else {}
-        state.update(mode="prepare_only", pid=os.getpid(), child_pid=None)
+        if submitting and state:
+            raise ValueError("submit sessions cannot be resumed or restarted")
+        state.update(mode=options.get("mode", "prepare_only"), pid=os.getpid(), child_pid=None)
 
         def save(status: str, **updates: Any) -> None:
             state.update(status=status, updated_at=time.time(), **updates)
@@ -207,6 +327,11 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
             if stopped or (session / "STOP").exists():
                 save("stopped", child_pid=None)
                 return 0
+            if submitting:
+                hold = submit_admission(app_dir, options)["reason"]
+                if hold:
+                    save("stopped", reason=hold, child_pid=None)
+                    return 0
             if time.time() < next_cycle:
                 save("waiting", next_cycle=next_cycle)
                 time.sleep(max(0, min(poll_seconds, options["deadline"] - time.time())))
@@ -215,6 +340,9 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
                          if options.get(name) is True}
             hold = resource_hold(app_dir, options["minimum_free_gib"], **overrides)
             if hold:
+                if submitting:
+                    save("stopped", reason=hold, child_pid=None)
+                    return 0
                 save("waiting_for_resources", reason=hold)
                 time.sleep(max(0, min(poll_seconds, options["deadline"] - time.time())))
                 continue
@@ -234,6 +362,13 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
                     if stopped or (session / "STOP").exists() or time.time() >= options["deadline"]:
                         stop_child(child)
                         break
+                    if submitting:
+                        hold = active_submit_hold(app_dir, options) or resource_hold(
+                            app_dir, options["minimum_free_gib"], **overrides)
+                        if hold:
+                            stop_child(child)
+                            save("stopped", reason=hold, child_pid=None)
+                            return 0
                     if log_path.stat().st_size > 5 * 1024**2:
                         stop_child(child)
                         save("failed", reason="cycle_log_limit", child_pid=None)
@@ -251,6 +386,11 @@ def supervise(session: Path, *, poll_seconds: float = 5) -> int:
                 return 0
             if time.time() >= options["deadline"]:
                 break
+            if submitting:
+                hold = submit_admission(app_dir, options)["reason"]
+                if hold or code:
+                    save("stopped", reason=hold or "submit_cycle_failed", child_pid=None)
+                    return 0
             failures = failures + 1 if code else 0
             save("cycle_finished", failures=failures)
             if failures > options["max_restarts"]:
@@ -338,7 +478,28 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
           max_restarts: int, resume: Path | None = None, foreground: bool = False,
           retry_failed_cycle: Path | None = None, resume_stopped_job: str | None = None,
           stopped_session: Path | None = None, continue_stopped_session: Path | None = None,
-          ignore_memory_pressure: bool = False, ignore_system_load: bool = False) -> dict[str, Any]:
+          ignore_memory_pressure: bool = False, ignore_system_load: bool = False,
+          submit: bool = False, submit_deadline: float | None = None,
+          only_job_id: str | None = None, only_job_url: str | None = None) -> dict[str, Any]:
+    admission = {}
+    if type(submit) is not bool:
+        raise ValueError("submit mode must be an explicit boolean")
+    if submit:
+        if any(value is not None for value in (
+            resume, retry_failed_cycle, resume_stopped_job, stopped_session, continue_stopped_session,
+        )):
+            raise ValueError("submit mode requires a fresh session without retry or continuation")
+        if (type(submit_deadline) not in (int, float) or not math.isfinite(submit_deadline)
+                or not time.time() < submit_deadline <= time.time() + 24 * 3600):
+            raise ValueError("submit mode requires an absolute future deadline within 24 hours")
+        from applypilot.autopilot.target import ApplicationTarget
+
+        ApplicationTarget.from_options(only_job_id, only_job_url)
+        admission = submit_admission(app_dir, only_job_id=only_job_id, only_job_url=only_job_url)
+        if admission["reason"]:
+            raise ValueError(admission["reason"])
+    elif only_job_id is not None or only_job_url is not None:
+        raise ValueError("exact target options require submit mode")
     if type(ignore_system_load) is not bool:
         raise ValueError("system-load override must be an explicit boolean")
     if ignore_system_load and resume is not None:
@@ -363,7 +524,7 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
         or retry_failed_cycle.resolve().parent != (app_dir.resolve() / "runs") or retry_failed_cycle.suffix != ".json"
     ):
         raise ValueError("failed retry requires this app's run JSON in a new session")
-    deadline = time.time() + hours * 3600
+    deadline = submit_deadline if submit else time.time() + hours * 3600
     if stopped_session is not None:
         from applypilot.autopilot.failed_retry import StoppedSessionProof
         proof = StoppedSessionProof.load(app_dir, stopped_session)
@@ -376,6 +537,8 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
             raise ValueError("resume must identify this app directory's existing session")
         if json.loads((session / "session.json").read_text())["deadline"] <= time.time():
             raise ValueError("session deadline has passed; it cannot be extended by resume")
+        if json.loads((session / "session.json").read_text()).get("mode") == "submit":
+            raise ValueError("submit sessions cannot be resumed or restarted")
         if (session / "STOP").exists():
             raise ValueError("session was explicitly stopped; create a new session")
     else:
@@ -384,13 +547,18 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
         options = {
             "app_dir": str(app_dir.resolve()), "deadline": deadline,
             "interval_seconds": interval_minutes * 60, "minimum_free_gib": minimum_free_gib,
-            "max_restarts": max_restarts, "mode": "prepare_only",
+            "max_restarts": max_restarts, "mode": "submit" if submit else "prepare_only",
             "ignore_memory_pressure": ignore_memory_pressure,
             "ignore_system_load": ignore_system_load,
             **({"retry_failed_cycle": str(retry_failed_cycle.resolve())} if retry_failed_cycle is not None else {}),
             **({"resume_stopped_job": resume_stopped_job, "stopped_session": str(stopped_session.resolve())}
                if stopped_session is not None else {}),
         }
+        if submit:
+            options.update({key: value for key, value in admission.items() if key != "reason"},
+                           submit_targeted=only_job_id is not None)
+            if only_job_id is not None:
+                options.update(only_job_id=only_job_id, only_job_url=only_job_url)
         if continued is not None:
             options, carried = continued
             if ignore_system_load:
@@ -412,7 +580,7 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
         options.update(worker_pid=os.getpid(), launched_at=time.time())
         write_json(session / "session.json", options)
         code = supervise(session)
-        return {"session": str(session), "exit_code": code, "mode": "prepare_only"}
+        return {"session": str(session), "exit_code": code, "mode": options.get("mode", "prepare_only")}
     log_fd = os.open(session / "supervisor.log", os.O_CREAT | os.O_WRONLY | os.O_APPEND, 0o600)
     launched_at = time.time()
     with os.fdopen(log_fd, "w") as log:
@@ -424,7 +592,8 @@ def start(app_dir: Path, *, hours: float, interval_minutes: float, minimum_free_
     options = json.loads((session / "session.json").read_text())
     options.update(worker_pid=child.pid, launched_at=launched_at)
     write_json(session / "session.json", options)
-    return {"session": str(session), "pid": child.pid, "status": "starting", "mode": "prepare_only"}
+    return {"session": str(session), "pid": child.pid, "status": "starting",
+            "mode": options.get("mode", "prepare_only")}
 
 
 def main() -> int:
@@ -435,6 +604,10 @@ def main() -> int:
     parser.add_argument("--continue-stopped-session", type=Path,
                         help="Continue once with the stopped session's exact deadline, due time and consumed budget.")
     parser.add_argument("--hours", type=float, default=8)
+    parser.add_argument("--submit", action="store_true",
+                        help="Fresh session only; requires existing applicant go, saved authorization and --deadline.")
+    parser.add_argument("--only-job-id", help="Submit mode: exact discovered job; requires --only-job-url.")
+    parser.add_argument("--only-job-url", help="Submit mode: exact application URL paired with --only-job-id.")
     parser.add_argument("--interval-minutes", type=float, default=60)
     parser.add_argument("--minimum-free-gib", type=float, default=5)
     parser.add_argument("--max-restarts", type=int, default=3)
@@ -450,6 +623,8 @@ def main() -> int:
     parser.add_argument("--deadline", type=float, default=0)
     parser.add_argument("--lock-fd", type=int, default=-1)
     args = parser.parse_args()
+    if (args.submit or args.only_job_id is not None or args.only_job_url is not None) and args.command != "start":
+        parser.error("submit mode and exact target options apply only to a new start")
     if args.ignore_memory_pressure and args.command != "start":
         parser.error("--ignore-memory-pressure applies only to a new start")
     if args.ignore_system_load and args.command != "start":
@@ -476,7 +651,9 @@ def main() -> int:
                        resume_stopped_job=args.resume_stopped_job, stopped_session=args.stopped_session,
                        continue_stopped_session=args.continue_stopped_session,
                        ignore_memory_pressure=args.ignore_memory_pressure,
-                       ignore_system_load=args.ignore_system_load)
+                       ignore_system_load=args.ignore_system_load, submit=args.submit,
+                       submit_deadline=args.deadline if args.submit else None,
+                       only_job_id=args.only_job_id, only_job_url=args.only_job_url)
         print(json.dumps(result, sort_keys=True))
         return int(result.get("exit_code", 0))
     if args.session is None:
