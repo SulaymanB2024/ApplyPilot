@@ -14,7 +14,7 @@ from dataclasses import replace
 from pathlib import Path
 import re
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .labels import LABEL_RESOLVER_JS
 from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
@@ -26,6 +26,10 @@ from .combobox import committed_values as committed_combobox_values
 from .equivalents import one_offered
 from .combobox import enumerate_options as enumerate_combobox_options, select_option
 from applypilot.us_states import US_STATES as _US_STATES
+
+if TYPE_CHECKING:
+    from .conditional_explanation import ConditionalExplanation
+    from .verified_choice import VerifiedChoice
 
 # The only buttons navigation may press: a step's own non-submitting Next (type=button only).
 NAVIGATION_BUTTONS = ("continue", "next", "save and continue")
@@ -598,8 +602,13 @@ class AutofillEngine:
             raise ValueError("frame navigated after discovery")
         return self._frame_bindings.validate_resolution(field, frame)
 
-    def _write(self, field: FieldState, value: Any) -> FieldAction:
+    def _write(self, field: FieldState, value: Any, *, conditional: ConditionalExplanation | None = None,
+               choice: VerifiedChoice | None = None) -> FieldAction:
         try:
+            if conditional is not None and field.control_type not in {"text", "textarea"}:
+                return FieldAction(field, FieldStatus.NEEDS_REVIEW, "unsupported_conditional_control", value)
+            if choice is not None and field.control_type != "custom-dropdown":
+                return FieldAction(field, FieldStatus.NEEDS_REVIEW, "unsupported_verified_choice_control", value)
             frame = self._frame(field)
             if self._application_scope is not None and (field.frame_index, field.frame_url) not in self._application_scope:
                 return FieldAction(field, FieldStatus.NEEDS_REVIEW,
@@ -612,7 +621,7 @@ class AutofillEngine:
             if native_date is not None:
                 return native_date
             if adapter is not None:
-                action = adapter.write(self, field, value)
+                action = adapter.write(self, field, value) if conditional is None else None
                 if action is not None:
                     return action
                 # A gate can yield to navigation even when this control falls
@@ -715,12 +724,22 @@ class AutofillEngine:
                 if len(matches) != 1:
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW,
                                        "combobox_requires_one_exact_observed_option", expected=value)
-                try:
-                    observed = select_option(frame, field, matches[0])
-                except ValueError:
-                    return FieldAction(field, FieldStatus.NEEDS_REVIEW,
-                                       "combobox_requires_one_exact_observed_option", expected=value)
+                if choice is not None:
+                    if not choice.select(self._frame(field), field, matches[0]):
+                        return FieldAction(field, FieldStatus.NEEDS_REVIEW,
+                                           "combobox_owned_options_changed_or_ambiguous", expected=value)
+                else:
+                    try:
+                        observed = select_option(frame, field, matches[0])
+                    except ValueError:
+                        return FieldAction(field, FieldStatus.NEEDS_REVIEW,
+                                           "combobox_requires_one_exact_observed_option", expected=value)
                 self._await_native_render(frame)
+                if choice is not None:
+                    observed = committed_combobox_value(self._frame(field), field)
+                    if not choice.current(self, field):
+                        return FieldAction(field, FieldStatus.FAILED,
+                                           "verified_choice_context_changed_after_write", value, observed)
                 value = matches[0]
                 ok = self._equal(field, value, observed)
             elif field.control_type == "multi-select":
@@ -755,7 +774,9 @@ class AutofillEngine:
                     self._locator(frame, field.selector).set_checked(value)
                     result = {"ok": True}
                 else:
-                    result = frame.evaluate(_WRITE_SCRIPT, [field.selector, field.control_type, value])
+                    result = (conditional.write(self._frame(field), field, value, _WRITE_SCRIPT)
+                              if conditional is not None else
+                              frame.evaluate(_WRITE_SCRIPT, [field.selector, field.control_type, value]))
                 from applypilot.autofill.date_equivalence import equivalent_calendar_dates
 
                 reformatted_date = (not result.get("reason")
