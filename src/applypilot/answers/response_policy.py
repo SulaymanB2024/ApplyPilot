@@ -174,6 +174,13 @@ def authorize_response(field: Mapping[str, Any], *, policy: ResponsePolicy, prof
         identity = {key: field.get(key) for key in ("field_id", "label", "selector", "frame_url", "slot", "required",
                                                    "control_type", "group_id", "group_required", "options",
                                                    "option_label", "option_value")}
+        if parents := field.get("conditional_parent_ids"):
+            if (origin != "default" or value != "N/A" or field.get("control_type") not in {"text", "textarea"}
+                    or not isinstance(parents, (tuple, list)) or not 1 <= len(parents) <= 2
+                    or not all(isinstance(parent, str) and parent for parent in parents)
+                    or len(set(parents)) != len(parents) or field["field_id"] in parents):
+                return None
+            identity["conditional_parent_ids"] = parents
         return {"schema_version": ANSWER_SCHEMA, "policy_sha256": policy.fingerprint,
                 "instruction_sha256": policy.instruction_sha256, "answer_bank_sha256": policy.answer_bank_sha256,
                 "profile_sha256": _digest(profile), "job_sha256": _digest(binding),

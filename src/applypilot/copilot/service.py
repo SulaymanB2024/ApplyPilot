@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 from applypilot.answers import AnswerBank, AnswerService
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
+from applypilot.answers.conditionals import yes_followup_parent_count
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
 from applypilot.answers.narrative_controls import is_structured_choice_control
 from applypilot.answers.response_policy import ResponsePolicy, authorize_response, load_response_policy
@@ -22,6 +23,7 @@ from applypilot.answers.standing import standing_consent_choice, standing_essay
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
 from applypilot.autofill.application_scope import embedded_application_scope
+from applypilot.autofill.conditional_explanation import ConditionalExplanation
 from applypilot.autofill.engine import _READ_SCRIPT
 from applypilot.autofill.equivalents import one_offered
 from applypilot.autofill.job_context import page_job_location
@@ -93,6 +95,7 @@ class FieldProposal:
     tier: int = 0
     source_fact_ids: tuple[str, ...] = ()
     autonomous_response: dict[str, Any] | None = None
+    conditional_parent_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -110,6 +113,9 @@ class FormPlan:
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
+        for field in data["fields"]:
+            if not field["conditional_parent_ids"]:
+                field.pop("conditional_parent_ids")
         data["counts"] = {state: sum(f.state == state for f in self.fields) for state in ("ready", "held_for_approval", "needs_review", "skipped")}
         data["holds"] = [asdict(hold) for hold in self.holds]
         unresolved = {f.field_id for f in self.fields if f.required and f.state != "held_for_approval" and (
@@ -572,7 +578,8 @@ class FormAssistant:
 
     def _autonomous_plan(self, plan: FormPlan, observed: Iterable[FieldState], profile: ProfileV2,
                          policy: ResponsePolicy,
-                         attestations: Mapping[str, ConsentHold]) -> FormPlan:
+                         attestations: Mapping[str, ConsentHold],
+                         conditional_parents: Mapping[str, tuple[str, ...]]) -> FormPlan:
         """Resolve applicant-authorized inferences without changing native write rules."""
         from applypilot.answers.autonomous import AutonomousResponse, propose_autonomous_response
         from applypilot.answers.standing import apply_copy_rules, violates_copy_rules
@@ -580,7 +587,8 @@ class FormAssistant:
         native = {field.field_id: field for field in observed}
         proposals = {field.field_id: field for field in plan.fields}
         controls = tuple({**asdict(field), "question": proposals[field.field_id].label,
-                          "option_label": proposals[field.field_id].option_label}
+                          "option_label": proposals[field.field_id].option_label, "native_label": field.label,
+                          "conditional_parent_ids": conditional_parents.get(field.field_id, ())}
                          for field in native.values())
         by_id = {field["field_id"]: field for field in controls}
         source_profile = profile.model_dump(mode="json")
@@ -629,6 +637,7 @@ class FormAssistant:
                     reason="autonomous response: " + answer.uncertainty,
                     tier=2 if answer.origin == "inferred" else 4,
                     confidence=0.0, source_fact_ids=answer.source_fact_ids,
+                    conditional_parent_ids=conditional_parents.get(proposal.field_id, ()) if answer.value == "N/A" else (),
                 )
                 tag = authorize_response(asdict(candidate), policy=policy, profile=profile,
                                          job=plan.job, origin=answer.origin, uncertainty=answer.uncertainty)
@@ -649,6 +658,7 @@ class FormAssistant:
     def plan(
         self, fields: Iterable[FieldState], profile: ProfileV2, job: JobContext,
         *, source_fact_digest: str = "", documents: Iterable[DocumentVariant] = (),
+        _conditional_parents: Mapping[str, tuple[str, ...]] | None = None,
     ) -> FormPlan:
         original_profile = profile
         response_policy = self._response_policy()
@@ -896,7 +906,9 @@ class FormAssistant:
             # "If you chose Other above, please list where you heard about us" answers only its
             # parent's trigger choice; a fact for the parent never fills the follow-up.
             asked = field.section_heading if (grouped or not field.label.strip()) and field.section_heading else field.label
-            if state in {"ready", "needs_review"} and _CONDITIONAL_FOLLOW_UP.search(asked):
+            if state in {"ready", "needs_review"} and (
+                _CONDITIONAL_FOLLOW_UP.search(asked) or yes_followup_parent_count(asked) is not None
+            ):
                 value, state, reason = None, "needs_review", "conditional follow-up answered only after its parent's trigger choice"
             # An optional catch-all stays blank even when it mentions a fact ("…in reference to a start date"; rule 2.4).
             if state == "ready" and field.control_type in {"text", "textarea"} \
@@ -1075,7 +1087,8 @@ class FormAssistant:
                                        source_fact_ids=answer.sources_used) if answer else proposal)
             plan = replace(plan, fields=tuple(drafted), narrative_fact_digest=grounded_profile_digest(profile))
         if response_policy.enabled:
-            return self._autonomous_plan(plan, fields, original_profile, response_policy, standing_attestations)
+            return self._autonomous_plan(plan, fields, original_profile, response_policy, standing_attestations,
+                                         _conditional_parents or {})
         return self.assisted.upgrade(plan, profile) if self.assisted is not None else plan
 
     def run(
@@ -1128,6 +1141,8 @@ class FormAssistant:
             claims = []
             choice_proofs: dict[str, tuple[VerifiedChoice, FieldProposal]] = {}
             retained_choices: dict[str, FieldProposal] = {}
+            conditional_proofs: dict[str, ConditionalExplanation | None] = {}
+            written_conditionals: dict[str, ConditionalExplanation] = {}
             pending_uploads: dict[str, tuple[FieldState, Any, FieldProposal]] = {}
             plan = None
             entered_step = False
@@ -1199,7 +1214,23 @@ class FormAssistant:
                 if any(re.search(r"not a bot auto-applying|figure out the correct secret", field.label, re.I) for field in fields):
                     blocked = "applicant_challenge_requires_user_action"
                     break
-                plan = self.plan(fields, profile, job, documents=document_variants)
+                parents = {}
+                if not options.dry_run:
+                    followups = [f for f in fields if f.required and f.control_type in {"text", "textarea"}
+                                 and yes_followup_parent_count(f.label) is not None]
+                    if followups and self._response_policy().enabled:
+                        for child in followups:
+                            if child.field_id not in conditional_proofs:
+                                conditional_proofs[child.field_id] = ConditionalExplanation.observe(
+                                    engine, child, fields, attempted | done_on_step,
+                                )
+                            proof = conditional_proofs[child.field_id]
+                            if (proof is not None and all(parent.control_type != "custom-dropdown"
+                                                         or parent.field_id in choice_proofs for parent in proof.parents)
+                                    and (ids := proof.verified_parent_ids(engine, child, claims))):
+                                parents[child.field_id] = ids
+                conditional_context = {"_conditional_parents": parents} if parents else {}
+                plan = self.plan(fields, profile, job, documents=document_variants, **conditional_context)
                 ready = {f.field_id: f.value for f in plan.fields if f.state == "ready"}
                 if approval is not None and not options.dry_run:
                     record = approval(plan) if callable(approval) else approval
@@ -1211,8 +1242,8 @@ class FormAssistant:
                 # A sanctions follow-up ("Not applicable…") is written only after its
                 # parent's "None of the above" was committed and read back.
                 follow_ups = {f.field_id for f in plan.fields if f.reason == SANCTIONS_FOLLOW_UP_REASON}
-                parents = {f.field_id for f in plan.fields if f.reason == SANCTIONS_PARENT_REASON and f.value is True}
-                if follow_ups and not parents & {claimed.field_id for claimed, _value in claims}:
+                sanctions_parents = {f.field_id for f in plan.fields if f.reason == SANCTIONS_PARENT_REASON and f.value is True}
+                if follow_ups and not sanctions_parents & {claimed.field_id for claimed, _value in claims}:
                     ready = {key: value for key, value in ready.items() if key not in follow_ups}
                 field = next((f for f in fields if f.field_id in ready and (f.frame_index, f.stable_key or f.field_id) not in attempted
                               and (f.frame_index, f.stable_key or f.field_id) not in done_on_step), None)
@@ -1228,12 +1259,31 @@ class FormAssistant:
                     # a pre-ticked box is still unticked.
                     continue
                 else:
+                    original_proposal = next(item for item in plan.fields if item.field_id == field.field_id)
                     choice_proof = None
-                    if field.control_type == "custom-dropdown":
-                        original_proposal = next(item for item in plan.fields if item.field_id == field.field_id)
-                        if original_proposal.reason == "exact-context user-approved answer":
-                            choice_proof = VerifiedChoice.observe(engine, field, value)
-                    action = engine._write(field, value)
+                    conditional_parent = (isinstance(value, str) and value.casefold() == "no"
+                                          and any(proof is not None and field in proof.parents
+                                                  for proof in conditional_proofs.values()))
+                    if field.control_type == "custom-dropdown" and (
+                        original_proposal.reason == "exact-context user-approved answer" or conditional_parent
+                    ):
+                        choice_proof = VerifiedChoice.observe(engine, field, value)
+                    conditional = conditional_proofs.get(field.field_id) if original_proposal.conditional_parent_ids else None
+                    if original_proposal.conditional_parent_ids:
+                        if conditional is None or parents.get(field.field_id) != original_proposal.conditional_parent_ids:
+                            action = FieldAction(field, FieldStatus.NEEDS_REVIEW, "conditional_parent_proof_missing", value)
+                        else:
+                            action = engine._write(field, value, conditional=conditional)
+                            if action.status == FieldStatus.FILLED:
+                                if conditional.current(engine, field, expected=value):
+                                    written_conditionals[field.field_id] = conditional
+                                else:
+                                    action = FieldAction(field, FieldStatus.FAILED,
+                                                         "conditional_parents_changed_after_write", value)
+                    elif choice_proof is not None:
+                        action = engine._write(field, value, choice=choice_proof)
+                    else:
+                        action = engine._write(field, value)
                     actions.append(action)
                     if choice_proof is not None:
                         if action.status == FieldStatus.FILLED:
@@ -1287,16 +1337,22 @@ class FormAssistant:
                         audit = FieldAction(current, FieldStatus.FAILED, "control_semantics_changed_after_other_writes", expected)
                     else:
                         audit = engine.verify(current, expected)
+                        dependency = written_conditionals.get(old.field_id)
+                        if (audit.status == FieldStatus.FILLED and dependency is not None
+                                and not dependency.current(engine, current, expected=expected)):
+                            audit = FieldAction(current, FieldStatus.FAILED,
+                                                "conditional_parents_changed_after_write", expected)
                         retained = choice_proofs.get(old.field_id)
                         if audit.status == FieldStatus.FILLED and retained is not None:
                             proof, approved = retained
+                            is_approved = approved.reason == "exact-context user-approved answer"
                             saved = self.answer_bank.lookup(approved.field_id, approved.label,
-                                                          context_key=approved.answer_context_key,
-                                                          choices=approved.options)
-                            if (not proof.current(engine, current) or saved is None or saved.value != expected):
+                                                            context_key=approved.answer_context_key,
+                                                            choices=approved.options) if is_approved else None
+                            if not proof.current(engine, current) or (is_approved and (saved is None or saved.value != expected)):
                                 audit = FieldAction(current, FieldStatus.FAILED,
-                                                    "approved_choice_context_changed_after_write", expected)
-                            elif not current.nearby_text.strip():
+                                                    "verified_choice_context_changed_after_write", expected)
+                            elif is_approved and not current.nearby_text.strip():
                                 retained_choices[old.field_id] = approved
                         if audit.status == FieldStatus.FILLED:
                             done_on_step.add((old.frame_index, old.stable_key or old.field_id))
@@ -1307,13 +1363,16 @@ class FormAssistant:
                                 filled_claims.append(asdict(audit))
                     audit = audits.add(engine, audit)
                     if audit.status != FieldStatus.FILLED:
-                        if old.field_id in choice_proofs:
+                        if old.field_id in choice_proofs or old.field_id in written_conditionals:
                             retained_choices.pop(old.field_id, None)
                             review_after_attempt[old.field_id] = audit.reason
                         actions.append(audit)
                         blocked = blocked or "write_verification_requires_review"
             for proof, _approved in choice_proofs.values():
                 proof.close()
+            for proof in conditional_proofs.values():
+                if proof is not None:
+                    proof.close()
             if plan is not None:
                 current = {proposal.field_id: proposal for proposal in plan.fields}
                 for identifier, approved in retained_choices.items():
@@ -1330,7 +1389,9 @@ class FormAssistant:
                     current[identifier] = replace(proposal, field_id=identifier, state="needs_review", value=None,
                                                   reason=review_after_attempt.get(proposal.field_id, "upload_verification_requires_review"))
                 plan = replace(plan, fields=tuple(
-                    replace(proposal, state="needs_review", reason=review_after_attempt[proposal.field_id], value=None)
+                    replace(proposal, state="needs_review", reason=review_after_attempt[proposal.field_id], value=None,
+                            conditional_parent_ids=(), autonomous_response=(
+                                None if proposal.conditional_parent_ids else proposal.autonomous_response))
                     if proposal.field_id in review_after_attempt else proposal for proposal in current.values()
                 ))
                 page_plans.append(plan)

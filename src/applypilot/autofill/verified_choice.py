@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from .combobox import _open
+from .labels import LABEL_RESOLVER_JS
 from .models import FieldState
 
 _PLACEHOLDER = re.compile(r"(?:select|choose)(?:\.\.\.|…)?", re.I)
@@ -21,17 +22,31 @@ const exact = (root, selector) => {
 };
 const ownerFor = input => input.closest('[class*="control"], [class*="Control"], [data-combobox]');
 const ids = (el, attr) => norm(el.getAttribute(attr)).split(' ').filter(Boolean);
-const attrs = el => ['aria-label', 'aria-labelledby', 'title', 'name', 'id', 'role', 'placeholder', 'aria-required']
+const attrs = el => ['aria-label', 'aria-labelledby', 'title', 'name', 'id', 'role', 'placeholder', 'aria-required', 'type', 'required']
   .map(attr => el.getAttribute(attr));
+const resolveNativeLabel = __LABEL__;
+const authoredHeading = input => text(input.closest('fieldset, [role="group"], .application-question, .ashby-application-form-field-entry')
+  ?.querySelector('legend, .application-label, .ashby-application-form-question-title'));
 function sameWidget(doc, proof, selector) {
-  if (doc !== document || !proof) return false;
+  if (doc !== document || !proof || location.href !== proof.url) return false;
   const {input, owner, form, attributes} = proof;
   return input === exact(doc, selector) && owner === ownerFor(input) && input.form === form &&
-    owner.contains(input) && visible(input) && !input.disabled && !input.readOnly &&
+    owner.contains(input) && visible(input) && !input.matches(':disabled') && !input.readOnly &&
+    !input.closest('[inert], [aria-hidden="true"]') && resolveNativeLabel(input, doc).label === proof.label &&
+    authoredHeading(input) === proof.heading &&
     attrs(input).every((value, index) => value === attributes[index]);
 }
-"""
-_CAPTURE = r"""([doc, selector, placeholder]) => {
+const popupIds = el => [...new Set([...ids(el, 'aria-controls'), ...ids(el, 'aria-owns')])];
+const competingOwner = (doc, input, id) => id && [...doc.querySelectorAll('[aria-controls], [aria-owns]')]
+  .some(el => el !== input && popupIds(el).includes(id));
+function sameHint(doc, proof) {
+  const {input, owner, hint, id, placeholder} = proof;
+  const references = ids(input, 'aria-describedby');
+  return references.length === 1 && references[0] === id && exact(doc, '#' + CSS.escape(id)) === hint &&
+    owner.contains(hint) && text(hint) === placeholder;
+}
+""".replace("__LABEL__", LABEL_RESOLVER_JS)
+_CAPTURE = r"""([doc, selector, placeholder, label, heading]) => {
   __WIDGET__
   if (doc !== document) return null;
   const input = exact(doc, selector);
@@ -42,20 +57,36 @@ _CAPTURE = r"""([doc, selector, placeholder]) => {
   const id = references[0];
   const hint = exact(doc, '#' + CSS.escape(id));
   if (!hint || !owner.contains(hint) || !/(?:^|[-_])placeholder$/i.test(id) || text(hint) !== placeholder) return null;
-  return {input, owner, form: input.form, hint, id, placeholder, attributes: attrs(input)};
+  return {input, owner, form: input.form, hint, id, placeholder, label, heading, attributes: attrs(input), url: location.href};
 }""".replace("__WIDGET__", _WIDGET)
-_OPTIONS = r"""([doc, proof, selector]) => {
+_READY_TO_OPEN = r"""([doc, proof, selector]) => {
   __WIDGET__
-  if (!sameWidget(doc, proof, selector)) return null;
+  if (!sameWidget(doc, proof, selector) || !sameHint(doc, proof)) return false;
+  const {input} = proof;
+  const references = popupIds(input);
+  return input.getAttribute('aria-expanded') !== 'true' && references.length <= 1 &&
+    !competingOwner(doc, input, references[0]) && ![...doc.querySelectorAll('[role="listbox"]')].some(visible);
+}""".replace("__WIDGET__", _WIDGET)
+_SELECT = r"""([doc, proof, selector, offered, expected]) => {
+  __WIDGET__
+  if (!sameWidget(doc, proof, selector) || !sameHint(doc, proof)) return false;
   const {input, owner} = proof;
-  const references = [...new Set([...ids(input, 'aria-controls'), ...ids(input, 'aria-owns')])];
+  const references = popupIds(input);
   const menu = references.length === 1 ? exact(doc, '#' + CSS.escape(references[0])) :
     !references.length ? exact(owner, '[role="listbox"]') : null;
-  if (!menu?.matches('[role="listbox"]') || !visible(menu)) return null;
+  if (!menu?.matches('[role="listbox"]') || !visible(menu) || competingOwner(doc, input, menu.id)) return false;
   const nodes = [...menu.querySelectorAll('[role="option"]')];
-  if (!nodes.length || nodes.length > 300 || nodes.some(el => !visible(el) || el.hasAttribute('aria-setsize'))) return null;
+  if (nodes.length !== offered.length || nodes.length > 300 || nodes.some(el => !visible(el) ||
+      el.hasAttribute('aria-setsize') || el.closest('[role="listbox"]') !== menu)) return false;
   const labels = nodes.map(text);
-  return labels.every(Boolean) && new Set(labels).size === labels.length ? labels : null;
+  if (new Set(labels).size !== labels.length || !labels.every((label, index) => label === offered[index])) return false;
+  const option = nodes[labels.indexOf(expected)];
+  if (!(option instanceof HTMLElement) || option.closest('a[href], label, [inert], [aria-disabled="true"]') ||
+      option.matches(':disabled, input, select, textarea') ||
+      (option.closest('button') && option.closest('button').getAttribute('type') !== 'button')) return false;
+  // Validate and select from the same live popup in one native task.
+  HTMLElement.prototype.click.call(option);
+  return true;
 }""".replace("__WIDGET__", _WIDGET)
 _CLOSED = r"""([doc, proof, selector, expected]) => {
   __WIDGET__
@@ -65,6 +96,7 @@ _CLOSED = r"""([doc, proof, selector, expected]) => {
       owner.querySelectorAll('[role="combobox"]').length !== 1) return false;
   const references = ids(input, 'aria-describedby');
   if (references.some(ref => ref !== id) || references.length > 1) return false;
+  if (hint.isConnected && (hint.id !== id || !owner.contains(hint) || text(hint) !== placeholder)) return false;
   const priorHint = [...doc.querySelectorAll('#' + CSS.escape(id))];
   if (priorHint.some(el => el !== hint || !owner.contains(el) || text(el) !== placeholder)) return false;
   const committed = [...owner.querySelectorAll('[class*="singleValue"], [data-single-value]')].filter(visible);
@@ -82,7 +114,7 @@ class VerifiedChoice:
 
     @classmethod
     def observe(cls, engine: Any, field: FieldState, value: Any) -> VerifiedChoice | None:
-        """Observe all exact choices from this input's own menu before the write."""
+        """Capture only an input with one provably owned placeholder description."""
         placeholder = " ".join(field.nearby_text.split())
         if (field.control_type != "custom-dropdown" or field.tag != "input" or ">>>" in field.selector
                 or not _PLACEHOLDER.fullmatch(placeholder) or not isinstance(value, str)
@@ -92,32 +124,39 @@ class VerifiedChoice:
         try:
             frame = engine._frame(field)
             document = engine._frame_bindings._binding(field).document
-            widget = frame.evaluate_handle(_CAPTURE, [document, field.selector, placeholder])
+            widget = frame.evaluate_handle(_CAPTURE, [document, field.selector, placeholder, field.label, field.section_heading])
             if not frame.evaluate("proof => proof !== null", widget):
                 return None
-            input_handle = widget.get_property("input").as_element()
-            if input_handle is None:
-                return None
-            try:
-                _open(frame, field)
-                options = frame.evaluate(_OPTIONS, [document, widget, field.selector])
-            finally:
-                # Close the menu through the original native input only.
-                try:
-                    if input_handle.evaluate("input => input.isConnected"):
-                        input_handle.press("Escape", timeout=750)
-                finally:
-                    engine._frame_bindings._discard(input_handle)
-            if options == list(field.options):
-                result = cls(field, value, frame, document, widget)
-                widget = None
-                return result
+            result = cls(field, value, frame, document, widget)
+            widget = None
+            return result
         except Exception:  # An unprovable widget cannot retain an approval.
             return None
         finally:
             if widget is not None:
                 engine._frame_bindings._discard(widget)
-        return None
+
+    def select(self, frame: Any, field: FieldState, value: str) -> bool:
+        if frame is not self.frame or field is not self.original or value != self.value:
+            return False
+        arguments = [self.document, self.widget, field.selector]
+        if frame.evaluate(_READY_TO_OPEN, arguments) is not True:
+            return False
+        selected = False
+        try:
+            _open(frame, field)
+            selected = frame.evaluate(_SELECT, [*arguments, list(field.options), value]) is True
+            return selected
+        finally:
+            if not selected:
+                # Close a rejected popup through its original input, never a replacement.
+                input_handle = self.widget.get_property("input").as_element()
+                if input_handle is not None:
+                    try:
+                        if input_handle.evaluate("input => input.isConnected"):
+                            input_handle.press("Escape", timeout=750)
+                    finally:
+                        input_handle.dispose()
 
     def current(self, engine: Any, field: FieldState) -> bool:
         """Allow only the original placeholder to disappear after an exact commit."""
