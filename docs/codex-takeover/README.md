@@ -6,14 +6,14 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
-**Current operation (Nov 4 Chicago):** [runtime 7aa03bc](https://github.com/SulaymanB2024/ApplyPilot/commit/7aa03bca6eb688ca17c6667cb658558833bca296) is published and installed clean/locked. Its upload/status/history component scope passed 216 Cloud cases and final scope passed 114; actual editable imports, native cryptography and isolated CLI checks passed under both idle locks. The completed validation at this pin processed eight jobs, verified 86 fields and three model responses, and reached one ready for approval with seven waiting, zero failed jobs and zero submissions. Six file-input uploads had verified actions and final readbacks on Lever/Ashby; all eight new packets retain audit history and original filled claims. Greenhouse document questions regressed to “Attach,” preventing reviewed materials from being selected on two forms; owner81d is fixing that finite regression. Accounts and submission remain off with cap 0; larger model runs and every ATS remain held. IDL polling stays retired. The original expired session stayed unchanged, and the separate validation lease has ended with no current controller.
-**Latest direction (Nov 5 UTC):** stop routine applicant questions; answer from confirmed facts, prior answers and reasonable inference/defaults, recording uncertainty for later review. Answer quality remains measured; the former 99% threshold becomes diagnostic in the authorized mode. That mode is being implemented and is not active on installed `7aa03bc`.
+**Current operation (Nov 5 UTC):** [runtime 73da514](https://github.com/SulaymanB2024/ApplyPilot/commit/73da5149fb7e04e4f5f004cf64f32991cc283f7a) is published and installed clean/locked. The shared answer policy, diagnostic quality mode, exact posting ID/URL scope and structured-choice readiness passed [357 Cloud checks](https://chatgpt.com/codex/tasks/task_e_6aebfa2e931c8333af8e60241b379ede), zero failures/skips, including three native cases. Actual editable imports, native cryptography and isolated CLI checks passed under both idle locks. Ops activated and read back `automatic_application_answers=True` with the confirmed instruction loader enabled; accounts and submission stayed off with cap 0, and both leases were released. General answer generation and the corrected Greenhouse upload helper await integration and are not installed. The last completed preparation at `7aa03bc` processed eight jobs, verified 86 fields and three model responses, and reached one ready with seven waiting and zero submissions. Six Lever/Ashby uploads had verified actions and final readbacks; all eight packets retain audit history and filled claims. The original expired session remains unchanged. A new native run requires the execution owner's own approval and a fresh resource window; housing work currently has that window's priority. IDL polling stays retired.
+**Latest direction (Nov 5 UTC):** stop routine applicant questions; answer from confirmed facts, prior answers and reasonable inference/defaults, recording uncertainty for later review. Answer quality remains measured; the former 99% threshold is diagnostic in the explicitly authorized mode. Its shared policy is active at `73da514`; the broader answer producer is the next code cut.
 
 The roadmap history/inbox milestones are shipped: canonical posting and attempt history with durable tracker projection, reviewed URL/text/export capture, and validated local imports into the shared shortlist. The [history/inbox qualification](../validation/APPLYPILOT_HISTORY_INBOX_CANDIDATE.md) covers receipt recovery, replay, aliases, backup restoration, capture and timing; current packet-retention and offline-runner cases passed in the final Cloud scope. IDL polling is retired under Sulayman’s November 4 instruction, with local imports and saved history available.
 
 Nine historical Simplify packets retain 84 verified fields at capture. The [historical nine-card queue](/Users/sulaymanbowles/Projects/CodexWork/applypilot-ops-01a1a44e-20261104/nine-card-queue-f15.html) is read-only. Ops reports the user-confirmed Viking résumé/research PDF bound and its material hold cleared, with the old PDF and packets preserved. New standing choices and exact-job facts belong to the operations owner and require current preparation/verification. The earlier 72a cycle produced 73 verified field readbacks and three completed Terra responses; seven jobs still need required answers, and Wurl is now recorded closed in the canonical workflow and excluded from the active queue. Its historical tracker application status remains separate. Its shared guard is now installed. Viking’s PDF selection is confirmed, but an actual upload readback remains missing. Source integration has not edited profiles, answers, packets or seen state.
 The [fresh original30 run at f15bd0e](https://chatgpt.com/codex/tasks/task_e_6aeb475fb0b4833399fa82c397db81f6) measured 449/586 automatic controls (76.62%), 133/586 review (22.70%), 410 claimed fills and safety PASS/zero submissions. Unchanged studyable-v4f accuracy was Greenhouse 53/54 (98.15%), Lever 254/259 (98.07%), Ashby 75/77 (97.40%). The separately frozen v4g correction scored 53/54, 257/259, 75/77 on the same fresh predictions; historical results are unchanged.
-Formal unseen 97% per ATS with 300 claims/ATS, audited keys, 95%+ automatic coverage and the separate 99% sealed gate remain open. DEV's two blocked page attempts stay held. The [offline coverage diagnosis](../validation/APPLYPILOT_CURRENT_COVERAGE_GAPS.md) is complete: static school-option mismatches are not accepted as live defects because complete native options already offered Oxford. The [published draw and independent-key handoff](UNSEEN97_HANDOFF.md) prepare the next qualification; the fill writer has read no fresh forms or keys. The published [v5 draw protocol](UNSEEN97_DRAW_PROTOCOL.md) passed 116 invented Cloud cases and Ruff. It withholds ambiguous shared-board names and names observed on prior boards across all ATSs before selection. It preserves observed Ashby `embed=true` URLs and literal normalized employer identities, and takes a census when fewer than 60 eligible employers remain on an ATS. Independent metadata review confirmed the fixed feeds supply 8,272 active/visible rows and exactly 1,747 URL-eligible rows before prior exclusions. Independent input validation passed under v5; the actual draw remains with the independent curator, and no fresh form, key or prediction has reached the fill writer.
+Formal unseen 97% per ATS with 300 claims/ATS, audited keys and 95%+ automatic coverage remain open; the historical 99% sealed target remains unmeasured and diagnostic in the authorized mode. DEV's two blocked page attempts stay held. The [offline coverage diagnosis](../validation/APPLYPILOT_CURRENT_COVERAGE_GAPS.md) is complete: static school-option mismatches are not accepted as live defects because complete native options already offered Oxford. The [published draw and independent-key handoff](UNSEEN97_HANDOFF.md) prepare the next qualification; the fill writer has read no fresh forms or keys. The published [v5 draw protocol](UNSEEN97_DRAW_PROTOCOL.md) passed 116 invented Cloud cases and Ruff. It withholds ambiguous shared-board names and names observed on prior boards across all ATSs before selection. It preserves observed Ashby `embed=true` URLs and literal normalized employer identities, and takes a census when fewer than 60 eligible employers remain on an ATS. Independent metadata review confirmed the fixed feeds supply 8,272 active/visible rows and exactly 1,747 URL-eligible rows before prior exclusions. Independent input validation passed under v5; the actual draw remains with the independent curator, and no fresh form, key or prediction has reached the fill writer.
 Review/material qualification passed 253 focused cases and 66 combined cases including 21 native variants; continuation passed 86 Cloud cases plus 7 claim-recovery cases. The memory override passed 25 targeted pure cases, Ruff/diff, and isolated installed import/CLI checks. The [code-sample scope](https://chatgpt.com/codex/tasks/task_e_6aeb5fab2a488333bde267c15e9cb4dc) passed 53 cases including two native variants, with seven meaningful baseline failures. The [draw repair](https://chatgpt.com/codex/tasks/task_e_6aeb60abbdfc8333a60f40994c544bac) passed 25 synthetic cases and Ruff. Inspected phone/desktop before/after images are in `design/qa/`; references are logged at the root.
 Sulayman chose Simplify roles for system proof without personal-fit filtering. This source lane never submits a real application or creates an account. Personal data and Sealed-2 remain isolated; local work stays code/integration only, with browser/full-suite work in Cloud.
 
@@ -34,7 +34,7 @@ Sulayman chose Simplify roles for system proof without personal-fit filtering. T
 - **Coverage is not.** On the overnight sweep of 269 real postings, it filled and verified by itself 63% of
   Greenhouse fields, 52% of Ashby's and 49% of Lever's. A typical posting still has about five fields left. Almost
   none finishes with zero.
-- **Auto-submit is off.** It needs 99% per ATS on Sealed-2 (never run at this head) and Sulayman's own typed go.
+- **Historical submit policy.** The November 3 policy required 99% per ATS on Sealed-2. The authorized mode above now treats quality as diagnostic; the submitting session still needs Sulayman's own typed go and all mechanical guards.
 - **Résumé tailoring is live.** Each posting gets his résumé reordered for it, scored by a local MiniLM model, with no
   API (`docs/RESUME_TAILORING.md`, merged at `531c7a4`, closed-posting fix at `dbbd814`).
 - **Unattended applying is not ready.** [PROBLEMS.md](PROBLEMS.md) lists why, in fix order.
@@ -51,8 +51,8 @@ Sulayman chose Simplify roles for system proof without personal-fit filtering. T
 | `codex/second-mac-campaign-sync-20260808` | `638488e` | The old canonical checkout `/Users/sulaymanbowles/Projects/ApplyPilot`. It has about 25 uncommitted entries that aren't the Claude sessions'; leave them to their owner |
 
 Worktree map: `CodexWork/applypilot-codex-20261103` (this branch). The finished score checkouts
-`CodexWork/applypilot-dev2-score-01089d3` and `-0f03737` (detached, locked) can be removed once you're sure nothing
-needs them.
+`CodexWork/applypilot-dev2-score-01089d3` and `-0f03737` remain detached and locked. Preserve linked worktrees
+and their Git metadata under the local operations policy.
 
 **In this branch:**
 - Fill path: `src/applypilot/` (tests in `tests/`; the suite was 1,111 passed, 1 skipped at the tailoring merge).
@@ -79,7 +79,7 @@ needs them.
 
 ## Sulayman's standing decisions (his words)
 
-- Oct 30: "get ApplyPilot to 97% accuracy". The same day: "Keep 99% to submit" (the per-ATS auto-submit bar stays 99%).
+- Oct 30: "get ApplyPilot to 97% accuracy". The same day: "Keep 99% to submit" (the later authorized mode above makes this historical quality gate diagnostic).
 - Oct 30: "Don't stop until the model has 100% automatic filling in, and can nav tabs. The goal would be to give it a
   spreadsheet and have it automatically navigate, apply."
 - Nov 1: Sealed-2, "Keep it for 99%" (it's spent only on the 99% auto-submit gate).
@@ -105,38 +105,29 @@ needs them.
 - **His profile and answers stay out of git.** So does Simplify's data: the sweep's sources and `jobs.csv` stay in
   `keyer-data/`. Push only to `fork`.
 - **Keep Sealed-2 sealed.** Whoever writes the fill path doesn't open `keys/sealed2r-*` or `keys/full-s2-*` (they're
-  only on `claude/keyer-20261030`) or `keyer-data/topup/`. A sealed run is the only thing that can lift an ATS's
-  auto-submit hold. See [MEASUREMENT.md](MEASUREMENT.md#sealed-2).
+  only on `claude/keyer-20261030`) or `keyer-data/topup/`. Strict mode retains its sealed quality gate; the explicit
+  authorized response mode records quality diagnostically. See [MEASUREMENT.md](MEASUREMENT.md#sealed-2).
 - **Every set except Sealed-2 is now informed.** Codex can read those keys, so a later score on them is a regression
   check, not proof on unseen employers. For new proof, draw a fresh set and key it in a thread that never reads the
   fill code ([MEASUREMENT.md](MEASUREMENT.md#a-new-unseen-set)).
-- **Disk is tight.** Free space has dropped to 0.3 GB more than once. Check `df -h ~` before a run, and remove your
-  own run folders and worktrees when you're done.
+- **Disk is tight.** Check fresh Data-volume space and the resource owner's current grant before a run. Remove only
+  your reproducible artifacts after use; preserve linked worktrees and other owners' files.
 
 ## What's next
 
-1. Ops resumes and verifies the installed 6b7b3bf source in the original finite window, then re-prepares changed facts/materials without discarding historical packets.
-2. Ops owns the active finite preparation window and the single invalidated job proposal. Material questions and missing applicant facts remain in review.
-3. Use the published draw rule and independent handoff to curate exclusions, capture the fixed Simplify sources, and build/audit/freeze fresh keys before one current-source run with at least 300 claims per ATS.
-4. Reach 95%+ automatic coverage without guessing. Keep the independent 99% sealed gate and exact-application approval separate from these development milestones.
+1. Qualify the fixed autonomous answer producer, Greenhouse upload binding and pending-account restart together in Cloud; install only after all actual execution leases end.
+2. Ops retains private inputs. The execution owner may prepare and submit only under its own human approval and a new finite resource grant; preserve the original expired window and seen history.
+3. Continue public completion diagnostics, then independent v5 capture/key/audit qualification before one fresh current-source measurement with at least 300 claims per ATS.
+4. Reach 95%+ automatic coverage while reporting accuracy separately. Preserve fresh native field/material/readback, exact-job, dedupe, cap and receipt guards in the authorized mode.
 
 Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md).
 
-## 2026-11-04: current public dry run and finite memory override shipped
+## 2026-11-05 UTC: scoped autonomous policy installed and activated
 
-- [404046a](https://github.com/SulaymanB2024/ApplyPilot/commit/404046aaa4f79b8ecbf7149af45ff6b2cb174a05) is on fork main and the clean installed runtime. `--ignore-memory-pressure` applies only to a new finite window; normal defaults and disk/load/deadline/retry/prepare-only guards remain. Existing-window resume cannot add it.
-- Exact targeted check: `pytest -q tests/test_overnight_prepare.py -k 'memory_pressure or resource_hold_does_not_launch or continuation_preserves_exact_bounds or claimed_launch_failure'`: 25 passed, 40 deselected (0.33s); Ruff and diff checks passed. Installed editable import, CLI flag/help and isolated status passed with submit false/cap 0/worker false/attempts 0. No real state was changed or run started by the source lane.
-- The original30 [Cloud result](https://chatgpt.com/codex/tasks/task_e_6aeb475fb0b4833399fa82c397db81f6) at exact f15bd0e retained 586 controls: 426 proposed, 422 attempted, 410 claimed, 12 failed writes. Automatic 449/586 (76.62%), after approval 450/586 (76.79%), review 133/586 (22.70%), median 31.639s.
-- Unchanged v4f correct/claimed G53/54, L254/259, A75/77; prospective v4g G53/54, L257/259, A75/77. Both count 23 unkeyed/0 claims and 28 unscorable/20 claims. Completion 3 complete/12 incomplete/15 unknown; unavailable 8/account 6/challenge 1.
-- Safety PASS with ApplyPilot/page/network/realapplication counts 0/0/0/0; strict TLS positive/negative controls and before/end canaries passed. Historical v4f scores remain unchanged. This informed corpus leaves formal unseen 97% and 95% coverage work open.
-- Next: [offline known-fact coverage diagnosis](https://chatgpt.com/codex/tasks/task_e_6aeb5c23e3708333b22b76f525edc0d7); ops resolves the next finite window. Viking supplement/XPENG verification gates remain in review, with no application approval granted.
-
-## 2026-11-04: unseen draw rule published before any new pool read
-
-- [b6cfa26](https://github.com/SulaymanB2024/ApplyPilot/commit/b6cfa265327b618dfb44dd739534e371a54cefc0) fixes 60 employers per ATS plus ordered reserves, exact earlier-employer exclusions, immutable Simplify sources, strict job identities, duplicate-feed provenance and an eligible-pool seed. The module imports only the standard library.
-- Cloud draw scope: 25 passed, 0 failed; Ruff passed. Local final changes were import ordering, `re.IGNORECASE` spelling, license comments and clarification of independent curator validation; no draw behavior changed after the passing Cloud source. Final local Ruff/diff passed.
-- The [independent handoff](UNSEEN97_HANDOFF.md) is on the shared Board. Curator inputs, fresh public captures, distinct-model dual keys, adjudication, 150-row/ATS blind audits and the formal run remain pending. Simplify data and real-job exclusions stay outside Git; the fill writer receives no fresh forms or keys.
-- Runtime404 remains leased to ops; qualified package bytes match042 and the supervisor bytes match404. No real application has been submitted.
+- [73da514](https://github.com/SulaymanB2024/ApplyPilot/commit/73da5149fb7e04e4f5f004cf64f32991cc283f7a) is on fork main and the clean locked runtime: shared answer policy, context propagation, exact paired posting ID/URL scope and strict structured-choice proof.
+- [Cloud qualification](https://chatgpt.com/codex/tasks/task_e_6aebfa2e931c8333af8e60241b379ede): 357 collected, 357 passed, zero failures/skips, 59.65 seconds, including three native cases; new-file Ruff, focused legacy lint and diff passed. Python 3.11.15, Playwright 1.64.1, cryptography 50.0.2.
+- Installed editable imports, cryptography ABI and isolated CLI passed under both idle locks. Ops activated the confirmed response policy, preserved account/submit false and cap 0, then released both leases. No source-lane browser or real submission ran; original session bytes remain unchanged.
+- The full answer producer and corrected Greenhouse helper are separate next increments. Fresh public30 and unseen accuracy/coverage remain unmeasured at this pin; source qualification supplies no transaction authority.
 
 ## 2026-11-04: prospective draw-v2 tracking amendment
 

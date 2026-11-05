@@ -266,3 +266,19 @@ Current operation and recent results remain in [README.md](README.md).
 - Isolated `366abf7c8349462cc3d6fc9f276d6fb42812f0d8` baseline imported from its own `src` and used only the byte-identical new test: all six `never_defaults` cases plus native `[False]` failed meaningfully (7 failed) on implicit GitHub mapping/write, with no import/setup error.
 - Ruff passed for the new test; the service/classifier comparison found 65 baseline versus 64 candidate warnings, zero new findings (one removed), without formatting changes.
 - The persistent Linux subreaper reported clean child exits (including naturally reaped adopted browser descendants); the final owned-live-process count was zero. No public ATS, private/sealed data, real documents, outreach, application submission, account, model download, runtime/default-state write, push or Actions run was used.
+
+## 2026-11-04: current public dry run and finite memory override shipped
+
+- [404046a](https://github.com/SulaymanB2024/ApplyPilot/commit/404046aaa4f79b8ecbf7149af45ff6b2cb174a05) is on fork main and the clean installed runtime. `--ignore-memory-pressure` applies only to a new finite window; normal defaults and disk/load/deadline/retry/prepare-only guards remain. Existing-window resume cannot add it.
+- Exact targeted check: `pytest -q tests/test_overnight_prepare.py -k 'memory_pressure or resource_hold_does_not_launch or continuation_preserves_exact_bounds or claimed_launch_failure'`: 25 passed, 40 deselected (0.33s); Ruff and diff checks passed. Installed editable import, CLI flag/help and isolated status passed with submit false/cap 0/worker false/attempts 0. No real state was changed or run started by the source lane.
+- The original30 [Cloud result](https://chatgpt.com/codex/tasks/task_e_6aeb475fb0b4833399fa82c397db81f6) at exact f15bd0e retained 586 controls: 426 proposed, 422 attempted, 410 claimed, 12 failed writes. Automatic 449/586 (76.62%), after approval 450/586 (76.79%), review 133/586 (22.70%), median 31.639s.
+- Unchanged v4f correct/claimed G53/54, L254/259, A75/77; prospective v4g G53/54, L257/259, A75/77. Both count 23 unkeyed/0 claims and 28 unscorable/20 claims. Completion 3 complete/12 incomplete/15 unknown; unavailable 8/account 6/challenge 1.
+- Safety PASS with ApplyPilot/page/network/realapplication counts 0/0/0/0; strict TLS positive/negative controls and before/end canaries passed. Historical v4f scores remain unchanged. This informed corpus leaves formal unseen 97% and 95% coverage work open.
+- Next: [offline known-fact coverage diagnosis](https://chatgpt.com/codex/tasks/task_e_6aeb5c23e3708333b22b76f525edc0d7); ops resolves the next finite window. Viking supplement/XPENG verification gates remain in review, with no application approval granted.
+
+## 2026-11-04: unseen draw rule published before any new pool read
+
+- [b6cfa26](https://github.com/SulaymanB2024/ApplyPilot/commit/b6cfa265327b618dfb44dd739534e371a54cefc0) fixes 60 employers per ATS plus ordered reserves, exact earlier-employer exclusions, immutable Simplify sources, strict job identities, duplicate-feed provenance and an eligible-pool seed. The module imports only the standard library.
+- Cloud draw scope: 25 passed, 0 failed; Ruff passed. Local final changes were import ordering, `re.IGNORECASE` spelling, license comments and clarification of independent curator validation; no draw behavior changed after the passing Cloud source. Final local Ruff/diff passed.
+- The [independent handoff](UNSEEN97_HANDOFF.md) is on the shared Board. Curator inputs, fresh public captures, distinct-model dual keys, adjudication, 150-row/ATS blind audits and the formal run remain pending. Simplify data and real-job exclusions stay outside Git; the fill writer receives no fresh forms or keys.
+- Runtime404 remains leased to ops; qualified package bytes match042 and the supervisor bytes match404. No real application has been submitted.
