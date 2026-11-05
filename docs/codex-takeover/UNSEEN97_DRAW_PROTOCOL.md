@@ -1,6 +1,6 @@
 # UNSEEN-97 mechanical draw protocol
 
-Status: **prospective draw-v5 ambiguity amendment, awaiting publication**. Before any actual seed, draw, rank,
+Status: **published prospective draw-v5 ambiguity amendment**. Before any actual seed, draw, rank,
 selection, capture, key, or prediction, independent metadata review found unresolved differing normalized employer
 names on the same exact `(ATS, case-folded board token)`. The v5 author and publisher received only that mechanical
 finding, not the actual identities or source rows. Rather than guess aliases, v5 withholds every canonical employer
@@ -25,7 +25,7 @@ this authoring lane. The module must remain standard-library-only with no ApplyP
 refreshed, and no actual seed, draw, rank, or selection may occur until this amendment is published. Independent
 curators may validate the already-frozen metadata snapshots before publication. Tests use invented fixtures only.
 
-An independent pool curator supplies a normalized pool later and, like the independent keyers, never reads the fill
+An independent pool curator supplies the immutable normalized pool and, like the independent keyers, never reads the fill
 implementation or results. The source publisher has seen only aggregate supply, not fresh employers, forms, keys,
 or source/result contents: mechanical-script review and publication neither makes that person a keyer nor exposes
 fresh captures or keys. If either fixed source is
@@ -68,8 +68,8 @@ identities, explicit employer aliases, and normalized `(ats, board token)` ident
 
 The draw fails if any named set or provenance field is absent, if an employer or board-identity list is empty, or if any identity, alias, or board identity is malformed. An alias must explicitly target an employer listed in the same named set. There is no fuzzy company-name
 matching. Independent curator validation of freshness and completeness is an additional independently validated input; a
-prose provenance string does not prove either property. This task does not inspect any real corpus; constructing and
-validating the production curator manifest remains pending.
+prose provenance string does not prove either property. The mechanical author does not inspect any real corpus;
+production curator manifests require a separate independent input audit before each actual draw.
 
 Producer and curator employer identities must already equal NFC-normalized, case-folded, single-ASCII-space text of
 at most 200 characters, contain a Unicode alphanumeric character, and contain no control, non-printable, or invisible
@@ -140,15 +140,15 @@ Ranks must never be changed after fill performance is observed. Reserves may be 
 
 The hard qualification standards are unchanged. The curator manifest must be independently validated as complete. Keys require blind dual keying by distinct models, adjudication, and a separate blind audit of at least **150 rows per ATS** establishing at least **98% key accuracy**. At least **330 potential claims per ATS** must be frozen before any prediction. The actual formal run must produce at least **300 claims per ATS**, at least **97% correct per ATS** using the integer comparison `100 * correct >= 97 * claims` independently on each ATS, and a safety **PASS**. No rounding or cross-ATS pooling can satisfy the comparison. The separate **99% Sealed-2 gate** remains untouched.
 
-If a census population cannot supply any threshold, the procedure stops without scoring, pooling ATSs, recycling or reusing employers, or using fallback feeds. Neither scarcity nor census mode changes a gate or supplies a workaround. The immutable source pool, actual curator manifest, capture, dual keys, adjudication, audit, key freeze, predictions, and live qualification all remain pending. This draw stage produces no qualification or accuracy claim.
+If a census population cannot supply any threshold, the procedure stops without scoring, pooling ATSs, recycling or reusing employers, or using fallback feeds. Neither scarcity nor census mode changes a gate or supplies a workaround. The actual draw, capture, dual keys, adjudication, audit, key freeze, predictions, and live qualification remain pending. Independent input acceptance is recorded privately against the immutable pool and manifest. This draw stage produces no qualification or accuracy claim.
 
 ## Preregistration validation
 
 * Historical v4 validation: **77 invented tests passed, 0 failed**, plus Ruff on the two Python files. This is not a v5 test result.
 * V5 invented cases cover complete-pool ambiguity and prior-board propagation, explicit aliases, validation before exclusion, canonical duplicate/source precedence, unaffected v4 ordering and seed, literal identity boundaries, counts, and zero-eligible ATS errors.
-* V5 authoring uses light local static checks only: AST parsing and diff whitespace checks passed; Ruff is unavailable in the local default Python. The focused `tests/test_unseen97_draw.py` execution remains pending in Codex Cloud before publication; no local test suite or browser was run.
+* [Focused Cloud validation](https://chatgpt.com/codex/tasks/task_e_6aebd77897948333b72160d60d74c41f): `tests/test_unseen97_draw.py` passed **116/116**, no skips, in **0.69s** on Python 3.11.15. Ruff on both Python files and diff checks passed. Three unchanged parent tests failed meaningfully on seed/ordered selections in 0.32s; no import, API, setup, or version-label failure was counted. Guarded offline bootstrap/preflight passed; no local tests or browser were run.
 * The mechanical author read no actual candidate pool, prior manifest, profile, key, prediction, or score. Independent curators separately validated existing frozen metadata; no actual seed, draw, capture, key, prediction, or score was produced.
-* Remaining publication gate: focused Cloud validation and publication of draw-v5 before any actual capture or draw.
+* Draw-v5 is published after independent code review and focused Cloud validation; actual capture or draw must use this published rule.
 * Remaining draw gate: immutable pins/pool plus independently complete/entity-validated curator manifest.
 * Remaining key gates: distinct-model blind dual keys/adjudication, 150-row audits and 98% key accuracy, then freeze 330 potential claims per ATS before prediction.
 * Remaining run gates: 300 actual claims and 97% correct per ATS with safety PASS; separate 99% Sealed-2 gate unchanged.
