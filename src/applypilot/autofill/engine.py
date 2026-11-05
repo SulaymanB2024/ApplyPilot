@@ -267,6 +267,43 @@ timeout => new Promise((resolve, reject) => {
 })
 """
 
+_TYPEAHEAD_OPTIONS_SCRIPT = r"""
+el => {
+  const visible = node => node.getClientRects().length && getComputedStyle(node).visibility === 'visible';
+  const parent = el.parentElement;
+  if (el.dataset.qa === 'location-input' &&
+      parent?.querySelector(':scope > input[type="hidden"][name="selectedLocation"]')) {
+    const menus = Array.from(parent.querySelectorAll(
+      ':scope > .dropdown-results, :scope > .dropdown-container .dropdown-results')).filter(visible);
+    return menus.length === 1 ? Array.from(menus[0].children).filter(visible) : [];
+  }
+  const ids = new Set(['aria-controls', 'aria-owns'].flatMap(name =>
+    (el.getAttribute(name) || '').split(/\s+/).filter(Boolean)));
+  let menu;
+  if (ids.size) {
+    const root = el.getRootNode();
+    const nodes = Array.from(ids, id => Array.from(root.querySelectorAll(`#${CSS.escape(id)}`)));
+    if (nodes.some(matches => matches.length > 1)) return [];
+    const menus = nodes.flat().filter(node => node.matches('[role="listbox"]'));
+    if (menus.length === 1) menu = menus[0];
+  } else {
+    // Older widgets place their menu beside the control in a single-field wrapper.
+    for (let owner = parent, depth = 0; owner && depth < 3; owner = owner.parentElement, depth++) {
+      if (owner.matches('form, [role="form"], body, html')) break;
+      const controls = owner.querySelectorAll('input:not([type="hidden"]), select, textarea, [role="combobox"]');
+      if (controls.length !== 1 || controls[0] !== el) break;
+      const menus = Array.from(owner.querySelectorAll('[role="listbox"]')).filter(visible);
+      if (menus.length > 1) return [];
+      if (menus.length === 1) { menu = menus[0]; break; }
+    }
+  }
+  if (!menu || !visible(menu)) return [];
+  return Array.from(menu.querySelectorAll('[role="option"]'))
+    .filter(option => option.closest('[role="listbox"]') === menu && visible(option));
+}
+"""
+
+
 _READ_SCRIPT = r"""
 ([selector]) => {
   let current = document;
@@ -663,34 +700,33 @@ class AutofillEngine:
                 control = self._locator(frame, field.selector)
                 expected = str(value).strip()
                 is_school = "school" in (field.label + " " + field.section_heading).casefold()
-                # Only shown options: a closed list elsewhere on the form (a phone
-                # country picker) also carries role="option".
-                candidates = frame.locator('[role="option"]:visible, .dropdown-results > *:visible')
-                wanted = []
+                choice = None
                 for search_text, target in (_school_searches(expected) if is_school
                                             else [(expected.split(",", 1)[0].strip(), expected)]):
                     # Typed key by key: a react-select search (Greenhouse school and
                     # city) opens its menu on key input, not on a pasted value.
                     control.fill("")
                     control.press_sequentially(search_text, delay=25)
-                    try:
-                        candidates.first.wait_for(state="visible", timeout=self.settings.render_timeout_ms)
-                    except Exception:
-                        continue
-                    wanted = self._matching_typeahead_indexes(candidates.all_text_contents(), target, is_school)
-                    if wanted:
+                    choice, matched = self._await_typeahead_option(frame, control, target, is_school)
+                    if matched:
                         expected = target
                         break
-                if len(wanted) != 1:
+                if choice is None:
                     self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
-                choice = candidates.nth(wanted[0])
-                if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
-                    self._clear_location(control)
-                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_choice_could_navigate_or_submit", expected=value)
                 location_key = (field.frame_index, field.stable_key or field.selector)
-                before = frame.evaluate(_READ_SCRIPT, [field.selector])
-                choice.click()
+                try:
+                    self._frame(field)
+                    if not control.evaluate(f"(el, choice) => ({_TYPEAHEAD_OPTIONS_SCRIPT})(el).includes(choice)", choice):
+                        self._clear_location(control)
+                        return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
+                    if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
+                        self._clear_location(control)
+                        return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_choice_could_navigate_or_submit", expected=value)
+                    before = frame.evaluate(_READ_SCRIPT, [field.selector])
+                    choice.click(timeout=self.settings.render_timeout_ms)
+                finally:
+                    choice.dispose()
                 self._await_native_render(frame)
                 result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed = result.get("value")
@@ -947,6 +983,24 @@ class AutofillEngine:
         label = (field.section_heading + " " + field.label).casefold()
         return any(term in label for term in _REVIEW_TERMS)
 
+    def _await_typeahead_option(self, frame: Any, control: Any, expected: str, is_school: bool) -> tuple[Any, bool]:
+        """Retain the matching native option so a menu reorder cannot change the click target."""
+        deadline = time.monotonic() + self.settings.render_timeout_ms / 1000
+        while True:
+            options = control.evaluate_handle(_TYPEAHEAD_OPTIONS_SCRIPT)
+            try:
+                labels = options.evaluate("options => options.map(option => option.textContent || '')")
+                matches = self._matching_typeahead_indexes(labels, expected, is_school)
+                if matches:
+                    choice = options.get_property(str(matches[0])).as_element() if len(matches) == 1 else None
+                    return choice, True
+            finally:
+                options.dispose()
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return None, False
+            frame.wait_for_timeout(min(50, remaining * 1000))
+
     @staticmethod
     def _matching_typeahead_indexes(options: list[str], expected: str, is_school: bool) -> list[int]:
         """Return exact schools or geographically consistent location options."""
@@ -966,6 +1020,8 @@ class AutofillEngine:
         for name, code in _US_STATES.items():
             aliases[name] = aliases[code] = {name, code}
         wanted = [normalize(part) for part in expected.split(",") if normalize(part)]
+        if not wanted:
+            return []
 
         def matches(option: str) -> bool:
             offered = [normalize(part) for part in option.split(",") if normalize(part)]

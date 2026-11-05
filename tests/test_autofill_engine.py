@@ -429,6 +429,59 @@ def test_location_choice_binding_is_rechecked_and_ordinary_text_is_unchanged():
         browser.close()
 
 
+@pytest.mark.parametrize("lever", [True, False], ids=["lever", "aria-portal"])
+@pytest.mark.parametrize("has_own_option", [True, False], ids=["delayed-option", "empty-menu"])
+def test_location_typeahead_waits_for_its_own_menu(lever, has_own_option):
+    from playwright.sync_api import sync_playwright
+
+    expected = "San Francisco, California, United States"
+    menu = '<div id="city:listbox" role="listbox" class="dropdown-results"></div>'
+    attributes = ('data-qa="location-input"' if lever else
+                  'role="combobox" aria-autocomplete="list" aria-controls="city:listbox"')
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        page = browser.new_page()
+        page.set_content(f'''<form><label for="city">Current location</label>
+          <div><input id="city" {attributes} data-suggestions="{int(has_own_option)}">
+          <input id="binding" type="hidden" name="selectedLocation" data-typeahead-selection>
+          {menu if lever else ""}</div><button type="submit">Submit</button></form>
+          {"" if lever else menu}
+          <div role="listbox"><div id="decoy" role="option">{expected}</div></div>'''
+          + '''<script>
+          const city = document.getElementById('city');
+          const menu = document.getElementById('city:listbox');
+          const binding = document.getElementById('binding');
+          window.decoyClicks = window.submits = 0;
+          document.getElementById('decoy').onclick = () => { window.decoyClicks++; };
+          document.querySelector('form').onsubmit = event => { event.preventDefault(); window.submits++; };
+          city.oninput = () => {
+            if (city.dataset.suggestions !== '1' || city.value !== 'San Francisco') return;
+            setTimeout(() => {
+              const option = document.createElement('div');
+              option.setAttribute('role', 'option');
+              option.textContent = document.getElementById('decoy').textContent;
+              option.onclick = () => { city.value = option.textContent; binding.value = 'exact-city'; };
+              menu.append(option);
+            }, 180);
+          };
+          </script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False, render_timeout_ms=800))
+        action, = engine.fill({"current location": expected})
+        assert page.evaluate("window.decoyClicks + window.submits") == 0
+        if has_own_option:
+            assert action.status == FieldStatus.FILLED, action.reason
+            assert page.locator('#city').input_value() == expected
+            assert page.locator('#binding').input_value() == 'exact-city'
+            assert engine.verify(action.field, expected).status == FieldStatus.FILLED
+        else:
+            assert action.status == FieldStatus.NEEDS_REVIEW, action.reason
+            assert page.locator('#city').input_value() == ''
+            assert page.locator('#binding').input_value() == ''
+        browser.close()
+
+
 def test_ashby_stable_question_keys_preserve_separate_consent_groups():
     from playwright.sync_api import sync_playwright
     from applypilot.copilot.service import answer_context
