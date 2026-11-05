@@ -509,6 +509,33 @@ def test_completion_is_bound_to_actual_nonempty_executed_result(output, known, c
         assert result["failed_final_audits"] is None
 
 
+@pytest.mark.parametrize("state", ["skipped", "held_for_approval", "no_readback", "duplicate", "verified"])
+def test_prospective_completion_requires_positive_independent_native_evidence(state):
+    import hashlib
+
+    url = "https://jobs.example.test/apply"
+    name = {"field_id": "name", "state": "ready", "frame_url": url, "control_type": "text"}
+    plan = {"fields": [name], "holds": [], "required_unresolved": []}
+    product = [{"field": {"field_id": "name"}, "status": "filled"}]
+    independent = [{"field": {"field_id_sha256": hashlib.sha256(b"name").hexdigest(),
+                              "frame_origin_path": url, "control_type": "text"}, "final_verified": True}]
+    if state == "skipped":
+        name["state"] = "skipped"
+        product.clear()
+        independent.clear()
+    elif state == "held_for_approval":
+        plan["fields"].append({"field_id": "consent", "state": "held_for_approval"})
+        plan["holds"].append({"field_id": "consent"})
+    elif state == "no_readback":
+        independent.clear()
+    elif state == "duplicate":
+        independent.append(deepcopy(independent[0]))
+    output = {"plan": plan, "final_audits": product}
+    metadata = run_hosted.verified_completion_metadata(output, independent)
+    assert metadata["known"] is True
+    assert metadata["required_complete"] is (state == "verified")
+
+
 def test_completion_retains_the_latest_failed_audit_and_required_gap():
     output = {"plan": {"fields": [{"field_id": "name", "state": "ready"}], "required_unresolved": ["other"]},
               "final_audits": [{"field": {"field_id": "name"}, "status": "filled"},
