@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Cloud-only, offline Terra composition for an authored conditional explanation."""
+from dataclasses import replace
 from html import escape
 
 import pytest
@@ -20,6 +21,7 @@ PRIOR = "Have you ever been employed by Fictional Motors or its affiliates? *"
 FAMILY = "Do you have any relatives working previously or presently at Fictional Motors or its affiliates? *"
 EXPLAIN = 'If you answered “Yes” to either of the questions above, please explain. *'
 DATE_EXPLAIN = "If yes, please explain when you are available to start. *"
+QUOTED_EXPLAIN = "“If yes, please explain when you are available to start.” *"
 
 
 def _parent(identifier, question, *, combo=False):
@@ -90,8 +92,10 @@ def _page_body(behavior):
       <input id="supplement" name="cover_letter" type="file" accept="application/pdf"></div>""" if behavior == "intervening-file" else ""
     drift = "true" if behavior == "parent-drift" else "false"
     swap_values = "true" if behavior == "value-drift" else "false"
+    swap_labels = "true" if behavior == "option-label-drift" else "false"
     parents = _parent("prior", PRIOR, combo=combo) + _parent("family", FAMILY, combo=combo)
-    question = DATE_EXPLAIN if behavior == "section-prefixed" else EXPLAIN
+    question = {"section-prefixed": DATE_EXPLAIN, "quoted-section": QUOTED_EXPLAIN,
+                "quoted-late-ready": QUOTED_EXPLAIN}.get(behavior, EXPLAIN)
     child = f'<div><label for="explain">{escape(question)}</label><textarea id="explain" name="explain" required></textarea></div>'
     questions = parents + intervening + child
     if behavior == "cross-group":
@@ -100,6 +104,8 @@ def _page_body(behavior):
         questions = f'<fieldset id="parents">{questions}</fieldset>'
     elif behavior == "section-prefixed":
         questions = f'<fieldset><legend>Availability</legend>{child}</fieldset>' + parents
+    elif behavior in {"quoted-section", "quoted-late-ready"}:
+        questions = parents + f'<fieldset><legend>Availability</legend>{child}</fieldset>'
     return f"""<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
       <form>{questions}
       <button type="submit">Submit</button></form>
@@ -132,6 +138,10 @@ def _page_body(behavior):
             no.value = 'yes';
             window.fixtureEvents.push(['value-drift', prior.selectedOptions[0].text, prior.value]);
           }}
+          if ({swap_labels} && family.value === 'no') {{
+            prior.selectedOptions[0].label = 'Yes';
+            window.fixtureEvents.push(['label-drift', prior.selectedOptions[0].label, prior.selectedOptions[0].text]);
+          }}
         }});
         explain.addEventListener('input', () => {{
           window.fixtureEvents.push(['explain', explain.value, parentValue(prior), parentValue(family)]);
@@ -163,7 +173,7 @@ def _rows(output, bucket, identifier):
 
 @pytest.mark.parametrize("behavior", [
     "intact", "owned-combobox", "same-group", "parent-drift", "scroll-drift", "intervening-file", "cross-group",
-    "section-prefixed", "value-drift",
+    "section-prefixed", "value-drift", "quoted-section", "quoted-late-ready", "option-label-drift",
 ])
 def test_conditionally_inapplicable_explanation_requires_both_current_native_no_parents(page, tmp_path, monkeypatch, behavior):
     requests = []
@@ -232,6 +242,21 @@ def test_conditionally_inapplicable_explanation_requires_both_current_native_no_
         settings=CopilotSettings(automatic_application_answers=True, tailor_resume=False),
         answer_bank=bank, response_policy=response_policy,
     )
+    if behavior == "quoted-section":
+        preview = assistant.plan(AutofillEngine(page).discover(), profile, JOB, allow_model_call=False)
+        child, = [field for field in preview.fields if field.selector == "#explain"]
+        assert child.state == "needs_review" and child.value is None
+    elif behavior == "quoted-late-ready":
+        plan_native = assistant.plan
+
+        def later_plan_override(*args, **kwargs):
+            plan = plan_native(*args, **kwargs)
+            return replace(plan, fields=tuple(
+                replace(field, state="ready", value="2028-06-01", reason="fixture generic mapping")
+                if field.selector == "#explain" else field for field in plan.fields
+            ))
+
+        monkeypatch.setattr(assistant, "plan", later_plan_override)
     output = assistant.run(page, profile, JOB, settings=AutofillSettings(dry_run=False, allow_file_uploads=False))
 
     events = page.evaluate("window.fixtureEvents")
@@ -251,6 +276,9 @@ def test_conditionally_inapplicable_explanation_requires_both_current_native_no_
     if behavior == "value-drift":
         assert ["value-drift", "No", "yes"] in events
         assert page.locator("#prior option:checked").inner_text() == "No"
+    if behavior == "option-label-drift":
+        assert ["label-drift", "Yes", "No"] in events
+        assert page.locator("#prior option:checked").evaluate("el => [el.label, el.text, el.value]") == ["Yes", "No", "no"]
     if behavior == "scroll-drift":
         assert boundary == [["no", "no"]]
         assert events.index(["family", "no"]) < events.index(["scroll-drift", "yes"])
@@ -264,6 +292,11 @@ def test_conditionally_inapplicable_explanation_requires_both_current_native_no_
     child = next(field for field in output["plan"]["fields"] if field["selector"] == "#explain")
     if behavior == "section-prefixed":
         assert child["label"] == "Availability: " + DATE_EXPLAIN
+    if behavior in {"quoted-section", "quoted-late-ready"}:
+        assert child["label"] == "Availability: " + QUOTED_EXPLAIN
+    if behavior == "quoted-late-ready":
+        attempt, = _rows(output, "actions", "explain")
+        assert attempt["reason"] == "conditional_parent_proof_missing"
     child_events = [event for event in events if event[0] == "explain"]
     if behavior in {"intact", "owned-combobox", "same-group"}:
         assert page.locator("#explain").input_value() == "N/A"

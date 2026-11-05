@@ -47,7 +47,7 @@ function description(el, owner, oldHint) {
       {node: matches[0], id, value: text(matches[0])} : null;
 }
 const nativeOptions = select => [...select.options].filter(option => !option.matches(':disabled') && option.value !== '')
-  .map(option => [text(option), option.value]);
+  .map(option => [norm(option.label), option.value]);
 function parentMatches(parent, form, scope) {
   const {el, owner, authored, selector, options, hint, nativeMapping} = parent;
   if (exact(document, selector) !== el || !live(el) || el.form !== form || scopeFor(el) !== scope || parentOwner(el) !== owner ||
@@ -69,7 +69,7 @@ function committedNo(parent) {
   if (el.tagName === 'SELECT') {
     const outgoing = parent.nativeMapping.find(([label]) => label === no)?.[1];
     return Boolean(outgoing) && el.selectedOptions.length === 1 && !el.selectedOptions[0].matches(':disabled') &&
-      text(el.selectedOptions[0]) === no && el.value === outgoing && (!el.willValidate || el.validity.valid);
+      norm(el.selectedOptions[0].label) === no && el.value === outgoing && (!el.willValidate || el.validity.valid);
   }
   if (el.getAttribute('aria-expanded') === 'true') return false;
   const displays = [...owner.querySelectorAll('[class*="singleValue"], [data-single-value]')].filter(visible);

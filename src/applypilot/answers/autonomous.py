@@ -243,7 +243,8 @@ def propose_autonomous_response(
         return None
     authored = (field.get("section_heading") if control_type in {"radio", "checkbox"}
                 else field.get("native_label") or field.get("label")) or question
-    if re.match(r"\s*(?:\(\s*)?if\b", str(authored), re.I) or re.match(r"\s*if\b", question, re.I):
+    if (yes_followup_parent_count(str(authored)) is not None
+            or re.match(r"\s*(?:\(\s*)?if\b", str(authored), re.I) or re.match(r"\s*if\b", question, re.I)):
         if _LEGAL.search(question + " " + native):
             return None
         if conditional_sources := _neutral_conditional(field, all_fields, profile, job):

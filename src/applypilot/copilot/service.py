@@ -1269,11 +1269,14 @@ class FormAssistant:
                     )
                     if guarded_choice:
                         choice_proof = VerifiedChoice.observe(engine, field, value)
+                    guarded_conditional = (field.control_type in {"text", "textarea"}
+                                           and yes_followup_parent_count(field.label) is not None)
                     conditional = conditional_proofs.get(field.field_id) if original_proposal.conditional_parent_ids else None
                     if guarded_choice and choice_proof is None:
                         action = FieldAction(field, FieldStatus.NEEDS_REVIEW, "approved_choice_native_widget_unproven", value)
-                    elif original_proposal.conditional_parent_ids:
-                        if conditional is None or parents.get(field.field_id) != original_proposal.conditional_parent_ids:
+                    elif guarded_conditional or original_proposal.conditional_parent_ids:
+                        if (conditional is None or not original_proposal.conditional_parent_ids
+                                or parents.get(field.field_id) != original_proposal.conditional_parent_ids):
                             action = FieldAction(field, FieldStatus.NEEDS_REVIEW, "conditional_parent_proof_missing", value)
                         else:
                             action = engine._write(field, value, conditional=conditional)
@@ -1293,7 +1296,7 @@ class FormAssistant:
                             choice_proofs[field.field_id] = (choice_proof, original_proposal)
                         else:
                             choice_proof.close()
-                    if (guarded_choice or original_proposal.conditional_parent_ids) and action.status != FieldStatus.FILLED:
+                    if (guarded_choice or guarded_conditional or original_proposal.conditional_parent_ids) and action.status != FieldStatus.FILLED:
                         review_after_attempt[field.field_id] = action.reason
                         blocked = "write_verification_requires_review"
                         break
