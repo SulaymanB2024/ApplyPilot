@@ -494,7 +494,9 @@ def test_resume_upload_spelling_keeps_the_reviewed_document_requirement(tmp_path
 
 
 def test_relocation_to_a_named_place_follows_his_stated_willingness_and_destinations():
-    ask = lambda label, data: answer_screening_question(FieldControl(label=label), data)
+    def ask(label, data):
+        return answer_screening_question(FieldControl(label=label), data)
+
     anywhere = {"relocation": {"willing": True}}
     assert ask("Are you willing to relocate to New York?", anywhere).value == "Yes"  # willing, no destinations listed
     listed = {"relocation": {"willing": True, "destinations": ["Chicago"]}}
