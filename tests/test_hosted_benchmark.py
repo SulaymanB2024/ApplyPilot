@@ -104,6 +104,15 @@ def test_custom_transfer_does_not_describe_a_shard_as_the_full_corpus(tmp_path) 
     assert manifest["target_met"] is None
 
 
+def test_custom_entrypoint_rejects_missing_pins_before_opening_forms(tmp_path) -> None:
+    result = subprocess.run([sys.executable, str(BENCHMARK / "run_hosted.py"), "--set", "custom",
+                             "--expectations", "none", "--output-dir", str(tmp_path / "out")],
+                            capture_output=True, text=True)
+    expected = "explicit corpus, applicant and runtime pins" if sys.platform == "linux" else "personal Codex Cloud"
+    assert result.returncode == 2 and expected in result.stderr
+    assert not (tmp_path / "out").exists()
+
+
 def test_audit_uses_guarded_native_render_once_when_application_scheduler_stops(browser) -> None:
     context = browser.new_context()
     context.add_init_script(run_hosted.GUARD_SCRIPT)
