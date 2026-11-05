@@ -10,6 +10,7 @@ from typing import Any
 from weakref import finalize
 
 from applypilot.answers import AnswerBank
+from applypilot.answers.response_policy import load_response_policy
 from applypilot.apply.field_resolver import CodexResolver
 from applypilot.copilot import FormAssistant
 from applypilot.copilot.settings import CopilotSettings
@@ -48,6 +49,8 @@ def benchmark_execution_header(app_dir: Path, *, policy: TerraPolicy | None) -> 
         "execution_policy": {
             "automatic_grounded_narratives": settings.automatic_grounded_narratives,
             "automatic_employer_accounts": settings.automatic_employer_accounts,
+            "automatic_application_answers": settings.automatic_application_answers,
+            "autonomous_answering_enabled": load_response_policy(app_dir, settings=settings).enabled,
             "employer_account_flows_exercised": False,
         },
     }
@@ -58,7 +61,7 @@ def make_assistant(*, profile: dict[str, Any], worker_root: Path, policy: TerraP
                    app_dir: Path | None = None) -> FormAssistant:
     settings = _settings(app_dir)
     if policy is None:
-        return FormAssistant(answer_bank=answer_bank, settings=settings)
+        return FormAssistant(answer_bank=answer_bank, settings=settings, app_dir=app_dir)
     temporary = None
     if app_dir is None:
         Path(worker_root).mkdir(parents=True, exist_ok=True)

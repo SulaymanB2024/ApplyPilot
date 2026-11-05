@@ -94,6 +94,7 @@ def test_fresh_default_context_is_empty_isolated_and_cleaned(tmp_path, monkeypat
         header = benchmark_execution_header(first, policy=None)
         assert header["execution_policy"] == {
             "automatic_grounded_narratives": False, "automatic_employer_accounts": False,
+            "automatic_application_answers": False, "autonomous_answering_enabled": False,
             "employer_account_flows_exercised": False,
         }
     assert not first.exists()
