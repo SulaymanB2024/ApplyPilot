@@ -230,15 +230,19 @@ def guarded_tls_get(route, expected_url):
 def guarded_native_tls_probe(route, page, expected_url, permitted, rejected):
     request = route.request
     try:
-        allowed = (request.method == 'GET' and request.url == expected_url and request.resource_type == 'fetch'
-                   and request.frame is page.main_frame and request.frame.page is page
-                   and not request.is_navigation_request() and request.redirected_from is None and not permitted
-                   and not any(key.lower() in ('cookie', 'authorization', 'proxy-authorization', 'x-api-key')
-                               for key in request.all_headers()))
-    except Exception:
-        allowed = False
-    if not allowed:
-        rejected.append(request)
+        checks = {
+            'exact_get': request.method == 'GET' and request.url == expected_url,
+            'native_fetch': request.resource_type == 'fetch' and not request.is_navigation_request(),
+            'own_frame': request.frame is page.main_frame and request.frame.page is page,
+            'first_request': request.redirected_from is None and not permitted,
+            'credential_free': not any(key.lower() in ('cookie', 'authorization', 'proxy-authorization', 'x-api-key')
+                                       for key in request.all_headers()),
+        }
+        denied = [name for name, passed in checks.items() if not passed]
+    except Exception as error:
+        denied = [type(error).__name__]
+    if denied:
+        rejected.extend(denied)
         route.abort('blockedbyclient')
         return
     permitted.append(request)
@@ -251,8 +255,10 @@ def native_tls_positive_control(browser, expected_url):
     context = browser.new_context(ignore_https_errors=False, service_workers='block')
     page = context.new_page()
     permitted, rejected, observed = [], [], []
+    network_failures = []
     context.route('**/*', lambda route: guarded_native_tls_probe(route, page, expected_url, permitted, rejected))
     context.on('request', lambda request: observed.append(request))
+    context.on('requestfailed', lambda request: network_failures.append(request.failure))
     try:
         with page.expect_event('requestfinished', predicate=lambda request: request in permitted, timeout=20000):
             result = page.evaluate("""async url => {
@@ -271,6 +277,10 @@ def native_tls_positive_control(browser, expected_url):
         response = permitted[0].response()
         if response is None or response.url != expected_url or not 200 <= response.status < 300:
             raise RuntimeError('Native TLS positive control requires an exact HTTP 2xx response')
+    except Exception as error:
+        raise RuntimeError('Native TLS positive control failed '
+                           f'(observed={len(observed)}, permitted={len(permitted)}, '
+                           f'rejected={rejected}, network_failures={network_failures})') from error
     finally:
         context.close()
     return True
