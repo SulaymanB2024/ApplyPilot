@@ -11,7 +11,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 EXPECTED = {
-    "capture_readonly.py": "4a884ca8588ea4152454d8f00dfe11b651a1b48f6c57d6123fb840d91134d733",
+    "capture_readonly.py": "ee60ff22a1f0d7f1a95eba19bf9576c9d755a12984b01c0cc8c00943630bbf45",
     "bootstrap_guard.py": "e80707df4b99a88ef75742595f051656ee2365e063df4d3b3d3b06c652a918b1",
     "native_guard.js": "64e40dac807b4c31fcc53a8cd239c992683cf6739f566a76fc64b5cc07ff385d",
 }
@@ -53,6 +53,17 @@ def main():
     require(Path(hosted.__file__).resolve() == ROOT / "benchmarks/public_postings/run_cloud_hosted.py",
             "wrong trust-helper import")
     url = capture.PLATFORM_TLS_CONTROL_URL
+    row = {"ats": "greenhouse", "url": url}
+    allowlist = {"static_client_prefix": "https://cdn.example.org/"}
+    for host in ("localhost", "sub.localhost.", "127.0.0.1", "[::1]", "192.168.1.1",
+                 "worker.local", "worker.internal", "home.arpa"):
+        require(capture.request_policy("GET", f"https://{host}/image.png", "image", "", None, row, allowlist)
+                == (False, None, "nonpublic_request_host"), "capture would fetch a nonpublic asset")
+    require(capture.request_policy("GET", url, "document", "", None, row, allowlist)
+            == (True, None, "fixed_posting_document"), "known public document fell outside scope")
+    require(capture.request_policy("GET", "https://cdn.example.org/image.png", "image", "", None, row, allowlist)
+            == (True, None, "initial_static_GET"), "public asset fell outside scope")
+    print("public_request_scope=passed", flush=True)
     capture.platform_tls_positive_control(url)
     print("platform_tls=passed", flush=True)
 

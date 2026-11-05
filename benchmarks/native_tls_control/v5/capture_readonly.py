@@ -93,6 +93,11 @@ def request_policy(method, url, resource_type, content_type, post_data, row, all
         parsed = urlsplit(url)
         if parsed.scheme != 'https' or parsed.username or parsed.password or parsed.port not in (None, 443) or parsed.fragment:
             return False, None, 'invalid_public_request'
+        hostname = (parsed.hostname or '').rstrip('.')
+        if (not re.fullmatch(r'[a-z0-9.-]+\.[a-z][a-z0-9-]*', hostname)
+                or hostname == 'home.arpa'
+                or hostname.endswith(('.localhost', '.local', '.internal', '.home.arpa'))):
+            return False, None, 'nonpublic_request_host'
         if re.search(r'%(?![0-9a-fA-F]{2})', parsed.query):
             return False, None, 'malformed_query'
         pairs = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=True, errors='strict')
@@ -247,7 +252,7 @@ def native_tls_positive_control(browser, expected_url):
     page = context.new_page()
     permitted, rejected, observed = [], [], []
     context.route('**/*', lambda route: guarded_native_tls_probe(route, page, expected_url, permitted, rejected))
-    context.on('request', observed.append)
+    context.on('request', lambda request: observed.append(request))
     try:
         with page.expect_event('requestfinished', predicate=lambda request: request in permitted, timeout=20000):
             result = page.evaluate("""async url => {
