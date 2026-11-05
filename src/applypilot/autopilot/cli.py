@@ -8,8 +8,8 @@ from pathlib import Path
 import typer
 
 from applypilot import config
-from applypilot.copilot.settings import CopilotSettings
 from applypilot.autopilot.schedule import install, uninstall
+from applypilot.copilot.settings import CopilotSettings
 
 autopilot_app = typer.Typer(help="Run and schedule approval-bound unattended preparation.", no_args_is_help=True)
 _FAILED_RETRY_OPTION = typer.Option(
@@ -98,9 +98,17 @@ def run_cycle(
     retry_failed_cycle: Path | None = _FAILED_RETRY_OPTION,
     resume_stopped_job: str | None = _STOPPED_JOB_OPTION,
     stopped_session: Path | None = _STOPPED_SESSION_OPTION,
+    only_job_id: str | None = typer.Option(None, "--only-job-id", help="Process this exact discovered job; requires --only-job-url."),
+    only_job_url: str | None = typer.Option(None, "--only-job-url", help="Exact application URL paired with --only-job-id."),
 ) -> None:
     """Run one configured discovery-to-submit-gate cycle."""
     from applypilot.autopilot.runtime import build_runner
+    from applypilot.autopilot.target import ApplicationTarget, TargetSelectionError, scope_discovery
+
+    try:
+        target = ApplicationTarget.from_options(only_job_id, only_job_url)
+    except TargetSelectionError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--only-job-id/--only-job-url") from exc
     if (resume_stopped_job is None) != (stopped_session is None) or (
         resume_stopped_job is not None and retry_failed_cycle is None
     ):
@@ -109,9 +117,12 @@ def run_cycle(
     if retry_failed_cycle is not None and not prepare_only:
         raise typer.BadParameter("requires --prepare-only", param_hint="--retry-failed-cycle")
     runner = build_runner(prepare_only=prepare_only)
+    runner.discover = scope_discovery(runner.discover, target)
     try:
         summary = runner.run(retry_failed_cycle=retry_failed_cycle, resume_stopped_job=resume_stopped_job,
                              stopped_session=stopped_session) if retry_failed_cycle is not None else runner.run()
+    except TargetSelectionError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--only-job-id/--only-job-url") from exc
     except ValueError as exc:
         if retry_failed_cycle is None:
             raise
