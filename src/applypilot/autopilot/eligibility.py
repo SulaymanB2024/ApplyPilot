@@ -29,12 +29,12 @@ _MONTHS.update({name[:3]: value for name, value in tuple(_MONTHS.items())})
 _FULL_DATE = r"(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[A-Za-z]+ +[0-9]{1,2}, +[0-9]{4})"
 _SCHEDULE_HEADING = re.compile(rf"{_ROLE_SCOPE}\s+schedule:?", re.I)
 _OVERVIEW_HEADING = re.compile(r"internship(?: program)?\s+overview\s*:?", re.I)
-_PROGRAM_HIGHLIGHTS = re.compile(r"(?:internship\s+)?program highlights\s*:?", re.I)
+_PROGRAM_HIGHLIGHTS = re.compile(r"(?:internship\s+)?program highlights\s*:?", re.IGNORECASE)
 _PROGRAM_HIGHLIGHT_RANGE = re.compile(
     r"[1-9][0-9]?[- ]week\s+(?:paid\s+)?internship(?: program)?\s*\(\s*"
     r"(?P<start>[A-Za-z]+ +[0-9]{1,2})(?:\s+(?:to|through)\s+|\s*[-–—]\s*)"
     r"(?P<end>[A-Za-z]+ +[0-9]{1,2})\s*\)(?:\s+with\s+[A-Za-z][A-Za-z ,&-]*)?\.?",
-    re.I,
+    re.IGNORECASE,
 )
 _BOUND = re.compile(rf"(?:(?P<scope>{_ROLE_SCOPE})\s+)?(?P<edge>start|end)\s+date\s*:\s*(?P<value>.+)", re.I)
 _RANGE = re.compile(rf"(?:(?:AMER|EMEA|APAC|US|U\.S\.)\s+)?{_ROLE_SCOPE}\s+(?:dates|date range|schedule)\s*:\s*(?P<value>.+)", re.I)
