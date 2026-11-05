@@ -106,6 +106,14 @@ def test_historical_narrative_reason_does_not_make_native_choices_into_essays(co
     assert all(field["state"] == "needs_review" and field["value"] is None for field in plan["fields"][1:])
 
 
+@pytest.mark.parametrize("control_type", [None, [], {}])
+def test_malformed_historical_control_type_retains_narrative_hold(control_type):
+    plan = _plan(_ready_name(), *_legacy_choices("select-one"))
+    plan["fields"][1]["control_type"] = control_type
+
+    assert _plan_reason(plan, [_name_audit()]) == "unanswered_essay"
+
+
 @pytest.mark.parametrize("control_type", ["checkbox", "radio", "select-one"])
 def test_historical_choice_plan_is_not_sent_to_the_narrative_drafter(monkeypatch, control_type):
     monkeypatch.setattr(planning, "build_narrative_draft", _forbid_narrative)
