@@ -21,8 +21,9 @@ The draw-v5 mechanical author did not open the fill implementation (`src/`), act
 prediction or run output, expectation/key/audit material, reserved or Sealed-2 forms, private profiles, answers or
 databases, or Simplify account data. Work uses the prior mechanical draw module, protocol, invented fixtures, and
 applicable working instructions. There is no network, browser, model call, actual seed/draw/rank, or source fetch in
-this authoring lane. The module must remain standard-library-only with no ApplyPilot import. No one may fetch or
-inspect a source pool anew until this amendment is published. Tests use invented fixtures only.
+this authoring lane. The module must remain standard-library-only with no ApplyPilot import. No source feed may be
+refreshed, and no actual seed, draw, rank, or selection may occur until this amendment is published. Independent
+curators may validate the already-frozen metadata snapshots before publication. Tests use invented fixtures only.
 
 An independent pool curator supplies a normalized pool later and, like the independent keyers, never reads the fill
 implementation or results. The source publisher has seen only aggregate supply, not fresh employers, forms, keys,
@@ -146,7 +147,7 @@ If a census population cannot supply any threshold, the procedure stops without 
 * Historical v4 validation: **77 invented tests passed, 0 failed**, plus Ruff on the two Python files. This is not a v5 test result.
 * V5 invented cases cover complete-pool ambiguity and prior-board propagation, explicit aliases, validation before exclusion, canonical duplicate/source precedence, unaffected v4 ordering and seed, literal identity boundaries, counts, and zero-eligible ATS errors.
 * V5 authoring uses light local static checks only: AST parsing and diff whitespace checks passed; Ruff is unavailable in the local default Python. The focused `tests/test_unseen97_draw.py` execution remains pending in Codex Cloud before publication; no local test suite or browser was run.
-* No actual candidate pool, seed, draw, profile, key, prediction, or score was read or produced.
+* The mechanical author read no actual candidate pool, prior manifest, profile, key, prediction, or score. Independent curators separately validated existing frozen metadata; no actual seed, draw, capture, key, prediction, or score was produced.
 * Remaining publication gate: focused Cloud validation and publication of draw-v5 before any actual capture or draw.
 * Remaining draw gate: immutable pins/pool plus independently complete/entity-validated curator manifest.
 * Remaining key gates: distinct-model blind dual keys/adjudication, 150-row audits and 98% key accuracy, then freeze 330 potential claims per ATS before prediction.
