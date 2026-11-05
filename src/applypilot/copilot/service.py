@@ -866,6 +866,9 @@ class FormAssistant:
                 slot, confidence = "unknown", 0.0
                 reason = "code samples require an exact-context user-approved example"
             elif work_location_intent(question):
+                # The authored question controls the interpretation even when
+                # the provider reuses an id such as "country" for dial codes.
+                slot, confidence = "unknown", 0.0
                 reason = ("work-country intent requires an exact-job answer" if work_country_intent(question)
                           else "work-location intent requires an exact-job answer")
             elif screening_answer.state == "filled" and not history_date:

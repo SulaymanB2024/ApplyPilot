@@ -140,6 +140,9 @@ def test_authorization_reads_the_same_approved_country_during_the_native_write(p
     if behavior != "missing-approval":
         bank.approve(Answer(parent.field_id, parent.label, "United States", AnswerSource.SAVED, AnswerStatus.APPROVED,
                             context_key=parent.answer_context_key, choices=parent.options))
+        approved = next(item for item in assistant.plan(fields, profile, JOB).fields if item.label == COUNTRY)
+        assert (approved.state, approved.value) == ("ready", "United States")
+        assert approved.slot != "contact.phone_country_code"
     if behavior in {"drift-before", "option-value-drift"}:
         scroll = AutofillEngine._scroll_to_field
         drift = ("changeCountry('Canada')" if behavior == "drift-before"
@@ -154,6 +157,8 @@ def test_authorization_reads_the_same_approved_country_during_the_native_write(p
     result = assistant.run(page, profile, JOB, settings=AutofillSettings(dry_run=False))
     checked = next(field for field in result["plan"]["fields"] if field["label"] == AUTHORIZATION)
     child_audits = [row for row in result["final_audits"] if row["field"]["label"] == AUTHORIZATION]
+    parent_writes = [row["status"] for row in result["filled_claims"] if row["field"]["control_id"] == "country"]
+    assert parent_writes == ([] if behavior == "missing-approval" else ["filled"])
     if behavior in {"approved-combobox", "native-select"}:
         assert (checked["state"], checked["value"]) == ("ready", "Yes")
         assert [audit["status"] for audit in child_audits] == ["filled"]
