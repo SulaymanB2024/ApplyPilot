@@ -1,13 +1,14 @@
 """The operational planner uses a bounded, fact-checked Terra fallback."""
 
 import json
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from applypilot import config
+from applypilot.answers.response_policy import ResponsePolicy, is_authorized_response
 from applypilot.autofill import FieldState
 from applypilot.autopilot import runtime
 from applypilot.copilot import CopilotSettings, JobContext
@@ -100,6 +101,66 @@ def test_held_consent_materials_and_narratives_never_become_model_candidates(tmp
     ]
     plan = assistant(tmp_path).plan(fields, load_profile(RAW), JOB)
     assert all(field.state != "ready" for field in plan.fields)
+    assert requests == []
+
+
+def automatic_responses(planner):
+    planner.settings = planner.settings.model_copy(update={"automatic_application_answers": True})
+    planner.response_policy = ResponsePolicy(
+        enabled=True, fingerprint="1" * 64, instruction_sha256="2" * 64,
+        answer_bank_sha256=planner.answer_bank.fingerprint(),
+    )
+    return planner
+
+
+def test_optional_native_choice_keeps_exact_response_provenance(tmp_path, monkeypatch):
+    requests = model_reply(monkeypatch)
+    planner = automatic_responses(assistant(tmp_path))
+    profile = load_profile(RAW)
+    field = replace(FIELD, required=False)
+    plan = planner.plan([field], profile, JOB)
+    proposal = plan.fields[0]
+    assert (proposal.state, proposal.value, proposal.required) == ("ready", "Jira", False)
+    assert proposal.source_fact_ids == ("experience.primary_tool",)
+    assert is_authorized_response(asdict(proposal), policy=planner.response_policy, profile=profile, job=JOB)
+    assert len(requests) == 1 and requests[0]["fields"][0]["field"]["required"] is False
+    assert not plan.to_dict()["submission_authorized"]
+    assert planner.plan([field], profile, JOB, allow_model_call=False).fields[0] == proposal
+    assert len(requests) == 1
+
+
+@pytest.mark.parametrize("value,support", [
+    ("Asana", "experience.primary_tool"),
+    ("jira", "experience.primary_tool"),
+    ("Jira", "experience.current_company"),
+])
+def test_optional_choice_rejects_unsupported_or_nonliteral_value(tmp_path, monkeypatch, value, support):
+    raw = {**RAW, "experience": {**RAW["experience"], "current_company": "Jira"}}
+    requests = model_reply(monkeypatch, value=value, support=support)
+    plan = automatic_responses(assistant(tmp_path, raw=raw)).plan(
+        [replace(FIELD, required=False)], load_profile(raw), JOB,
+    )
+    proposal = plan.fields[0]
+    assert (proposal.state, proposal.value, proposal.autonomous_response) == ("skipped", None, None)
+    assert len(requests) == 1
+
+
+def test_optional_choice_excludes_sensitive_conditional_and_deliberately_omitted_fields(tmp_path, monkeypatch):
+    requests = model_reply(monkeypatch)
+    planner = automatic_responses(assistant(tmp_path))
+    planner.settings = planner.settings.model_copy(update={"excluded_fields": frozenset({"excluded"})})
+    optional = replace(FIELD, required=False)
+    fields = [
+        replace(optional, field_id="excluded", selector="#excluded"),
+        replace(optional, field_id="conditional", selector="#conditional"),
+        replace(optional, field_id="sensitive", selector="#sensitive", options=("Jira", "I agree")),
+        replace(optional, field_id="duplicate", selector="#duplicate", options=("Jira", "jira")),
+        replace(optional, field_id="group", selector="#group", group_id="group", group_required=True),
+        replace(optional, field_id="async", selector="#async", tag="input", control_type="custom-dropdown"),
+    ]
+    plan = planner.plan(fields, load_profile(RAW), JOB, _conditional_parents={"conditional": ("parent",)})
+    assert not any(field.state == "ready" for field in plan.fields)
+    assert plan.fields[0].reason == "excluded_by_settings"
     assert requests == []
 
 
