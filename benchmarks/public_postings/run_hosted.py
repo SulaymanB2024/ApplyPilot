@@ -34,9 +34,11 @@ from terra_harness import benchmark_execution_header, benchmark_policy_context, 
 
 from applypilot.answers import Answer, AnswerBank, AnswerService, AnswerSource, AnswerStatus
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState, FieldStatus
+from applypilot.autofill.application_scope import embedded_application_scope
 from applypilot.autofill.combobox import committed_value as committed_combobox_value
 from applypilot.autofill.engine import _READ_SCRIPT
 from applypilot.autofill.entry import open_embedded_entry
+from applypilot.autofill.navigation import ApplicationNavigation, greenhouse_wrapper_posting
 from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit, needs_review
 from applypilot.copilot import FormAssistant, JobContext
 from applypilot.profile_v2 import ProfileV2
@@ -317,27 +319,46 @@ def open_observed_entry(page: Any) -> bool:
     return False
 
 
-def wait_for_surface(page: Any, settings: AutofillSettings, timeout_ms: int) -> tuple[list[FieldState], str | None]:
-    """Wait for observed visible controls, rather than freeze after a fixed sleep."""
+def declared_embed_hold(navigation: ApplicationNavigation, fields: list[FieldState]) -> str | None:
+    problem = navigation.check(fields)
+    if problem:
+        return problem
+    scope = embedded_application_scope(fields)
+    if scope is None:
+        return "no_application_fields_observed"
+    return None if scope else "ambiguous_application_surfaces"
+
+
+def wait_for_surface(page: Any, settings: AutofillSettings, timeout_ms: int, *,
+                     wrapper: ApplicationNavigation | None = None) -> tuple[list[FieldState], str | None]:
+    """Wait for visible controls, with exact passive readiness on a declared wrapper."""
     deadline = time.monotonic() + timeout_ms / 1000
     previous: tuple[Any, ...] | None = None
     stable_since = time.monotonic()
-    entered = open_observed_entry(page)
+    entered = wrapper is not None or open_observed_entry(page)
     fields: list[FieldState] = []
     while time.monotonic() < deadline:
-        fields = AutofillEngine(page, settings).discover()
+        engine = AutofillEngine(page, settings)
+        fields = engine.discover()
         gate = visible_gate(page, fields)
         if gate:
             return fields, gate
-        fingerprint = tuple((field_key(field), semantics(field)) for field in fields)
-        if fields and fingerprint == previous and time.monotonic() - stable_since >= .75:
-            return fields, None
-        if fingerprint != previous:
-            previous, stable_since = fingerprint, time.monotonic()
-        if not fields and not entered:
-            entered = open_observed_entry(page)
+        if wrapper is not None:
+            hold = declared_embed_hold(wrapper, fields)
+            if hold != "no_application_fields_observed":
+                return fields, hold
+            if engine.discovery_gates:
+                return fields, engine.discovery_gates[0]
+        else:
+            fingerprint = tuple((field_key(field), semantics(field)) for field in fields)
+            if fields and fingerprint == previous and time.monotonic() - stable_since >= .75:
+                return fields, None
+            if fingerprint != previous:
+                previous, stable_since = fingerprint, time.monotonic()
+            if not fields and not entered:
+                entered = open_observed_entry(page)
         page.wait_for_timeout(200)  # polling actual DOM state, not simulated readiness
-    return fields, visible_gate(page, fields)
+    return fields, visible_gate(page, fields) or ("no_application_fields_observed" if wrapper is not None else None)
 
 
 def guard_snapshot(page: Any, detached_after_guard: list[str], navigated_after_guard: list[str] | None = None,
@@ -933,28 +954,29 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
             context.on("response", responded)
             fields: list[FieldState] = []
             load_error, gate = None, None
+            wrapper = (ApplicationNavigation(page, job["url"])
+                       if args.set == "tuning" and greenhouse_wrapper_posting(job["url"]) else None)
             try:
                 page.goto(job["url"], wait_until="domcontentloaded", timeout=args.navigation_timeout_ms)
                 page.bring_to_front()
-                fields, gate = wait_for_surface(page, settings, args.surface_timeout_ms)
+                fields, gate = wait_for_surface(page, settings, args.surface_timeout_ms, wrapper=wrapper)
             except Exception as exc:
                 code = re.search(r"net::ERR_[A-Z0-9_]+", str(exc))
                 load_error = type(exc).__name__ + (":" + code.group() if code else "")
-            gate_controls = fields if gate == "account_required" else []
-            if gate == "account_required":
-                fields = []  # login controls are not application-fill coverage
             ready_at = time.perf_counter()
-            job_context = JobContext(
-                job["url"], job["employer"], job["title"],
-                location=job.get("location") or job.get("public_location"),
-            )
-            plan = evidence_plan(assistant, fields, profile, job_context, documents=documents)
             context.route("**/*", typeahead_policy.handle)
             ledger["active"] = True
             phase["preflight"] = True
             # Offline mode would also suppress the explicitly allowed GETs. The
             # fail-closed route remains the transport boundary in opt-in mode.
             context.set_offline(not args.typeahead_allowlist)
+            gate_controls = fields if gate == "account_required" else []
+            if gate == "account_required":
+                fields = []  # login controls are not application-fill coverage
+            job_context = JobContext(
+                job["url"], job["employer"], job["title"],
+                location=job.get("location") or job.get("public_location"),
+            )
             canary_url = urlunsplit((*urlsplit(page.url)[:2], "/__applypilot_offline_canary__", "nonce=" + uuid.uuid4().hex, ""))
             canary_failed = False
             try:
@@ -969,6 +991,8 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
             readiness = await_preflight_readiness(page, preflight_lifecycle)
             fields = AutofillEngine(page, settings).discover() if readiness["ready"] else fields
             gate = visible_gate(page, fields) or gate
+            if wrapper is not None:
+                gate = gate or declared_embed_hold(wrapper, fields)
             if gate == "account_required":
                 gate_controls, fields = fields, []
             plan = evidence_plan(assistant, fields, profile, job_context, documents=documents)

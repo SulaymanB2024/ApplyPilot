@@ -25,7 +25,7 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "1c2a4fa5ae4d62aa217f26842f042245312fd190055ecbdb7964854c955fde15"
+FROZEN_RUNNER = "05b27125a499706c91a54f06c690fcfaf8754c192273c69acd571a82772a39f3"
 # The scorer the runner imports to score inside the VM; re-pinned and logged in sealed/PIN_LOG.md on every change.
 FROZEN_SCORER = "235c3c63db353408f26b097afcc9c10ce36d8da59d49b7e4c031a0049568ab0d"
 FROZEN_FRAME_EVIDENCE = "1a399755bb9a902a4e76f4d3cce2db27c5f9f374c1084b02c29b55542a2d167f"

@@ -10,6 +10,7 @@ import subprocess
 import sys
 import threading
 from copy import deepcopy
+from html import escape
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -381,6 +382,68 @@ def test_entry_navigation_never_clicks_form_associated_apply_controls(browser) -
     page.set_content('<button type="button" onclick="window.clicked=true">APPLY NOW</button>')
     assert run_hosted.open_observed_entry(page) is True
     assert page.evaluate('window.clicked === true') is True
+
+
+@pytest.mark.parametrize("variant", ["matching", "different", "missing"])
+def test_tuning_wrapper_waits_passively_for_exact_greenhouse_embed(browser, variant: str) -> None:
+    url = "https://careers.example.test/jobs/123?gh_jid=123"
+    posting = "124" if variant == "different" else "123"
+    embed = f"https://job-boards.greenhouse.io/embed/job_app?for=fictional&token={posting}"
+    iframe = f'<iframe src="{escape(embed, quote=True)}" title="Application"></iframe>'
+    parent = """<!doctype html><link rel="icon" href="data:,">
+      <form><input id="site-email" aria-label="Email" type="email"></form>
+      <button type="button" onclick="window.entryClicks++; document.getElementById('mount').remove()">
+        Apply Now
+      </button>
+      <main id="mount"></main>
+      <script>window.entryClicks = 0;</script>
+    """
+    responses = {url: parent}
+    if variant != "missing":
+        responses[embed] = ('<form><input id="app-name" aria-label="Full name" required>'
+                            '<input id="app-email" aria-label="Email" type="email" required></form>')
+    context = browser.new_context(service_workers="block")
+    context.add_init_script(run_hosted.GUARD_SCRIPT)
+    context.route_web_socket("**/*", lambda socket: socket.close())
+    requests = []
+
+    def serve(route):
+        request = route.request
+        requests.append((request.method, request.url))
+        if request.method == "GET" and request.url in responses:
+            route.fulfill(status=200, content_type="text/html", body=responses[request.url])
+        else:
+            route.abort()
+
+    context.route("**/*", serve)
+    page = context.new_page()
+    page.goto(url, wait_until="load")
+    assert page.locator("#site-email").is_visible() and len(page.frames) == 1
+    if variant != "missing":
+        page.evaluate("""markup => setTimeout(() => {
+          document.getElementById('mount').innerHTML = markup;
+        }, 700)""", iframe)
+    settings = run_hosted.AutofillSettings()
+    wrapper = run_hosted.ApplicationNavigation(page, url)
+    timeout_ms = 400 if variant == "missing" else 5_000
+
+    fields, gate = run_hosted.wait_for_surface(page, settings, timeout_ms, wrapper=wrapper)
+
+    assert page.evaluate("window.entryClicks") == 0
+    assert requests == [("GET", url) for url in responses]
+    assert page.locator("#site-email").input_value() == ""
+    if variant == "matching":
+        assert gate is None
+        assert {field.control_id for field in fields if field.frame_index > 0} == {"app-name", "app-email"}
+        context.set_offline(True)
+        page.locator("iframe").evaluate("element => element.remove()")
+        remaining = run_hosted.AutofillEngine(page, settings).discover()
+        assert run_hosted.declared_embed_hold(wrapper, remaining) == "no_application_fields_observed"
+    elif variant == "different":
+        assert gate == "application_frame_scope_changed_requires_review"
+    else:
+        assert gate == "no_application_fields_observed"
+    context.close()
 
 
 def test_safety_separates_applypilot_attempts_from_the_pages_own() -> None:
