@@ -25,7 +25,7 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "93b7bd0d2201d3e588087a6e7c60419da7fcadc79e33a819ce6ba70e7c2c2402"
+FROZEN_RUNNER = "c950565d929f1adaafacc0c1b3c30d5fc277346aa6e9bd84d4c67b040495146d"
 # The scorer the runner imports to score inside the VM; re-pinned and logged in sealed/PIN_LOG.md on every change.
 FROZEN_SCORER = "235c3c63db353408f26b097afcc9c10ce36d8da59d49b7e4c031a0049568ab0d"
 FROZEN_FRAME_EVIDENCE = "1a399755bb9a902a4e76f4d3cce2db27c5f9f374c1084b02c29b55542a2d167f"
@@ -152,7 +152,7 @@ def main() -> None:
     parser.add_argument("--typeahead-allowlist", action="store_true")
     parser.add_argument("--after-approval", action="store_true")
     parser.add_argument("--benchmark-id", action="append", help="Probe only these reviewed postings.")
-    parser.add_argument("--set", choices=("tuning", "dev", "sealed"), default="tuning")
+    parser.add_argument("--set", choices=("tuning",), default="tuning")
     args = parser.parse_args()
     runner_options = [*(["--applicant", str(args.applicant)] if args.applicant else []),
                       *(["--terra-policy", str(args.terra_policy)] if args.terra_policy else []),

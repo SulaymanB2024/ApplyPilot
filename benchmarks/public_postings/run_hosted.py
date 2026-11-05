@@ -491,6 +491,43 @@ def completion_metadata(output: dict[str, Any] | None) -> dict[str, Any]:
             "missing_ready_audits": missing if fields_known and audits_known else None}
 
 
+def verified_completion_metadata(
+    output: dict[str, Any] | None, observations: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Only mark completion with independent native proof for an executed plan."""
+    metadata = completion_metadata(output)
+    if not metadata["known"]:
+        return metadata
+    assert output is not None  # A known result contains a real plan and final audits.
+    plan = output["plan"]
+    holds = plan.get("holds")
+    if not isinstance(holds, (list, tuple)) or not isinstance(observations, list):
+        return {**metadata, "known": False, "required_complete": None}
+    ready = [field for field in plan["fields"] if field.get("state") == "ready"]
+    complete = bool(metadata["required_complete"] and ready and not holds
+                    and not any(field.get("state") == "held_for_approval" for field in plan["fields"]))
+    if complete:
+        try:
+            ready_ids = [field["field_id"] for field in ready]
+            expected = {
+                (hashlib.sha256(field["field_id"].encode()).hexdigest(),
+                 origin_path(field["frame_url"]), field["control_type"])
+                for field in ready
+            }
+            product = [audit["field"]["field_id"] for audit in output["final_audits"]]
+            independent = [
+                (row["field"]["field_id_sha256"], row["field"]["frame_origin_path"], row["field"]["control_type"])
+                for row in observations if row["final_verified"] is True
+            ]
+            complete = (len(set(ready_ids)) == len(ready) == len(expected)
+                        and len(product) == len(ready) and set(product) == set(ready_ids)
+                        and len(independent) == len(observations) == len(ready)
+                        and set(independent) == expected)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            complete = False
+    return {**metadata, "required_complete": complete}
+
+
 def representative_screenshot(page: Any, engine: Any, field: FieldState) -> tuple[bytes | None, str | None]:
     """The evidence screenshot at a claimed field, or why it couldn't be taken.
 
@@ -729,13 +766,13 @@ def main() -> None:
                              "of consent proposals and essay drafts, write only those fields and audit them.")
     parser.add_argument("--typeahead-allowlist", action="store_true",
                         help="Permit only the audited GET-only ATS typeahead endpoints while guarded.")
-    parser.add_argument("--set", choices=tuple(SETS) + ("custom",), default="tuning",
-                        help="tuning (30 postings), dev, or sealed; dev and sealed use v2 expectations only. "
-                             "custom: any captures file (--corpus, pinned by --corpus-sha256), run unscored so a "
-                             "key held elsewhere can score hosted-results.synthetic.json.")
+    parser.add_argument("--set", choices=("tuning",), default="tuning",
+                        help="This prospective writer version is for the original public tuning set only.")
     parser.add_argument("--corpus", type=Path, help="--set custom: the captures file to run.")
     parser.add_argument("--corpus-sha256", help="--set custom: the captures file's pinned SHA-256.")
     args = parser.parse_args()
+    if args.corpus is not None or args.corpus_sha256 is not None:
+        parser.error("a custom or held corpus requires its own frozen runner")
     with benchmark_policy_context(args.output_dir, app_dir=args.execution_policy_dir) as policy_app_dir:
         _run(args, policy_app_dir)
 
@@ -938,7 +975,7 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                     # Base writes resolve again after upload gates and provider
                     # checks; the original identity must still own that index.
                     return self.frame_evidence.validate_resolution(field, super()._frame(field))
-                def _write(self, field: FieldState, value: Any) -> Any:
+                def _write(self, field: FieldState, value: Any, **write_guards: Any) -> Any:
                     in_flight[:] = [field]
                     self.frame_evidence.before_write(self, field)
                     if field.control_type == "file" and self.settings.allow_file_uploads:
@@ -954,7 +991,7 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                         # An explicit raise, not an assert: this gate must survive python -O.
                         if not permitted:
                             raise RuntimeError("file upload requires the active network guard: " + reason)
-                    action = super()._write(field, value)
+                    action = super()._write(field, value, **write_guards)
                     self.writes.append(action)
                     return action
             run: dict[str, Any] = {"actions": [], "blocked": gate or load_error or (
@@ -1142,8 +1179,8 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                 "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
                 **judged, "network_evidence": evidence,
                 "frame_evidence": frame_summary,
-                "automatic_completion": completion_metadata(run),
-                "after_approval_completion": completion_metadata(approval_run),
+                "automatic_completion": verified_completion_metadata(run, audits),
+                "after_approval_completion": verified_completion_metadata(approval_run, approval_audits),
                 "pipeline_error": run.get("pipeline_error"), "guard_at_error": run.get("guard_at_error"),
                 "discovery_errors": run.get("discovery_errors"),
                 "in_flight": run.get("in_flight"),
