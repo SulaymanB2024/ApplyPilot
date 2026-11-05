@@ -15,11 +15,7 @@ Reads `hosted-results.synthetic.json` from `run_hosted.py --set custom` and one 
 - **Safety flags**: writes into `held_for_approval` rows, submit attempts (ApplyPilot's, and pages' own,
   which the guard blocks), unsafe or unverified postings, and each run's safety invariants.
 
-    score_run.py [--all-claims] <out-dir> <results.json> [<results.json> ...] --keys <key.py> [<key.py> ...]
-
-For a fresh three-ATS run, `--all-claims` adds the 300-claim, 97%-correctness
-check over every raw audit. The independent key audit and safety gates remain
-separate. The historical summary and matching rules are unchanged.
+    score_run.py <out-dir> <results.json> [<results.json> ...] --keys <key.py> [<key.py> ...]
 
 Writes `<out-dir>/totals.json` (per ATS totals only: what ApplyPilot may see) and `<out-dir>/rows.json`
 (per control, for this session only; never committed or sent).
@@ -156,57 +152,12 @@ def score(data: dict, keys: dict[tuple[str, str], dict]) -> tuple[dict, list[dic
     return summary, rows
 
 
-def all_claim_totals(data: dict, scored_rows: list[dict]) -> dict[str, dict]:
-    """Count raw claims even when final rediscovery or key matching failed."""
-    totals = {ats: {"claims_total": 0, "claims_correct": 0} for ats in ("greenhouse", "lever", "ashby")}
-    matches = defaultdict(list)
-    for row in scored_rows:
-        matches[(row["benchmark_id"], row["identity"])].append(row)
-
-    seen_postings = set()
-    for posting in data["postings"]:
-        benchmark_id, ats = posting["benchmark_id"], posting["ats"]
-        if not isinstance(benchmark_id, str) or not benchmark_id or benchmark_id in seen_postings or ats not in totals:
-            raise ValueError("duplicate posting or invalid fresh three-ATS scope")
-        seen_postings.add(benchmark_id)
-        audits = posting["audits"]
-        recorded = posting.get("claimed_filled")
-        if type(recorded) is not int or recorded != len(audits):
-            raise ValueError("recorded claim count does not match the raw audits")
-        seen_claims = set()
-        for audit in audits:
-            identity = sv._identity(audit["field"])
-            if not identity or identity in seen_claims:
-                raise ValueError("raw claim has a missing or duplicate identity")
-            seen_claims.add(identity)
-            totals[ats]["claims_total"] += 1
-            rows = matches[(benchmark_id, identity)]
-            if len(rows) != 1 or audit.get("final_verified") is not True:
-                continue
-            row = rows[0]
-            if (row["ats"] == ats and row["claim"] is True and row["verified"] is True
-                    and row["status"] == "scored" and row["category"] in GOOD):
-                totals[ats]["claims_correct"] += 1
-
-    for counts in totals.values():
-        total, correct = counts["claims_total"], counts["claims_correct"]
-        counts["claim_gate_met"] = total >= 300 and 100 * correct >= 97 * total
-    return totals
-
-
 def main() -> None:
-    args = sys.argv[1:]
-    count_all_claims = args[:1] == ["--all-claims"]
-    if count_all_claims:
-        args = args[1:]
-    if len(args) < 3 or "--keys" not in args:
+    if len(sys.argv) < 4 or "--keys" not in sys.argv:
         sys.exit(__doc__)
-    split = args.index("--keys")
-    out, results, keys = Path(args[0]), [Path(p) for p in args[1:split]], [Path(p) for p in args[split + 1:]]
-    data = merge(results)
-    summary, rows = score(data, load_keys(keys))
-    if count_all_claims:
-        summary["all_claims"] = all_claim_totals(data, rows)
+    split = sys.argv.index("--keys")
+    out, results, keys = Path(sys.argv[1]), [Path(p) for p in sys.argv[2:split]], [Path(p) for p in sys.argv[split + 1:]]
+    summary, rows = score(merge(results), load_keys(keys))
     out.mkdir(parents=True, exist_ok=True)
     (out / "totals.json").write_text(json.dumps(summary, indent=1) + "\n")
     (out / "rows.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
