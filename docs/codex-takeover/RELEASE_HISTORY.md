@@ -309,3 +309,16 @@ Current operation and recent results remain in [README.md](README.md).
 - Ops' formal lease END was independently checked; the existing lock was held during pinning. Session 164701 retained its saved due time, 20:47:01 UTC deadline, counters and memory override; source returned the exact-bound continuation command to ops.
 - [Direct native-Cloud baseline](https://chatgpt.com/codex/tasks/task_e_6aeb6eacadb8833399f96f80d7800762) at exact 3b90b6f ran the unchanged integration case: 1 meaningful failure/1.01s, correct source import. This closes the earlier snapshot/credential blocker without credential changes. Candidate 645 passed; both pre-loader 9fb and pre-guard 3b now have the intended negative result.
 - Draw-v2 still supplies only 49 raw Ashby board tokens before exclusions. First-party embed research did not justify removing observed embed=true; the prospective alternative retains that public URI context rather than assuming bare-URL equivalence. No actual draw/capture/key/prediction has occurred.
+
+## 2026-11-05 UTC: summary requires executed frozen scoring
+
+- Integrated reviewed author `0b672d2`: the benchmark summary separates prediction metadata from an executed frozen scoring closure, retains missing/duplicate native-proof holds and writes no readiness authority.
+- Exact focused check at `0b672d2`: `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:src` with installed Python `-B -m pytest -q -p no:cacheprovider --basetemp=…/pooler-integration-tests tests/test_sealed_summary.py` passed 186/186 in 34.53s. Ruff/diff passed; imported helper files match current main, so unchanged tests were not rerun.
+- Benchmark-only integration; installed product stays `7aa03bc`. The Greenhouse repair and subsequent performance qualification remain pending; no sealed inputs/keys, model phase or scoring run was opened.
+
+## 2026-11-05 UTC: autonomous response release isolated from GH correction
+
+- Corrective `6a5f90c` Cloud selection: 307/319 passed, 12 Greenhouse native-upload failures; it is not qualified or installed. All 63 structured-choice cases passed; parent controls were unavailable and are not claimed as semantic proof.
+- Clean release base `dfabdcd` retains the exact qualified `7aa03bc` upload implementation, adding only structured-choice handling and restored strict-mode narrative proof. The failed GH correction remains isolated for focused diagnosis.
+- Writers: 773 owns shared policy/settings/readiness/submit and narrow runner/workflow context plumbing; 81d owns service/answer providers and its separate GH repair; 44e owns exact-target CLI/discovery scope and private inputs; 181 publishes. Generated answers must survive every final workflow check while native, document, material, duplicate and receipt checks remain mandatory.
+- Next: qualify and install the response policy plus coupled job-ID/URL scope, then fresh preparation and the designated execution owner's approved first outcome. Source never submits; current accounts/submission switches remain off/cap 0. Public30 and audited accuracy/coverage work remain open as diagnostics, not prerequisites to that approved outcome.
