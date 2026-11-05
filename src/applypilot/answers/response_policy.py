@@ -7,7 +7,7 @@ readbacks, materials, identity, deduplication and receipt checks remain separate
 """
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field, is_dataclass
 from enum import Enum
 import hashlib
@@ -31,6 +31,25 @@ _PROTECTED = re.compile(
     r"medical|disability|disabled|race|ethnicity|gender|sex|age|veteran|citizenship|citizen|"
     r"visa|sponsorship|work authorization|criminal|conviction)\b", re.I,
 )
+
+
+def is_decline_option(value: Any) -> bool:
+    return (isinstance(value, str)
+            and " ".join(value.casefold().replace("\u2019", "'").split()) in _DECLINES)
+
+
+def _declined_value(field: Mapping[str, Any], value: Any) -> bool:
+    if is_decline_option(value):
+        return True
+    options = field.get("options")
+    label = field.get("option_label")
+    if (value is not True or field.get("control_type") != "radio" or not field.get("group_id")
+            or not isinstance(options, Sequence) or isinstance(options, str) or len(options) < 2
+            or any(not isinstance(option, str) or not option.strip() for option in options)
+            or not is_decline_option(label) or label not in options):
+        return False
+    normalized = [" ".join(option.casefold().split()) for option in options]
+    return len(set(normalized)) == len(options) and sum(is_decline_option(option) for option in options) == 1
 
 
 def _jsonable(value: Any) -> Any:
@@ -147,14 +166,14 @@ def authorize_response(field: Mapping[str, Any], *, policy: ResponsePolicy, prof
             return None
         purpose = " ".join(str(field.get(k, "")) for k in ("slot", "label"))
         if _PROTECTED.search(purpose) or slot.startswith(("contact.", "identity.", "eeo.")):
-            if (origin != "declined" or not isinstance(value, str)
-                    or " ".join(value.casefold().replace("\u2019", "'").split()) not in _DECLINES):
+            if origin != "declined" or not _declined_value(field, value):
                 return None
         binding = _job_binding(job)
         if not all(isinstance(binding[k], str) and binding[k].strip() for k in ("url", "employer", "title")):
             return None
         identity = {key: field.get(key) for key in ("field_id", "label", "selector", "frame_url", "slot", "required",
-                                                   "control_type", "group_id", "group_required")}
+                                                   "control_type", "group_id", "group_required", "options",
+                                                   "option_label", "option_value")}
         return {"schema_version": ANSWER_SCHEMA, "policy_sha256": policy.fingerprint,
                 "instruction_sha256": policy.instruction_sha256, "answer_bank_sha256": policy.answer_bank_sha256,
                 "profile_sha256": _digest(profile), "job_sha256": _digest(binding),

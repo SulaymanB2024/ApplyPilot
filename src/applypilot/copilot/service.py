@@ -613,6 +613,11 @@ class FormAssistant:
                     by_id[proposal.field_id], source_profile, asdict(plan.job),
                     instructions=instructions, all_fields=controls, today=date.today(),
                 )
+            if (answer is not None and answer.origin == "declined" and answer.value is False
+                    and field.control_type == "radio"):
+                resolved.append(replace(proposal, state="skipped", value=None, suggested_value=None, tier=0,
+                                        reason="another radio option is selected for offered non-disclosure"))
+                continue
             if (answer is not None and isinstance(answer.value, str)
                     and ((field.maxlength is not None and len(answer.value) > field.maxlength)
                          or violates_copy_rules(answer.value, profile.standing))):
