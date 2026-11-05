@@ -1,0 +1,229 @@
+{
+  "schema": "org-public-capture-inputs.v1",
+  "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+  "production_inputs": [
+    "groundwork/organizations/build.mjs",
+    "groundwork/organizations/edition.mjs",
+    "groundwork/organizations/configuration.mjs",
+    "groundwork/organizations/render.mjs",
+    "groundwork/organizations/search.mjs",
+    "groundwork/organizations/major-fit.mjs",
+    "groundwork/organizations/editorial.mjs",
+    "groundwork/organizations/catalog.json",
+    "groundwork/organizations/editorial.json",
+    "groundwork/organizations/style.css",
+    "groundwork/organizations/client.mjs",
+    "groundwork/scripts/lib/site-nav.mjs",
+    "groundwork/guides/ut-degree-programs.mjs"
+  ],
+  "bundle": {
+    "path": "organizations-a033bd11.tar.xz",
+    "bytes": 710556,
+    "sha256": "8f89da9ca315974c6fc88e2a62e766daf8a8fee2510ab081ff58f4c72a28d7bf"
+  },
+  "files": [
+    {
+      "path": "baseline/housing/fonts/plex-sans-400.woff2",
+      "bytes": 22588,
+      "sha256": "3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e",
+      "origin": {
+        "kind": "qualified-public-baseline",
+        "path": "housing/fonts/plex-sans-400.woff2"
+      }
+    },
+    {
+      "path": "baseline/housing/fonts/plex-sans-500.woff2",
+      "bytes": 24184,
+      "sha256": "0717336fb31fcdcde4b8deb3675bb4a0f7f6d484864afcd6751ac29975962203",
+      "origin": {
+        "kind": "qualified-public-baseline",
+        "path": "housing/fonts/plex-sans-500.woff2"
+      }
+    },
+    {
+      "path": "baseline/release.json",
+      "bytes": 400,
+      "sha256": "f75f8b14eee5c5f177528770bdff413f3a4c38913d0ad73855426bd0dcc81b9f",
+      "origin": {
+        "kind": "selected-qualified-public-asset-declarations",
+        "paths": [
+          "housing/fonts/plex-sans-400.woff2",
+          "housing/fonts/plex-sans-500.woff2",
+          "system/system.css",
+          "system/tokens.css"
+        ]
+      }
+    },
+    {
+      "path": "baseline/system/system.css",
+      "bytes": 11362,
+      "sha256": "a125e674ebab474b7250a9226db427e0a08330d9da776ab9e0984e3ab72ecdba",
+      "origin": {
+        "kind": "qualified-public-baseline",
+        "path": "system/system.css"
+      }
+    },
+    {
+      "path": "baseline/system/tokens.css",
+      "bytes": 1069,
+      "sha256": "d8032039b3fcb207fd765e9dbbf202f06be482a87880cc3a0886df4a45bb571c",
+      "origin": {
+        "kind": "qualified-public-baseline",
+        "path": "system/tokens.css"
+      }
+    },
+    {
+      "path": "groundwork/guides/ut-degree-programs.mjs",
+      "bytes": 26151,
+      "sha256": "814b32f6820301b67e1bc1f0b41e6f9902725223f2e5bf84960647dbfe4c31f2",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/guides/ut-degree-programs.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/build.mjs",
+      "bytes": 2931,
+      "sha256": "80ed157d3d220c8faf505dfc274e8ff98c6a6f9d71d38cfb3a45cd62b60a409c",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/build.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/catalog.json",
+      "bytes": 3145271,
+      "sha256": "d7a76259a5715095b0e3df1b6173aab90111eaa1dff51e89161c13243392e364",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/catalog.json"
+      }
+    },
+    {
+      "path": "groundwork/organizations/client.mjs",
+      "bytes": 5509,
+      "sha256": "a92b728a006148725f2cedf4e2b9606b3f7a232dfd9064943d615ef813a8e0d4",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/client.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/configuration.mjs",
+      "bytes": 3876,
+      "sha256": "95e86bdc45a83f774b505b455253c33b342c569676cf694b29d2cf49fa0d93ab",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/configuration.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/edition.mjs",
+      "bytes": 15142,
+      "sha256": "3ff3b0634f90aa3dba6097468ee9dc9041aeb472121dd3b8cc4a7f9614339d62",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/edition.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/editorial.json",
+      "bytes": 870283,
+      "sha256": "b2cb90999c828147c5e8704560e9cbeb1011825d2db130502bfce1d85c77384d",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/editorial.json"
+      }
+    },
+    {
+      "path": "groundwork/organizations/editorial.mjs",
+      "bytes": 2106,
+      "sha256": "a66b10514f443b307fd7186c83bdc09834ef9a118d9e34325766c4ed8f486627",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/editorial.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/major-fit.mjs",
+      "bytes": 48792,
+      "sha256": "328bd1c4eabf7f145e1a4034053956dde05fb14e3787f08c173e1d9a1e796593",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/major-fit.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/preview.mjs",
+      "bytes": 3566,
+      "sha256": "cd93bd2f3f4a0031e55161d5ad67b5601fde798fc58182680649ce4d55cd8d25",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/preview.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/qa-browser.mjs",
+      "bytes": 6783,
+      "sha256": "d966a454fbd162389ef4f5fa82eb037b270c80a576a9d79c85e4ad7a7031d1dc",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/qa-browser.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/render.mjs",
+      "bytes": 19661,
+      "sha256": "4ea521116fca402197a64797a3ee27933fd3293549a0957711760d2a2e0c1dc5",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/render.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/search.mjs",
+      "bytes": 4662,
+      "sha256": "4a18b792ae2238746392373c614ef55fdfcba5427e3b5c976f5bcca8a3e5a26f",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/search.mjs"
+      }
+    },
+    {
+      "path": "groundwork/organizations/style.css",
+      "bytes": 11993,
+      "sha256": "d4d19079ac030caadfc88dd92f00ae4cfa38756ab3235c7c6ce2e168b4674ad9",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/organizations/style.css"
+      }
+    },
+    {
+      "path": "groundwork/scripts/lib/site-nav.mjs",
+      "bytes": 6049,
+      "sha256": "93bd6e3eb547fa78565103c28b17b072a35607d0f435c198b4d938cb2fbc554a",
+      "origin": {
+        "kind": "git",
+        "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+        "path": "groundwork/scripts/lib/site-nav.mjs"
+      }
+    }
+  ],
+  "omissions": [
+    "Private app inputs, credentials, cache history, raw source-page archives, favicon"
+  ]
+}

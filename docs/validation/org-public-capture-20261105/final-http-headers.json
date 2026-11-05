@@ -1,0 +1,79 @@
+{
+  "schema": "org-capture-final-http-headers.v1",
+  "source": "a033bd1180966cd2981e76bd5c2d1d0d5f7bab77",
+  "configuration": {
+    "parent_sha256": "dbf4baa8b571d624ceb75f343f46a510c68a6d51d3c3b917167ce4df3084e221",
+    "produced_sha256": "be52c4c69be3f7ad2a9de8abcbaca0f6908e26ceb30532715b07c4dcda83d38e",
+    "helper_sha256": "95e86bdc45a83f774b505b455253c33b342c569676cf694b29d2cf49fa0d93ab",
+    "request": {
+      "host": "sulayman-bowles.tech",
+      "method": "GET"
+    },
+    "matched_rules": {
+      "/ut/organizations": [
+        "^(?:/(.*))$",
+        "^(?:/((?!housing/embed/).*))$",
+        "^/ut/organizations(?:/.*)?$"
+      ],
+      "/ut/organizations/asbmb": [
+        "^(?:/(.*))$",
+        "^(?:/((?!housing/embed/).*))$",
+        "^/ut/organizations(?:/.*)?$"
+      ]
+    }
+  },
+  "pages": {
+    "/ut/organizations": [
+      [
+        "X-Content-Type-Options",
+        "nosniff"
+      ],
+      [
+        "Referrer-Policy",
+        "strict-origin-when-cross-origin"
+      ],
+      [
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()"
+      ],
+      [
+        "Strict-Transport-Security",
+        "max-age=63072000"
+      ],
+      [
+        "Content-Security-Policy",
+        "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://se-images.campuslabs.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; upgrade-insecure-requests"
+      ],
+      [
+        "X-Frame-Options",
+        "DENY"
+      ]
+    ],
+    "/ut/organizations/asbmb": [
+      [
+        "X-Content-Type-Options",
+        "nosniff"
+      ],
+      [
+        "Referrer-Policy",
+        "strict-origin-when-cross-origin"
+      ],
+      [
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()"
+      ],
+      [
+        "Strict-Transport-Security",
+        "max-age=63072000"
+      ],
+      [
+        "Content-Security-Policy",
+        "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://se-images.campuslabs.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; upgrade-insecure-requests"
+      ],
+      [
+        "X-Frame-Options",
+        "DENY"
+      ]
+    ]
+  }
+}
