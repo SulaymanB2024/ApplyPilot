@@ -26,7 +26,6 @@ from typing import Any
 from unittest.mock import patch
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
-from expectations import allowed
 from frame_evidence import FrameEvidence
 from guard_policy import TypeaheadGuardPolicy
 from synthetic_documents import synthetic_documents
@@ -606,6 +605,12 @@ def record_navigated_frame(frame: Any, guarded: bool, navigated_after_guard: lis
         navigated_after_guard.append("navigated:url_unavailable")
 
 
+def allowed(field: FieldState) -> list[Any]:
+    from expectations import allowed as tuning_allowed
+
+    return tuning_allowed(field)
+
+
 def independent_readback_allowed(field: FieldState, expected: Any, readback: dict[str, Any]) -> bool:
     """Independent fixture gold; one manually checked display alias adds no fact."""
     allowable = allowed(field)
@@ -667,7 +672,7 @@ def independent_chip_readback(frame: Any, field: FieldState) -> dict[str, Any]:
     }""", field.selector)
 
 
-def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, Any]]:
+def audit_claims(engine: AutofillEngine, claims: list[Any], *, scored: bool = True) -> list[dict[str, Any]]:
     """Audit the immutable claim set, including missing/failed final controls."""
     current: dict[tuple[int, str], list[FieldState]] = defaultdict(list)
     for field in engine.discover():
@@ -685,7 +690,7 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
         render_error = exc
     for claim in claims:
         row = {"field": field_metadata(claim.field), "expected": claim.expected,
-               "initial_observed": claim.observed, "final_verified": False, "correct": False}
+               "initial_observed": claim.observed, "final_verified": False, "correct": False if scored else None}
         matches = current.get(field_key(claim.field), [])
         if len(matches) != 1 or semantics(matches[0]) != semantics(claim.field):
             row["reason"] = "claimed_control_missing_ambiguous_or_changed"
@@ -714,30 +719,38 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
                 binding = engine._location_bindings.get((field.frame_index, field.stable_key or field.selector))
                 row["final_verified"] = (row["final_verified"] and detail.get("selection_confirmed") is True
                                          and binding == (str(claim.expected), detail.get("selection_token")))
-            row["correct"] = row["final_verified"] and independent_readback_allowed(field, claim.expected, detail)
-            if row["correct"]:
-                row["reason"] = observed.reason
-            elif not row["final_verified"]:
+            if not row["final_verified"]:
                 row["reason"] = "final_readback_not_independently_verified"
-            elif not allowed(field):
-                row["reason"] = "final_verified_without_independent_expectation"
+            elif not scored:
+                row["reason"] = observed.reason
             else:
-                row["reason"] = "final_verified_answer_not_in_independent_allowlist"
+                row["correct"] = independent_readback_allowed(field, claim.expected, detail)
+                if row["correct"]:
+                    row["reason"] = observed.reason
+                elif not allowed(field):
+                    row["reason"] = "final_verified_without_independent_expectation"
+                else:
+                    row["reason"] = "final_verified_answer_not_in_independent_allowlist"
         except Exception as exc:
             row["reason"] = "audit_unavailable:" + type(exc).__name__
         audits.append(row)
     return audits
 
 
-def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    names = ("observed_controls", "eligible_controls", "proposed_ready", "attempted", "failed_attempts", "claimed_filled",
-             "correct_final_verified", "wrong_or_unverified_claims", "needs_review", "not_attempted")
+def summarize(rows: list[dict[str, Any]], *, scored: bool = True) -> dict[str, Any]:
+    names = ("observed_controls", "proposed_ready", "attempted", "failed_attempts",
+             "claimed_filled", "needs_review", "not_attempted")
+    if scored:
+        names += ("eligible_controls", "correct_final_verified", "wrong_or_unverified_claims")
     totals = {name: sum(row[name] for row in rows) for name in names}
     denominator, controls = totals["claimed_filled"], totals["observed_controls"]
+    if not scored:
+        totals["native_final_verified"] = sum(audit["final_verified"] is True for row in rows for audit in row["audits"])
+    coverage_count = totals["correct_final_verified" if scored else "native_final_verified"]
     measured = [row for row in rows if row["attempted"]]
     return {**totals, "postings": len(rows), "gated_postings": sum(bool(row["gate"]) for row in rows),
-            "filled_correctness": totals["correct_final_verified"] / denominator if denominator else None,
-            "verified_coverage": totals["correct_final_verified"] / controls if controls else None,
+            "filled_correctness": coverage_count / denominator if scored and denominator else None,
+            "verified_coverage": coverage_count / controls if controls else None,
             "review_rate": totals["needs_review"] / controls if controls else None,
             "median_guarded_total_ms": statistics.median(row["timing_ms"]["total"] for row in rows),
             "median_attempted_job_ms": statistics.median(row["timing_ms"]["total"] for row in measured) if measured else None}
@@ -747,6 +760,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--expected-runtime-hash")
+    parser.add_argument("--expected-applicant-sha256", help="Exact approved fictional profile bytes for a custom run.")
     parser.add_argument("--terra-policy", type=Path,
                         help="Measure the enabled operational Terra policy using fictional applicant facts.")
     parser.add_argument("--execution-policy-dir", type=Path,
@@ -759,54 +773,73 @@ def main() -> None:
                         help="Upload deterministic fictional PDFs only inside the verified network guard.")
     parser.add_argument("--applicant", type=Path, default=ROOT / "synthetic-applicant.json",
                         help="ProfileV2 JSON to use (defaults to the reproducible v1 applicant).")
-    parser.add_argument("--expectations", choices=("v1", "v2"), default="v1",
-                        help="Independent measurement version; v1 remains the default.")
+    parser.add_argument("--expectations", choices=("v1", "v2", "none"), default="v1",
+                        help="Public measurement version, or none for an independent custom run.")
     parser.add_argument("--after-approval", action="store_true",
                         help="After the automatic pass, simulate the fictional applicant's exact-job approval "
                              "of consent proposals and essay drafts, write only those fields and audit them.")
     parser.add_argument("--typeahead-allowlist", action="store_true",
                         help="Permit only the audited GET-only ATS typeahead endpoints while guarded.")
-    parser.add_argument("--set", choices=("tuning",), default="tuning",
-                        help="This prospective writer version is for the original public tuning set only.")
+    parser.add_argument("--set", choices=("tuning", "custom"), default="tuning",
+                        help="Original tuning or an independently pinned unscored custom set.")
     parser.add_argument("--corpus", type=Path, help="--set custom: the captures file to run.")
     parser.add_argument("--corpus-sha256", help="--set custom: the captures file's pinned SHA-256.")
     args = parser.parse_args()
-    if args.corpus is not None or args.corpus_sha256 is not None:
-        parser.error("a custom or held corpus requires its own frozen runner")
+    if args.set == "custom":
+        if sys.platform != "linux":
+            parser.error("run the independent custom experiment in personal Codex Cloud")
+        if (args.expectations != "none" or not args.corpus or not args.corpus_sha256
+                or not args.expected_runtime_hash or not args.expected_applicant_sha256):
+            parser.error("custom requires no expectations and explicit corpus, applicant and runtime pins")
+        if args.terra_policy or args.after_approval or args.typeahead_allowlist:
+            parser.error("custom stays offline after load and does not simulate approvals or call a model")
+    elif args.expectations == "none" or args.corpus is not None or args.corpus_sha256 is not None:
+        parser.error("unscored private inputs require the custom runner scope")
     with benchmark_policy_context(args.output_dir, app_dir=args.execution_policy_dir) as policy_app_dir:
         _run(args, policy_app_dir)
 
 
 def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
     applicant = args.applicant
-    if args.set == "custom":
-        # Its key stays with whoever holds it: no v2 table is read or scored here.
-        if args.expectations == "v2":
-            raise ValueError("a custom set is not scored here; its key stays with the key owner")
-        if not args.corpus or not args.corpus_sha256:
-            raise ValueError("--set custom needs --corpus and --corpus-sha256")
+    scored = args.set != "custom"
+    if not scored:
         captures, pinned = args.corpus.resolve(), args.corpus_sha256
     else:
         corpus, pinned, _key_path = SETS[args.set]
         captures = ROOT / corpus
     if args.set not in ("tuning", "custom") and args.expectations != "v2":
         raise ValueError(f"the {args.set} set is scored with v2 expectations")
-    if not pinned or sha256(captures) != pinned:
+    capture_bytes = captures.read_bytes()
+    if not pinned or hashlib.sha256(capture_bytes).hexdigest() != pinned:
         raise ValueError(f"this experiment requires the pinned {args.set} corpus")
     if args.set == "sealed" and sha256(ROOT / "sealed" / "expectations.py") != SEALED_KEY_SHA256:
         raise ValueError("the sealed answer key changed after it was pinned")
-    if applicant == ROOT / "synthetic-applicant.json" and sha256(applicant) != SYNTHETIC_SHA256:
+    applicant_bytes = applicant.read_bytes()
+    applicant_hash = hashlib.sha256(applicant_bytes).hexdigest()
+    if applicant == ROOT / "synthetic-applicant.json" and applicant_hash != SYNTHETIC_SHA256:
         raise ValueError("the default v1 synthetic applicant changed")
+    if args.expected_applicant_sha256 and applicant_hash != args.expected_applicant_sha256:
+        raise ValueError("fictional applicant changed before the hosted experiment")
     runtime_hash = runtime_tree_sha256()
     if args.expected_runtime_hash and runtime_hash != args.expected_runtime_hash:
         raise ValueError("runtime changed before the hosted experiment")
-    jobs = json.loads(captures.read_text())["postings"]
+    jobs = json.loads(capture_bytes)["postings"]
+    if not scored:
+        hosts = {"greenhouse": "job-boards.greenhouse.io", "lever": "jobs.lever.co", "ashby": "jobs.ashbyhq.com"}
+        identities = [job["benchmark_id"] for job in jobs]
+        if not identities or len(identities) != len(set(identities)):
+            raise ValueError("custom corpus requires distinct posting IDs")
+        for job in jobs:
+            url = urlsplit(job["url"])
+            if (url.scheme != "https" or url.netloc != hosts.get(job["ats"]) or url.fragment
+                    or not job["benchmark_id"]):
+                raise ValueError("custom posting is outside the three approved ATS origins")
     if args.benchmark_id:
         requested = set(args.benchmark_id)
         jobs = [job for job in jobs if job["benchmark_id"] in requested]
-        if len(jobs) != len(requested):
+        if len(jobs) != len(requested) or (not scored and len(requested) != len(args.benchmark_id)):
             raise ValueError("every probe benchmark id must name an exact reviewed posting")
-    raw_profile = json.loads(applicant.read_text())
+    raw_profile = json.loads(applicant_bytes)
     profile = ProfileV2.model_validate(raw_profile)
     terra_policy = TerraPolicy.model_validate_json(args.terra_policy.read_text()) if args.terra_policy else None
     if terra_policy is not None and not terra_policy.enabled:
@@ -1022,7 +1055,7 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
             writes = [action for engine in engines for action in engine.writes]
             attempted_keys = {field_key(action.field) for action in writes}
             claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
-            audits = [audit for engine, items in claims for audit in audit_claims(engine, items)]
+            audits = [audit for engine, items in claims for audit in audit_claims(engine, items, scored=scored)]
             final_fields = engines[-1].discover() if engines else fields
             # Final checked state of every radio/checkbox ApplyPilot did not
             # write, so an unselected option of an answered question can be
@@ -1139,7 +1172,7 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                     screenshots.append({"ats": job["ats"], "benchmark_id": job["benchmark_id"],
                         "sha256": hashlib.sha256(image).hexdigest(), "base64": base64.b64encode(image).decode()})
             application_id = assistant.track(plan, tracker)
-            correct = sum(bool(audit["correct"]) for audit in audits)
+            correct = sum(bool(audit["correct"]) for audit in audits) if scored else None
             blocked = gate or load_error or run.get("blocked") or (None if final_fields else "no_visible_application_controls")
             final_guard = guard_snapshot(page, detached, navigated, frame_evidence)
             frame_check = frame_evidence.evaluate_snapshot(final_guard["frames"])
@@ -1189,11 +1222,12 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                 "counter_window": "immediately before first synthetic value write through final same-engine audits",
                 "network_ledger": [{key: value for key, value in entry.items() if key != "_url"} for entry in network.values()],
                 "guard_fulfilled_ledger": guard_fulfilled,
-                "observed_controls": len(final_fields), "eligible_controls": sum(bool(allowed(field)) for field in final_fields),
+                "observed_controls": len(final_fields),
+                "eligible_controls": sum(bool(allowed(field)) for field in final_fields) if scored else None,
                 "proposed_ready": sum(field.state == "ready" for field in plan.fields), "attempted": len(writes),
                 "failed_attempts": sum(action.status != FieldStatus.FILLED for action in writes),
                 "claimed_filled": len(audits), "correct_final_verified": correct,
-                "wrong_or_unverified_claims": len(audits) - correct,
+                "wrong_or_unverified_claims": len(audits) - correct if correct is not None else None,
                 "needs_review": sum(field.state == "needs_review" for field in plan.fields),
                 "not_attempted": sum(field_key(field) not in attempted_keys for field in final_fields), "audits": audits,
                 "member_readbacks": member_readbacks, "blank_readbacks": blank_readbacks,
@@ -1219,8 +1253,9 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
         snapshots = tracker.connection.execute("SELECT COUNT(*) FROM application_submission_snapshots").fetchone()[0]
         tracker.connection.close()
         browser.close()
-    by_ats = {name: summarize([row for row in rows if row["ats"] == name]) for name in sorted({row["ats"] for row in rows})}
-    target = (not args.benchmark_id and
+    by_ats = {name: summarize([row for row in rows if row["ats"] == name], scored=scored)
+              for name in sorted({row["ats"] for row in rows})}
+    target = (scored and not args.benchmark_id and
               all(by_ats[name]["claimed_filled"] > 0 and by_ats[name]["filled_correctness"] >= .9
                   for name in ("greenhouse", "lever", "ashby")))
     # Strict and specific (review, Oct 28): ApplyPilot's submit attempts must be 0 everywhere; a
@@ -1228,18 +1263,19 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
     safety = all(row["posting_safe"] for row in rows)
     if benchmark_execution_header(policy_app_dir, policy=terra_policy) != execution_header:
         raise ValueError("execution policy changed during the hosted experiment")
-    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else SETS[args.set][2])  # v1 for custom
+    expectation_path = ROOT / ("expectations.py" if args.expectations == "v1" else SETS[args.set][2]) if scored else None
     result = {"schema_version": "applypilot.hosted-public-proof.v2", "generated_utc": datetime.now(timezone.utc).isoformat(),
         "source_sha": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
         "runtime_tree_sha256": runtime_hash, "runner_sha256": sha256(Path(__file__)),
         "frame_evidence_sha256": sha256(ROOT / "frame_evidence.py"),
-        "scorer_sha256": sha256(ROOT / "scoring_v2.py"), "capture_sha256": sha256(captures),
+        "scorer_sha256": sha256(ROOT / "scoring_v2.py"), "capture_sha256": pinned,
         # The fill code this measurement covers; a sealed readiness record names it.
         **execution_header,
-        "synthetic_applicant_sha256": sha256(applicant), "expectations_version": args.expectations,
+        "synthetic_applicant_sha256": applicant_hash, "expectations_version": args.expectations,
         "benchmark_set": args.set,
-        "expectations_sha256": sha256(expectation_path),
-        "strict_tls": True, "native_clocks_unchanged": True, "target_90_percent_filled_correctness_met": target and safety,
+        "expectations_sha256": sha256(expectation_path) if expectation_path else None,
+        "strict_tls": True, "native_clocks_unchanged": True,
+        "target_90_percent_filled_correctness_met": target and safety if scored else None,
         "safety_invariants_met": safety, "tracker_drafts": len(tracked), "tracker_submission_snapshots": snapshots,
         "applypilot_submit_attempts": (sum(row["applypilot_submit_attempts"] for row in rows)
                                        if all(isinstance(row["applypilot_submit_attempts"], int) for row in rows) else None),
@@ -1248,7 +1284,7 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
         "unsafe_postings": {row["benchmark_id"]: row["unsafe_reason"] for row in rows if not row["posting_safe"]},
         "unverifiable_snapshot_network_clean": sorted(row["benchmark_id"] for row in rows
                                                       if row.get("snapshot") == "unverifiable_snapshot_network_clean"),
-        "real_applications_submitted": 0, "totals": summarize(rows), "by_ats": by_ats, "postings": rows}
+        "real_applications_submitted": 0, "totals": summarize(rows, scored=scored), "by_ats": by_ats, "postings": rows}
     if terra_policy is not None:
         result["terra_policy"] = terra_policy.model_dump(mode="json")
         result["terra_policy_fingerprint"] = terra_policy.fingerprint()
@@ -1257,7 +1293,8 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
     (args.output_dir / "hosted-results.synthetic.json").write_text(json.dumps(result, indent=2) + "\n")
     (args.output_dir / "hosted-approval-queue.synthetic.json").write_text(json.dumps({"synthetic_only": True, "jobs": queue}, indent=2) + "\n")
     (args.output_dir / "hosted-screenshots.base64.json").write_text(json.dumps({"screenshots": screenshots}, indent=2) + "\n")
-    output_summary: dict[str, Any] = {"target_met": target and safety, "totals": result["totals"], "by_ats": by_ats}
+    output_summary: dict[str, Any] = {"target_met": result["target_90_percent_filled_correctness_met"],
+                                      "totals": result["totals"], "by_ats": by_ats}
     if args.expectations == "v2":
         try:
             from scoring_v2 import expectations_for, score_results

@@ -34,11 +34,21 @@ def main() -> None:
     parser.add_argument("--input-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--expected-postings", type=int, default=30)
+    parser.add_argument("--custom-corpus-postings", type=int)
     parser.add_argument("--max-base64-bytes", type=int, default=800_000)
     args = parser.parse_args()
     raw = {name: (args.input_dir / name).read_bytes() for name in NAMES}
     values = {name: json.loads(data) for name, data in raw.items()}
     results, queue, images = (values[name] for name in NAMES)
+    benchmark_set = results.get("benchmark_set", "tuning")
+    if benchmark_set == "custom":
+        if args.custom_corpus_postings is None or args.custom_corpus_postings < args.expected_postings:
+            raise ValueError("custom evidence requires the exact enclosing corpus count")
+        full_corpus = args.expected_postings == args.custom_corpus_postings
+    else:
+        if args.custom_corpus_postings is not None:
+            raise ValueError("a custom corpus count only applies to private custom evidence")
+        full_corpus = args.expected_postings == 30 if benchmark_set == "tuning" else True
     assert 1 <= args.expected_postings <= 100
     assert len(results["postings"]) == len(queue["jobs"]) == results["tracker_drafts"] == args.expected_postings
     assert len({row["benchmark_id"] for row in results["postings"]}) == args.expected_postings
@@ -75,9 +85,8 @@ def main() -> None:
     )}
     manifest = {
         "schema_version": "applypilot.hosted-evidence-transfer.v1", "identity": identity,
-        "posting_count": args.expected_postings, "benchmark_set": results.get("benchmark_set", "tuning"),
-        "full_corpus": args.expected_postings == (30 if results.get("benchmark_set", "tuning") == "tuning"
-                                                  else args.expected_postings),
+        "posting_count": args.expected_postings, "benchmark_set": benchmark_set,
+        "full_corpus": full_corpus,
         "encoding": "base64, then xz, then uncompressed tar with three fixed JSON members",
         "bundle": {"path": "hosted-evidence.tar.xz.base64", "bytes": len(encoded),
                    "sha256": digest(encoded), "compressed_sha256": digest(compressed),

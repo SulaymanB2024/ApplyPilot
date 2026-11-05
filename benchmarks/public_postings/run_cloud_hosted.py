@@ -25,7 +25,7 @@ from playwright.sync_api import Error, sync_playwright
 import run_hosted
 
 HERE = Path(__file__).resolve().parent
-FROZEN_RUNNER = "c950565d929f1adaafacc0c1b3c30d5fc277346aa6e9bd84d4c67b040495146d"
+FROZEN_RUNNER = "2c770acec0fc2efb709cfe1d85b6445a8cb13c6b7692c6e8b7d8d229b88c6e04"
 # The scorer the runner imports to score inside the VM; re-pinned and logged in sealed/PIN_LOG.md on every change.
 FROZEN_SCORER = "235c3c63db353408f26b097afcc9c10ce36d8da59d49b7e4c031a0049568ab0d"
 FROZEN_FRAME_EVIDENCE = "1a399755bb9a902a4e76f4d3cce2db27c5f9f374c1084b02c29b55542a2d167f"
@@ -143,18 +143,49 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--transfer-dir", type=Path, required=True)
     parser.add_argument("--expected-runtime-hash", required=True)
+    parser.add_argument("--expected-applicant-sha256")
     # Passed through unchanged to the frozen runner; all default to the v1 measurement.
     parser.add_argument("--applicant", type=Path)
     parser.add_argument("--terra-policy", type=Path)
     parser.add_argument("--execution-policy-dir", type=Path)
-    parser.add_argument("--expectations", choices=("v1", "v2"))
+    parser.add_argument("--expectations", choices=("v1", "v2", "none"))
     parser.add_argument("--synthetic-documents", action="store_true")
     parser.add_argument("--typeahead-allowlist", action="store_true")
     parser.add_argument("--after-approval", action="store_true")
     parser.add_argument("--benchmark-id", action="append", help="Probe only these reviewed postings.")
-    parser.add_argument("--set", choices=("tuning",), default="tuning")
+    parser.add_argument("--set", choices=("tuning", "custom"), default="tuning")
+    parser.add_argument("--corpus", type=Path)
+    parser.add_argument("--corpus-sha256")
     args = parser.parse_args()
+    require(sys.platform == "linux", "do not run this Cloud trust mirror on the Mac")
+    custom = args.set == "custom"
+    if custom:
+        require(args.expectations == "none" and args.corpus and args.corpus_sha256
+                and args.applicant and args.expected_applicant_sha256,
+                "custom requires a pinned private corpus, explicit fictional applicant and no key")
+        require(not (args.terra_policy or args.after_approval or args.typeahead_allowlist),
+                "custom stays offline after load and does not simulate approvals or call a model")
+        for path in (args.corpus, args.output_dir, args.transfer_dir):
+            absolute = path.resolve()
+            require(not any((parent / ".git").exists() for parent in (absolute, *absolute.parents)),
+                    "custom input and evidence paths must stay outside Git")
+        require(not args.transfer_dir.exists() and args.transfer_dir.resolve() != args.output_dir.resolve(),
+                "use a separate fresh private transfer directory")
+        private_corpus = args.corpus.read_bytes()
+        require(hashlib.sha256(private_corpus).hexdigest() == args.corpus_sha256, "custom corpus bytes changed")
+        corpus_count = len(json.loads(private_corpus)["postings"])
+        selected_count = len(args.benchmark_id) if args.benchmark_id else corpus_count
+        require(1 <= selected_count <= min(corpus_count, 100), "bind an explicit private shard of at most 100 postings")
+        require(not args.benchmark_id or len(set(args.benchmark_id)) == selected_count,
+                "the private shard must contain distinct posting IDs")
+        require(run_hosted.sha256(args.applicant) == args.expected_applicant_sha256, "fictional applicant bytes changed")
+        os.umask(0o077)
+    elif args.corpus or args.corpus_sha256 or args.expectations == "none":
+        parser.error("unscored private inputs require the custom runner scope")
     runner_options = [*(["--applicant", str(args.applicant)] if args.applicant else []),
+                      *(["--expected-applicant-sha256", args.expected_applicant_sha256]
+                        if args.expected_applicant_sha256 else []),
+                      *(["--corpus", str(args.corpus), "--corpus-sha256", args.corpus_sha256] if custom else []),
                       *(["--terra-policy", str(args.terra_policy)] if args.terra_policy else []),
                       *(["--execution-policy-dir", str(args.execution_policy_dir)] if args.execution_policy_dir else []),
                       *(["--expectations", args.expectations] if args.expectations else []),
@@ -163,7 +194,6 @@ def main() -> None:
                       *(["--after-approval"] if args.after_approval else []),
                       *[option for item in args.benchmark_id or () for option in ("--benchmark-id", item)],
                       "--set", args.set]
-    require(sys.platform == "linux", "do not run this Cloud trust mirror on the Mac")
     require(run_hosted.sha256(HERE / "run_hosted.py") == FROZEN_RUNNER, "frozen runner bytes changed")
     require(run_hosted.sha256(HERE / "scoring_v2.py") == FROZEN_SCORER, "frozen scorer bytes changed")
     require(run_hosted.sha256(HERE / "frame_evidence.py") == FROZEN_FRAME_EVIDENCE, "frozen frame observer bytes changed")
@@ -198,14 +228,21 @@ def main() -> None:
         result = subprocess.run([sys.executable, str(HERE / "run_hosted.py"), "--output-dir", str(args.output_dir),
                                  "--expected-runtime-hash", args.expected_runtime_hash, *runner_options], check=False)
         receipt["hosted_exit"] = result.returncode
-        corpus = HERE / ("captures.json" if args.set == "tuning" else f"{args.set}/captures.json")
-        expected = len(args.benchmark_id) if args.benchmark_id else len(json.loads(corpus.read_text())["postings"])
-        subprocess.run([sys.executable, str(HERE / "package_hosted.py"), "--input-dir", str(args.output_dir),
-                        "--output-dir", str(args.transfer_dir), "--expected-postings", str(expected)], check=True)
+        expected = selected_count if custom else len(args.benchmark_id or captures["postings"])
         data = json.loads((args.output_dir / "hosted-results.synthetic.json").read_text())
         receipt["target_met"] = data["target_90_percent_filled_correctness_met"]
         receipt["safety_invariants_met"] = data["safety_invariants_met"]
-        require(result.returncode == 0 and receipt["target_met"] is True and receipt["safety_invariants_met"] is True, "actual output retained; hosted acceptance failed")
+        if custom:
+            require(data["capture_sha256"] == args.corpus_sha256
+                    and data["synthetic_applicant_sha256"] == args.expected_applicant_sha256
+                    and data["expectations_version"] == "none" and data["expectations_sha256"] is None,
+                    "private prediction input or unscored output binding changed")
+        subprocess.run([sys.executable, str(HERE / "package_hosted.py"), "--input-dir", str(args.output_dir),
+                        "--output-dir", str(args.transfer_dir), "--expected-postings", str(expected),
+                        *(["--custom-corpus-postings", str(corpus_count)] if custom else [])], check=True)
+        target = None if custom else True
+        require(result.returncode == 0 and receipt["target_met"] is target and receipt["safety_invariants_met"] is True,
+                "actual output retained; hosted acceptance failed")
     except Exception as exc:
         receipt["failure"] = type(exc).__name__ + ": " + (str(exc).splitlines() or [""])[0][:1000]
         raise

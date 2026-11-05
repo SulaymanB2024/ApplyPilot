@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import ssl
 import subprocess
 import sys
@@ -52,6 +53,55 @@ def test_audit_reads_current_dom_with_same_engine(browser) -> None:
     assert audit["final_verified"] is False
     assert audit["correct"] is False
     context.close()
+
+
+def test_unscored_native_audit_keeps_the_readback_without_a_key(browser, monkeypatch) -> None:
+    page = browser.new_page()
+    page.set_content('<label for="name">First name</label><input id="name">')
+    engine = run_hosted.AutofillEngine(page, run_hosted.AutofillSettings(dry_run=False))
+    claim = engine._write(engine.discover()[0], "Morgan")
+    monkeypatch.setattr(run_hosted, "allowed", lambda field: pytest.fail("unscored read accessed a public key"))
+
+    audit = run_hosted.audit_claims(engine, [claim], scored=False)[0]
+
+    assert audit["final_verified"] is True
+    assert audit["final_readback"]["value"] == "Morgan"
+    assert audit["correct"] is None
+    stats = run_hosted.summarize([{"observed_controls": 2, "proposed_ready": 1, "attempted": 1,
+                                  "failed_attempts": 0, "claimed_filled": 1, "needs_review": 1, "not_attempted": 1,
+                                  "gate": None, "timing_ms": {"total": 1}, "audits": [audit]}], scored=False)
+    assert stats["native_final_verified"] == 1
+    assert stats["filled_correctness"] is None
+    assert stats["verified_coverage"] == 0.5
+    page.close()
+
+
+def test_custom_transfer_does_not_describe_a_shard_as_the_full_corpus(tmp_path) -> None:
+    folder = tmp_path / "in"
+    folder.mkdir()
+    output = tmp_path / "out"
+    pins = {key: "0" * 64 for key in ("source_sha", "runtime_tree_sha256", "runner_sha256", "capture_sha256",
+                                       "synthetic_applicant_sha256")}
+    results = {**pins, "benchmark_set": "custom", "expectations_sha256": None,
+               "postings": [{"benchmark_id": "invented"}], "tracker_drafts": 1,
+               "tracker_submission_snapshots": 0, "totals": {}, "by_ats": {},
+               "safety_invariants_met": True, "target_90_percent_filled_correctness_met": None}
+    values = {
+        "hosted-results.synthetic.json": results,
+        "hosted-approval-queue.synthetic.json": {"jobs": [{"submission_authorized": False}]},
+        "hosted-screenshots.base64.json": {"screenshots": []},
+    }
+    for name, value in values.items():
+        (folder / name).write_text(json.dumps(value))
+    command = [sys.executable, str(BENCHMARK / "package_hosted.py"), "--input-dir", str(folder),
+               "--output-dir", str(output), "--expected-postings", "1"]
+
+    missing = subprocess.run(command, capture_output=True, text=True)
+    assert missing.returncode != 0 and "exact enclosing corpus count" in missing.stderr
+    subprocess.run([*command, "--custom-corpus-postings", "2"], check=True, capture_output=True)
+    manifest = json.loads((output / "hosted-evidence.manifest.json").read_text())
+    assert manifest["full_corpus"] is False
+    assert manifest["target_met"] is None
 
 
 def test_audit_uses_guarded_native_render_once_when_application_scheduler_stops(browser) -> None:
