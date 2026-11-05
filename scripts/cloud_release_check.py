@@ -12,6 +12,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+HOSTED_PREFLIGHT = """
+from shutil import which
+
+for executable in ("certutil", "openssl"):
+    if not which(executable):
+        raise SystemExit(f"Missing {executable}; use --bootstrap with signed Ubuntu package sources.")
+"""
 PREFLIGHT = """
 from importlib import import_module
 from pathlib import Path
@@ -50,6 +57,7 @@ def cloud_runtime_supported():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bootstrap", action="store_true", help="Install test packages, Chromium and Linux libraries")
+    parser.add_argument("--hosted-public", action="store_true", help="Check TLS tools and use an explicit browser cache")
     parser.add_argument("--preflight-only", action="store_true", help="Check setup without running pytest")
     parser.add_argument("pytest_args", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
@@ -61,13 +69,22 @@ def main(argv=None):
         return 2
 
     env = validation_environment(os.environ)
+    if args.hosted_public and not Path(env.get("PLAYWRIGHT_BROWSERS_PATH", "")).is_absolute():
+        parser.error("--hosted-public requires an absolute PLAYWRIGHT_BROWSERS_PATH")
+
     stages = []
     if args.bootstrap:
         stages.extend([
             ("Project test dependencies", [sys.executable, "-m", "pip", "install", "--no-input", "-e", ".[dev]"]),
             ("Chromium and Linux libraries", [sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"]),
         ])
-    stages.append(("Import and browser preflight", [sys.executable, "-c", PREFLIGHT, str(ROOT)]))
+        if args.hosted_public:
+            apt_install = ["apt-get", "install", "-y", "--no-install-recommends", "libnss3-tools", "openssl"]
+            if os.geteuid() != 0:
+                apt_install = ["sudo", "-n", *apt_install]
+            stages.append(("Hosted TLS tools", apt_install))
+    preflight = HOSTED_PREFLIGHT + PREFLIGHT if args.hosted_public else PREFLIGHT
+    stages.append(("Import and browser preflight", [sys.executable, "-c", preflight, str(ROOT)]))
     if not args.preflight_only:
         stages.append(("Pytest", [sys.executable, "-m", "pytest", *(pytest_args or ["-q"])]))
 
