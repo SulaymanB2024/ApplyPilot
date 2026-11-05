@@ -89,3 +89,9 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - The resume binds the current effective application email, tenant, posting and original issued time. It preserves the existing signup/password and never changes the original applicant profile.
 - Two meaningful baseline restart failures are fixed. Initial runner/account regressions passed 115 tests; the final 21 composed restart/identity cases passed, including old-account versus application-email isolation and a consumed-timeout third cycle.
 - Account source changes await publisher qualification and installation. Mailbox credentials remain a one-time local setup; no new live coverage percentage or account completion is claimed.
+
+## Unchanged development comparison
+
+- [Coverage progress](validation/AUTONOMOUS_COVERAGE_PROGRESS.md): 538→540/744 planned-ready controls, 91 unresolved IDs/62 questions and two planned-ready pages in both modes. No native claims or completions added.
+- The old public key and inputs remain unchanged. Seven referral differences follow the newer first-eligible standing preference; no filler or key change was made to improve the score.
+- Missing captured menus and account gates remain the main measured gaps. Fresh native per-ATS qualification is still outstanding.
