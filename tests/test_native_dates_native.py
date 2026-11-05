@@ -1,0 +1,226 @@
+# Copyright (C) 2026 ApplyPilot contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Cloud-only native date fixtures. No employer, profile, provider or submission.
+
+For meaningful parent negatives, transplant this exact file to 73da514 and run
+test_owned_unknown_format_picker_write_and_final_proof and
+test_raw_iso_without_a_native_selection_cannot_be_verified. Both use only APIs
+already present in that parent; do not count a missing-helper import as proof.
+"""
+from dataclasses import asdict
+import sys
+
+import pytest
+
+from applypilot.autofill import AutofillEngine, AutofillSettings, FieldStatus
+
+_URL = "https://jobs.ashbyhq.com/fictional-native-dates/00000000-0000-4000-8000-000000000001/application"
+_HTML = "<!doctype html><html><body><main id='fixture'></main></body></html>"
+_SETUP = r"""
+({behavior = 'normal'}) => {
+  document.querySelector('#fixture').innerHTML = '<form id="application">' +
+    '<div class="section"><div id="owner" class="ashby-application-form-field-entry">' +
+    '<label>Approximately when would you look to start?<span>*</span></label>' +
+    '<div class="react-datepicker-wrapper"><div class="react-datepicker__input-container">' +
+    '<input id="start" name="start" class="ashby-application-form-input-date" type="text" required placeholder="Pick date...">' +
+    '</div></div></div><div id="foreign" class="ashby-application-form-field-entry">' +
+    '<label>Different question</label><input id="other"></div></div>' +
+    '<button type="submit">Submit</button></form>';
+  window.submitCount = 0; window.dayClicks = 0; window.rawInputs = 0;
+  const form = document.querySelector('form'), input = document.querySelector('#start');
+  const owner = document.querySelector('#owner');
+  let selected = null, month = 2026 * 12 + 10;
+  const months = 'January February March April May June July August September October November December'.split(' ');
+  const weekdays = 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+  const iso = value => value.toISOString().slice(0, 10);
+  const ordinal = day => day >= 11 && day <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[day % 10] || 'th');
+  const name = value => 'Choose ' + weekdays[value.getUTCDay()] + ', ' + months[value.getUTCMonth()] + ' ' +
+    value.getUTCDate() + ordinal(value.getUTCDate()) + ', ' + value.getUTCFullYear();
+  const close = () => document.querySelectorAll('.react-datepicker-popper').forEach(node => node.remove());
+  const render = () => {
+    close();
+    const popup = document.createElement('div'); popup.className = 'react-datepicker-popper';
+    const calendar = document.createElement('div'); calendar.className = 'react-datepicker ashby-application-form-input-date-popup';
+    popup.append(calendar);
+    for (const [direction, step] of [['previous', -1], ['next', 1]]) {
+      const button = document.createElement('button');
+      button.type = behavior === 'unsafe_nav' && direction === 'next' ? 'submit' : 'button';
+      button.className = 'react-datepicker__navigation react-datepicker__navigation--' + direction;
+      button.textContent = direction;
+      if (behavior === 'href_nav' && direction === 'next') button.setAttribute('href', '#unsafe');
+      button.onclick = () => { month += step * (behavior === 'month_jump' ? 2 : 1); render(); };
+      calendar.append(button);
+      if (behavior === 'ambiguous_nav' && direction === 'next') calendar.append(button.cloneNode(true));
+    }
+    const year = Math.floor(month / 12), index = month % 12;
+    const header = document.createElement('div'); header.className = 'react-datepicker__header';
+    header.textContent = months[index] + ' ' + year; calendar.append(header);
+    const days = document.createElement('div'); days.setAttribute('role', 'listbox');
+    days.setAttribute('aria-label', 'month  ' + year + '-' + String(index + 1).padStart(2, '0')); calendar.append(days);
+    const length = new Date(Date.UTC(year, index + 1, 0)).getUTCDate();
+    for (let number = 1; number <= length; number++) {
+      const value = new Date(Date.UTC(year, index, number));
+      const day = document.createElement('div'); day.className = 'react-datepicker__day';
+      day.setAttribute('role', 'option'); day.setAttribute('aria-label', name(value));
+      day.setAttribute('aria-selected', String(Boolean(selected && iso(selected) === iso(value))));
+      day.textContent = String(number); day.tabIndex = -1;
+      day.onclick = () => {
+        window.dayClicks++;
+        if (behavior === 'uncommitted') return;
+        selected = behavior === 'mismatched_selected' ? new Date(Date.UTC(year, index, number + 1)) : value;
+        input.value = String(index + 1).padStart(2, '0') + '/' + String(number).padStart(2, '0') + '/' + year;
+        if (behavior === 'detached_owner') owner.remove();
+        close();
+      };
+      days.append(day);
+      if (number === 5 && behavior === 'duplicate_day') days.append(day.cloneNode(true));
+      if (number === 5 && behavior === 'outside_day') {
+        const outside = day.cloneNode(true); outside.classList.add('react-datepicker__day--outside-month');
+        outside.setAttribute('aria-label', name(new Date(Date.UTC(year, index - 1, number))));
+        outside.setAttribute('aria-selected', 'false'); days.append(outside);
+      }
+    }
+    (behavior === 'foreign_popup' ? document.querySelector('#foreign') : owner).append(popup);
+  };
+  input.onclick = () => {
+    if (selected) month = selected.getUTCFullYear() * 12 + selected.getUTCMonth();
+    render();
+  };
+  input.onkeydown = event => { if (event.key === 'Escape') close(); };
+  input.oninput = () => { window.rawInputs++; input.value = ''; };
+  if (behavior === 'duplicate_input_id') input.parentElement.append(input.cloneNode(true));
+  form.onsubmit = event => { event.preventDefault(); window.submitCount++; };
+}
+"""
+
+
+@pytest.fixture
+def page(monkeypatch):
+    if sys.platform != "linux":
+        pytest.skip("Native date checks run only in Linux Codex Cloud")
+    from playwright.sync_api import sync_playwright
+
+    monkeypatch.setenv("PYTHON_KEYRING_BACKEND", "keyring.backends.fail.Keyring")
+    monkeypatch.delenv("APPLYPILOT_KEYCHAIN", raising=False)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
+        context = browser.new_context(service_workers="block", ignore_https_errors=False)
+        context.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=_HTML)
+                      if route.request.url == _URL else route.abort())
+        target = context.new_page()
+        target.goto(_URL)
+        yield target
+        context.close()
+        browser.close()
+
+
+def configured(page, behavior="normal"):
+    page.evaluate(_SETUP, {"behavior": behavior})
+    engine = AutofillEngine(page, AutofillSettings(dry_run=False, render_timeout_ms=250))
+    field = next(field for field in engine.discover() if field.control_id == "start")
+    return engine, field
+
+
+@pytest.mark.parametrize("target", ["2026-11-05", "2026-12-05", "2026-10-05"])
+def test_owned_unknown_format_picker_write_and_final_proof(page, target):
+    engine, field = configured(page)
+    assert field.date_format == "" and field.control_type == "text"
+    original_label = field.label
+    action = engine._write(field, target)
+    assert action.status == FieldStatus.FILLED and action.observed == target, action
+    assert field.label == original_label and field.date_format == ""
+    assert engine.verify(field, target).status == FieldStatus.FILLED
+    fresh = next(current for current in engine.discover() if current.control_id == "start")
+    assert engine.verify(fresh, target).status == FieldStatus.FILLED
+    assert page.locator('.react-datepicker-popper').count() == 0
+    assert page.evaluate('window.dayClicks') == 1
+    assert page.evaluate('window.rawInputs') == 0
+    assert page.evaluate('window.submitCount') == 0
+
+
+def test_raw_iso_without_a_native_selection_cannot_be_verified(page):
+    engine, field = configured(page)
+    page.locator('#start').evaluate("input => {input.value = '2026-11-05'; input.dataset.dateVerified = '2026-11-05';}")
+    assert engine.verify(field, '2026-11-05').status == FieldStatus.FAILED
+    assert page.evaluate('window.dayClicks') == 0
+
+
+@pytest.mark.parametrize("behavior,target", [
+    ("duplicate_day", "2026-11-05"), ("foreign_popup", "2026-11-05"),
+    ("duplicate_input_id", "2026-11-05"),
+    ("unsafe_nav", "2026-12-05"), ("href_nav", "2026-12-05"), ("ambiguous_nav", "2026-12-05"),
+    ("month_jump", "2026-12-05"), ("uncommitted", "2026-11-05"),
+    ("mismatched_selected", "2026-11-05"), ("detached_owner", "2026-11-05"),
+])
+def test_unowned_ambiguous_unsafe_or_uncommitted_picker_never_falls_back_to_text(page, behavior, target):
+    engine, field = configured(page, behavior)
+    action = engine._write(field, target)
+    assert action.status == FieldStatus.FAILED and action.observed is None, action
+    assert engine.verify(field, target).status == FieldStatus.FAILED
+    assert page.evaluate('window.rawInputs') == 0
+    assert page.evaluate('window.submitCount') == 0
+
+
+@pytest.mark.parametrize("change", ["input", "label", "owner", "reparent", "document"])
+def test_original_discovery_does_not_transfer_to_replaced_or_reparented_nodes(page, change):
+    engine, field = configured(page)
+    if change == "document":
+        page.reload()
+        page.evaluate(_SETUP, {})
+    elif change == "reparent":
+        page.locator('#start').evaluate("input => document.querySelector('#foreign').append(input)")
+    else:
+        selector = {'input': '#start', 'label': '#owner > label', 'owner': '#owner'}[change]
+        page.locator(selector).evaluate("node => node.replaceWith(node.cloneNode(true))")
+    assert engine._write(field, '2026-11-05').status == FieldStatus.FAILED
+    assert page.evaluate('window.dayClicks') == 0 and page.evaluate('window.submitCount') == 0
+
+
+def test_outside_month_duplicate_does_not_supply_the_target_day(page):
+    engine, field = configured(page, 'outside_day')
+    assert engine._write(field, '2026-11-05').status == FieldStatus.FILLED
+    assert page.evaluate('window.dayClicks') == 1
+
+
+def test_final_payload_requires_the_live_reopened_selected_day_and_exact_named_display(page):
+    from applypilot.autopilot import fill_guard
+    from applypilot.autopilot.submit import _payload_reason
+
+    engine, field = configured(page)
+    fill_guard.install(page)
+    assert engine._write(field, '2026-11-05').status == FieldStatus.FILLED
+    plan = {**asdict(field), 'state': 'ready', 'value': '2026-11-05'}
+    assert page.locator('#start').input_value() == '11/05/2026'
+    assert _payload_reason(page, page.main_frame, page.locator('#application'), [plan]) is None
+    page.locator('#start').evaluate("input => input.value = '2026-11-05'")
+    assert _payload_reason(page, page.main_frame, page.locator('#application'), [plan]) == 'payload_mismatch'
+
+
+@pytest.mark.parametrize("change", ["other_field", "new_picker", "replacement", "named_data"])
+def test_final_snapshot_rejects_changes_during_calendar_close_or_formdata(page, change):
+    from applypilot.autopilot import fill_guard
+    from applypilot.autopilot.submit import _payload_reason
+
+    engine, field = configured(page)
+    fill_guard.install(page)
+    assert engine._write(field, '2026-11-05').status == FieldStatus.FILLED
+    page.evaluate("""change => {
+      const date = document.querySelector('#start'), other = document.querySelector('#other');
+      other.value = 'original';
+      if (change === 'other_field' || change === 'new_picker') {
+        date.addEventListener('keydown', event => {
+          if (event.key !== 'Escape') return;
+          if (change === 'other_field') other.value = 'changed';
+          else other.classList.add('ashby-application-form-input-date');
+        });
+      } else {
+        date.form.addEventListener('formdata', event => {
+          if (change === 'replacement') date.replaceWith(date.cloneNode(true));
+          else event.formData.set(date.name, '2026-11-05');
+        }, {once: true});
+      }
+    }""", change)
+    other = {'selector': '#other', 'control_type': 'text', 'value': 'original', 'state': 'ready'}
+    plan = {**asdict(field), 'state': 'ready', 'value': '2026-11-05'}
+    assert _payload_reason(page, page.main_frame, page.locator('#application'), [other, plan]) == 'payload_mismatch'
+    assert page.evaluate('window.submitCount') == 0

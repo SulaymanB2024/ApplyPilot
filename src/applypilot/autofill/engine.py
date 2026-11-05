@@ -369,8 +369,10 @@ class AutofillEngine:
         self._frame_contexts: dict[int, Any] = {}
         self._application_scope: frozenset[tuple[int, str]] | None = None
         from applypilot.autofill.upload_controls import NativeUploadControls
+        from applypilot.autofill.native_dates import NativeDates
 
         self._upload_controls = NativeUploadControls()
+        self._native_dates = NativeDates(self)
 
     def discover(self) -> list[FieldState]:
         """Read the current DOM anew, including same-origin shadow roots and frames."""
@@ -409,6 +411,10 @@ class AutofillEngine:
                     discovered = self._upload_controls.discover(frame, index, discovered)
                 except Exception:  # noqa: BLE001 - an unverified upload surface cannot be called complete
                     self.discovery_errors.append(f"frame_{index}_native_upload_controls_unavailable")
+                try:
+                    self._native_dates.discover(frame, discovered)
+                except Exception:
+                    self.discovery_errors.append(f"frame_{index}_native_date_controls_unavailable")
             for field in discovered:
                 self._frame_bindings.bind(field, context)
                 # This widget display disappears when a chip commits; actual
@@ -472,6 +478,7 @@ class AutofillEngine:
     def _copy_field(self, field: FieldState, **changes: Any) -> FieldState:
         copied = replace(field, **changes)
         self._frame_bindings.inherit(field, copied)
+        self._native_dates.inherit(field, copied)
         return copied
 
     def same_context(self, original: FieldState, current: FieldState) -> bool:
@@ -599,9 +606,12 @@ class AutofillEngine:
                                    "ambiguous_application_surfaces" if not self._application_scope else "outside_application_surface",
                                    expected=value)
             adapter = adapter_for_url(frame.url)
+            if adapter is not None and adapter.gate(frame):
+                return FieldAction(field, FieldStatus.NEEDS_REVIEW, "account_or_challenge_gate", value)
+            native_date = self._native_dates.write(self, field, value)
+            if native_date is not None:
+                return native_date
             if adapter is not None:
-                if adapter.gate(frame):
-                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "account_or_challenge_gate", value)
                 action = adapter.write(self, field, value)
                 if action is not None:
                     return action
@@ -782,9 +792,12 @@ class AutofillEngine:
         try:
             frame = self._frame(field)
             adapter = adapter_for_url(frame.url)
+            if adapter is not None and adapter.gate(frame):
+                return FieldAction(field, FieldStatus.FAILED, "account_or_challenge_gate", expected)
+            native_date = self._native_dates.verify(self, field, expected)
+            if native_date is not None:
+                return native_date
             if adapter is not None:
-                if adapter.gate(frame):
-                    return FieldAction(field, FieldStatus.FAILED, "account_or_challenge_gate", expected)
                 if field.control_type.startswith("ats-") or field.control_type == "select-multiple":
                     return adapter.verify(self, field, expected)
             upload = self._upload_controls.verify(self, field, expected)

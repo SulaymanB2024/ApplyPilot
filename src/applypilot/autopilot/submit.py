@@ -26,6 +26,7 @@ from typing import Any, Mapping
 
 from applypilot.answers.narrative_controls import is_structured_choice_control
 from applypilot.autofill.challenge import challenge_shown
+from applypilot.autofill.native_dates import PAYLOAD_DATE_GUARD, prepare_payload_date
 from applypilot.autopilot import fill_guard, readiness
 
 _CONFIRMATION = re.compile(
@@ -359,13 +360,18 @@ _CONTAINS = """(root, selectors) => selectors.every(selector => {
 # What the form will send for each written control: its FormData entries (a
 # disabled or unnamed control sends nothing), hidden inputs beside a custom
 # dropdown, and the committed display a react-select style control shows.
-_PAYLOAD = """(form, fields) => {
+_PAYLOAD = """(form, fields) => {""" + PAYLOAD_DATE_GUARD + """
   const data = new FormData(form);
-  return fields.map(({selector, type}) => {
-    const el = document.querySelector(selector);
+  return fields.map(({selector, type, dateProof}) => {
+    const matches = [...document.querySelectorAll(selector)];
+    const el = matches[0];
     if (!el || !form.contains(el)) return {found: false};
-    const named = el.name && !el.disabled ? data.getAll(el.name).map(v => typeof v === 'string' ? v : v.name) : null;
+    const ownedDate = datePayload(form, matches, dateProof);
+    if (ownedDate === false) return {found: false};
+    const named = el.name && !el.disabled
+      ? data.getAll(el.name).map(v => typeof v === 'string' ? v : ownedDate ? null : v.name) : null;
     const out = {found: true, disabled: Boolean(el.disabled), name: el.name || '', sent: named};
+    if (ownedDate === true) return {...out, ownedDate, value: el.value, own: el.value};
     if (el.type === 'file') return {...out, files: Array.from(el.files || []).map(f => f.name)};
     if (el.type === 'checkbox' || el.type === 'radio') return {...out, checked: el.checked, own: el.value || 'on'};
     if (el.matches('.ashby-application-form-input-yesno')) {
@@ -434,6 +440,39 @@ def _payload_matches(field: Mapping[str, Any], sent: Mapping[str, Any]) -> bool:
     return named is None or value in named
 
 
+def _payload_reason(page: Any, frame: Any, form: Any, ready: list[Mapping[str, Any]]) -> str | None:
+    # Opening a calendar can blur or rerender other controls. Finish every
+    # live selection check before reading any outgoing field.
+    proofs, fields = [], []
+    for field in ready:
+        proof = prepare_payload_date(page, frame, field)
+        if proof is False:
+            return "payload_mismatch"
+        proofs.append(proof)
+        fields.append({"selector": str(field.get("selector", "")), "type": str(field.get("control_type", "")),
+                       "dateProof": proof.argument() if proof is not None else None})
+    if any(proof is not None for proof in proofs):
+        stopped = fill_guard.blocked_attempts(page)
+        if stopped is None:
+            return "fill_guard_unverified"
+        if stopped:
+            return "premature_submit_blocked"
+        if challenge_shown(page):
+            return "captcha_skipped"
+    try:
+        observed = form.evaluate(_PAYLOAD, fields)
+    except Exception:
+        return "payload_unreadable"
+    if not isinstance(observed, list) or len(observed) != len(ready):
+        return "payload_unreadable"
+    for field, sent, proof in zip(ready, observed, proofs):
+        if not isinstance(sent, Mapping):
+            return "payload_unreadable"
+        if not (proof.matches(sent) if proof is not None else _payload_matches(field, sent)):
+            return "payload_mismatch"
+    return None
+
+
 def _confirmation(page: Any, before_url: str, before_text: str) -> tuple[Any, Any]:
     """A confirmation phrase new since the click, or a confirmation URL; (None, None) while navigating."""
     try:
@@ -483,14 +522,9 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     except Exception:
         return SubmissionResult("waiting", "submit_control_outside_application")
 
-    try:
-        observed = form.first.evaluate(_PAYLOAD, [{"selector": str(field.get("selector", "")),
-                                                   "type": str(field.get("control_type", ""))} for field in ready])
-    except Exception:
-        return SubmissionResult("waiting", "payload_unreadable")
-    for field, sent in zip(ready, observed):
-        if not _payload_matches(field, sent):
-            return SubmissionResult("waiting", "payload_mismatch")
+    reason = _payload_reason(page, frame, form.first, ready)
+    if reason:
+        return SubmissionResult("waiting", reason)
 
     assert tracker is not None  # pre_submit_reason refuses a missing ledger
     tracker.record(job, status="submit_attempted", reason="clicking_final_submit")
