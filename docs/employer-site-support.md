@@ -1,7 +1,8 @@
 # Employer application coverage — November 4, 2026
 
-Owner: chat `01a1a81d`; source branch `codex/employer-site-support-20261104`, based on frozen `72a01cf`.
+Owner: chat `01a1a81d`; source branch `codex/upload-question-lifecycle-20261104`, frozen product cut `d171905`.
 Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualification `01a1a773` are separate.
+Installed release: [7aa03bc](https://github.com/SulaymanB2024/ApplyPilot/commit/7aa03bca6eb688ca17c6667cb658558833bca296). Latest actual preparation: eight processed, 86 verified fields, one verified-ready application, zero submissions.
 
 ## Accepted implementation
 
@@ -68,3 +69,16 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - The exact `d2941aa` parent plus only the new native test failed eight meaningful cases: six lost original upload slots, one nested Remove label polluted the filename, and the public Lever topology polluted the authored question. No setup failure was counted.
 - Followup `09cafee` preserves existing exact-context approved native status choices when typed status facts are absent; 76 focused pure tests passed, including the reproduced parent failure. Its focused Cloud check and failure-only upload diagnostics are pending.
 - Publisher181 retains installation ownership; account setup, actual readiness and the unchanged/fresh per-ATS qualification remain separate remaining gates. No 95% coverage result is claimed.
+
+## Shipped and prepared — November 5 UTC
+
+- Publisher181 shipped and installed [7aa03bc](https://github.com/SulaymanB2024/ApplyPilot/commit/7aa03bca6eb688ca17c6667cb658558833bca296), product-identical to qualified `d171905`: upload-question identity, retained histories, confirmed status mappings, exact approved-answer precedence and failure-only diagnostics.
+- [Final Cloud task](https://chatgpt.com/codex/tasks/task_e_6aebcb6c5750833387a7b647288cc167): 114 collected / 114 passed in 73.66 seconds; Python 3.11.15, Playwright 1.64.1, cryptography 50.0.2. Safeguarded native preflight, Ruff and diff checks passed.
+- Exact final command: `PYENV_VERSION=3.11.15 python3.11 scripts/cloud_release_check.py --bootstrap -- -q tests/test_known_status_choices.py tests/test_upload_failure_diagnostics.py tests/test_upload_diagnostics_native.py tests/test_required_upload_lifecycle.py tests/test_autopilot_packet_retention.py tests/test_audit_convergence_native.py tests/test_autopilot_flow.py::test_default_runner_completes_offline_application_and_preserves_receipt`.
+- All eight transplanted approved-choice cases failed semantically on exact parent `bce44eb`, with parent-only imports verified; no setup failures were counted. The prior upload/status component passed 216 checks, and the independently qualified IDL retirement passed 89.
+- Upload acceptance/read/discovery ASTs remained unchanged for the diagnostic followup. Installed editable imports, Crypto ABI, isolated CLI, source/policy pin matching and preserved prior sessions passed owner checks.
+- Actual admitted preparation `20261105T011307.209091Z` ended normally: 28 discovered, eight matched/processed/filled, 86 verified fields, one ready (SoloPulse), seven waiting, zero failed/submitted/uncertain; three Terra calls completed within the existing budgets.
+- Ops joined all eight immutable packets to this run's exact plan digests. All retain audit history and original claims; SoloPulse has no unresolved fields/holds and both native resume action and final audit passed. Six file-input action/final checks passed across Lever/Ashby; remaining XPENG/Viking types await triage.
+- Child/waiter/browser groups and task temporaries ended; both runtime leases are free. The one-cycle Mac grant ended and its slot returned to the coordinator.
+- Remaining: mailbox setup, unresolved personal/conditional/date/picker cases and unchanged/fresh per-ATS coverage/correctness qualification. The 95% target is unmeasured; account/submission flags remain off, daily cap zero and submission qualification separate.
+- Next: existing owners181/773 finalize the immutable candidate's ledger/isolation/benchmark gates; a single anonymous public Rundoo diagnostic proceeds independently. Root has not started any DEV2/scoring phase or changed the installed cut.
