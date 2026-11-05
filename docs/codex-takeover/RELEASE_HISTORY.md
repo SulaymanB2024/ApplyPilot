@@ -289,3 +289,10 @@ Current operation and recent results remain in [README.md](README.md).
 - Version 2 permits only the five UTM names and an exact Simplify/SimplifyJobs referral value; unknown, mixed, draft, application/applicant, token and malformed query parameters remain rejected. Hosts, job identities, counts, tiers, exclusions and all historical results remain unchanged.
 - Cloud `tests/test_unseen97_draw.py`: 48 passed, 0 failed; Ruff passed on script/tests. Owner review confirmed all previous assertions remain, with one new version assertion and new tracking/query regressions. Final local Ruff/diff passed; no browser or broader suite ran locally.
 - Publish the amendment before re-reading the fixed feeds for a new draw or beginning fresh captures, keys or predictions. The independent curator still has to supply complete exclusions; no 60-employer/300-claim or unseen accuracy claim is made.
+
+## 2026-11-04: Terra recovery and legacy consent preferences
+
+- The resolver can recover from temporary CLI failures, malformed output and missing batch answers within its existing call budget. Older cached infrastructure failures are retried; supported answers and genuine missing-fact abstentions remain cached. A retry discards output left by a previous failed process.
+- Legacy profile loading now preserves the applicant's explicit `standing` preferences. Missing choices remain unanswered and invalid fields fail validation; the planner's existing consent and certification checks still apply.
+- `pytest -q tests/test_terra_resolver_recovery.py tests/test_field_resolver.py tests/test_harness.py`: 77 passed. `pytest -q tests/test_legacy_standing_consents.py tests/test_standing_answers.py tests/test_profile_v2.py`: 19 passed. New regression cases reproduced 18 recovery failures and five legacy-choice failures before their fixes.
+- A fictional live `gpt-5.6-terra` CLI call recovered after an injected timeout in 11.62 seconds and returned the supported value within one call. Source publication and installed-runtime adoption remain with the existing publisher and operations owner.
