@@ -10,7 +10,7 @@ import pytest
 from applypilot.answers import grounded
 from applypilot.autofill import FieldAction, FieldState, FieldStatus
 from applypilot.autopilot.runner import AutopilotRunner
-from applypilot.autopilot.submit import _plan_reason
+from applypilot.autopilot.submit import _grounded_audit_matches, _plan_reason
 from applypilot.copilot import service as planning
 from applypilot.copilot.service import FieldProposal, FormAssistant, FormPlan, JobContext
 from applypilot.copilot.settings import CopilotSettings
@@ -64,6 +64,18 @@ def _name_audit(status=FieldStatus.FILLED):
     return asdict(FieldAction(field, status, "invented native readback", expected="Taylor", observed="Taylor"))
 
 
+def _ready_choice_and_audit(control_type, reason):
+    native = _timing_fields(control_type)[0]
+    value = True if control_type in {"checkbox", "radio"} else _WINDOWS[0]
+    label = f"{native.section_heading}: {native.label}" if native.section_heading else native.label
+    choice = replace(
+        _legacy_choices(control_type)[0], label=label, state="ready", value=value, reason=reason,
+        source_fact_ids=("start_date.earliest",), context_text=native.nearby_text,
+    )
+    audit = asdict(FieldAction(native, FieldStatus.FILLED, "invented native readback", expected=value, observed=value))
+    return choice, audit
+
+
 def _forbid_narrative(*_args, **_kwargs):
     raise AssertionError("a structured choice was routed to free-text narrative generation")
 
@@ -104,6 +116,28 @@ def test_historical_narrative_reason_does_not_make_native_choices_into_essays(co
 
     assert _plan_reason(plan, [_name_audit()]) is None
     assert all(field["state"] == "needs_review" and field["value"] is None for field in plan["fields"][1:])
+
+
+@pytest.mark.parametrize("control_type,facts_digest", [
+    ("checkbox", ""), ("radio", "b" * 64), ("select-one", "invalid-grounded-proof"),
+])
+def test_ready_historical_native_narrative_still_requires_grounded_proof(control_type, facts_digest):
+    choice, audit = _ready_choice_and_audit(control_type, "automatic narrative from confirmed source statements")
+    plan = _plan(choice)
+    plan["narrative_fact_digest"] = facts_digest
+    assert _grounded_audit_matches(plan["fields"][0], audit)
+
+    assert _plan_reason(plan, [audit], profile=ProfileV2(), job=_JOB, allow_grounded_narratives=True) == "new_essay"
+
+
+@pytest.mark.parametrize("control_type", ["checkbox", "radio", "select-one"])
+@pytest.mark.parametrize("reason", ["explicit reviewed profile value", "exact-context user-approved answer"])
+def test_verified_native_fact_and_answer_bank_choices_keep_their_approved_path(control_type, reason):
+    choice, audit = _ready_choice_and_audit(control_type, reason)
+    plan = _plan(choice)
+    assert _grounded_audit_matches(plan["fields"][0], audit)
+
+    assert _plan_reason(plan, [audit], profile=ProfileV2(), job=_JOB, allow_grounded_narratives=True) is None
 
 
 @pytest.mark.parametrize("control_type", [None, [], {}])

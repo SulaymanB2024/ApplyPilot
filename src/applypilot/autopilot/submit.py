@@ -215,12 +215,9 @@ def _plan_reason(
             return "new_essay"
         if "best-effort ai" in reason.casefold():
             return "best_effort_ai_field"
-        # Older plans can retain the broad narrative reason on a native choice.
-        # Its authored wording cannot make that control a free-text essay.
-        essay = not is_structured_choice_control(field.get("control_type", "")) and (
-            field.get("control_type") == "textarea" or "narrative" in reason.casefold()
-        )
-        if essay and state == "ready" and reason not in _APPROVED_TEXT:
+        control_type = field.get("control_type", "")
+        narrative = control_type == "textarea" or "narrative" in reason.casefold()
+        if narrative and state == "ready" and reason not in _APPROVED_TEXT:
             from applypilot.answers.grounded import validate_grounded_narrative
 
             matches = audited.get(field["field_id"], ())
@@ -231,7 +228,10 @@ def _plan_reason(
                         facts_digest=plan.get("narrative_fact_digest", ""), enabled=allow_grounded_narratives,
                     )):
                 return "new_essay"
-        if essay and state == "needs_review" and not _CONDITIONAL.search(str(field.get("label", ""))):
+        # An unanswered native choice is not a free-text essay. A READY field
+        # with a narrative reason still requires all original grounding above.
+        if (narrative and state == "needs_review" and not is_structured_choice_control(control_type)
+                and not _CONDITIONAL.search(str(field.get("label", "")))):
             # An optional essay with no approved template is the applicant's
             # to write; a conditional follow-up ("If yes, explain") stays empty.
             return "unanswered_essay"
