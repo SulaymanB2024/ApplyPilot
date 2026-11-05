@@ -1,0 +1,212 @@
+{
+  "schema_version": "applypilot.public-benchmark.v1",
+  "postings": [
+    {
+      "benchmark_id": "d2c-l01",
+      "ats": "lever",
+      "employer": "Penta Group",
+      "title": "Ads Campaign Coordinator",
+      "url": "https://jobs.lever.co/pentagrp/96bb5c0c-253b-4826-a172-d410de7864e7/apply",
+      "location": "Remote",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l02",
+      "ats": "lever",
+      "employer": "Penta Group",
+      "title": "Insights & Monitoring Analyst",
+      "url": "https://jobs.lever.co/pentagrp/f96b648b-a4ae-4f1a-a9e0-58d38859b00c/apply",
+      "location": "Washington, D.C., New York City, and San Francisco",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l03",
+      "ats": "lever",
+      "employer": "Humble Robotics",
+      "title": "Electrical Engineer, 2027 Internship",
+      "url": "https://jobs.lever.co/humble-robotics/b9822bf4-c77c-42ea-a19f-1280ec3ab763/apply",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l04",
+      "ats": "lever",
+      "employer": "Humble Robotics",
+      "title": "Embedded Software Engineer, 2027 Internship",
+      "url": "https://jobs.lever.co/humble-robotics/8d1fb5d7-9b07-4fac-8c39-e395dca7f2b3/apply",
+      "location": "San Francisco",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l05",
+      "ats": "lever",
+      "employer": "Energy and Environmental Economics",
+      "title": "2027 Consulting Internship",
+      "url": "https://jobs.lever.co/ethree/4e029b3e-2c44-4f90-a04c-3980f4dedd57/apply",
+      "location": "San Francisco, CA",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l06",
+      "ats": "lever",
+      "employer": "Global Strategy Group",
+      "title": "Associate, Research- Public Affairs",
+      "url": "https://jobs.lever.co/globalstrategygroup/b844fa9c-5e6f-44d5-ae8d-ee936c650de4/apply",
+      "location": "Washington, DC or NYC",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l07",
+      "ats": "lever",
+      "employer": "Global Strategy Group",
+      "title": "Spring 2027, Intern- Communications &  Public Affairs",
+      "url": "https://jobs.lever.co/globalstrategygroup/ae9fd67b-1b48-4020-b7f8-0cf9c5662935/apply",
+      "location": "Washington, DC",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l08",
+      "ats": "lever",
+      "employer": "Gopuff",
+      "title": "Digital Merchandising Coordinator",
+      "url": "https://jobs.lever.co/gopuff/3e0f9e6f-90c0-46d4-a528-8d91dea73995/apply",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l09",
+      "ats": "lever",
+      "employer": "Gopuff",
+      "title": "Founder's Associate",
+      "url": "https://jobs.lever.co/gopuff/f1b52859-128d-4078-961e-282b01b42b15/apply",
+      "location": "Miami, FL",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l10",
+      "ats": "lever",
+      "employer": "CrossCountry Consulting",
+      "title": "Forward Deployed Software Engineer (Recent Graduate) - Chicago",
+      "url": "https://jobs.lever.co/crosscountry-consulting/10ecb553-0393-4e7b-af5a-88a1947a0769/apply",
+      "location": "Chicago, IL",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l11",
+      "ats": "lever",
+      "employer": "CrossCountry Consulting",
+      "title": "Forward Deployed Software Engineer (Recent Graduate) - DC Metro",
+      "url": "https://jobs.lever.co/crosscountry-consulting/eb6ab6cf-6f93-486f-b4bf-6137bc67feb7/apply",
+      "location": "McLean, VA",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l12",
+      "ats": "lever",
+      "employer": "Simulmedia",
+      "title": "AI Product Specialist",
+      "url": "https://jobs.lever.co/simulmedia/774e8abb-48b9-4f6a-a6b5-359234afcbba/apply",
+      "location": "New York, New York",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l13",
+      "ats": "lever",
+      "employer": "Simulmedia",
+      "title": "Operation Analyst",
+      "url": "https://jobs.lever.co/simulmedia/9a8cbd9b-4e43-49ef-a77a-e6909f75ea75/apply",
+      "location": "New York, New York",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l14",
+      "ats": "lever",
+      "employer": "Callan",
+      "title": "Client Report Services - Performance Analyst",
+      "url": "https://jobs.lever.co/callan/a56cc421-3784-4bff-922a-3d72dcb22465/apply",
+      "location": "Portland, OR, or Chicago, IL",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l15",
+      "ats": "lever",
+      "employer": "Vitana Pediatric & Orthodontic Partners",
+      "title": "Data Analyst",
+      "url": "https://jobs.lever.co/vitana-pediatric/80e4fc09-ab97-4a21-ba8e-9e41ff17d25e/apply",
+      "location": "Plantation, FL",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l16",
+      "ats": "lever",
+      "employer": "The Battery Network",
+      "title": "Marketing Coordinator",
+      "url": "https://jobs.lever.co/The-Battery-Network/1cea5d8e-6a36-4479-aec2-03e9a5fdf574/apply",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T14:12:20.978608Z"
+    },
+    {
+      "benchmark_id": "d2c-l17",
+      "ats": "lever",
+      "employer": "N1 Health",
+      "title": "Associate Data Ops Engineer",
+      "url": "https://jobs.lever.co/algorex/cf93bbb8-6b46-430b-8554-6fab5aa8e719/apply",
+      "location": "Boston, MA",
+      "retrieved_utc": "2026-10-30T14:23:01.198616Z"
+    },
+    {
+      "benchmark_id": "d2c-l18",
+      "ats": "lever",
+      "employer": "Revenue Analytics",
+      "title": "Data Scientist",
+      "url": "https://jobs.lever.co/revenueanalytics/d1d069f6-be13-431b-94c9-626f5bed83c6/apply",
+      "location": "Atlanta, GA (Open Remote - Eastern Time Zone)",
+      "retrieved_utc": "2026-10-30T14:23:01.198616Z"
+    },
+    {
+      "benchmark_id": "d2c-l19",
+      "ats": "lever",
+      "employer": "Intersect",
+      "title": "Asset Management - Commercial Analyst",
+      "url": "https://jobs.lever.co/intersect/83ec7386-21c5-450d-8091-954f93cb703e/apply",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T14:23:01.198616Z"
+    },
+    {
+      "benchmark_id": "d2c-l20",
+      "ats": "lever",
+      "employer": "Intersect",
+      "title": "Associate Project Manager - Data Centers and Natural Gas Power Plants",
+      "url": "https://jobs.lever.co/intersect/d70e728c-f3c6-4e6b-9524-3de3f4c623e9/apply",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T14:23:01.198616Z"
+    },
+    {
+      "benchmark_id": "d2c-l21",
+      "ats": "lever",
+      "employer": "CesiumAstro",
+      "title": "Summer 2027 - Embedded Software Engineering Internship",
+      "url": "https://jobs.lever.co/CesiumAstro/96e97f22-a5b2-4e95-af84-b4f765343663/apply",
+      "location": "Westminster, CO",
+      "retrieved_utc": "2026-10-30T14:23:58.230791Z"
+    },
+    {
+      "benchmark_id": "d2c-l22",
+      "ats": "lever",
+      "employer": "CesiumAstro",
+      "title": "Summer 2027 - Embedded Software Engineering Internship",
+      "url": "https://jobs.lever.co/CesiumAstro/d25bf640-2b2b-48d6-ab79-8a06b246caaa/apply",
+      "location": "Austin, TX",
+      "retrieved_utc": "2026-10-30T14:23:58.230791Z"
+    },
+    {
+      "benchmark_id": "d2c-l23",
+      "ats": "lever",
+      "employer": "PointClickCare",
+      "title": "Solutions Analyst (Acute and Payer-General Support)",
+      "url": "https://jobs.lever.co/pointclickcare/1fe34f68-4df8-4709-b387-e15f80ab0f2c/apply",
+      "location": "Remote, USA",
+      "retrieved_utc": "2026-10-30T14:24:29.395925Z"
+    }
+  ]
+}

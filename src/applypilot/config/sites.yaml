@@ -1,0 +1,334 @@
+# Direct career site registry for ApplyPilot
+# Users can add their own sites following this pattern.
+# Use {location_encoded} placeholder for location (URL-encoded).
+# Use {query_encoded} placeholder for search terms (URL-encoded).
+
+# ── Manual-Only ATS Domains ──────────────────────────────────────────────
+# These ATS platforms have unsolvable CAPTCHAs. Jobs routing through them
+# are flagged as "manual" during apply — bot skips, user applies by hand.
+manual_ats:
+  - "ibegin.tcsapps.com"       # TCS iBegin — unsolvable CAPTCHA every time
+
+# ── Blocked sites — too problematic for automation ───────────────────────
+blocked:
+  sites:
+    - "glassdoor"
+    - "google"
+    - "accenture"
+    - "AccentureCareers"
+    - "Workopolis"
+  url_patterns:
+    - "%glassdoor%"
+    - "%google.com/about/careers%"
+    - "%google.jobs%"
+    - "%accenture%"
+    - "%workopolis.com/out%"
+
+# ── Blocked SSO domains — cannot authenticate through these ──────────────
+blocked_sso:
+  - "accounts.google.com"
+  - "login.microsoftonline.com"
+  - "okta.com"
+  - "auth0.com"
+  - "sso.cisco.com"
+
+# ── Base URLs for URL resolution ─────────────────────────────────────────
+# Used by detail enrichment to resolve relative URLs scraped from sites.
+# Sites not listed here (or with null) cannot have relative URLs resolved.
+base_urls:
+  "Job Bank Canada": "https://www.jobbank.gc.ca"
+  "CareerJet Canada": "https://www.careerjet.ca"
+  "BuiltIn Remote": "https://builtin.com"
+  "Hacker News Jobs": "https://news.ycombinator.com/"
+  "RemoteOK": null
+  "WelcomeToTheJungle": null
+  "Workopolis": "https://www.workopolis.com"
+  "WeWorkRemotely": "https://weworkremotely.com"
+  "Startup.jobs": "https://startup.jobs"
+  "Nodesk": "https://nodesk.co"
+  "Talent.com": "https://www.talent.com"
+  "JustRemote": "https://justremote.co"
+  "Arc.dev": "https://arc.dev"
+  "Himalayas": "https://himalayas.app"
+  "Techstars Jobs": "https://www.techstars.com"
+  "Randstad Canada": "https://www.randstad.ca/jobs/search/"
+  "Runway": "https://app.joinrunway.io"
+
+sites:
+  # ── Direct employer / ATS-native sources ─────────────────────────────
+  # These are preferred when searches.yaml sets discovery_mode: direct_sources.
+  - name: "Anthropic Greenhouse"
+    company: "Anthropic"
+    url: "https://job-boards.greenhouse.io/anthropic"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  # Linked by https://www.xpeng.com/dk/join-us (verified 2026-11-04).
+  - name: "XPENG Greenhouse"
+    company: "XPENG"
+    url: "https://job-boards.greenhouse.io/xpengmotors/jobs/8819001002"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "OpenAI Ashby"
+    company: "OpenAI"
+    url: "https://jobs.ashbyhq.com/openai"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "Runway Careers"
+    company: "Runway"
+    url: "https://runway.com/careers"
+    type: static
+    source_kind: employer_careers
+    direct_source: true
+
+  - name: "Scale AI Greenhouse"
+    company: "Scale AI"
+    url: "https://job-boards.greenhouse.io/scaleai"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "AccuWeather Greenhouse"
+    company: "AccuWeather"
+    url: "https://job-boards.greenhouse.io/accuweather"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "Renesas SmartRecruiters"
+    company: "Renesas Electronics"
+    url: "https://jobs.smartrecruiters.com/RenesasElectronics"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "Stripe University Careers"
+    company: "Stripe"
+    url: "https://stripe.com/jobs/university"
+    type: static
+    source_kind: employer_careers
+    direct_source: true
+
+  # Explicit aliases cover official brand domains/ATS tenants whose label is not the
+  # normalized company name. Exact company-matching employer domains do not need an entry.
+  - name: "BNP Paribas Careers"
+    company: "BNP Paribas"
+    url: "https://group.bnpparibas"
+    type: static
+    source_kind: employer_careers
+    direct_source: true
+
+  - name: "BNP Paribas BWelcome ATS"
+    company: "BNP Paribas"
+    url: "https://bwelcome.hr.bnpparibas"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "JPMorganChase Careers"
+    company: "JPMorganChase"
+    url: "https://careers.jpmorgan.com"
+    type: static
+    source_kind: employer_careers
+    direct_source: true
+
+  - name: "JPMorganChase Oracle Careers"
+    company: "JPMorganChase"
+    url: "https://jpmc.fa.oraclecloud.com"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "M&T Bank Workday"
+    company: "M&T Bank"
+    url: "https://mtb.wd5.myworkdayjobs.com"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "Corient Workday"
+    company: "Corient"
+    url: "https://ci.wd3.myworkdayjobs.com"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "Bessemer Venture Partners Greenhouse"
+    company: "Bessemer Venture Partners"
+    url: "https://job-boards.greenhouse.io/bvpanalyst"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "Walleye Capital Greenhouse"
+    company: "Walleye Capital"
+    url: "https://job-boards.greenhouse.io/walleyecapital-external-students"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "Wells Fargo Careers"
+    company: "Wells Fargo"
+    url: "https://www.wellsfargojobs.com"
+    type: static
+    source_kind: employer_careers
+    direct_source: true
+
+  - name: "Capital One Careers"
+    company: "Capital One"
+    url: "https://www.capitalonecareers.com"
+    type: static
+    source_kind: employer_careers
+    direct_source: true
+
+  - name: "Simon-Kucher Cornerstone ATS"
+    company: "Simon-Kucher"
+    url: "https://simon-kucher.csod.com/ux/ats/careersite/6"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  - name: "FMI Capital Advisors BambooHR"
+    company: "FMI Capital Advisors"
+    url: "https://fmicorp.bamboohr.com/careers"
+    type: static
+    source_kind: direct_ats
+    direct_source: true
+
+  # ── Searchable sites (URL includes query + location params) ──────────
+  # Canada-specific
+  - name: "Eluta"
+    url: "https://www.eluta.ca/search?q={query_encoded}&l={location_encoded}"
+    type: search
+
+  - name: "Talent.com"
+    url: "https://www.talent.com/jobs?k={query_encoded}&l={location_encoded}"
+    type: search
+
+  - name: "Randstad Canada"
+    url: "https://www.randstad.ca/jobs/?keywords={query_encoded}&location={location_encoded}"
+    type: search
+
+  - name: "CareerJet Canada"
+    url: "https://www.careerjet.ca/search/jobs?s={query_encoded}&l={location_encoded}"
+    type: search
+
+  - name: "Job Bank Canada"
+    url: "https://www.jobbank.gc.ca/jobsearch/jobsearch?searchstring={query_encoded}&locationstring={location_encoded}&fage=2&sort=D"
+    type: search
+
+  # General tech (with search)
+  - name: "Dice"
+    url: "https://www.dice.com/jobs?q={query_encoded}&location=Remote&pageSize=100"
+    type: search
+
+  - name: "SimplyHired"
+    url: "https://www.simplyhired.com/search?q={query_encoded}&l={location_encoded}"
+    type: search
+
+  - name: "PowerToFly"
+    url: "https://powertofly.com/jobs/?keywords={query_encoded}&remote=true"
+    type: search
+
+  - name: "Techstars Jobs"
+    url: "https://jobs.techstars.com/jobs?keywords={query_encoded}"
+    type: search
+
+  - name: "Startup.jobs"
+    url: "https://startup.jobs/?q={query_encoded}&remote=true"
+    type: search
+
+  - name: "WelcomeToTheJungle"
+    url: "https://www.welcometothejungle.com/en/jobs?query={query_encoded}&refinementList%5Bremote%5D%5B%5D=fulltime"
+    type: search
+
+  # ── Static sites (no query params, scraped once) ─────────────────────
+  # Early-career / fresh-role aggregators
+  - name: "Runway"
+    url: "https://app.joinrunway.io/explore"
+    type: static
+    source_kind: account_backed_recruiter
+    direct_source: true
+
+  # Remote-first boards
+  - name: "RemoteOK"
+    url: "https://remoteok.com/remote-dev-jobs"
+    type: static
+
+  - name: "WeWorkRemotely"
+    url: "https://weworkremotely.com/categories/remote-programming-jobs"
+    type: static
+
+  - name: "Remotive"
+    url: "https://remotive.com/remote-jobs/software-dev"
+    type: static
+
+  - name: "JustRemote"
+    url: "https://justremote.co/remote-developer-jobs"
+    type: static
+
+  - name: "Himalayas"
+    url: "https://himalayas.app/jobs/developer"
+    type: static
+
+  - name: "Working Nomads"
+    url: "https://www.workingnomads.com/jobs?category=development"
+    type: static
+
+  - name: "Remote.co"
+    url: "https://remote.co/remote-jobs/developer/"
+    type: static
+
+  - name: "Nodesk"
+    url: "https://nodesk.co/remote-jobs/"
+    type: static
+
+  - name: "DynamiteJobs"
+    url: "https://dynamitejobs.com/category/remote-development-jobs"
+    type: static
+
+  - name: "4DayWeek"
+    url: "https://4dayweek.io/remote-jobs/software-engineer"
+    type: static
+
+  # General tech (no search param)
+  - name: "Hacker News Jobs"
+    url: "https://news.ycombinator.com/jobs"
+    type: static
+
+  - name: "BuiltIn Remote"
+    url: "https://builtin.com/jobs/remote/dev-engineering"
+    type: static
+
+  - name: "Wellfound"
+    url: "https://wellfound.com/role/l/software-engineer/canada"
+    type: static
+
+  - name: "Arc.dev"
+    url: "https://arc.dev/remote-jobs/developer"
+    type: static
+
+  - name: "Jobgether"
+    url: "https://jobgether.com/remote-jobs/software-engineer"
+    type: static
+
+  - name: "TopStartups"
+    url: "https://topstartups.io/jobs/?job_location=Remote"
+    type: static
+
+  - name: "Jobspresso"
+    url: "https://jobspresso.co/remote-work/remote-software-development/"
+    type: static
+
+  - name: "FlexJobs"
+    url: "https://www.flexjobs.com/remote-jobs/computer-it"
+    type: static
+
+  - name: "Otta"
+    url: "https://otta.com/jobs/all?title=software+engineer&remote=true"
+    type: search

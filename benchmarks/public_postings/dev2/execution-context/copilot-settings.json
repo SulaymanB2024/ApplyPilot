@@ -1,0 +1,16 @@
+{
+  "application_email": "",
+  "auto_continue": false,
+  "auto_submit": false,
+  "automatic_employer_accounts": false,
+  "automatic_grounded_narratives": true,
+  "best_effort_ai_answers": false,
+  "continuous_fill": false,
+  "daily_submit_cap": 0,
+  "excluded_categories": [],
+  "excluded_fields": [],
+  "hide_drafts": false,
+  "resume_filename_style": "profile",
+  "tailor_resume": true,
+  "use_application_email": false
+}

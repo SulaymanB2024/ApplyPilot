@@ -1,0 +1,436 @@
+{
+  "schema_version": 1,
+  "name": "workable",
+  "site_match": {
+    "hosts": [
+      "apply.workable.com",
+      "workable.com"
+    ],
+    "path_patterns": [
+      "/[^/]+/j/[A-Z0-9-]+(?:/|$)",
+      "/[^/]+/jobs/[0-9]+"
+    ]
+  },
+  "controls": [
+    {
+      "name": "first_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "#wk-first-name",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[autocomplete='given-name']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.first_name",
+      "sensitive": false
+    },
+    {
+      "name": "last_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "#wk-last-name",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[autocomplete='family-name']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.last_name",
+      "sensitive": false
+    },
+    {
+      "name": "email",
+      "kind": "email",
+      "selectors": [
+        {
+          "css": "#wk-email",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[type='email']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.email",
+      "sensitive": false
+    },
+    {
+      "name": "phone",
+      "kind": "tel",
+      "selectors": [
+        {
+          "css": "#wk-phone",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[type='tel']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.phone",
+      "sensitive": false
+    },
+    {
+      "name": "linkedin",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "#wk-linkedin",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[name*='linkedin' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "sensitive": false
+    },
+    {
+      "name": "website",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "#wk-website",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[name*='website' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "sensitive": false
+    },
+    {
+      "name": "resume",
+      "kind": "file",
+      "selectors": [
+        {
+          "css": "#wk-resume",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[type='file'][name*='resume' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "documents.resume",
+      "sensitive": true
+    },
+    {
+      "name": "cover_letter",
+      "kind": "file",
+      "selectors": [
+        {
+          "css": "#wk-cover-letter",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[type='file'][name*='cover' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "documents.cover_letter",
+      "sensitive": true
+    },
+    {
+      "name": "school",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "#wk-school",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[name*='school' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "education.0.institution",
+      "sensitive": false
+    },
+    {
+      "name": "degree",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "#wk-degree",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[name*='degree' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "education.0.degree",
+      "sensitive": false
+    },
+    {
+      "name": "employer",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "#wk-employer",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[name*='employer' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "experience.0.organization",
+      "sensitive": false
+    },
+    {
+      "name": "job_title",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "#wk-job-title",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[name*='title' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "experience.0.title",
+      "sensitive": false
+    },
+    {
+      "name": "work_authorized",
+      "kind": "checkbox",
+      "selectors": [
+        {
+          "css": "#wk-authorized",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[type='checkbox'][name*='authoriz' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "work_authorization.authorized",
+      "sensitive": false
+    },
+    {
+      "name": "sponsorship",
+      "kind": "checkbox",
+      "selectors": [
+        {
+          "css": "#wk-sponsorship",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "input[type='checkbox'][name*='sponsor' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "sponsorship.requires_now",
+      "sensitive": false
+    },
+    {
+      "name": "gender",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "#wk-gender",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "select[name*='gender' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "eeo.gender.preference",
+      "sensitive": true
+    },
+    {
+      "name": "race_ethnicity",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "#wk-race",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "select[name*='race' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "eeo.race_ethnicity.preference",
+      "sensitive": true
+    },
+    {
+      "name": "veteran_status",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "#wk-veteran",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "select[name*='veteran' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "eeo.veteran_status.preference",
+      "sensitive": true
+    },
+    {
+      "name": "disability_status",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "#wk-disability",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "select[name*='disability' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "eeo.disability_status.preference",
+      "sensitive": true
+    },
+    {
+      "name": "custom_question",
+      "kind": "textarea",
+      "selectors": [
+        {
+          "css": "#wk-custom-question",
+          "note": "observed public application structure"
+        },
+        {
+          "css": "textarea[name*='question' i]",
+          "note": "semantic fallback"
+        }
+      ],
+      "sensitive": false
+    }
+  ],
+  "actions": [
+    {
+      "operation": "fill",
+      "control": "first_name"
+    },
+    {
+      "operation": "fill",
+      "control": "last_name"
+    },
+    {
+      "operation": "fill",
+      "control": "email"
+    },
+    {
+      "operation": "fill",
+      "control": "phone"
+    },
+    {
+      "operation": "fill",
+      "control": "linkedin"
+    },
+    {
+      "operation": "fill",
+      "control": "website"
+    },
+    {
+      "operation": "fill",
+      "control": "school"
+    },
+    {
+      "operation": "fill",
+      "control": "degree"
+    },
+    {
+      "operation": "fill",
+      "control": "employer"
+    },
+    {
+      "operation": "fill",
+      "control": "job_title"
+    },
+    {
+      "operation": "fill",
+      "control": "work_authorized"
+    },
+    {
+      "operation": "fill",
+      "control": "sponsorship"
+    },
+    {
+      "operation": "fill",
+      "control": "custom_question"
+    },
+    {
+      "operation": "dropdown_search",
+      "control": "gender"
+    },
+    {
+      "operation": "dropdown_search",
+      "control": "race_ethnicity"
+    },
+    {
+      "operation": "dropdown_search",
+      "control": "veteran_status"
+    },
+    {
+      "operation": "dropdown_search",
+      "control": "disability_status"
+    },
+    {
+      "operation": "upload",
+      "control": "resume"
+    },
+    {
+      "operation": "upload",
+      "control": "cover_letter"
+    },
+    {
+      "operation": "repeat_group",
+      "group": "education"
+    },
+    {
+      "operation": "rediscover"
+    },
+    {
+      "operation": "repeat_group",
+      "group": "experience"
+    },
+    {
+      "operation": "rediscover"
+    },
+    {
+      "operation": "wait",
+      "wait_ms": 500
+    },
+    {
+      "operation": "exception",
+      "exception": "Never infer unknown, work-authorization, sponsorship, or voluntary EEO answers; keep them for applicant review. Multi-step continuation is separate from submission, and final submission is never automated."
+    },
+    {
+      "operation": "verify"
+    }
+  ],
+  "success": {
+    "any_selectors": [
+      "[data-wk-step='review']",
+      ".wk-application-confirmation"
+    ],
+    "url_patterns": [
+      "/(?:thank-you|confirmation|submitted)(?:/|$)"
+    ],
+    "text_patterns": [
+      "(?i)application (?:has been )?(?:received|submitted)"
+    ]
+  },
+  "provenance": [
+    "https://workable.readme.io/reference/jobs",
+    "https://apply.workable.com/"
+  ]
+}

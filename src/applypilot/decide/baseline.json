@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "dataset_sha256": "05978a6c924c84a1198248a6e9e4653fb3ffaf2078adbf388aaad04f16fd1918",
+  "parameters": {
+    "profile_slot": {
+      "weights": [
+        8.265222624569438,
+        5.4970436370354,
+        2.8,
+        5.063943809508237,
+        3.7810113051705354
+      ],
+      "temperature": 0.8500000000000001,
+      "train_count": 137,
+      "calibration_count": 22
+    },
+    "option": {
+      "weights": [
+        3.4706831909737663,
+        1.9779610589754777,
+        2.8,
+        3.4779610589754744,
+        0.0
+      ],
+      "temperature": 0.25,
+      "train_count": 36,
+      "calibration_count": 4
+    },
+    "evidence": {
+      "weights": [
+        3.209559008963155,
+        2.2114483965586444,
+        2.8,
+        4.0132230266942,
+        0.0
+      ],
+      "temperature": 0.25,
+      "train_count": 30,
+      "calibration_count": 11
+    }
+  }
+}

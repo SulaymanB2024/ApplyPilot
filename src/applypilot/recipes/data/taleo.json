@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "name": "taleo",
+  "site_match": {
+    "hosts": [
+      "taleo.net"
+    ],
+    "path_patterns": [
+      "/careersection/[^/]+/(?:jobapply|jobdetail)\\.ftl"
+    ]
+  },
+  "controls": [
+    {
+      "name": "first_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-qa='first-name']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "input[autocomplete='given-name']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.first_name",
+      "sensitive": false
+    },
+    {
+      "name": "last_name",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-qa='last-name']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "input[autocomplete='family-name']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.last_name",
+      "sensitive": false
+    },
+    {
+      "name": "email",
+      "kind": "email",
+      "selectors": [
+        {
+          "css": "input[data-qa='email']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "input[type='email']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.email",
+      "sensitive": false
+    },
+    {
+      "name": "phone",
+      "kind": "tel",
+      "selectors": [
+        {
+          "css": "input[data-qa='phone']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "input[type='tel']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "contact.phone",
+      "sensitive": false
+    },
+    {
+      "name": "linkedin",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-qa='linkedin']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "input[autocomplete='url']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "links.linkedin",
+      "sensitive": false
+    },
+    {
+      "name": "education_school",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-qa='education-school']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "fieldset[data-group='education'] input[name='school']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "education.school",
+      "sensitive": false
+    },
+    {
+      "name": "education_degree",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-qa='education-degree']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "fieldset[data-group='education'] input[name='degree']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "education.degree",
+      "sensitive": false
+    },
+    {
+      "name": "experience_company",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-qa='experience-company']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "fieldset[data-group='experience'] input[name='company']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "employment.company",
+      "sensitive": false
+    },
+    {
+      "name": "experience_title",
+      "kind": "text",
+      "selectors": [
+        {
+          "css": "input[data-qa='experience-title']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "fieldset[data-group='experience'] input[name='title']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "employment.title",
+      "sensitive": false
+    },
+    {
+      "name": "work_authorization",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "select[data-qa='work-authorization']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "select[name='workAuthorization']",
+          "note": "semantic fallback"
+        }
+      ],
+      "sensitive": true
+    },
+    {
+      "name": "eeo_gender",
+      "kind": "dropdown",
+      "selectors": [
+        {
+          "css": "select[data-qa='eeo-gender']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "select[name='gender']",
+          "note": "semantic fallback"
+        }
+      ],
+      "sensitive": true
+    },
+    {
+      "name": "resume",
+      "kind": "file",
+      "selectors": [
+        {
+          "css": "input[data-qa='resume']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "input[type='file'][name='resume']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "documents.resume",
+      "sensitive": true
+    },
+    {
+      "name": "cover_letter",
+      "kind": "file",
+      "selectors": [
+        {
+          "css": "input[data-qa='cover-letter']",
+          "note": "public application structure marker"
+        },
+        {
+          "css": "input[type='file'][name='coverLetter']",
+          "note": "semantic fallback"
+        }
+      ],
+      "profile_path": "documents.cover_letter",
+      "sensitive": true
+    }
+  ],
+  "actions": [
+    {
+      "operation": "fill",
+      "control": "first_name"
+    },
+    {
+      "operation": "fill",
+      "control": "last_name"
+    },
+    {
+      "operation": "fill",
+      "control": "email"
+    },
+    {
+      "operation": "fill",
+      "control": "phone"
+    },
+    {
+      "operation": "fill",
+      "control": "linkedin"
+    },
+    {
+      "operation": "fill",
+      "control": "education_school"
+    },
+    {
+      "operation": "fill",
+      "control": "education_degree"
+    },
+    {
+      "operation": "fill",
+      "control": "experience_company"
+    },
+    {
+      "operation": "fill",
+      "control": "experience_title"
+    },
+    {
+      "operation": "dropdown_search",
+      "control": "work_authorization"
+    },
+    {
+      "operation": "upload",
+      "control": "resume"
+    },
+    {
+      "operation": "repeat_group",
+      "group": "education"
+    },
+    {
+      "operation": "rediscover"
+    },
+    {
+      "operation": "repeat_group",
+      "group": "experience"
+    },
+    {
+      "operation": "rediscover"
+    },
+    {
+      "operation": "wait",
+      "wait_ms": 500
+    },
+    {
+      "operation": "exception",
+      "exception": "Stop at visible sign-in or create-account gates; leave unknown, authorization, sponsorship, and voluntary EEO answers in needs-review; never infer them."
+    },
+    {
+      "operation": "verify"
+    }
+  ],
+  "success": {
+    "any_selectors": [
+      "button[type='button'][data-qa='next']",
+      "button[type='button'][data-qa='continue']",
+      "[data-qa='account-gate']",
+      "button[type='button'][data-qa='add-education']",
+      "button[type='button'][data-qa='add-experience']"
+    ],
+    "url_patterns": [
+      "/(?:thank-you|confirmation|submitted)(?:/|$)"
+    ],
+    "text_patterns": [
+      "(?i)application (?:has been )?(?:received|submitted)"
+    ]
+  },
+  "provenance": [
+    "https://docs.oracle.com/en/cloud/saas/taleo-enterprise/"
+  ]
+}

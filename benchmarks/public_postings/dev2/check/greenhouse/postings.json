@@ -1,0 +1,186 @@
+{
+  "schema_version": "applypilot.public-heldout-postings.v1",
+  "boundary": "Open public postings retrieved with GET-only public board APIs; no applicant interaction.",
+  "postings": [
+    {
+      "benchmark_id": "d2c-g01",
+      "ats": "greenhouse",
+      "employer": "MEMX",
+      "title": "Data Center Operations Intern, Summer 2027 (Hybrid, NYC)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=memx&token=5449276008",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T14:07:51.139325Z"
+    },
+    {
+      "benchmark_id": "d2c-g02",
+      "ats": "greenhouse",
+      "employer": "MEMX",
+      "title": "Data Engineering Intern, Summer 2027 (Hybrid, NYC)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=memx&token=5450442008",
+      "location": "United States",
+      "retrieved_utc": "2026-10-30T14:13:34.494940Z"
+    },
+    {
+      "benchmark_id": "d2c-g03",
+      "ats": "greenhouse",
+      "employer": "CarGurus",
+      "title": "Business Operations Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=ecjobb&token=8231797",
+      "location": "Boston, Massachusetts, United States",
+      "retrieved_utc": "2026-10-30T14:16:23.017046Z"
+    },
+    {
+      "benchmark_id": "d2c-g04",
+      "ats": "greenhouse",
+      "employer": "CarGurus",
+      "title": "Consumer Marketing Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=ecjobb&token=8230675",
+      "location": "Boston, Massachusetts, United States",
+      "retrieved_utc": "2026-10-30T14:17:50.373377Z"
+    },
+    {
+      "benchmark_id": "d2c-g05",
+      "ats": "greenhouse",
+      "employer": "Workshop",
+      "title": "Product Design Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=workshop&token=5237950007",
+      "location": "Omaha, Nebraska, United States",
+      "retrieved_utc": "2026-10-30T14:19:12.056093Z"
+    },
+    {
+      "benchmark_id": "d2c-g06",
+      "ats": "greenhouse",
+      "employer": "Workshop",
+      "title": "Software Engineer Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=workshop&token=5237900007",
+      "location": "Omaha, Nebraska, United States",
+      "retrieved_utc": "2026-10-30T14:20:27.360445Z"
+    },
+    {
+      "benchmark_id": "d2c-g07",
+      "ats": "greenhouse",
+      "employer": "Datacor",
+      "title": "Summer 2027 AI Engineer Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=datacor&token=5242412007",
+      "location": "Remote, US",
+      "retrieved_utc": "2026-10-30T14:21:48.790906Z"
+    },
+    {
+      "benchmark_id": "d2c-g08",
+      "ats": "greenhouse",
+      "employer": "Datacor",
+      "title": "Summer 2027 Technical Internship Program",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=datacor&token=5242359007",
+      "location": "Remote, US",
+      "retrieved_utc": "2026-10-30T14:23:09.642957Z"
+    },
+    {
+      "benchmark_id": "d2c-g09",
+      "ats": "greenhouse",
+      "employer": "Wikimedia Foundation",
+      "title": "Software Engineering Internship Program (2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=wikimedia&token=8268853",
+      "location": "Remote",
+      "retrieved_utc": "2026-10-30T14:24:31.070944Z"
+    },
+    {
+      "benchmark_id": "d2c-g10",
+      "ats": "greenhouse",
+      "employer": "Robinhood",
+      "title": "Fraud Operations Intern (Summer 2027)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=robinhood&token=8198241",
+      "location": "Denver, CO",
+      "retrieved_utc": "2026-10-30T14:27:14.433572Z"
+    },
+    {
+      "benchmark_id": "d2c-g11",
+      "ats": "greenhouse",
+      "employer": "Upstart",
+      "title": "Applied Scientist Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=upstart&token=8213476",
+      "location": "United States | Remote",
+      "retrieved_utc": "2026-10-30T14:28:39.866831Z"
+    },
+    {
+      "benchmark_id": "d2c-g12",
+      "ats": "greenhouse",
+      "employer": "Block",
+      "title": "Applied Research Intern, Proactive Intelligence & Customer World Models (PhD / Graduate Co-op)",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=block&token=5108007008",
+      "location": "Bay Area, CA, United States of America",
+      "retrieved_utc": "2026-10-30T14:30:04.371710Z"
+    },
+    {
+      "benchmark_id": "d2c-g13",
+      "ats": "greenhouse",
+      "employer": "SpaceX",
+      "title": "New Graduate Engineer, Security Software (Starshield) ",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=spacex&token=8802882002",
+      "location": "Hawthorne, CA",
+      "retrieved_utc": "2026-10-30T14:31:54.425322Z"
+    },
+    {
+      "benchmark_id": "d2c-g14",
+      "ats": "greenhouse",
+      "employer": "SpaceX",
+      "title": "New Graduate Engineer, Software",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=spacex&token=8493079002",
+      "location": "Hawthorne, CA",
+      "retrieved_utc": "2026-10-30T14:34:15.404099Z"
+    },
+    {
+      "benchmark_id": "d2c-g15",
+      "ats": "greenhouse",
+      "employer": "PDT Partners",
+      "title": "Summer 2027 Quantitative Research Intern - PhD/Postdoctoral",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=pdtpartners&token=8263031",
+      "location": "New York, NY",
+      "retrieved_utc": "2026-10-30T14:36:32.278315Z"
+    },
+    {
+      "benchmark_id": "d2c-g16",
+      "ats": "greenhouse",
+      "employer": "PDT Partners",
+      "title": "Summer 2027 Software Engineering Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=pdtpartners&token=8077685",
+      "location": "New York, NY",
+      "retrieved_utc": "2026-10-30T14:38:04.971925Z"
+    },
+    {
+      "benchmark_id": "d2c-g17",
+      "ats": "greenhouse",
+      "employer": "GRVTY",
+      "title": "2027 Intern & New Graduate Pipeline Opportunity ",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=grvty&token=4404766009",
+      "location": "McLean, Virginia, United States",
+      "retrieved_utc": "2026-10-30T14:39:42.698904Z"
+    },
+    {
+      "benchmark_id": "d2c-g18",
+      "ats": "greenhouse",
+      "employer": "GCM Grosvenor",
+      "title": "2027 ARS Research Summer Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=gcmgrosvenor&token=7992997003",
+      "location": "Chicago, Illinois, United States",
+      "retrieved_utc": "2026-10-30T14:41:19.257053Z"
+    },
+    {
+      "benchmark_id": "d2c-g19",
+      "ats": "greenhouse",
+      "employer": "GCM Grosvenor",
+      "title": "2027 Cybersecurity Summer Intern",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=gcmgrosvenor&token=8035929003",
+      "location": "Chicago, Illinois, United States",
+      "retrieved_utc": "2026-10-30T14:42:59.262417Z"
+    },
+    {
+      "benchmark_id": "d2c-g20",
+      "ats": "greenhouse",
+      "employer": "Mach Industries",
+      "title": "December 2026 New Graduate Engineer, Software / GNC",
+      "url": "https://job-boards.greenhouse.io/embed/job_app?for=machindustries&token=4390274009",
+      "location": "Huntington Beach, California, United States",
+      "retrieved_utc": "2026-10-30T14:44:54.972413Z"
+    }
+  ]
+}
