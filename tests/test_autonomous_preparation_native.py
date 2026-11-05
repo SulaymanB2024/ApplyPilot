@@ -2,6 +2,7 @@
 """Cloud-only composed autonomous planning, writes, readback and final-action guard."""
 from dataclasses import asdict
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -23,10 +24,20 @@ def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(
 ):
     from playwright.sync_api import sync_playwright
 
-    def no_model(*_args, **_kwargs):
-        raise AssertionError("deterministic autonomous preparation must not spend model calls")
+    model_requests = []
 
-    monkeypatch.setattr("applypilot.apply.field_resolver.subprocess.run", no_model)
+    def bounded_abstention(_args, **kwargs):
+        assert unknown_required, "supported autonomous preparation must not spend model calls"
+        request = json.loads(kwargs["input"])
+        model_requests.append(request)
+        assert request["fields"] and all("GPA" in field["label"] for field in request["fields"])
+        return SimpleNamespace(returncode=0, stdout=json.dumps({"answers": [
+            {"field_id": field["field_id"], "value": None, "confidence": 0.0, "abstain": True,
+             "support_fact_ids": [], "reason": "No supplied GPA fact"}
+            for field in request["fields"]
+        ]}))
+
+    monkeypatch.setattr("applypilot.apply.field_resolver.subprocess.run", bounded_abstention)
     bank = AnswerBank()
     settings = CopilotSettings(automatic_application_answers=True, tailor_resume=False)
     settings.save(tmp_path)
@@ -48,7 +59,7 @@ def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(
     job = JobContext("https://example.test/jobs/fixture", "Fixture Labs", "Engineering Intern",
                      heard_from="Public fixture board")
     assistant = TerraFormAssistant(
-        policy=TerraPolicy(enabled=True), fact_profile=profile.model_dump(mode="json"),
+        policy=TerraPolicy(enabled=True, max_calls_per_job=2), fact_profile=profile.model_dump(mode="json"),
         policy_app_dir=tmp_path, worker_root=tmp_path / "model", settings=settings,
         answer_bank=bank, response_policy=policy,
     )
@@ -89,7 +100,8 @@ def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(
                    for audit in output["final_audits"])
         assert page.evaluate("window.submitCount") == 0
         assert not output["plan"]["submission_authorized"]
-        assert output["terra"]["calls"] == output["terra"]["completed_calls"] == 0
+        assert len(model_requests) == int(unknown_required)
+        assert output["terra"]["calls"] == output["terra"]["completed_calls"] == len(model_requests)
         assert assistant.policy.max_calls_per_job == 2
         runner = AutopilotRunner(
             app_dir=tmp_path, discover=lambda: (), score=lambda _job: True, browser_context=lambda: None,
