@@ -120,18 +120,6 @@ needs them.
 
 Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md).
 
-## 2026-11-04: exact 042 code-sample scope qualification
-
-- Qualified exact source `042a16d9525e9eeeb3d93c34a55f60a7e766336a`; candidate source and tests remained byte-identical, and this result note is the only tracked delta.
-- Python 3.11.15 Cloud bootstrap/preflight passed with the task-private environment, official signed HTTPS Noble/Noble updates/security archives, one Playwright browser path, fail-keyring, provider keys unset and no-submit set. One archive `502` was repaired by retrying the same official route; there are no remaining blockers.
-- Chromium 156.0.8078.4 had zero missing `ldd` libraries, and the required real headless launch with `--use-mock-keychain --password-store=basic` passed.
-- Exact candidate scope `tests/test_code_sample_scope.py tests/test_copilot.py tests/test_field_labels.py`: 53 passed in 155.52s with the existing plugins/assertions unchanged.
-- Collection confirmed exactly 10 new cases: 8 pure and 2 native; no expected count was substituted for collection output.
-- Both invented, offline, route-aborted native cases passed: without approval the sample stayed blank; with approval it held the exact reviewed repository URL; both preserved the known name/profile, false submission authority and zero submit events.
-- Isolated `366abf7c8349462cc3d6fc9f276d6fb42812f0d8` baseline imported from its own `src` and used only the byte-identical new test: all six `never_defaults` cases plus native `[False]` failed meaningfully (7 failed) on implicit GitHub mapping/write, with no import/setup error.
-- Ruff passed for the new test; the service/classifier comparison found 65 baseline versus 64 candidate warnings, zero new findings (one removed), without formatting changes.
-- The persistent Linux subreaper reported clean child exits (including naturally reaped adopted browser descendants); the final owned-live-process count was zero. No public ATS, private/sealed data, real documents, outreach, application submission, account, model download, runtime/default-state write, push or Actions run was used.
-
 ## 2026-11-04: current public dry run and finite memory override shipped
 
 - [404046a](https://github.com/SulaymanB2024/ApplyPilot/commit/404046aaa4f79b8ecbf7149af45ff6b2cb174a05) is on fork main and the clean installed runtime. `--ignore-memory-pressure` applies only to a new finite window; normal defaults and disk/load/deadline/retry/prepare-only guards remain. Existing-window resume cannot add it.
@@ -294,3 +282,9 @@ Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md
 - Six Lever/Ashby file uploads have both native actions and final verified readbacks. All eight new packets retain `audit_history` and `filled_claims`, bound to the new run’s exact plan. A Greenhouse authored-label regression reduced document questions to “Attach” and blocked material selection; owner81d owns the finite repair. No new human material approval is needed.
 - Published draw-v5 (author code `e7bccf8`) after independent code/input acceptance and [focused Cloud validation](https://chatgpt.com/codex/tasks/task_e_6aebd77897948333b72160d60d74c41f): 116/116 passed, no skips, in 0.69s; three meaningful parent failures in 0.32s; Ruff/diff passed. Mechanical whole-name exclusions cover both unresolved shared-board groups without inferred aliases. The private curator owns the actual draw; no fresh forms or keys reached the fill writer.
 - No original window was restarted. Further actual cycles require fresh admission; eight-mechanics/public30/DEV2 model runs remain held for the Greenhouse repair and final source qualification. Formal unseen accuracy and coverage remain open.
+
+## 2026-11-05 UTC: summary requires executed frozen scoring
+
+- Integrated reviewed author `0b672d2`: the benchmark summary separates prediction metadata from an executed frozen scoring closure, retains missing/duplicate native-proof holds and writes no readiness authority.
+- Exact focused check at `0b672d2`: `PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:src` with installed Python `-B -m pytest -q -p no:cacheprovider --basetemp=…/pooler-integration-tests tests/test_sealed_summary.py` passed 186/186 in 34.53s. Ruff/diff passed; imported helper files match current main, so unchanged tests were not rerun.
+- Benchmark-only integration; installed product stays `7aa03bc`. The Greenhouse repair and subsequent performance qualification remain pending; no sealed inputs/keys, model phase or scoring run was opened.

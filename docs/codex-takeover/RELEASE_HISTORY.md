@@ -254,3 +254,15 @@ Current operation and recent results remain in [README.md](README.md).
 - Cloud253 guards/workflow,66 combined/21native, and native390/1440wrapping checks passed. Three references plus real synthetic before/after screenshots were inspected and preserved. No local browser or broad suite ran.
 - Prospective v4g corrects exactly3of420studyable expectations after blind native audit and separate review, using the existing60-character essay-prefix rule. Historical v4f scores and submission holds are unchanged.
 - Installede09's finite supervisor lease still needs coordinated idle release before repin; actual material hold and regenerated job proposal remain with ops. Real submissions remain zero.
+
+## 2026-11-04: exact 042 code-sample scope qualification
+
+- Qualified exact source `042a16d9525e9eeeb3d93c34a55f60a7e766336a`; candidate source and tests remained byte-identical, and this result note is the only tracked delta.
+- Python 3.11.15 Cloud bootstrap/preflight passed with the task-private environment, official signed HTTPS Noble/Noble updates/security archives, one Playwright browser path, fail-keyring, provider keys unset and no-submit set. One archive `502` was repaired by retrying the same official route; there are no remaining blockers.
+- Chromium 156.0.8078.4 had zero missing `ldd` libraries, and the required real headless launch with `--use-mock-keychain --password-store=basic` passed.
+- Exact candidate scope `tests/test_code_sample_scope.py tests/test_copilot.py tests/test_field_labels.py`: 53 passed in 155.52s with the existing plugins/assertions unchanged.
+- Collection confirmed exactly 10 new cases: 8 pure and 2 native; no expected count was substituted for collection output.
+- Both invented, offline, route-aborted native cases passed: without approval the sample stayed blank; with approval it held the exact reviewed repository URL; both preserved the known name/profile, false submission authority and zero submit events.
+- Isolated `366abf7c8349462cc3d6fc9f276d6fb42812f0d8` baseline imported from its own `src` and used only the byte-identical new test: all six `never_defaults` cases plus native `[False]` failed meaningfully (7 failed) on implicit GitHub mapping/write, with no import/setup error.
+- Ruff passed for the new test; the service/classifier comparison found 65 baseline versus 64 candidate warnings, zero new findings (one removed), without formatting changes.
+- The persistent Linux subreaper reported clean child exits (including naturally reaped adopted browser descendants); the final owned-live-process count was zero. No public ATS, private/sealed data, real documents, outreach, application submission, account, model download, runtime/default-state write, push or Actions run was used.
