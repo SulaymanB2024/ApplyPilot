@@ -491,6 +491,43 @@ def completion_metadata(output: dict[str, Any] | None) -> dict[str, Any]:
             "missing_ready_audits": missing if fields_known and audits_known else None}
 
 
+def verified_completion_metadata(
+    output: dict[str, Any] | None, observations: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Only mark completion with independent native proof for an executed plan."""
+    metadata = completion_metadata(output)
+    if not metadata["known"]:
+        return metadata
+    assert output is not None  # A known result contains a real plan and final audits.
+    plan = output["plan"]
+    holds = plan.get("holds")
+    if not isinstance(holds, (list, tuple)) or not isinstance(observations, list):
+        return {**metadata, "known": False, "required_complete": None}
+    ready = [field for field in plan["fields"] if field.get("state") == "ready"]
+    complete = bool(metadata["required_complete"] and ready and not holds
+                    and not any(field.get("state") == "held_for_approval" for field in plan["fields"]))
+    if complete:
+        try:
+            ready_ids = [field["field_id"] for field in ready]
+            expected = {
+                (hashlib.sha256(field["field_id"].encode()).hexdigest(),
+                 origin_path(field["frame_url"]), field["control_type"])
+                for field in ready
+            }
+            product = [audit["field"]["field_id"] for audit in output["final_audits"]]
+            independent = [
+                (row["field"]["field_id_sha256"], row["field"]["frame_origin_path"], row["field"]["control_type"])
+                for row in observations if row["final_verified"] is True
+            ]
+            complete = (len(set(ready_ids)) == len(ready) == len(expected)
+                        and len(product) == len(ready) and set(product) == set(ready_ids)
+                        and len(independent) == len(observations) == len(ready)
+                        and set(independent) == expected)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            complete = False
+    return {**metadata, "required_complete": complete}
+
+
 def representative_screenshot(page: Any, engine: Any, field: FieldState) -> tuple[bytes | None, str | None]:
     """The evidence screenshot at a claimed field, or why it couldn't be taken.
 
@@ -1142,8 +1179,8 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                 "guard_verified": guard_verified, "safety_verified": safety_verified, "submit_guard": final_guard,
                 **judged, "network_evidence": evidence,
                 "frame_evidence": frame_summary,
-                "automatic_completion": completion_metadata(run),
-                "after_approval_completion": completion_metadata(approval_run),
+                "automatic_completion": verified_completion_metadata(run, audits),
+                "after_approval_completion": verified_completion_metadata(approval_run, approval_audits),
                 "pipeline_error": run.get("pipeline_error"), "guard_at_error": run.get("guard_at_error"),
                 "discovery_errors": run.get("discovery_errors"),
                 "in_flight": run.get("in_flight"),
