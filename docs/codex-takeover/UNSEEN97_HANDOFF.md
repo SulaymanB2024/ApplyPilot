@@ -14,6 +14,12 @@ passes every URL-eligible row, without prior exclusions, to the draw. The
 independent curator has frozen the private draw. The publisher sees aggregate
 supply only. Fresh employer rows, forms and keys stay independent.
 
+The [fixed read-only smoke](https://chatgpt.com/codex/tasks/task_e_6aecc61a41ac8333997e973cd04ab345)
+reconstructed the original carrier and attempted four of nine fixed rows.
+Three native bindings verified before the guard halted. Diagnose only the
+retained aggregate causes in that task. Preserve its four attempts and the
+full-phase hold without retries, replacements, prediction or scoring.
+
 1. An independent curator prepares the rule's complete exclusion manifest from
    earlier corpora. Include reserved-gate employer/board identities without
    exposing gate forms or keys to the fill writer. The operations owner supplies

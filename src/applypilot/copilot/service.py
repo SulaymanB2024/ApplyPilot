@@ -313,6 +313,13 @@ _NAMES_A_SCHOOL = re.compile(r"\b(?:school|university|college|institution)\b", r
 _OPTIONAL_PORTFOLIO_LINK = re.compile(
     r"\bportfolio\s*(?:or|/)\s*(?:other|additional)\s+(?:websites?|links?)\b", re.IGNORECASE,
 )
+_PROJECT_SHOWCASE_ALTERNATIVE = re.compile(
+    r"(?:if you have (?:a |your )?)?portfolio(?:, github,? or other project showcases?| or github)"
+    r"(?:, (?:please )?(?:share|provide) a link(?: below)?| (?:link|url))?",
+)
+_PORTFOLIO_ONLY = re.compile(
+    r"portfolio(?: link| url)?|(?:please )?(?:share|provide) (?:a link to your portfolio|your (?:project )?portfolio(?: link| url)?)",
+)
 # Keying rule 2.2: a follow-up that depends on another answer ("If yes…", "(if different…", "if any",
 # "if applicable", or the text box that specifies an "Other" choice).
 _CONDITIONAL_FOLLOW_UP = re.compile(
@@ -385,6 +392,33 @@ def _social_link_slot(field: FieldState) -> str | None:
     if found and not (other and other.start() < found.start()):
         return "links.twitter"
     return None
+
+
+def _project_showcase_slots(field: FieldState) -> tuple[str, ...]:
+    """Recognize a link request that explicitly accepts the applicant's portfolio or GitHub."""
+    if field.control_type not in {"text", "url"} or field.options or field.history_group:
+        return ()
+    label = " ".join(field.label.casefold().split()).rstrip(" .?!:*✱")
+    if _PROJECT_SHOWCASE_ALTERNATIVE.fullmatch(label):
+        return ("portfolio", "github")
+    if _PORTFOLIO_ONLY.fullmatch(label):
+        return ("portfolio",)
+    return ()
+
+
+def _project_showcase_value(profile: ProfileV2, slots: tuple[str, ...]) -> tuple[str, str | None]:
+    for slot in slots:
+        labels = {"portfolio", "project showcase"} if slot == "portfolio" else {"github"}
+        if _review_pending(profile, f"links.{slot}"):
+            continue
+        values = {str(link.url) for index, link in enumerate(profile.links)
+                  if link.label.strip().casefold() in labels and not _review_pending(profile, f"links.{index}")}
+        if slot == "github":
+            values = {value for value in values
+                      if (url := urlsplit(value)).hostname in {"github.com", "www.github.com"} and url.path.strip("/")}
+        if len(values) == 1:
+            return f"links.{slot}", next(iter(values))
+    return f"links.{slots[0]}", None
 
 
 
@@ -641,6 +675,7 @@ class FormAssistant:
                   and not references_selected_country(proposal.label)
                   and not work_country_intent(proposal.label)
                   and not requests_code_sample(proposal.label)
+                  and not _project_showcase_slots(field)
                   and not proposal.reason.startswith("job-specific submission")):
                 answer = propose_autonomous_response(
                     by_id[proposal.field_id], source_profile, asdict(plan.job),
@@ -760,6 +795,7 @@ class FormAssistant:
                 continue
             extra_site_choice = (field.control_type in {"text", "url", "textarea"}
                                  and bool(_OPTIONAL_PORTFOLIO_LINK.search(question)))
+            showcase_slots = _project_showcase_slots(field)
             answer_binding = answer_context(job.url, field)
             control = FieldControl(
                 label=question, name=field.name, control_id=field.control_id,
@@ -789,7 +825,7 @@ class FormAssistant:
             value: Any = None
             reason = "no confirmed profile mapping"
             state = "needs_review"
-            reviewed_text = question + (" " + field.nearby_text if grouped else "")
+            reviewed_text = question + (" " + field.nearby_text if grouped or showcase_slots else "")
             job_specific_submission = bool(
                 field.control_type in {"text", "url"} and _JOB_SPECIFIC_SUBMISSION.search(reviewed_text)
             )
@@ -862,9 +898,19 @@ class FormAssistant:
                     reason = "group contains a consent choice requiring exact-job approval"
                 else:
                     reason = "applicant must review this question explicitly"
-            elif requests_code_sample(question) and field.control_type in {"text", "url", "textarea"}:
+            elif requests_code_sample(reviewed_text if showcase_slots else question) \
+                    and field.control_type in {"text", "url", "textarea"}:
                 slot, confidence = "unknown", 0.0
                 reason = "code samples require an exact-context user-approved example"
+            elif showcase_slots:
+                if _CONDITIONAL_FOLLOW_UP.search(field.nearby_text):
+                    reason = "conditional follow-up answered only after its parent's trigger choice"
+                else:
+                    slot, value = _project_showcase_value(profile, showcase_slots)
+                    if value is not None:
+                        state, reason, confidence = "ready", "explicit reviewed profile showcase link", 0.99
+                    else:
+                        reason = "project showcase requires a confirmed matching applicant link"
             elif work_location_intent(question):
                 # The authored question controls the interpretation even when
                 # the provider reuses an id such as "country" for dial codes.

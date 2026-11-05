@@ -233,6 +233,73 @@ def test_hosted_semantic_link_prompts_use_explicit_profile_links():
     assert all(field.state == 'needs_review' for field in plan.fields)
 
 
+@pytest.mark.parametrize(("dedicated_label", "expected"), [
+    ("portfolio", "https://portfolio.example.test/"),
+    ("project showcase", "https://portfolio.example.test/"),
+    (None, "https://github.com/example-candidate"),
+])
+def test_explicit_project_showcase_alternative_prefers_confirmed_links(dedicated_label, expected):
+    profile_links = [
+        {"label": "website", "url": "https://example.test/"},
+        {"label": "github", "url": "https://github.com/example-candidate"},
+    ]
+    if dedicated_label is not None:
+        profile_links.append({"label": dedicated_label, "url": "https://portfolio.example.test/"})
+    profile = ProfileV2.model_validate({"links": profile_links})
+    job = JobContext("https://jobs.ashbyhq.com/example/123/application", "Example", "Engineer")
+    label = "If you have a portfolio, GitHub, or other project showcases, please share a link below."
+    field = FieldState("showcase", job.url, "#showcase", "input", "text", label, nearby_text=label)
+
+    proposal, = FormAssistant().plan([field], profile, job).fields
+
+    assert (proposal.state, proposal.value) == ("ready", expected)
+
+
+@pytest.mark.parametrize(("label", "context", "review_required"), [
+    ("Portfolio URL", "", []),  # This label does not offer GitHub.
+    ("Portfolio or GitHub link", "", ["profile.links.1.url"]),
+    ("Portfolio or GitHub link", "Use this only for your take-home assignment.", []),
+    ("Portfolio or GitHub link", "Please provide samples of your code.", []),
+    ("Portfolio or GitHub link", "If you selected Other above, provide the link here.", []),
+])
+def test_project_showcase_never_uses_a_generic_site_or_bypasses_a_hold(label, context, review_required):
+    profile = ProfileV2.model_validate({
+        "links": [
+            {"label": "website", "url": "https://example.test/"},
+            {"label": "github", "url": "https://github.com/example-candidate"},
+        ],
+        "review_required": review_required,
+    })
+    job = JobContext("https://jobs.ashbyhq.com/example/123/application", "Example", "Engineer")
+    field = FieldState("showcase", job.url, "#showcase", "input", "url", label, nearby_text=context)
+
+    proposal, = FormAssistant().plan([field], profile, job).fields
+
+    assert (proposal.state, proposal.value) == ("needs_review", None)
+
+
+def test_project_showcase_does_not_become_an_automatic_narrative_without_a_link():
+    from applypilot.answers.response_policy import ResponsePolicy
+
+    profile = ProfileV2.model_validate({
+        "experience": [{
+            "organization": "Example Lab", "title": "Intern",
+            "bullets": [{"source": "Published project showcases describing the lab's reporting tools."}],
+        }],
+    })
+    bank = AnswerBank()
+    settings = CopilotSettings(automatic_application_answers=True)
+    policy = ResponsePolicy(True, "a" * 64, "b" * 64, bank.fingerprint())
+    assistant = FormAssistant(answer_bank=bank, settings=settings, response_policy=policy)
+    job = JobContext("https://jobs.ashbyhq.com/example/123/application", "Example", "Engineer")
+    label = "If you have a portfolio, GitHub, or other project showcases, please share a link below."
+    field = FieldState("showcase", job.url, "#showcase", "input", "text", label, required=True)
+
+    proposal, = assistant.plan([field], profile, job).fields
+
+    assert (proposal.state, proposal.value) == ("needs_review", None)
+
+
 def test_job_specific_submission_never_uses_a_profile_link():
     profile = ProfileV2.model_validate({'links': [
         {'label': 'website', 'url': 'https://example.test/'},
@@ -427,7 +494,9 @@ def test_resume_upload_spelling_keeps_the_reviewed_document_requirement(tmp_path
 
 
 def test_relocation_to_a_named_place_follows_his_stated_willingness_and_destinations():
-    ask = lambda label, data: answer_screening_question(FieldControl(label=label), data)
+    def ask(label, data):
+        return answer_screening_question(FieldControl(label=label), data)
+
     anywhere = {"relocation": {"willing": True}}
     assert ask("Are you willing to relocate to New York?", anywhere).value == "Yes"  # willing, no destinations listed
     listed = {"relocation": {"willing": True, "destinations": ["Chicago"]}}

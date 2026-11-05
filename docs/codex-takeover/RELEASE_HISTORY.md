@@ -329,3 +329,13 @@ Current operation and recent results remain in [README.md](README.md).
 - Six Lever/Ashby file uploads have both native actions and final verified readbacks. All eight new packets retain `audit_history` and `filled_claims`, bound to the new run’s exact plan. A Greenhouse authored-label regression reduced document questions to “Attach” and blocked material selection; owner81d owns the finite repair. No new human material approval is needed.
 - Published draw-v5 (author code `e7bccf8`) after independent code/input acceptance and [focused Cloud validation](https://chatgpt.com/codex/tasks/task_e_6aebd77897948333b72160d60d74c41f): 116/116 passed, no skips, in 0.69s; three meaningful parent failures in 0.32s; Ruff/diff passed. Mechanical whole-name exclusions cover both unresolved shared-board groups without inferred aliases. The private curator owns the actual draw; no fresh forms or keys reached the fill writer.
 - No original window was restarted. Further actual cycles require fresh admission; eight-mechanics/public30/DEV2 model runs remain held for the Greenhouse repair and final source qualification. Formal unseen accuracy and coverage remain open.
+
+## 2026-11-04: exact d681fb0 post-fill follow-up qualification
+
+- Exact source `d681fb0c8009e1e449348e657af60ae3b363e3e6` passed the requested Python 3.11.15 Linux Cloud bootstrap and focused scope: 11 passed in 2.99s, exactly 10 pure plus one offline native case.
+- Preflight passed fail-keyring with `APPLYPILOT_KEYCHAIN` unset and a real headless Chromium 156 launch using `--use-mock-keychain --password-store=basic`; assertions and plugins were preserved.
+- All audited utility controls waited at both preparation and final submission gates; a genuine prefilled application field still required its exact matching filled audit.
+- The native Search-only page produced one field, zero audits and zero submit events; it remained blank and was rejected as `no_verified_application_fields`.
+- The unchanged six-case follow-up failed meaningfully against isolated parent `00b6052` at `ready_to_submit` (6 failed in 0.66s), with correct imports and no setup failure.
+- Ruff passed the two verification modules and `src/applypilot/autopilot/submit.py`; `git diff --check` passed. Fill hash `72a` remains unchanged.
+- Limitations: no broad/old-70 suite, Actions, public batch, real data/account/application, submission, provider probe or sealed/fresh-DEV content was used; separate native task `task_e_6aeb950ff40883339899d41d644fc84f` was not counted.
