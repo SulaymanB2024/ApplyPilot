@@ -17,6 +17,7 @@ from applypilot.answers import AnswerBank, AnswerService
 from applypilot.answers.ai_batch import UnresolvedQuestion, suggest_answers
 from applypilot.answers.drafts import build_narrative_draft, is_optional_additional_information
 from applypilot.answers.narrative_controls import is_structured_choice_control
+from applypilot.answers.response_policy import ResponsePolicy, authorize_response, load_response_policy
 from applypilot.answers.standing import standing_consent_choice, standing_essay
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldState
 from applypilot.autofill.account_gate import detect_account_gate, is_secret_field
@@ -86,10 +87,11 @@ class FieldProposal:
     context_text: str = ""
     option_label: str = ""
     option_value: str = ""
-    # Assisted mode only (copilot/assisted.py): 1 verified, 2 derived, 3 drafted,
-    # 4 default, 5 ask once. 0 in strict mode, which auto-submit uses.
+    # 1 verified, 2 derived/inferred, 3 drafted, 4 default, 5 ask once.
+    # Autonomous inferences also require exact-context provenance below.
     tier: int = 0
     source_fact_ids: tuple[str, ...] = ()
+    autonomous_response: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -541,19 +543,110 @@ class FormAssistant:
     approval-bound account helper.
     """
     def __init__(self, *, answer_bank: AnswerBank | None = None, settings: CopilotSettings | None = None,
-                 assisted: Any | None = None) -> None:
+                 assisted: Any | None = None, response_policy: ResponsePolicy | None = None,
+                 app_dir: Path | None = None) -> None:
         self.answer_bank = answer_bank or AnswerBank()
         self.settings = settings or CopilotSettings()
         self.classifier = FieldClassifier()
-        # An AssistedPolicy fills every field for a form the applicant reviews before
-        # Submit. None (the default, and what auto-submit uses) is the strict planner.
+        # Review-only assisted proposals are separate from the applicant's
+        # explicit autonomous response policy.
         self.assisted = assisted
+        self.response_policy = response_policy
+        self.app_dir = Path(app_dir) if app_dir is not None else None
+
+    def _response_policy(self) -> ResponsePolicy:
+        if not self.settings.automatic_application_answers:
+            return ResponsePolicy()
+        app_dir = self.app_dir or getattr(self, "policy_app_dir", None)
+        if app_dir is None and self.answer_bank.path is not None:
+            app_dir = self.answer_bank.path.parent
+        if app_dir is None:
+            from applypilot import config
+
+            app_dir = config.APP_DIR
+        policy = self.response_policy or load_response_policy(app_dir, settings=self.settings)
+        if policy.enabled and policy.answer_bank_sha256 != self.answer_bank.fingerprint():
+            return ResponsePolicy(reason="answer_bank_changed")
+        return policy
+
+    def _autonomous_plan(self, plan: FormPlan, observed: Iterable[FieldState], profile: ProfileV2,
+                         policy: ResponsePolicy,
+                         attestations: Mapping[str, ConsentHold]) -> FormPlan:
+        """Resolve applicant-authorized inferences without changing native write rules."""
+        from applypilot.answers.autonomous import AutonomousResponse, propose_autonomous_response
+        from applypilot.answers.standing import apply_copy_rules, violates_copy_rules
+
+        native = {field.field_id: field for field in observed}
+        proposals = {field.field_id: field for field in plan.fields}
+        controls = tuple({**asdict(field), "question": proposals[field.field_id].label,
+                          "option_label": proposals[field.field_id].option_label}
+                         for field in native.values())
+        by_id = {field["field_id"]: field for field in controls}
+        source_profile = profile.model_dump(mode="json")
+        allowed_experience = apply_copy_rules(profile).experience
+        # Preserve original fact indexes when copy rules remove a record.
+        source_profile["experience"] = [record if item in allowed_experience else None
+                                        for item, record in zip(profile.experience, source_profile["experience"])]
+        instructions = policy.instructions
+        resolved = []
+        released_holds = set()
+        for proposal in plan.fields:
+            field = native[proposal.field_id]
+            answer = None
+            if proposal.field_id in attestations:
+                hold = attestations[proposal.field_id]
+                choice = standing_consent_choice(
+                    hold.kind, getattr(profile.standing.consents, hold.kind, None),
+                    hold.options, field.control_type,
+                )
+                if choice is not None and not _review_pending(profile, "standing.consents." + hold.kind):
+                    answer = AutonomousResponse(
+                        choice, "inferred", "Confirmed standing attestation consent applies to this application.",
+                        ("standing.consents." + hold.kind,),
+                    )
+            elif (proposal.state == "needs_review" and not field.history_group
+                  and proposal.reason not in {"excluded_by_settings", "outside_application_surface",
+                                              "ambiguous_application_surfaces"}
+                  and not requests_code_sample(proposal.label)
+                  and not proposal.reason.startswith("job-specific submission")):
+                answer = propose_autonomous_response(
+                    by_id[proposal.field_id], source_profile, asdict(plan.job),
+                    instructions=instructions, all_fields=controls, today=date.today(),
+                )
+            if (answer is not None and isinstance(answer.value, str)
+                    and ((field.maxlength is not None and len(answer.value) > field.maxlength)
+                         or violates_copy_rules(answer.value, profile.standing))):
+                answer = None
+            if answer is not None:
+                candidate = replace(
+                    proposal, state="ready", value=answer.value, suggested_value=None,
+                    reason="autonomous response: " + answer.uncertainty,
+                    tier=2 if answer.origin == "inferred" else 4,
+                    confidence=0.0, source_fact_ids=answer.source_fact_ids,
+                )
+                tag = authorize_response(asdict(candidate), policy=policy, profile=profile,
+                                         job=plan.job, origin=answer.origin, uncertainty=answer.uncertainty)
+                if tag is not None:
+                    resolved.append(replace(candidate, autonomous_response=tag))
+                    released_holds.add(proposal.field_id)
+                    continue
+            if (proposal.state == "needs_review" and not proposal.required and not proposal.group_required
+                    and field.control_type in {"text", "textarea", "url", "select", "select-one", "custom-dropdown",
+                                               "multi-select", "checkbox", "radio"}
+                    and proposal.reason not in {"outside_application_surface", "ambiguous_application_surfaces"}):
+                proposal = replace(proposal, state="skipped", value=None, suggested_value=None, tier=0,
+                                   reason="unknown optional answer left blank under applicant response policy")
+            resolved.append(proposal)
+        return replace(plan, fields=tuple(resolved),
+                       holds=tuple(hold for hold in plan.holds if hold.field_id not in released_holds))
 
     def plan(
         self, fields: Iterable[FieldState], profile: ProfileV2, job: JobContext,
         *, source_fact_digest: str = "", documents: Iterable[DocumentVariant] = (),
     ) -> FormPlan:
-        if self.assisted is not None:
+        original_profile = profile
+        response_policy = self._response_policy()
+        if self.assisted is not None and not response_policy.enabled:
             profile = self.assisted.profile(profile)
         if job.heard_from.strip():
             profile = profile.model_copy(update={"screening": profile.screening.model_copy(
@@ -702,9 +795,11 @@ class FormAssistant:
                     field.field_id, reviewed_text + (" " + " ".join(choices) if grouped else ""),
                     required=field.required, options=choices, control_type=field.control_type,
                 )
-                standing_choice = None if hold is None else standing_consent_choice(
-                    hold.kind, getattr(profile.standing.consents, hold.kind, None), hold.options, field.control_type,
-                )
+                standing_choice = None
+                if hold is not None and not _review_pending(profile, "standing.consents." + hold.kind):
+                    standing_choice = standing_consent_choice(
+                        hold.kind, getattr(profile.standing.consents, hold.kind, None), hold.options, field.control_type,
+                    )
                 if standing_choice is not None:
                     value, state = standing_choice, "ready"
                     reason = _STANDING_ATTESTATION if hold.kind == "attestation" else "standing consent answer"
@@ -951,8 +1046,10 @@ class FormAssistant:
                 option_value=field.option_value, source_fact_ids=source_fact_ids,
             ))
         if standing_attestations:
-            # A truthfulness certification is his to tick when he reviews the
-            # finished form, never ApplyPilot's (keying rule 2.1: held, always).
+            excluded = {proposal.field_id for proposal in results if proposal.reason == "excluded_by_settings"}
+            standing_attestations = {key: hold for key, hold in standing_attestations.items() if key not in excluded}
+            # Strict mode retains final attestation review. An explicit
+            # autonomous policy can reuse confirmed standing consent below.
             results = [_hold_certification(proposal) if proposal.field_id in standing_attestations else proposal
                        for proposal in results]
             holds.extend(standing_attestations.values())
@@ -971,6 +1068,8 @@ class FormAssistant:
                                        reason="automatic narrative from confirmed source statements",
                                        source_fact_ids=answer.sources_used) if answer else proposal)
             plan = replace(plan, fields=tuple(drafted), narrative_fact_digest=grounded_profile_digest(profile))
+        if response_policy.enabled:
+            return self._autonomous_plan(plan, fields, original_profile, response_policy, standing_attestations)
         return self.assisted.upgrade(plan, profile) if self.assisted is not None else plan
 
     def run(
@@ -1315,7 +1414,8 @@ class FormAssistant:
         answers = tuple(CapturedAnswer(
             field.label.strip() or f"Unlabeled {field.control_type or 'form'} field ({field.field_id})",
             str(field.value) if field.state == "ready" else None,
-            confirmed=field.state == "ready", needs_review=field.state != "ready",
+            confirmed=field.state == "ready" and field.autonomous_response is None,
+            needs_review=field.state != "ready",
         ) for field in plan.fields)
         return tracker.record(ApplicationRecord(
             employer=plan.job.employer, role=plan.job.title, requisition_id=plan.job.requisition_id,
