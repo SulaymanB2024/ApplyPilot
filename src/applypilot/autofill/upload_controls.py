@@ -607,7 +607,7 @@ class NativeUploadControls:
     def _read(frame: Any, slot: _Slot, *, require_trigger: bool) -> dict[str, Any]:
         arguments = [slot.container, slot.button, slot.raw["label"], require_trigger, slot.kind]
         if slot.question_binding is not None:
-            arguments.append(slot.question_binding)
+            arguments.append(list(slot.question_binding))
         return frame.evaluate(_READ_SCRIPT, arguments)
 
     def _resolve(self, engine: Any, field: FieldState) -> tuple[Any, _Slot]:

@@ -3,6 +3,8 @@
 """Pure descriptor checks for captured authored upload questions."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from test_upload_controls import Frame, Node
 
@@ -49,3 +51,40 @@ def test_replaced_authored_title_cannot_reuse_the_original_upload_claim():
     changed, = uploads.discover(frame, 0, [field])
     assert changed.stable_key != first.stable_key
     assert changed.label == first.label and uploads.identifies(changed)
+
+
+def test_retained_question_read_transports_both_handles_through_the_actual_playwright_mapper():
+    from playwright._impl._element_handle import ElementHandle as ImplElementHandle
+    from playwright._impl._js_handle import serialize_argument
+    from playwright.sync_api import ElementHandle
+    from playwright.sync_api import Frame as SyncFrame
+
+    def inert_handle():
+        # The SDK mapper/serializer only need wrapper identity and its channel.
+        # No browser, connection, event loop or native document is created.
+        impl = object.__new__(ImplElementHandle)
+        impl._channel = object()
+        api = object.__new__(ElementHandle)
+        api._impl_obj = impl
+        return api
+
+    container, control, author, action = (inert_handle() for _ in range(4))
+    binding = (author, action)
+    slot = SimpleNamespace(container=container, button=control, raw={"label": "Resume"}, kind="input",
+                           question_binding=binding)
+    wire = {}
+    api_mapping = SyncFrame.evaluate.__globals__["mapping"]
+
+    def evaluate(_script, arguments):
+        # Use the actual sync API conversion and argument serializer. A tuple
+        # containing API handles becomes two undefined values on Playwright
+        # 1.64.1; the original title/action handles must reach Chromium.
+        wire.update(serialize_argument(api_mapping.to_impl(arguments)))
+        return {"found": False}
+
+    NativeUploadControls._read(SimpleNamespace(evaluate=evaluate), slot, require_trigger=True)
+    assert wire["value"]["a"][5]["a"] == [{"h": 2}, {"h": 3}]
+    assert len(wire["handles"]) == 4
+    assert wire["handles"][2] is author._impl_obj._channel
+    assert wire["handles"][3] is action._impl_obj._channel
+    assert slot.question_binding is binding
