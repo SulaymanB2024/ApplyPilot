@@ -7,9 +7,17 @@ import json
 import re
 from collections.abc import Iterable
 from typing import Any
-from urllib.parse import urldefrag, urlsplit
+from urllib.parse import parse_qs, urldefrag, urlsplit
 
 from applypilot.platforms import https_origin, is_excluded_application, resolve_platform
+
+
+def greenhouse_wrapper_posting(url: str) -> str | None:
+    """Read the declared Greenhouse requisition from an employer wrapper URL."""
+    if not https_origin(url) or resolve_platform(url) is not None:
+        return None
+    ids = parse_qs(urlsplit(url).query, keep_blank_values=True).get("gh_jid", [])
+    return ids[0] if len(ids) == 1 and re.fullmatch(r"[0-9]+", ids[0]) else None
 
 
 class ApplicationNavigation:
@@ -25,6 +33,7 @@ class ApplicationNavigation:
         self.job_url = urldefrag(job_url)[0]
         self.source_binding = source_binding
         self.match = resolve_platform(job_url, source_binding=source_binding)
+        self.greenhouse_posting = greenhouse_wrapper_posting(job_url) if source_binding is None else None
         self._binding_rejected = source_binding is not None and self.match is None
         self._job_invalid = urlsplit(job_url).scheme == "https" and not https_origin(job_url)
         self.initial_url = urldefrag(str(page.url))[0]
@@ -65,6 +74,11 @@ class ApplicationNavigation:
                         or (allow_auth and self.match.permits(raw_url, phase="auth"))):
                     return "application_frame_scope_changed_requires_review"
             elif observed is not None:
+                if self.greenhouse_posting and (
+                    observed.platform_id != "greenhouse" or observed.posting_id != self.greenhouse_posting
+                    or not observed.same_application(raw_url)
+                ):
+                    return "application_frame_scope_changed_requires_review"
                 identity = tuple(observed.identity)
                 if self._embedded_identity is None:
                     self._embedded_identity = identity

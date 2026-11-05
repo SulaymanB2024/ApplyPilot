@@ -151,6 +151,63 @@ def test_parent_navigation_picker_never_opens_or_removes_embedded_application(br
     context.close()
 
 
+@pytest.mark.parametrize("posting", ["matching", "different", "missing"])
+def test_declared_greenhouse_wrapper_waits_for_only_its_application(browser, monkeypatch, posting):
+    wrapper = PARENT + "?gh_jid=8172510"
+    target = APPLICATIONS[0] if posting == "matching" else APPLICATIONS[0].replace("8172510", "8172511")
+    iframe = f'<iframe src="{html.escape(target, quote=True)}" style="width:800px;height:400px"></iframe>'
+    parent = """<!doctype html><link rel="icon" href="data:,">
+      <form><label for="site-email">Email</label><input id="site-email" type="email"></form>
+      <main id="application-mount"></main>
+    """
+    sources = {wrapper: parent}
+    if posting != "missing":
+        sources[target] = _application_html()
+    else:
+        monkeypatch.setattr("applypilot.copilot.service._EMBEDDED_STARTUP_TIMEOUT_SECONDS", 0.2)
+    context = browser.new_context(service_workers="block")
+    context.route_web_socket("**/*", lambda socket: socket.close())
+    requests = []
+
+    def serve(route):
+        method, url = route.request.method, route.request.url
+        requests.append((method, url))
+        if method == "GET" and url in sources:
+            route.fulfill(status=200, content_type="text/html", body=sources[url])
+        else:
+            route.abort()
+
+    context.route("**/*", serve)
+    page = context.new_page()
+    fill_guard.install(page)
+    page.goto(wrapper, wait_until="load")
+    assert page.locator("#site-email").is_visible() and len(page.frames) == 1
+    if posting != "missing":
+        page.evaluate("""markup => setTimeout(() => {
+            document.getElementById('application-mount').innerHTML = markup;
+          }, 750)""", iframe)
+
+    result = _run(page)
+
+    assert page.locator("#site-email").input_value() == ""
+    assert result["submission_authorized"] is False
+    assert fill_guard.blocked_attempts(page) == 0
+    assert requests == [("GET", url) for url in sources]
+    if posting == "matching":
+        assert result.get("blocked") is None
+        assert page.frames[1].locator("#app-email").input_value() == "morgan@example.test"
+        assert len(result["final_audits"]) == 2
+        assert all(audit["status"] == "filled" for audit in result["final_audits"])
+    else:
+        expected = ("no_application_fields_observed" if posting == "missing"
+                    else "application_frame_scope_changed_requires_review")
+        assert result["blocked"] == expected
+        assert result["actions"] == result["filled_claims"] == result["final_audits"] == []
+        if posting == "different":
+            assert page.frames[1].locator("#app-email").input_value() == ""
+    context.close()
+
+
 def test_inside_application_dropdown_still_enumerates_and_writes(browser):
     context, page, _requests = _open(browser, [APPLICATIONS[0]], dropdown=True)
     application = page.frames[1]

@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Callable, ContextManager, Iterable, Mapping, Protocol
 
 from applypilot.autofill.models import AutofillSettings
+from applypilot.autofill.navigation import greenhouse_wrapper_posting
 from applypilot.autopilot import fill_guard
 from applypilot.autopilot.submission_state import submission_hold_reason
 from applypilot.autopilot.submit_watch import SubmitWatch
@@ -296,10 +297,12 @@ class AutopilotRunner:
                     fill_guard.install(page)
                     watch = SubmitWatch().attach(page)  # observe-only; never intercepts
                     page.goto(job.url, wait_until="load")
-                    try:
-                        page.wait_for_selector("input, textarea, select", timeout=15000)
-                    except Exception:
-                        pass  # the assistant reports a page without fields
+                    context = self.job_context(job)
+                    if getattr(context, "source_binding", None) is not None or greenhouse_wrapper_posting(job.url) is None:
+                        try:
+                            page.wait_for_selector("input, textarea, select", timeout=15000)
+                        except Exception:
+                            pass  # the assistant reports a page without fields
                     kwargs: dict[str, Any] = {
                         "settings": AutofillSettings(
                             dry_run=False, fill_all_pages=True, auto_continue=True,
@@ -313,7 +316,7 @@ class AutopilotRunner:
                             kwargs["account_deadline"] = attempt_deadline
                     elif job.account_needed:
                         self.accounts.ensure_account(page, job)  # type: ignore[union-attr]
-                    output = assistant.run(page, self.profile, self.job_context(job), **kwargs)
+                    output = assistant.run(page, self.profile, context, **kwargs)
                     blocked = str(output.get("blocked") or "")
                     if "captcha" in blocked.casefold() or "challenge" in blocked.casefold():
                         return self._result(job, "skipped", "captcha_skipped")
