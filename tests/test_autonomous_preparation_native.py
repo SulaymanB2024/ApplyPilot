@@ -30,7 +30,7 @@ def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(
         assert unknown_required, "supported autonomous preparation must not spend model calls"
         request = json.loads(kwargs["input"])
         model_requests.append(request)
-        assert request["fields"] and all("GPA" in field["label"] for field in request["fields"])
+        assert request["fields"] and all("GPA" in field["field"]["label"] for field in request["fields"])
         return SimpleNamespace(returncode=0, stdout=json.dumps({"answers": [
             {"field_id": field["field_id"], "value": None, "confidence": 0.0, "abstain": True,
              "support_fact_ids": [], "reason": "No supplied GPA fact"}
