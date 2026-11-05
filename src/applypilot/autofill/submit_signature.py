@@ -31,6 +31,44 @@ _SUBMIT_SHAPED = re.compile(r"submit|apply|createapplication|applicationform(?:a
 _SUBMIT_SHAPED_PATH = re.compile(r"/(?:apply|applications?)(?:/|$)", re.I)
 
 
+def ashby_read_only_request(method: str, url: str, post_data: str | bytes | None) -> bool:
+    """Return whether a request is the narrowly qualified Ashby bootstrap POST.
+
+    Ashby's public application frontend calls ``ApiJobPosting`` and
+    ``ApiOrganizationFromHostedJobsPageName`` on its own endpoint.  Only those
+    exact query operations and their public job/organization variables are
+    accepted.  No applicant-shaped variable or mutation is accepted.
+    """
+    if method.upper() != "POST":
+        return False
+    parts = urlsplit(url)
+    if (parts.scheme != "https" or parts.hostname != "jobs.ashbyhq.com"
+            or parts.path != "/api/non-user-graphql" or parts.username or parts.password or parts.port not in {None, 443}):
+        return False
+    try:
+        body = json.loads(post_data or "")
+    except (TypeError, ValueError, UnicodeDecodeError):
+        return False
+    if not isinstance(body, dict) or set(body) - {"operationName", "query", "variables"}:
+        return False
+    operation = body.get("operationName")
+    if operation not in {"ApiJobPosting", "ApiOrganizationFromHostedJobsPageName"} or not isinstance(body.get("query"), str):
+        return False
+    query = " ".join(body["query"].split())
+    if (re.search(r"\b(?:mutation|subscription)\b", query, re.IGNORECASE)
+            or not re.match(rf"^query\s+{re.escape(operation)}\b", query)):
+        return False
+    variables = body.get("variables")
+    if not isinstance(variables, dict):
+        return False
+    allowed = ({"organizationHostedJobsPageName", "jobPostingId"} if operation == "ApiJobPosting"
+               else {"organizationHostedJobsPageName", "searchContext"})
+    return (set(variables) == allowed
+            and variables.get("searchContext", "JobPosting") == "JobPosting"
+            and all(isinstance(variables[key], str) and 0 < len(variables[key]) <= 160 for key in allowed))
+
+
+
 def graphql_operation(request: Any) -> str:
     """The operationName of a JSON GraphQL POST, and nothing else from its body.
 

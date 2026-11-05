@@ -11,7 +11,23 @@ import json
 import os
 import shutil
 import time
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+
+from applypilot.autofill.submit_signature import ashby_read_only_request
+from applypilot.platforms import PlatformMatch
+
+
+def ashby_bootstrap_for(match: PlatformMatch, method: str, url: str, body: str | None) -> bool:
+    """Allow only a public read of the current Ashby posting or its organization."""
+    if match.platform_id != "ashby" or not ashby_read_only_request(method, url, body):
+        return False
+    payload = json.loads(body)
+    params = parse_qs(urlsplit(url).query, keep_blank_values=True)
+    if params and params != {"op": [payload["operationName"]]}:
+        return False
+    variables = payload["variables"]
+    return (variables["organizationHostedJobsPageName"].casefold() == match.tenant
+            and variables.get("jobPostingId", match.posting_id).casefold() == match.posting_id)
 
 
 def main() -> None:
@@ -26,6 +42,7 @@ def main() -> None:
     from playwright.sync_api import sync_playwright
 
     from applypilot import config
+    from applypilot.autofill import AutofillEngine
     from applypilot.autopilot.runtime import _source_settings, build_runner
     from applypilot.copilot import FormAssistant
     from applypilot.platforms import resolve_platform
@@ -54,7 +71,8 @@ def main() -> None:
         job, match = selected
         destination = config.APP_DIR / "local-preparation-traces" / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
         destination.mkdir(parents=True)
-        metrics = {"ats": match.platform_id, "mode": "prepare_only", "blocked_requests": 0, "offline": False}
+        metrics = {"ats": match.platform_id, "mode": "prepare_only", "blocked_requests": 0,
+                   "ashby_bootstrap_reads": 0, "offline": False}
 
         class RecordedAssistant(FormAssistant):
             def run(self, page, profile, context, **kwargs):
@@ -78,12 +96,18 @@ def main() -> None:
 
                 def route_request(route):
                     request = route.request
-                    if (frozen or request.method != "GET" or urlsplit(request.url).scheme != "https"
-                            or (request.is_navigation_request() and not match.same_application(request.url))):
-                        metrics["blocked_requests"] += 1
-                        route.abort()
-                    else:
-                        route.continue_()
+                    if not frozen:
+                        if (request.method == "GET" and urlsplit(request.url).scheme == "https"
+                                and (not request.is_navigation_request() or match.same_application(request.url))):
+                            route.continue_()
+                            return
+                        if (request.method == "POST" and not request.is_navigation_request()
+                                and ashby_bootstrap_for(match, request.method, request.url, request.post_data)):
+                            metrics["ashby_bootstrap_reads"] += 1
+                            route.continue_()
+                            return
+                    metrics["blocked_requests"] += 1
+                    route.abort()
 
                 context.route("**/*", route_request)
                 context.tracing.start(screenshots=True, snapshots=False, sources=False)
@@ -96,6 +120,18 @@ def main() -> None:
                     started = time.monotonic()
                     try:
                         response = native_goto(url, wait_until="load", timeout=20_000)
+                        if response and response.ok and match.platform_id == "ashby" and match.same_application(page.url):
+                            engine = AutofillEngine(page)
+                            deadline = time.monotonic() + 8
+                            while time.monotonic() < deadline and match.same_application(page.url):
+                                fields = engine.discover()
+                                if engine.discovery_gates or any(
+                                    field.frame_index == 0 and field.tag == "input"
+                                    and (field.control_type == "email" or field.label.strip(" *:").casefold() == "email")
+                                    for field in fields
+                                ):
+                                    break
+                                page.wait_for_timeout(150)
                     finally:
                         frozen = True
                         context.set_offline(True)
