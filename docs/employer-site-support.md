@@ -1,6 +1,6 @@
 # Employer application coverage — November 4, 2026
 
-Owner: chat `01a1a81d`; current source branch `codex/autonomous-response-planning-20261105`, based on the qualified upload release.
+Owner: chat `01a1a81d`; installed release `98db746`; conditional follow-up source branch `codex/employer-conditional-parser-20261105`.
 Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualification `01a1a773` are separate.
 
 ## Accepted implementation
@@ -102,4 +102,13 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - Fresh answer provenance includes the exact native option label/value and option set. Checkbox groups, factual protected choices, incomplete peers and ambiguous declines remain blocked.
 - The same decline vocabulary drives generation and authorization. No model budget, profile, private setting or installed runtime changed.
 - Focused pure checks: 174 passed, including 28 new cases; the parent API's Boolean-decline refusal was reproduced read-only. One bounded review found no blocker.
-- Two native Terra cases and existing required-radio/EEO guards await independent Cloud qualification before publisher181 can integrate this increment.
+- Independent Cloud qualification passed 39/39, including two real Terra radio cases and existing required-radio, EEO and consent guards. Publisher181 verified exact scoped blobs and published [98db746](https://github.com/SulaymanB2024/ApplyPilot/commit/98db746aa5a3b006b42074c74987c7f247237f2f).
+
+## Published source and remaining native work
+
+- The broader generator, Greenhouse upload and account restart source is published at `905cc60`, followed by the qualified radio increment at `98db746`. All four composed generator native cases passed after fixture corrections.
+- Publisher181 installed `98db746` after the Nueces lease ended and verified the active answer mode. Execution773 completed one exact SoloPulse attempt; a challenge appeared after Submit, with no employer confirmation. It is held as unconfirmed without retry; submit is off and cap zero are restored.
+- The conditional parser now recognizes the observed XPENG quoted “Yes” and its explicit pair of questions. Its 26 pure cases cover relative references, intervening controls, duplicate identities, frame/root changes and same-URL returns.
+- Conditional parsing is not yet connected to runtime writes. The engine owner must provide retained DOM ordering and fresh parent readback; raw discovery order is insufficient. Three prepared Cloud-only regressions cover the positive follow-up, a parent value changing, and an intervening native file question. They have not run.
+- The original 30-posting development comparison is 72.6% planned coverage. The public native dry run and fresh per-ATS qualification are still separate; no 95% or all-site completion claim.
+- The first public native dry run stopped on a tracker invariant for an unconfirmed generated answer. The release owner is correcting tracker persistence while preserving the value and provenance in the plan; no aggregate is available from that run.
