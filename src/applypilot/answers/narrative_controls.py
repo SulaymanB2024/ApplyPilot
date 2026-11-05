@@ -8,6 +8,6 @@ _STRUCTURED_CHOICE_CONTROLS = frozenset({
 })
 
 
-def is_structured_choice_control(control_type: str) -> bool:
+def is_structured_choice_control(control_type: object) -> bool:
     """A question beginning with 'How' does not turn its choices into an essay."""
-    return control_type in _STRUCTURED_CHOICE_CONTROLS
+    return isinstance(control_type, str) and control_type in _STRUCTURED_CHOICE_CONTROLS
