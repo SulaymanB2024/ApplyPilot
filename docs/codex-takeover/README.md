@@ -117,7 +117,7 @@ and their Git metadata under the local operations policy.
 
 ## What's next
 
-1. Diagnose the nine Ashby claims not scored correct, repair the two observed Greenhouse control holds, and qualify the held finite/date/role changes. Preserve the original expired window and unresolved intents.
+1. [Ashby diagnosis](../validation/ASHBY_ORIGINAL30_MISS_DIAGNOSIS.md) reproduced 72/81: three résumé proofs lost at final rediscovery; six final-verified nonmatches, including one intentional referral choice. Trace product versus benchmark file audits, repair the observed Greenhouse holds, and qualify the held date/role/retry safeguards. Preserve the original expired window and unresolved intents.
 2. Ops retains private inputs. The execution owner may prepare and submit only under its own human approval and a new finite resource grant; preserve the original expired window and seen history.
 3. Continue public completion diagnostics, then independent v5 capture/key/audit qualification before one fresh current-source measurement with at least 300 claims per ATS.
 4. Reach 95%+ automatic coverage while reporting accuracy separately. Preserve fresh native field/material/readback, exact-job, dedupe, cap and receipt guards in the authorized mode.
