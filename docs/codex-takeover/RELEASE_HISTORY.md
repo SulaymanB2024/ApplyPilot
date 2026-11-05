@@ -282,3 +282,10 @@ Current operation and recent results remain in [README.md](README.md).
 - Cloud draw scope: 25 passed, 0 failed; Ruff passed. Local final changes were import ordering, `re.IGNORECASE` spelling, license comments and clarification of independent curator validation; no draw behavior changed after the passing Cloud source. Final local Ruff/diff passed.
 - The [independent handoff](UNSEEN97_HANDOFF.md) is on the shared Board. Curator inputs, fresh public captures, distinct-model dual keys, adjudication, 150-row/ATS blind audits and the formal run remain pending. Simplify data and real-job exclusions stay outside Git; the fill writer receives no fresh forms or keys.
 - Runtime404 remains leased to ops; qualified package bytes match042 and the supervisor bytes match404. No real application has been submitted.
+
+## 2026-11-04: prospective draw-v2 tracking amendment
+
+- The independent availability check found both fixed sources, but v1's strict query rejection left at most 52 raw Ashby board tokens before exclusions, below the unchanged 60-employer minimum. No fresh ATS form, key, prediction or actual draw was inspected by the source writer.
+- Version 2 permits only the five UTM names and an exact Simplify/SimplifyJobs referral value; unknown, mixed, draft, application/applicant, token and malformed query parameters remain rejected. Hosts, job identities, counts, tiers, exclusions and all historical results remain unchanged.
+- Cloud `tests/test_unseen97_draw.py`: 48 passed, 0 failed; Ruff passed on script/tests. Owner review confirmed all previous assertions remain, with one new version assertion and new tracking/query regressions. Final local Ruff/diff passed; no browser or broader suite ran locally.
+- Publish the amendment before re-reading the fixed feeds for a new draw or beginning fresh captures, keys or predictions. The independent curator still has to supply complete exclusions; no 60-employer/300-claim or unseen accuracy claim is made.

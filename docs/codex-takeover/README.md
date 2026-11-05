@@ -6,8 +6,8 @@ sure you have knowledge files explaining whatever is needed. Codex is taking ove
 As of that day, Codex owns ApplyPilot end to end: the fill path, the measurement, the runs and the record. This folder
 is the knowledge base the Claude sessions left behind. Read this page first, then the one for your task:
 
-**Current operation (Nov 5 UTC):** [runtime 73da514](https://github.com/SulaymanB2024/ApplyPilot/commit/73da5149fb7e04e4f5f004cf64f32991cc283f7a) is published and installed clean/locked. The shared answer policy, diagnostic quality mode, exact posting ID/URL scope and structured-choice readiness passed [357 Cloud checks](https://chatgpt.com/codex/tasks/task_e_6aebfa2e931c8333af8e60241b379ede), zero failures/skips, including three native cases. Actual editable imports, native cryptography and isolated CLI checks passed under both idle locks. Ops activated and read back `automatic_application_answers=True` with the confirmed instruction loader enabled; accounts and submission stayed off with cap 0, and both leases were released. General answer generation and the corrected Greenhouse upload helper await integration and are not installed. The last completed preparation at `7aa03bc` processed eight jobs, verified 86 fields and three model responses, and reached one ready with seven waiting and zero submissions. Six Lever/Ashby uploads had verified actions and final readbacks; all eight packets retain audit history and filled claims. The original expired session remains unchanged. A new native run requires the execution owner's own approval and a fresh resource window; housing work currently has that window's priority. IDL polling stays retired.
-**Latest direction (Nov 5 UTC):** stop routine applicant questions; answer from confirmed facts, prior answers and reasonable inference/defaults, recording uncertainty for later review. Answer quality remains measured; the former 99% threshold is diagnostic in the explicitly authorized mode. Its shared policy is active at `73da514`; the broader answer producer is the next code cut.
+**Current operation (Nov 5 UTC):** [source 3afbeb5](https://github.com/SulaymanB2024/ApplyPilot/commit/3afbeb59539b2209abeaa4279e3d9265512e6439) is qualified and published on fork main: full autonomous answer production, corrected Greenhouse upload ownership/handle transport, and exact pending-account restart, preserving the earlier scoped policy and target guards. The [release qualification](../validation/AUTONOMOUS_COMPLETION_RELEASE.md) records 321 core, 23 handoff/benchmark and four corrected native cases passing across scoped Cloud runs; source code stayed unchanged while fixture-only mistakes were fixed. Actual generated answers survive ReviewQueue/JSON restoration and fresh pre-submit checks; corrupt provenance is rejected while the original packet remains intact. [Runtime 73da514](https://github.com/SulaymanB2024/ApplyPilot/commit/73da5149fb7e04e4f5f004cf64f32991cc283f7a) remains installed clean/locked with its shared answer policy active; the broader producer is not installed during the exclusive Nueces housing window. Ops last readback kept accounts/submission off with cap 0 and both leases released. The last actual preparation at `7aa03bc` processed eight jobs, verified 86 fields and three model responses, reached one ready with seven waiting, and submitted zero applications. Six Lever/Ashby uploads had verified actions/readbacks; all eight packets retain audit history and filled claims. The original expired session remains unchanged. IDL polling stays retired.
+**Latest direction (Nov 5 UTC):** stop routine applicant questions; answer from confirmed facts, prior answers and reasonable inference/defaults, recording uncertainty for later review. Answer quality remains measured; the former 99% threshold is diagnostic in the explicitly authorized mode. The new native fixtures retain unknown required facts and pending consent as holds, with no increased model budget or actual provider call.
 
 The roadmap history/inbox milestones are shipped: canonical posting and attempt history with durable tracker projection, reviewed URL/text/export capture, and validated local imports into the shared shortlist. The [history/inbox qualification](../validation/APPLYPILOT_HISTORY_INBOX_CANDIDATE.md) covers receipt recovery, replay, aliases, backup restoration, capture and timing; current packet-retention and offline-runner cases passed in the final Cloud scope. IDL polling is retired under Sulayman’s November 4 instruction, with local imports and saved history available.
 
@@ -45,7 +45,8 @@ Sulayman chose Simplify roles for system proof without personal-fit filtering. T
 
 | Branch | Head | What it is |
 | --- | --- | --- |
-| `codex/applypilot-takeover-20261103` | this branch | **Start here.** `claude/coverage-20261028` at `541ad04` plus the keyer (merged), with the Sealed-2 keys removed, plus `keyer/ops/` scripts and this folder |
+| `fork/main` | qualified `3afbeb5` product plus current record | Published source; installed runtime is recorded above |
+| `codex/applypilot-takeover-20261103` | historical integration branch | Earlier Claude coverage/keyer takeover; use the current source record above |
 | `claude/coverage-20261028` | `541ad04` | The working fill-path branch the Claude "ApplyPilot auto-applier push" session used. Worktree `CodexWork/applypilot-coverage-20261028` (locked) |
 | `claude/keyer-20261030` | `b05c7e4` | The independent keyer, **including the Sealed-2 keys**. Worktree `CodexWork/applypilot-keyer-20261030` (locked) |
 | `codex/second-mac-campaign-sync-20260808` | `638488e` | The old canonical checkout `/Users/sulaymanbowles/Projects/ApplyPilot`. It has about 25 uncommitted entries that aren't the Claude sessions'; leave them to their owner |
@@ -115,12 +116,20 @@ and their Git metadata under the local operations policy.
 
 ## What's next
 
-1. Qualify the fixed autonomous answer producer, Greenhouse upload binding and pending-account restart together in Cloud; install only after all actual execution leases end.
+1. Install qualified `3afbeb5` only after the Nueces owner reports FULL END and the resource owner clears the light runtime update. Keep the original expired window unchanged.
 2. Ops retains private inputs. The execution owner may prepare and submit only under its own human approval and a new finite resource grant; preserve the original expired window and seen history.
 3. Continue public completion diagnostics, then independent v5 capture/key/audit qualification before one fresh current-source measurement with at least 300 claims per ATS.
 4. Reach 95%+ automatic coverage while reporting accuracy separately. Preserve fresh native field/material/readback, exact-job, dedupe, cap and receipt guards in the authorized mode.
 
 Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md).
+
+## 2026-11-05 UTC: full answer producer and upload/restart cut qualified
+
+- [3afbeb5](https://github.com/SulaymanB2024/ApplyPilot/commit/3afbeb59539b2209abeaa4279e3d9265512e6439) adds full answer production, the qualified three-file Greenhouse correction and pending account verification restart. Accounts remain explicitly gated; no actual account or submission ran.
+- [Cloud release checks](../validation/AUTONOMOUS_COMPLETION_RELEASE.md): 321 core and 23 handoff/benchmark cases passed; the four corrected native cases passed across two focused runs. Earlier failures were fixture budget/request-shape mistakes; production source was unchanged. Ruff/diff passed.
+- Real native output survives ReviewQueue/JSON restoration and fresh pre-submit validation. Corrupt provenance is rejected; the original saved packet remains intact. Optional unknown answers are omitted; required unknown facts and pending consents remain held.
+- Runtime stays at `73da514` during the exclusive housing window. Next: fresh light-install clearance, locked import/CLI checks, then operations readback before any separately authorized execution. The original expired window is preserved.
+- The original30 retry is diagnostic in Cloud after fixing its missing NSS tool; no new posting metrics exist yet. Historical Board comparison remains unchanged. Offered-radio decline, date controls and finite unattended controller remain separate followups.
 
 ## 2026-11-05 UTC: scoped autonomous policy installed and activated
 
@@ -128,13 +137,6 @@ Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md
 - [Cloud qualification](https://chatgpt.com/codex/tasks/task_e_6aebfa2e931c8333af8e60241b379ede): 357 collected, 357 passed, zero failures/skips, 59.65 seconds, including three native cases; new-file Ruff, focused legacy lint and diff passed. Python 3.11.15, Playwright 1.64.1, cryptography 50.0.2.
 - Installed editable imports, cryptography ABI and isolated CLI passed under both idle locks. Ops activated the confirmed response policy, preserved account/submit false and cap 0, then released both leases. No source-lane browser or real submission ran; original session bytes remain unchanged.
 - The full answer producer and corrected Greenhouse helper are separate next increments. Fresh public30 and unseen accuracy/coverage remain unmeasured at this pin; source qualification supplies no transaction authority.
-
-## 2026-11-04: prospective draw-v2 tracking amendment
-
-- The independent availability check found both fixed sources, but v1's strict query rejection left at most 52 raw Ashby board tokens before exclusions, below the unchanged 60-employer minimum. No fresh ATS form, key, prediction or actual draw was inspected by the source writer.
-- Version 2 permits only the five UTM names and an exact Simplify/SimplifyJobs referral value; unknown, mixed, draft, application/applicant, token and malformed query parameters remain rejected. Hosts, job identities, counts, tiers, exclusions and all historical results remain unchanged.
-- Cloud `tests/test_unseen97_draw.py`: 48 passed, 0 failed; Ruff passed on script/tests. Owner review confirmed all previous assertions remain, with one new version assertion and new tracking/query regressions. Final local Ruff/diff passed; no browser or broader suite ran locally.
-- Publish the amendment before re-reading the fixed feeds for a new draw or beginning fresh captures, keys or predictions. The independent curator still has to supply complete exclusions; no 60-employer/300-claim or unseen accuracy claim is made.
 
 ## 2026-11-04: Terra recovery and legacy consent preferences
 
