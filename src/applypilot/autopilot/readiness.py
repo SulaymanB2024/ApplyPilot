@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Per-ATS submission readiness.
 
-Auto-submit is enabled for an ATS only once a sealed measurement shows its
-claimed fills are at least 99% correct against expected answers. Until then
-that ATS's jobs fill and wait in the applicant's queue.
+By default, auto-submit is enabled for an ATS only once a sealed measurement
+shows its claimed fills are at least 99% correct against expected answers.
+An explicitly authorized autonomous response policy treats that quality bar
+as diagnostic. It never overrides unknown ATSs, invalid evidence or safety holds.
 
 Measurement rule (Oct 28): three sets. Tuning (30 postings) and DEV (employers
 outside tuning, but its failures have been studied and fixed against) show
@@ -40,10 +41,14 @@ import os
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import TYPE_CHECKING, Any, Iterable, Mapping
 from urllib.parse import urlsplit
 
+from applypilot.answers.response_policy import load_response_policy
 from applypilot.fill_path import running_fill_path_sha256
+
+if TYPE_CHECKING:
+    from applypilot.copilot.settings import CopilotSettings
 
 MIN_RATE = 0.99
 # Sealed-2r's published commitment requires at least 300 claims per ATS.
@@ -86,6 +91,9 @@ SEALED_REQUIRED_PARTS = {"greenhouse": frozenset({"greenhouse"}), "lever": froze
 SEALED_CAPTURE_SHA256 = frozenset(pair[1] for pair in SEALED_PIN_PAIRS.values())
 RETIRED_CAPTURE_SHA256 = frozenset({"8521f73fd30dbf0f786371635deeb0f32a669bdd94275380e2ff8e697cf85598"})
 KNOWN_ATS = ("greenhouse", "lever", "ashby", "workday", "smartrecruiters")
+_DIAGNOSTIC_ONLY_QUALITY = frozenset({"no_sealed_measurement", "fill_code_changed", "insufficient_claims",
+                                     "below_accuracy_threshold", "unqualified_quality_evidence",
+                                     "no_historical_safety_measurement"})
 FILENAME = "ats-readiness.json"
 _SCHEMA = "applypilot.ats-readiness.v1"
 
@@ -178,12 +186,12 @@ def _held(ats: str, unsafe: Mapping[str, Mapping[str, str]], everywhere: str) ->
                           if rows else "")
 
 
-def _stored_reason(ats: str, entry: Mapping[str, Any]) -> str:
+def _stored_integrity_error(ats: str, entry: Mapping[str, Any]) -> str:
     try:
         pins = _sealed_pins(entry)
         if len(_pins_for_ats(pins, ats)) != len(pins):
             raise ValueError("the sealed record contains another ATS's provenance")
-        claimed, correct = _counts(entry)
+        _counts(entry)
         if not _sha256(entry.get("fill_path_sha256")):
             raise ValueError("the sealed record does not name the fill code it measured")
         if not isinstance(entry.get("source"), str) or not entry["source"].strip():
@@ -191,12 +199,20 @@ def _stored_reason(ats: str, entry: Mapping[str, Any]) -> str:
         unsafe, everywhere = _safety_holds(entry.get("safety"))
         if entry.get("held") != _held(ats, unsafe, everywhere):
             raise ValueError("the sealed record's safety binding changed")
-        if claimed < MIN_CLAIMED:
-            return f"only {claimed} sealed claimed fills (needs {MIN_CLAIMED})"
-        if correct / claimed < MIN_RATE:
-            return f"claimed fills {correct}/{claimed} correct (needs {MIN_RATE:.0%})"
     except (ValueError, TypeError, KeyError) as exc:
         return str(exc)
+    return ""
+
+
+def _stored_reason(ats: str, entry: Mapping[str, Any]) -> str:
+    reason = _stored_integrity_error(ats, entry)
+    if reason:
+        return reason
+    claimed, correct = _counts(entry)
+    if claimed < MIN_CLAIMED:
+        return f"only {claimed} sealed claimed fills (needs {MIN_CLAIMED})"
+    if correct / claimed < MIN_RATE:
+        return f"claimed fills {correct}/{claimed} correct (needs {MIN_RATE:.0%})"
     return ""
 
 
@@ -218,13 +234,16 @@ def ats_for(urls: Iterable[str]) -> str:
     return "unknown"
 
 
-def load(app_dir: Path) -> dict[str, Any]:
+def _load_store(app_dir: Path) -> tuple[dict[str, Any], str]:
+    path = Path(app_dir) / FILENAME
     try:
-        data = json.loads((Path(app_dir) / FILENAME).read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}, "readiness store is unreadable" if path.is_symlink() else ""
     except (OSError, ValueError):
-        return {}
+        return {}, "readiness store is unreadable or malformed"
     if not isinstance(data, Mapping) or data.get("schema_version") != _SCHEMA or not isinstance(data.get("ats"), Mapping):
-        return {}
+        return {}, "readiness store has an invalid schema"
     entries = {}
     for ats, raw in data["ats"].items():
         entry = dict(raw) if isinstance(raw, Mapping) else {}
@@ -234,15 +253,67 @@ def load(app_dir: Path) -> dict[str, Any]:
         else:
             entry.pop("readiness_error", None)
         entries[ats] = entry
-    return entries
+    return entries, ""
 
 
-def state(app_dir: Path, ats: str, *, fill_path: str | None = None) -> dict[str, Any]:
+def load(app_dir: Path) -> dict[str, Any]:
+    return _load_store(app_dir)[0]
+
+
+def _autonomous_hold(entries: Mapping[str, Any], ats: str, store_error: str) -> str:
+    if ats not in KNOWN_ATS:
+        return "unknown ATS"
+    if store_error:
+        return store_error
+    # A missing row cannot hide an unsafe run recorded under another ATS.
+    # Old quality provenance does not qualify a run, but cannot replace actual
+    # structured safety evidence as the execution gate in this authorized mode.
+    for entry in entries.values():
+        try:
+            _counts(entry)
+            safety = entry.get("safety")
+            if safety is None:
+                if entry.get("held"):
+                    return str(entry["held"])
+                continue
+            unsafe, everywhere = _safety_holds(safety)
+        except (ValueError, TypeError, KeyError) as exc:
+            return str(exc)
+        held = _held(ats, unsafe, everywhere)
+        if held:
+            return held
+    return ""
+
+
+def _quality_diagnostics(ats: str, entry: Mapping[str, Any], running: str) -> list[str]:
+    if not entry:
+        return ["no_sealed_measurement"]
+    try:
+        claimed, correct = _counts(entry)
+        if entry.get("safety") is not None:
+            _safety_holds(entry["safety"])
+    except (ValueError, TypeError, KeyError):
+        return []
+    diagnostics = ["unqualified_quality_evidence"] if _stored_integrity_error(ats, entry) else []
+    if entry.get("safety") is None:
+        diagnostics.append("no_historical_safety_measurement")
+    if entry.get("fill_path_sha256") != running:
+        diagnostics.append("fill_code_changed")
+    if claimed < MIN_CLAIMED:
+        diagnostics.append("insufficient_claims")
+    if claimed and correct / claimed < MIN_RATE:
+        diagnostics.append("below_accuracy_threshold")
+    return diagnostics
+
+
+def state(app_dir: Path, ats: str, *, fill_path: str | None = None,
+          settings: CopilotSettings | None = None) -> dict[str, Any]:
     """Whether auto-submit is enabled for ``ats``, with its evidence.
 
     ``fill_path`` is the running build's fill-path hash (default: computed).
     """
-    entry = load(app_dir).get(ats) or {}
+    entries, store_error = _load_store(app_dir)
+    entry = entries.get(ats) or {}
     try:
         claimed, correct = _counts(entry)
     except ValueError:
@@ -266,9 +337,29 @@ def state(app_dir: Path, ats: str, *, fill_path: str | None = None) -> dict[str,
         reason = f"claimed fills {correct}/{claimed} correct (needs {MIN_RATE:.0%})"
     else:
         reason = ""
-    return {"ats": ats, "enabled": not reason, "reason": reason or "sealed claimed fills meet the bar",
+    quality_reason = store_error or reason or "sealed claimed fills meet the bar"
+    quality_qualified = not (store_error or reason)
+    policy = load_response_policy(app_dir, settings=settings)
+    diagnostics = []
+    if not store_error:
+        diagnostics = _quality_diagnostics(ats, entry, running)
+    if policy.enabled:
+        held = _autonomous_hold(entries, ats, store_error)
+        if held:
+            reason = held
+        elif diagnostics and set(diagnostics) <= _DIAGNOSTIC_ONLY_QUALITY:
+            reason = ""
+    enabled = not reason
+    execution_reason = ("authorized autonomous responses; quality result is diagnostic"
+                        if enabled and not quality_qualified else reason or quality_reason)
+    return {"ats": ats, "enabled": enabled, "reason": execution_reason,
             "claimed": claimed, "correct": correct, "rate": rate, "source": entry.get("source", ""),
-            "fill_path_sha256": measured}
+            "fill_path_sha256": measured, "quality_qualified": quality_qualified,
+            "quality_reason": quality_reason, "quality_diagnostics": diagnostics,
+            "quality_required": not policy.enabled, "autonomous_answers_enabled": policy.enabled,
+            "response_policy_fingerprint": policy.fingerprint, "response_policy_reason": policy.reason,
+            "response_instruction_sha256": policy.instruction_sha256,
+            "response_answer_bank_sha256": policy.answer_bank_sha256}
 
 
 def record(app_dir: Path, summary: Mapping[str, Any], *, source: str) -> dict[str, Any]:

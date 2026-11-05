@@ -86,7 +86,7 @@ def snapshot(*, app_dir: Path, profile_sha256: str, profile: Any, assistant: Any
         raise TypeError("actual model policy is unavailable")
     persisted = CopilotSettings.load(app_dir)
     if any(getattr(settings, key) != getattr(persisted, key) for key in (
-        "automatic_grounded_narratives", "automatic_employer_accounts",
+        "automatic_grounded_narratives", "automatic_employer_accounts", "automatic_application_answers",
     )):
         raise ValueError("loaded and persisted execution policies differ")
     effective_pin = effective_fill_path_sha256(app_dir, terra_policy=policy)

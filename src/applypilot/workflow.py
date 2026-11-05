@@ -2084,7 +2084,8 @@ class WorkflowStore(MaterialReviewMixin):
 
     def record_autopilot_preparation(
         self, *, run_dir: Path, candidate: dict[str, Any], output: dict[str, Any],
-        status: str, reason: str = "",
+        status: str, reason: str = "", profile: Any = None, job_context: Any = None,
+        response_policy: Any = None, allow_grounded_narratives: bool = False,
     ) -> dict[str, Any]:
         """Retain an observed fill for review without granting any action authority."""
         from applypilot.autopilot.submit import _plan_reason
@@ -2102,7 +2103,10 @@ class WorkflowStore(MaterialReviewMixin):
                 raise WorkflowError("preparation form plan digest or schema is invalid")
             if canonicalize_url(str((plan.get("job") or {}).get("url") or "")) != url:
                 raise WorkflowError("preparation form plan belongs to another job")
-        if status == "ready_to_submit" and (output.get("blocked") or _plan_reason(plan, output.get("final_audits"))):
+        if status == "ready_to_submit" and (output.get("blocked") or _plan_reason(
+            plan, output.get("final_audits"), profile=profile, job=job_context,
+            response_policy=response_policy, allow_grounded_narratives=allow_grounded_narratives,
+        )):
             raise WorkflowError("incomplete preparation cannot be recorded as ready")
         paths = {}
         for kind, document in (plan.get("documents") or {}).items():
