@@ -737,7 +737,7 @@ def test_button_comboboxes_and_typeahead_without_aria_controls_commit_their_own_
         browser.close()
 
 
-@pytest.mark.parametrize("menu_kind", ["wrapper", "portal", "missing"])
+@pytest.mark.parametrize("menu_kind", ["wrapper", "portal", "missing", "shared-hidden"])
 def test_combobox_ignores_a_visible_menu_owned_by_another_control(menu_kind):
     from playwright.sync_api import sync_playwright
 
@@ -761,6 +761,13 @@ def test_combobox_ignores_a_visible_menu_owned_by_another_control(menu_kind):
           const menu = document.createElement('ul');
           menu.id = 'target:choices';
           menu.setAttribute('role', 'listbox');
+          if (target.dataset.menu === 'shared-hidden') {
+            const hidden = document.createElement('input');
+            hidden.setAttribute('role', 'combobox');
+            hidden.setAttribute('aria-hidden', 'true');
+            hidden.setAttribute('aria-owns', menu.id);
+            document.body.append(hidden);
+          }
           let timer;
           window.decoyClicks = window.submits = 0;
           document.getElementById('decoy').onclick = () => { window.decoyClicks++; };
@@ -774,7 +781,7 @@ def test_combobox_ignores_a_visible_menu_owned_by_another_control(menu_kind):
           function openMenu() {
             if (timer || menu.isConnected || target.dataset.menu === 'missing') return;
             timer = setTimeout(() => {
-              const portal = target.dataset.menu === 'portal';
+              const portal = target.dataset.menu !== 'wrapper';
               (portal ? document.body : target.parentElement).append(menu);
               if (portal) target.setAttribute('aria-controls', menu.id);
             }, 220);
@@ -803,6 +810,9 @@ def test_combobox_ignores_a_visible_menu_owned_by_another_control(menu_kind):
         assert page.evaluate("window.decoyClicks + window.submits") == 0
         if menu_kind == "missing":
             assert not field.options and action.status == FieldStatus.NEEDS_REVIEW
+            assert page.locator('#token').input_value() == ''
+        elif menu_kind == "shared-hidden":
+            assert field.options == ("Yes", "No") and action.status == FieldStatus.NEEDS_REVIEW
             assert page.locator('#token').input_value() == ''
         else:
             assert field.options == ("Yes", "No") and action.status == FieldStatus.FILLED, action.reason

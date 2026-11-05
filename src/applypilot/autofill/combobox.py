@@ -42,9 +42,9 @@ def _open(frame: Any, field: FieldState) -> tuple[Any, Any]:
     return control, listbox
 
 
-def _listbox(frame: Any, control: Any) -> Any:
+def _listbox(frame: Any, control: Any, *, exclusive: bool = False) -> Any:
     """Find the explicitly linked menu or a listbox in the control's own wrapper."""
-    reference = control.evaluate(r"""el => {
+    reference = control.evaluate(r"""(el, exclusive) => {
       const popupIds = node => [...new Set(['aria-controls', 'aria-owns'].flatMap(name =>
         (node.getAttribute(name) || '').split(/\s+/).filter(Boolean)))];
       const ids = popupIds(el);
@@ -53,10 +53,12 @@ def _listbox(frame: Any, control: Any) -> Any:
       const root = el.getRootNode();
       const escaped = CSS.escape(ids[0]);
       const nodes = root.querySelectorAll(`#${escaped}`);
+      // Hidden aliases can share labels for review. Selection still requires one owner.
       const shared = [...root.querySelectorAll('[aria-controls], [aria-owns]')]
-        .some(other => other !== el && popupIds(other).includes(ids[0]));
+        .some(other => other !== el && popupIds(other).includes(ids[0]) &&
+          (exclusive || !other.closest('[aria-hidden="true"], [hidden], [inert]')));
       return !shared && nodes.length === 1 && nodes[0].matches('[role="listbox"]') ? escaped : false;
-    }""")
+    }""", exclusive)
     if reference is False:
         return None
     if reference:
@@ -118,7 +120,7 @@ def select_option(frame: Any, field: FieldState, label: str) -> str:
         raise ValueError("combobox option is unavailable or ambiguous")
     selected = option.element_handle()
     try:
-        current = _listbox(frame, control)
+        current = _listbox(frame, control, exclusive=True)
         if current is None or current.count() != 1 or not current.evaluate(
             "(menu, node) => node.closest('[role=listbox]') === menu", selected,
         ):
