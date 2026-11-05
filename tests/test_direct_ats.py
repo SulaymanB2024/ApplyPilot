@@ -148,8 +148,119 @@ def test_ashby_query_uses_current_job_posting_schema(monkeypatch):
     assert jobs[0]["url"] == "https://jobs.ashbyhq.com/example/posting-123"
 
 
+ASHBY_SOURCE = {"ats": "ashby", "slug": "example"}
+ASHBY_BOARD = "https://api.ashbyhq.com/posting-api/job-board/example?includeCompensation=false"
+ASHBY_URL = "https://jobs.ashbyhq.com/example/00000000-0000-4000-8000-000000000001"
+ASHBY_SECOND_URL = "https://jobs.ashbyhq.com/example/00000000-0000-4000-8000-000000000002"
+ASHBY_UNLISTED_URL = "https://jobs.ashbyhq.com/example/00000000-0000-4000-8000-000000000003"
+
+
+def _ashby_posting(url=ASHBY_URL, **changes):
+    return {
+        "jobUrl": url,
+        "applyUrl": f"{url}/application",
+        "title": "Product Analyst Intern",
+        "location": "Remote",
+        "employmentType": "Intern",
+        "isListed": True,
+        **changes,
+    }
+
+
+def test_ashby_official_feed_keeps_exact_job_base_and_description_lines(monkeypatch):
+    schedule = "Internship schedule:\nStart date: 2028-01-10\nEnd date: 2028-04-28"
+    html_schedule = "<p>Internship schedule:</p><ul><li>Start date: 2028-06-01</li><li>End date: 2028-08-15</li></ul>"
+    other_tenant = ASHBY_URL.replace("/example/", "/different/")
+
+    def fake_request(url, *, method="GET", payload=None, timeout=30):
+        assert (url, method, payload) == (ASHBY_BOARD, "GET", None)
+        return {"jobs": [
+            _ashby_posting(other_tenant, descriptionPlain="Other tenant's schedule"),
+            _ashby_posting(applyUrl=f"{ASHBY_SECOND_URL}/application", descriptionPlain="Other job's schedule"),
+            _ashby_posting(ASHBY_UNLISTED_URL, isListed=False, descriptionPlain="Unlisted job's schedule"),
+            _ashby_posting(
+                jobUrl=f"{ASHBY_URL}?utm_source=board", applyUrl=f"{ASHBY_URL}/application?source=board",
+                descriptionPlain=schedule, descriptionHtml="<p>Plain description takes precedence.</p>",
+            ),
+            _ashby_posting(ASHBY_SECOND_URL, descriptionPlain="  ", descriptionHtml=html_schedule),
+        ]}
+
+    monkeypatch.setattr(direct_ats, "_request_json", fake_request)
+    jobs = direct_ats._fetch_source_jobs(ASHBY_SOURCE)
+
+    assert jobs == [
+        {"url": url, "application_url": url, "title": "Product Analyst Intern", "location": "Remote",
+         "description": description, "full_description": description}
+        for url, description in [
+            (ASHBY_URL, schedule),
+            (ASHBY_SECOND_URL, "Internship schedule:\nStart date: 2028-06-01\nEnd date: 2028-08-15"),
+        ]
+    ]
+
+
+@pytest.mark.parametrize("official", [
+    OSError("unavailable"),
+    ValueError("invalid JSON"),
+    {"jobs": "invalid list"},
+    {"jobs": [_ashby_posting(applyUrl=f"{ASHBY_SECOND_URL}/application", descriptionPlain="Wrong requisition")]},
+    {"jobs": [_ashby_posting(applyUrl=f"{ASHBY_URL}/application?redirect=https://example.test/")]},
+    {"jobs": [_ashby_posting(applyUrl=ASHBY_URL.replace("/example/", "/different/"))]},
+    {"jobs": [_ashby_posting(applyUrl=None)]},
+])
+def test_ashby_unavailable_or_unbound_official_feed_falls_back_without_description(monkeypatch, official):
+    calls = []
+
+    def fake_request(url, *, method="GET", payload=None, timeout=30):
+        calls.append(method)
+        if method == "GET":
+            assert url == ASHBY_BOARD
+            if isinstance(official, Exception):
+                raise official
+            return official
+        assert payload["variables"] == {"organizationHostedJobsPageName": "example"}
+        return {"data": {"jobBoard": {"jobPostings": [{
+            "id": ASHBY_URL.rsplit("/", 1)[1], "title": "Product Analyst Intern", "employmentType": "Intern",
+        }]}}}
+
+    monkeypatch.setattr(direct_ats, "_request_json", fake_request)
+
+    assert direct_ats._ashby_jobs(ASHBY_SOURCE) == [{
+        "url": ASHBY_URL, "application_url": ASHBY_URL, "title": "Product Analyst Intern",
+        "location": None, "description": "Intern", "full_description": None,
+    }]
+    assert calls == ["GET", "POST"]
+
+
+@pytest.mark.parametrize("postings", [[], [_ashby_posting(isListed=False), {"invalid": True}]])
+def test_ashby_empty_or_unlisted_official_feed_does_not_fall_back(monkeypatch, postings):
+    def fake_request(url, *, method="GET", payload=None, timeout=30):
+        assert (url, method) == (ASHBY_BOARD, "GET")
+        return {"jobs": postings}
+
+    monkeypatch.setattr(direct_ats, "_request_json", fake_request)
+    assert direct_ats._ashby_jobs(ASHBY_SOURCE) == []
+
+
+def test_ashby_listed_job_without_description_preserves_employment_type(monkeypatch):
+    monkeypatch.setattr(direct_ats, "_request_json", lambda url: {"jobs": [_ashby_posting()]})
+
+    job, = direct_ats._ashby_jobs(ASHBY_SOURCE)
+    assert job["description"] == "Intern"
+    assert job["full_description"] is None
+
+
+@pytest.mark.parametrize("slug", [None, "", "../example", "example/", "example?x=1", "example#other", "example%2Fother"])
+def test_ashby_unsafe_board_slug_is_rejected_before_a_request(monkeypatch, slug):
+    monkeypatch.setattr(direct_ats, "_request_json", lambda *args, **kwargs: pytest.fail("unexpected request"))
+
+    with pytest.raises(ValueError, match="Invalid Ashby board slug"):
+        direct_ats._ashby_jobs({**ASHBY_SOURCE, "slug": slug})
+
+
 def test_direct_ats_counts_top_level_ashby_graphql_errors(monkeypatch):
     def fake_request(url, *, method="GET", payload=None, timeout=30):
+        if method == "GET":
+            raise OSError("public feed unavailable")
         slug = payload["variables"]["organizationHostedJobsPageName"]
         if slug == "broken":
             return {"errors": [{"message": "upstream resolver failed"}]}

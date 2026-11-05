@@ -14,10 +14,12 @@ import re
 import sqlite3
 import urllib.request
 from datetime import datetime, timezone
+from http.client import HTTPException
 
 from applypilot import config
 from applypilot.apply.runtime import canonical_job_id, domain_from_job_url
 from applypilot.database import get_connection, init_db
+from applypilot.platforms import public_board_source, resolve_platform
 
 log = logging.getLogger(__name__)
 
@@ -65,8 +67,6 @@ def infer_source_from_url(source: dict) -> dict:
     result = dict(source)
     if result.get("ats") and result.get("slug"):
         return result
-
-    from applypilot.platforms import public_board_source
 
     inferred = public_board_source(result.get("url", ""))
     if inferred is not None:
@@ -235,8 +235,52 @@ query ApiJobBoardWithTeams($organizationHostedJobsPageName: String!) {
 """
 
 
-def _ashby_jobs(source: dict) -> list[dict]:
-    slug = source["slug"]
+def _ashby_public_jobs(slug: str) -> list[dict]:
+    payload = _request_json(f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=false")
+    postings = payload.get("jobs") if isinstance(payload, dict) else None
+    if not isinstance(postings, list):
+        raise ValueError("Ashby posting feed did not return a jobs list")
+
+    jobs = []
+    has_unlisted = False
+    for job in postings:
+        if not isinstance(job, dict):
+            continue
+        listed = job.get("isListed", True)
+        if listed is False:
+            has_unlisted = True
+            continue
+        title, job_url, apply_url = job.get("title"), job.get("jobUrl"), job.get("applyUrl")
+        if listed is not True or not isinstance(title, str) or not title.strip():
+            continue
+        match = resolve_platform(job_url) if isinstance(job_url, str) else None
+        if (match is None or match.platform_id != "ashby" or match.tenant != slug.casefold()
+                or not isinstance(apply_url, str) or not match.same_application(apply_url)):
+            continue
+
+        plain, markup = job.get("descriptionPlain"), job.get("descriptionHtml")
+        description = plain.strip() if isinstance(plain, str) else ""
+        if not description and isinstance(markup, str):
+            from applypilot.resume_tailor.posting import html_to_text
+
+            description = html_to_text(markup)
+        location, employment = job.get("location"), job.get("employmentType")
+        jobs.append({
+            "url": match.canonical_job_url,
+            "application_url": match.canonical_job_url,
+            "title": title,
+            "location": location if isinstance(location, str) else None,
+            "description": description or (employment if isinstance(employment, str) else None),
+            "full_description": description or None,
+        })
+
+    # A valid empty or explicitly unlisted board must not be resurrected by the fallback.
+    if postings and not jobs and not has_unlisted:
+        raise ValueError("Ashby posting feed contained no valid listed job")
+    return jobs
+
+
+def _ashby_graphql_jobs(slug: str) -> list[dict]:
     payload = _request_json(
         "https://jobs.ashbyhq.com/api/non-user-graphql?op=ApiJobBoardWithTeams",
         method="POST",
@@ -271,6 +315,17 @@ def _ashby_jobs(source: dict) -> list[dict]:
             "full_description": None,
         })
     return jobs
+
+
+def _ashby_jobs(source: dict) -> list[dict]:
+    slug = source["slug"]
+    if not isinstance(slug, str) or public_board_source(f"https://jobs.ashbyhq.com/{slug}") != ("ashby", slug):
+        raise ValueError("Invalid Ashby board slug")
+    try:
+        return _ashby_public_jobs(slug)
+    except (OSError, ValueError, HTTPException) as exc:
+        log.debug("Ashby posting feed unavailable for %s (%s), using GraphQL", slug, type(exc).__name__)
+    return _ashby_graphql_jobs(slug)
 
 
 def _fetch_source_jobs(source: dict) -> list[dict]:

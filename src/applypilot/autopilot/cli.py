@@ -92,6 +92,36 @@ def record_readiness(
         typer.echo(f"{name}: {'enabled' if row['enabled'] else 'held'} ({row['correct']}/{row['claimed']}; {row['reason']})")
 
 
+@autopilot_app.command("unconfirmed-disposition")
+def unconfirmed_disposition(
+    job_id: str = typer.Option(..., "--job-id"),
+    job_url: str = typer.Option(..., "--job-url"),
+    apply: bool = typer.Option(False, "--apply", help="Append the explicitly reviewed do-not-retry disposition."),
+    intent_sha256: str | None = typer.Option(None, "--intent-sha256"),
+    unconfirmed_sha256: str | None = typer.Option(None, "--unconfirmed-sha256"),
+) -> None:
+    """Preview or quarantine one exact unresolved submit; delivery stays unconfirmed."""
+    import json
+
+    from applypilot.autopilot.submission_disposition import mark_unconfirmed_no_retry, preview_no_retry
+
+    try:
+        if apply:
+            if not intent_sha256 or not unconfirmed_sha256:
+                raise ValueError("--apply requires both digests from the previewed attempt")
+            mark_unconfirmed_no_retry(config.APP_DIR, job_id=job_id, url=job_url,
+                                      intent_sha256=intent_sha256, unconfirmed_sha256=unconfirmed_sha256)
+            typer.echo("Delivery stays unconfirmed. This attempt will not be retried.")
+        else:
+            if intent_sha256 is not None or unconfirmed_sha256 is not None:
+                raise ValueError("digests are only used with --apply")
+            typer.echo(json.dumps(preview_no_retry(config.APP_DIR, job_id=job_id, url=job_url), sort_keys=True))
+    except BlockingIOError as exc:
+        raise typer.BadParameter("the submission worker still owns a lease") from exc
+    except (OSError, TypeError, ValueError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
 @autopilot_app.command("run")
 def run_cycle(
     prepare_only: bool = typer.Option(False, "--prepare-only", help="Queue preparations without submitting or using accounts; keep saved settings."),
