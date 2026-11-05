@@ -121,7 +121,44 @@ _DOM_HELPERS = r"""
     if (!label || /^attach(?: file)?$/i.test(label)) return {container: node, label: '', blocked: true};
     return {container: node, author, action, label};
   };
-  const question = (node, control = null, binding = null) => {
+  const ashbyEntry = '.ashby-application-form-field-entry';
+  const ashbyTitle = '.ashby-application-form-question-title';
+  const ashbyQuestion = (node, input, binding = null, expectedIdentity = null) => {
+    const identity = [node.getAttribute('data-field-path'), input?.id, input?.name];
+    const files = deep(node).filter(child => child.matches('input[type="file"]'));
+    const rejected = {container: node, ashby: true, identity, label: '', blocked: true,
+      required: files.some(file => file.required || file.getAttribute('aria-required') === 'true')};
+    const titles = [...node.querySelectorAll(ashbyTitle)].filter(title => title.closest(ashbyEntry) === node);
+    const author = titles.length === 1 && titles[0].parentElement === node ? titles[0] : null;
+    const action = binding ? binding[1] : [...node.children].find(child => child.contains(input));
+    const form = node.closest('form');
+    if (!node.matches(ashbyEntry) || !visible(node) || !author || !visible(author) || !action || action === author ||
+        input?.ownerDocument !== document || !input.matches('input[type="file"]') ||
+        (binding && (author !== binding[0] || form !== binding[2] ||
+          identity.some((value, index) => value !== expectedIdentity[index]))) ||
+        !action.isConnected || action.parentElement !== node ||
+        files.some(file => file !== input) ||
+        (input.isConnected && (files.length !== 1 || input.closest(ashbyEntry) !== node ||
+          !action.contains(input) || input.form !== form || input.matches(':disabled') ||
+          input.closest('[inert],[aria-disabled="true"]')))) return rejected;
+
+    const root = node.getRootNode();
+    const byId = id => [...root.querySelectorAll('#' + CSS.escape(id))];
+    const references = clean(input.getAttribute('aria-labelledby')).split(' ').filter(Boolean);
+    const referred = references.length === 1 ? byId(references[0]) : [];
+    if ((input.id && (input.isConnected ? byId(input.id).length !== 1 : byId(input.id).length !== 0)) ||
+        (author.hasAttribute('for') && (!input.id || author.getAttribute('for') !== input.id)) ||
+        (references.length && (referred.length !== 1 || referred[0] !== author)) ||
+        [...(input.labels || [])].some(label => label !== author && !(action.contains(label) && label.contains(input)))) {
+      return rejected;
+    }
+    const label = filteredText(author, child =>
+      child.matches(filenameSelector) || uploadControl(child) || uploadStatus(child), ' ');
+    if (!label || parse.test(label) || /^(?:attach|upload|choose|browse)(?:\s+(?:a\s+)?file)?$/i.test(label)) return rejected;
+    return {...rejected, author, action, form, label, blocked: false};
+  };
+  const question = (node, control = null, binding = null, ashbyIdentity = undefined) => {
+    if (ashbyIdentity !== undefined) return ashbyQuestion(node, control, binding, ashbyIdentity).label;
     if (binding) return fileUploadQuestion(node, control, binding).label;
     const application = applicationQuestion(node);
     if (application !== null) return application;
@@ -146,6 +183,8 @@ _DOM_HELPERS = r"""
   };
   const locate = (button, native = false) => {
     if (native && button.matches('input[type="file"]')) {
+      const ashby = button.closest(ashbyEntry);
+      if (ashby) return ashbyQuestion(ashby, button);
       const associated = [...(button.labels || [])];
       const owned = associated.filter(label => label.contains(button) && applicationQuestion(label) !== null);
       if (owned.length) {
@@ -208,13 +247,16 @@ _CAPTURE_INPUT_SCRIPT = "selector => {" + _DOM_HELPERS + r"""
     input = matches[0];
     root = input.shadowRoot || input;
   }
-  if (!input?.matches('input[type="file"]') || input.disabled) return {};
+  if (!input?.matches('input[type="file"]')) return {};
+  if (input.disabled) return {button: input};
   const found = locate(input, true);
   if (!found || (!found.blocked &&
-      deep(found.container).filter(node => node.matches('input[type="file"]')).length !== 1)) return {};
+      deep(found.container).filter(node => node.matches('input[type="file"]')).length !== 1)) return {button: input};
   return {container: found.container, button: input, author: found.author || null, action: found.action || null,
+    form: found.form || null,
     field: {label: found.label, question_bound: Boolean(found.author && found.action),
-      required: Boolean(found.author && /[*✱]\s*$/.test(found.label))}};
+      ashby: Boolean(found.ashby), ashby_identity: found.identity ?? null,
+      required: Boolean(found.required || (found.author && /[*✱]\s*$/.test(found.label)))}};
 }
 """
 
@@ -250,9 +292,9 @@ _DISCOVER_SCRIPT = "() => {" + _DOM_HELPERS + r"""
 }
 """
 
-_READ_SCRIPT = "([container, button, expectedLabel, requireTrigger, kind, questionBinding = null]) => {" + _DOM_HELPERS + r"""
+_READ_SCRIPT = "([container, button, expectedLabel, requireTrigger, kind, questionBinding = null, ashbyIdentity]) => {" + _DOM_HELPERS + r"""
   if (!container || container.ownerDocument !== document || !visible(container)) return {found: false};
-  const label = question(container, button, questionBinding);
+  const label = question(container, button, questionBinding, ashbyIdentity);
   if (!label || label !== expectedLabel || parse.test(label) || !(kind === 'input' || resume.test(label) || explicit(container))) {
     return {found: false, changed_label: true};
   }
@@ -416,7 +458,7 @@ class _Slot:
     baseline_completed: bool = False
     baseline_completed_files: tuple[str, ...] = ()
     saw_completion_reset: bool = False
-    question_binding: tuple[Any, Any] | None = None
+    question_binding: tuple[Any, ...] | None = None
 
 
 class NativeUploadControls:
@@ -438,10 +480,38 @@ class NativeUploadControls:
 
     @staticmethod
     def _same(left: Any, right: Any) -> bool:
+        if left is None or right is None:
+            return left is right
         try:
             return left.evaluate("(previous, current) => previous === current", right) is True
         except Exception:  # noqa: BLE001 - Cross-document or detached handles cannot establish identity.
             return False
+
+    @staticmethod
+    def _in_current_document(frame: Any, node: Any) -> bool:
+        try:
+            return frame.evaluate("node => node.ownerDocument === document", node) is True
+        except Exception:  # noqa: BLE001 - A replaced browser realm is a new observation.
+            return False
+
+    def _retained_ashby_slot(self, frame: Any, field: FieldState, container: Any = None,
+                             button: Any = None) -> str | None:
+        for key, slot in self._slots.items():
+            if slot.frame is not frame or not slot.raw.get("ashby") or slot.prototype is None:
+                continue
+            if self._same(slot.button, button):
+                return key
+            if self._same(slot.container, container):
+                try:
+                    if slot.button.evaluate("input => input.isConnected") is True:
+                        continue  # Two live inputs must remain separate held observations.
+                except Exception:  # noqa: BLE001 - An unreadable old input cannot authorize a replacement.
+                    pass
+                return key
+            # A repeated selector can retain a hold. It cannot refresh any native handle.
+            if slot.prototype.selector == field.selector and self._in_current_document(frame, slot.container):
+                return key
+        return None
 
     def discover(
         self, frame: Any, frame_index: int, existing: Sequence[FieldState] = (),
@@ -456,8 +526,9 @@ class NativeUploadControls:
         """
         discovered: dict[str, FieldState] = {}
         captured: set[int] = set()
+        unregistered: list[FieldState] = []
         for field in existing:
-            if field.control_type != "file" or self.identifies(field):
+            if field.control_type != "file" or self.identifies(field) or field.field_role == "resume_parse":
                 continue
             result = frame.evaluate_handle(_CAPTURE_INPUT_SCRIPT, field.selector)
             try:
@@ -467,6 +538,14 @@ class NativeUploadControls:
                 finally:
                     self._dispose(metadata)
                 if not raw:
+                    handle = result.get_property("button")
+                    try:
+                        retained = self._retained_ashby_slot(frame, field, button=handle.as_element())
+                    finally:
+                        self._dispose(handle)
+                    if retained is not None:
+                        discovered[retained] = self._field(self._slots[retained], frame, frame_index)
+                        captured.add(id(field))
                     continue
                 container = result.get_property("container").as_element()
                 button = result.get_property("button").as_element()
@@ -476,6 +555,12 @@ class NativeUploadControls:
                     action = result.get_property("action").as_element()
                     if author is not None and action is not None:
                         question_binding = (author, action)
+                        if raw.get("ashby"):
+                            handle = result.get_property("form")
+                            form = handle.as_element()
+                            if form is None:
+                                self._dispose(handle)
+                            question_binding += (form,)
                     else:
                         self._dispose(author)
                         self._dispose(action)
@@ -488,12 +573,16 @@ class NativeUploadControls:
                     continue
                 match = next((key for key, slot in self._slots.items()
                               if slot.frame is frame and slot.raw["label"] == raw["label"]
+                              and bool(slot.raw.get("ashby")) == bool(raw.get("ashby"))
+                              and slot.raw.get("ashby_identity") == raw.get("ashby_identity")
                               and self._same(slot.container, container)
                               and ((slot.question_binding is None and question_binding is None)
                                    or (slot.question_binding is not None and question_binding is not None
                                        and all(self._same(old, new) for old, new in zip(
                                            slot.question_binding, question_binding, strict=True))))
-                              and (slot.selected_name or self._same(slot.button, button))), None)
+                              and ((not raw.get("ashby") and slot.selected_name) or self._same(slot.button, button))), None)
+                if match is None:
+                    match = self._retained_ashby_slot(frame, field, container, button)
                 if match is not None:
                     self._dispose(container)
                     self._dispose(button)
@@ -518,6 +607,9 @@ class NativeUploadControls:
                     self._dispose(button)
                     for handle in question_binding or ():
                         self._dispose(handle)
+                    if raw.get("ashby"):
+                        unregistered.append(replace(field, field_role=_INPUT_ROLE))
+                        captured.add(id(field))
                     continue
                 discovered[match] = self._field(slot, frame, frame_index)
                 captured.add(id(field))
@@ -594,7 +686,7 @@ class NativeUploadControls:
                         break
             if not duplicate:
                 kept.append(field)
-        return [*kept, *discovered.values()]
+        return [*kept, *discovered.values(), *unregistered]
 
     @staticmethod
     def _field(slot: _Slot, frame: Any, frame_index: int) -> FieldState:
@@ -608,6 +700,8 @@ class NativeUploadControls:
         arguments = [slot.container, slot.button, slot.raw["label"], require_trigger, slot.kind]
         if slot.question_binding is not None:
             arguments.append(list(slot.question_binding))
+            if slot.raw.get("ashby"):
+                arguments.append(slot.raw["ashby_identity"])
         return frame.evaluate(_READ_SCRIPT, arguments)
 
     def _resolve(self, engine: Any, field: FieldState) -> tuple[Any, _Slot]:
