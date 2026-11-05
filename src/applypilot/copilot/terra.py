@@ -64,7 +64,7 @@ class TerraFormAssistant(FormAssistant):
         self.worker_root = Path(worker_root)
         raw = dict(fact_profile)
         ledger = build_fact_ledger(raw, resume_text="")
-        pending = tuple("profile." + str(path) for path in raw.get("review_required", ()))
+        pending = tuple("profile." + str(path).removeprefix("profile.") for path in raw.get("review_required", ()))
         ledger = replace(ledger, records=tuple(
             row for row in ledger.records if not any(
                 row.fact_id == prefix or row.fact_id.startswith(prefix + ".") for prefix in pending
