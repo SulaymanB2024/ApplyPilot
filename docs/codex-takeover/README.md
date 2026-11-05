@@ -235,16 +235,6 @@ Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md
 - `pytest -q tests/test_application_verification.py tests/test_autopilot_submit.py`: 74 passed. Two search-only regression cases failed on the parent; the new native regression is for Cloud. Submission code is outside the fill hash, so the frozen 72a form-filling candidate is unchanged.
 - The utility-control follow-up passed all ten focused cases, including both preparation and final gates; its six matched-audit utility cases failed meaningfully on the initial 00b guard. Ruff and diff checks passed; Cloud native qualification follows.
 
-## 2026-11-04: exact d681fb0 post-fill follow-up qualification
-
-- Exact source `d681fb0c8009e1e449348e657af60ae3b363e3e6` passed the requested Python 3.11.15 Linux Cloud bootstrap and focused scope: 11 passed in 2.99s, exactly 10 pure plus one offline native case.
-- Preflight passed fail-keyring with `APPLYPILOT_KEYCHAIN` unset and a real headless Chromium 156 launch using `--use-mock-keychain --password-store=basic`; assertions and plugins were preserved.
-- All audited utility controls waited at both preparation and final submission gates; a genuine prefilled application field still required its exact matching filled audit.
-- The native Search-only page produced one field, zero audits and zero submit events; it remained blank and was rejected as `no_verified_application_fields`.
-- The unchanged six-case follow-up failed meaningfully against isolated parent `00b6052` at `ready_to_submit` (6 failed in 0.66s), with correct imports and no setup failure.
-- Ruff passed the two verification modules and `src/applypilot/autopilot/submit.py`; `git diff --check` passed. Fill hash `72a` remains unchanged.
-- Limitations: no broad/old-70 suite, Actions, public batch, real data/account/application, submission, provider probe or sealed/fresh-DEV content was used; separate native task `task_e_6aeb950ff40883339899d41d644fc84f` was not counted.
-
 ## 2026-11-04: Viking file controls observed without writes
 - Source: `398f8abeb6a306904d5c8642a4456bc41743a871`; import: this checkout's installed `applypilot` package under Python 3.11.
 - Native URL: `https://job-boards.greenhouse.io/vikingglobalinvestors/jobs/6202755004` (HTTP 200, unchanged after load).
@@ -298,3 +288,9 @@ Earlier release details are preserved in [RELEASE_HISTORY.md](RELEASE_HISTORY.md
 - Final scope: `tests/test_known_status_choices.py`, `tests/test_upload_failure_diagnostics.py`, `tests/test_upload_diagnostics_native.py`, `tests/test_autopilot_packet_retention.py`, required-upload lifecycle checks and `tests/test_autopilot_flow.py::test_default_runner_completes_offline_application_and_preserves_receipt` (three variants).
 - Actual editable imports, cryptography and isolated CLI passed under both idle locks. Runtime is clean/relocked; private inputs and the original expired session bytes stayed unchanged. No browser, model, account or controller was started by installation.
 - Ops44e has the installed pin for actual policy readback and the next fresh, normally admitted preparation cycle. Actual readiness, the current public30 rerun, DEV2 and audited unseen qualification remain open; larger model runs stay held and submission remains off/cap 0.
+
+## 2026-11-05 UTC: exact approval, schedule and Terra changes on fork main
+
+- [e3c379c](https://github.com/SulaymanB2024/ApplyPilot/commit/e3c379cc9b4f53ed9b8213d4f2a76569c33b6e59) includes the [exact batch preview](https://chatgpt.com/codex/tasks/task_e_6aecc5cf9d6c83339c4de94441d15757) with 60 Cloud checks, the 66-case internship date parser, and the [optional Terra choice](https://chatgpt.com/codex/tasks/task_e_6aecc48cab8483339979bfb0b23b38ca) and [pending fact](https://chatgpt.com/codex/tasks/task_e_6aecc973de608333854eacc1445c875b) checks. Installed d0fee54 stays at cap zero pending the light release slot.
+- [Unscored runner startup](https://chatgpt.com/codex/tasks/task_e_6aec67cee3b08333a4883db1a77d5de0) opened one known public form and independently verified 12 of 18 controls with fictional data and zero submissions. The [fixed unseen smoke](https://chatgpt.com/codex/tasks/task_e_6aecc61a41ac8333997e973cd04ab345) opened four of nine and verified three native bindings before a guard halt. Preserve the original attempts and the full-phase hold.
+- [Native Terra gate](https://chatgpt.com/codex/tasks/task_e_6aecc86bf7708333be1d766549dba00f) completed one actual model call and verified its supported browser value with zero submit events. The matched public30 replay is running on exact product e3c379c in [01–10](https://chatgpt.com/codex/tasks/task_e_6aeccc54ee0483338aae9bd2ae074f1f), [11–20](https://chatgpt.com/codex/tasks/task_e_6aeccc5497688333ab432318e4ffde77) and [21–30](https://chatgpt.com/codex/tasks/task_e_6aeccc543ab8833386357f2eba2b9e46). Viking's native form requires each checkbox. The invented reproduction held both conflicting unchecked cases and retained the valid optional write.
