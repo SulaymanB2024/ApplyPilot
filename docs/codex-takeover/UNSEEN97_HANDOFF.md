@@ -6,13 +6,13 @@ This work uses fictional applicant data and never submits an application.
 
 The mechanical rule is [UNSEEN97_DRAW_PROTOCOL.md](UNSEEN97_DRAW_PROTOCOL.md);
 the implementation is `benchmarks/public_postings/keyer/unseen97_draw.py`.
-The published v4 rule retains the fixed feeds, exact URL grammar, exclusions,
+The published v5 rule retains the fixed feeds, exact URL grammar, exclusions,
 seed and ranking. It preserves 60 primaries when available and uses the whole
 remaining eligible-employer population when an ATS has fewer than 60. Its
 producer contract preserves the complete active/visible source projection and
-passes every URL-eligible row, without prior exclusions, to the draw. No real
-pool has been drawn. The publisher sees aggregate supply only; fresh employer
-rows, forms and keys stay independent.
+passes every URL-eligible row, without prior exclusions, to the draw. The
+independent curator has frozen the private draw. The publisher sees aggregate
+supply only. Fresh employer rows, forms and keys stay independent.
 
 1. An independent curator prepares the rule's complete exclusion manifest from
    earlier corpora. Include reserved-gate employer/board identities without
@@ -35,7 +35,9 @@ rows, forms and keys stay independent.
 5. The independent key owner freezes and publishes the accepted keys before a
    single prediction run at the pinned product source. The fill writer receives
    aggregate status until the freeze and run have finished. Score with unchanged
-   matching rules and report accuracy, coverage, review, completion and safety.
+   matching rules using `python -m benchmarks.public_postings.keyer.score_unseen97`.
+   Use its `all_claims` counts for the per-ATS gate. Report coverage, review,
+   completion and safety separately.
 
 Done means every ATS has at least 300 actual claims, at least 97% correct, the
 required key audit passes, and the submission guard passes. Report coverage
