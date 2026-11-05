@@ -11,7 +11,9 @@ from email.message import EmailMessage
 from types import SimpleNamespace
 
 import pytest
+from typer.testing import CliRunner
 
+from applypilot.accounts import cli as accounts_cli, email_verify
 from applypilot.accounts.credentials import CredentialRecord, FileCredentialStore, SecretPassword, generate_password
 from applypilot.accounts.email_verify import (
     ImapMailbox,
@@ -157,6 +159,44 @@ def test_imap_settings_explicit_app_env_and_encrypted_setup(tmp_path, monkeypatc
     mailbox = ImapMailbox(app_dir=tmp_path)
     assert mailbox.configured and mailbox.settings.password.reveal() == "encrypted-fixture"
     assert b"encrypted-fixture" not in (tmp_path / "accounts" / "credentials.enc").read_bytes()
+
+
+@pytest.mark.parametrize("accepted", [True, False])
+def test_email_setup_validates_readonly_access_before_saving(tmp_path, monkeypatch, accepted):
+    import imaplib
+
+    class SetupMailbox:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            pass
+
+        def login(self, user, password):
+            assert (user, password) == ("morgan@example.test", "private-fixture")
+            if not accepted:
+                raise imaplib.IMAP4.error("private-fixture")
+            return "OK", []
+
+        def select(self, mailbox, readonly):
+            assert (mailbox, readonly) == ("INBOX", True)
+            return "OK", []
+
+    monkeypatch.setattr(accounts_cli.config, "APP_DIR", tmp_path)
+    monkeypatch.setattr(accounts_cli.getpass, "getpass", lambda _: "private-fixture")
+    monkeypatch.setattr(email_verify.imaplib, "IMAP4_SSL", lambda *_a, **_kw: SetupMailbox())
+    for key in ("HOST", "USER", "PASSWORD"):
+        monkeypatch.delenv(f"APPLYPILOT_IMAP_{key}", raising=False)
+    runner = CliRunner()
+    result = runner.invoke(accounts_cli.accounts_app, [
+        "setup-email", "--host", "imap.example.test", "--user", "morgan@example.test",
+    ])
+    assert result.exit_code == (0 if accepted else 1)
+    assert "private-fixture" not in result.output
+    assert ImapMailbox(app_dir=tmp_path).configured is accepted
+    status = runner.invoke(accounts_cli.accounts_app, ["email-status", "--check"])
+    assert status.exit_code == (0 if accepted else 1)
+    assert ("reachable read-only" if accepted else "not configured") in status.output
 
 
 class FakeImap:
