@@ -15,7 +15,10 @@ from applypilot.terra_policy import TerraPolicy
 
 
 @pytest.mark.parametrize("unknown_required", [False, True])
-def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(tmp_path, monkeypatch, unknown_required):
+@pytest.mark.parametrize("pending_consent", [False, True])
+def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(
+    tmp_path, monkeypatch, unknown_required, pending_consent,
+):
     from playwright.sync_api import sync_playwright
 
     def no_model(*_args, **_kwargs):
@@ -26,7 +29,8 @@ def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(tm
     policy = ResponsePolicy(True, "a" * 64, "b" * 64, bank.fingerprint(), "fixture authority")
     settings = CopilotSettings(automatic_application_answers=True, tailor_resume=False)
     profile = ProfileV2.model_validate({"contact": {"full_name": "Morgan Fixture"},
-                                        "standing": {"consents": {"attestation": True}}})
+                                        "standing": {"consents": {"attestation": True}},
+                                        "review_required": ["standing.consents"] if pending_consent else []})
     job = JobContext("https://example.test/jobs/fixture", "Fixture Labs", "Engineering Intern",
                      heard_from="Public fixture board")
     assistant = TerraFormAssistant(
@@ -61,12 +65,12 @@ def test_autonomous_terra_run_keeps_provenance_native_audits_and_submit_guard(tm
         assert why["state"] == "ready" and "Engineering Intern" in page.locator("#why").input_value()
         assert is_authorized_response(why, policy=policy, profile=profile, job=asdict(job))
         assert page.locator("#name").input_value() == "Morgan Fixture"
-        assert page.locator("#certify").is_checked()
+        assert page.locator("#certify").is_checked() is not pending_consent
         assert page.locator("#optional").input_value() == page.locator("#gpa").input_value() == ""
         assert fields["#optional"]["state"] == "skipped" and not fields["#optional"]["autonomous_response"]
         assert fields["#gpa"]["state"] == ("needs_review" if unknown_required else "skipped")
         assert bool(output["plan"]["required_unresolved"]) is unknown_required
-        assert not output["plan"]["holds"]
+        assert bool(output["plan"]["holds"]) is pending_consent
         assert any(audit["field"]["field_id"] == why["field_id"] and audit["status"] == "filled"
                    for audit in output["final_audits"])
         assert page.evaluate("window.submitCount") == 0

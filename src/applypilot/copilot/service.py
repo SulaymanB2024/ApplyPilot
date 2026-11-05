@@ -599,7 +599,7 @@ class FormAssistant:
                     hold.kind, getattr(profile.standing.consents, hold.kind, None),
                     hold.options, field.control_type,
                 )
-                if choice is not None:
+                if choice is not None and not _review_pending(profile, "standing.consents." + hold.kind):
                     answer = AutonomousResponse(
                         choice, "inferred", "Confirmed standing attestation consent applies to this application.",
                         ("standing.consents." + hold.kind,),
@@ -795,9 +795,11 @@ class FormAssistant:
                     field.field_id, reviewed_text + (" " + " ".join(choices) if grouped else ""),
                     required=field.required, options=choices, control_type=field.control_type,
                 )
-                standing_choice = None if hold is None else standing_consent_choice(
-                    hold.kind, getattr(profile.standing.consents, hold.kind, None), hold.options, field.control_type,
-                )
+                standing_choice = None
+                if hold is not None and not _review_pending(profile, "standing.consents." + hold.kind):
+                    standing_choice = standing_consent_choice(
+                        hold.kind, getattr(profile.standing.consents, hold.kind, None), hold.options, field.control_type,
+                    )
                 if standing_choice is not None:
                     value, state = standing_choice, "ready"
                     reason = _STANDING_ATTESTATION if hold.kind == "attestation" else "standing consent answer"

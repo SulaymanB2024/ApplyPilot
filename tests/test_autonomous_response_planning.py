@@ -240,3 +240,19 @@ def test_confirmed_attestation_cannot_override_an_exact_field_exclusion(tmp_path
     answer, = plan.fields
     assert (answer.state, answer.value, answer.reason) == ("skipped", None, "excluded_by_settings")
     assert not answer.autonomous_response and not plan.holds
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize("kind,label", [
+    ("attestation", "I certify that the information provided is true and complete."),
+    ("recording_consent", "I consent to my interview being recorded."),
+])
+@pytest.mark.parametrize("pending", ["standing", "standing.consents", "standing.consents.{kind}",
+                                     "profile.standing.consents.{kind}"])
+def test_pending_consent_leaf_or_ancestor_is_not_treated_as_confirmed(tmp_path, enabled, kind, label, pending):
+    original = profile(standing={"consents": {kind: True}}, review_required=[pending.format(kind=kind)])
+    control = replace(field("consent", label), tag="input", control_type="checkbox")
+    plan = assistant(tmp_path, enabled=enabled).plan([control], original, JOB)
+    answer, = plan.fields
+    assert answer.state == "held_for_approval" and answer.value is None
+    assert not answer.autonomous_response and plan.holds

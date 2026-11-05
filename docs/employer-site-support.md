@@ -75,7 +75,7 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - The clean source cut adds explicit applicant-policy provenance for reasonable inferences, grounded example narratives, bounded availability preferences, offered non-disclosure and confirmed consent reuse.
 - Original applicant/profile, posting, native field, value, current instructions and answer-bank identity bind each generated answer; generated answers are not relabeled human-confirmed.
 - Unknown optional answers remain blank. Unsupported required personal facts retain an application hold without recurring applicant questions. Excluded fields, materials and mechanical context checks stay authoritative.
-- Focused local checks: 155 proposer/planner/standing/grounded/Terra cases and 21 new planning/provenance cases passed; AST and whitespace checks passed. Two composed native-browser cases await Cloud qualification.
+- Focused local checks: 155 proposer/planner/standing/grounded/Terra cases and 21 new planning/provenance cases passed; pending-consent followup passed 50 targeted cases, including 16 new leaf/ancestor regressions. AST and whitespace checks passed. Four composed native-browser cases await Cloud qualification.
 - The isolated Greenhouse correction remains on its own branch: actual Playwright handle serialization lost a tuple's retained controls; a list transport preserves the same native ownership checks.
 - Publisher181 owns qualification/installation, operations44e owns private activation and a fresh targeted preparation, and execution773 retains its own exact-job submission authority.
 - Mailbox setup remains applicant-local. The unchanged benchmark and fresh per-ATS cohort have not established 95% coverage or all-site completion.
