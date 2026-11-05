@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Literal
 
+from applypilot.answers.conditionals import yes_followup_parent_count
 from applypilot.answers.employer_relationships import (
     standing_employer_relationship_choice,
     standing_international_rotation_choice,
@@ -145,31 +146,42 @@ def _requested_window(text: str, year: int) -> tuple[date, date] | None:
 
 
 def _neutral_conditional(field: Mapping, all_fields: Sequence[Mapping], profile: Mapping,
-                         job: Mapping) -> bool:
+                         job: Mapping) -> tuple[str, ...]:
     """Only explicit parent IDs bind an explanation to negative standing answers."""
-    if not re.match(r"\s*if (?:yes|you answered yes)\b", _question(field), re.I):
-        return False
+    count = yes_followup_parent_count(field.get("native_label") or _question(field))
     identifiers = field.get("conditional_parent_ids", ())
-    if isinstance(identifiers, str) or not isinstance(identifiers, Sequence) or not identifiers:
-        return False
+    if (count is None or isinstance(identifiers, str) or not isinstance(identifiers, Sequence)
+            or len(identifiers) != count or not all(isinstance(item, str) and item for item in identifiers)
+            or len(set(identifiers)) != count or field.get("field_id") in identifiers):
+        return ()
+    prior_path = "standing.employer_prior_employment"
+    family_path = "standing.employer_family_affiliation"
+    prior, family = _fact(profile, prior_path), _fact(profile, family_path)
+    sources = set()
     for identifier in identifiers:
         matches = [item for item in all_fields if item.get("field_id") == identifier]
         if len(matches) != 1:
-            return False
+            return ()
         parent = matches[0]
         options = _options(parent, all_fields)
         if (options is None or parent.get("frame_index", 0) != field.get("frame_index", 0)
                 or parent.get("frame_url") != field.get("frame_url")):
-            return False
-        choice = standing_employer_relationship_choice(
-            _question(parent), employer=str(job.get("employer", "")), options=options,
-            control_type=str(parent.get("control_type", "")),
-            prior_employment=_fact(profile, "standing.employer_prior_employment"),
-            family_affiliation=_fact(profile, "standing.employer_family_affiliation"),
-        )
+            return ()
+        question = parent.get("native_label") if parent.get("control_type") != "radio" else None
+        question = question or _question(parent)
+        context = {"employer": str(job.get("employer", "")), "options": options,
+                   "control_type": str(parent.get("control_type", ""))}
+        choice = standing_employer_relationship_choice(question, **context, prior_employment=prior,
+                                                        family_affiliation=family)
         if choice is None or _norm(choice) != "no":
-            return False
-    return True
+            return ()
+        if standing_employer_relationship_choice(question, **context, prior_employment=prior) == choice:
+            sources.add(prior_path)
+        elif standing_employer_relationship_choice(question, **context, family_affiliation=family) == choice:
+            sources.add(family_path)
+        else:
+            sources.update((prior_path, family_path))
+    return tuple(path for path in (prior_path, family_path) if path in sources)
 
 
 def _narrative(question: str, profile: Mapping, job: Mapping,
@@ -229,6 +241,19 @@ def propose_autonomous_response(
     native_tokens = re.sub(r"[^a-z0-9]", "", native.casefold())
     if re.search(r"password|passwd|socialsecurity|ssn|birthdate|dateofbirth|passport|taxid|bankaccount|creditcard|routingnumber|onetimecode|verificationcode|email|phone", native_tokens):
         return None
+    authored = (field.get("section_heading") if control_type in {"radio", "checkbox"}
+                else field.get("native_label") or field.get("label")) or question
+    if (yes_followup_parent_count(str(authored)) is not None
+            or re.match(r"\s*(?:\(\s*)?if\b", str(authored), re.I) or re.match(r"\s*if\b", question, re.I)):
+        if _LEGAL.search(question + " " + native):
+            return None
+        if conditional_sources := _neutral_conditional(field, all_fields, profile, job):
+            neutral = [option for option in options if _norm(option) in _NA]
+            if len(neutral) == 1 or (not options and control_type in {"text", "textarea"}):
+                return _response(field, neutral[0] if neutral else "N/A", "default",
+                                 "Explicitly linked standing-No parents make this Yes explanation inapplicable.",
+                                 conditional_sources)
+        return None
     signature = re.search(r"signature|typed[_-]?name", native, re.I)
     if signature and _fact(profile, "standing.consents.typed_signature") is True:
         if re.search(r"\b(?:birth|start|end|available)\b", question, re.I):
@@ -269,14 +294,7 @@ def propose_autonomous_response(
     declines = [option for option in options if is_decline_option(option)]
     if len(declines) == 1:
         return _response(field, declines[0], "declined", "Unknown information; offered non-disclosure selected.")
-    if _neutral_conditional(field, all_fields, profile, job):
-        neutral = [option for option in options if _norm(option) in _NA]
-        if len(neutral) == 1 or (not options and control_type in {"text", "textarea"}):
-            return _response(field, neutral[0] if neutral else "N/A", "default",
-                             "Explicitly linked standing-No parents make this Yes explanation inapplicable.",
-                             tuple(path for path in ("standing.employer_prior_employment", "standing.employer_family_affiliation")
-                                   if _fact(profile, path) is not None))
-    if re.match(r"\s*if\b", question, re.I) or _PROTECTED.search(question):
+    if _PROTECTED.search(question):
         return None
     if "exposure" in question.casefold() and control_type == "checkbox":
         confirmed = instructions.get("confirmed_viking_exposures", ())
