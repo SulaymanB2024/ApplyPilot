@@ -4,8 +4,9 @@ from dataclasses import replace
 
 import pytest
 
+from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus
 from applypilot.autofill import FieldState
-from applypilot.copilot.service import FormAssistant, JobContext
+from applypilot.copilot.service import FormAssistant, JobContext, answer_context
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.decide.forms import FieldControl, answer_screening_question
 from applypilot.decide.forms.education_eligibility import resolve_education_eligibility
@@ -46,6 +47,116 @@ def radios(question, options):
 
 def planned(fields, value, **settings):
     return FormAssistant(settings=CopilotSettings(tailor_resume=False, **settings)).plan(fields, value, JOB)
+
+
+APPROVED_CASES = {
+    "citizen-other": ("Citizenship Status", CITIZEN_OPTIONS, "Other"),
+    "citizen-permanent-resident": ("Citizenship Status", CITIZEN_OPTIONS, CITIZEN_OPTIONS[1]),
+    "program": (PROGRAM, ("Yes", "No"), "No"),
+    "sponsorship": (SPONSOR, SPONSOR_OPTIONS, SPONSOR_OPTIONS[0]),
+}
+
+
+def approved_fields(case, control_type):
+    question, options, _selected = APPROVED_CASES[case]
+    if control_type == "radio":
+        return [replace(field, options=options) for field in radios(question, options)]
+    return [FieldState("approved", JOB.url, "#approved", "select", control_type, question, True, options=options)]
+
+
+def approved_bank(fields, question, selected, options, *, job=JOB):
+    bank = AnswerBank()
+    bank.approve(Answer("approved", question, selected, AnswerSource.SAVED, AnswerStatus.APPROVED,
+                        context_key=answer_context(job.url, fields[0]), choices=options))
+    return bank
+
+
+@pytest.mark.parametrize("case", list(APPROVED_CASES))
+@pytest.mark.parametrize("control_type", ["select-one", "radio"])
+def test_exact_approved_native_choice_survives_missing_typed_status_facts(case, control_type):
+    question, options, selected = APPROVED_CASES[case]
+    fields = approved_fields(case, control_type)
+    bank = approved_bank(fields, question, selected, options)
+    plan = FormAssistant(answer_bank=bank, settings=CopilotSettings(tailor_resume=False)).plan(fields, ProfileV2(), JOB)
+    if control_type == "radio":
+        assert [(answer.state, answer.value) for answer in plan.fields] == [
+            ("ready", True) if field.label == selected else ("skipped", None) for field in fields
+        ]
+        answer = next(answer for answer in plan.fields if answer.state == "ready")
+    else:
+        answer, = plan.fields
+        assert (answer.state, answer.value) == ("ready", selected)
+    assert answer.reason == "exact-context user-approved answer"
+    assert answer.source_fact_ids == ()
+    assert plan.to_dict()["required_unresolved"] == []
+
+
+@pytest.mark.parametrize("problem", ["incomplete", "duplicate", "split-frame", "foreign-frame", "stale-options",
+                                     "unbound", "approximate", "multiple"])
+def test_bank_approval_does_not_bypass_native_group_or_exact_binding_guards(problem):
+    question, options, selected = APPROVED_CASES["citizen-other"]
+    fields = approved_fields("citizen-other", "radio")
+    bank = approved_bank(fields, question, selected, options)
+    if problem == "incomplete":
+        fields.pop(1)
+    elif problem == "duplicate":
+        fields.append(replace(fields[1], field_id="extra", selector="#extra"))
+    elif problem == "split-frame":
+        fields[0] = replace(fields[0], frame_index=1)
+    elif problem == "foreign-frame":
+        fields = [replace(field, frame_url="https://foreign.example.test/application") for field in fields]
+    elif problem == "stale-options":
+        fields[1] = replace(fields[1], label="Different qualified status")
+    else:
+        value = {"unbound": selected, "approximate": "Permanent resident",
+                 "multiple": (selected, options[1])}[problem]
+        bank = AnswerBank()
+        bank.approve(Answer("approved", question, value, AnswerSource.SAVED, AnswerStatus.APPROVED,
+                            context_key="" if problem == "unbound" else answer_context(JOB.url, fields[0]),
+                            choices=options))
+    plan = FormAssistant(answer_bank=bank, settings=CopilotSettings(tailor_resume=False)).plan(fields, ProfileV2(), JOB)
+    assert not any(answer.state == "ready" for answer in plan.fields)
+    assert plan.to_dict()["required_unresolved"]
+
+
+def test_bank_approval_stays_bound_to_the_exact_current_job():
+    question, options, selected = APPROVED_CASES["citizen-other"]
+    fields = approved_fields("citizen-other", "select-one")
+    bank = approved_bank(fields, question, selected, options)
+    other_job = replace(JOB, url=JOB.url + "-other")
+    answer, = FormAssistant(answer_bank=bank).plan(fields, ProfileV2(), other_job).fields
+    assert answer.state != "ready" and answer.value is None
+
+
+def test_bank_approval_cannot_clear_consent_conditional_or_exclusion_holds():
+    question, options, selected = APPROVED_CASES["citizen-other"]
+    fields = approved_fields("citizen-other", "radio")
+    bank = approved_bank(fields, question, selected, options)
+    consent_fields = list(fields)
+    consent_fields[1] = replace(fields[1], nearby_text="I agree to the terms")
+    plan = FormAssistant(answer_bank=bank).plan(consent_fields, ProfileV2(), JOB)
+    assert not any(answer.state == "ready" for answer in plan.fields)
+    assert any(answer.state == "held_for_approval" for answer in plan.fields)
+    excluded = FormAssistant(answer_bank=bank, settings=CopilotSettings(excluded_fields={fields[-1].field_id})).plan(
+        fields, ProfileV2(), JOB,
+    )
+    assert excluded.fields[-1].reason == "excluded_by_settings"
+    assert not any(answer.state == "ready" for answer in excluded.fields)
+    conditional = FieldState("conditional", JOB.url, "#conditional", "select", "select-one",
+                             "If other, please specify", True, section_heading=question, options=options)
+    conditional_question = question + ": " + conditional.label
+    bank = approved_bank([conditional], conditional_question, selected, options)
+    answer, = FormAssistant(answer_bank=bank).plan([conditional], ProfileV2(), JOB).fields
+    assert answer.state == "needs_review" and answer.value is None
+    assert answer.reason.startswith("conditional follow-up")
+
+
+def test_known_typed_status_predicate_still_precedes_a_conflicting_saved_choice():
+    fields = approved_fields("sponsorship", "radio")
+    bank = approved_bank(fields, SPONSOR, SPONSOR_OPTIONS[1], SPONSOR_OPTIONS)
+    plan = FormAssistant(answer_bank=bank).plan(fields, profile(), JOB)
+    assert [(answer.state, answer.value) for answer in plan.fields] == [("ready", True), ("skipped", None)]
+    assert plan.fields[0].source_fact_ids == ("sponsorship.requires_now", "sponsorship.requires_future")
 
 
 def test_quantitative_graduate_program_is_definitely_no_only_from_current_undergraduate():

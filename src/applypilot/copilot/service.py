@@ -775,6 +775,7 @@ class FormAssistant:
             # Only a human-approved, exact-context answer can resolve these
             # questions. Similarity and generated proposals never can.
             hard_blocked = job_specific_submission or bool(re.search(r"\b(password|ssn|social security|bank account|credit card)\b", question, re.I))
+            approved_native_choice = None
             # A reviewed extra-site choice can override its profile default,
             # while the existing legal and submission holds keep precedence.
             if (state != "held_for_approval"
@@ -785,6 +786,8 @@ class FormAssistant:
                 )
                 if saved is not None:
                     value, state, reason = saved.value, "ready", "exact-context user-approved answer"
+                    if isinstance(saved.value, str):
+                        approved_native_choice = saved.value
             # "If you chose Other above, please list where you heard about us" answers only its
             # parent's trigger choice; a fact for the parent never fills the follow-up.
             asked = field.section_heading if (grouped or not field.label.strip()) and field.section_heading else field.label
@@ -900,18 +903,30 @@ class FormAssistant:
                     paths = ("employer_prior_employment", "employer_family_affiliation") if relationship is not None else ("employer_international_rotation",)
                     source_fact_ids = tuple("standing." + path for path in paths if standing_value(path) is not None)
             if state != "held_for_approval" and not legal_match and not group_consent_hold and not job_specific_submission:
-                from applypilot.decide.forms.status_choices import resolve_status_choice
+                from applypilot.decide.forms.status_choices import (
+                    _CITIZEN_OPTIONS, _SPONSOR_OPTIONS, _complete, resolve_status_choice,
+                )
 
                 native_question = field.section_heading if field.control_type == "radio" and field.section_heading else field.label
+                status_options = _status_choices(field, fields)
                 explicit_status = resolve_status_choice(
-                    native_question, _status_choices(field, fields), profile_data, control_type=field.control_type,
+                    native_question, status_options, profile_data, control_type=field.control_type,
                 )
                 if explicit_status is not None:
+                    expected = {"screening.citizenships": _CITIZEN_OPTIONS, "screening.sponsorship": _SPONSOR_OPTIONS,
+                                "screening.education_eligibility": ("Yes", "No")}[explicit_status.slot]
+                    approved = (explicit_status.value is None and approved_native_choice in status_options
+                                and tuple(choices) == status_options and _complete(status_options, expected) is not None
+                                and ((state == "ready" and reason == "exact-context user-approved answer")
+                                     or (field.control_type == "radio" and state == "skipped"
+                                         and reason == "another radio option is selected by the confirmed answer")))
+                    selected = approved_native_choice if approved else explicit_status.value
                     slot, confidence = explicit_status.slot, 1.0
-                    source_fact_ids = explicit_status.source_fact_ids
-                    value, state, reason = None, "needs_review", explicit_status.reason
-                    if explicit_status.value is not None:
-                        value = explicit_status.value == field.label if field.control_type == "radio" else explicit_status.value
+                    source_fact_ids = () if approved else explicit_status.source_fact_ids
+                    value, state = None, "needs_review"
+                    reason = "exact-context user-approved answer" if approved else explicit_status.reason
+                    if selected is not None:
+                        value = selected == field.label if field.control_type == "radio" else selected
                         state = "ready" if value is not False else "skipped"
             # Deliverables are job-specific narrative work, not profile links.
             # Keep them in review even if broad link classification matched.
