@@ -651,6 +651,11 @@ def audit_claims(engine: AutofillEngine, claims: list[Any]) -> list[dict[str, An
                "initial_observed": claim.observed, "final_verified": False, "correct": False}
         matches = current.get(field_key(claim.field), [])
         if len(matches) != 1 or semantics(matches[0]) != semantics(claim.field):
+            if claim.field.control_type == "file":
+                expected = semantics(claim.field)
+                changed = [i for i, (old, new) in enumerate(zip(expected, semantics(matches[0])))
+                           if old != new] if len(matches) == 1 else []
+                print("ASHBY_TRACE observer_file_rediscovery", len(matches), changed, flush=True)
             row["reason"] = "claimed_control_missing_ambiguous_or_changed"
             audits.append(row)
             continue
@@ -736,6 +741,10 @@ def main() -> None:
     parser.add_argument("--corpus", type=Path, help="--set custom: the captures file to run.")
     parser.add_argument("--corpus-sha256", help="--set custom: the captures file's pinned SHA-256.")
     args = parser.parse_args()
+    if (args.set != "tuning" or args.benchmark_id != ["public-16"] or not args.synthetic_documents
+            or args.after_approval or args.typeahead_allowlist or args.expectations != "v2"
+            or args.applicant.resolve() != (ROOT / "synthetic-applicant-v2.json").resolve()):
+        parser.error("known public-16 synthetic upload trace only")
     with benchmark_policy_context(args.output_dir, app_dir=args.execution_policy_dir) as policy_app_dir:
         _run(args, policy_app_dir)
 
@@ -956,6 +965,9 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                             raise RuntimeError("file upload requires the active network guard: " + reason)
                     action = super()._write(field, value)
                     self.writes.append(action)
+                    if field.control_type == "file":
+                        print("ASHBY_TRACE product_file_write", field.field_role,
+                              action.status, action.reason, flush=True)
                     return action
             run: dict[str, Any] = {"actions": [], "blocked": gate or load_error or (
                 "no_visible_application_controls" if guard_verified and not fields else "guard_not_verified")}
@@ -982,6 +994,11 @@ def _run(args: argparse.Namespace, policy_app_dir: Path) -> None:
                            "pipeline_error": clean_text(str(exc), 300),
                            "guard_at_error": guard_snapshot(page, detached, navigated, frame_evidence),
                            "in_flight": field_metadata(in_flight[0]) if in_flight else None}
+            for row in run.get("final_audits", ()):
+                field = row.get("field", {})
+                if field.get("control_type") == "file":
+                    print("ASHBY_TRACE product_file_final", field.get("field_role"),
+                          row.get("status"), row.get("reason"), flush=True)
             writes = [action for engine in engines for action in engine.writes]
             attempted_keys = {field_key(action.field) for action in writes}
             claims = [(engine, [action for action in engine.writes if action.status == FieldStatus.FILLED]) for engine in engines]
