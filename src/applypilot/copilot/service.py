@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import time
 from dataclasses import asdict, dataclass, replace
 from dataclasses import field as dataclass_field
 from datetime import date
@@ -55,6 +56,9 @@ from applypilot.tracker.store import canonicalize_url
 
 from .consents import ConsentHold, classify_consent
 from .settings import CopilotSettings
+
+
+_EMBEDDED_STARTUP_TIMEOUT_SECONDS = 15
 
 
 @dataclass(frozen=True)
@@ -1216,6 +1220,8 @@ class FormAssistant:
                 job = replace(job, location=located)
         document_variants = tuple(documents)
         engine = AutofillEngine(page, options)
+        embed_deadline = (time.monotonic() + _EMBEDDED_STARTUP_TIMEOUT_SECONDS
+                          if navigation.greenhouse_posting else None)
         actions = []
         # Immutable write claims retain measurement evidence. Only the current
         # final audits establish verified readiness after later mutations.
@@ -1257,6 +1263,21 @@ class FormAssistant:
                         plan = _held_observed_plan(fields, profile, job, "ambiguous_application_surfaces")
                         blocked = "ambiguous_application_surfaces"
                     break
+                if embed_deadline is not None and page_number == 0 and not entered_step:
+                    # The host load can precede creation of the application frame.
+                    scope = embedded_application_scope(fields)
+                    if scope == frozenset():
+                        blocked = "ambiguous_application_surfaces"
+                    elif scope is None:
+                        gates = engine.discovery_gates
+                        if not gates and gate is None and time.monotonic() < embed_deadline:
+                            page.wait_for_timeout(150)
+                            continue
+                        blocked = gates[0] if gates else "no_application_fields_observed"
+                    if blocked:
+                        if fields:
+                            plan = _held_observed_plan(fields, profile, job, blocked)
+                        break
                 if gate is not None:
                     account_record = account_approval if account_approval is not None else (
                         approval if isinstance(approval, Mapping) else None)

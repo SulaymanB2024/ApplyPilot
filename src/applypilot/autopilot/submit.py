@@ -408,7 +408,7 @@ _PAYLOAD = """(form, fields) => {""" + PAYLOAD_DATE_GUARD + """
   return fields.map(({selector, type, dateProof}) => {
     const matches = [...document.querySelectorAll(selector)];
     const el = matches[0];
-    if (!el || !form.contains(el)) return {found: false};
+    if (!el || !form.contains(el) || (type === 'custom-dropdown' && matches.length !== 1)) return {found: false};
     const ownedDate = datePayload(form, matches, dateProof);
     if (ownedDate === false) return {found: false};
     const named = el.name && !el.disabled
@@ -424,12 +424,27 @@ _PAYLOAD = """(form, fields) => {""" + PAYLOAD_DATE_GUARD + """
     if (el.tagName === 'SELECT') {
       return {...out, value: Array.from(el.selectedOptions).map(o => o.text.trim()).join(', '), own: el.value};
     }
-    const box = el.closest('[class*="container"], [class*="Container"], [data-combobox]') || el.parentElement;
+    // Greenhouse nests the input in select__input-container, beside the
+    // committed display. Read the enclosing control and only its own tokens.
+    const ghInput = type === 'custom-dropdown' && el.matches('input.select__input[role="combobox"]');
+    const ghControl = ghInput ? el.closest('.select__control') : null;
+    const ghOwner = ghControl && ghControl.closest('.select__container');
+    if (ghInput && (!ghOwner || !form.contains(ghOwner) || el.form !== form
+        || ghOwner.querySelectorAll('.select__control').length !== 1
+        || ghOwner.querySelectorAll('[role="combobox"]').length !== 1
+        || ghControl.classList.contains('select__control--is-disabled')
+        || el.getAttribute('aria-disabled') === 'true')) return {found: false};
+    const box = ghOwner || el.closest('[class*="container"], [class*="Container"], [data-combobox]') || el.parentElement;
     const hidden = box ? Array.from(box.querySelectorAll('input[type="hidden"]'))
-      .filter(h => h.name).map(h => ({name: h.name, value: h.value, sent: data.getAll(h.name).includes(h.value)})) : [];
+      .filter(h => h.name).map(h => ({name: h.name, value: h.value,
+        sent: (!ghOwner || (h.form === form && !h.matches(':disabled'))) && data.getAll(h.name).includes(h.value)})) : [];
     if (type === 'custom-dropdown') {
       const id = el.id && el.id.endsWith('-input') ? el.id.slice(0, -6) + '-single-value' : '';
-      const single = (id && document.getElementById(id)) || (box && box.querySelector('[class*="singleValue"], [data-single-value]'));
+      const ghDisplays = ghControl ? [...ghControl.querySelectorAll('.select__single-value')]
+        .filter(node => node.getClientRects().length && getComputedStyle(node).visibility === 'visible'
+                       && !node.closest('[hidden], [aria-hidden="true"]')) : [];
+      const single = ghControl ? (ghDisplays.length === 1 ? ghDisplays[0] : null)
+        : ((id && document.getElementById(id)) || (box && box.querySelector('[class*="singleValue"], [data-single-value]')));
       const multi = box ? Array.from(box.querySelectorAll('[class*="multiValue"] [class*="label"], [class*="multi-value__label"]'))
         .map(n => (n.innerText || n.textContent || '').trim()) : [];
       return {...out, value: single ? (single.innerText || single.textContent || '').trim() : '', multi, hidden,

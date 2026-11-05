@@ -210,6 +210,21 @@ class ImapMailbox:
     def configured(self) -> bool:
         return self.settings is not None
 
+    def verify_connection(self) -> None:
+        """Open the inbox read-only without reading any messages."""
+        settings = self.settings
+        if settings is None:
+            raise RuntimeError("mailbox_unconfigured")
+        try:
+            with self.factory(settings.host, settings.port, ssl_context=ssl.create_default_context(),
+                              timeout=10.0) as mailbox:
+                if mailbox.login(settings.user, settings.password.reveal())[0] != "OK":
+                    raise imaplib.IMAP4.error()
+                if mailbox.select("INBOX", readonly=True)[0] != "OK":
+                    raise imaplib.IMAP4.error()
+        except (OSError, imaplib.IMAP4.error):
+            raise RuntimeError("mailbox_connection_failed") from None
+
     def wait_for_verification(self, request: VerificationRequest) -> VerificationMessage:
         if self.settings is None:
             raise RuntimeError("mailbox_unconfigured")
