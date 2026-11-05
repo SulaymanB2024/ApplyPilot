@@ -95,3 +95,11 @@ Publisher remains `01a1800d`; active operations `01a1a44e` and Terra/qualificati
 - [Coverage progress](validation/AUTONOMOUS_COVERAGE_PROGRESS.md): 538→540/744 planned-ready controls, 91 unresolved IDs/62 questions and two planned-ready pages in both modes. No native claims or completions added.
 - The old public key and inputs remain unchanged. Seven referral differences follow the newer first-eligible standing preference; no filler or key change was made to improve the score.
 - Missing captured menus and account gates remain the main measured gaps. Fresh native per-ATS qualification is still outstanding.
+
+## Offered radio non-disclosure — source increment
+
+- A unique offered non-disclosure can now resolve a protected native radio group without asserting a demographic or eligibility fact. Other members remain skipped with no answer claim.
+- Fresh answer provenance includes the exact native option label/value and option set. Checkbox groups, factual protected choices, incomplete peers and ambiguous declines remain blocked.
+- The same decline vocabulary drives generation and authorization. No model budget, profile, private setting or installed runtime changed.
+- Focused pure checks: 174 passed, including 28 new cases; the parent API's Boolean-decline refusal was reproduced read-only. One bounded review found no blocker.
+- Two native Terra cases and existing required-radio/EEO guards await independent Cloud qualification before publisher181 can integrate this increment.

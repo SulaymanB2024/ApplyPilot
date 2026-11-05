@@ -17,6 +17,7 @@ from applypilot.answers.employer_relationships import (
     standing_employer_relationship_choice,
     standing_international_rotation_choice,
 )
+from applypilot.answers.response_policy import is_decline_option
 from applypilot.decide.forms.status_choices import resolve_status_choice
 
 _Origin = Literal["inferred", "default", "declined"]
@@ -38,7 +39,6 @@ _PROTECTED = re.compile(
     r"gpa|grades?|salary|compensation|years? of|how many|how much|degree|diploma|enrolled|"
     r"graduat\w*|university|college|school|phone|e-?mail|address|legal name|full name|upload|resume|résumé)\b", re.I,
 )
-_DECLINE = re.compile(r"^(?:(?:i )?(?:prefer|choose) not to (?:answer|say|disclose)|decline to (?:answer|disclose))$", re.I)
 _NA = {"n/a", "not applicable", "does not apply"}
 _MONTHS = {name.casefold(): number for number, name in enumerate(calendar.month_name) if name}
 _MONTHS.update({name.casefold(): number for number, name in enumerate(calendar.month_abbr) if name})
@@ -266,7 +266,7 @@ def propose_autonomous_response(
         return _response(field, status.value, "inferred", "Exact offered choice follows reviewed status facts.", status.source_fact_ids)
     # An offered non-disclosure expresses no demographic or health fact, even
     # when the application requires a selection.
-    declines = [option for option in options if _DECLINE.fullmatch(_norm(option))]
+    declines = [option for option in options if is_decline_option(option)]
     if len(declines) == 1:
         return _response(field, declines[0], "declined", "Unknown information; offered non-disclosure selected.")
     if _neutral_conditional(field, all_fields, profile, job):
