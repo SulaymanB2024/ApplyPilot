@@ -1,7 +1,7 @@
 # Copyright (C) 2026 ApplyPilot contributors
 # SPDX-License-Identifier: AGPL-3.0-only
 """Pure date parsing, binding and final-payload state-machine checks; no browser."""
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import date, datetime
 from types import SimpleNamespace
 
@@ -116,14 +116,20 @@ class Frame:
         self.value, self.selected, self.opens = "", None, 0
         self.month, self.month_step = 2026 * 12 + 10, 1
         self.unsafe, self.duplicate, self.native_error, self.mismatched = False, False, False, None
+        self.capture_error = False
         self.after_close = None
 
     def evaluate_handle(self, script, arg=None):
         if script == "() => document":
             return Handle(self.document)
         if script == dates._CAPTURE:
-            return Handle({"recognized": self.recognized, "nodes": [*self.nodes, self.document],
-                           "label": "Start? *", "bound": self.valid})
+            if self.capture_error:
+                raise RuntimeError("synthetic capture failure")
+            assert isinstance(arg, list) and isinstance(arg[1], list)
+            retained = any(input.value is self.nodes[0] or owner.value is self.nodes[1] for input, owner in arg[1])
+            return Handle({"recognized": self.recognized or retained, "retained": retained,
+                           "nodes": [*self.nodes, self.document], "label": "Start? *",
+                           "bound": self.valid and self.recognized})
         assert script == dates._ELEMENT and isinstance(arg, list) and isinstance(arg[0], list) and isinstance(arg[2], list)
         kind, label = arg[3:]
         if not self.valid or self.foreign or (kind in {"next", "previous"} and self.unsafe):
@@ -140,7 +146,8 @@ class Frame:
             return {"found": False}
         year, month = divmod(self.month, 12)
         choices = [date(year, month + 1, day) for day in (5, 15)]
-        days = [{"label": day_label(value), "selected": value == self.selected, "disabled": False, "outside": False}
+        days = [{"label": day_label(value), "selected": value == self.selected, "disabled": False,
+                 "outside": False, "safe": True}
                 for value in choices]
         if self.duplicate:
             days.append(dict(days[0]))
@@ -227,6 +234,29 @@ def test_final_audit_rejects_replaced_context_or_changed_current_selection(machi
     assert machine.helper.verify(machine.engine, machine.field, "2026-11-05").status == FieldStatus.FAILED
 
 
+@pytest.mark.parametrize("change", ["capture_error", "unmarked_alias", "replaced_input"])
+def test_rediscovery_preserves_the_hold_after_a_picker_loses_its_binding(machine, change):
+    assert write(machine).status == FieldStatus.FILLED
+    field = replace(machine.field)
+    if change == "capture_error":
+        machine.frame.capture_error = True
+        with pytest.raises(RuntimeError, match="synthetic capture failure"):
+            machine.helper.discover(machine.frame, [field])
+    else:
+        if change == "replaced_input":
+            machine.frame.nodes[0] = Node(machine.frame, "input")
+        else:
+            machine.frame.recognized = False
+            field = replace(field, field_id="new", selector="#new", control_id="new", name="new", label="Renamed")
+        machine.helper.discover(machine.frame, [field])
+    machine.bindings.bind(field, machine.bindings.capture_frame(machine.frame))
+    machine.frame.value = "2026-11-05"
+    before = machine.frame.opens
+    assert machine.helper.verify(machine.engine, field, "2026-11-05").status == FieldStatus.FAILED
+    assert machine.helper.write(machine.engine, field, "2026-11-05").status == FieldStatus.FAILED
+    assert machine.frame.opens == before
+
+
 def planned(case):
     return {**asdict(case.field), "state": "ready", "value": "2026-11-05"}
 
@@ -244,8 +274,11 @@ def test_payload_proof_rechecks_original_selection_before_matching_the_fresh_dis
     captured = proof.argument()["nodes"]
     assert [handle.value for handle in captured] == [*machine.frame.nodes, machine.frame.document]
     assert proof.matches(sent(machine))
-    for change in [{"sent": ["2026-11-05"]}, {"sent": [machine.frame.value] * 2}, {"ownedDate": False}]:
+    for change in [{"sent": ["2026-11-05"]}, {"sent": [machine.frame.value] * 2}, {"ownedDate": False},
+                   {"sent": [None]}, {"sent": None}, {"name": "other"}]:
         assert not proof.matches({**sent(machine), **change})
+    unnamed = replace(proof, slot=replace(proof.slot, prototype=replace(machine.field, name="")))
+    assert not unnamed.matches({**sent(machine), "name": "", "sent": None})
     assert machine.frame.opens == 3 and not machine.frame.popup
     machine.frame.value = "2026-11-05"
     assert not proof.matches(sent(machine))
@@ -311,6 +344,8 @@ def test_submit_refuses_other_field_changed_by_closing_the_verified_date_picker(
 
     control = SimpleNamespace(locator=lambda _: Form())
     ledger = SimpleNamespace(record=lambda *args, **kwargs: pytest.fail("changed payload reached submit intent"))
+    monkeypatch.setattr(machine.page, "url", machine.frame.url, raising=False)
+    monkeypatch.setattr(machine.page, "locator", lambda _: Form(), raising=False)
     monkeypatch.setattr(submit, "pre_submit_reason", lambda *args: None)
     monkeypatch.setattr(submit, "_submit_control", lambda _: (machine.frame, control, "Submit"))
     monkeypatch.setattr(submit.fill_guard, "blocked_attempts", lambda _: 0)

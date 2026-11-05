@@ -28,6 +28,7 @@ _SETUP = r"""
     '<button type="submit">Submit</button></form>';
   window.submitCount = 0; window.dayClicks = 0; window.rawInputs = 0;
   const form = document.querySelector('form'), input = document.querySelector('#start');
+  if (behavior === 'unnamed_date') input.removeAttribute('name');
   const owner = document.querySelector('#owner');
   let selected = null, month = 2026 * 12 + 10;
   const months = 'January February March April May June July August September October November December'.split(' ');
@@ -60,19 +61,40 @@ _SETUP = r"""
     const length = new Date(Date.UTC(year, index + 1, 0)).getUTCDate();
     for (let number = 1; number <= length; number++) {
       const value = new Date(Date.UTC(year, index, number));
-      const day = document.createElement('div'); day.className = 'react-datepicker__day';
+      const unsafeDay = number === 5 && ['submit_day', 'link_day', 'submit_parent', 'link_parent',
+                                         'label_parent', 'button_child'].includes(behavior);
+      const day = document.createElement(unsafeDay && behavior === 'submit_day' ? 'button'
+                                       : unsafeDay && behavior === 'link_day' ? 'a' : 'div');
+      day.className = 'react-datepicker__day';
+      if (day.tagName === 'BUTTON') day.type = 'submit';
+      if (day.tagName === 'A') day.href = '#unsafe-date';
       day.setAttribute('role', 'option'); day.setAttribute('aria-label', name(value));
       day.setAttribute('aria-selected', String(Boolean(selected && iso(selected) === iso(value))));
       day.textContent = String(number); day.tabIndex = -1;
       day.onclick = () => {
         window.dayClicks++;
-        if (behavior === 'uncommitted') return;
+        if (unsafeDay || behavior === 'uncommitted') return;
         selected = behavior === 'mismatched_selected' ? new Date(Date.UTC(year, index, number + 1)) : value;
         input.value = String(index + 1).padStart(2, '0') + '/' + String(number).padStart(2, '0') + '/' + year;
         if (behavior === 'detached_owner') owner.remove();
         close();
       };
-      days.append(day);
+      if (unsafeDay && behavior.endsWith('_parent')) {
+        const parent = document.createElement({submit_parent: 'button', link_parent: 'a', label_parent: 'label'}[behavior]);
+        if (parent.tagName === 'BUTTON') parent.type = 'submit';
+        if (parent.tagName === 'A') parent.href = '#unsafe-date';
+        if (parent.tagName === 'LABEL') {
+          form.querySelector('button[type=submit]').id = 'submit';
+          parent.htmlFor = 'submit';
+        }
+        parent.append(day); days.append(parent);
+      } else {
+        if (unsafeDay && behavior === 'button_child') {
+          const child = document.createElement('button');
+          child.type = 'submit'; child.textContent = String(number); day.replaceChildren(child);
+        }
+        days.append(day);
+      }
       if (number === 5 && behavior === 'duplicate_day') days.append(day.cloneNode(true));
       if (number === 5 && behavior === 'outside_day') {
         const outside = day.cloneNode(true); outside.classList.add('react-datepicker__day--outside-month');
@@ -161,6 +183,16 @@ def test_unowned_ambiguous_unsafe_or_uncommitted_picker_never_falls_back_to_text
     assert page.evaluate('window.submitCount') == 0
 
 
+@pytest.mark.parametrize("behavior", ["submit_day", "link_day", "submit_parent", "link_parent",
+                                     "label_parent", "button_child"])
+def test_date_option_with_submission_or_navigation_surface_never_receives_click(page, behavior):
+    engine, field = configured(page, behavior)
+    action = engine._write(field, '2026-11-05')
+    assert action.status == FieldStatus.FAILED and action.observed is None, action
+    assert page.evaluate('[window.dayClicks, window.submitCount, window.rawInputs]') == [0, 0, 0]
+    assert page.url == _URL and page.locator('#start').input_value() == ''
+
+
 @pytest.mark.parametrize("change", ["input", "label", "owner", "reparent", "document"])
 def test_original_discovery_does_not_transfer_to_replaced_or_reparented_nodes(page, change):
     engine, field = configured(page)
@@ -174,6 +206,35 @@ def test_original_discovery_does_not_transfer_to_replaced_or_reparented_nodes(pa
         page.locator(selector).evaluate("node => node.replaceWith(node.cloneNode(true))")
     assert engine._write(field, '2026-11-05').status == FieldStatus.FAILED
     assert page.evaluate('window.dayClicks') == 0 and page.evaluate('window.submitCount') == 0
+
+
+@pytest.mark.parametrize("change", ["removed_marker", "changed_identifiers", "replaced_input", "replaced_owner"])
+def test_rediscovery_keeps_changed_picker_out_of_generic_writes_and_readbacks(page, change):
+    engine, original = configured(page)
+    assert engine._write(original, '2026-11-05').status == FieldStatus.FILLED
+    field_id = page.evaluate("""change => {
+      const owner = document.querySelector('#owner');
+      const input = document.querySelector('#start');
+      if (change === 'replaced_input') input.replaceWith(input.cloneNode(true));
+      if (change === 'replaced_owner') owner.replaceWith(owner.cloneNode(true));
+      const fresh = document.querySelector('#start');
+      if (change === 'removed_marker' || change === 'changed_identifiers') fresh.className = '';
+      if (change === 'changed_identifiers') {
+        fresh.id = fresh.name = 'renamed-date';
+        owner.querySelector('label').textContent = 'Renamed question';
+      }
+      fresh.value = '2026-11-05';
+      window.pickerOpens = 0;
+      fresh.onclick = () => window.pickerOpens++;
+      fresh.oninput = () => window.rawInputs++;
+      return fresh.id;
+    }""", change)
+    current = next(field for field in engine.discover() if field.control_id == field_id)
+    assert engine.verify(current, '2026-11-05').status == FieldStatus.FAILED
+    page.locator(current.selector).evaluate("input => {input.value = ''}")
+    assert engine._write(current, '2026-11-05').status == FieldStatus.FAILED
+    assert page.locator(current.selector).input_value() == ''
+    assert page.evaluate('[window.pickerOpens, window.rawInputs, window.submitCount]') == [0, 0, 0]
 
 
 def test_outside_month_duplicate_does_not_supply_the_target_day(page):
@@ -194,6 +255,26 @@ def test_final_payload_requires_the_live_reopened_selected_day_and_exact_named_d
     assert _payload_reason(page, page.main_frame, page.locator('#application'), [plan]) is None
     page.locator('#start').evaluate("input => input.value = '2026-11-05'")
     assert _payload_reason(page, page.main_frame, page.locator('#application'), [plan]) == 'payload_mismatch'
+
+
+@pytest.mark.parametrize("shape", ["unnamed", "duplicate", "file"])
+def test_date_preparation_survives_unverifiable_outgoing_formdata_but_submission_holds(page, shape):
+    from applypilot.autopilot import fill_guard
+    from applypilot.autopilot.submit import _payload_reason
+
+    engine, field = configured(page, 'unnamed_date' if shape == 'unnamed' else 'normal')
+    fill_guard.install(page)
+    assert engine._write(field, '2026-11-05').status == FieldStatus.FILLED
+    assert engine.verify(field, '2026-11-05').status == FieldStatus.FILLED
+    if shape != 'unnamed':
+        page.locator('#start').evaluate("""(input, shape) => input.form.addEventListener('formdata', event => {
+          if (shape === 'duplicate') event.formData.append(input.name, input.value);
+          else event.formData.set(input.name, new File(['fictional'], input.value));
+        })""", shape)
+    plan = {**asdict(field), 'state': 'ready', 'value': '2026-11-05'}
+    assert _payload_reason(page, page.main_frame, page.locator('#application'), [plan]) == 'payload_mismatch'
+    assert page.locator('#start').input_value() == '11/05/2026'
+    assert page.evaluate('window.submitCount') == 0
 
 
 @pytest.mark.parametrize("change", ["other_field", "new_picker", "replacement", "named_data"])

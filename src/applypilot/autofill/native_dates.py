@@ -59,6 +59,18 @@ const visible = node => Boolean(node?.isConnected && !node.hidden &&
   getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none');
 const enabled = node => visible(node) && !node.disabled && !node.hasAttribute('disabled') &&
   node.getAttribute('aria-disabled') !== 'true';
+const activation = 'a,area,button,input,select,textarea,label,summary,[href],[form],[formaction],[onclick],' +
+  '[contenteditable]:not([contenteditable="false"]),[role~="link"],[role~="button"],[role~="tab"],' +
+  '[role~="menuitem"],[role~="menuitemcheckbox"],[role~="menuitemradio"],[role~="checkbox"],[role~="radio"],[role~="switch"]';
+const safeDay = day => {
+  if (!day.matches('div.react-datepicker__day[role="option"]') ||
+      day.closest(activation + ',[inert]') || day.querySelector(activation)) return false;
+  for (let parent = day.parentElement; parent; parent = parent.parentElement) {
+    if (parent.matches('[role~="option"]') ||
+        (parent.tabIndex >= 0 && !parent.matches('.react-datepicker,[role="listbox"]'))) return false;
+  }
+  return true;
+};
 const inspect = (nodes, expectedLabel, identity) => {
   const [input, owner, label, wrapper, box, parent, form, capturedDocument] = nodes;
   const valid = capturedDocument === document && input?.ownerDocument === document &&
@@ -89,22 +101,23 @@ const inspect = (nodes, expectedLabel, identity) => {
 };
 """
 
-_CAPTURE = "selector => {" + _DOM + r"""
+_CAPTURE = "([selector, previous]) => {" + _DOM + r"""
+  const picker = node => node.matches('input.ashby-application-form-input-date');
+  const retained = node => previous.some(([input, owner]) => node === input || owner?.contains(node));
   let root = document, input;
   for (const part of selector.split(/\s*>>>\s*/)) {
-    const matches = root.querySelectorAll(part);
-    if (matches.length !== 1) return {recognized: [...matches].some(node =>
-      node.matches('input.ashby-application-form-input-date')), nodes: [], label: '', bound: false};
+    const matches = [...root.querySelectorAll(part)];
+    if (matches.length !== 1) return {recognized: matches.some(node => picker(node) || retained(node)), bound: false};
     input = matches[0]; root = input.shadowRoot || input;
   }
-  if (!input?.matches('input.ashby-application-form-input-date')) return {recognized: false};
+  if (!picker(input)) return {recognized: retained(input), bound: false};
   const owner = input.closest('.ashby-application-form-field-entry');
   const labels = owner ? [...owner.querySelectorAll(':scope > label')] : [];
   const label = labels.length === 1 ? labels[0] : null;
   const wrapper = input.closest('.react-datepicker-wrapper'), box = input.parentElement;
   const nodes = [input, owner, label, wrapper, box, owner?.parentElement || null, input.form, document];
   const labelText = clean(label?.textContent);
-  return {recognized: true, nodes, label: labelText,
+  return {recognized: true, retained: retained(input), nodes, label: labelText,
     bound: Boolean(labelText && inspect(nodes, labelText, [input.id, input.name]).valid)};
 }
 """
@@ -116,6 +129,7 @@ _READ = "([nodes, expectedLabel, identity]) => {" + _DOM + r"""
     foreign: state.foreign, popup: Boolean(state.popup), month: state.month?.getAttribute('aria-label') || '',
     days: state.days.map(day => ({label: day.getAttribute('aria-label'),
       selected: day.getAttribute('aria-selected') === 'true', disabled: !enabled(day),
+      safe: safeDay(day),
       outside: day.classList.contains('react-datepicker__day--outside-month')}))};
 }
 """
@@ -133,7 +147,7 @@ _ELEMENT = "([nodes, expectedLabel, identity, kind, wanted]) => {" + _DOM + r"""
       !button.hasAttribute('href') && !button.closest('a[href],[role="link"]') &&
       button.closest('.react-datepicker') === state.calendar &&
       (button.parentElement === state.calendar || button.parentElement.matches('.react-datepicker__header')));
-  return matches.length === 1 ? matches[0] : null;
+  return matches.length === 1 && (kind !== 'day' || safeDay(matches[0])) ? matches[0] : null;
 }
 """
 
@@ -202,51 +216,93 @@ class NativeDates:
         except Exception:
             return False
 
+    @staticmethod
+    def _related(old: FieldState, current: FieldState) -> bool:
+        # These keys can retain a hold. Only exact native handles can restore proof.
+        for key in ("selector", "field_id", "stable_key", "control_id", "name"):
+            value = getattr(old, key)
+            if value and value == getattr(current, key):
+                return True
+        return bool(old.label and old.label == current.label and old.section_heading == current.section_heading)
+
+    def _hold(self, frame: Any, field: FieldState) -> None:
+        self._fields.setdefault(id(field), (field, _Slot(frame, [], "", field, False)))
+        self._attach()
+
     def discover(self, frame: Any, fields: Sequence[FieldState]) -> None:
-        for field in fields:
-            if field.tag != "input" or field.control_type not in {"text", "date"}:
+        remembered = list({id(slot): slot for _field, slot in self._fields.values() if slot.frame is frame}.values())
+        current, unreadable = [], []
+        for slot in remembered:
+            if not slot.bound:
                 continue
-            result = frame.evaluate_handle(_CAPTURE, field.selector)
-            nodes: list[Any] = []
             try:
-                recognized = result.get_property("recognized")
+                if frame.evaluate("captured => captured === document", slot.nodes[7]) is True:
+                    current.append(slot)
+            except Exception:
+                unreadable.append(slot)
+        previous = [slot.nodes[:2] for slot in current]
+        error = None
+        for field in fields:
+            related = [slot for slot in remembered if self._related(slot.prototype, field)]
+            if related:
+                self._hold(frame, field)
+            if not previous and (field.tag != "input" or field.control_type not in {"text", "date"}):
+                continue
+            try:
+                previously_bound = any(self._related(slot.prototype, field) for slot in current + unreadable)
+                self._capture(frame, field, current, previous, previously_bound)
+            except Exception as exc:
+                # This candidate may have lost every authored identifier. Keep
+                # it from generic writing if we could not check its native alias.
+                if remembered:
+                    self._hold(frame, field)
+                if error is None:
+                    error = exc
+        if error is not None:
+            raise error
+
+    def _capture(self, frame: Any, field: FieldState, current: list[_Slot],
+                 previous: list[list[Any]], previously_bound: bool) -> None:
+        result = frame.evaluate_handle(_CAPTURE, [field.selector, previous])
+        nodes: list[Any] = []
+        try:
+            def value(key: str) -> Any:
+                handle = result.get_property(key)
                 try:
-                    if recognized.json_value() is not True:
-                        continue
+                    return handle.json_value()
                 finally:
-                    self._dispose(recognized)
-                self._fields[id(field)] = (field, _Slot(frame, [], "", field, False))
-                self._attach()
-                label, bound = result.get_property("label"), result.get_property("bound")
-                try:
-                    label_text, valid = label.json_value(), bound.json_value() is True
-                finally:
-                    self._dispose(label)
-                    self._dispose(bound)
-                if not valid:
-                    continue
-                array = result.get_property("nodes")
-                try:
-                    for index in range(7):
-                        handle = array.get_property(str(index))
-                        element = handle.as_element()
-                        nodes.append(element)
-                        if element is None:
-                            self._dispose(handle)
-                    nodes.append(array.get_property("7"))  # The native Document is not an element.
-                finally:
-                    self._dispose(array)
-                slot = next((old for old in self._slots if old.frame is frame and old.label == label_text
-                             and old.bound == valid and all(self._same(a, b) for a, b in zip(old.nodes, nodes, strict=True))), None)
-                if slot is None:
-                    slot = _Slot(frame, nodes, label_text, field, valid)
-                    self._slots.append(slot)
-                else:
-                    for handle in nodes:
+                    self._dispose(handle)
+
+            if value("recognized") is not True:
+                return
+            self._hold(frame, field)
+            if value("bound") is not True:
+                return
+            label = value("label")
+            array = result.get_property("nodes")
+            try:
+                for index in range(7):
+                    handle = array.get_property(str(index))
+                    element = handle.as_element()
+                    nodes.append(element)
+                    if element is None:
                         self._dispose(handle)
-                self._fields[id(field)] = (field, slot)
+                nodes.append(array.get_property("7"))  # The native Document is not an element.
             finally:
-                self._dispose(result)
+                self._dispose(array)
+            slot = next((old for old in current if old.label == label
+                         and all(self._same(a, b) for a, b in zip(old.nodes, nodes, strict=True))), None)
+            if slot is None:
+                if previously_bound or value("retained") is True:
+                    return
+                slot = _Slot(frame, nodes, label, field, True)
+                self._slots.append(slot)
+                nodes = []
+            self._fields[id(field)] = (field, slot)
+        finally:
+            for handle in nodes:
+                self._dispose(handle)
+            self._dispose(result)
 
     def inherit(self, original: FieldState, copied: FieldState) -> None:
         entry = self._fields.get(id(original))
@@ -324,6 +380,7 @@ class NativeDates:
         selected = [row for row in state.get("days", ()) if row.get("selected")]
         if (not display or state.get("value") != display or state.get("invalid") or len(selected) != 1
                 or selected[0].get("disabled") or selected[0].get("outside")
+                or selected[0].get("safe") is not True
                 or accessible_day(selected[0].get("label")) != wanted
                 or native_month(state.get("month")) != wanted.year * 12 + wanted.month - 1):
             raise ValueError("native_date_selected_day_mismatch")
@@ -366,6 +423,8 @@ class NativeDates:
                     and accessible_day(row.get("label")) == wanted]
             if len(days) != 1:
                 raise ValueError("native_date_ambiguous_target_day")
+            if days[0].get("safe") is not True:
+                raise ValueError("native_date_unsafe_or_ambiguous_control")
             element = self._element(engine, field, slot, "day", days[0]["label"])
             try:
                 element.click(timeout=engine.settings.render_timeout_ms)
@@ -418,7 +477,7 @@ const datePayload = (form, matches, proof) => {
   if (matches.length !== 1) return false;
   const state = inspect(proof.nodes, proof.label, proof.identity);
   return state.valid && state.input === matches[0] && state.input.form === form &&
-    !state.popup && !state.foreign && state.input.validity.valid;
+    Boolean(state.input.name.trim()) && !state.popup && !state.foreign && state.input.validity.valid;
 };
 """
 
@@ -436,9 +495,9 @@ class DatePayloadProof:
 
     def matches(self, sent: Mapping[str, Any]) -> bool:
         name = self.slot.prototype.name
-        return (sent.get("ownedDate") is True and sent.get("found") is True and not sent.get("disabled")
+        return (bool(name.strip()) and sent.get("ownedDate") is True and sent.get("found") is True and not sent.get("disabled")
                 and sent.get("name") == name and sent.get("value") == self.display and sent.get("own") == self.display
-                and sent.get("sent") == ([self.display] if name else None))
+                and sent.get("sent") == [self.display])
 
 
 def _plan_matches(field: FieldState, planned: Mapping[str, Any]) -> bool:
@@ -473,7 +532,8 @@ def prepare_payload_date(page: Any, frame: Any, planned: Mapping[str, Any]) -> D
             return False
         helper, field, slot = matches[0]
         engine, wanted = helper._engine, iso_date(planned.get("value"))
-        if engine is None or engine.page is not page or wanted is None or slot.selected != wanted.isoformat():
+        if (engine is None or engine.page is not page or wanted is None or slot.selected != wanted.isoformat()
+                or not slot.prototype.name.strip()):
             return False
         if helper._resolve(engine, field, slot) is not frame:
             return False
