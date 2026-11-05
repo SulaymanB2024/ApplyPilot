@@ -159,6 +159,29 @@ def test_submit_requires_explicit_start_and_end_for_a_confirmed_window(descripti
                                          require_full_coverage=True) == expected
 
 
+HIGHLIGHT_TITLE = "Data Science Intern – Summer 2027"
+HIGHLIGHT = "10-week paid internship (June 1 - August 6) with formal orientation and onboarding"
+HIGHLIGHT_DESCRIPTION = f"<h3>Program Highlights:</h3><ul><li>{HIGHLIGHT}</li></ul>"
+
+
+@pytest.mark.parametrize(("title", "description", "end", "expected"), [
+    pytest.param(HIGHLIGHT_TITLE, HIGHLIGHT_DESCRIPTION, END, None, id="published-format"),
+    pytest.param(HIGHLIGHT_TITLE, HIGHLIGHT_DESCRIPTION, date(2027, 8, 5), OUTSIDE, id="end-outside-window"),
+    pytest.param(HIGHLIGHT_TITLE + " or Summer 2028", HIGHLIGHT_DESCRIPTION, END, UNCONFIRMED, id="ambiguous-year"),
+    pytest.param(HIGHLIGHT_TITLE, f"Previous Internship\n{HIGHLIGHT}", END, UNCONFIRMED, id="unrelated-section"),
+    pytest.param(HIGHLIGHT_TITLE, HIGHLIGHT_DESCRIPTION.replace("June 1", "June 31"), END, UNCONFIRMED, id="invalid-date"),
+    pytest.param(HIGHLIGHT_TITLE, HIGHLIGHT_DESCRIPTION.replace("August 6", "January 6"), END, UNCONFIRMED, id="year-rollover"),
+    pytest.param(
+        HIGHLIGHT_TITLE, HIGHLIGHT_DESCRIPTION + "\nInternship dates: June 2, 2027 – August 6, 2027",
+        END, UNCONFIRMED, id="conflicting-explicit-range",
+    ),
+])
+def test_program_highlights_bind_dates_to_one_role_term(title, description, end, expected):
+    profile = {"start_date": {"earliest": START}, "screening": {"latest_end_date": end}}
+    assert confirmed_availability_reason(title=title, description=description, profile=profile, instructions={},
+                                         require_full_coverage=True) == expected
+
+
 @pytest.mark.parametrize("description", [
     "Graduation date: 2028-05-15\nApply by September 1, 2027",
     "Applications schedule:\nStart date: 2027-02-01\nEnd date: 2027-04-01",

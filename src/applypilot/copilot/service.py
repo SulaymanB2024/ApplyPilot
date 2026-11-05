@@ -1179,6 +1179,9 @@ class FormAssistant:
                                          _conditional_parents or {})
         return self.assisted.upgrade(plan, profile) if self.assisted is not None else plan
 
+    def _fill_plan_passes(self) -> tuple[dict[str, Any], ...]:
+        return ({},)
+
     def run(
         self, page: Any, profile: ProfileV2, job: JobContext, *,
         settings: AutofillSettings | None = None,
@@ -1202,6 +1205,7 @@ class FormAssistant:
         from applypilot.autofill import FieldAction, FieldStatus
         from applypilot.autofill.navigation import ApplicationNavigation
         options = settings or AutofillSettings()
+        plan_passes = self._fill_plan_passes() if approval is None and write_only is None else ({},)
         if source_binding is None:
             source_binding = job.source_binding
         navigation = ApplicationNavigation(page, job.url, source_binding=source_binding)
@@ -1327,23 +1331,29 @@ class FormAssistant:
                             selected_countries[field.field_id] = proof.country
                 if selected_countries:
                     conditional_context["_selected_countries"] = selected_countries
-                plan = self.plan(fields, profile, job, documents=document_variants, **conditional_context)
-                ready = {f.field_id: f.value for f in plan.fields if f.state == "ready"}
-                if approval is not None and not options.dry_run:
-                    record = approval(plan) if callable(approval) else approval
-                    if record is not None:
-                        ready.update(plan.approved_hold_values(record))
-                if write_only is not None:
-                    identity = {f.field_id: (f.frame_index, f.stable_key or f.field_id) for f in fields}
-                    ready = {key: value for key, value in ready.items() if identity.get(key) in write_only}
-                # A sanctions follow-up ("Not applicable…") is written only after its
-                # parent's "None of the above" was committed and read back.
-                follow_ups = {f.field_id for f in plan.fields if f.reason == SANCTIONS_FOLLOW_UP_REASON}
-                sanctions_parents = {f.field_id for f in plan.fields if f.reason == SANCTIONS_PARENT_REASON and f.value is True}
-                if follow_ups and not sanctions_parents & {claimed.field_id for claimed, _value in claims}:
-                    ready = {key: value for key, value in ready.items() if key not in follow_ups}
-                field = next((f for f in fields if f.field_id in ready and (f.frame_index, f.stable_key or f.field_id) not in attempted
-                              and (f.frame_index, f.stable_key or f.field_id) not in done_on_step), None)
+                for plan_options in plan_passes:
+                    plan = self.plan(fields, profile, job, documents=document_variants,
+                                     **conditional_context, **plan_options)
+                    ready = {f.field_id: f.value for f in plan.fields if f.state == "ready"}
+                    if approval is not None and not options.dry_run:
+                        record = approval(plan) if callable(approval) else approval
+                        if record is not None:
+                            ready.update(plan.approved_hold_values(record))
+                    if write_only is not None:
+                        identity = {f.field_id: (f.frame_index, f.stable_key or f.field_id) for f in fields}
+                        ready = {key: value for key, value in ready.items() if identity.get(key) in write_only}
+                    # A sanctions follow-up ("Not applicable…") is written only after its
+                    # parent's "None of the above" was committed and read back.
+                    follow_ups = {f.field_id for f in plan.fields if f.reason == SANCTIONS_FOLLOW_UP_REASON}
+                    sanctions_parents = {f.field_id for f in plan.fields
+                                         if f.reason == SANCTIONS_PARENT_REASON and f.value is True}
+                    if follow_ups and not sanctions_parents & {claimed.field_id for claimed, _value in claims}:
+                        ready = {key: value for key, value in ready.items() if key not in follow_ups}
+                    field = next((f for f in fields if f.field_id in ready
+                                  and (f.frame_index, f.stable_key or f.field_id) not in attempted
+                                  and (f.frame_index, f.stable_key or f.field_id) not in done_on_step), None)
+                    if field is not None:
+                        break
                 if field is None:
                     break
                 attempted.add((field.frame_index, field.stable_key or field.field_id))

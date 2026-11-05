@@ -29,6 +29,13 @@ _MONTHS.update({name[:3]: value for name, value in tuple(_MONTHS.items())})
 _FULL_DATE = r"(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[A-Za-z]+ +[0-9]{1,2}, +[0-9]{4})"
 _SCHEDULE_HEADING = re.compile(rf"{_ROLE_SCOPE}\s+schedule:?", re.I)
 _OVERVIEW_HEADING = re.compile(r"internship(?: program)?\s+overview\s*:?", re.I)
+_PROGRAM_HIGHLIGHTS = re.compile(r"(?:internship\s+)?program highlights\s*:?", re.IGNORECASE)
+_PROGRAM_HIGHLIGHT_RANGE = re.compile(
+    r"[1-9][0-9]?[- ]week\s+(?:paid\s+)?internship(?: program)?\s*\(\s*"
+    r"(?P<start>[A-Za-z]+ +[0-9]{1,2})(?:\s+(?:to|through)\s+|\s*[-–—]\s*)"
+    r"(?P<end>[A-Za-z]+ +[0-9]{1,2})\s*\)(?:\s+with\s+[A-Za-z][A-Za-z ,&-]*)?\.?",
+    re.IGNORECASE,
+)
 _BOUND = re.compile(rf"(?:(?P<scope>{_ROLE_SCOPE})\s+)?(?P<edge>start|end)\s+date\s*:\s*(?P<value>.+)", re.I)
 _RANGE = re.compile(rf"(?:(?:AMER|EMEA|APAC|US|U\.S\.)\s+)?{_ROLE_SCOPE}\s+(?:dates|date range|schedule)\s*:\s*(?P<value>.+)", re.I)
 _DATE_RANGE = re.compile(rf"({_FULL_DATE}),?(?:\s+(?:to|through)\s+|\s*[-–—]\s*)({_FULL_DATE})\.?", re.I)
@@ -63,7 +70,7 @@ def _parse_date(value: str) -> date | None:
         return None
 
 
-def _explicit_schedule(description: str) -> tuple[date | None, date | None] | None:
+def _explicit_schedule(description: str, *, title: str = "") -> tuple[date | None, date | None] | None:
     """Return precise boundaries, or None when the role schedule conflicts."""
     starts: set[date] = set()
     ends: set[date] = set()
@@ -74,6 +81,19 @@ def _explicit_schedule(description: str) -> tuple[date | None, date | None] | No
             section = "schedule"
         elif _OVERVIEW_HEADING.fullmatch(line):
             section = "overview"
+        elif _PROGRAM_HIGHLIGHTS.fullmatch(line):
+            section = "highlights"
+        elif section == "highlights" and (highlight := _PROGRAM_HIGHLIGHT_RANGE.fullmatch(line)):
+            # Both month/day values are authored. Only borrow the year from a single role term.
+            term = _season_start_months(title.strip())
+            if term is None:
+                continue
+            (year, first_month), (_, last_month) = term
+            start, end = (_parse_date(f"{highlight[edge]}, {year}") for edge in ("start", "end"))
+            if start is None or end is None or not first_month <= start.month <= last_month:
+                return None
+            starts.add(start)
+            ends.add(end)
         elif term := _TERM_RANGE.fullmatch(line):
             if term["label"] or section == "schedule":
                 start, end = (_parse_date(f"{term[edge]}, {term['year']}") for edge in ("start", "end"))
@@ -89,7 +109,7 @@ def _explicit_schedule(description: str) -> tuple[date | None, date | None] | No
                 (starts if match["edge"].casefold() == "start" else ends).add(value)
         else:
             range_match = _RANGE.fullmatch(line) or _REQUIRED_DATE_RANGE.fullmatch(line)
-            if not range_match and section:
+            if not range_match and section in {"overview", "schedule"}:
                 range_match = _DURATION_RANGE.fullmatch(line)
             matches = (range_match,) if range_match else tuple(_PROSE_RANGE.finditer(line))
             if not matches:
@@ -141,7 +161,7 @@ def availability_reason(
         return None
     if available_start and available_end and available_start > available_end:
         return None
-    schedule = _explicit_schedule(description)
+    schedule = _explicit_schedule(description, title=title)
     if schedule is None:
         return None
     start, end = schedule
@@ -208,7 +228,7 @@ def confirmed_availability_reason(
         return reason
     if description.casefold().strip() in {"", "intern", "internship", "fulltime", "parttime", "temporary", "contract"}:
         return "role_schedule_source_unavailable"
-    schedule = _explicit_schedule(description)
+    schedule = _explicit_schedule(description, title=title)
     if schedule is None or not all(schedule):
         return "role_schedule_unconfirmed"
     return None
