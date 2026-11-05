@@ -782,16 +782,15 @@ class AutofillEngine:
                                            "combobox_owned_options_changed_or_ambiguous", expected=value)
                 else:
                     try:
-                        observed = select_option(frame, field, matches[0])
+                        select_option(frame, field, matches[0])
                     except ValueError:
                         return FieldAction(field, FieldStatus.NEEDS_REVIEW,
                                            "combobox_requires_one_exact_observed_option", expected=value)
                 self._await_native_render(frame)
-                if choice is not None:
-                    observed = committed_combobox_value(self._frame(field), field)
-                    if not choice.current(self, field):
-                        return FieldAction(field, FieldStatus.FAILED,
-                                           "verified_choice_context_changed_after_write", value, observed)
+                observed = committed_combobox_value(self._frame(field), field)
+                if choice is not None and not choice.current(self, field):
+                    return FieldAction(field, FieldStatus.FAILED,
+                                       "verified_choice_context_changed_after_write", value, observed)
                 value = matches[0]
                 ok = self._equal(field, value, observed)
             elif field.control_type == "multi-select":

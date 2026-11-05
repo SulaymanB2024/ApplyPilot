@@ -821,6 +821,58 @@ def test_combobox_ignores_a_visible_menu_owned_by_another_control(menu_kind):
         browser.close()
 
 
+@pytest.mark.parametrize("commits", [True, False])
+def test_combobox_verifies_the_value_after_native_render(commits):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        context = browser.new_context(offline=True, service_workers="block")
+        context.route("**/*", lambda route: route.abort())
+        page = context.new_page()
+        page.set_content("""<form>
+          <label for="source">How did you hear about us?</label>
+          <div data-combobox>
+            <input id="source" role="combobox" aria-controls="source-options">
+            <span data-single-value></span>
+          </div>
+          <ul id="source-options" role="listbox"><li role="option">Job board</li></ul>
+          <button type="submit">Submit</button>
+        </form>
+        <script>
+          const selected = document.querySelector('[data-single-value]');
+          const option = document.querySelector('[role="option"]');
+          const raf = window.requestAnimationFrame.bind(window);
+          window.clicks = window.submits = 0;
+          window.commits = true;
+          let pending = null;
+          option.onclick = () => {
+            window.clicks++;
+            selected.textContent = window.commits ? '' : option.textContent;
+            pending = window.commits ? option.textContent : '';
+          };
+          window.__applypilotNativeRequestAnimationFrame = callback => raf(() => {
+            if (pending !== null) {
+              selected.textContent = pending;
+              pending = null;
+            }
+            callback();
+          });
+          document.querySelector('form').onsubmit = event => { event.preventDefault(); window.submits++; };
+        </script>""")
+        page.evaluate("value => { window.commits = value; }", commits)
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field, = engine.enumerate_options(engine.discover())
+        action = engine._write(field, "Job board")
+        assert page.evaluate("[window.clicks, window.submits]") == [1, 0]
+        assert action.status == (FieldStatus.FILLED if commits else FieldStatus.FAILED)
+        assert action.observed == ("Job board" if commits else "")
+        context.close()
+        browser.close()
+
+
 def test_navigation_presses_save_and_continue_but_never_a_submission_name():
     from applypilot.autofill.engine import NAVIGATION_BUTTONS
     assert "save and continue" in NAVIGATION_BUTTONS
