@@ -151,6 +151,7 @@ class ResolvedField:
     sensitive: bool = False
     source: str = "deterministic"
     confidence: float = 1.0
+    source_fact_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -767,13 +768,18 @@ class CodexResolver:
         profile: dict,
         job: dict,
         allow_model_call: bool = True,
+        allow_optional_choices: bool = False,
     ) -> dict[str, ResolvedField]:
         """Resolve all cache misses in one schema-constrained model call."""
         cache = self._load_cache()
         resolved: dict[str, ResolvedField] = {}
         missing: list[tuple[FieldSpec, str]] = []
+        support_facts = _support_fact_values(profile)
         for spec in specs:
-            if not needs_llm_fallback(spec):
+            if not (needs_llm_fallback(spec) or (
+                allow_optional_choices and _optional_choice_facts(spec, support_facts)
+                and needs_llm_fallback(replace(spec, required=True))
+            )):
                 continue
             key = self._cache_key(spec=spec, profile=profile, job=job)
             cached = self._cached_answer(cache, key)
@@ -781,7 +787,7 @@ class CodexResolver:
                 self._payload_to_resolved(
                     cached,
                     spec,
-                    support_facts=_support_fact_values(profile),
+                    support_facts=support_facts,
                 )
                 if cached
                 else None
@@ -860,7 +866,7 @@ class CodexResolver:
             value = self._payload_to_resolved(
                 answer,
                 spec,
-                support_facts=_support_fact_values(profile),
+                support_facts=support_facts,
             )
             if value is not None or answer.get("abstain") is True:
                 self._store_cache(cache, key, answer)
@@ -915,6 +921,11 @@ class CodexResolver:
             "support_fact_ids must identify supplied profile_facts keys.",
             "Abstain when support is missing or the field is ambiguous.",
         ]
+        if any(not spec.required for spec, _ in missing):
+            base["output_rules"].append(
+                "For optional fields, copy an exact offered label supported by the identical cited string fact. "
+                "Abstain if it does not answer this specific question."
+            )
         return base
 
     def _payload_to_resolved(
@@ -940,6 +951,16 @@ class CodexResolver:
         ):
             return None
         cited_values = [support_facts[str(fact_id)] for fact_id in support_fact_ids]
+        if not spec.required:
+            exact = _optional_choice_facts(spec, support_facts)
+            sources = tuple(dict.fromkeys(
+                fact_id for fact_id in support_fact_ids
+                if isinstance(fact_id, str) and fact_id in exact and exact[fact_id] == value
+            ))
+            if not sources:
+                return None
+            # No aliases or normalization can turn an optional proposal into a write.
+            return ResolvedField(value=value, source="codex", confidence=float(confidence), source_fact_ids=sources)
         if not _model_value_is_supported(value, cited_values, spec):
             return None
         return validate_resolved_value(
@@ -1045,6 +1066,23 @@ def model_field_profile_from_ledger(ledger: FactLedger) -> dict[str, Any]:
 
 def _support_fact_values(profile: dict[str, Any]) -> dict[str, Any]:
     return _flatten_fact_values(_model_field_profile(profile))
+
+
+def _optional_choice_facts(spec: FieldSpec, support_facts: dict[str, Any]) -> dict[str, str]:
+    """An optional native choice needs at least one literal, unambiguous answer."""
+    if spec.required or spec.tag != "select" or spec.type not in {"select", "select-one"}:
+        return {}
+    options = spec.meaningful_options
+    normalized = {_normalize(option) for option in options}
+    if len(options) < 2 or len(normalized) != len(options):
+        return {}
+    question_terms = set(_normalize(spec.accessible_name).split())
+    return {fact_id: value for fact_id, value in support_facts.items()
+            if type(value) is str and value in options
+            # A coincidental option match from an unrelated fact is not evidence.
+            and (fact_terms := set(_normalize(fact_id.rsplit(".", 1)[-1]).split()))
+            and fact_terms <= question_terms
+            and _normalize(value) not in {"yes", "no", "true", "false", "other", "none", "n a", "not applicable"}}
 
 
 def _model_field_profile(profile: dict[str, Any]) -> dict[str, Any]:
