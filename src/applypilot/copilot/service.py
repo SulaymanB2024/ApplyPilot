@@ -1416,15 +1416,20 @@ class FormAssistant:
 
     @staticmethod
     def track(plan: FormPlan, tracker: ApplicationTracker) -> str:
-        answers = tuple(CapturedAnswer(
-            field.label.strip() or f"Unlabeled {field.control_type or 'form'} field ({field.field_id})",
-            str(field.value) if field.state == "ready" else None,
-            confirmed=field.state == "ready" and field.autonomous_response is None,
-            needs_review=field.state != "ready",
-        ) for field in plan.fields)
+        answers = []
+        for field in plan.fields:
+            # A response may be ready for this application without becoming a
+            # confirmed fact in the tracker. Its value and provenance stay in
+            # the plan and approval packet.
+            confirmed = field.state == "ready" and field.autonomous_response is None
+            answers.append(CapturedAnswer(
+                field.label.strip() or f"Unlabeled {field.control_type or 'form'} field ({field.field_id})",
+                str(field.value) if confirmed else None,
+                confirmed=confirmed, needs_review=not confirmed,
+            ))
         return tracker.record(ApplicationRecord(
             employer=plan.job.employer, role=plan.job.title, requisition_id=plan.job.requisition_id,
-            canonical_url=plan.job.url, questions=answers,
+            canonical_url=plan.job.url, questions=tuple(answers),
             field_states=tuple(TrackedField(f.field_id, "needs_review" if f.state == "needs_review" else "skipped", "planned: " + f.reason) for f in plan.fields),
         ))
 

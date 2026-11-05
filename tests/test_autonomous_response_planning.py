@@ -11,6 +11,7 @@ from applypilot.copilot.assisted import AssistedPolicy
 from applypilot.copilot.service import FormAssistant, JobContext
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.profile_v2 import ProfileV2
+from applypilot.tracker import ApplicationTracker
 
 
 JOB = JobContext("https://jobs.example.test/fictional/123", "Fictional Tools", "Engineering Intern")
@@ -256,3 +257,26 @@ def test_pending_consent_leaf_or_ancestor_is_not_treated_as_confirmed(tmp_path, 
     answer, = plan.fields
     assert answer.state == "held_for_approval" and answer.value is None
     assert not answer.autonomous_response and plan.holds
+
+
+def test_tracker_keeps_autonomous_value_in_plan_without_confirming_it(tmp_path):
+    original = profile()
+    planner = assistant(tmp_path)
+    known = FieldState("name", JOB.url, "#name", "input", "text", "Full name", True)
+    generated = field()
+    plan = planner.plan([known, generated], original, JOB)
+    assert plan.fields[1].state == "ready" and plan.fields[1].autonomous_response
+    assert plan.fields[1].value and not plan.to_dict()["required_unresolved"]
+    before = plan.to_dict()
+
+    tracker = ApplicationTracker(tmp_path / "tracker.sqlite3")
+    record_id = planner.track(plan, tracker)
+    record = tracker.get(record_id)
+    known_answer, inferred_answer = record["questions"]
+    assert known_answer == {"question": "Full name", "answer": "Morgan Fixture",
+                            "confirmed": True, "needs_review": False}
+    assert inferred_answer == {"question": "Why are you interested in this role?", "answer": None,
+                               "confirmed": False, "needs_review": True}
+    assert record["current_status"] == "drafted" and not record["attempts"]
+    assert planner.track(plan, tracker) == record_id and len(tracker.list()) == 1
+    assert plan.to_dict() == before
