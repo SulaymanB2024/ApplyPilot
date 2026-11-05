@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 HOSTS = {'greenhouse': 'job-boards.greenhouse.io', 'lever': 'jobs.lever.co', 'ashby': 'jobs.ashbyhq.com'}
 BUNDLE_FILES = ('capture_readonly.py', 'native_guard.js', 'native_snapshot.js', 'bootstrap_guard.py', 'bootstrap-allowlist.json', 'frozen-contract.json', 'run_phase.sh')
 PREFLIGHT_SUPPORT_FILES = ('TLS_PREFLIGHT.json', 'OFFLINE_GUARD_PREFLIGHT.json')
+SYSTEM_CA_FILE = '/etc/ssl/certs/ca-certificates.crt'
 FORBIDDEN_ENV = ('APPLYPILOT_KEYCHAIN', 'APPLYPILOT_HOME', 'APPLYPILOT_PROFILE', 'CHROME_USER_DATA_DIR', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GOOGLE_API_KEY', 'GEMINI_API_KEY', 'MISTRAL_API_KEY', 'COHERE_API_KEY', 'GROQ_API_KEY', 'TOGETHER_API_KEY', 'CAPSOLVER_API_KEY')
 BOOTSTRAP = {'__name__': 'unseen97_bootstrap_guard'}
 exec(compile((HERE / 'bootstrap_guard.py').read_bytes(), str(HERE / 'bootstrap_guard.py'), 'exec'), BOOTSTRAP)
@@ -193,6 +194,14 @@ def verify_smoke_artifacts(root, attempt, expected_row):
         raise RuntimeError('Smoke bootstrap artifact coverage mismatch')
 
 
+def anonymous_fetch_headers(request):
+    headers = {key: value for key, value in request.all_headers().items()
+               if key.lower() not in ('cookie', 'authorization', 'proxy-authorization', 'x-api-key')}
+    # An explicit empty header prevents the API transport from restoring context cookies.
+    headers['cookie'] = ''
+    return headers
+
+
 def guarded_tls_get(route, expected_url):
     request = route.request
     if request.method != 'GET' or request.url != expected_url:
@@ -200,9 +209,8 @@ def guarded_tls_get(route, expected_url):
         return
     fetched = None
     try:
-        headers = {key: value for key, value in request.all_headers().items() if key.lower() not in ('cookie', 'authorization', 'proxy-authorization', 'x-api-key')}
-        fetched = route.fetch(headers=headers, max_redirects=0, max_retries=0, timeout=20000)
-        if 300 <= fetched.status < 400 or fetched.url != expected_url:
+        fetched = route.fetch(headers=anonymous_fetch_headers(request), max_redirects=0, max_retries=0, timeout=20000)
+        if not 200 <= fetched.status < 300 or fetched.url != expected_url:
             route.abort('blockedbyresponse')
             return
         route.fulfill(response=fetched)
@@ -255,6 +263,9 @@ def native_tls_positive_control(browser, expected_url):
         if (result != {'opaque': True, 'redirected': False} or rejected or len(permitted) != 1
                 or observed != permitted or permitted[0].redirected_to is not None):
             raise RuntimeError('Native TLS positive control was redirected or outside the exact probe scope')
+        response = permitted[0].response()
+        if response is None or response.url != expected_url or not 200 <= response.status < 300:
+            raise RuntimeError('Native TLS positive control requires an exact HTTP 2xx response')
     finally:
         context.close()
     return True
@@ -263,11 +274,7 @@ def native_tls_positive_control(browser, expected_url):
 PLATFORM_TLS_CONTROL_URL = 'https://job-boards.greenhouse.io/figma/jobs/5426468004?gh_jid=5426468004'
 
 
-def platform_tls_positive_control(expected_url):
-    """One exact HTTPS GET through the configured Cloud proxy."""
-    host = HOSTS['greenhouse']
-    if expected_url != PLATFORM_TLS_CONTROL_URL:
-        raise RuntimeError('Unexpected platform TLS probe URL')
+def configured_https_proxy():
     try:
         proxy = urlsplit(getproxies().get('https', ''))
         port = proxy.port
@@ -277,9 +284,31 @@ def platform_tls_positive_control(expected_url):
             or proxy.username is not None or proxy.password is not None
             or proxy.path not in ('', '/') or proxy.query or proxy.fragment):
         raise RuntimeError('Platform TLS requires a configured credential-free HTTP proxy')
+    return proxy
 
-    context = ssl.create_default_context(cafile='/etc/ssl/certs/ca-certificates.crt')
-    connection = HTTPSConnection(proxy.hostname, port or 80, timeout=20, context=context)
+
+def cloud_chromium_options():
+    """Use the platform proxy for both Chromium and Playwright's fetch transport."""
+    proxy = configured_https_proxy()
+    if os.environ.get('NODE_TLS_REJECT_UNAUTHORIZED') == '0':
+        raise RuntimeError('Playwright TLS verification must be enabled')
+    # The driver starts after this. It verifies TLS against the platform CA store.
+    os.environ['NODE_EXTRA_CA_CERTS'] = SYSTEM_CA_FILE
+    return {
+        'headless': True,
+        'args': ['--use-mock-keychain', '--password-store=basic'],
+        'proxy': {'server': 'http://' + proxy.netloc, 'bypass': '127.0.0.1,localhost'},
+    }
+
+
+def platform_tls_positive_control(expected_url):
+    """One exact HTTPS GET through the configured Cloud proxy."""
+    host = HOSTS['greenhouse']
+    if expected_url != PLATFORM_TLS_CONTROL_URL:
+        raise RuntimeError('Unexpected platform TLS probe URL')
+    proxy = configured_https_proxy()
+    context = ssl.create_default_context(cafile=SYSTEM_CA_FILE)
+    connection = HTTPSConnection(proxy.hostname, proxy.port or 80, timeout=20, context=context)
     try:
         connection.set_tunnel(host, 443)
         target = urlsplit(PLATFORM_TLS_CONTROL_URL)
@@ -300,7 +329,9 @@ def tls_preflight(browser):
     page = context.new_page()
     context.route('**/*', lambda route: guarded_tls_get(route, expected_url))
     try:
-        page.goto(expected_url, wait_until='domcontentloaded', timeout=30000)
+        response = page.goto(expected_url, wait_until='domcontentloaded', timeout=30000)
+        if response is None or response.url != expected_url or not 200 <= response.status < 300:
+            raise RuntimeError('Guarded TLS positive control requires an exact HTTP 2xx response')
     finally:
         context.close()
     native_tls_verified = native_tls_positive_control(browser, expected_url)
@@ -326,18 +357,24 @@ def tls_preflight(browser):
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         context = browser.new_context(ignore_https_errors=False, service_workers='block')
-        rejected = False
+        loopback = f'https://127.0.0.1:{server.server_port}/'
+        native_rejected = transport_rejected = False
         try:
-            context.new_page().goto(f'https://127.0.0.1:{server.server_port}/', timeout=15000)
-        except Exception as error:
-            rejected = 'ERR_CERT_AUTHORITY_INVALID' in str(error) or 'ERR_CERT_INVALID' in str(error)
+            try:
+                context.new_page().goto(loopback, timeout=15000)
+            except Exception as error:
+                native_rejected = 'ERR_CERT_AUTHORITY_INVALID' in str(error) or 'ERR_CERT_INVALID' in str(error)
+            try:
+                context.request.get(loopback, max_redirects=0, max_retries=0, timeout=15000)
+            except Exception as error:
+                transport_rejected = 'self-signed certificate' in str(error).casefold()
         finally:
             context.close()
             server.shutdown()
             server.server_close()
             thread.join(timeout=3)
-        if not rejected or hits:
-            raise RuntimeError('TLS negative canary failed')
+        if not native_rejected or not transport_rejected or hits:
+            raise RuntimeError('Native or guarded transport accepted or failed to test the unknown CA')
     return {'platform_tls_verified': True, 'guarded_browser_https_load_verified': True,
             'native_browser_tls_verified': native_tls_verified, 'untrusted_loopback_tls_rejected': True}
 
@@ -417,7 +454,7 @@ def capture(browser, row, folder, allowlist):
         if permitted:
             allowed_pending.add(request)
             transport_pending.add(request)
-            headers = {key: value for key, value in request.all_headers().items() if key.lower() not in ('cookie', 'authorization', 'proxy-authorization', 'x-api-key')}
+            headers = anonymous_fetch_headers(request)
             fetched = None
             try:
                 # Browser routes do not re-intercept redirect hops. Fetch one
@@ -715,8 +752,9 @@ def main():
     from playwright.sync_api import sync_playwright
     attempts = []
     guard_halt = False
+    browser_options = cloud_chromium_options()
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True, args=['--use-mock-keychain', '--password-store=basic'])
+        browser = playwright.chromium.launch(**browser_options)
         try:
             tls = tls_preflight(browser)
             private_json(args.out / 'TLS_PREFLIGHT.json', tls)

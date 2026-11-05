@@ -11,11 +11,10 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 EXPECTED = {
-    "capture_readonly.py": "443e51360ff3fc03be3142de51f9b9b86d4855a718b7295874bd0a00ecf45595",
+    "capture_readonly.py": "4a884ca8588ea4152454d8f00dfe11b651a1b48f6c57d6123fb840d91134d733",
     "bootstrap_guard.py": "e80707df4b99a88ef75742595f051656ee2365e063df4d3b3d3b06c652a918b1",
     "native_guard.js": "64e40dac807b4c31fcc53a8cd239c992683cf6739f566a76fc64b5cc07ff385d",
 }
-BROWSER_FLAGS = ["--use-mock-keychain", "--password-store=basic"]
 
 
 def require(condition, reason):
@@ -57,8 +56,9 @@ def main():
     capture.platform_tls_positive_control(url)
     print("platform_tls=passed", flush=True)
 
+    browser_options = capture.cloud_chromium_options()
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True, args=BROWSER_FLAGS)
+        browser = playwright.chromium.launch(**browser_options)
         version = browser.version
         browser.close()
         nss, initialized = initialize_empty_nss(version)
@@ -70,7 +70,7 @@ def main():
                 owned = hosted.mirror_current_os_trusted_root({"chromium": version})
                 require(owned[0] == nss, "managed certificate imported into another trust store")
                 print("temporary_managed_ca=mirrored", flush=True)
-            browser = playwright.chromium.launch(headless=True, args=BROWSER_FLAGS)
+            browser = playwright.chromium.launch(**browser_options)
             try:
                 tls = capture.tls_preflight(browser)
                 require(all(tls.get(key) is True for key in (
