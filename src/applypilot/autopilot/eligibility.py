@@ -28,10 +28,21 @@ _MONTHS = {
 _MONTHS.update({name[:3]: value for name, value in tuple(_MONTHS.items())})
 _FULL_DATE = r"(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[A-Za-z]+ +[0-9]{1,2}, +[0-9]{4})"
 _SCHEDULE_HEADING = re.compile(rf"{_ROLE_SCOPE}\s+schedule:?", re.I)
+_OVERVIEW_HEADING = re.compile(r"internship(?: program)?\s+overview\s*:?", re.I)
 _BOUND = re.compile(rf"(?:(?P<scope>{_ROLE_SCOPE})\s+)?(?P<edge>start|end)\s+date\s*:\s*(?P<value>.+)", re.I)
 _RANGE = re.compile(rf"(?:(?:AMER|EMEA|APAC|US|U\.S\.)\s+)?{_ROLE_SCOPE}\s+(?:dates|date range|schedule)\s*:\s*(?P<value>.+)", re.I)
 _DATE_RANGE = re.compile(rf"({_FULL_DATE}),?(?:\s+(?:to|through)\s+|\s*[-–—]\s*)({_FULL_DATE})\.?", re.I)
 _REQUIRED_DATE_RANGE = re.compile(rf"full[- ]time availability to participate from (?P<value>{_FULL_DATE}.*)", re.I)
+# A duration in weeks does not add a calendar boundary.
+_DURATION_RANGE = re.compile(
+    rf"duration\s*:\s*(?P<value>(?:[0-9]{{4}}-|(?:{'|'.join(_MONTHS)}) +[0-9]{{1,2}}\b).*)",
+    re.I,
+)
+_PROSE_RANGE = re.compile(
+    r"(?:^|(?<=\.)\s+)(?:(?:the|this)\s+)?internship(?:\s+program)?\s+(?:will run|runs)\s+from\s+"
+    r"(?P<value>.+?)(?=\.(?:\s|$)|$)",
+    re.I,
+)
 _TERM_RANGE = re.compile(
     r"(?P<label>(?:internship\s+|work\s+)?term\s*:\s*)?(?:winter|spring|summer|fall|autumn)\s+(?P<year>20[0-9]{2})\s*:\s*"
     r"(?P<start>[A-Za-z]+ +[0-9]{1,2})(?:\s+(?:to|through|-)\s+|\s*[–—]\s*)"
@@ -56,35 +67,42 @@ def _explicit_schedule(description: str) -> tuple[date | None, date | None] | No
     """Return precise boundaries, or None when the role schedule conflicts."""
     starts: set[date] = set()
     ends: set[date] = set()
-    under_schedule_heading = False
+    section = ""
     lines = [line.strip().lstrip("-•* ") for line in description.splitlines() if line.strip()]
     for line in lines:
         if _SCHEDULE_HEADING.fullmatch(line) or re.fullmatch(r"(?:internship\s+|work\s+)?term:?", line, re.I):
-            under_schedule_heading = True
+            section = "schedule"
+        elif _OVERVIEW_HEADING.fullmatch(line):
+            section = "overview"
         elif term := _TERM_RANGE.fullmatch(line):
-            if term["label"] or under_schedule_heading:
+            if term["label"] or section == "schedule":
                 start, end = (_parse_date(f"{term[edge]}, {term['year']}") for edge in ("start", "end"))
                 if start is None or end is None:
                     return None
                 starts.add(start)
                 ends.add(end)
-        elif match := (_RANGE.fullmatch(line) or _REQUIRED_DATE_RANGE.fullmatch(line)):
-            dates = _DATE_RANGE.fullmatch(match["value"])
-            if dates is None:
-                return None
-            start, end = (_parse_date(value) for value in dates.groups())
-            if start is None or end is None:
-                return None
-            starts.add(start)
-            ends.add(end)
         elif match := _BOUND.fullmatch(line):
-            if match["scope"] or under_schedule_heading or len(lines) == 1:
+            if match["scope"] or section == "schedule" or len(lines) == 1:
                 value = _parse_date(match["value"])
                 if value is None:
                     return None
                 (starts if match["edge"].casefold() == "start" else ends).add(value)
         else:
-            under_schedule_heading = False
+            range_match = _RANGE.fullmatch(line) or _REQUIRED_DATE_RANGE.fullmatch(line)
+            if not range_match and section:
+                range_match = _DURATION_RANGE.fullmatch(line)
+            matches = (range_match,) if range_match else tuple(_PROSE_RANGE.finditer(line))
+            if not matches:
+                section = ""
+            for observed_range in matches:
+                dates = _DATE_RANGE.fullmatch(observed_range["value"])
+                if dates is None:
+                    return None
+                start, end = (_parse_date(value) for value in dates.groups())
+                if start is None or end is None:
+                    return None
+                starts.add(start)
+                ends.add(end)
     if len(starts) > 1 or len(ends) > 1:
         return None
     start, end = next(iter(starts), None), next(iter(ends), None)

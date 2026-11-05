@@ -15,6 +15,7 @@ UNDATED = "Software Engineer Intern/Co-op"
 START = date(2027, 5, 9)
 END = date(2027, 8, 19)
 OUTSIDE = "role_outside_confirmed_availability"
+UNCONFIRMED = "role_schedule_unconfirmed"
 
 
 def _reason(title: str, description: str = "", *, start: date | None = START, end: date | None = END) -> str | None:
@@ -90,11 +91,67 @@ def test_an_employment_type_stub_is_not_role_schedule_evidence():
 
 
 @pytest.mark.parametrize(("description", "expected"), [
-    ("A twelve week internship working with a product engineering team.", "role_schedule_unconfirmed"),
-    ("Internship start date: June 1, 2027", "role_schedule_unconfirmed"),
-    ("Internship end date: August 10, 2027", "role_schedule_unconfirmed"),
+    ("A twelve week internship working with a product engineering team.", UNCONFIRMED),
+    ("Internship start date: June 1, 2027", UNCONFIRMED),
+    ("Internship end date: August 10, 2027", UNCONFIRMED),
     ("AMER Internship Dates: June 1, 2027 – August 10, 2027", None),
     ("Full-time availability to participate from June 1, 2027, through August 10, 2027", None),
+    pytest.param(
+        "<h3>Internship Overview</h3><div>Duration: May 20, 2027 – August 11, 2027</div>",
+        None, id="scoped-duration",
+    ),
+    pytest.param(
+        "Meet the team. The internship program will run from June 2, 2027, to August 12, 2027. Lunch is provided.",
+        None, id="prose-sentence",
+    ),
+    pytest.param(
+        "Internship Overview\nDuration: 12 weeks\nInternship dates: June 2, 2027 – August 12, 2027",
+        None, id="duration-length",
+    ),
+    pytest.param(
+        "Application Overview\nDuration: June 2, 2027 – August 12, 2027",
+        UNCONFIRMED, id="unrelated-duration",
+    ),
+    pytest.param(
+        "Internship Overview\nDuration: June 2 – August 12, 2027",
+        UNCONFIRMED, id="missing-start-year",
+    ),
+    pytest.param(
+        "The internship program will run from June 2, 2027, to August 12. More details will follow.",
+        UNCONFIRMED, id="missing-end-year",
+    ),
+    pytest.param(
+        "The internship program will run from June 2, 2027, for 12 weeks.",
+        UNCONFIRMED, id="missing-end-date",
+    ),
+    pytest.param(
+        "Internship Overview\nDuration: May 8, 2027 – August 12, 2027",
+        OUTSIDE, id="duration-start-too-early",
+    ),
+    pytest.param(
+        "The internship program will run from June 2, 2027, to August 20, 2027. Training will follow.",
+        OUTSIDE, id="prose-end-too-late",
+    ),
+    pytest.param(
+        "Internship Overview\nDuration: June 2, 2027 – August 12, 2027\n"
+        "Duration: June 3, 2027 – August 12, 2027",
+        UNCONFIRMED, id="conflicting-duration-labels",
+    ),
+    pytest.param(
+        "Internship Overview\nDuration: June 2, 2027 – August 12, 2027\n"
+        "The internship program will run from June 2, 2027, to August 15, 2027.",
+        UNCONFIRMED, id="conflicting-formats",
+    ),
+    pytest.param(
+        "The internship program will run from June 2, 2027, to August 12, 2027. "
+        "The internship program will run from June 4, 2027, to August 12, 2027.",
+        UNCONFIRMED, id="conflicting-prose-sentences",
+    ),
+    pytest.param(
+        "Internship Overview\nDuration: June 2, 2027 – August 12, 2027\n"
+        "The internship program will run from June 2, 2027, to August 12, 2027.",
+        None, id="matching-formats",
+    ),
 ])
 def test_submit_requires_explicit_start_and_end_for_a_confirmed_window(description, expected):
     profile = {"start_date": {"earliest": START}, "screening": {"latest_end_date": END}}
