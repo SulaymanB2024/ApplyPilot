@@ -3,6 +3,7 @@
 
 import importlib.util
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -71,6 +72,41 @@ def test_preflight_only_does_not_install_packages_or_run_tests(cloud, monkeypatc
 
     assert cloud.main(["--preflight-only"]) == 0
     assert len(calls) == 1 and calls[0][1] == "-c"
+
+
+def test_hosted_preflight_requires_absolute_browser_cache(cloud, monkeypatch, capsys):
+    calls = []
+    monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", "relative-cache")
+    monkeypatch.setattr(cloud.subprocess, "run", lambda command, **kwargs: calls.append(command))
+
+    with pytest.raises(SystemExit) as error:
+        cloud.main(["--bootstrap", "--hosted-public", "--preflight-only"])
+
+    assert error.value.code == 2
+    assert "absolute PLAYWRIGHT_BROWSERS_PATH" in capsys.readouterr().err
+    assert calls == []
+
+
+def test_hosted_bootstrap_installs_tls_tools_before_launch(cloud, monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(tmp_path))
+    monkeypatch.setattr(cloud.os, "geteuid", lambda: 0)
+    monkeypatch.setattr(cloud.subprocess, "run", lambda command, **kwargs: calls.append((command, kwargs)))
+
+    assert cloud.main(["--bootstrap", "--hosted-public", "--preflight-only"]) == 0
+
+    assert len(calls) == 4
+    assert calls[1][0][2:] == ["playwright", "install", "--with-deps", "chromium"]
+    assert calls[2][0] == ["apt-get", "install", "-y", "--no-install-recommends", "libnss3-tools", "openssl"]
+    assert calls[3][0][2] == cloud.HOSTED_PREFLIGHT + cloud.PREFLIGHT
+    assert all(kwargs["env"]["PLAYWRIGHT_BROWSERS_PATH"] == str(tmp_path) for _command, kwargs in calls)
+
+
+def test_hosted_preflight_fails_before_imports_without_certutil(cloud, monkeypatch):
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+
+    with pytest.raises(SystemExit, match="Missing certutil"):
+        exec(cloud.HOSTED_PREFLIGHT + cloud.PREFLIGHT, {})
 
 
 def test_local_runtime_is_rejected_before_any_process(cloud, monkeypatch):
