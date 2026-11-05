@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+import subprocess
 import sys
 
 
@@ -22,17 +23,20 @@ def require(condition, reason):
         raise RuntimeError(reason)
 
 
-class ObservedBootstrap:
-    """Observe the exact preflight's native certificate failure."""
-
-    def __init__(self, browser):
-        self.browser = browser
-        self.failed = []
-
-    def new_context(self, **kwargs):
-        context = self.browser.new_context(**kwargs)
-        context.on("requestfailed", lambda request: self.failed.append((request.url, request.failure)))
-        return context
+def initialize_empty_nss(version):
+    """Create only the empty trust database Chromium selects in this Cloud VM."""
+    legacy = Path.home() / ".pki/nssdb"
+    nss = legacy if int(version.split(".")[0]) < 146 or legacy.exists() else Path.home() / ".local/share/pki/nssdb"
+    require(not nss.is_symlink(), "unexpected Chromium trust-store link")
+    if (nss / "cert9.db").is_file():
+        return nss, False
+    require(not nss.exists() or (nss.is_dir() and not any(nss.iterdir())),
+            "cannot initialize a nonempty Chromium trust directory")
+    nss.mkdir(mode=0o700, parents=True, exist_ok=True)
+    subprocess.run(["certutil", "-N", "-d", "sql:" + str(nss), "--empty-password"],
+                   check=True, capture_output=True)
+    require((nss / "cert9.db").is_file(), "Chromium trust database was not initialized")
+    return nss, True
 
 
 def main():
@@ -43,7 +47,7 @@ def main():
     import applypilot
     import capture_readonly as capture
     import run_cloud_hosted as hosted
-    from playwright.sync_api import Error, sync_playwright
+    from playwright.sync_api import sync_playwright
 
     require(Path(applypilot.__file__).resolve().is_relative_to(ROOT / "src"), "wrong ApplyPilot import")
     require(Path(capture.__file__).resolve() == HERE / "capture_readonly.py", "wrong control import")
@@ -56,22 +60,15 @@ def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, args=BROWSER_FLAGS)
         version = browser.version
-        observer = ObservedBootstrap(browser)
-        needs_mirror = False
-        try:
-            require(capture.native_tls_positive_control(observer, url) is True, "default native TLS control failed")
-        except Error:
-            require(observer.failed == [(url, "net::ERR_CERT_AUTHORITY_INVALID")],
-                    "default native TLS failed outside the expected trust boundary")
-            needs_mirror = True
-        finally:
-            browser.close()
-        print("default_native_tls=" + ("managed_ca_rejected" if needs_mirror else "passed"), flush=True)
+        browser.close()
+        nss, initialized = initialize_empty_nss(version)
+        print("chromium_nss=" + ("initialized_empty" if initialized else "present"), flush=True)
 
         owned = None
         try:
-            if needs_mirror:
+            if initialized:
                 owned = hosted.mirror_current_os_trusted_root({"chromium": version})
+                require(owned[0] == nss, "managed certificate imported into another trust store")
                 print("temporary_managed_ca=mirrored", flush=True)
             browser = playwright.chromium.launch(headless=True, args=BROWSER_FLAGS)
             try:
