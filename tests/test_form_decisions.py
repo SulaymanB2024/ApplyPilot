@@ -113,6 +113,11 @@ def test_authorization_uses_the_selected_country_even_when_job_country_differs()
     # When the parent drifts, the caller drops its binding. The job still has a country.
     drifted = answer_screening_question(control, profile, job_location="Remote — United States")
     assert (drifted.state, drifted.value) == (AnswerState.NEEDS_REVIEW, None)
+    alternate = FieldControl(label="Can you legally work in that country?", options=("Yes", "No"))
+    absent = answer_screening_question(alternate, profile, job_location="United States")
+    verified = answer_screening_question(alternate, profile, job_location="Canada", selected_country="US")
+    assert (absent.state, absent.value) == (AnswerState.NEEDS_REVIEW, None)
+    assert (verified.state, verified.value) == (AnswerState.FILLED, "Yes")
 
 
 def test_selected_country_authorization_holds_without_exact_reviewed_evidence() -> None:
@@ -152,6 +157,7 @@ def test_only_selected_country_authorization_uses_the_new_scope() -> None:
     options = ("Yes", "No")
     for label in (
         "Will you require visa sponsorship in the country selected above?",
+        "Will you need sponorship in that country?",
         "Are you a citizen of that country?",
         "Do you require a visa there?",
     ):

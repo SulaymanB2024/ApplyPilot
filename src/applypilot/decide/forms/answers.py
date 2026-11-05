@@ -97,7 +97,7 @@ _BENIGN_ALTERNATIVES = re.compile(
 )
 
 _SELECTED_COUNTRY_AUTHORIZATION = re.compile(
-    r"(?:are you (?:legally )?authori[sz]ed to work|do you have (?:the )?right to work) in "
+    r"(?:are you (?:legally )?authori[sz]ed to work|do you have (?:the )?right to work|can you legally work) in "
     r"(?:that country|(?:the|your) (?:selected|chosen) country|"
     r"the country (?:you (?:selected|chose|entered|indicated)|selected|chosen)(?: above| earlier)?)\s*[?*.✱]*"
 )

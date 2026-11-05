@@ -43,7 +43,7 @@ def page(monkeypatch):
 
 
 def _form(behavior):
-    country_control = SELECT if behavior == "native-select" else COMBOBOX
+    country_control = SELECT if behavior in {"native-select", "option-value-drift"} else COMBOBOX
     split = '</form><form id="separate">' if behavior == "separate-form" else ""
     drift_after = "changeCountry('Canada');" if behavior == "drift-after" else ""
     return f"""<form id="application">
@@ -112,6 +112,7 @@ def _form(behavior):
 
 @pytest.mark.parametrize("behavior", [
     "approved-combobox", "native-select", "missing-approval", "separate-form", "drift-before", "drift-after",
+    "option-value-drift",
 ])
 def test_authorization_reads_the_same_approved_country_during_the_native_write(page, monkeypatch, behavior):
     requests = []
@@ -139,13 +140,15 @@ def test_authorization_reads_the_same_approved_country_during_the_native_write(p
     if behavior != "missing-approval":
         bank.approve(Answer(parent.field_id, parent.label, "United States", AnswerSource.SAVED, AnswerStatus.APPROVED,
                             context_key=parent.answer_context_key, choices=parent.options))
-    if behavior == "drift-before":
+    if behavior in {"drift-before", "option-value-drift"}:
         scroll = AutofillEngine._scroll_to_field
+        drift = ("changeCountry('Canada')" if behavior == "drift-before"
+                 else "document.querySelector('#country').selectedOptions[0].value = 'ca'")
 
         def change_before_write(engine, frame, selector):
             scroll(engine, frame, selector)
             if selector == "#authorization":
-                frame.evaluate("changeCountry('Canada')")
+                frame.evaluate(drift)
 
         monkeypatch.setattr(AutofillEngine, "_scroll_to_field", change_before_write)
     result = assistant.run(page, profile, JOB, settings=AutofillSettings(dry_run=False))

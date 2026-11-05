@@ -45,8 +45,12 @@ _COUNTRIES = {
 
 _COUNTRY_SCOPE = r"(?:countr(?:y|ies)|locations?|jurisdictions?)"
 _COUNTRY_FACT = re.compile(
-    r"\b(?:authori[sz]\w*|eligib\w*|right to work|work permit|sponsor\w*|visa|citizen\w*|permanent resid\w*)\b",
+    r"\b(?:authori[sz]\w*|eligib\w*|legally|right to work|work permit|sponsor\w*|sponorship|visa|"
+    r"citizen\w*|permanent resid\w*)\b",
     re.I,
+)
+_EXPLICIT_COUNTRY_REFERENCE = re.compile(
+    r"\b(?:that|this|those|these|the same|selected|chosen) countr(?:y|ies)\b", re.I,
 )
 _SELECTED_COUNTRY_REFERENCE = re.compile(
     rf"\b(?:that|this|those|these|the same|selected|chosen) {_COUNTRY_SCOPE}\b"
@@ -61,7 +65,8 @@ _SELECTED_COUNTRY_REFERENCE = re.compile(
 def references_selected_country(question: str) -> bool:
     """Recognize references that need a separately established country scope."""
     text = " ".join(question.split())
-    return bool(_COUNTRY_FACT.search(text) and _SELECTED_COUNTRY_REFERENCE.search(text))
+    return bool(_EXPLICIT_COUNTRY_REFERENCE.search(text)
+                or (_COUNTRY_FACT.search(text) and _SELECTED_COUNTRY_REFERENCE.search(text)))
 
 
 def selected_country_code(label: str) -> str | None:

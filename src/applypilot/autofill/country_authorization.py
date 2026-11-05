@@ -33,8 +33,9 @@ function selectedCountry(proof, expected) {
   const {parent, owner} = proof;
   if (parent instanceof HTMLSelectElement) {
     const option = parent.selectedOptions[0];
-    return !parent.multiple && parent.selectedOptions.length === 1 && option.value &&
-      !option.matches(':disabled') && norm(option.label) === expected;
+    return !parent.multiple && parent.selectedOptions.length === 1 && option === proof.option &&
+      option.value === proof.optionValue && !option.matches(':disabled') && norm(option.label) === expected &&
+      [...parent.options].filter(candidate => candidate.value === proof.optionValue).length === 1;
   }
   if (owner !== ownerFor(parent) || !owner || parent.getAttribute('aria-expanded') === 'true' ||
       owner.querySelectorAll('[role="combobox"]').length !== 1) return false;
@@ -43,7 +44,7 @@ function selectedCountry(proof, expected) {
 }
 """
 
-_CAPTURE = r"""([doc, selectors, labels, offered]) => {
+_CAPTURE = r"""([doc, selectors, labels, offered, expected]) => {
   __NATIVE__
   if (doc !== document) return null;
   const controls = selectors.map(selector => exact(doc, selector));
@@ -60,8 +61,15 @@ _CAPTURE = r"""([doc, selectors, labels, offered]) => {
   if (!form || entries.some(entry => !entry) || new Set(entries).size !== controls.length ||
       options.length !== 2 || new Set(options).size !== 2 ||
       !options.every(option => offered.includes(option))) return null;
+  let option = null;
+  if (parent instanceof HTMLSelectElement) {
+    const matches = [...parent.options].filter(item => norm(item.label) === expected);
+    if (parent.multiple || matches.length !== 1 || !matches[0].value || matches[0].matches(':disabled') ||
+        [...parent.options].filter(item => item.value === matches[0].value).length !== 1) return null;
+    option = matches[0];
+  }
   const proof = {parent, child, intermediate, selectors, labels, entries, buttons, form,
-                 options, owner: ownerFor(parent), url: location.href};
+                 options, option, optionValue: option?.value, owner: ownerFor(parent), url: location.href};
   return sameQuestions(doc, proof) ? proof : null;
 }""".replace("__NATIVE__", _NATIVE)
 
@@ -101,7 +109,7 @@ class CountryAuthorization:
             document = engine._frame_bindings._binding(child).document
             native = frame.evaluate_handle(_CAPTURE, [
                 document, [field.selector for field in controls], [field.label for field in controls],
-                list(child.options),
+                list(child.options), country,
             ])
             if not frame.evaluate("proof => proof !== null", native):
                 return None
