@@ -66,11 +66,11 @@ _DOM_HELPERS = r"""
       node.getAttribute('data-upload-status') || '') ||
     (node.matches('[role="status"]') && /\b(?:uploaded|upload complete|upload successful)\b/i.test(text(node)));
   // Project authored text without changing the DOM or dropping its label node.
-  const filteredText = (node, omit) => {
+  const filteredText = (node, omit, separator = '') => {
     const visit = current => {
       if (current.nodeType === 3) return current.textContent || '';
       if (current.nodeType !== 1 || (current !== node && omit(current))) return '';
-      return [...current.childNodes].map(visit).join('');
+      return [...current.childNodes].map(visit).join(separator);
     };
     return node ? clean(visit(node)) : '';
   };
@@ -87,9 +87,45 @@ _DOM_HELPERS = r"""
     // any authored text outside that field remains part of the question.
     return authoredText(node, fields[0]);
   };
-  const question = node => {
+  const fileUploadQuestion = (node, control, binding = null) => {
+    if (!node.matches('.file-upload[aria-labelledby]')) {
+      return binding ? {container: node, label: '', blocked: true} : null;
+    }
+    if (!binding && !control?.matches('input[type="file"]')) return null;
+    // The public widget's authored title and action UI are direct siblings.
+    // Only its unique ARIA-linked title supplies purpose, never the nested
+    // visually-hidden "Attach" label associated with the native input.
+    const children = [...node.children];
+    if (!binding && !children.some(child => child.matches('.label.upload-label,.file-upload__wrapper'))) return null;
+    const titles = children.filter(child =>
+      child.matches('label,legend,.label,.application-label,[data-upload-label],[class*="question-title"]') &&
+      !child.matches(filenameSelector) && !uploadControl(child) && !uploadStatus(child));
+    const wrappers = children.filter(child => child.matches('.file-upload__wrapper'));
+    const ids = clean(node.getAttribute('aria-labelledby')).split(' ').filter(Boolean);
+    const labelled = ids.length === 1 ? [...node.getRootNode().querySelectorAll('#' + CSS.escape(ids[0]))] : [];
+    const author = titles.length === 1 && titles[0].matches('.label.upload-label') &&
+      labelled.length === 1 && titles[0] === labelled[0] ? titles[0] : null;
+    const action = binding ? binding[1] : wrappers.length === 1 ? wrappers[0] : null;
+    const files = deep(node).filter(child => child.matches('input[type="file"]'));
+    const valid = action && author && visible(author) && control?.ownerDocument === document &&
+      files.length <= 1 && files.every(input => input === control) &&
+      (!control.isConnected || action.contains(control)) &&
+      (!binding || (author === binding[0] && author.ownerDocument === document &&
+        action.ownerDocument === document)) &&
+      (action.isConnected ? wrappers.length === 1 && wrappers[0] === action : wrappers.length === 0);
+    if (!valid) return {container: node, label: '', blocked: true};
+    // Match the existing label resolver's text-node projection of this actual
+    // authored title. The disjoint action branch cannot supply its purpose.
+    const label = filteredText(author, child =>
+      child.matches(filenameSelector) || uploadControl(child) || uploadStatus(child), ' ');
+    if (!label || /^attach(?: file)?$/i.test(label)) return {container: node, label: '', blocked: true};
+    return {container: node, author, action, label};
+  };
+  const question = (node, control = null, binding = null) => {
     const application = applicationQuestion(node);
     if (application !== null) return application;
+    const field = fileUploadQuestion(node, control, binding);
+    if (field !== null) return field.label;
     const own = clean(node.getAttribute('aria-label'));
     const root = node.getRootNode();
     const labelled = clean(node.getAttribute('aria-labelledby')).split(' ').filter(Boolean)
@@ -119,11 +155,16 @@ _DOM_HELPERS = r"""
         // and blocked instead of falling through to a less-specific writer.
         return {container, label: unique ? question(container) : ''};
       }
+      const field = button.closest('.file-upload[aria-labelledby]');
+      if (field) {
+        const found = fileUploadQuestion(field, button);
+        if (found !== null) return found;
+      }
     }
     let node = button.parentElement;
     for (let depth = 0; node && depth < 7; depth++, node = node.parentElement) {
       if (['FORM','BODY','HTML'].includes(node.tagName)) break;
-      const label = question(node);
+      const label = question(node, button);
       if (label && !parse.test(label) && (native || resume.test(label) || explicit(node))) {
         return {container: node, label};
       }
@@ -168,8 +209,11 @@ _CAPTURE_INPUT_SCRIPT = "selector => {" + _DOM_HELPERS + r"""
   }
   if (!input?.matches('input[type="file"]') || input.disabled) return {};
   const found = locate(input, true);
-  if (!found || deep(found.container).filter(node => node.matches('input[type="file"]')).length !== 1) return {};
-  return {container: found.container, button: input, field: {label: found.label}};
+  if (!found || (!found.blocked &&
+      deep(found.container).filter(node => node.matches('input[type="file"]')).length !== 1)) return {};
+  return {container: found.container, button: input, author: found.author || null, action: found.action || null,
+    field: {label: found.label, question_bound: Boolean(found.author && found.action),
+      required: Boolean(found.author && /[*✱]\s*$/.test(found.label))}};
 }
 """
 
@@ -205,9 +249,9 @@ _DISCOVER_SCRIPT = "() => {" + _DOM_HELPERS + r"""
 }
 """
 
-_READ_SCRIPT = "([container, button, expectedLabel, requireTrigger, kind]) => {" + _DOM_HELPERS + r"""
+_READ_SCRIPT = "([container, button, expectedLabel, requireTrigger, kind, questionBinding = null]) => {" + _DOM_HELPERS + r"""
   if (!container || container.ownerDocument !== document || !visible(container)) return {found: false};
-  const label = question(container);
+  const label = question(container, button, questionBinding);
   if (!label || label !== expectedLabel || parse.test(label) || !(kind === 'input' || resume.test(label) || explicit(container))) {
     return {found: false, changed_label: true};
   }
@@ -371,6 +415,7 @@ class _Slot:
     baseline_completed: bool = False
     baseline_completed_files: tuple[str, ...] = ()
     saw_completion_reset: bool = False
+    question_binding: tuple[Any, Any] | None = None
 
 
 class NativeUploadControls:
@@ -424,27 +469,54 @@ class NativeUploadControls:
                     continue
                 container = result.get_property("container").as_element()
                 button = result.get_property("button").as_element()
+                question_binding = None
+                if raw.get("question_bound"):
+                    author = result.get_property("author").as_element()
+                    action = result.get_property("action").as_element()
+                    if author is not None and action is not None:
+                        question_binding = (author, action)
+                    else:
+                        self._dispose(author)
+                        self._dispose(action)
+                        raw["label"] = ""
                 if container is None or button is None:
                     self._dispose(container)
                     self._dispose(button)
+                    for handle in question_binding or ():
+                        self._dispose(handle)
                     continue
                 match = next((key for key, slot in self._slots.items()
                               if slot.frame is frame and slot.raw["label"] == raw["label"]
                               and self._same(slot.container, container)
+                              and ((slot.question_binding is None and question_binding is None)
+                                   or (slot.question_binding is not None and question_binding is not None
+                                       and all(self._same(old, new) for old, new in zip(
+                                           slot.question_binding, question_binding, strict=True))))
                               and (slot.selected_name or self._same(slot.button, button))), None)
                 if match is not None:
                     self._dispose(container)
                     self._dispose(button)
+                    for handle in question_binding or ():
+                        self._dispose(handle)
                     slot = self._slots[match]
                 elif len(self._slots) < _MAX_SLOTS:
                     match = f"native-upload:{len(self._slots) + 1}"
                     raw.update(field_id=match, stable_key=match, field_role=_INPUT_ROLE)
+                    label = raw["label"] or field.label
+                    if (raw["label"].endswith("*") and field.label.endswith("*")
+                            and raw["label"][:-1].rstrip() == field.label[:-1].rstrip()):
+                        # Required-star spacing does not create a new question
+                        # or discard an existing meaningful answer binding.
+                        label = field.label
                     slot = _Slot(frame, container, button, raw, kind="input",
-                                 prototype=replace(field, label=raw["label"] or field.label))
+                                 prototype=replace(field, label=label, required=field.required or bool(raw.get("required"))),
+                                 question_binding=question_binding)
                     self._slots[match] = slot
                 else:
                     self._dispose(container)
                     self._dispose(button)
+                    for handle in question_binding or ():
+                        self._dispose(handle)
                     continue
                 discovered[match] = self._field(slot, frame, frame_index)
                 captured.add(id(field))
@@ -532,7 +604,10 @@ class NativeUploadControls:
 
     @staticmethod
     def _read(frame: Any, slot: _Slot, *, require_trigger: bool) -> dict[str, Any]:
-        return frame.evaluate(_READ_SCRIPT, [slot.container, slot.button, slot.raw["label"], require_trigger, slot.kind])
+        arguments = [slot.container, slot.button, slot.raw["label"], require_trigger, slot.kind]
+        if slot.question_binding is not None:
+            arguments.append(slot.question_binding)
+        return frame.evaluate(_READ_SCRIPT, arguments)
 
     def _resolve(self, engine: Any, field: FieldState) -> tuple[Any, _Slot]:
         frame = engine._frame(field)
