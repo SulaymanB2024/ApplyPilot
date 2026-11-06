@@ -28,6 +28,7 @@ from applypilot.autopilot.review import ReviewQueue
 from applypilot.autopilot.employer_policy import load_account_policy, posting_source_binding, account_namespace
 from applypilot.autopilot.runner import AutopilotRunner, DiscoveryBatch, Posting
 from applypilot.autopilot.submit import SubmissionTracker
+from applypilot.autopilot.target import ApplicationTarget
 from applypilot.copilot.service import JobContext, load_profile
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.copilot.terra import TerraFormAssistant
@@ -187,13 +188,16 @@ class EmployerBrowserFactory:
         return load_account_policy(self.app_dir, match)
 
 
-def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
+def build_runner(*, prepare_only: bool = False,
+                 ignore_job_fit_for: ApplicationTarget | None = None) -> AutopilotRunner:
     """Build conservative defaults; real matches require configured criteria."""
     raw_profile = config.load_profile()
     profile = load_profile(raw_profile)
     settings = CopilotSettings.load(config.APP_DIR)
     if prepare_only:
         settings = settings.model_copy(update={"auto_submit": False, "daily_submit_cap": 0})
+    if ignore_job_fit_for is not None:
+        settings = settings.model_copy(update={"automatic_employer_accounts": False})
     # These are the master résumé files selected by the applicant in init.
     # Generated cover letters and other documents still need their own review.
     resume = next((path for path in (config.RESUME_PDF_PATH, config.RESUME_PATH) if path.is_file()), None)
@@ -241,5 +245,5 @@ def build_runner(*, prepare_only: bool = False) -> AutopilotRunner:
                                                               description=str(job.metadata.get("description") or ""),
                                                               source_binding=posting_source_binding(job)),
                            settings=settings, tracker=SubmissionTracker(config.APP_DIR),
-                           accounts=accounts)
+                           accounts=accounts, ignore_job_fit_for=ignore_job_fit_for)
     return runner

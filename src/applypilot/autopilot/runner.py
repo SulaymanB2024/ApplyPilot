@@ -19,7 +19,7 @@ from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, ContextManager, Iterable, Mapping, Protocol
+from typing import TYPE_CHECKING, Any, Callable, ContextManager, Iterable, Mapping, Protocol
 
 from applypilot.autofill.models import AutofillSettings
 from applypilot.autofill.navigation import greenhouse_wrapper_posting
@@ -30,6 +30,9 @@ from applypilot.autopilot.submit_window import finite_submit_hold
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.identity import canonical_posting_url, posting_id
 from applypilot.profile_v2 import DocumentKind, DocumentVariant
+
+if TYPE_CHECKING:
+    from applypilot.autopilot.target import ApplicationTarget
 
 
 class AccountHelper(Protocol):
@@ -138,12 +141,16 @@ class AutopilotRunner:
                  settings: CopilotSettings | None = None,
                  submit: Callable[..., Any] | None = None,
                  documents: Iterable[DocumentVariant] = (),
-                 review: Callable[..., Mapping[str, Any]] | None = None) -> None:
+                 review: Callable[..., Mapping[str, Any]] | None = None,
+                 ignore_job_fit_for: ApplicationTarget | None = None) -> None:
         self.app_dir, self.discover, self.score = Path(app_dir), discover, score
         self.browser_context, self.assistant, self.profile, self.job_context = browser_context, assistant, profile, job_context
         self.tracker, self.accounts, self.retries = tracker, accounts, max(0, retries)
         self.job_timeout_seconds = job_timeout_seconds
         self.settings = settings or CopilotSettings()
+        if ignore_job_fit_for is not None and (accounts is not None or self.settings.automatic_employer_accounts):
+            raise ValueError("job fit override requires an account-free runner")
+        self._ignore_job_fit_for = ignore_job_fit_for
         self.documents = tuple(documents)
         self.review = review
         self._submit = submit
@@ -188,7 +195,12 @@ class AutopilotRunner:
             hold = self._submit_cycle_hold() if submitting else ""
             if hold:
                 return self._write_log([], [], (), cycle_status=hold)
-            discovered = self.discover()
+            discover = self.discover
+            if self._ignore_job_fit_for is not None:
+                from applypilot.autopilot.target import scope_discovery
+
+                discover = scope_discovery(discover, self._ignore_job_fit_for)
+            discovered = discover()
             discovery = discovered if isinstance(discovered, DiscoveryBatch) else DiscoveryBatch(list(discovered))
             postings = list(discovery.postings)
             self._submitted = 0
@@ -200,7 +212,7 @@ class AutopilotRunner:
                 if self._preparation_retry is not None and not self._preparation_retry.contains(job.job_id, job.url):
                     stats["outside_failed_retry"] = int(stats.get("outside_failed_retry", 0)) + 1
                     continue
-                if not self.score(job):
+                if self._ignore_job_fit_for is None and not self.score(job):
                     stats["filtered_by_criteria_or_country"] = int(stats.get("filtered_by_criteria_or_country", 0)) + 1
                     continue
                 countries = _countries(job.metadata.get("country_codes"))
@@ -437,7 +449,8 @@ class AutopilotRunner:
         from applypilot.autopilot.submit import SubmissionTracker, submit_application
         submit = self._submit or submit_application
         ledger = self.tracker if isinstance(self.tracker, SubmissionTracker) else SubmissionTracker(self.app_dir)
-        guarded_settings = SimpleNamespace(**self.settings.model_dump(), app_dir=self.app_dir)
+        guarded_settings = SimpleNamespace(**self.settings.model_dump(), app_dir=self.app_dir,
+                                           ignore_job_fit=self._ignore_job_fit_for is not None)
         outcome = submit(page, job, output, guarded_settings, ledger, self.profile)
         status, reason = str(outcome.status), str(outcome.reason)
         receipt = outcome.receipt or {}
@@ -528,8 +541,15 @@ class AutopilotRunner:
         path = self.app_dir / "autopilot-seen.json"
         try:
             state = json.loads(path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, ValueError):
+        except FileNotFoundError:
             return self._preparation_retry is not None
+        except ValueError:
+            return self._preparation_retry is not None or self._ignore_job_fit_for is not None
+        if self._ignore_job_fit_for is not None:
+            from applypilot.autopilot.preparation_context import safe_history
+
+            if not isinstance(state, Mapping) or not safe_history(state, job):
+                return True
         if self._preparation_retry is not None:
             if not self._preparation_retry.permits(job.job_id, job.url, state, self._profile_digest()):
                 return True
@@ -570,6 +590,13 @@ class AutopilotRunner:
         if result.get("status") == "ready_to_submit" and result.get("reason") == "" and self.settings.auto_submit:
             return False
         reason = result.get("reason")
+        if self._ignore_job_fit_for is not None and result.get("status") == "waiting":
+            from applypilot.autopilot.eligibility import AVAILABILITY_REASONS
+            from applypilot.workflow_preparation_retry import prove_unsubmitted_preparation
+
+            if reason in AVAILABILITY_REASONS:
+                return not prove_unsubmitted_preparation(self.app_dir, job=job, result=result,
+                                                         reconsider_schedule=True)
         if result.get("status") == "waiting" and isinstance(reason, str) and reason.startswith("ats_held:"):
             from applypilot.autopilot import readiness
 

@@ -352,11 +352,12 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
     metadata = _value(job, "metadata", {})
     description = str(_value(job, "description", metadata.get("description") if isinstance(metadata, Mapping) else "") or "")
     policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
-    eligibility = confirmed_availability_reason(title=_posting_title(job), description=description,
-                                                profile=profile, instructions=policy.instructions,
-                                                require_full_coverage=True)
-    if eligibility:
-        return eligibility
+    if _value(settings, "ignore_job_fit", False) is not True:
+        eligibility = confirmed_availability_reason(title=_posting_title(job), description=description,
+                                                    profile=profile, instructions=policy.instructions,
+                                                    require_full_coverage=True)
+        if eligibility:
+            return eligibility
     context = None
     if isinstance(metadata, Mapping):
         try:
