@@ -62,8 +62,21 @@ def _school_searches(name: str) -> list[tuple[str, str]]:
     seen: set[str] = set()
     return [item for item in searches if not (item[0] in seen or seen.add(item[0]))][:10]
 
+_OWNED_CHOICE_BUTTONS = r"""
+const ashbyChoiceGroup = '.ashby-application-form-input-yesno';
+const pressedChoiceGroup = 'form [role="group"]:has(> button[aria-pressed][type="button"] ~ button[aria-pressed][type="button"])';
+const choiceGroup = ashbyChoiceGroup + ', ' + pressedChoiceGroup;
+const choiceText = button => (button.innerText || button.textContent || '').trim();
+const ownedChoiceButtons = group => Array.from(group.querySelectorAll(
+  group.matches(ashbyChoiceGroup) ? 'button[data-option]' : ':scope > button[aria-pressed]'
+)).filter(button => button.closest(choiceGroup) === group && button.isConnected &&
+  button.getClientRects().length > 0 && getComputedStyle(button).visibility === 'visible' &&
+  !button.closest('[hidden], [aria-hidden="true"], [inert]'));
+"""
+
 _DISCOVER_SCRIPT = r"""
 () => {
+  __OWNED_CHOICE_BUTTONS__
   const results = [];
   const roots = [{root: document, prefix: ''}];
   const seen = new Set();
@@ -133,8 +146,7 @@ _DISCOVER_SCRIPT = r"""
     });
     // A choice made by pressing one of a group's buttons: Ashby's yes/no, or any form group of
     // aria-pressed buttons (a Workday-style Yes/No).
-    const CHOICE_GROUP = '.ashby-application-form-input-yesno, form [role="group"]:has(> button[aria-pressed][type="button"] ~ button[aria-pressed][type="button"])';
-    root.querySelectorAll('input, textarea, select, [role="combobox"], [contenteditable="true"], ' + CHOICE_GROUP).forEach((el, index) => {
+    root.querySelectorAll('input, textarea, select, [role="combobox"], [contenteditable="true"], ' + choiceGroup).forEach((el, index) => {
       if (el.disabled || el.readOnly || (['password', 'hidden', 'submit', 'reset', 'button', 'image'].includes(el.type) && el.getAttribute('role') !== 'combobox') || el.getAttribute('aria-hidden') === 'true') return;
       if (el.type !== 'file' && (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden')) return;
       const selector = selectorFor(el, entry.prefix);
@@ -147,8 +159,7 @@ _DISCOVER_SCRIPT = r"""
       // Lever marks every input required while its multiple-select question
       // requires a selection from the group, rather than every offered language.
       const logicalMultiple = el.type === 'checkbox' && peers.length > 1 && (group?.querySelector('.application-label.multiple-select') || group?.matches('.ashby-application-form-input-checkbox-group'));
-      const yesno = el.matches(CHOICE_GROUP);
-      const ashbyYesno = el.matches('.ashby-application-form-input-yesno');
+      const yesno = el.matches(choiceGroup);
       const locationBinding = el.matches('input[data-qa="location-input"]') &&
         el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"]');
       const locationChoices = locationBinding && el.parentElement?.querySelector(
@@ -192,7 +203,7 @@ _DISCOVER_SCRIPT = r"""
         group_id: peers.length > 1 && group ? groupKey + '|' + el.type : '',
         group_required: Boolean(peers.length > 1 && (el.closest('.required-field') ||
           /[*✱]\s*$/.test(groupLabel) || ashbyRequired || (el.type === 'radio' && peers.some(peer => peer.required)))),
-        options: locationChoices ? Array.from(new Set(Array.from(locationChoices.children).filter(o => o.getClientRects().length).map(text).filter(Boolean))) : yesno ? Array.from(el.querySelectorAll(ashbyYesno ? 'button[data-option]' : ':scope > button[aria-pressed]')).map(text) : el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : peers.map(peer => labelFor(peer, root)),
+        options: locationChoices ? Array.from(new Set(Array.from(locationChoices.children).filter(o => o.getClientRects().length).map(text).filter(Boolean))) : yesno ? ownedChoiceButtons(el).map(choiceText) : el.tagName === 'SELECT' ? Array.from(el.options).filter(o => !o.disabled && o.value !== '').map(o => o.text.trim()) : peers.map(peer => labelFor(peer, root)),
         name: el.name || '', control_id: el.id || '', placeholder: el.getAttribute('placeholder') || '',
         option_value: ['radio', 'checkbox'].includes(el.type) ? el.value : '',
         section_heading: groupLabel,
@@ -203,7 +214,7 @@ _DISCOVER_SCRIPT = r"""
   }
   return results;
 }
-""".replace("__LABEL_RESOLVER__", LABEL_RESOLVER_JS)
+""".replace("__LABEL_RESOLVER__", LABEL_RESOLVER_JS).replace("__OWNED_CHOICE_BUTTONS__", _OWNED_CHOICE_BUTTONS)
 
 _WRITE_SCRIPT = r"""
 ([selector, kind, value]) => {
@@ -307,6 +318,7 @@ el => {
 
 _READ_SCRIPT = r"""
 ([selector]) => {
+  __OWNED_CHOICE_BUTTONS__
   let current = document;
   for (const part of selector.split(/\s*>>>\s*/)) {
     const found = current.querySelector(part.trim());
@@ -378,16 +390,60 @@ _READ_SCRIPT = r"""
     }
     return {found: true, value, selection_confirmed: Boolean(token.trim()), selection_token: token};
   }
-  if (el.matches('.ashby-application-form-input-yesno, [role="group"]')) {
-    const selected = Array.from(el.querySelectorAll('button[aria-pressed="true"]'));
-    return {found: true, value: selected.length === 1 ? selected[0].textContent.trim() : null};
+  if (el.matches(choiceGroup)) {
+    const selected = ownedChoiceButtons(el).filter(button => button.getAttribute('aria-pressed') === 'true');
+    return {found: true, value: selected.length === 1 ? choiceText(selected[0]) : null};
   }
   return {found: true, value: (el.type === 'checkbox' || el.type === 'radio') ? el.checked : (el.value ?? el.textContent ?? ''),
     // Read validity without checkValidity(): that method fires invalid events.
     native_invalid: el.willValidate === true && el.validity?.valid === false,
     selected_label: el.tagName === 'SELECT' ? Array.from(el.selectedOptions).map(o => o.text.trim()).join(', ') : null};
 }
-"""
+""".replace("__OWNED_CHOICE_BUTTONS__", _OWNED_CHOICE_BUTTONS)
+
+_BUTTON_CHOICE_PROOF = r"""
+([doc, selector, label, offered, expected, phase, proof]) => {
+  __OWNED_CHOICE_BUTTONS__
+  if (doc !== document) return null;
+  let root = doc;
+  let group;
+  for (const part of selector.split(/\s*>>>\s*/)) {
+    const matches = root?.querySelectorAll(part);
+    if (matches?.length !== 1) return null;
+    group = matches[0];
+    root = group.shadowRoot;
+  }
+  if (!group.matches(choiceGroup)) return null;
+  const resolveLabel = __LABEL_RESOLVER__;
+  if (resolveLabel(group, group.getRootNode()).label !== label) return null;
+  const buttons = ownedChoiceButtons(group);
+  if (buttons.length !== offered.length || buttons.some((button, i) => choiceText(button) !== offered[i])) return null;
+  const matches = buttons.filter(button => choiceText(button) === expected);
+  if (matches.length !== 1) return null;
+  const option = matches[0];
+  const form = group.closest('form');
+  if (!(option instanceof HTMLButtonElement) || option.matches(':disabled') || option.form !== form ||
+      option.closest('[aria-disabled="true"], [inert], a[href], label') ||
+      (option.hasAttribute('role') && option.getAttribute('role') !== 'button') ||
+      (option.type !== 'button' && (form || option.hasAttribute('type')))) return null;
+  if (option.matches('[aria-label], [aria-labelledby]') &&
+      resolveLabel(option, option.getRootNode()).label !== expected) return null;
+  const tokens = buttons.map(button => button.getAttribute('data-option'));
+  if (phase === 'capture') return {group, option, form, buttons, tokens, label, offered, expected, url: location.href};
+  if (!proof || group !== proof.group || option !== proof.option || form !== proof.form ||
+      label !== proof.label || expected !== proof.expected || location.href !== proof.url ||
+      offered.length !== proof.offered.length || offered.some((name, i) => name !== proof.offered[i]) ||
+      buttons.length !== proof.buttons.length ||
+      buttons.some((button, i) => button !== proof.buttons[i] || tokens[i] !== proof.tokens[i])) return null;
+  if (phase === 'click') {
+    // Validate and activate the retained native node in one DOM operation.
+    HTMLElement.prototype.click.call(proof.option);
+    return true;
+  }
+  const pressed = buttons.filter(button => button.getAttribute('aria-pressed') === 'true');
+  return {found: true, value: pressed.length === 1 ? choiceText(pressed[0]) : null};
+}
+""".replace("__LABEL_RESOLVER__", LABEL_RESOLVER_JS).replace("__OWNED_CHOICE_BUTTONS__", _OWNED_CHOICE_BUTTONS)
 
 _REVIEW_TERMS = frozenset({
     "sponsorship", "authorized to work", "work authorization", "veteran", "disability",
@@ -405,6 +461,7 @@ class AutofillEngine:
         self.discovery_errors: list[str] = []
         self.discovery_gates: list[str] = []  # gate codes behind skipped frames
         self._location_bindings: dict[tuple[int, str], tuple[str, str]] = {}
+        self._button_choice_proofs: dict[tuple[int, str], Any] = {}
         self._combobox_options: dict[tuple[int, str, str], tuple[str, ...]] = {}
         self._ashby_input_selections: dict[tuple[int, str, str], AshbyInputSelection] = {}
         # Typeahead-shaped controls that showed a short static list before any typing.
@@ -436,6 +493,9 @@ class AutofillEngine:
                         self._ashby_input_selections.pop(key).dispose()
                 self._static_choices = {key for key in self._static_choices if key[0] != index}
                 self._location_bindings = {key: value for key, value in self._location_bindings.items() if key[0] != index}
+                for key in list(self._button_choice_proofs):
+                    if key[0] == index:
+                        self._frame_bindings._discard(self._button_choice_proofs.pop(key))
                 self._frame_contexts[index] = context
             try:
                 if not self._frame_chain_visible(frame):
@@ -645,6 +705,44 @@ class AutofillEngine:
             raise ValueError("frame navigated after discovery")
         return self._frame_bindings.validate_resolution(field, frame)
 
+    def _button_choice_args(self, field: FieldState, value: str) -> list[Any]:
+        document = self._frame_bindings._binding(field).document
+        return [document, field.selector, field.label, list(field.options), value]
+
+    def _write_button_choice(self, frame: Any, field: FieldState, value: Any) -> dict[str, Any] | None:
+        from playwright.sync_api import Error
+
+        if not isinstance(value, str):
+            return None
+        args = self._button_choice_args(field, value)
+        proof = frame.evaluate_handle(_BUTTON_CHOICE_PROOF, [*args, "capture", None])
+        key = (field.frame_index, field.stable_key or field.selector)
+        try:
+            if not proof.evaluate("proof => proof !== null"):
+                return None
+            self._scroll_to_field(frame, field.selector)
+            button = proof.get_property("option")
+            try:
+                element = button.as_element()
+                if element is None:
+                    return None
+                element.click(trial=True, timeout=self.settings.render_timeout_ms)
+            except Error:
+                return None
+            finally:
+                self._frame_bindings._discard(button)
+            if self._frame(field) is not frame or frame.evaluate(_BUTTON_CHOICE_PROOF, [*args, "click", proof]) is not True:
+                return None
+            previous = self._button_choice_proofs.get(key)
+            if previous is not None:
+                self._frame_bindings._discard(previous)
+            self._button_choice_proofs[key] = proof
+            self._await_native_render(frame)
+            return frame.evaluate(_BUTTON_CHOICE_PROOF, [*args, "read", proof]) or {"found": False}
+        finally:
+            if self._button_choice_proofs.get(key) is not proof:
+                self._frame_bindings._discard(proof)
+
     def _write(self, field: FieldState, value: Any, *, conditional: ConditionalExplanation | None = None,
                choice: VerifiedChoice | None = None,
                country_authorization: CountryAuthorization | None = None) -> FieldAction:
@@ -746,22 +844,16 @@ class AutofillEngine:
                     self._clear_location(control)
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_selection_not_committed", expected=value, observed=observed)
             elif field.control_type == "button-choice":
-                self._scroll_to_field(frame, field.selector)
                 if country_authorization is not None:
+                    self._scroll_to_field(frame, field.selector)
                     if not country_authorization.select(self._frame(field), field, value):
                         return FieldAction(field, FieldStatus.NEEDS_REVIEW, "selected_work_country_not_verified", value)
+                    self._await_native_render(frame)
+                    result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 else:
-                    control = self._locator(frame, field.selector)
-                    buttons = control.get_by_role("button", name=str(value), exact=True)
-                    visible = [buttons.nth(index) for index in range(buttons.count())
-                               if buttons.nth(index).is_visible()]
-                    if len(visible) != 1 or not visible[0].evaluate(
-                        "el => el.getAttribute('type') === 'button' || !el.form"
-                    ):
+                    result = self._write_button_choice(frame, field, value)
+                    if result is None:
                         return FieldAction(field, FieldStatus.NEEDS_REVIEW, "choice_button_could_submit_or_is_ambiguous")
-                    visible[0].click()
-                self._await_native_render(frame)
-                result = frame.evaluate(_READ_SCRIPT, [field.selector])
                 observed, ok = result.get("value"), result.get("found") and self._equal(field, value, result.get("value"))
                 if country_authorization is not None and not country_authorization.current(self, field):
                     return FieldAction(field, FieldStatus.FAILED, "selected_work_country_changed_after_write", value, observed)
@@ -906,7 +998,12 @@ class AutofillEngine:
                 if await_render:
                     self._await_native_render(frame)
             frame = self._frame(field)
-            result = frame.evaluate(_READ_SCRIPT, [field.selector])
+            proof = self._button_choice_proofs.get((field.frame_index, field.stable_key or field.selector))
+            if field.control_type == "button-choice" and proof is not None:
+                args = self._button_choice_args(field, str(expected))
+                result = frame.evaluate(_BUTTON_CHOICE_PROOF, [*args, "read", proof]) or {"found": False}
+            else:
+                result = frame.evaluate(_READ_SCRIPT, [field.selector])
             if field.control_type == "file":
                 observed = result.get("files", [])
                 ok = observed == [Path(str(expected)).name]
