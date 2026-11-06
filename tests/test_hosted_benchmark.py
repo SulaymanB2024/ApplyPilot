@@ -77,6 +77,38 @@ def test_unscored_native_audit_keeps_the_readback_without_a_key(browser, monkeyp
     page.close()
 
 
+def test_tuning_audit_reads_closed_ashby_input_only_with_product_selection_proof(browser, monkeypatch):
+    url = "https://jobs.ashbyhq.com/fixture/00000000-0000-4000-8000-000000000001/application"
+    html = """<!doctype html><link rel="icon" href="data:,">
+      <label for="source">How did you hear about us?</label>
+      <input id="source" type="text" class="ashby-application-form-input-autocomplete"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" value="Job board">"""
+    context = browser.new_context(service_workers="block")
+    context.route_web_socket("**/*", lambda socket: socket.close())
+    context.route("**/*", lambda route: route.fulfill(
+        status=200, content_type="text/html", body=html,
+    ) if route.request.method == "GET" and route.request.url == url else route.abort())
+    page = context.new_page()
+    page.goto(url)
+    context.set_offline(True)
+    engine = run_hosted.AutofillEngine(page)
+    field, = engine.discover()
+    claim = SimpleNamespace(field=field, expected="Job board", observed="Job board")
+    held, = run_hosted.audit_claims(engine, [claim])
+    assert held["final_verified"] is False
+
+    monkeypatch.setattr(engine, "verify", lambda *_args, **_kwargs: SimpleNamespace(
+        status=run_hosted.FieldStatus.FILLED, observed="Job board", reason="verified_current_readback",
+    ))
+    monkeypatch.setattr(run_hosted, "allowed", lambda _field: ["Job board"])
+    verified, = run_hosted.audit_claims(engine, [claim])
+    assert verified["final_verified"] is True and verified["correct"] is True
+    page.locator("#source").evaluate("el => el.setAttribute('aria-expanded', 'true')")
+    reopened, = run_hosted.audit_claims(engine, [claim])
+    assert reopened["final_verified"] is False
+    context.close()
+
+
 def test_custom_transfer_does_not_describe_a_shard_as_the_full_corpus(tmp_path) -> None:
     folder = tmp_path / "in"
     folder.mkdir()
