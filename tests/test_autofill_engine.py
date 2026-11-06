@@ -873,6 +873,77 @@ def test_combobox_verifies_the_value_after_native_render(commits):
         browser.close()
 
 
+@pytest.mark.parametrize("behavior", ["committed", "unchanged", "open", "remounted"])
+def test_ashby_closed_input_requires_an_owned_selection_on_the_same_node(behavior):
+    from playwright.sync_api import sync_playwright
+
+    url = "https://jobs.ashbyhq.com/fixture/00000000-0000-4000-8000-000000000001/application"
+    html = """<!doctype html><link rel="icon" href="data:,"><form>
+      <label for="source">How did you hear about us?</label>
+      <input id="source" type="text" class="ashby-application-form-input-autocomplete"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" required>
+      <ul id="choices" role="listbox" hidden><li role="option">Job board</li></ul>
+      <button type="submit">Submit application</button>
+    </form><script>
+      const input = document.getElementById('source');
+      const menu = document.getElementById('choices');
+      window.clicks = window.submits = 0;
+      const setOpen = open => {
+        input.setAttribute('aria-expanded', String(open));
+        if (open) input.setAttribute('aria-controls', menu.id);
+        else input.removeAttribute('aria-controls');
+        menu.hidden = !open;
+      };
+      input.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown') setOpen(true);
+        if (event.key === 'Escape') setOpen(false);
+      });
+      menu.firstElementChild.onclick = () => {
+        window.clicks++;
+        input.value = 'Job board';
+        if (window.behavior !== 'open') setOpen(false);
+        if (window.behavior === 'remounted') {
+          const replacement = input.cloneNode();
+          replacement.value = input.value;
+          input.replaceWith(replacement);
+        }
+      };
+      document.querySelector('form').onsubmit = event => { event.preventDefault(); window.submits++; };
+    </script>"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        context = browser.new_context(service_workers="block")
+        context.route_web_socket("**/*", lambda socket: socket.close())
+        context.route("**/*", lambda route: route.fulfill(
+            status=200, content_type="text/html", body=html,
+        ) if route.request.method == "GET" and route.request.url == url else route.abort())
+        page = context.new_page()
+        page.goto(url, wait_until="load")
+        context.set_offline(True)
+        page.evaluate("""mode => {
+          window.behavior = mode;
+          if (mode === 'unchanged') document.getElementById('source').value = 'Job board';
+        }""", behavior)
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field, = engine.enumerate_options(engine.discover())
+        assert field.control_type == "custom-dropdown"
+        assert engine.verify(field, "Job board").status == FieldStatus.FAILED
+        action = engine._write(field, "Job board")
+        assert action.status == (FieldStatus.FILLED if behavior == "committed" else FieldStatus.FAILED)
+        fresh, = engine.discover()
+        if behavior == "committed":
+            assert engine.verify(fresh, "Job board").status == FieldStatus.FILLED
+            page.locator("#source").evaluate("el => el.setAttribute('aria-expanded', 'true')")
+            assert engine.verify(fresh, "Job board").status == FieldStatus.FAILED
+            page.locator("#source").evaluate("el => el.setAttribute('aria-expanded', 'false')")
+        assert engine.verify(fresh, "Job board").status == FieldStatus.FAILED
+        assert page.evaluate("[window.clicks, window.submits]") == [1, 0]
+        context.close()
+        browser.close()
+
+
 def test_navigation_presses_save_and_continue_but_never_a_submission_name():
     from applypilot.autofill.engine import NAVIGATION_BUTTONS
     assert "save and continue" in NAVIGATION_BUTTONS

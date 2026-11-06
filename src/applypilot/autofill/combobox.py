@@ -6,8 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
+from .bindings import FrameBindings
+from .labels import LABEL_RESOLVER_JS
 from .models import FieldState
 
 _MAX_OPTIONS = 300
@@ -108,7 +111,50 @@ def enumerate_options(frame: Any, field: FieldState) -> tuple[str, ...]:
         control.press("Escape")
 
 
-def select_option(frame: Any, field: FieldState, label: str) -> str:
+_ASHBY_INPUT_STATE = r"""
+(el, [original, question, value, open]) => {
+  if (el !== original || !el.isConnected || el.type !== 'text' ||
+      !el.matches('input.ashby-application-form-input-autocomplete[role="combobox"][aria-autocomplete="list"]') ||
+      el.matches(':disabled') || el.readOnly || el.closest('[hidden],[aria-hidden="true"],[inert]') ||
+      !el.getClientRects().length || getComputedStyle(el).visibility !== 'visible') return false;
+  const resolve = __LABEL_RESOLVER__;
+  if (resolve(el, el.getRootNode()).label !== question) return false;
+  return open ? el.getAttribute('aria-expanded') === 'true' && el.value !== value
+              : el.getAttribute('aria-expanded') === 'false' && el.value === value && el.validity.valid;
+}
+""".replace("__LABEL_RESOLVER__", LABEL_RESOLVER_JS)
+
+
+@dataclass
+class AshbyInputSelection:
+    """Retain the same native input from the owned option click to readback."""
+    value: str
+    input: Any = None
+
+    def capture(self, control: Any, field: FieldState) -> None:
+        node = control.element_handle()
+        try:
+            if node is not None and control.evaluate(_ASHBY_INPUT_STATE, [node, field.label, self.value, True]):
+                self.input = node
+        finally:
+            if node is not None and self.input is not node:
+                FrameBindings._discard(node)
+
+    def read(self, frame: Any, field: FieldState) -> str:
+        if self.input is None:
+            return ""
+        return self.value if _control(frame, field).evaluate(
+            _ASHBY_INPUT_STATE, [self.input, field.label, self.value, False],
+        ) else ""
+
+    def dispose(self) -> None:
+        if self.input is not None:
+            FrameBindings._discard(self.input)
+            self.input = None
+
+
+def select_option(frame: Any, field: FieldState, label: str, *,
+                  ashby_input: AshbyInputSelection | None = None) -> str:
     """Select one exact observed option and return its committed display text."""
     control, listbox = _open(frame, field)
     if listbox is None or listbox.count() != 1:
@@ -131,6 +177,8 @@ def select_option(frame: Any, field: FieldState, label: str) -> str:
         ):
             control.press("Escape")
             raise ValueError("combobox option could navigate or submit")
+        if ashby_input is not None:
+            ashby_input.capture(control, field)
         selected.click()
     finally:
         selected.dispose()
