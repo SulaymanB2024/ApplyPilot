@@ -59,8 +59,14 @@ measurements and remaining form fixes are in the release record.
 The [original 30-posting baseline](docs/validation/APPLYPILOT_FINAL_ACCEPTANCE.md)
 verified **124/124 filled fields**, with **19.31% coverage** and **78.82% requiring
 review**. Its [hosted evidence](docs/validation/APPLYPILOT_HOSTED_PUBLIC.md)
-records native TLS, blocked transport and final readbacks. Later measurements
-retain their own source, input and observed-control denominator.
+records native TLS, blocked transport and final readbacks.
+
+The latest public replay on `d271a35` verified **273/461 controls (59.22%)**
+and sent **99/461 (21.48%)** to review. All 30 postings passed the safety
+checks with zero consent or submit attempts. Studyable accuracy among filled
+controls was Greenhouse 96.83%, Lever 97.16%, and Ashby 95.65%. The independent
+97% qualification is held at the smoke check.
+[Cloud replay](https://chatgpt.com/codex/tasks/task_e_6aed5f51cd4c8333b8fa075b9ad1d2cc)
 
 Public benchmarks and intercepted fixtures use fictional applicants. They
 never create a real employer application. Account/challenge boundaries and
