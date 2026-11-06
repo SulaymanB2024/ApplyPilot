@@ -89,7 +89,8 @@ def test_failed_result_with_durable_intent_stops_without_altering_the_ledger(tmp
     assert json.loads((tmp_path / "submission-ledger.json").read_text()) == rows
 
 
-def test_confirmed_receipt_allows_the_next_job_and_preserves_receipt_bytes(tmp_path):
+@pytest.mark.parametrize("daily_submit_cap", [10, "unlimited"])
+def test_confirmed_receipt_allows_the_next_job_and_preserves_receipt_bytes(tmp_path, daily_submit_cap):
     rows = []
 
     def confirmed(job):
@@ -97,6 +98,7 @@ def test_confirmed_receipt_allows_the_next_job_and_preserves_receipt_bytes(tmp_p
         return rows
 
     task, jobs, effects = cycle(tmp_path, first_status="submitted", ledger=confirmed)
+    task.settings = task.settings.model_copy(update={"daily_submit_cap": daily_submit_cap})
     summary = task.run()
     assert [result.job_id for result in summary.jobs] == [job.job_id for job in jobs]
     for name in ("jobs", "browsers", "models"):
@@ -146,9 +148,10 @@ def test_submit_shaped_request_hold_stops_before_the_second_job(tmp_path):
     assert_stopped_after_checkpoint(task, jobs, effects)
 
 
-@pytest.mark.parametrize("auto_submit", [True, False])
-def test_only_submit_cycles_hold_for_existing_uncertainty(tmp_path, auto_submit):
+@pytest.mark.parametrize(("auto_submit", "daily_submit_cap"), [(True, 10), (True, "unlimited"), (False, 10)])
+def test_only_submit_cycles_hold_for_existing_uncertainty(tmp_path, auto_submit, daily_submit_cap):
     task, jobs, effects = cycle(tmp_path, auto_submit=auto_submit)
+    task.settings = task.settings.model_copy(update={"daily_submit_cap": daily_submit_cap})
     task.tracker.record(jobs[1], status="submit_unconfirmed", reason="invented prior attempt")
     path = tmp_path / "submission-ledger.json"
     original = path.read_bytes()

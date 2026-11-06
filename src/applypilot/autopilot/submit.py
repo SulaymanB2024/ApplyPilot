@@ -4,7 +4,8 @@
 
 This is the only ApplyPilot module that activates a final submit control. It
 submits a job only when the applicant's criteria matched it, at most
-``daily_submit_cap`` times per local day, never twice, and only when every
+``daily_submit_cap`` times per local day unless set to unlimited, never twice,
+and only when every
 required field was filled from verified profile facts, standing answers,
 approved templates or the current applicant response policy and read back,
 only on an ATS permitted by the current readiness policy, and only when the
@@ -32,6 +33,7 @@ from applypilot.autofill.challenge import challenge_shown
 from applypilot.autofill.native_dates import PAYLOAD_DATE_GUARD, prepare_payload_date
 from applypilot.autopilot import fill_guard, readiness
 from applypilot.autopilot.eligibility import confirmed_availability_reason, internship_window_applies
+from applypilot.autopilot.submission_state import daily_cap_reached
 from applypilot.autopilot.submit_window import finite_submit_hold
 from applypilot.identity import canonical_posting_url
 from applypilot.platforms import resolve_platform
@@ -342,7 +344,7 @@ def pre_submit_reason(job: Any, output: Mapping[str, Any], settings: Any, tracke
         return "duplicate"
     if tracker.statuses_for(job) & _HELD:
         return "held_for_review"
-    if tracker.attempts_on(_today()) >= int(_value(settings, "daily_submit_cap", 0) or 0):
+    if daily_cap_reached(tracker.attempts_on(_today()), _value(settings, "daily_submit_cap", 0)):
         return "cap_reached"
     from applypilot.autopilot.employer_policy import posting_source_binding
     from applypilot.copilot.service import JobContext

@@ -93,12 +93,14 @@ def test_the_kill_switch_environment_variable_stops_submission(tmp_path, monkeyp
         "auto_submit_disabled"
 
 
-def test_a_job_is_never_submitted_twice_even_after_an_unconfirmed_click(tmp_path):
+@pytest.mark.parametrize("daily_submit_cap", [10, "unlimited"])
+def test_a_job_is_never_submitted_twice_even_after_an_unconfirmed_click(tmp_path, daily_submit_cap):
     ledger = SubmissionTracker(tmp_path)
     ledger.record(JOB, status="submit_attempted", reason="clicking_final_submit")
     same_posting = SimpleNamespace(job_id="other-id", url="https://jobs.lever.co/acme/1/", matched=True)
-    assert pre_submit_reason(JOB, _output(), _settings(tmp_path), SubmissionTracker(tmp_path), REAL) == "duplicate"
-    assert pre_submit_reason(same_posting, _output(), _settings(tmp_path), ledger, REAL) == "duplicate"
+    settings = _settings(tmp_path, daily_submit_cap=daily_submit_cap)
+    assert pre_submit_reason(JOB, _output(), settings, SubmissionTracker(tmp_path), REAL) == "duplicate"
+    assert pre_submit_reason(same_posting, _output(), settings, ledger, REAL) == "duplicate"
 
 
 def test_every_click_counts_toward_the_daily_cap(tmp_path):
@@ -110,6 +112,7 @@ def test_every_click_counts_toward_the_daily_cap(tmp_path):
     assert ledger.attempts_on(_today()) == 2
     assert pre_submit_reason(JOB, _output(), _settings(tmp_path, daily_submit_cap=2), ledger, REAL) == "cap_reached"
     assert pre_submit_reason(JOB, _output(), _settings(tmp_path, daily_submit_cap=3), ledger, REAL) is None
+    assert pre_submit_reason(JOB, _output(), _settings(tmp_path, daily_submit_cap="unlimited"), ledger, REAL) is None
     assert (tmp_path / "submission-ledger.json").stat().st_mode & 0o777 == 0o600
 
 

@@ -24,11 +24,17 @@ _STOPPED_SESSION_OPTION = typer.Option(
 
 
 @autopilot_app.command("enable")
-def enable(daily_cap: int = typer.Option(10, "--daily-cap", min=1, max=50)) -> None:
-    """Enable final submission for matched jobs, at most ``--daily-cap`` per local day."""
+def enable(
+    daily_cap: int | None = typer.Option(None, "--daily-cap", min=1, max=50, help="Daily limit (default: 10)."),
+    unlimited: bool = typer.Option(False, "--unlimited", help="Enable submission with no daily limit."),
+) -> None:
+    """Enable final submission for eligible jobs under the existing approval checks."""
+    if unlimited and daily_cap is not None:
+        raise typer.BadParameter("choose either --daily-cap or --unlimited")
+    cap = "unlimited" if unlimited else daily_cap or 10
     current = CopilotSettings.load(config.APP_DIR)
-    current.model_copy(update={"auto_submit": True, "daily_submit_cap": daily_cap}).save(config.APP_DIR)
-    typer.echo(f"Autopilot submission enabled (daily cap: {daily_cap}).")
+    current.model_copy(update={"auto_submit": True, "daily_submit_cap": cap}).save(config.APP_DIR)
+    typer.echo(f"Autopilot submission enabled (daily cap: {cap}).")
 
 
 @autopilot_app.command("disable")

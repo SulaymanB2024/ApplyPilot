@@ -7,7 +7,10 @@ import json
 
 import pytest
 from pydantic import ValidationError
+from typer.testing import CliRunner
 
+from applypilot import config
+from applypilot.autopilot.cli import autopilot_app
 from applypilot.autofill import FieldState
 from applypilot.copilot import CopilotSettings, FormAssistant, JobContext
 from applypilot.profile_v2 import ProfileV2
@@ -82,3 +85,27 @@ def test_only_explicit_settings_key_can_enable_guarded_submission(tmp_path):
             CopilotSettings.load(tmp_path)
     assert CopilotSettings().auto_submit is False
     assert CopilotSettings().daily_submit_cap == 0
+
+
+def test_unlimited_submission_is_an_explicit_cli_choice(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "APP_DIR", tmp_path)
+    existing = CopilotSettings(auto_continue=True, daily_submit_cap=12)
+    existing.save(tmp_path)
+    runner = CliRunner()
+
+    result = runner.invoke(autopilot_app, ["enable", "--daily-cap", "12", "--unlimited"])
+    assert result.exit_code == 2
+    assert CopilotSettings.load(tmp_path) == existing
+
+    result = runner.invoke(autopilot_app, ["enable", "--unlimited"])
+    assert result.exit_code == 0, result.output
+    assert CopilotSettings.load(tmp_path) == existing.model_copy(
+        update={"auto_submit": True, "daily_submit_cap": "unlimited"}
+    )
+    status = runner.invoke(autopilot_app, ["status"])
+    assert status.exit_code == 0, status.output
+    assert json.loads(status.output)["daily_submit_cap"] == "unlimited"
+
+    result = runner.invoke(autopilot_app, ["enable"])
+    assert result.exit_code == 0, result.output
+    assert CopilotSettings.load(tmp_path).daily_submit_cap == 10

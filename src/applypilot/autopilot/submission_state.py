@@ -103,11 +103,21 @@ def read_submission_progress(app_dir: Path) -> SubmissionProgress:
     return SubmissionProgress(attempts, bool(groups), terminal, groups)
 
 
-def submission_hold_reason(app_dir: Path, *, daily_cap: int) -> str:
+def daily_cap_reached(attempts: int, daily_cap: Any) -> bool:
+    """Apply the limit unless the applicant explicitly selected unlimited."""
+    if daily_cap == "unlimited":
+        return False
+    try:
+        return attempts >= int(daily_cap or 0)
+    except (TypeError, ValueError, OverflowError):
+        return True
+
+
+def submission_hold_reason(app_dir: Path, *, daily_cap: int | str) -> str:
     try:
         progress = read_submission_progress(app_dir)
     except (OSError, TypeError, ValueError):
         return "submission_ledger_invalid"
     if progress.pending:
         return "submission_uncertain"
-    return "cap_reached" if progress.attempts_today >= daily_cap else ""
+    return "cap_reached" if daily_cap_reached(progress.attempts_today, daily_cap) else ""
