@@ -49,6 +49,68 @@ def test_no_unique_location_match_clears_typed_text_and_provider_token(suggestio
         browser.close()
 
 
+@pytest.mark.parametrize("behavior", ["readonly", "disabled", "replacement"])
+def test_unmatched_typeahead_rolls_back_only_its_original_input(monkeypatch, behavior) -> None:
+    from playwright.sync_api import sync_playwright
+
+    from applypilot.autopilot import fill_guard
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        page = browser.new_page()
+        page.set_default_timeout(800)
+        page.set_content("""<form>
+          <label for="location">Current location</label>
+          <div>
+            <input id="location" role="combobox" aria-autocomplete="list">
+            <input type="hidden" name="selectedLocation">
+          </div>
+          <button type="submit">Submit application</button>
+        </form>""")
+        fill_guard.install(page)
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field, = engine.discover()
+
+        def no_option(frame, control, expected, is_school):
+            assert control.evaluate("el => el.value") == "San Francisco"
+            frame.evaluate("""behavior => {
+              const input = document.getElementById('location');
+              const token = document.querySelector('[name=selectedLocation]');
+              token.value = 'provider-token';
+              input.dataset.selectedValue = 'provider-token';
+              if (behavior === 'replacement') {
+                const replacement = input.cloneNode();
+                replacement.value = 'Existing location';
+                input.replaceWith(replacement);
+              } else if (behavior === 'readonly') {
+                input.readOnly = true;
+              } else {
+                input.disabled = true;
+              }
+            }""", behavior)
+            return None, False
+
+        monkeypatch.setattr(engine, "_await_typeahead_option", no_option)
+        action = engine._write(field, LOCATION)
+        control = page.locator("#location")
+        token = page.locator("[name=selectedLocation]")
+        if behavior == "replacement":
+            assert control.input_value() == "Existing location"
+            assert token.input_value() == "provider-token"
+            assert (action.status, action.reason) == (FieldStatus.FAILED, "location_cleanup_unverified")
+        else:
+            assert control.input_value() == ""
+            assert token.input_value() == ""
+            assert control.get_attribute("data-selected-value") is None
+            assert (action.status, action.reason) == (
+                FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option",
+            )
+        assert fill_guard.blocked_attempts(page) == 0
+        browser.close()
+
+
 def test_location_plans_before_options_exist_and_selects_one_full_geography_match() -> None:
     from playwright.sync_api import sync_playwright
 
