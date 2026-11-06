@@ -321,7 +321,7 @@ def test_prepare_only_cli_passes_the_cycle_override(tmp_path, monkeypatch):
 
     def factory(*, prepare_only):
         requested.append(prepare_only)
-        return SimpleNamespace(run=lambda: SimpleNamespace(markdown_path=tmp_path / "run.md"))
+        return SimpleNamespace(discover=lambda: [], run=lambda: SimpleNamespace(markdown_path=tmp_path / "run.md"))
 
     monkeypatch.setattr(runtime, "build_runner", factory)
     result = CliRunner().invoke(app, ["autopilot", "run", "--prepare-only"])
