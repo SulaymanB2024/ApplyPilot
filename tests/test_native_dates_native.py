@@ -28,6 +28,14 @@ _SETUP = r"""
     '<button type="submit">Submit</button></form>';
   window.submitCount = 0; window.dayClicks = 0; window.rawInputs = 0;
   const form = document.querySelector('form'), input = document.querySelector('#start');
+  if (['focusable_panel', 'activating_panel'].includes(behavior)) {
+    const panel = document.createElement('div');
+    panel.setAttribute('role', 'tabpanel');
+    panel.tabIndex = 0;
+    if (behavior === 'activating_panel') panel.setAttribute('onclick', 'void 0');
+    form.before(panel);
+    panel.append(form);
+  }
   if (behavior === 'unnamed_date') input.removeAttribute('name');
   const owner = document.querySelector('#owner');
   let selected = null, month = 2026 * 12 + 10;
@@ -158,9 +166,12 @@ def test_first_capture_error_never_writes_or_audits_the_input_as_generic(page, m
     assert page.evaluate("window.rawInputs") == 0
 
 
-@pytest.mark.parametrize("target", ["2026-11-05", "2026-12-05", "2026-10-05"])
-def test_owned_unknown_format_picker_write_and_final_proof(page, target):
-    engine, field = configured(page)
+@pytest.mark.parametrize("target,behavior", [
+    ("2026-11-05", "normal"), ("2026-12-05", "normal"), ("2026-10-05", "normal"),
+    ("2026-12-05", "focusable_panel"),
+])
+def test_owned_unknown_format_picker_write_and_final_proof(page, target, behavior):
+    engine, field = configured(page, behavior)
     assert field.date_format == "" and field.control_type == "text"
     original_label = field.label
     action = engine._write(field, target)
@@ -199,7 +210,7 @@ def test_unowned_ambiguous_unsafe_or_uncommitted_picker_never_falls_back_to_text
 
 
 @pytest.mark.parametrize("behavior", ["submit_day", "link_day", "submit_parent", "link_parent",
-                                     "label_parent", "button_child"])
+                                     "label_parent", "button_child", "activating_panel"])
 def test_date_option_with_submission_or_navigation_surface_never_receives_click(page, behavior):
     engine, field = configured(page, behavior)
     action = engine._write(field, '2026-11-05')
