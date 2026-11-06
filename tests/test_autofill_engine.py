@@ -391,6 +391,71 @@ def test_unloaded_dropdown_stays_in_review_without_stopping_confirmed_fields():
         browser.close()
 
 
+@pytest.mark.parametrize("options_load", [True, False])
+def test_degree_dropdown_refreshes_once_after_school_is_filled(options_load):
+    from playwright.sync_api import sync_playwright
+
+    from applypilot.autopilot import fill_guard
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        page = browser.new_page(offline=True, service_workers="block")
+        page.set_content("""<form><fieldset><legend>Education</legend>
+          <label for="school">School</label><input id="school" required>
+          <label for="degree">Degree</label>
+          <div data-combobox>
+            <input id="degree" role="combobox" aria-controls="degrees" required>
+            <span data-single-value></span>
+            <ul id="degrees" role="listbox" hidden></ul>
+          </div>
+          </fieldset><button type="submit">Submit application</button></form>
+          <script>
+            const school = document.getElementById('school');
+            const degree = document.getElementById('degree');
+            const menu = document.getElementById('degrees');
+            const selected = document.querySelector('[data-single-value]');
+            window.degreeOpens = 0;
+            school.addEventListener('input', () => {
+              if (!window.optionsLoad || school.value !== 'Example College') return;
+              const option = document.createElement('li');
+              option.setAttribute('role', 'option');
+              option.textContent = 'Bachelor of Science';
+              option.onclick = () => {
+                degree.value = option.textContent;
+                selected.textContent = option.textContent;
+                menu.hidden = true;
+              };
+              menu.replaceChildren(option);
+            });
+            degree.addEventListener('keydown', event => {
+              if (event.key === 'ArrowDown') {
+                window.degreeOpens++;
+                menu.hidden = !menu.childElementCount;
+              } else if (event.key === 'Escape') {
+                menu.hidden = true;
+              }
+            });
+          </script>""")
+        page.evaluate("available => window.optionsLoad = available", options_load)
+        fill_guard.install(page)
+        profile = ProfileV2(education=[{"institution": "Example College", "degree": "Bachelor of Science"}])
+        output = FormAssistant().run(
+            page, profile, JobContext("https://jobs.example.test/education", "Example", "Engineer"),
+            settings=AutofillSettings(dry_run=False),
+        )
+        assert page.locator("#school").input_value() == "Example College"
+        assert page.locator("#degree").input_value() == ("Bachelor of Science" if options_load else "")
+        assert page.evaluate("window.degreeOpens") == (3 if options_load else 2)
+        assert bool(output["plan"]["required_unresolved"]) == (not options_load)
+        assert output["submission_authorized"] is False
+        assert fill_guard.blocked_attempts(page) == 0
+        browser.close()
+
+
 def test_location_choice_binding_is_rechecked_and_ordinary_text_is_unchanged():
     from playwright.sync_api import sync_playwright
     from applypilot.copilot import FormAssistant, JobContext
