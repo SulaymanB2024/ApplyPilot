@@ -115,7 +115,7 @@ def test_existing_criteria_and_seen_guards_still_run_before_browser(tmp_path, se
         browser_context=browser, assistant=object(), profile={}, job_context=lambda job: job,
         settings=CopilotSettings(auto_submit=False, daily_submit_cap=0),
     )
-    runner._seen = lambda job: calls.append(("seen", job.job_id)) or True
+    runner._seen = lambda job, **_kwargs: calls.append(("seen", job.job_id)) or True
     result = runner.run()
     assert result.jobs == ()
     assert calls == [("criteria", JOB.job_id)] + ([("seen", JOB.job_id)] if seen else [])
@@ -169,3 +169,32 @@ def test_cli_conflicting_scope_fails_without_running_jobs(monkeypatch):
     assert result.exit_code == 2
     assert "conflicting" in result.output
     assert calls == []
+
+
+@pytest.mark.parametrize("args", [[], ["--only-job-id", JOB.job_id, "--only-job-url", URL, "--prepare-only"]])
+def test_cli_fit_override_requires_one_exact_job_in_a_submission_run(monkeypatch, args):
+    calls, builds = install_fake_runner(monkeypatch, [JOB])
+    result = CliRunner().invoke(autopilot_app, ["run", "--ignore-job-fit", *args])
+    assert result.exit_code == 2
+    assert calls == [] and builds == []
+
+
+def test_cli_passes_the_exact_override_to_the_runtime(monkeypatch):
+    calls, builds = install_fake_runner(monkeypatch, [JOB])
+    result = CliRunner().invoke(autopilot_app, ["run", "--ignore-job-fit",
+                                              "--only-job-id", JOB.job_id, "--only-job-url", URL])
+    assert result.exit_code == 0, result.output
+    assert builds == [{"ignore_job_fit_for": target()}]
+    assert calls == [([JOB.job_id], {})]
+
+
+def test_fit_override_skips_scoring_for_only_the_exact_job_without_account_access(tmp_path):
+    runner = AutopilotRunner(
+        app_dir=tmp_path, discover=lambda: [OTHER, JOB],
+        score=lambda _job: pytest.fail("the exact target should skip fit scoring"),
+        browser_context=lambda: pytest.fail("account-gated target opened a browser"),
+        assistant=object(), profile={}, job_context=lambda job: job, ignore_job_fit_for=target(),
+    )
+    assert [(job.job_id, job.reason) for job in runner.run().jobs] == [
+        (JOB.job_id, "account_needed_awaiting_approval"),
+    ]

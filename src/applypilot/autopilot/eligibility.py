@@ -10,6 +10,9 @@ from typing import Any
 
 
 _OUTSIDE = "role_outside_confirmed_availability"
+AVAILABILITY_REASONS = frozenset({
+    _OUTSIDE, "role_availability_conflict", "role_schedule_source_unavailable", "role_schedule_unconfirmed",
+})
 _INTERNSHIP = re.compile(r"\b(?:intern(?:ship)?|co[- ]op)\b", re.I)
 _SEASON = re.compile(r"\b(?:spring|summer|fall|autumn|winter)\b", re.I)
 _SEASON_YEAR = re.compile(r"\b(spring|summer|fall)\s+(20[0-9]{2})\b", re.I)

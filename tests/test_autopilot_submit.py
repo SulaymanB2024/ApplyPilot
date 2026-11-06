@@ -72,6 +72,17 @@ def test_a_trusted_off_season_role_cannot_submit_even_if_marked_matched(tmp_path
     assert pre_submit_reason(summer, _output(), settings, ledger, profile) is None
 
 
+def test_fit_override_preserves_required_answer_and_duplicate_gates(tmp_path):
+    profile = {**REAL, "start_date": {"earliest": "2027-05-09"}, "screening": {"latest_end_date": "2027-08-19"}}
+    spring = SimpleNamespace(**vars(JOB), role="Invented Engineering Intern - Spring 2027")
+    settings = _settings(tmp_path, ignore_job_fit=True)
+    ledger = SubmissionTracker(tmp_path)
+    assert pre_submit_reason(spring, _output(), settings, ledger, profile) is None
+    assert pre_submit_reason(spring, _output(audits=[]), settings, ledger, profile) == "field_not_verified"
+    ledger.record(spring, status="submit_attempted", reason="clicking_final_submit")
+    assert pre_submit_reason(spring, _output(), settings, ledger, profile) == "duplicate"
+
+
 @pytest.mark.parametrize(("change", "reason"), [
     ({"settings": {"auto_submit": False}}, "auto_submit_disabled"),
     ({"profile": {"contact": {"email": "morgan@example.test"}}}, "fictional_identity"),
@@ -255,13 +266,16 @@ def test_the_real_gate_clicks_once_and_keeps_a_receipt(tmp_path):
         browser.close()
 
 
+@pytest.mark.parametrize("ignore_job_fit", [False, True])
 @pytest.mark.parametrize(("live_path", "heading", "expected"), [
     ("/acme/0e1f23ab-4b56-4789-8156-abcd12345678/apply", True, "role_outside_confirmed_availability"),
     ("/acme/0e1f23ab-4b56-4789-8156-abcd12345678/apply", False, "role_context_unverified"),
     ("/other/0e1f23ab-4b56-4789-8156-abcd12345678/apply", True, "submit_control_outside_application"),
     ("/acme/1e1f23ab-4b56-4789-8156-abcd12345678/apply", True, "submit_control_outside_application"),
 ])
-def test_a_current_lever_role_heading_is_bound_to_the_exact_posting(tmp_path, live_path, heading, expected):
+def test_a_current_lever_role_heading_is_bound_to_the_exact_posting(
+    tmp_path, live_path, heading, expected, ignore_job_fit,
+):
     playwright_api = pytest.importorskip("playwright.sync_api")
     job = SimpleNamespace(**{**vars(JOB), "url": "https://jobs.lever.co/acme/0e1f23ab-4b56-4789-8156-abcd12345678"},
                           role="Invented Engineering Intern - Summer 2027",
@@ -281,7 +295,8 @@ def test_a_current_lever_role_heading_is_bound_to_the_exact_posting(tmp_path, li
         page.goto(live_url)
         ledger = SubmissionTracker(tmp_path)
         field = {**_field("first"), "frame_url": live_url}
-        result = submit_application(page, job, _output(field), _settings(tmp_path), ledger, profile)
+        result = submit_application(page, job, _output(field), _settings(tmp_path, ignore_job_fit=ignore_job_fit),
+                                    ledger, profile)
         assert (result.status, result.reason) == ("waiting", expected)
         assert ledger.records == [] and page.locator("body").get_attribute("data-clicked") is None
         browser.close()

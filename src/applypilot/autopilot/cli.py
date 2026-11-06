@@ -136,6 +136,7 @@ def run_cycle(
     stopped_session: Path | None = _STOPPED_SESSION_OPTION,
     only_job_id: str | None = typer.Option(None, "--only-job-id", help="Process this exact discovered job; requires --only-job-url."),
     only_job_url: str | None = typer.Option(None, "--only-job-url", help="Exact application URL paired with --only-job-id."),
+    ignore_job_fit: bool = typer.Option(False, "--ignore-job-fit", help="Skip keyword and schedule fit for one exact job in this run."),
 ) -> None:
     """Run one configured discovery-to-submit-gate cycle."""
     from applypilot.autopilot.runtime import build_runner
@@ -152,8 +153,13 @@ def run_cycle(
                                  param_hint="--resume-stopped-job")
     if retry_failed_cycle is not None and not prepare_only:
         raise typer.BadParameter("requires --prepare-only", param_hint="--retry-failed-cycle")
-    runner = build_runner(prepare_only=prepare_only)
-    runner.discover = scope_discovery(runner.discover, target)
+    if ignore_job_fit:
+        if target is None or prepare_only:
+            raise typer.BadParameter("requires an exact job ID and URL in a submission run", param_hint="--ignore-job-fit")
+        runner = build_runner(ignore_job_fit_for=target)
+    else:
+        runner = build_runner(prepare_only=prepare_only)
+        runner.discover = scope_discovery(runner.discover, target)
     try:
         summary = runner.run(retry_failed_cycle=retry_failed_cycle, resume_stopped_job=resume_stopped_job,
                              stopped_session=stopped_session) if retry_failed_cycle is not None else runner.run()

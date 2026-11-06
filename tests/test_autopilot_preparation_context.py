@@ -17,6 +17,7 @@ from applypilot.autopilot.preparation_context import CLAIMS_KEY, CONTEXT_KEY, di
 from applypilot.autopilot.review import ReviewQueue
 from applypilot.autopilot.runner import AutopilotRunner, JobResult, Posting
 from applypilot.autopilot.submit import SubmissionTracker
+from applypilot.autopilot.target import ApplicationTarget
 from applypilot.copilot.settings import CopilotSettings
 from applypilot.profile_v2 import DocumentKind, DocumentVariant, ProfileV2
 from applypilot.terra_policy import TerraPolicy
@@ -41,11 +42,14 @@ def make_preparation(tmp_path, monkeypatch, request):
     (tmp_path / "profile.json").write_text(profile.model_dump_json())
     job = Posting("fictional-job", "Fictional Employer", "Intern", "https://jobs.lever.co/fictional/job-1")
     reason = getattr(request, "param", "required_fields_need_review")
+    field = {"field_id": "q", "label": "Fictional screening question", "state": "needs_review",
+             "reason": "no confirmed profile mapping", "required": True, "options": ["Yes", "No"],
+             "answer_context_key": "fictional-exact-context", "tier": 0}
+    if reason == "role_schedule_unconfirmed":
+        field.update(state="ready", tier=2, value="No")
     plan = {"schema_version": "applypilot.copilot-plan.v1",
             "job": {"url": job.url, "employer": job.employer, "title": job.role},
-            "fields": [{"field_id": "q", "label": "Fictional screening question", "state": "needs_review",
-                        "reason": "no confirmed profile mapping", "required": True, "options": ["Yes", "No"],
-                        "answer_context_key": "fictional-exact-context", "tier": 0}],
+            "fields": [field],
             "documents": {}, "holds": [], "required_unresolved": ["q"], "submission_authorized": False}
     plan["sha256"] = digest(plan)
     output = {"plan": plan, "actions": [], "final_audits": [], "blocked": reason}
@@ -111,6 +115,21 @@ def test_changed_code_releases_each_safe_reason_once_without_output_generation_l
     assert f.runner.run().jobs == () and len(f.selected) == 1
     f.version[0] = "a" * 64
     assert f.runner.run().jobs == () and len(f.selected) == 1
+
+
+@pytest.mark.parametrize("prior_uncertainty", [False, True])
+@pytest.mark.parametrize("preparation", ["role_schedule_unconfirmed"], indirect=True)
+def test_fit_override_releases_only_proven_unsubmitted_schedule_hold(preparation, prior_uncertainty):
+    f = preparation
+    assert f.runner.run().jobs == ()
+    if prior_uncertainty:
+        state = load(f)
+        last = state["postings"][-1]
+        state["postings"].insert(0, {**last, "seen_at": last["seen_at"] - 86401,
+                                     "result": {**last["result"], "reason": "submit_watch_unverified"}})
+        save(f, state)
+    f.runner._ignore_job_fit_for = ApplicationTarget(f.job.job_id, f.job.url)
+    assert len(f.runner.run().jobs) == (0 if prior_uncertainty else 1)
 
 
 def test_exact_approved_answer_change_releases_without_profile_change(preparation):

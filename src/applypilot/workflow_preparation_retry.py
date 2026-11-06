@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from applypilot.autopilot.eligibility import AVAILABILITY_REASONS
 from applypilot.autopilot.preparation_context import BLOCKING_HISTORY_REASONS, SAFE_WAITING_REASONS, digest, is_digest
 from applypilot.identity import canonical_posting_url, posting_id
 from applypilot.workflow import TERMINAL_STATES, WorkflowError, WorkflowStore, canonicalize_url
@@ -38,10 +39,12 @@ def _current_destination(job: Any) -> bool:
     return not (job.deadline and instant(str(job.deadline)) <= now)
 
 
-def prove_unsubmitted_preparation(app_dir: Path, *, job: Any, result: Mapping[str, Any]) -> bool:
+def prove_unsubmitted_preparation(app_dir: Path, *, job: Any, result: Mapping[str, Any],
+                                  reconsider_schedule: bool = False) -> bool:
     """Require exact packet identity and absence of authority across its history."""
+    allowed_reasons = AVAILABILITY_REASONS if reconsider_schedule else SAFE_WAITING_REASONS
     try:
-        if (result.get("status") != "waiting" or result.get("reason") not in SAFE_WAITING_REASONS
+        if (result.get("status") != "waiting" or result.get("reason") not in allowed_reasons
                 or result.get("job_id") != job.job_id or result.get("employer") != job.employer
                 or result.get("role") != job.role
                 or not all(isinstance(result.get(key), str) and result[key] for key in (
@@ -53,12 +56,12 @@ def prove_unsubmitted_preparation(app_dir: Path, *, job: Any, result: Mapping[st
         if not path.is_file() or path.is_symlink():
             return False
         with WorkflowStore(path, read_only=True) as store:
-            return _prove(store, job, result)
+            return _prove(store, job, result, reconsider_schedule=reconsider_schedule)
     except (WorkflowError, sqlite3.Error, OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         return False
 
 
-def _prove(store: WorkflowStore, job: Any, result: Mapping[str, Any]) -> bool:
+def _prove(store: WorkflowStore, job: Any, result: Mapping[str, Any], *, reconsider_schedule: bool) -> bool:
     row = store._candidate(result["review_run_id"], result["review_candidate_id"])
     store._require_reconciled_identity(row)
     identity = str(job.metadata.get("posting_id") or posting_id(
@@ -133,9 +136,13 @@ def _prove(store: WorkflowStore, job: Any, result: Mapping[str, Any]) -> bool:
             or plan["job"].get("employer") != job.employer or plan["job"].get("title") != job.role):
         return False
     fields = plan.get("fields")
+    # An explicit schedule retry starts from a fresh plan and reruns every
+    # answer gate. An old ready tier-two value conveys no action authority.
     return isinstance(fields, list) and bool(fields) and all(
         isinstance(field, dict) and field.get("state") not in {"held_for_approval", "drafted"}
-        and int(field.get("tier") or 0) not in {2, 3, 4} and not isinstance(field.get("suggested_value"), Mapping)
+        and (int(field.get("tier") or 0) not in {2, 3, 4}
+             or (reconsider_schedule and field.get("state") == "ready" and int(field.get("tier") or 0) == 2))
+        and not isinstance(field.get("suggested_value"), Mapping)
         and field.get("reason") not in BLOCKING_HISTORY_REASONS
         for field in fields
     )
