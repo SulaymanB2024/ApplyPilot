@@ -12,6 +12,7 @@ import pytest
 
 from applypilot import config
 from applypilot.aggregation.inbox import TrustedInbox
+from applypilot.aggregation.models import SourceKind
 from applypilot.aggregation.sources.idl_postings import load_postings
 from applypilot.aggregation.store import AggregationStore
 from applypilot.answers import Answer, AnswerBank, AnswerSource, AnswerStatus
@@ -146,6 +147,129 @@ def test_trusted_inbox_url_correction_keeps_one_draft_and_cannot_bypass_approval
     with WorkflowStore(tmp_path / "workflow.sqlite3") as store:
         assert store.connection.execute("SELECT COUNT(*) FROM workflow_candidates").fetchone()[0] == 1
         assert store.candidate_status(first["run_id"], first["candidate_id"])["official_url"] == corrected.url
+
+
+@pytest.mark.parametrize(("ats", "url", "expected"), [
+    ("greenhouse", "https://job-boards.greenhouse.io/fixture/jobs/123", "Bachelor of Science"),
+    ("lever", "https://jobs.lever.co/fixture/00000000-0000-4000-8000-000000000001/apply",
+     "Austin, Texas, United States"),
+    ("ashby", "https://jobs.ashbyhq.com/fixture/00000000-0000-4000-8000-000000000002/application", "No"),
+])
+def test_native_ats_preparation_from_inbox_survives_restart(tmp_path, monkeypatch, ats, url, expected):
+    from playwright.sync_api import sync_playwright
+
+    from applypilot.autopilot.fill_guard import blocked_attempts
+
+    _configure(tmp_path, monkeypatch)
+    monkeypatch.setenv("APPLYPILOT_NO_SUBMIT", "1")
+    config.PROFILE_PATH.write_text(json.dumps({
+        **PROFILE,
+        "contact": {**PROFILE["contact"], "city": "Austin", "region": "Texas", "country": "United States"},
+        "education": [{"institution": "Fixture College", "degree": "Bachelor of Science"}],
+        "sponsorship": {"requires_now": False, "requires_future": False},
+    }))
+    (tmp_path / "autopilot-sources.json").write_text(json.dumps({"direct_ats": False}))
+    release = _public_release(url)
+    with closing(AggregationStore(config.AGGREGATION_DB_PATH, run_dir=config.AGGREGATION_RUN_DIR)) as store:
+        TrustedInbox(store).save(release.jobs, source=SourceKind.INTERNSHIPDEADLINES,
+                                 import_key=release.release_id, content_sha256=release.content_sha256)
+    with WorkflowStore(tmp_path / "workflow.sqlite3"):
+        pass
+
+    controls = {
+        "greenhouse": """<fieldset><legend>Education</legend><label for="extra">Degree</label>
+          <select id="extra" name="education[0][degree]" required>
+            <option value="">Choose</option><option>Bachelor of Science</option><option>Master of Science</option>
+          </select></fieldset>""",
+        "lever": """<label for="extra">Current location</label><div>
+          <input id="extra" data-qa="location-input" aria-autocomplete="list" required>
+          <input name="selectedLocation" type="hidden">
+          <div class="dropdown-results" role="listbox" hidden>
+            <div role="option" onmousedown="event.preventDefault()"
+              onclick="document.querySelector('#extra').value=this.textContent;
+                document.querySelector('[name=selectedLocation]').value='fixture-austin'; this.parentElement.hidden=true"
+            >Austin, Texas, United States</div>
+          </div>
+        </div><script>document.querySelector('#extra').oninput = () => {
+          document.querySelector('.dropdown-results').hidden = !document.querySelector('#extra').value;
+        };</script>""",
+        "ashby": """<div class="ashby-application-form-field-entry">
+          <label class="ashby-application-form-question-title _required_fixture" for="extra"
+          >Will you now or in the future require sponsorship for employment visa status?</label>
+          <div id="extra" class="ashby-application-form-input-yesno">
+            <button type="button" data-option="yes" aria-pressed="false">Yes</button>
+            <button type="button" data-option="no" aria-pressed="false">No</button>
+          </div>
+        </div><script>for (const button of document.querySelectorAll('#extra button')) {
+          button.onclick = () => button.setAttribute('aria-pressed', 'true');
+        }</script>""",
+    }
+    html = f"""<!doctype html><meta charset="utf-8"><form>
+      <label for="name">Full name</label><input id="name" required>
+      <label for="email">Email</label><input id="email" type="email" required>
+      {controls[ats]}
+      <button type="submit">Submit application</button>
+    </form><script>window.submitEvents = 0;
+      document.querySelector('form').onsubmit = event => {{
+        event.preventDefault(); window.submitEvents++;
+      }};</script>"""
+    readbacks = []
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        try:
+            @contextmanager
+            def fixture_browser():
+                context = browser.new_context(service_workers="block")
+                context.route_web_socket("**/*", lambda socket: socket.close())
+
+                def intercept(route):
+                    if route.request.url == url and route.request.method == "GET":
+                        route.fulfill(status=200, content_type="text/html", body=html)
+                    else:
+                        route.abort()
+
+                context.route("**/*", intercept)
+                page = context.new_page()
+                page.set_default_timeout(4000)
+                try:
+                    yield page
+                    value = (page.locator('#extra [aria-pressed="true"]').text_content()
+                             if ats == "ashby" else page.locator("#extra").input_value())
+                    readbacks.append((page.locator("#name").input_value(), page.locator("#email").input_value(),
+                                      value, page.evaluate("window.submitEvents"), blocked_attempts(page)))
+                finally:
+                    context.close()
+
+            runner = runtime.build_runner(prepare_only=True)
+            runner.browser_context = fixture_browser
+            runner.retries = 0
+            result, = runner.run().jobs
+            assert (result.status, result.verified_fields) == ("ready_to_submit", 3), result.reason
+            restarted = runtime.build_runner(prepare_only=True)
+            restarted.browser_context = fixture_browser
+            assert restarted.run().jobs == ()
+        finally:
+            browser.close()
+
+    assert readbacks == [("Fixture Candidate", "candidate@fixture.invalid", expected, 0, 0)]
+    with WorkflowStore(tmp_path / "workflow.sqlite3") as store:
+        row, = store.queue(result.review_run_id)
+        assert row["state"] == "review_required" and row["attempts"] == []
+        packet = json.loads(Path(row["form_review"]["packet_path"]).read_bytes())
+        assert not packet["submission_authorized"] and not packet["plan"]["required_unresolved"]
+        assert [audit["status"] for audit in packet["final_audits"]] == ["filled"] * 3
+        assert store.connection.execute("SELECT COUNT(*) FROM workflow_approvals").fetchone()[0] == 0
+        assert store.connection.execute("SELECT COUNT(*) FROM workflow_submission_registry").fetchone()[0] == 0
+    tracker = ApplicationTracker(config.DB_PATH)
+    try:
+        application, = tracker.list()
+        assert application["posting_id"] == row["posting_id"]
+        assert not tracker.get(application["application_id"])["has_ats_receipt"]
+    finally:
+        tracker.connection.close()
 
 
 @pytest.mark.parametrize("pdf", [False, True])
