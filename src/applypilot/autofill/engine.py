@@ -21,6 +21,7 @@ from .models import AutofillSettings, FieldAction, FieldState, FieldStatus
 from .adapters import adapter_for_url
 from .bindings import FrameBindings
 from .application_scope import embedded_application_scope
+from .combobox import AshbyInputSelection
 from .combobox import committed_value as committed_combobox_value
 from .combobox import committed_values as committed_combobox_values
 from .equivalents import one_offered
@@ -405,6 +406,7 @@ class AutofillEngine:
         self.discovery_gates: list[str] = []  # gate codes behind skipped frames
         self._location_bindings: dict[tuple[int, str], tuple[str, str]] = {}
         self._combobox_options: dict[tuple[int, str, str], tuple[str, ...]] = {}
+        self._ashby_input_selections: dict[tuple[int, str, str], AshbyInputSelection] = {}
         # Typeahead-shaped controls that showed a short static list before any typing.
         self._static_choices: set[tuple[int, str]] = set()
         self._frame_bindings = FrameBindings(page)
@@ -429,6 +431,9 @@ class AutofillEngine:
                 # Provider choices and committed location tokens belong to the
                 # document that supplied them, even when its URL is reused.
                 self._combobox_options = {key: value for key, value in self._combobox_options.items() if key[0] != index}
+                for key in list(self._ashby_input_selections):
+                    if key[0] == index:
+                        self._ashby_input_selections.pop(key).dispose()
                 self._static_choices = {key for key in self._static_choices if key[0] != index}
                 self._location_bindings = {key: value for key, value in self._location_bindings.items() if key[0] != index}
                 self._frame_contexts[index] = context
@@ -776,22 +781,34 @@ class AutofillEngine:
                 if len(matches) != 1:
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW,
                                        "combobox_requires_one_exact_observed_option", expected=value)
-                if choice is not None:
-                    if not choice.select(self._frame(field), field, matches[0]):
-                        return FieldAction(field, FieldStatus.NEEDS_REVIEW,
-                                           "combobox_owned_options_changed_or_ambiguous", expected=value)
-                else:
-                    try:
-                        observed = select_option(frame, field, matches[0])
-                    except ValueError:
-                        return FieldAction(field, FieldStatus.NEEDS_REVIEW,
-                                           "combobox_requires_one_exact_observed_option", expected=value)
-                self._await_native_render(frame)
-                if choice is not None:
-                    observed = committed_combobox_value(self._frame(field), field)
-                    if not choice.current(self, field):
-                        return FieldAction(field, FieldStatus.FAILED,
-                                           "verified_choice_context_changed_after_write", value, observed)
+                previous = self._ashby_input_selections.pop(key, None)
+                if previous is not None:
+                    previous.dispose()
+                selection = (AshbyInputSelection(matches[0])
+                             if choice is None and adapter is not None and adapter.name == "ashby" else None)
+                try:
+                    if choice is not None:
+                        if not choice.select(self._frame(field), field, matches[0]):
+                            return FieldAction(field, FieldStatus.NEEDS_REVIEW,
+                                               "combobox_owned_options_changed_or_ambiguous", expected=value)
+                    else:
+                        try:
+                            select_option(frame, field, matches[0], ashby_input=selection)
+                        except ValueError:
+                            return FieldAction(field, FieldStatus.NEEDS_REVIEW,
+                                               "combobox_requires_one_exact_observed_option", expected=value)
+                    self._await_native_render(frame)
+                    frame = self._frame(field)
+                    observed = committed_combobox_value(frame, field)
+                    if not observed and selection is not None and (observed := selection.read(frame, field)):
+                        self._ashby_input_selections[key] = selection
+                        selection = None
+                finally:
+                    if selection is not None:
+                        selection.dispose()
+                if choice is not None and not choice.current(self, field):
+                    return FieldAction(field, FieldStatus.FAILED,
+                                       "verified_choice_context_changed_after_write", value, observed)
                 value = matches[0]
                 ok = self._equal(field, value, observed)
             elif field.control_type == "multi-select":
@@ -898,6 +915,13 @@ class AutofillEngine:
                 ok = result.get("found") and (self._equal(field, expected, observed) or self._equal(field, expected, result.get("selected_label")))
                 if field.control_type == "custom-dropdown":
                     observed = committed_combobox_value(frame, field)
+                    if not observed:
+                        key = (field.frame_index, field.stable_key or field.field_id, field.label)
+                        selection = self._ashby_input_selections.get(key)
+                        if selection is not None:
+                            observed = selection.read(frame, field)
+                            if not observed:
+                                self._ashby_input_selections.pop(key).dispose()
                     ok = self._equal(field, expected, observed)
                 elif field.control_type == "multi-select":
                     observed = committed_combobox_values(frame, field)

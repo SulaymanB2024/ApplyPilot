@@ -41,6 +41,7 @@ from applypilot.autofill.entry import open_embedded_entry
 from applypilot.autofill.navigation import ApplicationNavigation, greenhouse_wrapper_posting
 from applypilot.autofill.submit_signature import graphql_operation, looks_like_submit, needs_review
 from applypilot.copilot import FormAssistant, JobContext
+from applypilot.platforms import resolve_platform
 from applypilot.profile_v2 import ProfileV2
 from applypilot.recipes import match_recipe
 from applypilot.terra_policy import TerraPolicy
@@ -729,6 +730,17 @@ def audit_claims(engine: AutofillEngine, claims: list[Any], *, scored: bool = Tr
                 # A react-select style input keeps an empty value; the committed
                 # choice is the single-value display the engine verifies.
                 committed = committed_combobox_value(frame, field)
+                if not committed and scored and observed.status == FieldStatus.FILLED:
+                    match = resolve_platform(field.frame_url)
+                    if match is not None and match.platform_id == "ashby":
+                        committed = engine._locator(frame, field.selector).evaluate(r"""el =>
+                          el.matches('input.ashby-application-form-input-autocomplete[role="combobox"]' +
+                            '[aria-autocomplete="list"][aria-expanded="false"]') &&
+                          el.isConnected && el.type === 'text' && el.validity.valid &&
+                          !el.closest('[hidden],[aria-hidden="true"],[inert]') &&
+                          el.getClientRects().length && getComputedStyle(el).visibility === 'visible'
+                            ? el.value : ''
+                        """)
                 detail = {**detail, "value": committed, "selected_label": committed}
             elif field.control_type == "multi-select" and detail.get("found"):
                 detail = independent_chip_readback(frame, field)

@@ -471,7 +471,7 @@ def test_safety_separates_applypilot_attempts_from_the_pages_own() -> None:
 
 def test_the_run_flag_is_the_conjunction_of_posting_safety() -> None:
     import inspect
-    source = inspect.getsource(run_hosted.main)
+    source = inspect.getsource(run_hosted._run)
     assert 'safety = all(row["posting_safe"] for row in rows)' in source
     assert '"guard_fulfilled_ledger": guard_fulfilled' in source
 

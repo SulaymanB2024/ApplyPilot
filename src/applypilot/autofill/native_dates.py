@@ -65,9 +65,12 @@ const activation = 'a,area,button,input,select,textarea,label,summary,[href],[fo
 const safeDay = day => {
   if (!day.matches('div.react-datepicker__day[role="option"]') ||
       day.closest(activation + ',[inert]') || day.querySelector(activation)) return false;
+  // Ashby wraps the owned picker in a focusable application tabpanel.
+  const owner = day.closest('.ashby-application-form-field-entry');
+  const panel = owner?.parentElement?.closest('div[role="tabpanel"][tabindex="0"]');
   for (let parent = day.parentElement; parent; parent = parent.parentElement) {
     if (parent.matches('[role~="option"]') ||
-        (parent.tabIndex >= 0 && !parent.matches('.react-datepicker,[role="listbox"]'))) return false;
+        (parent.tabIndex >= 0 && parent !== panel && !parent.matches('.react-datepicker,[role="listbox"]'))) return false;
   }
   return true;
 };
