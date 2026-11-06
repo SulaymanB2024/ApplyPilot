@@ -746,6 +746,8 @@ class AutofillEngine:
     def _write(self, field: FieldState, value: Any, *, conditional: ConditionalExplanation | None = None,
                choice: VerifiedChoice | None = None,
                country_authorization: CountryAuthorization | None = None) -> FieldAction:
+        location_control = None
+        location_started = False
         try:
             from applypilot.decide.forms.screening_facts import references_selected_country
 
@@ -800,7 +802,13 @@ class AutofillEngine:
                     frame.wait_for_timeout(100)
             elif field.control_type == "location-autocomplete":
                 self._scroll_to_field(frame, field.selector)
-                control = self._locator(frame, field.selector)
+                frame = self._frame(field)
+                location_control = self._locator(frame, field.selector).element_handle(
+                    timeout=self.settings.render_timeout_ms,
+                )
+                if location_control is None:
+                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_control_unavailable", value)
+                control = location_control
                 expected = str(value).strip()
                 is_school = "school" in (field.label + " " + field.section_heading).casefold()
                 choice = None
@@ -809,23 +817,21 @@ class AutofillEngine:
                     # Typed key by key: a react-select search (Greenhouse school and
                     # city) opens its menu on key input, not on a pasted value.
                     control.fill("")
-                    control.press_sequentially(search_text, delay=25)
+                    location_started = True
+                    control.type(search_text, delay=25)
                     choice, matched = self._await_typeahead_option(frame, control, target, is_school)
                     if matched:
                         expected = target
                         break
                 if choice is None:
-                    self._clear_location(control)
-                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
+                    return self._hold_location(field, value, control, "location_requires_one_observed_provider_option")
                 location_key = (field.frame_index, field.stable_key or field.selector)
                 try:
                     self._frame(field)
                     if not control.evaluate(f"(el, choice) => ({_TYPEAHEAD_OPTIONS_SCRIPT})(el).includes(choice)", choice):
-                        self._clear_location(control)
-                        return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_requires_one_observed_provider_option", expected=value)
+                        return self._hold_location(field, value, control, "location_requires_one_observed_provider_option")
                     if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
-                        self._clear_location(control)
-                        return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_choice_could_navigate_or_submit", expected=value)
+                        return self._hold_location(field, value, control, "location_choice_could_navigate_or_submit")
                     before = frame.evaluate(_READ_SCRIPT, [field.selector])
                     choice.click(timeout=self.settings.render_timeout_ms)
                 finally:
@@ -840,9 +846,7 @@ class AutofillEngine:
                 if ok:
                     self._location_bindings[location_key] = selection
                 else:
-                    self._location_bindings.pop(location_key, None)
-                    self._clear_location(control)
-                    return FieldAction(field, FieldStatus.NEEDS_REVIEW, "location_selection_not_committed", expected=value, observed=observed)
+                    return self._hold_location(field, value, control, "location_selection_not_committed", observed)
             elif field.control_type == "button-choice":
                 if country_authorization is not None:
                     self._scroll_to_field(frame, field.selector)
@@ -967,15 +971,12 @@ class AutofillEngine:
             reason = "verified_readback" if ok else "readback_mismatch"
             return FieldAction(field, status, reason, value, observed)
         except Exception as exc:
-            if field.control_type == "location-autocomplete":
-                # Fail closed even when a provider widget detaches or throws
-                # between typing and selection.  Best effort is appropriate
-                # only for cleanup; the reported outcome remains a failure.
-                try:
-                    self._clear_location(self._locator(self._frame(field), field.selector))
-                except Exception:
-                    pass
+            if location_started and location_control is not None:
+                self._clear_location(field, location_control)
             return FieldAction(field, FieldStatus.FAILED, f"browser_error:{type(exc).__name__}", value)
+        finally:
+            if location_control is not None:
+                self._frame_bindings._discard(location_control)
 
     def verify(self, field: FieldState, expected: Any, *, await_render: bool = True) -> FieldAction:
         """Recheck a current control after other fields or frameworks changed it."""
@@ -1160,17 +1161,49 @@ class AutofillEngine:
 
         return [index for index, option in enumerate(options) if matches(option)]
 
-    @staticmethod
-    def _clear_location(control: Any) -> None:
-        """Remove both typed text and any opaque provider selection token."""
-        control.fill("")
-        control.evaluate("""el => {
-          const binding = el.parentElement?.querySelector(':scope > input[type="hidden"][name="selectedLocation"], :scope > input[type="hidden"][data-typeahead-selection]');
-          if (binding) binding.value = '';
-          delete el.dataset.selectedValue;
-          el.dispatchEvent(new Event('change', {bubbles: true, composed: true}));
-          el.dispatchEvent(new Event('blur', {bubbles: true, composed: true}));
-        }""")
+    def _hold_location(self, field: FieldState, value: Any, control: Any, reason: str,
+                       observed: Any = None) -> FieldAction:
+        if not self._clear_location(field, control):
+            return FieldAction(field, FieldStatus.FAILED, "location_cleanup_unverified", value, observed)
+        return FieldAction(field, FieldStatus.NEEDS_REVIEW, reason, value, observed)
+
+    def _clear_location(self, field: FieldState, control: Any) -> bool:
+        """Roll back the exact typed input, even while the provider locks it."""
+        self._location_bindings.pop((field.frame_index, field.stable_key or field.selector), None)
+        try:
+            self._frame(field)
+            script = r"""(el, [selector, label]) => {
+              if (!(el instanceof HTMLInputElement) || !el.isConnected || el.ownerDocument !== document ||
+                  !['text', 'search'].includes(el.type)) return false;
+              let root = document;
+              let target;
+              for (const part of selector.split(/\s*>>>\s*/)) {
+                const matches = root?.querySelectorAll(part);
+                if (matches?.length !== 1) return false;
+                target = matches[0];
+                root = target.shadowRoot;
+              }
+              const resolveLabel = __LABEL_RESOLVER__;
+              if (target !== el || resolveLabel(el, el.getRootNode()).label !== label) return false;
+              const bindings = el.parentElement?.querySelectorAll(
+                ':scope > input[type="hidden"][name="selectedLocation"], ' +
+                ':scope > input[type="hidden"][data-typeahead-selection]'
+              ) || [];
+              const binding = bindings[0];
+              if (bindings.length > 1 || (binding && binding.form !== el.form)) return false;
+              const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+              setValue.call(el, '');
+              if (binding) setValue.call(binding, '');
+              delete el.dataset.selectedValue;
+              for (const name of ['input', 'change', 'blur']) {
+                el.dispatchEvent(new Event(name, {bubbles: true, composed: true}));
+              }
+              return el.isConnected && el.value === '' && !el.dataset.selectedValue &&
+                (!binding || (binding.isConnected && binding.value === ''));
+            }""".replace("__LABEL_RESOLVER__", LABEL_RESOLVER_JS)
+            return control.evaluate(script, [field.selector, field.label]) is True
+        except Exception:  # noqa: BLE001 - A lost native input cannot prove rollback.
+            return False
 
     @staticmethod
     def _equal(field: FieldState, expected: Any, observed: Any) -> bool:
