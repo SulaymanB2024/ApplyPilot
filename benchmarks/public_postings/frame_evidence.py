@@ -49,6 +49,7 @@ class FrameEvidence:
         self._events: list[dict[str, Any]] = []
         self._fields: dict[int, tuple[Any, _Binding | None]] = {}
         self._bindings: dict[FieldIdentity, _Binding | None] = {}
+        self._capture_rejections: Counter[str] = Counter()
         self._unknown_roles: Counter[str] = Counter()
         self._write_attempts = 0
         self._plan_observations = 0
@@ -132,18 +133,22 @@ class FrameEvidence:
                          generations: Mapping[int, int]) -> _Binding | None:
         identity = self._field_identity(field)
         if identity is None:
+            self._capture_rejections["field_identity_unavailable"] += 1
             return None
         _, index, url, _ = identity
         if not 0 <= index < min(len(frames), len(current)) or current[index] is not frames[index]:
+            self._capture_rejections["frame_slot_changed"] += 1
             return None
         frame = frames[index]
         token = self._token(frame)
         generation = generations.get(token)
         record = self._frames[token]
         if generation != record.generation or record.detached:
+            self._capture_rejections["document_changed_or_unknown"] += 1
             return None
         try:
             if frame.url != url:
+                self._capture_rejections["frame_url_changed"] += 1
                 return None
             ancestors = []
             seen = {token}
@@ -154,12 +159,14 @@ class FrameEvidence:
                 parent_generation = generations.get(parent_token)
                 if (parent_token in seen or parent_generation != parent_record.generation
                         or parent_record.detached or not any(item is parent for item in frames)):
+                    self._capture_rejections["ancestor_changed_or_unknown"] += 1
                     return None
                 seen.add(parent_token)
                 ancestors.append((parent_token, parent_generation))
                 parent = parent.parent_frame
             return _Binding((token, generation), url, tuple(ancestors))
         except Exception:  # noqa: BLE001 - A disappearing browser document cannot establish a binding.
+            self._capture_rejections["frame_tree_unavailable"] += 1
             return None
 
     def capture_fields(self, fields: Iterable[Any], frames_snapshot: Sequence[Any],
@@ -216,23 +223,28 @@ class FrameEvidence:
             binding = self._binding(candidates[0]) if len(candidates) == 1 else None
             self._mark_binding(binding, "planned")
 
-    def _binding_current(self, field: Any, binding: _Binding) -> bool:
+    def _binding_problem(self, field: Any, binding: _Binding | None) -> str | None:
+        if binding is None:
+            return "binding_missing"
         try:
             token, generation = binding.document
             record = self._frames[token]
             frames = self.page.frames
+            if record.detached or record.generation != generation or binding.document in self._changed:
+                return "document_changed"
+            if not 0 <= field.frame_index < len(frames) or frames[field.frame_index] is not record.handle:
+                return "frame_slot_changed"
+            if record.handle.url != binding.url or binding.url != field.frame_url:
+                return "frame_url_changed"
             ancestors_current = all(
                 not self._frames[parent].detached and self._frames[parent].generation == parent_generation
                 and (parent, parent_generation) not in self._changed
                 and any(item is self._frames[parent].handle for item in frames)
                 for parent, parent_generation in binding.ancestors
             )
-            return (ancestors_current and not record.detached and record.generation == generation
-                    and binding.document not in self._changed
-                    and 0 <= field.frame_index < len(frames) and frames[field.frame_index] is record.handle
-                    and record.handle.url == binding.url == field.frame_url)
+            return None if ancestors_current else "ancestor_changed"
         except Exception:  # noqa: BLE001 - Any browser-handle failure invalidates the write binding.
-            return False
+            return "frame_tree_unavailable"
 
     def before_write(self, engine: Any, field: Any) -> Any:
         """Record intent first, then refuse uncertain or replaced frame resolution."""
@@ -240,8 +252,8 @@ class FrameEvidence:
         binding = self._binding(field)
         self._mark_binding(binding, "intended")
         self._mark_binding(binding, "attempted")
-        if binding is None or not self._binding_current(field, binding):
-            raise RuntimeError("field frame evidence is unavailable or changed")
+        if problem := self._binding_problem(field, binding):
+            raise RuntimeError(f"field frame evidence is unavailable or changed ({problem})")
         try:
             frame = engine._frame(field)
         except Exception as exc:
@@ -252,7 +264,7 @@ class FrameEvidence:
         """Check each actual resolution without recording another write attempt."""
         binding = self._binding(field)
         if (binding is None or frame is not self._frames[binding.document[0]].handle
-                or not self._binding_current(field, binding)):
+                or self._binding_problem(field, binding) is not None):
             raise RuntimeError("field frame resolution changed")
         return frame
 
@@ -303,6 +315,7 @@ class FrameEvidence:
         """Export only opaque identities, role labels and evidence counts."""
         return {"frames_observed": len(self._frames), "bound_fields": len(self._fields),
                 "unknown_bindings": sum(binding is None for _, binding in self._fields.values()),
+                "capture_rejections": dict(sorted(self._capture_rejections.items())),
                 "unknown_roles": dict(sorted(self._unknown_roles.items())),
                 "write_attempts": self._write_attempts, "plan_observations": self._plan_observations,
                 "documents": [{"frame_identity": token, "document_generation": generation, "roles": sorted(roles)}

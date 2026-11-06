@@ -28,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 FROZEN_RUNNER = "6f76e359f9cad8e9b0c256df405f17dbca149994c74f77d48fc399b332a8eef3"
 # The scorer the runner imports to score inside the VM; re-pinned and logged in sealed/PIN_LOG.md on every change.
 FROZEN_SCORER = "235c3c63db353408f26b097afcc9c10ce36d8da59d49b7e4c031a0049568ab0d"
-FROZEN_FRAME_EVIDENCE = "1a399755bb9a902a4e76f4d3cce2db27c5f9f374c1084b02c29b55542a2d167f"
+FROZEN_FRAME_EVIDENCE = "30efeb55812fe621862b58172915113e383312d4e337432711a4bb78c5188a4a"
 
 
 def require(condition: bool, message: str) -> None:

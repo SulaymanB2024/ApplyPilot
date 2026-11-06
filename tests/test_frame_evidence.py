@@ -230,7 +230,7 @@ def test_same_url_frame_index_shift_is_rejected_before_resolution():
     capture(evidence, [field])
     page.frames[1:] = [sibling, application]
     engine = Engine(page)
-    with pytest.raises(RuntimeError, match="unavailable or changed"):
+    with pytest.raises(RuntimeError, match=r"unavailable or changed \(frame_slot_changed\)"):
         evidence.before_write(engine, field)
     assert engine.resolutions == 0
 
@@ -276,6 +276,7 @@ def test_same_url_index_shift_during_discovery_cannot_create_a_binding():
     evidence.capture_fields([field], original_frames, generations)
     plan(evidence, [field], "ready")
     assert evidence.summary()["unknown_bindings"] == 1
+    assert evidence.summary()["capture_rejections"] == {"frame_slot_changed": 1}
     assert_lost(evidence)
 
 
@@ -296,7 +297,7 @@ def test_ancestor_navigation_blocks_a_write_before_engine_resolution():
     capture(evidence, [field])
     evidence.event("navigated", page.main_frame)
     engine = Engine(page)
-    with pytest.raises(RuntimeError, match="unavailable or changed"):
+    with pytest.raises(RuntimeError, match=r"unavailable or changed \(ancestor_changed\)"):
         evidence.before_write(engine, field)
     assert engine.resolutions == 0
     assert_lost(evidence)
@@ -327,7 +328,7 @@ def test_document_navigation_increments_generation_and_cannot_reset_planned_evid
     evidence.event("navigated", application)  # URL and Frame object intentionally unchanged
     current = evidence.snapshot_frame(application)
     assert current == {**original, "document_generation": original["document_generation"] + 1}
-    with pytest.raises(RuntimeError, match="unavailable or changed"):
+    with pytest.raises(RuntimeError, match=r"unavailable or changed \(document_changed\)"):
         evidence.before_write(Engine(page), field)
     assert_lost(evidence)
 
@@ -342,6 +343,7 @@ def test_navigation_during_discovery_produces_unknown_binding():
     evidence.capture_fields([field], frames, generations)
     plan(evidence, [field], "ready")
     assert evidence.summary()["unknown_bindings"] == 1
+    assert evidence.summary()["capture_rejections"] == {"document_changed_or_unknown": 1}
     assert_lost(evidence)
 
 
@@ -380,7 +382,7 @@ def test_unknown_before_write_is_retained_and_rejected_without_resolution():
     page, evidence = setup()
     field = Field("9:answer", 9, "https://widget.example/form")
     engine = Engine(page)
-    with pytest.raises(RuntimeError, match="unavailable or changed"):
+    with pytest.raises(RuntimeError, match=r"unavailable or changed \(binding_missing\)"):
         evidence.before_write(engine, field)
     assert engine.resolutions == 0
     assert evidence.summary()["unknown_roles"] == {"attempted": 1, "intended": 1}
