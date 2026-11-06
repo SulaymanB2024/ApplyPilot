@@ -118,7 +118,7 @@ and their Git metadata under the local operations policy.
 
 ## What's next
 
-1. Trace native frame ownership across the first guarded write on public-06. [Latest original30](https://chatgpt.com/codex/tasks/task_e_6aed220cb8a48333937b69b6208fde20) recorded an unavailable or changed binding. Preserve the offline boundary and exact native proof for any recheck.
+1. The [guarded public-06 check](https://chatgpt.com/codex/tasks/task_e_6aed2c06e2ac833396831974c8235cb3) attempted 14 fictional writes without a frame rejection. The final snapshot was incomplete, but the guarded network fallback proved zero submit attempts. The score gate failed. The tuning-only [frame telemetry](https://github.com/SulaymanB2024/ApplyPilot/commit/995b871b62e3dec2f97558da33b5523d124646b8) passed 40 focused checks and now distinguishes missing, moved and changed bindings. Keep the original 30-posting hold and use these diagnostics in the next comparable run.
 2. Ops retains private inputs. The execution owner may prepare and submit only under its own human approval and a new finite resource grant; preserve the original expired window and seen history.
 3. Continue public completion diagnostics, then independent v5 capture/key/audit qualification before one fresh current-source measurement with at least 300 claims per ATS.
 4. Reach 95%+ automatic coverage while reporting accuracy separately. Preserve fresh native field/material/readback, exact-job, dedupe, cap and receipt guards in the authorized mode.
