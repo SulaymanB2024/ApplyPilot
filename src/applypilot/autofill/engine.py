@@ -865,12 +865,18 @@ class AutofillEngine:
                 if isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
                     return FieldAction(field, FieldStatus.NEEDS_REVIEW, "single_select_requires_scalar", expected=value)
                 self._scroll_to_field(frame, field.selector)
-                # Dynamic combobox options may not exist until opened. Observe
-                # them first and never type free text as an answer.
+                # A preceding write can populate a previously empty menu.
+                # Refresh it once at write time and still require an exact choice.
                 key = (field.frame_index, field.stable_key or field.field_id, field.label)
                 options = self._combobox_options.get(key)
-                if options is None:
-                    options = enumerate_combobox_options(frame, field)
+                if not options:
+                    from playwright.sync_api import Error
+
+                    frame = self._frame(field)
+                    try:
+                        options = enumerate_combobox_options(frame, field)
+                    except (Error, ValueError):
+                        options = ()
                     self._combobox_options[key] = options
                 offered = one_offered(value, options)
                 matches = [offered] if offered else []
@@ -888,6 +894,7 @@ class AutofillEngine:
                             return FieldAction(field, FieldStatus.NEEDS_REVIEW,
                                                "combobox_owned_options_changed_or_ambiguous", expected=value)
                     else:
+                        frame = self._frame(field)
                         try:
                             select_option(frame, field, matches[0], ashby_input=selection)
                         except ValueError:

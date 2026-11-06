@@ -391,6 +391,71 @@ def test_unloaded_dropdown_stays_in_review_without_stopping_confirmed_fields():
         browser.close()
 
 
+@pytest.mark.parametrize("options_load", [True, False])
+def test_degree_dropdown_refreshes_once_after_school_is_filled(options_load):
+    from playwright.sync_api import sync_playwright
+
+    from applypilot.autopilot import fill_guard
+    from applypilot.copilot import FormAssistant, JobContext
+    from applypilot.profile_v2 import ProfileV2
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        page = browser.new_page(offline=True, service_workers="block")
+        page.set_content("""<form><fieldset><legend>Education</legend>
+          <label for="school">School</label><input id="school" required>
+          <label for="degree">Degree</label>
+          <div data-combobox>
+            <input id="degree" role="combobox" aria-controls="degrees" required>
+            <span data-single-value></span>
+            <ul id="degrees" role="listbox" hidden></ul>
+          </div>
+          </fieldset><button type="submit">Submit application</button></form>
+          <script>
+            const school = document.getElementById('school');
+            const degree = document.getElementById('degree');
+            const menu = document.getElementById('degrees');
+            const selected = document.querySelector('[data-single-value]');
+            window.degreeOpens = 0;
+            school.addEventListener('input', () => {
+              if (!window.optionsLoad || school.value !== 'Example College') return;
+              const option = document.createElement('li');
+              option.setAttribute('role', 'option');
+              option.textContent = 'Bachelor of Science';
+              option.onclick = () => {
+                degree.value = option.textContent;
+                selected.textContent = option.textContent;
+                menu.hidden = true;
+              };
+              menu.replaceChildren(option);
+            });
+            degree.addEventListener('keydown', event => {
+              if (event.key === 'ArrowDown') {
+                window.degreeOpens++;
+                menu.hidden = !menu.childElementCount;
+              } else if (event.key === 'Escape') {
+                menu.hidden = true;
+              }
+            });
+          </script>""")
+        page.evaluate("available => window.optionsLoad = available", options_load)
+        fill_guard.install(page)
+        profile = ProfileV2(education=[{"institution": "Example College", "degree": "Bachelor of Science"}])
+        output = FormAssistant().run(
+            page, profile, JobContext("https://jobs.example.test/education", "Example", "Engineer"),
+            settings=AutofillSettings(dry_run=False),
+        )
+        assert page.locator("#school").input_value() == "Example College"
+        assert page.locator("#degree").input_value() == ("Bachelor of Science" if options_load else "")
+        assert page.evaluate("window.degreeOpens") == (3 if options_load else 2)
+        assert bool(output["plan"]["required_unresolved"]) == (not options_load)
+        assert output["submission_authorized"] is False
+        assert fill_guard.blocked_attempts(page) == 0
+        browser.close()
+
+
 def test_location_choice_binding_is_rechecked_and_ordinary_text_is_unchanged():
     from playwright.sync_api import sync_playwright
     from applypilot.copilot import FormAssistant, JobContext
@@ -734,6 +799,213 @@ def test_button_comboboxes_and_typeahead_without_aria_controls_commit_their_own_
         hidden = page.evaluate("() => ['school', 'auth', 'city'].map(n => document.querySelector(`input[name=${n}]`).value)")
         assert hidden == ["Example State University", "Yes", "San Francisco, California, United States"]
         assert not page.evaluate("window.__submitted")
+        browser.close()
+
+
+@pytest.mark.parametrize("menu_kind", ["wrapper", "portal", "missing", "shared-hidden"])
+def test_combobox_ignores_a_visible_menu_owned_by_another_control(menu_kind):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        page = browser.new_page()
+        page.set_content(f'''<form>
+          <div id="owner" data-combobox>
+            <label for="target">Work authorization</label>
+            <button id="target" type="button" role="combobox" data-menu="{menu_kind}">Select</button>
+            <input id="token" type="hidden" name="answer">
+          </div>
+          <button type="button" role="combobox" aria-controls="decoy-menu">Unrelated choice</button>
+          <ul id="decoy-menu" role="listbox"><li id="decoy" role="option">Yes</li>
+            <li role="option">Maybe</li></ul>
+          <button type="submit">Submit</button>
+          </form>'''+'''<script>
+          const target = document.getElementById('target');
+          const menu = document.createElement('ul');
+          menu.id = 'target:choices';
+          menu.setAttribute('role', 'listbox');
+          if (target.dataset.menu === 'shared-hidden') {
+            const hidden = document.createElement('input');
+            hidden.setAttribute('role', 'combobox');
+            hidden.setAttribute('aria-hidden', 'true');
+            hidden.setAttribute('aria-owns', menu.id);
+            document.body.append(hidden);
+          }
+          let timer;
+          window.decoyClicks = window.submits = 0;
+          document.getElementById('decoy').onclick = () => { window.decoyClicks++; };
+          document.querySelector('form').onsubmit = event => { event.preventDefault(); window.submits++; };
+          function close() {
+            clearTimeout(timer);
+            timer = null;
+            menu.remove();
+            target.removeAttribute('aria-controls');
+          }
+          function openMenu() {
+            if (timer || menu.isConnected || target.dataset.menu === 'missing') return;
+            timer = setTimeout(() => {
+              const portal = target.dataset.menu !== 'wrapper';
+              (portal ? document.body : target.parentElement).append(menu);
+              if (portal) target.setAttribute('aria-controls', menu.id);
+            }, 220);
+          }
+          for (const text of ['Yes', 'No']) {
+            const option = document.createElement('li');
+            option.setAttribute('role', 'option');
+            option.textContent = text;
+            option.onclick = () => {
+              target.textContent = text;
+              document.getElementById('token').value = text;
+              close();
+            };
+            menu.append(option);
+          }
+          target.onclick = openMenu;
+          target.onkeydown = event => {
+            if (event.key === 'ArrowDown') openMenu();
+            if (event.key === 'Escape') close();
+          };
+          </script>''')
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field = next(item for item in engine.discover() if item.control_id == 'target')
+        field, = engine.enumerate_options([field])
+        action = engine._write(field, "Yes")
+        assert page.evaluate("window.decoyClicks + window.submits") == 0
+        if menu_kind == "missing":
+            assert not field.options and action.status == FieldStatus.NEEDS_REVIEW
+            assert page.locator('#token').input_value() == ''
+        elif menu_kind == "shared-hidden":
+            assert field.options == ("Yes", "No") and action.status == FieldStatus.NEEDS_REVIEW
+            assert page.locator('#token').input_value() == ''
+        else:
+            assert field.options == ("Yes", "No") and action.status == FieldStatus.FILLED, action.reason
+            assert page.locator('#token').input_value() == 'Yes'
+            assert engine.verify(field, "Yes").status == FieldStatus.FILLED
+        browser.close()
+
+
+@pytest.mark.parametrize("commits", [True, False])
+def test_combobox_verifies_the_value_after_native_render(commits):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        context = browser.new_context(offline=True, service_workers="block")
+        context.route("**/*", lambda route: route.abort())
+        page = context.new_page()
+        page.set_content("""<form>
+          <label for="source">How did you hear about us?</label>
+          <div data-combobox>
+            <input id="source" role="combobox" aria-controls="source-options">
+            <span data-single-value></span>
+          </div>
+          <ul id="source-options" role="listbox"><li role="option">Job board</li></ul>
+          <button type="submit">Submit</button>
+        </form>
+        <script>
+          const selected = document.querySelector('[data-single-value]');
+          const option = document.querySelector('[role="option"]');
+          const raf = window.requestAnimationFrame.bind(window);
+          window.clicks = window.submits = 0;
+          window.commits = true;
+          let pending = null;
+          option.onclick = () => {
+            window.clicks++;
+            selected.textContent = window.commits ? '' : option.textContent;
+            pending = window.commits ? option.textContent : '';
+          };
+          window.__applypilotNativeRequestAnimationFrame = callback => raf(() => {
+            if (pending !== null) {
+              selected.textContent = pending;
+              pending = null;
+            }
+            callback();
+          });
+          document.querySelector('form').onsubmit = event => { event.preventDefault(); window.submits++; };
+        </script>""")
+        page.evaluate("value => { window.commits = value; }", commits)
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field, = engine.enumerate_options(engine.discover())
+        action = engine._write(field, "Job board")
+        assert page.evaluate("[window.clicks, window.submits]") == [1, 0]
+        assert action.status == (FieldStatus.FILLED if commits else FieldStatus.FAILED)
+        assert action.observed == ("Job board" if commits else "")
+        context.close()
+        browser.close()
+
+
+@pytest.mark.parametrize("behavior", ["committed", "unchanged", "open", "remounted"])
+def test_ashby_closed_input_requires_an_owned_selection_on_the_same_node(behavior):
+    from playwright.sync_api import sync_playwright
+
+    url = "https://jobs.ashbyhq.com/fixture/00000000-0000-4000-8000-000000000001/application"
+    html = """<!doctype html><link rel="icon" href="data:,"><form>
+      <label for="source">How did you hear about us?</label>
+      <input id="source" type="text" class="ashby-application-form-input-autocomplete"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" required>
+      <ul id="choices" role="listbox" hidden><li role="option">Job board</li></ul>
+      <button type="submit">Submit application</button>
+    </form><script>
+      const input = document.getElementById('source');
+      const menu = document.getElementById('choices');
+      window.clicks = window.submits = 0;
+      const setOpen = open => {
+        input.setAttribute('aria-expanded', String(open));
+        if (open) input.setAttribute('aria-controls', menu.id);
+        else input.removeAttribute('aria-controls');
+        menu.hidden = !open;
+      };
+      input.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown') setOpen(true);
+        if (event.key === 'Escape') setOpen(false);
+      });
+      menu.firstElementChild.onclick = () => {
+        window.clicks++;
+        input.value = 'Job board';
+        if (window.behavior !== 'open') setOpen(false);
+        if (window.behavior === 'remounted') {
+          const replacement = input.cloneNode();
+          replacement.value = input.value;
+          input.replaceWith(replacement);
+        }
+      };
+      document.querySelector('form').onsubmit = event => { event.preventDefault(); window.submits++; };
+    </script>"""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, args=["--use-mock-keychain", "--password-store=basic"],
+        )
+        context = browser.new_context(service_workers="block")
+        context.route_web_socket("**/*", lambda socket: socket.close())
+        context.route("**/*", lambda route: route.fulfill(
+            status=200, content_type="text/html", body=html,
+        ) if route.request.method == "GET" and route.request.url == url else route.abort())
+        page = context.new_page()
+        page.goto(url, wait_until="load")
+        context.set_offline(True)
+        page.evaluate("""mode => {
+          window.behavior = mode;
+          if (mode === 'unchanged') document.getElementById('source').value = 'Job board';
+        }""", behavior)
+        engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+        field, = engine.enumerate_options(engine.discover())
+        assert field.control_type == "custom-dropdown"
+        assert engine.verify(field, "Job board").status == FieldStatus.FAILED
+        action = engine._write(field, "Job board")
+        assert action.status == (FieldStatus.FILLED if behavior == "committed" else FieldStatus.FAILED)
+        fresh, = engine.discover()
+        if behavior == "committed":
+            assert engine.verify(fresh, "Job board").status == FieldStatus.FILLED
+            page.locator("#source").evaluate("el => el.setAttribute('aria-expanded', 'true')")
+            assert engine.verify(fresh, "Job board").status == FieldStatus.FAILED
+            page.locator("#source").evaluate("el => el.setAttribute('aria-expanded', 'false')")
+        assert engine.verify(fresh, "Job board").status == FieldStatus.FAILED
+        assert page.evaluate("[window.clicks, window.submits]") == [1, 0]
+        context.close()
         browser.close()
 
 
