@@ -4,9 +4,10 @@
 import sys
 
 import pytest
-from test_platform_registry import JOBS
+from test_platform_registry import JOBS, UUID
 
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldStatus
+from applypilot.platforms import resolve_platform
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Native adapter qualification runs in Codex Cloud")
 
@@ -49,13 +50,25 @@ root.querySelector('#next').onclick=()=>{
 };
 </script>"""
 
+_NATIVE_JOBS = [pytest.param(*row, id=row[0]) for row in JOBS]
+_NATIVE_JOBS.append(pytest.param(
+    "ashby",
+    f"https://jobs.ashbyhq.com/Acme%20Research/{UUID}",
+    f"https://jobs.ashbyhq.com/Acme%20Research/{UUID}/application",
+    f"https://jobs.ashbyhq.com/Other%20Research/{UUID}/application",
+    id="ashby-encoded-tenant",
+))
 
-@pytest.mark.parametrize("family,job,application,other", JOBS, ids=[row[0] for row in JOBS])
+
+@pytest.mark.parametrize("family,job,application,other", _NATIVE_JOBS)
 def test_native_all_registered_families_fill_exact_native_fields_through_shadow_steps(
     native_page, family, job, application, other,
 ):
     native_page.route(job, lambda route: route.fulfill(body=_SHADOW_STEPS, content_type="text/html"))
     native_page.goto(job)
+    match = resolve_platform(native_page.url)
+    assert match is not None and match.platform_id == family
+    assert match.same_application(application)
     engine = AutofillEngine(native_page, AutofillSettings(
         dry_run=False, fill_all_pages=True, auto_continue=True, max_pages=3,
     ))
@@ -68,7 +81,7 @@ def test_native_all_registered_families_fill_exact_native_fields_through_shadow_
     assert engine.discovery_errors == []
 
 
-@pytest.mark.parametrize("family,job,application,other", JOBS, ids=[row[0] for row in JOBS])
+@pytest.mark.parametrize("family,job,application,other", _NATIVE_JOBS)
 def test_native_next_to_another_requisition_stops_before_its_fields_are_written(
     native_page, family, job, application, other,
 ):
