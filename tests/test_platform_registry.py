@@ -51,6 +51,23 @@ def test_known_family_binds_exact_requisition(family, job, application, other):
         match.posting_id = "other"
 
 
+def test_ashby_encoded_space_binds_the_exact_tenant_and_requisition():
+    job = f"https://jobs.ashbyhq.com/Acme%20Research/{UUID}"
+    application = job + "/application"
+    match = resolve_platform(job)
+
+    assert match is not None and match.identity == ("ashby", "acme%20research", UUID)
+    assert match.canonical_job_url == job
+    assert resolve_platform(application, source_binding=match) is match
+    assert infer_application_surface(application) is ApplicationSurface.PROVIDER_REQUISITION
+    assert match_recipe(application).name == "ashby"
+    assert not match.same_application(application.replace("Acme%20Research", "Acme-Research"))
+    assert not match.same_application(application.replace(UUID, OTHER_UUID))
+    assert resolve_platform(application.replace("ashbyhq.com", "lever.co").replace("application", "apply")) is None
+    for encoded_space in ("%2520", "%2f", "%5c", "%00", "%20%20", " "):
+        assert resolve_platform(application.replace("%20", encoded_space)) is None
+
+
 @pytest.mark.parametrize("url", [
     "http://jobs.lever.co/acme/" + UUID,
     "https://user:password@job-boards.greenhouse.io/acme/jobs/123",
