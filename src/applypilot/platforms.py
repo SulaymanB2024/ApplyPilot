@@ -18,6 +18,7 @@ from urllib.parse import SplitResult, parse_qsl, unquote, urlencode, urljoin, ur
 
 _SEGMENT = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
 _TENANT = r"[A-Za-z0-9][A-Za-z0-9_-]*"
+_ASHBY_TENANT = rf"{_TENANT}(?:%20{_TENANT})*"
 _UUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
 _TRACKING = frozenset({"source", "gh_src", "lever-source", "lever-origin", "ref", "referrer"})
 _REDIRECT_KEYS = frozenset({
@@ -242,7 +243,8 @@ def _known_match(url: str) -> PlatformMatch | None:
     if host in {"jobs.lever.co", "jobs.eu.lever.co", "jobs.ashbyhq.com"}:
         family = "ashby" if host == "jobs.ashbyhq.com" else "lever"
         suffix = "application" if family == "ashby" else "apply"
-        found = re.fullmatch(rf"/({_TENANT})/({_UUID})(?:/{suffix})?", path)
+        tenant_pattern = _ASHBY_TENANT if family == "ashby" else _TENANT
+        found = re.fullmatch(rf"/({tenant_pattern})/({_UUID})(?:/{suffix})?", path)
         if found:
             tenant, posting = found.groups()
             return _match(family, tenant.casefold(), posting.lower(), parsed, path=f"/{tenant}/{posting.lower()}")
