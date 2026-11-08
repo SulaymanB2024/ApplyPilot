@@ -66,6 +66,41 @@ def test_reviewed_negative_fact_wins_over_positive_instruction_preference(profil
     assert propose(field(question, options=("Yes", "No"), control_type="select-one"), profile).value == "No"
 
 
+@pytest.mark.parametrize("question", [
+    "This role is based out of our Austin, Texas office and has a 5 days in-office expectation. Are you comfortable with this schedule?",
+    "Are you able to meet the 3 days in office per week (Monday and Wednesday) requirements for this role?",
+    "Are you comfortable working onsite five days per week?",
+])
+def test_recurring_office_schedule_reuses_preferences_without_claiming_date_availability(question):
+    instructions = {"confirmed_onsite_preference": {"office_days_per_week": 5, "relocate_to_employer_city": True}}
+    result = propose_autonomous_response(field(question, control_type="select-one", options=("Yes", "No")),
+                                        {}, JOB, instructions=instructions)
+    assert result is not None and result.value == "Yes" and result.origin == "inferred"
+
+
+def test_recurring_office_schedule_obeys_lower_reviewed_limit():
+    question = "Are you comfortable working onsite five days per week?"
+    result = propose(field(question, control_type="select-one", options=("Yes", "No")),
+                     {"screening": {"max_in_office_days_per_week": 2}})
+    assert result.value == "No"
+
+
+@pytest.mark.parametrize("question", [
+    "Are you able to work in office three days per week and speak German?",
+    "Are you comfortable working onsite five days per week in January 2028?",
+    "Are you currently living near our office and able to attend five days per week?",
+    "Are you able to work full-time onsite five days per week?",
+    "Are you not comfortable working onsite five days per week?",
+])
+def test_recurring_office_preference_does_not_answer_compound_or_dated_questions(question):
+    assert propose(field(question, control_type="select-one", options=("Yes", "No"))) is None
+
+
+def test_recurring_office_schedule_requires_explicit_preferences():
+    value = field("Are you comfortable working onsite five days per week?", control_type="select-one", options=("Yes", "No"))
+    assert propose_autonomous_response(value, {}, JOB, instructions={}) is None
+
+
 def test_availability_uses_reviewed_start_and_does_not_supply_january():
     profile = {"start_date": {"earliest": "2028-06-01"}}
     result = propose(field("Approximately when would you look to start?"), profile)

@@ -75,6 +75,33 @@ def test_application_email_override_is_explicit():
     assert FormAssistant(settings=settings).plan([field], profile, job).fields[0].value == "jobs@morgan.example.test"
 
 
+def test_optional_skip_preserves_required_fields_and_required_radio_groups(tmp_path):
+    settings = CopilotSettings(skip_optional_fields=True)
+    settings.save(tmp_path)
+    assert CopilotSettings.load(tmp_path).skip_optional_fields is True
+    profile = ProfileV2.model_validate({
+        "contact": {"full_name": "Morgan Example"}, "links": [{"label": "github", "url": "https://github.com/example"}],
+        "sponsorship": {"requires_now": False, "requires_future": False},
+    })
+    url = "https://jobs.example.test/apply"
+    fields = [
+        FieldState("name", url, "#name", "input", "text", "Full name", required=True),
+        FieldState("github", url, "#github", "input", "url", "GitHub", required=False),
+        FieldState("extra", url, "#extra", "textarea", "textarea", "Additional information", required=False),
+        *[FieldState("sponsor-" + label, url, "#sponsor-" + label, "input", "radio", label,
+                     required=False, group_required=True, group_id="sponsorship", options=("Yes", "No"),
+                     section_heading="Will you now or in the future require sponsorship?", option_value=label)
+          for label in ("Yes", "No")],
+    ]
+    plan = FormAssistant(settings=settings).plan(fields, profile, JobContext(url, "Example", "Engineer"))
+    assert plan.fields[0].state == "ready"
+    assert [(p.state, p.reason, p.value) for p in plan.fields[1:3]] == [
+        ("skipped", "optional_field_skipped", None), ("skipped", "optional_field_skipped", None),
+    ]
+    assert all(p.reason != "optional_field_skipped" for p in plan.fields[3:])
+    assert plan.fields[4].state == "ready"
+
+
 def test_only_explicit_settings_key_can_enable_guarded_submission(tmp_path):
     assert CopilotSettings(auto_submit=True, daily_submit_cap=1).auto_submit is True
     for key in ("submit", "submission_authorized"):

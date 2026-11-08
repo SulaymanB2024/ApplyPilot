@@ -1147,6 +1147,9 @@ class FormAssistant:
             if category in self.settings.excluded_categories or exact_keys.intersection(self.settings.excluded_fields):
                 value, state, reason = None, "skipped", "excluded_by_settings"
                 holds = [hold for hold in holds if hold.field_id != field.field_id]
+            if self.settings.skip_optional_fields and not (field.required or field.group_required):
+                value, state, reason = None, "skipped", "optional_field_skipped"
+                holds = [hold for hold in holds if hold.field_id != field.field_id]
             results.append(FieldProposal(
                 field.field_id, question, field.selector, field.frame_url, slot, state, reason,
                 field.required, value if state == "ready" else None, confidence, choices,
@@ -1156,7 +1159,8 @@ class FormAssistant:
                 option_value=field.option_value, source_fact_ids=source_fact_ids,
             ))
         if standing_attestations:
-            excluded = {proposal.field_id for proposal in results if proposal.reason == "excluded_by_settings"}
+            excluded = {proposal.field_id for proposal in results
+                        if proposal.reason in {"excluded_by_settings", "optional_field_skipped"}}
             standing_attestations = {key: hold for key, hold in standing_attestations.items() if key not in excluded}
             # Strict mode retains final attestation review. An explicit
             # autonomous policy can reuse confirmed standing consent below.

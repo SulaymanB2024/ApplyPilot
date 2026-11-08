@@ -33,6 +33,7 @@ class CopilotSettings(BaseModel):
     continuous_fill: bool = False
     auto_continue: bool = False
     hide_drafts: bool = False
+    skip_optional_fields: bool = False
     best_effort_ai_answers: bool = False
     automatic_grounded_narratives: bool = False
     automatic_application_answers: bool = False

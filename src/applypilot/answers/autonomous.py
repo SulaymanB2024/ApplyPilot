@@ -145,6 +145,42 @@ def _requested_window(text: str, year: int) -> tuple[date, date] | None:
     return (min(item[0] for item in bounds), max(item[1] for item in bounds)) if bounds else None
 
 
+def _recurring_office_preference(field: Mapping, question: str, profile: Mapping,
+                                 preference: Mapping, options: Sequence[str]) -> AutonomousResponse | None:
+    """An office-day preference makes no claim about dated availability."""
+    if not re.search(r"\b(?:office|on[- ]?site|in[- ]person)\b", question, re.I) or not re.search(
+        r"\b(?:able|willing|open|comfortable|can you|could you|will you)\b", question, re.I,
+    ):
+        return None
+    # Compound factual, dated and relocation questions keep the existing rules.
+    if re.search(
+        rf"\b(?:{_MONTH_PATTERN}|20\d{{2}}|full[- ]?time|relocat\w*|travel|availab\w*|start|begin|end|"
+        r"between|until|unless|except|not|never|unable|unwilling|experience|proficien\w*|speak|legally|"
+        r"clearance|license|currently|already|live|resid\w*|located|overnight|hours?)\b|n't\b",
+        question, re.I,
+    ):
+        return None
+    days = re.search(
+        r"\b([1-7]|one|two|three|four|five|six|seven)\s+days?\s+"
+        r"(?:(?:per|a|/)\s*week\b|in[- ](?:the[- ]?)?office\b|on[- ]?site\b)", question, re.I,
+    )
+    if not days or preference.get("relocate_to_employer_city") is not True \
+            or _fact(profile, "relocation.willing") is False:
+        return None
+    words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
+    requested = int(days[1]) if days[1].isdigit() else words[days[1].casefold()]
+    limits = [item for item in (_fact(profile, "screening.max_in_office_days_per_week"),
+                                preference.get("office_days_per_week")) if type(item) is int and 0 <= item <= 7]
+    if not limits:
+        return None
+    answer = "yes" if min(limits) >= requested else "no"
+    offered = [option for option in options if _norm(option) == answer]
+    if len(offered) != 1:
+        return None
+    return _response(field, offered[0], "inferred", "Recurring office attendance follows confirmed preferences; dates remain separate.",
+                     ("instructions.confirmed_onsite_preference",))
+
+
 def _neutral_conditional(field: Mapping, all_fields: Sequence[Mapping], profile: Mapping,
                          job: Mapping) -> tuple[str, ...]:
     """Only explicit parent IDs bind an explanation to negative standing answers."""
@@ -308,6 +344,9 @@ def propose_autonomous_response(
         return None  # Omission never turns an unknown exposure into False.
     preference = instructions.get("confirmed_onsite_preference", {})
     preference = preference if isinstance(preference, Mapping) else {}
+    office = _recurring_office_preference(field, question, profile, preference, options)
+    if office is not None:
+        return office
     window = _window(profile, preference)
     if re.search(r"\b(?:start|begin)\b", question, re.I) and re.search(r"\b(?:when|date|available|availability)\b", question, re.I):
         earliest = _iso(_fact(profile, "start_date.earliest"))
