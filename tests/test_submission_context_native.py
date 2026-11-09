@@ -84,17 +84,24 @@ def test_formless_application_releases_only_its_exact_request(page, tmp_path, mo
         {method:'POST',headers:{'content-type':'application/json'},
          body:JSON.stringify({operationName,query,variables:{organizationHostedJobsPageName:'acme',...variables}})});
       (async()=>{
-        await gql('ApiJobPosting','query ApiJobPosting($jobPostingId: String!) { jobPosting(id:$jobPostingId) { id } }',
-          {jobPostingId:POSTING});
-        await gql('ApiSetFormValue','mutation ApiSetFormValue($path: String!) { setFormValue(path:$path) { id } }',{
-          formRenderIdentifier:'form',formDefinitionIdentifier:'definition',path:'first',value:STAGED});
+        const listing=await gql('ApiJobPosting','query ApiJobPosting($jobPostingId: String!) { jobPosting(id:$jobPostingId) { id } }',
+          {jobPostingId:POSTING}).then(response=>response.json());
+        const saved=await gql('ApiSetFormValue','mutation ApiSetFormValue($path: String!) { setFormValue(path:$path) { id } }',{
+          formRenderIdentifier:listing.data.jobPosting.applicationForm.id,formDefinitionIdentifier:'definition',
+          path:'first',value:STAGED}).then(response=>response.json());
+        if(!saved.data.setFormValue.id) return;
         document.body.dataset.staged='yes';
       })();
       document.querySelector('#submit').onclick=async()=>{
-        const response=await gql('ApiSubmitSingleApplicationFormAction',
-          'mutation ApiSubmitSingleApplicationFormAction($actionIdentifier: String!) { submitApplicationFormAction: submitSingleApplicationFormAction(actionIdentifier:$actionIdentifier) { __typename } }',
-          {jobPostingId:FINAL_POSTING,formRenderIdentifier:'form',formDefinitionIdentifier:'definition',
-           actionIdentifier:'submit',recaptchaToken:'browser-fixture'});
+        const operation='ApiSubmitSingleApplicationFormAction';
+        const variables={jobPostingId:FINAL_POSTING,formRenderIdentifier:'form',formDefinitionIdentifier:'definition',
+                         actionIdentifier:'submit',recaptchaToken:'browser-fixture'};
+        const keys=['organizationHostedJobsPageName',...Object.keys(variables)];
+        const declaration=keys.map(key=>'$'+key+': String').join(', ');
+        const arguments_=keys.map(key=>key+': $'+key).join(', ');
+        const query='mutation '+operation+'('+declaration+') { submitApplicationFormAction: '
+                    +'submitSingleApplicationFormAction('+arguments_+') { __typename } }';
+        const response=await gql(operation,query,variables);
         if(response.ok) document.body.innerHTML='<h1>Thank you for applying</h1>';
       };
       </script>'''
@@ -126,10 +133,17 @@ def test_formless_application_releases_only_its_exact_request(page, tmp_path, mo
     page.wait_for_selector('body[data-staged=yes]')
     tracker = SubmissionTracker(tmp_path)
     result = submit_application(page, job, output, settings, tracker, PROFILE)
-    assert result.status == ('submitted' if mutation == 'correct' else 'submit_unconfirmed'), result.reason
+    expected = {
+        'correct': ('submitted', 'confirmation_detected'),
+        'wrong_answer': ('waiting', 'provider_submission_evidence_missing'),
+        'wrong_posting': ('submit_unconfirmed', 'submission_request_mismatch'),
+    }
+    assert (result.status, result.reason) == expected[mutation]
     assert len(delivered) == (1 if mutation == 'correct' else 0)
-    if mutation != 'correct':
-        assert result.reason == 'submission_request_mismatch'
+    if mutation == 'wrong_answer':
+        assert tracker.records == []
+        return
+    if mutation == 'wrong_posting':
         assert tracker.records[-1]['status'] == 'unconfirmed_do_not_retry'
     again = submit_application(page, job, output, settings, tracker, PROFILE)
     assert again.reason == 'duplicate'

@@ -686,13 +686,14 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
         audits = {row.get('field', {}).get('field_id'): row['field'] for row in output['final_audits']}
         fields = tuple({'ids': [value for key in ('name', 'control_id') if (value := audits[field['field_id']].get(key))],
                         'kind': field['control_type'], 'value': field['value']} for field in ready)
+        context = replace(context, fields=fields)
+    if staged:
         # The last native write can still be awaiting its provider response.
         deadline = time.monotonic() + 2
-        while staged.pending and not staged.invalid and time.monotonic() < deadline:
+        while staged.awaiting_readback and time.monotonic() < deadline:
             page.wait_for_timeout(50)
-        if not staged.matches_fields(fields):
+        if not staged.matches_fields(context.fields):
             return SubmissionResult("waiting", "provider_submission_evidence_missing")
-        context = replace(context, fields=fields)
     if binding and binding.platform_id == 'smartrecruiters' and not binding.publication_id:
         return SubmissionResult("waiting", "provider_publication_unverified")
     if context.greenhouse is not None:

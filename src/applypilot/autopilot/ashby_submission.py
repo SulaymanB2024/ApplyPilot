@@ -36,6 +36,32 @@ _ROOTS = {
 }
 _FINAL_OPTIONS = {"recaptchaToken", "sourceAttributionCode", "viewedAutomatedProcessingLegalNoticeRuleId",
                   "deviceFingerprint", "applicationRequestId"}
+_ARGUMENT = re.compile(r"([A-Za-z_]\w*)\s*:\s*\$([A-Za-z_]\w*)")
+
+
+def _final_arguments(selection: str, operation: str) -> bool:
+    arguments, close, fields = selection.partition(")")
+    pairs = _ARGUMENT.findall(arguments)
+    keys = {name for name, _variable in pairs}
+    common = {"organizationHostedJobsPageName", "jobPostingId", "recaptchaToken"}
+    required = (common | {"formRenderIdentifier", "formDefinitionIdentifier", "actionIdentifier"}
+                if operation == _SINGLE else common | {"applicationFormRenderIdentifier", "surveyIdentifiers",
+                    "applicationFormDefinitionIdentifier", "applicationFormActionIdentifier"})
+    if (not close or _ARGUMENT.sub("", arguments).strip(" ,\t\r\n") or len(keys) != len(pairs)
+            or any(name != variable for name, variable in pairs)
+            or not required <= keys <= (required | _FINAL_OPTIONS)):
+        return False
+    fields = fields.lstrip()
+    if not fields.startswith("{") or '"' in fields or "#" in fields:
+        return False
+    depth = 0
+    for index, char in enumerate(fields):
+        depth += (char == "{") - (char == "}")
+        if depth == 0:
+            tail = fields[index + 1:].lstrip()
+            # Exactly one root field. The printed document can include its fragments.
+            return tail.startswith("}") and (not tail[1:].strip() or tail[1:].lstrip().startswith("fragment "))
+    return False
 
 
 def _same_value(left: Any, right: Any) -> bool:
@@ -110,6 +136,8 @@ class AshbySubmissionEvidence:
         self._forms: tuple[_Form, ...] = ()
         self._frame: Any = None
         self._pending: dict[int, tuple[Any, str, dict[str, Any]]] = {}
+        self._arrived: set[int] = set()
+        self._responses: dict[int, Mapping[str, Any] | None] = {}
         self._handles: dict[str, str] = {}
         self._locations: dict[str, set[str]] = {}
         self._verified_files: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {}
@@ -140,7 +168,9 @@ class AshbySubmissionEvidence:
                 or not isinstance(variables, dict)):
             raise ValueError("unrecognized Ashby request")
         keyword = "query" if operation in {_POSTING, _GEO} else "mutation"
-        if not re.match(rf"^\s*{keyword}\s+{operation}\s*\([^{{]*\)\s*{{\s*{root}\s*\(", body["query"]):
+        document = body["query"]
+        match = re.match(rf"^\s*{keyword}\s+{operation}\s*\([^{{]*\)\s*{{\s*{root}\s*\(", document)
+        if not match or (operation in {_SINGLE, _MULTIPLE} and not _final_arguments(document[match.end():], operation)):
             raise ValueError("unrecognized Ashby operation document")
         tenant = variables.get("organizationHostedJobsPageName")
         if operation != _GEO and (not isinstance(tenant, str)
@@ -157,12 +187,13 @@ class AshbySubmissionEvidence:
             operation, variables = identified
             if operation in {_SINGLE, _MULTIPLE}:
                 return
-            if operation == _GEO and self._frame is None:
+            if (operation == _GEO and self._frame is None
+                    and not any(pending == _POSTING for _, pending, _ in self._pending.values())):
                 return
             if operation in _STAGE_RESULTS or operation == _POSTING:
                 form_id = variables.get("formRenderIdentifier")
-                for _, pending, data in self._pending.values():
-                    if pending not in _STAGE_RESULTS and pending != _POSTING:
+                for request_id, (_, pending, data) in self._pending.items():
+                    if request_id in self._arrived or (pending not in _STAGE_RESULTS and pending != _POSTING):
                         continue
                     if _POSTING in {operation, pending} or data.get("formRenderIdentifier") == form_id:
                         if operation != "ApiSetFormValue" or (operation, variables) != (pending, data):
@@ -172,29 +203,48 @@ class AshbySubmissionEvidence:
             self._invalid = True
 
     def observe(self, response: Any) -> None:
-        """Read only response bodies for our known, pending requests."""
+        """Read provider results and apply the writes in browser request order."""
         request_id = id(response.request)
         pending = self._pending.get(request_id)
         if pending is None:
             return
-        request, operation, variables = pending
+        self._arrived.add(request_id)
         try:
-            data = self._response_data(response)
-            if operation == _POSTING:
-                self._bind_posting(variables, data["jobPosting"])
-                self._frame = request.frame
-            elif operation == _GEO:
-                self._bind_geo(variables, data["result"])
-            elif operation == _UPLOAD:
-                self._bind_upload(variables, data["fileUploadHandle"])
-            else:
-                self._stage(operation, variables, data)
+            self._responses[request_id] = self._response_data(response)
         except Exception:
-            # A rejected or unreadable save cannot establish the current staged state.
-            if operation != _GEO:
-                self._invalid = True
-        finally:
-            self._pending.pop(request_id, None)
+            self._responses[request_id] = None
+        self._drain()
+
+    def observe_failure(self, request: Any) -> None:
+        request_id = id(request)
+        if request_id in self._pending:
+            self._responses[request_id] = None
+            self._drain()
+
+    def _drain(self) -> None:
+        while self._pending:
+            first = next(iter(self._pending))
+            if first not in self._responses:
+                break
+            request, operation, variables = self._pending.pop(first)
+            data = self._responses.pop(first)
+            self._arrived.discard(first)
+            try:
+                if data is None:
+                    raise ValueError("Ashby response was unavailable")
+                if operation == _POSTING:
+                    self._bind_posting(variables, data["jobPosting"])
+                    self._frame = request.frame
+                elif operation == _GEO:
+                    self._bind_geo(variables, data["result"])
+                elif operation == _UPLOAD:
+                    self._bind_upload(variables, data["fileUploadHandle"])
+                else:
+                    self._stage(operation, variables, data)
+            except Exception:
+                # A rejected or unreadable save cannot establish the current staged state.
+                if operation != _GEO:
+                    self._invalid = True
 
     @staticmethod
     def _response_data(response: Any) -> Mapping[str, Any]:
@@ -338,12 +388,21 @@ class AshbySubmissionEvidence:
                 and isinstance(actual["providerLocationId"], str)
                 and actual["text"] == display and self._locations.get(display) == {actual["providerLocationId"]})
 
+    @property
+    def awaiting_readback(self) -> bool:
+        return not self._invalid and any(operation != _GEO for _, operation, _ in self._pending.values())
+
+    def matches_fields(self, fields: tuple[Mapping[str, Any], ...]) -> bool:
+        return (not self._invalid and not self.awaiting_readback and bool(self._forms) and bool(fields)
+                and all(self._form_matches(field, fields) for field in fields))
+
     def matches(self, request: Any, fields: tuple[Mapping[str, Any], ...]) -> bool:
         """Check the browser's finalize request against the observed form, without sending it."""
-        pending_write = any(operation != _GEO for _, operation, _ in self._pending.values())
-        if self._invalid or pending_write or not self._forms or self._accepted is not None or not fields:
+        if self._accepted is not None:
             return False
         try:
+            if not self.matches_fields(fields):
+                return False
             operation, variables = self._operation(request) or ("", {})
             form, *surveys = self._forms
             expected: dict[str, Any] = {"jobPostingId": self.binding.posting_id}
@@ -362,8 +421,7 @@ class AshbySubmissionEvidence:
                     or any(key not in variables or not _same_value(variables[key], value)
                            for key, value in expected.items())
                     or variables.get("applicationRequestId") is not None
-                    or not isinstance(variables.get("recaptchaToken"), str) or not variables["recaptchaToken"]
-                    or not all(self._form_matches(field, fields) for field in fields)):
+                    or not isinstance(variables.get("recaptchaToken"), str) or not variables["recaptchaToken"]):
                 return False
             self._accepted = request
             return True

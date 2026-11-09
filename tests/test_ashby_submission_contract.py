@@ -20,6 +20,9 @@ _MULTIPLE = "ApiSubmitMultipleFormsAction"
 
 def _request(operation, root, variables, *, tenant=TENANT, frame_url=URL):
     keyword = "query" if operation in {"ApiJobPosting", "ApiAutocompleteGeoLocation"} else "mutation"
+    variables = {"organizationHostedJobsPageName": tenant, **variables} if tenant else variables
+    declaration = ', '.join(f'${key}: String' for key in variables)
+    bindings = ', '.join(f'{key}: ${key}' for key in variables)
     return SimpleNamespace(
         url=f"https://jobs.ashbyhq.com/api/non-user-graphql?op={operation}",
         method="POST",
@@ -27,8 +30,8 @@ def _request(operation, root, variables, *, tenant=TENANT, frame_url=URL):
         headers={"content-type": "application/json"},
         post_data=json.dumps({
             "operationName": operation,
-            "query": f"{keyword} {operation}($example: String!) {{ {root}(example: $example) {{ __typename }} }}",
-            "variables": {"organizationHostedJobsPageName": tenant, **variables} if tenant else variables,
+            "query": f"{keyword} {operation}({declaration}) {{ {root}({bindings}) {{ __typename }} }}",
+            "variables": variables,
         }),
     )
 
@@ -100,6 +103,20 @@ def test_final_requires_exact_posting_and_active_render(changed):
     assert not evidence.matches(_final(**changed), (NAME,))
 
 
+@pytest.mark.parametrize('tamper', ['rebind', 'second_mutation'])
+def test_final_cannot_rebind_approved_variables_or_include_another_mutation(tamper):
+    evidence = _initialized()
+    _send(evidence, _name_save(), 'setFormValue', _form(name=NAME['value']))
+    request = _final()
+    body = json.loads(request.post_data)
+    if tamper == 'rebind':
+        body['query'] = body['query'].replace('jobPostingId: $jobPostingId', 'jobPostingId: $formRenderIdentifier')
+    else:
+        body['query'] = body['query'][:-1] + ' second: submitSingleApplicationFormAction { __typename } }'
+    request.post_data = json.dumps(body)
+    assert not evidence.matches(request, (NAME,))
+
+
 def test_in_flight_failed_and_overlapping_saves_cannot_use_old_readback():
     evidence = _initialized()
     _send(evidence, _name_save(), "setFormValue", _form(name=NAME["value"]))
@@ -112,6 +129,24 @@ def test_in_flight_failed_and_overlapping_saves_cannot_use_old_readback():
     evidence = _initialized()
     _send(evidence, _name_save(), "setFormValue", _form(name="Other"))
     assert not evidence.matches(_final(), (NAME,))
+
+
+def test_readback_reentrancy_commits_the_posting_before_its_save():
+    evidence = AshbySubmissionEvidence(resolve_platform(URL))
+    posting = _request('ApiJobPosting', 'jobPosting', {'jobPostingId': POSTING})
+    save = _name_save()
+    evidence.observe_request(posting)
+    response = _response(posting, 'jobPosting', {'id': POSTING, 'applicationForm': _form(), 'surveyForms': []})
+    body = response.json()
+
+    def read():
+        _send(evidence, save, 'setFormValue', _form(name=NAME['value']))
+        assert not evidence.matches_fields((NAME,))
+        return body
+
+    response.json = read
+    evidence.observe(response)
+    assert evidence.matches_fields((NAME,))
 
 
 def test_file_requires_exact_staged_path_handle_and_returned_filename():

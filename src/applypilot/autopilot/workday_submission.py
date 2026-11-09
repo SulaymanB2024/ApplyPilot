@@ -74,6 +74,15 @@ class WorkdaySubmissionEvidence:
             self.responses[request_id] = body
         except Exception:
             self.responses[request_id] = None
+        self._drain()
+
+    def observe_failure(self, request):
+        request_id = id(request)
+        if request_id in self.pending:
+            self.responses[request_id] = None
+            self._drain()
+
+    def _drain(self):
         # Playwright dispatches other events while reading a response body.
         # Apply observations in request order, with no draft or stage released
         # until its predecessor's readback has settled.
@@ -128,6 +137,10 @@ class WorkdaySubmissionEvidence:
         if self.invalid or not self.draft or self.pending or not self.sections or not fields:
             return False
         return all(self._matches_field(field) for field in fields)
+
+    @property
+    def awaiting_readback(self):
+        return bool(self.pending and not self.invalid)
 
     def _matches_field(self, field):
         ids = {_key(identifier) for identifier in field['ids']}

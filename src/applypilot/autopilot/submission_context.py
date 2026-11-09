@@ -44,6 +44,7 @@ def watch_application(page: Any, url: str, *, staged: bool = True) -> PlatformMa
         return binding
     page.on('request', evidence.observe_request)
     page.on('response', evidence.observe)
+    page.on('requestfailed', evidence.observe_failure)
     _STAGED[page] = evidence
     return binding
 
