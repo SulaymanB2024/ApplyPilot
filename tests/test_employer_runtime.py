@@ -358,7 +358,7 @@ def test_retired_feed_stays_off_without_losing_direct_ats_or_durable_inbox(tmp_p
 
 def test_default_install_keeps_retired_feed_disabled(tmp_path, monkeypatch):
     _configure(tmp_path, monkeypatch)
-    assert runtime._source_settings() == {"idl_export_url": None, "direct_ats": True, "revisit_hours": 24}
+    assert runtime._source_settings() == {"idl_export_url": None, "direct_ats": True, "revisit_hours": 24, "simplify": False}
 
 
 def test_retirement_does_not_enable_another_disabled_source(tmp_path, monkeypatch):

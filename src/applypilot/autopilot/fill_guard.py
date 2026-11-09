@@ -26,10 +26,19 @@ _ACCOUNT_REQUESTS: WeakKeyDictionary[Any, dict[str, Any]] = WeakKeyDictionary()
 _GUARD = r"""
 (() => {
   if (window.__applypilotFillGuard) return true;
-  const state = {blocked: 0, allowed: false, account: null};
+  const state = {blocked: 0, allowed: null, account: null};
   Object.defineProperty(window, '__applypilotFillGuard', {value: state, configurable: false, writable: false});
   const nativeSubmit = HTMLFormElement.prototype.submit;
   const nativeRequest = HTMLFormElement.prototype.requestSubmit;
+  const applicationAllowed = (form, submitter, consume) => {
+    const permit = state.allowed;
+    if (!permit || permit.remaining !== 1 || form !== permit.form || submitter !== permit.control ||
+        !form.isConnected || !submitter.isConnected || submitter.form !== form ||
+        (form.target && form.target !== '_self') ||
+        ['formaction','formmethod','formtarget'].some(name=>submitter.hasAttribute(name))) return false;
+    if (consume) permit.remaining = 0;
+    return true;
+  };
   const accountAllowed = (form, consume, submitter = null) => {
     const permit = state.account;
     if (!permit || permit.remaining !== 1 || form !== permit.form || !form.isConnected) return false;
@@ -44,13 +53,14 @@ _GUARD = r"""
     return true;
   };
   HTMLFormElement.prototype.submit = function () {
-    if (state.allowed || accountAllowed(this, true)) return nativeSubmit.call(this);
+    if (accountAllowed(this, true)) return nativeSubmit.call(this);
     state.blocked += 1;
   };
   if (nativeRequest) {
     HTMLFormElement.prototype.requestSubmit = function (...values) {
       // requestSubmit emits a submit event; consume its one permission there.
-      if (state.allowed || accountAllowed(this, false, values[0])) return nativeRequest.apply(this, values);
+      if (applicationAllowed(this, values[0], false) || accountAllowed(this, false, values[0]))
+        return nativeRequest.apply(this, values);
       state.blocked += 1;
     };
   }
@@ -58,7 +68,8 @@ _GUARD = r"""
   const denySubmit = event => {
     if (handled.has(event)) return;
     handled.add(event);
-    if (state.allowed || accountAllowed(event.target, true, event.submitter)) return;
+    if (applicationAllowed(event.target, event.submitter, true) ||
+        accountAllowed(event.target, true, event.submitter)) return;
     state.blocked += 1;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -117,9 +128,17 @@ def blocked_attempts(page: Any) -> int | None:
     return total
 
 
-def allow(frame: Any) -> None:
-    """Let the submit gate's own click through in this frame only."""
-    frame.evaluate("() => { window.__applypilotFillGuard.allowed = true; }")
+def allow(frame: Any, *, form: Any, control: Any) -> None:
+    """Arm the exact native form and submitter for one submit event."""
+    permitted = frame.evaluate("""([form, control]) => {
+        const guard=window.__applypilotFillGuard;
+        if (!guard || guard.allowed || guard.account || !form.isConnected || !control.isConnected ||
+            control.form !== form) return false;
+        guard.allowed = {form, control, remaining: 1};
+        return true;
+    }""", [form, control])
+    if not permitted:
+        raise ValueError("native application changed before submit")
 
 
 def _account_target(url: str) -> tuple[str, str]:

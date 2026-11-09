@@ -16,16 +16,30 @@ _SURFACE = r"""() => {
   const visible = el => Boolean(el && !el.closest('[hidden],[aria-hidden="true"],[inert]') &&
     el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
   const text = el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
-  const headings = [...document.querySelectorAll('h1,h2,h3,[role="heading"],[role="status"]')]
-    .filter(visible).map(text);
-  const buttons = [...document.querySelectorAll('button,input[type="submit"],[role="button"]')].filter(visible);
+  const roots = [document];
+  for (let i = 0; i < roots.length; i++) {
+    for (const el of roots[i].querySelectorAll('*')) if (el.shadowRoot) roots.push(el.shadowRoot);
+  }
+  const query = selector => roots.flatMap(root => [...root.querySelectorAll(selector)]).filter(visible);
+  const headings = query('h1,h2,h3,[role="heading"],[role="status"]').map(text);
+  const buttons = query('button,input[type="submit"],[role="button"]');
+  const name = el => text(el) || el.value || el.getAttribute('aria-label') || '';
+  const submit = buttons.filter(el => /^(?:submit(?: application)?|send application)$/i.test(name(el)));
+  const owned = el => {
+    for (let node = el; node; node = node.parentElement || node.getRootNode().host) {
+      if (node.matches('form,[role="form"],[data-application-form]')) return true;
+    }
+    return false;
+  };
   return {
     account_home: headings.some(value => /^(?:candidate home|candidate profile|my applications)$/i.test(value)),
     confirmation: headings.some(value => /^(?:thank you for (?:applying|your application)|application (?:submitted|received)|we (?:have )?received your application|your application (?:has been |was )?(?:submitted|received))(?:[.!]|$)/i.test(value)),
-    review: headings.some(value => /^review(?: (?:your )?application)?(?:[.!:]|$)/i.test(value)),
-    submit: buttons.some(el => /^(?:submit(?: application)?|send application|apply now)$/i.test(text(el) || el.value || '')),
-    overview: [...document.querySelectorAll('[role="tab"][aria-selected="true"]')]
-      .some(el => visible(el) && /^(?:overview|job details|job description)$/i.test(text(el))),
+    review: headings.some(value => /^review(?: (?:your )?application| and submit)?(?:[.!:]|$)/i.test(value)),
+    submit: submit.length === 1,
+    terminal_submit: submit.length === 1 && submit[0].type === 'submit' && owned(submit[0]) &&
+      !buttons.some(el => /^(?:next|continue|save and continue)$/i.test(name(el))),
+    overview: query('[role="tab"][aria-selected="true"]')
+      .some(el => /^(?:overview|job details|job description)$/i.test(text(el))),
   };
 }"""
 
@@ -87,10 +101,12 @@ class ApplicationNavigation:
         self._job_invalid = urlsplit(job_url).scheme == "https" and not https_origin(job_url)
         self.initial_url = urldefrag(str(page.url))[0]
         self._steps: set[str] = set()
+        self._advanced = False
         self._frame_urls: dict[int, str] = {}
         self._embedded_identity: tuple[str, ...] | None = None
 
-    def surface(self, fields: Iterable[Any] = (), *, account_gate: Any = None) -> str:
+    def surface(self, fields: Iterable[Any] = (), *, account_gate: Any = None,
+                allow_submit_only: bool = False) -> str:
         """Describe observed workflow state without granting submission authority."""
         if account_gate is not None:
             return "account"
@@ -112,6 +128,10 @@ class ApplicationNavigation:
         if not observed and any(snapshot.get("confirmation") for snapshot in snapshots):
             return "confirmation"
         if any(snapshot.get("review") and snapshot.get("submit") for snapshot in snapshots):
+            return "review"
+        if (not observed and allow_submit_only and self._advanced and self.match is not None
+                and sum(bool(snapshot.get("submit")) for snapshot in snapshots) == 1
+                and any(snapshot.get("terminal_submit") for snapshot in snapshots)):
             return "review"
         if observed:
             return "application"
@@ -239,7 +259,9 @@ class ApplicationNavigation:
             return False, None
         if not engine._await_page_change(before, engine.settings.page_change_timeout_ms):
             return False, "navigation_did_not_change_the_observed_page"
-        return True, self.check()
+        problem = self.check()
+        self._advanced = problem is None
+        return True, problem
 
     @staticmethod
     def _origin(url: str) -> tuple[str, str]:

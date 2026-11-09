@@ -20,6 +20,7 @@ from applypilot.aggregation.inbox import TrustedInbox
 from applypilot.aggregation.models import AggregationRequest, RawJob, SourceKind
 from applypilot.aggregation.sources.direct_ats import DirectATSSource
 from applypilot.aggregation.sources.idl_postings import fetch_postings
+from applypilot.aggregation.sources.simplify import FEEDS, SimplifyRelease, fetch_simplify_feeds, qualified_posting
 from applypilot.aggregation.store import AggregationStore
 from applypilot.answers import AnswerBank
 from applypilot.answers.response_policy import load_response_policy
@@ -43,12 +44,15 @@ def _source_settings() -> dict[str, Any]:
         value = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         value = {}
-    if not isinstance(value, dict) or set(value) - {"idl_export_url", "direct_ats", "revisit_hours"}:
+    if not isinstance(value, dict) or set(value) - {"idl_export_url", "direct_ats", "revisit_hours", "simplify"}:
         raise ValueError("autopilot-sources.json has unsupported fields")
+    if not isinstance(value.get("simplify", False), bool):
+        raise ValueError("autopilot-sources.json simplify must be a boolean")
     # Sulayman retired IDL on Nov 4. Preserve old configuration and importer
     # support, but a legacy URL must not restart automatic collection.
     return {"idl_export_url": None,
-            "direct_ats": value.get("direct_ats", True), "revisit_hours": value.get("revisit_hours", 24)}
+            "direct_ats": value.get("direct_ats", True), "revisit_hours": value.get("revisit_hours", 24),
+            "simplify": value.get("simplify", False)}
 
 
 async def _direct_jobs(terms: tuple[str, ...]) -> tuple[list[RawJob], list[dict[str, str]]]:
@@ -63,7 +67,10 @@ def _discover(terms: tuple[str, ...] = ()) -> DiscoveryBatch:
     report: dict[str, dict[str, Any]] = {
         "internshipdeadlines": {"fetched": 0, "new": 0, "already_in_inbox": 0, "filtered_by_criteria_or_country": 0, "skipped_as_seen": 0, "queued": 0},
         "direct_ats": {"fetched": 0, "new": 0, "already_in_inbox": 0, "filtered_by_criteria_or_country": 0, "skipped_as_seen": 0, "queued": 0},
+        "simplify": {"fetched": 0, "new": 0, "already_in_inbox": 0, "filtered_by_criteria_or_country": 0,
+                     "skipped_as_seen": 0, "queued": 0},
     }
+    current_simplify: dict[tuple[str, str, str], str] = {}
     settings = _source_settings()
     config.AGGREGATION_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with closing(AggregationStore(config.AGGREGATION_DB_PATH, run_dir=config.AGGREGATION_RUN_DIR)) as store:
@@ -95,27 +102,78 @@ def _discover(terms: tuple[str, ...] = ()) -> DiscoveryBatch:
                 stats["new"] = stats["fetched"] - stats["already_in_inbox"]
                 digest = _direct_content_digest(jobs)
                 inbox.save(jobs, source=SourceKind.DIRECT_ATS, import_key=digest, content_sha256=digest)
+                existing.update(job.application_url or job.official_url for job in jobs)
                 if errors:
                     stats["error"] = f"{len(errors)} board fetch error(s)"
             except Exception as exc:
                 report["direct_ats"]["error"] = type(exc).__name__
+        stats = report["simplify"]
+        if settings.get("simplify") is True:
+            seen = {match.identity for url in existing if (match := qualified_posting(url))}
+            try:
+                releases = asyncio.run(fetch_simplify_feeds())
+            except Exception as exc:
+                releases = {}
+                stats["error"] = type(exc).__name__
+            for feed in FEEDS:
+                release = releases.get(feed)
+                if not isinstance(release, SimplifyRelease):
+                    if release is not None:
+                        stats[f"{feed}_error"] = type(release).__name__
+                    continue
+                try:
+                    inbox.save(release.jobs, source=SourceKind.SIMPLIFY,
+                               import_key=f"{feed}:{release.content_sha256}", content_sha256=release.content_sha256)
+                except Exception as exc:
+                    stats[f"{feed}_error"] = type(exc).__name__
+                    continue
+                identities = {match.identity for job in release.jobs if (match := qualified_posting(job.application_url))}
+                fetched_at = release.fetched_at.isoformat()
+                current_simplify.update(dict.fromkeys(identities, fetched_at))
+                stats[f"{feed}_fetched_at"] = fetched_at
+                stats["fetched"] += len(identities)
+                stats["already_in_inbox"] += len(identities & seen)
+                stats["new"] += len(identities - seen)
+                seen.update(identities)
+        else:
+            stats["disabled"] = True
         try:
             rows = inbox.view()["jobs"]
         except (KeyError, ValueError):
             rows = []
-    postings = [Posting(
-        job_id=str(row.get("posting_id") or row.get("canonical_key")), employer=str(row.get("company") or ""),
-        role=str(row.get("title") or ""), url=str(row.get("application_url") or row.get("official_url") or ""),
-        deadline=(row.get("deadline") or {}).get("value") if isinstance(row.get("deadline"), dict) else None,
-        metadata={**row, "discovery_source": _row_source(row)},
-    ) for row in rows if row.get("actionable", True)]
+    postings = []
+    for row in rows:
+        if not row.get("actionable", True):
+            continue
+        url = str(row.get("application_url") or row.get("official_url") or "")
+        source = _row_source(row)
+        metadata = {**row, "discovery_source": source}
+        if source == SourceKind.SIMPLIFY.value:
+            match = qualified_posting(url)
+            fetched_at = current_simplify.get(match.identity) if match else None
+            observations = row.get("observations") or []
+            if not fetched_at and all(item.get("source") == SourceKind.SIMPLIFY.value for item in observations):
+                # Preserve historical inbox records but queue Simplify-only jobs
+                # only if an enabled feed just listed them as open and visible.
+                continue
+            if fetched_at:
+                metadata["simplify_fetched_at"] = fetched_at
+        postings.append(Posting(
+            job_id=str(row.get("posting_id") or row.get("canonical_key")), employer=str(row.get("company") or ""),
+            role=str(row.get("title") or ""), url=url,
+            deadline=(row.get("deadline") or {}).get("value") if isinstance(row.get("deadline"), dict) else None,
+            metadata=metadata,
+        ))
     return DiscoveryBatch(postings, report)
 
 
 def _row_source(row: dict[str, Any]) -> str:
     observations = row.get("observations") or []
     values = {str(item.get("source")) for item in observations}
-    return "internshipdeadlines" if SourceKind.INTERNSHIPDEADLINES.value in values else "direct_ats"
+    for source in (SourceKind.INTERNSHIPDEADLINES, SourceKind.DIRECT_ATS, SourceKind.SIMPLIFY):
+        if source.value in values:
+            return source.value
+    return SourceKind.DIRECT_ATS.value
 
 
 def _direct_content_digest(jobs: list[RawJob]) -> str:
@@ -130,7 +188,8 @@ def _browser(storage_state: str | dict | None = None) -> Iterator[Any]:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, args=["--use-mock-keychain", "--password-store=basic"])
-        context = browser.new_context(**({"storage_state": storage_state} if storage_state is not None else {}))
+        context = browser.new_context(service_workers="block",
+                                      **({"storage_state": storage_state} if storage_state is not None else {}))
         page = context.new_page()
         try:
             yield page

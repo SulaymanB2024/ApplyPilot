@@ -438,7 +438,10 @@ class AtsAdapter:
             if gate:
                 engine.discovery_errors.append(self.describe_gate(engine.page.url, gate).message)
                 break
-            reason = navigation.enter_step(engine.discover())
+            fields = engine.discover()
+            if not fields and navigation.surface(allow_submit_only=True) == "review":
+                break
+            reason = navigation.enter_step(fields)
             if reason:
                 engine.discovery_errors.append(reason)
                 break

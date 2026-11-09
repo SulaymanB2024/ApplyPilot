@@ -555,10 +555,18 @@ def _payload_reason(page: Any, frame: Any, form: Any, ready: list[Mapping[str, A
 def _body_text(page: Any) -> str:
     text = page.locator("body").inner_text()
     try:
-        shadows = page.evaluate("""() => { const text=[]; const walk=root=>{
-          for(const el of root.querySelectorAll('*')) if(el.shadowRoot) {
-            text.push(el.shadowRoot.textContent || ''); walk(el.shadowRoot);
-          }}; walk(document); return text.join('\\n'); }""")
+        shadows = page.evaluate("""() => {
+          const text=[];
+          const visible=el=>el.getClientRects().length && getComputedStyle(el).visibility==='visible' &&
+            !el.closest('[hidden],[aria-hidden="true"]');
+          const walk=root=>{
+            for(const el of root.querySelectorAll('*')) if(el.shadowRoot && visible(el)) {
+              for(const child of el.shadowRoot.children) if(visible(child) && typeof child.innerText==='string')
+                text.push(child.innerText);
+              walk(el.shadowRoot);
+            }
+          }; walk(document); return text.join('\\n');
+        }""")
         return text + '\n' + shadows if isinstance(shadows, str) else text
     except Exception:
         return text
@@ -603,7 +611,7 @@ def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: A
             return mismatch
         # Lever's hosted apply page uses h2 for the role and h4 for form sections.
         selector = "h2" if bound and bound.platform_id == "lever" else "h1"
-        observed = form.evaluate(_LIVE_ROLE, selector, timeout=1500)
+        observed = form.evaluate(_LIVE_ROLE, selector)
         if (not observed or canonical_posting_url(observed["url"]) != frame_url
                 or canonical_posting_url(frame.url) != frame_url):
             return mismatch
@@ -642,18 +650,21 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     frame, control, _text = found
     # Every written control must sit in this same form, in this same frame.
     ready = [field for field in (output.get("plan") or {}).get("fields", ()) if field.get("state") == "ready"]
-    context = bind_context(frame, control, job, ready)
-    if context is None:
-        return SubmissionResult("waiting", "submit_control_outside_application")
-    form = context.root
-    if _MESSAGE.search(form.inner_text()):
-        return SubmissionResult("waiting", "messaging_form")
     selectors = [str(field.get("selector", "")) for field in ready]
     frame_url = _canonical_url(getattr(frame, "url", ""))
     if (any(_canonical_url(field.get("frame_url", "")) != frame_url for field in ready)
             or any(not selector for selector in selectors)):
         return SubmissionResult("waiting", "submit_control_outside_application")
     try:
+        if frame.evaluate("(selectors) => {" + DEEP_QUERY +
+                          "return selectors.some(selector => query(selector).length > 1);}", selectors):
+            return SubmissionResult("waiting", "payload_mismatch")
+        context = bind_context(frame, control, job, ready)
+        if context is None:
+            return SubmissionResult("waiting", "submit_control_outside_application")
+        form = context.root
+        if _MESSAGE.search(form.inner_text()):
+            return SubmissionResult("waiting", "messaging_form")
         if not form.evaluate(_CONTAINS, selectors):
             return SubmissionResult("waiting", "submit_control_outside_application")
     except Exception:
@@ -675,22 +686,27 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
                    unconfirmed_submission_policy=_value(settings, "unconfirmed_submission_policy", "stop"))
     if hold := finite_submit_hold():
         return SubmissionResult("waiting", hold)
-    fill_guard.allow(frame)
-    if hold := finite_submit_hold():
-        return SubmissionResult("waiting", hold)
     transport = SubmissionRequestGuard(page, context) if context.binding else None
     # From here ApplyPilot only looks. A challenge shown after the click is
     # never touched and the click is never repeated; a confirmation that
     # still appears within the wait is the receipt.
     challenge, match, confirmed_url = False, None, None
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 20
     with transport if transport is not None else nullcontext():
-        control.click()
+        if hold := finite_submit_hold():
+            return SubmissionResult("waiting", hold)
+        if context.native_form:
+            fill_guard.allow(frame, form=context.root, control=context.control)
+        if hold := finite_submit_hold():
+            return SubmissionResult("waiting", hold)
+        context.control.click()
         while True:
-            challenge = challenge or challenge_shown(page, fail_closed=False)
+            if not challenge and challenge_shown(page, fail_closed=False):
+                challenge = True
+                deadline = min(deadline, time.monotonic() + 2.5)
             match, confirmed_url = _confirmation(page, before_url, before_text)
             confirmed = bool(match or confirmed_url) and (transport is None or transport.released == 1)
-            if (confirmed or challenge or time.monotonic() >= deadline
+            if (confirmed or time.monotonic() >= deadline
                     or (transport is not None and transport.blocked)):
                 break
             page.wait_for_timeout(250)

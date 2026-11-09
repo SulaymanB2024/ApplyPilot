@@ -8,7 +8,10 @@
 - Implement provider-bound submission containers/request validation, navigation/location recovery, account administration and confirmation handling.
 - New uncertain attempts quarantine without retry and let other employers continue; legacy settings default to stop. Unexpected submits while filling retain the emergency stop.
 - Preserve private profile, answers, documents and attempt/no-retry history; skip optional questions; keep auto-submit enabled/unlimited. No solver or new schedule.
-- In progress: root owns submission/lifecycle; helpers own accounts and navigation/location. Qualification, installation and live acceptance remain pending; allocating phases use the storage runner.
+- First [Cloud run](https://chatgpt.com/codex/tasks/task_e_6af16e4aa074833399ac264410f81b59) on `0614f8e`: 410 passed, 14 failed; focused autofill 18 passed. Failures: role/binding evaluation (9), ambiguous payload reason (1), challenge confirmation timing (1), account fixture (2), SmartRecruiters terminal review (1). Latest source addresses these and still needs native verification.
+- Latest guarded local run: 120 passed across submission context/quarantine, account admin/model mailbox, employer navigation/runtime and Simplify source. No production installation or live submission in this lane.
+- Normal discovery now supports the two fixed Simplify feeds with `autopilot-sources.json` `"simplify": true` (default off). Model Gmail worker reached a different connected account than the saved application address. Sulayman is handling connection identity; keep the saved address, select the model backend on release, and retain identity checks.
+- Next: rerun affected native Cloud cases, verify provider request schemas on current public source, then qualify and install through publisher181. CLEAR emits JSON `job_application` to its exact Greenhouse board route, with `answers_attributes`, `resume_url_filename` and location fields. Complete transport mapping and test that an unhydrated GET form cannot send applicant values.
 
 Sulayman, Nov 3 2026, typed in the keyer session: "So move everything for ApplyPilot into the codex applypilot. Make
 sure you have knowledge files explaining whatever is needed. Codex is taking over".

@@ -51,7 +51,8 @@ class TrustedInbox:
     def _save(self, jobs: Iterable[RawJob], *, source: SourceKind, import_key: str,
              content_sha256: str, sequence: int = 0) -> dict[str, Any]:
         """Commit the complete validated batch before publishing an immutable view."""
-        if source not in {SourceKind.INTERNSHIPDEADLINES, SourceKind.REVIEWED_CAPTURE, SourceKind.DIRECT_ATS}:
+        if source not in {SourceKind.INTERNSHIPDEADLINES, SourceKind.REVIEWED_CAPTURE, SourceKind.DIRECT_ATS,
+                          SourceKind.SIMPLIFY}:
             raise ValueError("inbox accepts only qualified releases and reviewed captures")
         observations = tuple(normalize_job(job) for job in jobs)
         if len(observations) > 5000 or any(row.source is not source for row in observations):
@@ -63,6 +64,17 @@ class TrustedInbox:
                 first_party = any(host == suffix or host.endswith("." + suffix) for suffix in allowed)
                 if row.metadata.get("ats_public_board_api") is not True or not first_party:
                     raise ValueError("direct ATS inbox rows require a recognized first-party public board API")
+        from applypilot.aggregation.sources.simplify import FEEDS, qualified_posting
+
+        if source is SourceKind.SIMPLIFY:
+            for row in observations:
+                feed = str(row.metadata.get("simplify_feed") or "")
+                match = qualified_posting(row.application_url)
+                if (not match or not match.same_application(row.official_url) or FEEDS.get(feed) != row.discovery_url
+                        or not row.source_job_id.startswith(feed + ":")
+                        or row.metadata.get("simplify_feed_sha256") != content_sha256
+                        or row.metadata.get("simplify_fetched_at") != row.observed_at):
+                    raise ValueError("Simplify inbox rows require fixed-feed provenance and a known requisition")
         token = hashlib.sha256(f"{source.value}:{import_key}".encode()).hexdigest()
         existing = self.store.connection.execute("SELECT * FROM inbox_imports WHERE import_key=?", (token,)).fetchone()
         if existing and existing["content_sha256"] != content_sha256:
@@ -81,23 +93,37 @@ class TrustedInbox:
             self.store.connection.execute("""INSERT OR IGNORE INTO aggregation_sources
                 (run_id,source_id,source_kind,status,started_at) VALUES(?,?,?,'running',?)""",
                 (INBOX_RUN, source_id, source.value, at))
+            prior_by_id = {}
+            prior_by_platform = {}
+            def index(row: dict[str, Any]) -> None:
+                if identity := row["metadata"].get("posting_id"):
+                    prior_by_id.setdefault(identity, row)
+                if source is SourceKind.SIMPLIFY or row["source"] == SourceKind.SIMPLIFY.value:
+                    if match := qualified_posting(row["application_url"]):
+                        prior_by_platform.setdefault(match.identity, row)
+
+            for saved in self.store.connection.execute(
+                "SELECT payload_json FROM job_observations WHERE run_id=? ORDER BY observation_id", (INBOX_RUN,),
+            ):
+                index(json.loads(saved["payload_json"]))
             for observation in observations:
                 # Keep the legacy URL grouping keys while joining equivalent
                 # shared identities (for example an explicit default HTTPS port).
                 identity = observation.metadata.get("posting_id")
-                if identity:
-                    for prior in self.store.connection.execute(
-                        "SELECT canonical_key,payload_json FROM job_observations WHERE run_id=? ORDER BY observation_id", (INBOX_RUN,),
-                    ).fetchall():
-                        old = json.loads(prior["payload_json"])
-                        if old["metadata"].get("posting_id") != identity:
-                            continue
-                        root = self.store._resolved_key(INBOX_RUN, prior["canonical_key"])
-                        current = self.store._resolved_key(INBOX_RUN, observation.canonical_key)
-                        if current != root:
-                            self.store.connection.execute("INSERT INTO canonical_key_aliases VALUES(?,?,?,'shared_posting_identity',?)",
-                                                          (INBOX_RUN, current, root, at))
-                        break
+                old = prior_by_id.get(identity)
+                if old is None and prior_by_platform and (match := qualified_posting(observation.application_url)):
+                    old = prior_by_platform.get(match.identity)
+                if old is not None:
+                    root = self.store._resolved_key(INBOX_RUN, old["canonical_key"])
+                    current = self.store._resolved_key(INBOX_RUN, observation.canonical_key)
+                    if current != root:
+                        self.store.connection.execute("INSERT INTO canonical_key_aliases VALUES(?,?,?,'shared_posting_identity',?)",
+                                                      (INBOX_RUN, current, root, at))
+                    if source is SourceKind.SIMPLIFY or old["source"] == SourceKind.SIMPLIFY.value:
+                        anchor = old["metadata"].get("posting_identity_anchor") or json.dumps({
+                            "employer": old["company"], "role": old["title"], "canonical_url": old["official_url"],
+                            "requisition_id": old["metadata"].get("requisition_id") or ""}, sort_keys=True)
+                        observation = replace(observation, metadata={**observation.metadata, "posting_identity_anchor": anchor})
                 if source is SourceKind.INTERNSHIPDEADLINES:
                     public_id = str(observation.metadata["producer_posting_id"])
                     aliases = {public_id, *json.loads(str(observation.metadata.get("producer_aliases") or "[]"))}
@@ -128,10 +154,15 @@ class TrustedInbox:
                             "requisition_id": old_req or ""}, sort_keys=True)
                         observation = replace(observation, metadata={**observation.metadata, "posting_identity_anchor": anchor})
                         break
+                payload = asdict(observation)
+                refresh = (""" ON CONFLICT(run_id,source,source_job_id,canonical_key) DO UPDATE SET
+                    source_id=excluded.source_id,payload_json=excluded.payload_json,observed_at=excluded.observed_at
+                    WHERE excluded.observed_at > job_observations.observed_at""" if source is SourceKind.SIMPLIFY else "")
                 self.store.connection.execute("""INSERT OR IGNORE INTO job_observations
                     (run_id,canonical_key,source,source_job_id,source_id,payload_json,observed_at)
-                    VALUES(?,?,?,?,?,?,?)""", (INBOX_RUN, observation.canonical_key, source.value,
-                    observation.source_job_id, source_id, json.dumps(asdict(observation), sort_keys=True), observation.observed_at))
+                    VALUES(?,?,?,?,?,?,?)""" + refresh, (INBOX_RUN, observation.canonical_key, source.value,
+                    observation.source_job_id, source_id, json.dumps(payload, sort_keys=True), observation.observed_at))
+                index(payload)
             self.store.connection.execute("""UPDATE aggregation_sources SET status='complete',observed_count=?,completed_at=?
                 WHERE run_id=? AND source_id=?""", (len(observations), at, INBOX_RUN, source_id))
             self.store.connection.execute("UPDATE aggregation_runs SET status='complete' WHERE run_id=?", (INBOX_RUN,))

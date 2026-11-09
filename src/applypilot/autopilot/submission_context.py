@@ -85,12 +85,16 @@ class SubmissionContext:
     binding: PlatformMatch | None
     fields: tuple[Mapping[str, Any], ...]
     frame: Any
+    control: Any
 
 
 def bind_context(frame: Any, control: Any, job: Any, ready: list[Mapping[str, Any]]) -> SubmissionContext | None:
     binding = resolve_platform(job.get('url', '') if isinstance(job, Mapping) else getattr(job, 'url', ''))
     platform = binding.platform_id if binding and binding.same_application(frame.url) else ''
-    handle = control.evaluate_handle(_ROOT, {'platform': platform, 'selectors': [f['selector'] for f in ready]})
+    button = control.element_handle(timeout=1500)
+    if button is None:
+        return None
+    handle = button.evaluate_handle(_ROOT, {'platform': platform, 'selectors': [f['selector'] for f in ready]})
     root = handle.as_element()
     if root is None:
         handle.dispose()
@@ -111,7 +115,7 @@ def bind_context(frame: Any, control: Any, job: Any, ready: list[Mapping[str, An
     if not isinstance(descriptors, list) or any(not isinstance(f, dict) or not f.get('ids') for f in descriptors):
         root.dispose()
         return None
-    return SubmissionContext(root, bool(native), binding, tuple(descriptors), frame)
+    return SubmissionContext(root, bool(native), binding, tuple(descriptors), frame, button)
 
 
 def _key(value: Any) -> str:

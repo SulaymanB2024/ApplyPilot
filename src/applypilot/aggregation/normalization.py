@@ -164,7 +164,10 @@ def merge_observations(observations: Iterable[JobObservation]) -> CanonicalJob:
     ordered = tuple(sorted(observations, key=lambda item: (instant(item.observed_at), int(item.metadata.get("release_sequence") or 0), item.source.value)))
     if not ordered or len({item.canonical_key for item in ordered}) != 1:
         raise ValueError("merge requires observations for one canonical key")
-    freshest = ordered[-1]
+    # A board listing can supply discovery, but an existing first-party or
+    # explicitly reviewed record supplies the canonical presentation.
+    preferred = tuple(item for item in ordered if item.source is not SourceKind.SIMPLIFY) or ordered
+    freshest = preferred[-1]
     advanceable = any(item.advanceable for item in ordered)
     strongest = next(
         (
@@ -180,8 +183,8 @@ def merge_observations(observations: Iterable[JobObservation]) -> CanonicalJob:
     qualification = current_qualification([item.metadata for item in ordered])
     availability_rows = [item for item in ordered if item.metadata.get("availability") in {"open", "closed", "withdrawn"}]
     availability = str(availability_rows[-1].metadata["availability"]) if availability_rows else "unknown"
-    req = next((str(item.metadata["requisition_id"]) for item in reversed(ordered) if item.metadata.get("requisition_id")), "")
-    official = next((item.official_url for item in reversed(ordered) if item.official_url), "")
+    req = next((str(item.metadata["requisition_id"]) for item in reversed(preferred) if item.metadata.get("requisition_id")), "")
+    official = next((item.official_url for item in reversed(preferred) if item.official_url), "")
     if availability in {"closed", "withdrawn"}:
         advanceable, next_action = False, "retain_closed_history"
     elif deadline.expired():
@@ -200,9 +203,9 @@ def merge_observations(observations: Iterable[JobObservation]) -> CanonicalJob:
         title=freshest.title,
         company=freshest.company,
         location=freshest.location,
-        official_url=next((item.official_url for item in reversed(ordered) if item.official_url), ""),
+        official_url=official,
         application_url=next(
-            (item.application_url for item in reversed(ordered) if item.application_url), ""
+            (item.application_url for item in reversed(preferred) if item.application_url), ""
         ),
         description=max((item.description for item in ordered), key=len, default=""),
         salary=next((item.salary for item in reversed(ordered) if item.salary), ""),

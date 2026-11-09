@@ -1257,7 +1257,7 @@ class FormAssistant:
                     blocked = "upload_discovery_requires_review"
                     break
                 gate = detect_account_gate(page, fields)
-                application_state = navigation.surface(fields, account_gate=gate)
+                application_state = navigation.surface(fields, account_gate=gate, allow_submit_only=True)
                 scope_problem = navigation.check(fields, allow_auth=gate is not None and accounts is not None)
                 if scope_problem:
                     blocked = scope_problem

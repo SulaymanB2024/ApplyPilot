@@ -24,6 +24,7 @@ class SourceKind(StrEnum):
     RUNWAY_MANUAL = "runway_manual"
     INTERNSHIPDEADLINES = "internshipdeadlines"
     REVIEWED_CAPTURE = "reviewed_capture"
+    SIMPLIFY = "simplify"
 
 
 class SourceCapability(StrEnum):

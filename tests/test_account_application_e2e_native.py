@@ -157,8 +157,12 @@ class ProviderFixture:
             if request.url == self.verify:
                 assert parse_qs(request.post_data or "").get("verificationCode") == [OTP]
                 self.auth_posts.append("verify")
-                route.fulfill(status=302, headers={"Location": self.home,
-                              "Set-Cookie": "qualification_session=bound; Path=/; Secure; HttpOnly; SameSite=Lax"}, body="")
+                # Use a new browser navigation so the offline route intercepts
+                # the home GET as well as this POST. Playwright skips later hops
+                # of the same HTTP redirect chain.
+                route.fulfill(status=200, headers={"Content-Type": "text/html",
+                              "Set-Cookie": "qualification_session=bound; Path=/; Secure; HttpOnly; SameSite=Lax"},
+                              body="<h1>Verify your email</h1><script>location.replace(%s)</script>" % json.dumps(self.home))
                 return
             job = next((job for job in self.jobs if request.url == self.endpoint(job)), None)
             if job is not None:
@@ -214,6 +218,12 @@ def test_account_mail_application_submit_session_reuse_and_restart_are_composed(
 
     monkeypatch.setattr(runtime, "_browser", offline_browser)
 
+    def diagnostics(summary):
+        return {"account_statuses": [result.account_status for result in summary.jobs],
+                "auth_posts": len(site.auth_posts), "mail_requests": len(site.mail_requests),
+                "job_gets": len(site.job_gets), "application_posts": len(site.application_posts),
+                "unexpected_writes": len(site.unexpected_writes)}
+
     def runner(jobs):
         browsers = runtime.EmployerBrowserFactory(tmp_path, accounts_enabled=True, account_email=lambda: EMAIL)
         accounts = AccountFlow(app_dir=tmp_path, policy_resolver=browsers.account_policy,
@@ -225,14 +235,15 @@ def test_account_mail_application_submit_session_reuse_and_restart_are_composed(
                                tracker=SubmissionTracker(tmp_path), settings=settings, retries=0)
 
     first = runner(site.jobs[:1]).run()
-    assert [(result.status, result.reason) for result in first.jobs] == [("submitted", "confirmation_detected")]
+    assert [(result.status, result.reason) for result in first.jobs] == [
+        ("submitted", "confirmation_detected")], diagnostics(first)
     assert first.jobs[0].verified_fields == 3 and first.jobs[0].receipt_path
     assert site.auth_posts == ["create", "verify"] and len(site.mail_requests) == 1
     assert site.job_gets == [(site.jobs[0].url, False), (site.jobs[0].url, True)]
 
     second = runner(site.jobs).run()
     assert [(result.job_id, result.status, result.reason) for result in second.jobs] == [
-        (site.jobs[1].job_id, "submitted", "confirmation_detected")]
+        (site.jobs[1].job_id, "submitted", "confirmation_detected")], diagnostics(second)
     assert site.restored == [False, True]
     assert site.job_gets == [(site.jobs[0].url, False), (site.jobs[0].url, True), (site.jobs[1].url, True)]
     assert site.auth_posts == ["create", "verify"] and len(site.mail_requests) == 1
