@@ -99,6 +99,13 @@ def test_profile_probe_is_cached_only_in_process_and_wrong_identity_performs_no_
     assert len(probes) == 2 and calls == []
 
 
+def test_wrong_search_identity_rejects_even_a_matching_verification_message():
+    mailbox, calls, _ = _mailbox(ModelMailBatch("other@example.test", (_message(),)))
+    with pytest.raises(RuntimeError, match="mailbox_identity_mismatch"):
+        mailbox.wait_for_verification(_request())
+    assert len(calls) == 1
+
+
 def test_wrong_connector_identity_prevents_account_creation_before_any_auth_write(tmp_path, monkeypatch):
     mailbox, calls, _ = _mailbox(ModelMailBatch("other@example.test", ()), identity="other@example.test")
     writes = []

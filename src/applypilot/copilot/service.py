@@ -1609,6 +1609,12 @@ class FormAssistant:
             if validated is None:
                 blocked = "write_verification_requires_review"
                 break
+            if navigation.match and navigation.match.publication_id and plan is not None:
+                from applypilot.autopilot.submission_context import remember_oneclick_step
+
+                verified = {audit.field.field_id for audit in audits.finish() if id(audit) in validated}
+                remember_oneclick_step(page, [field for field in plan.to_dict()['fields']
+                                              if field['state'] == 'ready' and field['field_id'] in verified])
             advanced, problem = navigation.advance(engine)
             visited_tabs.clear()
             done_on_step.clear()

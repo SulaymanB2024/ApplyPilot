@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING, Any, Callable, ContextManager, Iterable, Mappi
 from applypilot.autofill.models import AutofillSettings
 from applypilot.autofill.navigation import greenhouse_wrapper_posting
 from applypilot.autopilot import fill_guard
+from applypilot.autopilot.submission_context import bind_smartrecruiters, watch_application
 from applypilot.autopilot.submission_state import submission_hold_reason
 from applypilot.autopilot.submit_watch import SubmitWatch
 from applypilot.autopilot.submit_window import finite_submit_hold
@@ -310,7 +311,12 @@ class AutopilotRunner:
                     # submit gate's own click.
                     fill_guard.install(page)
                     watch = SubmitWatch().attach(page)  # observe-only; never intercepts
+                    platform = watch_application(page, job.url)
                     page.goto(job.url, wait_until="load")
+                    publication = (bind_smartrecruiters(page, platform)
+                                   if platform and platform.platform_id == 'smartrecruiters' else None)
+                    if publication and publication[1] != page.url:
+                        page.goto(publication[1], wait_until="domcontentloaded")
                     context = self.job_context(job)
                     if getattr(context, "source_binding", None) is not None or greenhouse_wrapper_posting(job.url) is None:
                         try:
@@ -322,6 +328,8 @@ class AutopilotRunner:
                             dry_run=False, fill_all_pages=True, auto_continue=True,
                             allow_file_uploads=job.matched and any(doc.applicant_reviewed for doc in documents),
                         )}
+                    if publication:
+                        kwargs['source_binding'] = publication[0]
                     if documents:
                         kwargs["documents"] = documents
                     if hasattr(self.accounts, "run"):

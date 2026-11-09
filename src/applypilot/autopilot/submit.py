@@ -22,7 +22,7 @@ import re
 import tempfile
 import time
 import uuid
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
@@ -36,7 +36,10 @@ from applypilot.autopilot import fill_guard, readiness
 from applypilot.autopilot.eligibility import confirmed_availability_reason, internship_window_applies
 from applypilot.autopilot.submission_state import daily_cap_reached
 from applypilot.autopilot.submit_window import finite_submit_hold
-from applypilot.autopilot.submission_context import DEEP_QUERY, SubmissionRequestGuard, bind_context
+from applypilot.autopilot.submission_context import (
+    DEEP_QUERY, SubmissionRequestGuard, application_binding, bind_context, native_payload, oneclick_prior_fields,
+    staged_evidence,
+)
 from applypilot.identity import canonical_posting_url
 from applypilot.platforms import resolve_platform
 
@@ -403,16 +406,6 @@ def _submit_control(page: Any) -> tuple[Any, Any, str] | str:
     return submits[0]
 
 
-_CONTAINS = """(root, selectors) => {""" + DEEP_QUERY + """
-  return selectors.every(selector => {
-    const matches=query(selector); if(matches.length!==1) return false;
-    if(root instanceof HTMLFormElement && matches[0].matches('input,select,textarea,button')) return matches[0].form===root;
-    for(let el=matches[0];el;el=el.parentNode || el.host) if(el===root || el.form===root) return true;
-    return false;
-  });
-}"""
-
-
 # What the form will send for each written control: its FormData entries (a
 # disabled or unnamed control sends nothing), hidden inputs beside a custom
 # dropdown, and the committed display a react-select style control shows.
@@ -592,14 +585,14 @@ _LIVE_ROLE = """(form, selector) => {""" + DEEP_QUERY + """
 }"""
 
 
-def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: Any) -> str | None:
+def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: Any, binding=None) -> str | None:
     """Read the current role heading in the bound form's own document."""
     raw_target = _value(job, "url", "")
     title = _posting_title(job)
     policy = load_response_policy(_value(settings, "app_dir"), settings=settings)
     instructions = policy.instructions
     applicable = internship_window_applies(title, profile, instructions)
-    binding = resolve_platform(raw_target)
+    binding = binding or resolve_platform(raw_target)
     supported = {"ashby", "lever", "greenhouse", "workday", "smartrecruiters"}
     bound = binding if binding is not None and binding.platform_id in supported else None
     if applicable and bound is None:
@@ -650,33 +643,61 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     frame, control, _text = found
     # Every written control must sit in this same form, in this same frame.
     ready = [field for field in (output.get("plan") or {}).get("fields", ()) if field.get("state") == "ready"]
-    selectors = [str(field.get("selector", "")) for field in ready]
+    binding = application_binding(page, job)
+    staged = staged_evidence(page) if binding and binding.platform_id in {'ashby', 'workday'} else None
+    workday = binding and binding.platform_id == 'workday'
+    dom_ready = [] if workday and staged else ready
+    prior = ()
+    if binding and binding.publication_id:
+        dom_ready, prior = oneclick_prior_fields(page, frame, ready)
+    selectors = [str(field.get("selector", "")) for field in dom_ready]
     frame_url = _canonical_url(getattr(frame, "url", ""))
-    if (any(_canonical_url(field.get("frame_url", "")) != frame_url for field in ready)
+    if (any(_canonical_url(field.get("frame_url", "")) != frame_url for field in dom_ready)
             or any(not selector for selector in selectors)):
         return SubmissionResult("waiting", "submit_control_outside_application")
     try:
         if frame.evaluate("(selectors) => {" + DEEP_QUERY +
                           "return selectors.some(selector => query(selector).length > 1);}", selectors):
             return SubmissionResult("waiting", "payload_mismatch")
-        context = bind_context(frame, control, job, ready)
+        context = bind_context(frame, control, job, dom_ready, binding=binding)
         if context is None:
             return SubmissionResult("waiting", "submit_control_outside_application")
+        if prior:
+            context = replace(context, fields=(*context.fields, *prior))
         form = context.root
         if _MESSAGE.search(form.inner_text()):
             return SubmissionResult("waiting", "messaging_form")
-        if not form.evaluate(_CONTAINS, selectors):
-            return SubmissionResult("waiting", "submit_control_outside_application")
     except Exception:
         return SubmissionResult("waiting", "submit_control_outside_application")
 
     before_url, before_text = page.url, _body_text(page)
-    reason = _payload_reason(page, frame, form, ready)
+    if binding and binding.platform_id in {'ashby', 'workday'} and staged is None:
+        return SubmissionResult("waiting", "provider_submission_evidence_missing")
+    if workday:
+        audits = {row.get('field', {}).get('field_id'): row['field'] for row in output['final_audits']}
+        fields = tuple({'ids': [value for key in ('name', 'control_id') if (value := audits[field['field_id']].get(key))],
+                        'kind': field['control_type'], 'value': field['value']} for field in ready)
+        if not staged.matches_fields(fields):
+            return SubmissionResult("waiting", "provider_submission_evidence_missing")
+        context = replace(context, fields=fields)
+    if binding and binding.platform_id == 'smartrecruiters' and not binding.publication_id:
+        return SubmissionResult("waiting", "provider_publication_unverified")
+    if context.greenhouse is not None:
+        # The hosted renderer revalidates the committed provider data for
+        # controls that don't serialize their contents into native FormData.
+        renderer_fields = {field['selector'] for field in context.fields
+                           if field['kind'] in {'file', 'multi-select'} or field['name'] == 'candidate-location'}
+        dom_ready = [field for field in ready if field['selector'] not in renderer_fields]
+    reason = _payload_reason(page, frame, form, dom_ready)
     if reason:
         return SubmissionResult("waiting", reason)
-    reason = _live_role_reason(frame, form, job, profile, settings)
+    reason = _live_role_reason(frame, form, job, profile, settings, binding)
     if reason:
         return SubmissionResult("waiting", reason)
+    if binding and binding.platform_id == 'lever' and context.native_form:
+        context = native_payload(context)
+        if context.native_payload is None:
+            return SubmissionResult("waiting", "provider_submission_evidence_missing")
 
     if hold := finite_submit_hold():
         return SubmissionResult("waiting", hold)
@@ -686,7 +707,7 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
                    unconfirmed_submission_policy=_value(settings, "unconfirmed_submission_policy", "stop"))
     if hold := finite_submit_hold():
         return SubmissionResult("waiting", hold)
-    transport = SubmissionRequestGuard(page, context) if context.binding else None
+    transport = SubmissionRequestGuard(page, context, staged) if context.binding else None
     # From here ApplyPilot only looks. A challenge shown after the click is
     # never touched and the click is never repeated; a confirmation that
     # still appears within the wait is the receipt.
@@ -705,12 +726,12 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
                 challenge = True
                 deadline = min(deadline, time.monotonic() + 2.5)
             match, confirmed_url = _confirmation(page, before_url, before_text)
-            confirmed = bool(match or confirmed_url) and (transport is None or transport.released == 1)
+            confirmed = bool(match or confirmed_url) and (transport is None or transport.accepted)
             if (confirmed or time.monotonic() >= deadline
                     or (transport is not None and transport.blocked)):
                 break
             page.wait_for_timeout(250)
-    if ((transport is not None and (transport.released != 1 or transport.blocked))
+    if ((transport is not None and (not transport.accepted or transport.blocked))
             or (not context.native_form and transport is None)):
         match, confirmed_url = None, None
     if context.binding:
@@ -718,6 +739,17 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
 
         if https_origin(page.url) not in context.binding.application_origins:
             match, confirmed_url = None, None
+        if context.greenhouse is not None:
+            from urllib.parse import urlsplit
+
+            expected = f'/{context.binding.tenant}/jobs/{context.binding.posting_id}/confirmation'
+            if urlsplit(frame.url).path.rstrip('/').casefold() != expected.casefold():
+                match, confirmed_url = None, None
+        if context.binding.platform_id == 'smartrecruiters':
+            from applypilot.autopilot.smartrecruiters_submission import publication_confirmation_matches
+
+            if not publication_confirmation_matches(context.binding, context.binding.publication_id, frame.url):
+                match, confirmed_url = None, None
     application_id = re.sub(r"[^A-Za-z0-9._-]", "_", _identity(job))[:100] or \
         hashlib.sha256(str(_value(job, "url", page.url)).encode()).hexdigest()[:24]
     receipt_dir = Path(_value(settings, "app_dir")) / "receipts"

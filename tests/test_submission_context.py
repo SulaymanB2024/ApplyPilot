@@ -43,26 +43,15 @@ def test_ashby_transport_binds_the_posting_in_the_actual_mutation():
     assert not request_matches_binding(binding, missing)
 
 
-@pytest.mark.parametrize('tenant,posting,body_posting,expected', [
-    ('acme', '1001', '1001', True), ('other', '1001', '1001', False),
-    ('acme', '110012', '1001', False), ('acme', '1001', '1002', False),
-])
-def test_smartrecruiters_binds_exact_tenant_posting_and_outgoing_identity(tenant, posting, body_posting, expected):
-    binding = resolve_platform('https://jobs.smartrecruiters.com/Acme/1001-test-engineer')
-    raw = json.dumps({'postingId': body_posting, 'name': 'Pat'}).encode()
-    request = SimpleNamespace(url=f'https://jobs.smartrecruiters.com/oneclick-ui/company/{tenant}/publication/{posting}/applications',
-                              method='POST', headers={'content-type': 'application/json'}, post_data_buffer=raw)
-    assert request_matches_binding(binding, request) is expected
-
-
-def test_workday_transport_uses_cxs_tenant_site_and_exact_requisition():
-    binding = resolve_platform('https://acme.wd5.myworkdayjobs.com/External/job/Austin/Test-Engineer_R123')
-    def request(posting):
-        return SimpleNamespace(url='https://acme.wd5.myworkdayjobs.com/wday/cxs/acme/External/jobapplication/a123/submit',
-                               method='POST', headers={'content-type': 'application/json'},
-                               post_data_buffer=json.dumps({'jobPostingId': posting}).encode())
-    assert request_matches_binding(binding, request('R123'))
-    assert not request_matches_binding(binding, request('R124'))
+def test_greenhouse_transport_binds_exact_host_tenant_and_posting():
+    binding = resolve_platform('https://job-boards.greenhouse.io/clear/jobs/8241829')
+    url = 'https://boards.greenhouse.io/clear/jobs/8241829'
+    assert request_matches_binding(binding, SimpleNamespace(url=url, method='POST'))
+    for other in (url.replace('/clear/', '/other/'), url.replace('/jobs/', '/different/'),
+                  url.replace('/8241829', '/8241830'), url + '?jobId=another',
+                  url.replace('boards.greenhouse.io', 'boards.greenhouse.io:444')):
+        assert not request_matches_binding(binding, SimpleNamespace(url=other, method='POST'))
+    assert not request_matches_binding(binding, SimpleNamespace(url=url, method='GET'))
 
 
 @pytest.mark.parametrize('bad', ['text/plain', 'application/octet-stream'])

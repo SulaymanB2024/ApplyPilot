@@ -53,8 +53,9 @@ class ProviderFixture:
             self.origin = "https://jobs.smartrecruiters.com"
             self.prefix = "/oneclick-ui/company/acme"
             self.jobs = [Posting("offline-" + posting, "Acme Fixture", "Fixture Engineer",
-                                 self.origin + "/acme/" + posting)
-                         for posting in ("1001", "1002")]
+                                 self.origin + self.prefix + "/publication/" + posting)
+                         for posting in ("11111111-1111-4111-8111-111111111111",
+                                         "22222222-2222-4222-8222-222222222222")]
             self.create = self.origin + self.prefix + "/register"
             # A reviewed auth destination can render Candidate Home after login.
             self.home = self.origin + self.prefix + "/login"
@@ -63,11 +64,15 @@ class ProviderFixture:
         self.auth_posts, self.application_posts, self.job_gets = [], [], []
         self.unexpected_writes, self.mail_requests, self.snapshots, self.restored = [], [], [], []
 
+    def workday_ids(self, job):
+        suffix = resolve_platform(job.url).posting_id.removeprefix("R")
+        return "a" * 29 + suffix, "b" * 29 + suffix
+
     def endpoint(self, job):
         posting = resolve_platform(job.url).posting_id
         if self.platform == "workday":
-            return self.origin + "/wday/cxs/acme/External/jobapplication/application-" + posting + "/submit"
-        return self.origin + self.prefix + "/publication/" + posting + "/applications"
+            return self.origin + "/wday/cxs/acme/jobapplication/" + self.workday_ids(job)[1] + "/finalize"
+        return self.origin + "/oneclick-ui/api/company/acme/publication/" + posting + "/application"
 
     def configure(self, app_dir):
         return configure_account_policy(app_dir, resolve_platform(self.jobs[0].url), {
@@ -105,7 +110,15 @@ class ProviderFixture:
     def application_page(self, job):
         marker = ('data-automation-id="applyFlowPage"' if self.platform == "workday"
                   else 'data-test="application-form"')
-        posting = resolve_platform(job.url).posting_id
+        prefix = "/wday/cxs/acme"
+        if self.platform == "workday":
+            posting, draft = self.workday_ids(job)
+            listing = prefix + "/External/job/Austin/Engineer_" + resolve_platform(job.url).posting_id
+            init = f"fetch({json.dumps(listing)}).then(() => send({json.dumps(prefix + '/jobpostings/' + posting + '/jobapplications')}, {{}}))"
+            stage = json.dumps(prefix + "/jobapplication/" + draft)
+        else:
+            init, stage = "Promise.resolve()", "null"
+        confirmation = "" if self.platform == "workday" else job.url + "/success"
         return """<!doctype html><title>Offline application fixture</title><h1>Fixture Engineer</h1>
           <div %s><section id=first-step>
             <h2>My information</h2>
@@ -118,25 +131,47 @@ class ProviderFixture:
             <button id=final-submit type=button>Submit application</button>
           </section></div><script>
             window.nextCount=0;window.submitCount=0;
-            document.querySelector('#next').onclick=()=>{
+            const send=(url, body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json',
+              ...(url.includes('/jobapplication/') ? {'X-Cxs-Session-Id':'bound-session'} : {})},body:JSON.stringify(body)});
+            const initial=%s;
+            const stage=%s;
+            const names=()=>({firstName:document.querySelector('#firstName').value,
+              lastName:document.querySelector('#lastName').value});
+            document.querySelector('#next').onclick=async()=>{
               if(!document.querySelector('#firstName').checkValidity() ||
                  !document.querySelector('#lastName').checkValidity()) return;
+              await initial;
+              if(stage) await send(stage+'/name',names());
               window.nextCount++;document.querySelector('#first-step').hidden=true;
               document.querySelector('#second-step').hidden=false;
             };
-            document.querySelector('#final-submit').onclick=async()=>{
-              const body={jobPostingId:%s,requisitionId:%s,
-                firstName:document.querySelector('#firstName').value,
-                lastName:document.querySelector('#lastName').value,email:document.querySelector('#email').value};
-              const response=await fetch(%s,{method:'POST',headers:{'Content-Type':'application/json'},
-                body:JSON.stringify(body)});
-              if(response.ok) {window.submitCount++;document.body.innerHTML='<h1>Thank you for applying!</h1>';}
+            document.querySelector('#email').oninput=async (event)=>{
+              if(stage) await send(stage+'/emailaddress',{email:event.target.value});
             };
-          </script>""" % (marker, json.dumps(posting), json.dumps(posting), json.dumps(self.endpoint(job)))
+            document.querySelector('#final-submit').onclick=async()=>{
+              const body=stage ? {} : {profile:{...names(),email:document.querySelector('#email').value},
+                answers:[],metadata:{},consent:true,consentDecision:{}};
+              const response=await send(%s,body);
+              if(response.ok) {
+                window.submitCount++;
+                const confirmation=%s;
+                if(confirmation) {
+                  history.pushState({},'',confirmation);
+                }
+                document.body.innerHTML='<h1>Thank you for applying!</h1>';
+              }
+            };
+          </script>""" % (marker, init, stage, json.dumps(self.endpoint(job)), json.dumps(confirmation))
 
     def route(self, route):
         request = route.request
         if request.method == "GET":
+            if self.platform == "workday" and "/wday/cxs/acme/External/job/" in request.url:
+                job = next(job for job in self.jobs if request.url.endswith(job.url.split('/job/')[1]))
+                body = {"jobPostingInfo": {"id": self.workday_ids(job)[0],
+                                          "jobReqId": resolve_platform(job.url).posting_id, "externalUrl": job.url}}
+                route.fulfill(status=200, json=body)
+                return
             job = next((job for job in self.jobs if request.url == job.url), None)
             if job is not None:
                 authenticated = "qualification_session=bound" in request.all_headers().get("cookie", "")
@@ -164,10 +199,20 @@ class ProviderFixture:
                               "Set-Cookie": "qualification_session=bound; Path=/; Secure; HttpOnly; SameSite=Lax"},
                               body="<h1>Verify your email</h1><script>location.replace(%s)</script>" % json.dumps(self.home))
                 return
+            if self.platform == "workday":
+                for job in self.jobs:
+                    posting, draft = self.workday_ids(job)
+                    if request.url.endswith(f"/jobpostings/{posting}/jobapplications"):
+                        route.fulfill(status=200, json={"id": draft, "sessionId": "bound-session"})
+                        return
+                    if any(request.url.endswith(f"/jobapplication/{draft}/{section}") for section in ("name", "emailaddress")):
+                        route.fulfill(status=200, json=json.loads(request.post_data))
+                        return
             job = next((job for job in self.jobs if request.url == self.endpoint(job)), None)
             if job is not None:
                 self.application_posts.append((job.job_id, json.loads(request.post_data or "")))
-                route.fulfill(status=200, content_type="application/json", body='{"accepted":true}')
+                route.fulfill(status=200, json=({"id": self.workday_ids(job)[1]} if self.platform == "workday"
+                                                else {"success": True}))
                 return
         if request.method not in {"GET", "HEAD", "OPTIONS"}:
             self.unexpected_writes.append(request.url)
@@ -249,10 +294,10 @@ def test_account_mail_application_submit_session_reuse_and_restart_are_composed(
     assert site.auth_posts == ["create", "verify"] and len(site.mail_requests) == 1
     assert site.snapshots == [{"next": 1, "submit": 1}] * 2
     assert site.unexpected_writes == []
-    assert site.application_posts == [(job.job_id, {
-        "jobPostingId": resolve_platform(job.url).posting_id, "requisitionId": resolve_platform(job.url).posting_id,
-        "firstName": "Morgan", "lastName": "Fixture", "email": EMAIL,
-    }) for job in site.jobs]
+    payload = {} if platform == "workday" else {
+        "profile": {"firstName": "Morgan", "lastName": "Fixture", "email": EMAIL}, "answers": [],
+        "metadata": {}, "consent": True, "consentDecision": {}}
+    assert site.application_posts == [(job.job_id, payload) for job in site.jobs]
     namespace = account_namespace(resolve_platform(site.jobs[0].url))
     assert namespace == account_namespace(resolve_platform(site.jobs[1].url))
     record = FileCredentialStore(tmp_path).load(site.host, EMAIL, namespace=namespace)

@@ -268,6 +268,8 @@ class ModelMailbox:
                 identity_matches = normalize_account_email(batch.account_email) == normalize_account_email(request.recipient)
             except ValueError:
                 identity_matches = False
+            if not identity_matches:
+                raise RuntimeError("mailbox_identity_mismatch")
             found = []
             for message in batch.messages:
                 if (not isinstance(message, ModelMailMessage) or not isinstance(message.raw, bytes)
@@ -284,8 +286,6 @@ class ModelMailbox:
                 if len(values) != 1:
                     raise RuntimeError("verification_email_ambiguous")
                 return newest[0]
-            if not identity_matches:
-                raise RuntimeError("mailbox_identity_mismatch")
             if attempt < 2 and end > self.clock():
                 self.sleep(min(10.0, end - self.clock()))
         raise RuntimeError("verification_email_timeout")

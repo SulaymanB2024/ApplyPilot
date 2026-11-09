@@ -26,7 +26,7 @@ _ACCOUNT_REQUESTS: WeakKeyDictionary[Any, dict[str, Any]] = WeakKeyDictionary()
 _GUARD = r"""
 (() => {
   if (window.__applypilotFillGuard) return true;
-  const state = {blocked: 0, allowed: null, account: null};
+  const state = {blocked: 0, allowed: false, account: null};
   Object.defineProperty(window, '__applypilotFillGuard', {value: state, configurable: false, writable: false});
   const nativeSubmit = HTMLFormElement.prototype.submit;
   const nativeRequest = HTMLFormElement.prototype.requestSubmit;

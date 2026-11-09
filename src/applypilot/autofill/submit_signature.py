@@ -14,15 +14,14 @@ from urllib.parse import urlsplit
 # sent while filling) must not read as an application being sent. Only the
 # shapes below are recognised; another ATS's submit request is not, and those
 # ATSs stay held (the fill guard still stops every form submission).
-SUBMIT_OPERATIONS = frozenset({"ApiSubmitSingleApplicationFormAction"})  # Ashby
+SUBMIT_OPERATIONS = frozenset({"ApiSubmitSingleApplicationFormAction", "ApiSubmitMultipleFormsAction"})  # Ashby
 # Lever posts the application form to its own page: /<company>/<posting id>/apply.
 _LEVER_HOSTS = frozenset({"jobs.lever.co", "jobs.eu.lever.co"})
 _LEVER_APPLY = re.compile(r"/[^/]+/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/apply/?", re.I)
 _GREENHOUSE_APPLY = re.compile(r"/(?:v1/boards/)?[^/]+/jobs/[0-9]+/?", re.I)
-_WORKDAY_APPLY = re.compile(r"/wday/cxs/[^/]+/[^/]+/jobapplications?(?:/[^/]+)?/(?:submit|apply)/?", re.I)
+_WORKDAY_APPLY = re.compile(r"/wday/cxs/[^/]+/jobapplication/[0-9a-f]{32}/finalize/?", re.I)
 _SMARTRECRUITERS_APPLY = re.compile(
-    r"/(?:oneclick-ui/company/[^/]+/publication/[0-9]+/applications|"
-    r"v1/companies/[^/]+/postings/[0-9]+/candidates|web/job/[A-Za-z0-9-]+/apply)/?", re.I,
+    r"/oneclick-ui/api/company/[^/]+/publication/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/application/?", re.I,
 )
 
 # Second tier: a request shaped like a submit that is neither an exact submit
@@ -30,6 +29,7 @@ _SMARTRECRUITERS_APPLY = re.compile(
 # the job for the applicant's review; it does not turn auto-submit off.
 REVIEWED_FILL_OPERATIONS = frozenset({
     "ApiSetFormValue", "ApiAutocompleteGeoLocation", "ApiCreateFileUploadHandle",  # Ashby field saves, lookups
+    "ApiSetFormValueToFile", "ApiAddManyFilesToFormValue", "ApiDeleteFileFromFormValue",
     "ApiSearchSchoolByCanonicalName",
     "ApiSubmitCandidateTextingConsent",  # Ashby: the applicant's SMS-consent choice (R18, public-16)
 })

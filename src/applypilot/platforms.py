@@ -133,6 +133,7 @@ class PlatformMatch:
     _application_urls: tuple[str, ...] = field(default=(), repr=False)
     _auth_urls: tuple[str, ...] = field(default=(), repr=False)
     _auth_prefix: str = field(default="", repr=False)
+    publication_id: str = field(default="", repr=False)
 
     def __post_init__(self) -> None:
         for name in ("application_origins", "auth_origins", "_application_urls", "_auth_urls"):
@@ -168,6 +169,11 @@ class PlatformMatch:
             return False
         candidate = _known_match(url)
         if candidate is not None:
+            if self.platform_id == 'smartrecruiters' and self.publication_id:
+                publication_path = f'/oneclick-ui/company/{self.tenant}/publication/{self.publication_id}'
+                if (parsed.path.rstrip('/').casefold() == publication_path.casefold()
+                        and candidate.identity == (self.platform_id, self.tenant, self.publication_id)):
+                    return True
             return candidate.identity == self.identity
         return _url_key(url) in self._application_urls
 

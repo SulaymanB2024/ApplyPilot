@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from applypilot.autopilot import fill_guard, readiness
+from applypilot.autopilot.submission_context import watch_application
 from applypilot.autopilot.submit import SubmissionTracker, submit_application
 from applypilot.workflow import WorkflowStore
 
@@ -74,27 +75,54 @@ def test_formless_application_releases_only_its_exact_request(page, tmp_path, mo
     posting = 'd8109e92-5156-48e2-879f-c9ea299e971b'
     url = f'https://jobs.ashbyhq.com/acme/{posting}/application'
     job, settings, output = state(tmp_path, monkeypatch, url, policy='quarantine_and_continue')
-    payload = {'operationName': 'ApiSubmitSingleApplicationFormAction', 'variables': {'input': {
-        'jobPostingId': posting if mutation != 'wrong_posting' else 'd8109e92-5156-48e2-879f-c9ea299e971c',
-        'fieldSubmissions': [{'fieldPath': 'first', 'value': 'Wrong' if mutation == 'wrong_answer' else 'Pat'}],
-    }}}
+    form = {'id': 'form', 'sourceFormDefinitionId': 'definition', 'formControls': [{'identifier': 'submit'}],
+            'sections': [{'fieldEntries': [{'id': 'first-entry', 'field': {'path': 'first'}, 'fieldValue': None}]}],
+            'errorMessages': [], 'formErrors': []}
     html = '''<h1>Test Engineer</h1><div data-application-form><input id="first" name="first" value="Pat">
       <button type="button" id="submit">Submit application</button></div><script>
+      const gql = (operationName, query, variables) => fetch('/api/non-user-graphql?op='+operationName,
+        {method:'POST',headers:{'content-type':'application/json'},
+         body:JSON.stringify({operationName,query,variables:{organizationHostedJobsPageName:'acme',...variables}})});
+      (async()=>{
+        await gql('ApiJobPosting','query ApiJobPosting { jobPosting { id } }',{jobPostingId:POSTING});
+        await gql('ApiSetFormValue','mutation ApiSetFormValue { setFormValue { id } }',{
+          formRenderIdentifier:'form',formDefinitionIdentifier:'definition',path:'first',value:STAGED});
+        document.body.dataset.staged='yes';
+      })();
       document.querySelector('#submit').onclick=async()=>{
-        const response=await fetch('/api/non-user-graphql',{method:'POST',headers:{'content-type':'application/json'},
-          body:JSON.stringify(PAYLOAD)});
+        const response=await gql('ApiSubmitSingleApplicationFormAction',
+          'mutation ApiSubmitSingleApplicationFormAction { submitApplicationFormAction: submitSingleApplicationFormAction { __typename } }',
+          {jobPostingId:FINAL_POSTING,formRenderIdentifier:'form',formDefinitionIdentifier:'definition',
+           actionIdentifier:'submit',recaptchaToken:'browser-fixture'});
         if(response.ok) document.body.innerHTML='<h1>Thank you for applying</h1>';
-      };</script>'''.replace('PAYLOAD', json.dumps(payload))
+      };
+      </script>'''
+    staged = 'Wrong' if mutation == 'wrong_answer' else 'Pat'
+    html = html.replace('FINAL_POSTING', json.dumps('another' if mutation == 'wrong_posting' else posting))
+    html = html.replace('POSTING', json.dumps(posting)).replace('STAGED', json.dumps(staged))
     delivered = []
+
     def respond(route):
-        if route.request.method == 'POST':
-            delivered.append(route.request.url)
-            route.fulfill(status=200, content_type='application/json', body='{}')
-        else:
+        if route.request.method != 'POST':
             route.fulfill(status=200, content_type='text/html', body=html)
+            return
+        operation = json.loads(route.request.post_data)['operationName']
+        if operation == 'ApiJobPosting':
+            data = {'jobPosting': {'id': posting, 'applicationForm': form, 'surveyForms': []}}
+        elif operation == 'ApiSetFormValue':
+            saved = json.loads(json.dumps(form))
+            saved['sections'][0]['fieldEntries'][0]['fieldValue'] = {'__typename': 'JSONBox', 'value': staged}
+            data = {'setFormValue': saved}
+        else:
+            delivered.append(route.request.url)
+            data = {'submitApplicationFormAction': {'applicationFormResult': {'__typename': 'FormSubmitSuccess'}}}
+        route.fulfill(status=200, content_type='application/json', body=json.dumps({'data': data}))
+
     page.route('https://jobs.ashbyhq.com/**', respond)
     fill_guard.install(page)
+    watch_application(page, url)
     page.goto(url)
+    page.wait_for_selector('body[data-staged=yes]')
     tracker = SubmissionTracker(tmp_path)
     result = submit_application(page, job, output, settings, tracker, PROFILE)
     assert result.status == ('submitted' if mutation == 'correct' else 'submit_unconfirmed')
@@ -104,3 +132,52 @@ def test_formless_application_releases_only_its_exact_request(page, tmp_path, mo
         assert tracker.records[-1]['status'] == 'unconfirmed_do_not_retry'
     again = submit_application(page, job, output, settings, tracker, PROFILE)
     assert again.reason == 'duplicate'
+
+
+@pytest.mark.parametrize('mode', ['hydrated', 'wrong_payload', 'fallback_get'])
+def test_hosted_greenhouse_verifies_post_and_blocks_native_get(page, tmp_path, monkeypatch, mode):
+    url = 'https://job-boards.greenhouse.io/clear/jobs/8241829'
+    target = 'https://boards.greenhouse.io/clear/jobs/8241829'
+    job, settings, output = state(tmp_path, monkeypatch, url, policy='quarantine_and_continue')
+    output['plan']['fields'][0].update(selector='#first_name', frame_url=url)
+    html = '''<h1>Test Engineer</h1><form id="application-form" class="application--form" method="get">
+      <input id="first_name" name="first_name" value="Pat"><button type="submit">Submit application</button>
+      </form><script>
+      const form=document.querySelector('form');
+      const root={stateNode:{}}; root.stateNode.current=root;
+      form.__reactFiber$fixture={return:{return:root,memoizedProps:{jobPost:{public_url:location.href},
+        questions:[{fields:[{name:'first_name',type:'input_text'}]}],submitPath:TARGET},
+        memoizedState:{memoizedState:{first_name:'Pat'}}}};
+      if(MODE!=='fallback_get') form.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const response=await fetch(TARGET,{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({job_application:{first_name:MODE==='wrong_payload'?'Other':'Pat'}})});
+        if(response.ok) location.href=location.pathname+'/confirmation';
+      });
+      </script>'''.replace('TARGET', json.dumps(target)).replace('MODE', json.dumps(mode))
+    delivered = []
+
+    def respond(route):
+        request = route.request
+        if request.url == url:
+            route.fulfill(content_type='text/html', body=html)
+        elif request.url == url + '/confirmation':
+            route.fulfill(content_type='text/html', body='<h1>Thank you for applying</h1>')
+        elif request.url == target and request.method == 'OPTIONS':
+            route.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*',
+                                             'Access-Control-Allow-Headers': 'Content-Type'})
+        else:
+            delivered.append((request.method, request.url))
+            route.fulfill(json={}, headers={'Access-Control-Allow-Origin': '*'})
+
+    page.route('**/*', respond)
+    fill_guard.install(page)
+    page.goto(url)
+    tracker = SubmissionTracker(tmp_path)
+    result = submit_application(page, job, output, settings, tracker, PROFILE)
+    assert (result.status, result.reason) == {
+        'hydrated': ('submitted', 'confirmation_detected'),
+        'wrong_payload': ('submit_unconfirmed', 'submission_request_mismatch'),
+        'fallback_get': ('submit_unconfirmed', 'submission_get_form_blocked'),
+    }[mode]
+    assert delivered == ([('POST', target)] if mode == 'hydrated' else [])

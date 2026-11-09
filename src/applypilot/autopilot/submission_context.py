@@ -10,15 +10,104 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from email.parser import BytesParser
 from email.policy import default
 from pathlib import Path
 from typing import Any, Mapping
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urljoin, urlsplit
+from weakref import WeakKeyDictionary
 
 from applypilot.autofill.submit_signature import REVIEWED_FILL_OPERATIONS, graphql_operation, looks_like_submit, needs_review
-from applypilot.platforms import PlatformMatch, resolve_platform
+from applypilot.autopilot.greenhouse_submission import RENDERER_STATE, expected_answers, matches_application
+from applypilot.autopilot.smartrecruiters_submission import SMARTRECRUITERS_FIELD
+from applypilot.platforms import PlatformMatch, https_origin, resolve_platform
+
+_BINDINGS: WeakKeyDictionary[Any, PlatformMatch] = WeakKeyDictionary()
+_STAGED: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
+_ONECLICK_STEPS: WeakKeyDictionary[Any, dict[str, tuple[Any, Any]]] = WeakKeyDictionary()
+
+
+def watch_application(page: Any, url: str) -> PlatformMatch | None:
+    binding = resolve_platform(url)
+    if not binding:
+        return None
+    if binding.platform_id == 'ashby':
+        from applypilot.autopilot.ashby_submission import AshbySubmissionEvidence
+
+        evidence = AshbySubmissionEvidence(binding)
+    elif binding.platform_id == 'workday':
+        from applypilot.autopilot.workday_submission import WorkdaySubmissionEvidence
+
+        evidence = WorkdaySubmissionEvidence(binding)
+    else:
+        return binding
+    page.on('request', evidence.observe_request)
+    page.on('response', evidence.observe)
+    _STAGED[page] = evidence
+    return binding
+
+
+def bind_smartrecruiters(page: Any, binding: PlatformMatch) -> tuple[PlatformMatch, str] | None:
+    from applypilot.autopilot.smartrecruiters_submission import (
+        publication_application_matches, publication_from_listing, publication_url,
+    )
+
+    if publication_application_matches(binding, binding.posting_id, page.url):
+        publication, destination = binding.posting_id, page.url
+    else:
+        publication = publication_from_listing(page, binding)
+        destination = publication_url(binding, publication) if publication else None
+    if not destination:
+        return None
+    binding = replace(binding, publication_id=publication)
+    if not binding.same_application(destination):
+        return None
+    _BINDINGS[page] = binding
+    return binding, destination
+
+
+def application_binding(page: Any, job: Any) -> PlatformMatch | None:
+    binding = resolve_platform(job.get('url', '') if isinstance(job, Mapping) else getattr(job, 'url', ''))
+    observed = _BINDINGS.get(page)
+    return observed if observed and binding and observed.identity == binding.identity else binding
+
+
+def staged_evidence(page: Any) -> Any:
+    return _STAGED.get(page)
+
+
+def remember_oneclick_step(page: Any, fields: list[Mapping[str, Any]]) -> None:
+    binding = _BINDINGS.get(page)
+    if not binding or not binding.same_application(page.url) or not fields:
+        return
+    fields = [field for field in fields if field.get('frame_url') == page.url]
+    root = page.locator('oc-oneclick-form-root, [data-test="application-form"]')
+    if not fields or root.count() != 1:
+        return
+    observed = root.evaluate(_REQUEST_FIELDS, {'fields': fields, 'hosted': False, 'smart': True})
+    if not isinstance(observed, list) or len(observed) != len(fields):
+        return
+    saved = _ONECLICK_STEPS.setdefault(page, {})
+    for field, descriptor in zip(fields, observed):
+        if isinstance(descriptor, dict) and descriptor.get('ids'):
+            saved[field['field_id']] = (field, descriptor)
+
+
+def oneclick_prior_fields(page: Any, frame: Any, fields: list[Mapping[str, Any]]) -> tuple[list, tuple]:
+    saved = _ONECLICK_STEPS.get(page, {})
+    if not saved:
+        return fields, ()
+    current, prior = [], []
+    for field in fields:
+        previous = saved.get(field['field_id'])
+        # A field still mounted must pass the fresh form ownership check.
+        if previous and previous[0] == field and frame.evaluate(
+                'selector => {' + DEEP_QUERY + 'return query(selector).length === 0;}', field['selector']):
+            prior.append(previous[1])
+        else:
+            current.append(field)
+    return current, tuple(prior)
 
 DEEP_QUERY = """
 const query = (selector, root=document) => {
@@ -37,12 +126,27 @@ const query = (selector, root=document) => {
 };
 """
 
-_ROOT = """(button, {platform, selectors}) => {""" + DEEP_QUERY + """
+_OWNED_FIELD = r"""
+const fieldNode = (field, form, hosted) => {
+  const found = query(field.selector);
+  if (found.length !== 0) return found.length === 1 ? found[0] : null;
+  if (!hosted || field.control_type !== 'file') return null;
+  // The renderer removes a successful picker. Its unique authored upload
+  // widget still exposes the field ID and accepted filename.
+  const id = /^#(resume|cover_letter|question_\d+)$/.exec(field.selector)?.[1];
+  if (!id) return null;
+  const slots = form.querySelectorAll(`.file-upload[aria-labelledby="upload-label-${id}"]`);
+  return slots.length === 1 ? slots[0] : null;
+};
+"""
+
+_ROOT = """(button, {platform, ready}) => {""" + DEEP_QUERY + _OWNED_FIELD + """
   if (!button.isConnected || !button.getClientRects().length || button.disabled) return null;
   if (['formaction','formmethod','formtarget'].some(name=>button.hasAttribute(name))) return null;
   const form = button.form;
   if(form && form.target && form.target!=='_self') return null;
-  const fields = selectors.map(s => query(s)).map(xs => xs.length === 1 ? xs[0] : null);
+  const hosted = platform === 'greenhouse' && form?.matches('form#application-form.application--form');
+  const fields = ready.map(field => fieldNode(field, form, hosted));
   if (fields.some(el => !el)) return null;
   if (form instanceof HTMLFormElement && form.isConnected && fields.every(el =>
       el.matches('input,select,textarea,button') ? el.form===form : form.contains(el))) return form;
@@ -50,7 +154,7 @@ _ROOT = """(button, {platform, selectors}) => {""" + DEEP_QUERY + """
     ashby: '.ashby-application-form-container, .ashby-application-form, [data-application-form]',
     greenhouse: '#application, #application_form, [data-application-form]',
     workday: '[data-automation-id="applyFlowPage"], [data-automation-id="applicationPage"], [data-automation-id="applicationForm"]',
-    smartrecruiters: '[data-test="application-form"], [data-testid="application-form"], [data-application-form], application-form'
+    smartrecruiters: '[data-test="application-form"], [data-testid="application-form"], [data-application-form], application-form, oc-oneclick-form-root'
   };
   if (!roots[platform]) return null;
   let root = button.closest(roots[platform]);
@@ -63,16 +167,31 @@ _ROOT = """(button, {platform, selectors}) => {""" + DEEP_QUERY + """
   return root;
 }"""
 
-_REQUEST_FIELDS = """(root, fields) => {""" + DEEP_QUERY + """
+_REQUEST_FIELDS = """(root, {fields, hosted, smart}) => {""" + DEEP_QUERY + _OWNED_FIELD + SMARTRECRUITERS_FIELD + """
   return fields.map(field => {
-    const xs=query(field.selector); if(xs.length!==1) return null;
-    const el=xs[0]; let owned=false;
+    const el=fieldNode(field, root, hosted); if (!el) return null;
+    let owned=false;
     if(root instanceof HTMLFormElement && el.matches('input,select,textarea,button')) owned=el.form===root;
     else for(let n=el;n;n=n.parentNode || n.host) if(n===root) owned=true;
     if(!owned) return null;
-    const ids=[el.name,el.id,el.getAttribute('data-field-id'),el.getAttribute('data-field-path'),
+    const name=el.id || (hosted && field.control_type==='file' ? field.selector.slice(1) : el.name);
+    const ids=[el.name,name,el.getAttribute('data-field-id'),el.getAttribute('data-field-path'),
+      el.closest('[data-field-path]')?.getAttribute('data-field-path'),
       el.getAttribute('data-automation-id')].filter(Boolean);
-    return {ids, label:field.label, kind:field.control_type, value:field.value,
+    const slot=hosted && field.control_type==='file' ? el.closest('.file-upload') : null;
+    const filename=slot?.querySelector('.file-upload__filename');
+    let uploaded='';
+    if (filename?.getClientRects().length && !slot.querySelector('[role="progressbar"]')) {
+      const copy=filename.cloneNode(true);
+      copy.querySelectorAll('button,svg').forEach(node=>node.remove());
+      uploaded=copy.textContent.trim();
+    }
+    const display=el.closest('.select__control, [class*="-control"]')?.querySelector('.select__single-value, [class*="singleValue"]');
+    const committed_display=String(display?.innerText || el.value || '').trim();
+    const transport=el.tagName === 'SELECT' ? {transport_value:el.multiple ? [...el.selectedOptions].map(o=>o.value) : el.value} : {};
+    return {ids, name, selector:field.selector, label:field.label, kind:field.control_type, value:field.value, uploaded,
+      committed_display, option_value:['checkbox','radio'].includes(el.type) ? el.value : '', ...transport,
+      smartrecruiters:smart ? smartRecruitersField(el) : null,
       files:el.type==='file' ? [...(el.files || [])].map(f=>f.name) : []};
   });
 }"""
@@ -86,36 +205,59 @@ class SubmissionContext:
     fields: tuple[Mapping[str, Any], ...]
     frame: Any
     control: Any
+    form_action: str = ''
+    greenhouse: Mapping[str, Any] | None = None
+    native_payload: Mapping[str, Any] | None = None
 
 
-def bind_context(frame: Any, control: Any, job: Any, ready: list[Mapping[str, Any]]) -> SubmissionContext | None:
-    binding = resolve_platform(job.get('url', '') if isinstance(job, Mapping) else getattr(job, 'url', ''))
+def bind_context(frame: Any, control: Any, job: Any, ready: list[Mapping[str, Any]], *,
+                 binding: PlatformMatch | None = None) -> SubmissionContext | None:
+    if binding is None:
+        binding = resolve_platform(job.get('url', '') if isinstance(job, Mapping) else getattr(job, 'url', ''))
     platform = binding.platform_id if binding and binding.same_application(frame.url) else ''
     button = control.element_handle(timeout=1500)
     if button is None:
         return None
-    handle = button.evaluate_handle(_ROOT, {'platform': platform, 'selectors': [f['selector'] for f in ready]})
+    handle = button.evaluate_handle(_ROOT, {'platform': platform, 'ready': ready})
     root = handle.as_element()
     if root is None:
         handle.dispose()
         return None
     native = root.evaluate('el => el instanceof HTMLFormElement')
+    action = urljoin(frame.url, root.get_attribute('action') or frame.url) if native else ''
     if native and binding:
-        from urllib.parse import urljoin
-        from applypilot.platforms import https_origin
-
-        action = urljoin(frame.url, root.get_attribute('action') or frame.url)
         if https_origin(action) not in binding.application_origins:
             root.dispose()
             return None
     if not native and not platform:
         root.dispose()
         return None
-    descriptors = root.evaluate(_REQUEST_FIELDS, ready)
+    hosted = platform == 'greenhouse' and root.evaluate('el => el.matches("form#application-form.application--form")')
+    descriptors = root.evaluate(_REQUEST_FIELDS, {'fields': ready, 'hosted': hosted,
+                                                 'smart': platform == 'smartrecruiters' and bool(binding.publication_id)})
     if not isinstance(descriptors, list) or any(not isinstance(f, dict) or not f.get('ids') for f in descriptors):
         root.dispose()
         return None
-    return SubmissionContext(root, bool(native), binding, tuple(descriptors), frame, button)
+    greenhouse = None
+    if hosted:
+        target = f'{binding.application_origins[0]}/{binding.tenant}/jobs/{binding.posting_id}'
+        renderer = root.evaluate(RENDERER_STATE, target)
+        greenhouse = expected_answers(descriptors, renderer) if renderer else None
+        if not greenhouse:
+            root.dispose()
+            return None
+    return SubmissionContext(root, bool(native), binding, tuple(descriptors), frame, button, action, greenhouse)
+
+
+def native_payload(context: SubmissionContext) -> SubmissionContext:
+    data = context.root.evaluate("""form => {
+      if (form.method !== 'post' || form.enctype !== 'multipart/form-data') return null;
+      const output = Object.create(null);
+      for (const [name, value] of new FormData(form))
+        (output[name] ||= []).push(typeof value === 'string' ? value : value.name);
+      return output;
+    }""")
+    return replace(context, native_payload=data)
 
 
 def _key(value: Any) -> str:
@@ -207,7 +349,8 @@ def payload_matches(fields: tuple[Mapping[str, Any], ...], payload: Any) -> bool
 
 def request_matches_binding(binding: PlatformMatch, request: Any) -> bool:
     parts = urlsplit(request.url)
-    if parts.scheme != 'https' or parts.username or parts.password:
+    if (str(request.method).upper() != 'POST' or parts.scheme != 'https' or parts.username or parts.password
+            or parts.port not in {None, 443}):
         return False
     platform, tenant, posting = binding.identity
     if platform == 'ashby':
@@ -232,68 +375,65 @@ def request_matches_binding(binding: PlatformMatch, request: Any) -> bool:
                 and graphql_operation(request) == 'ApiSubmitSingleApplicationFormAction'
                 and bool(posted) and all(value == posting for value in posted))
     if platform == 'lever':
-        return binding.same_application(request.url)
+        return binding.same_application(request.url) and parts.path.rstrip('/').endswith('/apply')
     path = unquote(parts.path).casefold()
     if platform == 'greenhouse':
-        return (parts.hostname in {'job-boards.greenhouse.io', 'boards.greenhouse.io', 'boards-api.greenhouse.io'}
-                and f'/{tenant.casefold()}/' in path and path.rstrip('/').endswith('/' + posting.casefold()))
-    if platform == 'workday':
-        tenant_host, _, tenant_site = tenant.partition('/')
-        tenant_name = tenant_host.split('.')[0]
-        route_prefix = f'/wday/cxs/{tenant_name}/{tenant_site}/'.casefold()
-        try:
-            payload = decode_payload(request.post_data_buffer or b'', request.headers.get('content-type', ''))
-            ids = []
-            def job_ids(value):
-                if isinstance(value, dict):
-                    for key, child in value.items():
-                        if key in {'jobPostingId', 'jobRequisitionId', 'requisitionId', 'jobId'}:
-                            ids.append(child)
-                        elif key not in {'metadata', 'debug', 'context'}:
-                            job_ids(child)
-                elif isinstance(value, list):
-                    for child in value:
-                        job_ids(child)
-            job_ids(payload)
-        except (TypeError, ValueError):
-            return False
-        return (bool(ids) and all(value == posting for value in ids)
-                and f'https://{parts.hostname}' in binding.application_origins and path.startswith(route_prefix)
-                and '/wday/cxs/' in path and bool(re.search(r'/jobapplications?(?:/[^/]+)?/(?:submit|apply)/?$', path)))
+        return (https_origin(request.url) in binding.application_origins
+                and path.rstrip('/') == f'/{tenant}/jobs/{posting}'.casefold()
+                and not parts.query)
     if platform == 'smartrecruiters':
-        routes = (
-            f'/oneclick-ui/company/{tenant}/publication/{posting}/applications',
-            f'/v1/companies/{tenant}/postings/{posting}/candidates',
-        )
-        if (parts.hostname not in {'jobs.smartrecruiters.com', 'careers.smartrecruiters.com', 'api.smartrecruiters.com'}
-                or path.rstrip('/') not in {route.casefold() for route in routes}):
-            return False
-        try:
-            payload = decode_payload(request.post_data_buffer or b'', request.headers.get('content-type', ''))
-            if not isinstance(payload, dict):
-                return False
-            return all(str(payload[key]) == posting for key in ('postingId', 'jobPostingId', 'publicationId') if key in payload)
-        except (TypeError, ValueError):
-            return False
+        from applypilot.autopilot.smartrecruiters_submission import publication_request_matches
+
+        return publication_request_matches(binding, binding.publication_id, request)
     return False
 
 
 class SubmissionRequestGuard:
     """Release one exact browser-generated submission after value validation."""
 
-    def __init__(self, page: Any, context: SubmissionContext):
+    def __init__(self, page: Any, context: SubmissionContext, staged: Any = None):
         self.page, self.context = page, context
+        self.staged = staged
         self.released = 0
         self.blocked = ''
         self.finished = False
+        self.request = None
+        self.accepted = False
 
     def __enter__(self):
         self.page.route('**/*', self._route)
+        self.page.on('response', self._response)
         return self
+
+    def _response(self, response: Any) -> None:
+        if response.request is self.request:
+            try:
+                if self.staged is not None:
+                    self.accepted = self.staged.is_confirmation(response)
+                else:
+                    self.accepted = 200 <= response.status < 300 or response.status in {302, 303}
+            except Exception:
+                self.blocked = 'submission_response_unreadable'
+
+    def _get_form_fallback(self, request: Any) -> bool:
+        if not self.context.form_action or request.method != 'GET' or not request.is_navigation_request():
+            return False
+        parts = urlsplit(request.url)
+        action = urlsplit(self.context.form_action)
+        if request.frame is not self.context.frame:
+            return False
+        if (parts.scheme, parts.netloc, parts.path) == (action.scheme, action.netloc, action.path):
+            return not self.released or bool(parts.query)
+        names = set(parse_qs(parts.query, keep_blank_values=True))
+        return any(names.intersection(field['ids']) for field in self.context.fields)
 
     def _route(self, route: Any) -> None:
         request = route.request
         try:
+            if self._get_form_fallback(request):
+                self.blocked = 'submission_get_form_blocked'
+                route.abort()
+                return
             operation = graphql_operation(request)
             binding = self.context.binding
             origin = f'https://{urlsplit(request.url).netloc}'
@@ -304,17 +444,35 @@ class SubmissionRequestGuard:
                 route.fallback()
                 return
             if (self.finished or self.released or not binding or request.frame is not self.context.frame
-                    or not request_matches_binding(binding, request)
-                    or not payload_matches(self.context.fields, decode_payload(
-                        request.post_data_buffer or b'', request.headers.get('content-type', '')))):
+                    or not self._matches(request, binding)):
                 self.blocked = 'submission_request_mismatch'
                 route.abort()
                 return
+            self.request = request
             self.released += 1
             route.fallback()
         except Exception:
             self.blocked = 'submission_request_unreadable'
             route.abort()
+
+    def _matches(self, request: Any, binding: PlatformMatch) -> bool:
+        if binding.platform_id == 'workday':
+            return bool(self.staged and self.staged.matches_fields(self.context.fields)
+                        and self.staged.matches_request(request))
+        if binding.platform_id == 'ashby':
+            return bool(self.staged and self.staged.matches(request, self.context.fields))
+        if not request_matches_binding(binding, request):
+            return False
+        payload = decode_payload(request.post_data_buffer or b'', request.headers.get('content-type', ''))
+        if self.context.greenhouse is not None:
+            return matches_application(self.context.greenhouse, payload)
+        if self.context.native_payload is not None:
+            return payload == self.context.native_payload
+        if binding.platform_id == 'smartrecruiters':
+            from applypilot.autopilot.smartrecruiters_submission import publication_payload_matches
+
+            return publication_payload_matches(self.context.fields, payload)
+        return payload_matches(self.context.fields, payload)
 
     def __exit__(self, *_exc):
         # Keep a deny fence until this owned page closes. Optimistic success UI
