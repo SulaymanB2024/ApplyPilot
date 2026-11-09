@@ -8,10 +8,45 @@ import os
 from contextlib import ExitStack
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Mapping
 
 from applypilot.autopilot.submission_state import NO_RETRY, read_submission_progress, submission_row_sha256
 from applypilot.identity import canonical_posting_url
+
+
+def quarantine_policy_attempts(app_dir: Path, *, recover_interrupted: bool = False) -> int:
+    """Quarantine only attempts carrying their original applicant-selected policy.
+
+    The production caller holds the cycle lease. Legacy/operator attempts and
+    unexpected requests while filling never gain this continuation authority.
+    A restart may close a lone durable intent, but never repeats its click.
+    """
+    from applypilot.autopilot.submit import SubmissionTracker
+
+    count = 0
+    for group in read_submission_progress(app_dir).groups:
+        intent = group[0]
+        if (intent.get("status") != "submit_attempted" or not intent.get("attempt_id")
+                or intent.get("unconfirmed_submission_policy") != "quarantine_and_continue"):
+            continue
+        tracker = SubmissionTracker(app_dir)
+        job = SimpleNamespace(job_id=intent["job_id"], url=intent["url"])
+        if len(group) == 1 and recover_interrupted:
+            tracker.record(job, status="submit_unconfirmed", reason="interrupted_after_durable_submit_intent",
+                           attempt_id=intent["attempt_id"])
+        elif len(group) != 2 or group[1].get("status") != "submit_unconfirmed":
+            continue
+        before, after = _pair(app_dir, intent["job_id"], intent["url"])
+        row = {"job_id": intent["job_id"], "url": intent["url"],
+               "occurred_at": datetime.now().astimezone().isoformat(), "status": NO_RETRY,
+               "reason": "policy_unconfirmed_no_retry", "receipt": None, "attempt_id": intent["attempt_id"],
+               "disposition": {"intent_sha256": submission_row_sha256(before),
+                               "unconfirmed_sha256": submission_row_sha256(after)}}
+        tracker.refresh()
+        tracker._append(row)
+        count += 1
+    return count
 
 
 def _pair(app_dir: Path, job_id: str, url: str) -> tuple[Mapping[str, Any], Mapping[str, Any]]:

@@ -14,7 +14,10 @@ import pytest
 from applypilot.accounts import AccountFlow, AccountPolicy, CredentialRecord, FileCredentialStore, VerificationLinkRule
 from applypilot.accounts.credentials import SecretPassword, generate_password
 from applypilot.accounts.email_verify import VerificationMessage
+from applypilot.accounts.sessions import SessionStore
+from applypilot.accounts.signup import _SURFACE
 from applypilot.autopilot import fill_guard
+from applypilot.autopilot.submit_watch import SubmitWatch
 from applypilot.platforms import ReviewedSourceBinding, resolve_platform
 
 JOB = "https://employer.example/jobs/42"
@@ -188,6 +191,70 @@ def test_native_account_terms_require_an_explicit_exact_label_policy(page, tmp_p
     assert flow.credentials.load("employer.example", PROFILE.contact.email).signup_submitted is False
     allowed = replace(POLICY, allowed_terms=("I agree to account terms",))
     assert flow.run(page, PROFILE, JOB, APPROVAL, account_policy=allowed).status == "verified"
+
+
+def test_native_shadow_account_surface_and_signed_in_detection_use_the_same_visibility_rules(page):
+    mount(page, "<div id=account-root></div>")
+    page.locator("#account-root").evaluate("""host => {
+      const root=host.attachShadow({mode:'open'});
+      root.innerHTML='<h1>My experience</h1><form data-application><input type=file></form>' +
+        '<button>Sign out</button><input type=password hidden>';
+    }""")
+    assert page.evaluate(_SURFACE) is None
+    assert SessionStore.is_signed_in(page)
+    page.locator("input[type=password]").evaluate("input => input.hidden=false")
+    assert page.evaluate(_SURFACE) == "sign_in"
+    assert not SessionStore.is_signed_in(page)
+    page.locator("input[type=password]").evaluate("input => input.style.visibility='hidden'")
+    assert page.evaluate(_SURFACE) is None and SessionStore.is_signed_in(page)
+
+
+def test_native_shadow_sign_in_persists_session_and_keeps_shadow_application_submit_denied(page, tmp_path):
+    sign_in = """<h1>Sign In</h1><form method=post action=/accounts/login>
+      <label>Email<input type=email></label><label>Password<input type=password></label>
+      <button type=submit>Sign In</button></form>"""
+    markup = "<div id=account-root></div><script>window.loginAttempts=0;window.applicationSubmissions=0;</script>"
+    mount(page, markup)
+    page.locator("#account-root").evaluate("""(host, content) => {
+      const root=host.attachShadow({mode:'open'});root.innerHTML=content.signIn;
+      root.querySelector('form').addEventListener('submit', event => {
+        event.preventDefault();window.loginAttempts++;root.innerHTML=content.application;
+      });
+    }""", {"signIn": sign_in, "application": APPLICATION})
+    store = FileCredentialStore(tmp_path)
+    store.save("employer.example", PROFILE.contact.email, CredentialRecord(generate_password(), state="active"))
+    flow = AccountFlow(app_dir=tmp_path, credential_store=store)
+    result = flow.run(page, PROFILE, JOB, APPROVAL, account_policy=POLICY)
+    assert result.status == "signed_in" and page.evaluate("window.loginAttempts") == 1
+    assert flow.sessions.exists("employer.example", account_email=PROFILE.contact.email)
+    page.get_by_role("button", name="Submit application").click()
+    assert page.evaluate("window.applicationSubmissions") == 0
+    assert fill_guard.blocked_attempts(page) == 1
+
+
+def test_native_formless_auth_uses_only_reviewed_api_endpoint_without_releasing_application_submit(page, tmp_path):
+    endpoint = "https://employer.example/accounts/api/login"
+    markup = """<h1>Sign In</h1><div id=account-widget>
+      <label>Email<input type=email></label><label>Password<input type=password></label>
+      <button type=button>Sign In</button></div><script>
+      document.querySelector('button').addEventListener('click', async () => {
+        await fetch('/accounts/api/login', {method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({email:document.querySelector('input[type=email]').value,
+            password:document.querySelector('input[type=password]').value})});
+        document.body.innerHTML=%s;
+      });window.applicationSubmissions=0;
+    </script>""" % json.dumps(APPLICATION).replace("</", "<\\/")
+    mount(page, markup)
+    page.route(endpoint, lambda route: route.fulfill(status=200, content_type="application/json", body="{}"))
+    watch = SubmitWatch().attach(page)
+    store = FileCredentialStore(tmp_path)
+    store.save("employer.example", PROFILE.contact.email, CredentialRecord(generate_password(), state="active"))
+    flow = AccountFlow(app_dir=tmp_path, credential_store=store)
+    result = flow.run(page, PROFILE, JOB, APPROVAL, account_policy=replace(POLICY, auth_endpoints=(endpoint,)))
+    assert result.status == "signed_in"
+    assert watch.reviews == [] and watch.detections == []
+    page.get_by_role("button", name="Submit application").click()
+    assert page.evaluate("window.applicationSubmissions") == 0 and fill_guard.blocked_attempts(page) == 1
 
 
 @pytest.mark.parametrize("with_middle", [False, True])

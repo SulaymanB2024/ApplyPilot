@@ -70,3 +70,61 @@ def test_fragment_router_cannot_hide_a_requisition_change():
     nav = ApplicationNavigation(page, url)
     page.url = url + "#jobId=124"
     assert nav.check() == "invalid_application_url_requires_review"
+
+
+WORKDAY = "https://acme.wd1.myworkdayjobs.com/en-US/External/job/Austin/Intern_JR42/apply/applyManually"
+HOME = "https://acme.wd1.myworkdayjobs.com/en-US/External/userHome"
+
+
+class ResumePage:
+    def __init__(self, url=HOME, *, redirect=None):
+        self.url, self.redirect, self.visits = url, redirect, []
+
+    def goto(self, url, **kwargs):
+        self.visits.append(url)
+        self.url = self.redirect or url
+
+
+def test_successful_auth_returns_only_to_the_selected_application():
+    page = ResumePage()
+    navigation = ApplicationNavigation(page, WORKDAY)
+    assert navigation.resume_after_auth(timeout_ms=500) is None
+    assert page.visits == [WORKDAY]
+    assert navigation.check() is None
+
+
+@pytest.mark.parametrize("destination", [
+    HOME.replace("acme.wd1", "other.wd1"),
+    HOME.replace("External", "OtherBoard"),
+    HOME + "?redirect=" + WORKDAY.replace("JR42", "JR43"),
+    WORKDAY.replace("JR42", "JR43"),
+])
+def test_auth_result_cannot_restore_from_unrelated_account_or_job(destination):
+    page = ResumePage(destination)
+    navigation = ApplicationNavigation(page, WORKDAY)
+    assert navigation.resume_after_auth(timeout_ms=500) == "application_scope_changed_requires_review"
+    assert page.visits == []
+
+
+def test_auth_return_checks_the_actual_redirect_and_preserves_existing_application():
+    page = ResumePage(redirect=WORKDAY.replace("JR42", "JR43"))
+    assert ApplicationNavigation(page, WORKDAY).resume_after_auth(timeout_ms=500) == "application_scope_changed_requires_review"
+    assert page.visits == [WORKDAY]
+    page = ResumePage(WORKDAY)
+    assert ApplicationNavigation(page, WORKDAY).resume_after_auth(timeout_ms=500) is None
+    assert page.visits == []
+
+
+@pytest.mark.parametrize("flags,fields,expected", [
+    ({"confirmation": True}, [], "confirmation"),
+    ({"review": True, "submit": True}, [], "review"),
+    ({"review": True}, [], "unknown"),
+    ({"account_home": True}, [], "account_home"),
+    ({"overview": True}, [], "overview"),
+    ({"overview": True}, [field(WORKDAY)], "application"),
+])
+def test_application_state_is_observed_without_granting_submission(flags, fields, expected):
+    page = SimpleNamespace(url=WORKDAY, evaluate=lambda _script: flags)
+    navigation = ApplicationNavigation(page, WORKDAY)
+    assert navigation.surface(fields) == expected
+    assert navigation.surface(fields, account_gate={"gate": "sign_in"}) == "account"

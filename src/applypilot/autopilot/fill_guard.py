@@ -54,12 +54,35 @@ _GUARD = r"""
       state.blocked += 1;
     };
   }
-  window.addEventListener('submit', event => {
+  const handled = new WeakSet();
+  const denySubmit = event => {
+    if (handled.has(event)) return;
+    handled.add(event);
     if (state.allowed || accountAllowed(event.target, true, event.submitter)) return;
     state.blocked += 1;
     event.preventDefault();
     event.stopImmediatePropagation();
-  }, true);
+  };
+  window.addEventListener('submit', denySubmit, true);
+  const watched = new WeakSet();
+  const watch = root => {
+    if(watched.has(root)) return; watched.add(root);
+    if(root instanceof ShadowRoot) root.addEventListener('submit', denySubmit, true);
+    for(const el of root.querySelectorAll('*')) if(el.shadowRoot) watch(el.shadowRoot);
+    new MutationObserver(records => {
+      for(const record of records) for(const node of record.addedNodes) if(node instanceof Element) {
+        if(node.shadowRoot) watch(node.shadowRoot);
+        for(const el of node.querySelectorAll('*')) if(el.shadowRoot) watch(el.shadowRoot);
+      }
+    }).observe(root, {childList:true, subtree:true});
+  };
+  watch(document);
+  const nativeAttachShadow=Element.prototype.attachShadow;
+  Element.prototype.attachShadow=function(...args) {
+    const root=nativeAttachShadow.apply(this,args);
+    if(root.mode==='open') watch(root);
+    return root;
+  };
   return true;
 })()
 """
@@ -119,16 +142,18 @@ _ACCOUNT_PERMISSION = r"""
 ({selector, target, action}) => {
   const guard = window.__applypilotFillGuard;
   if (!guard || guard.allowed || guard.account) return false;
-  const matches = document.querySelectorAll(selector);
+  const query=(root,selector)=>{const found=[...root.querySelectorAll(selector)];
+    for(const el of root.querySelectorAll('*')) if(el.shadowRoot) found.push(...query(el.shadowRoot,selector)); return found;};
+  const matches = query(document,selector);
   if (matches.length !== 1) return false;
   const container = matches[0];
   if (!container.getClientRects().length) return false;
   const visible = el => el.getClientRects().length && !el.disabled;
-  const secrets = [...container.querySelectorAll('input')].filter(el => visible(el) &&
+  const secrets = query(container,'input').filter(el => visible(el) &&
     (el.type === 'password' || el.autocomplete === 'one-time-code' ||
      /(?:verification|security|one.?time|otp|code)/i.test(el.name + ' ' + el.id + ' ' + (el.getAttribute('aria-label') || ''))));
-  if (!secrets.length || container.querySelector('input[type=file]')) return false;
-  const controls = [...container.querySelectorAll('button,input[type=submit]')].filter(visible);
+  if (!secrets.length || query(container,'input[type=file]').length) return false;
+  const controls = query(container,'button,input[type=submit]').filter(visible);
   if (controls.some(el => ['formaction', 'formmethod', 'formtarget'].some(name => el.hasAttribute(name)))) return false;
   if (container.matches('[data-application], [data-application-form], form.application-form') ||
       controls.some(el => /\b(?:submit|send)\s+(?:your\s+)?application\b|^apply(?:\s+now)?$/i.test(
@@ -136,7 +161,7 @@ _ACCOUNT_PERMISSION = r"""
   const accountName = action === 'create_account' ? /create\s+(?:an?\s+)?account|sign\s*up|register/i :
     action === 'sign_in' ? /sign\s*in|log\s*in|continue/i : /verify|confirm|activate|continue/i;
   if (!controls.some(el => accountName.test(el.innerText || el.value || el.getAttribute('aria-label') || ''))) return false;
-  const forms = container.tagName === 'FORM' ? [container] : [...container.querySelectorAll('form')];
+  const forms = container.tagName === 'FORM' ? [container] : query(container,'form');
   if (forms.length > 1) return false;
   const form = forms[0] || null;
   if (form) {
@@ -155,7 +180,7 @@ _ACCOUNT_PERMISSION = r"""
 @contextmanager
 def account_action(
     page: Any, *, form_selector: str | None, target_url: str, action: str,
-    allowed_origins: Collection[str] = (),
+    allowed_origins: Collection[str] = (), request_urls: Collection[str] = (),
 ) -> Iterator[None]:
     """Permit one exact account form, without releasing application submission.
 
@@ -170,6 +195,12 @@ def account_action(
     approved_origins = {current_origin, *(_account_target(value)[0] for value in allowed_origins)}
     if origin not in approved_origins:
         raise ValueError("account destination is outside the bound origins")
+    targets = {target}
+    for raw in request_urls:
+        endpoint_origin, endpoint = _account_target(raw)
+        if endpoint_origin not in approved_origins:
+            raise ValueError("account endpoint is outside the bound origins")
+        targets.add(endpoint)
     if form_selector is None and action != "verify_email":
         raise ValueError("an exact account form is required")
     install(page)
@@ -179,7 +210,7 @@ def account_action(
         if permitted is not True:
             raise ValueError("account form is ambiguous or is not a bounded account action")
     try:
-        _ACCOUNT_REQUESTS[page] = {"target": target, "action": action, "remaining": 1}
+        _ACCOUNT_REQUESTS[page] = {"target": target, "targets": targets, "action": action, "remaining": 1}
         yield
     finally:
         _ACCOUNT_REQUESTS.pop(page, None)
@@ -200,7 +231,7 @@ def account_request_allowed(page: Any, request: Any) -> bool:
     if not permit or permit["remaining"] != 1 or str(request.method).upper() != "POST":
         return False
     try:
-        if _account_target(request.url)[1] != permit["target"]:
+        if _account_target(request.url)[1] not in permit.get("targets", {permit["target"]}):
             return False
         content_type = str((request.headers or {}).get("content-type", "")).lower()
         raw = request.post_data or ""

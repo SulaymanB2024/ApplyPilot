@@ -293,7 +293,12 @@ el => {
     (el.getAttribute(name) || '').split(/\s+/).filter(Boolean)));
   let menu;
   if (ids.size) {
+    if (ids.size !== 1) return [];
     const root = el.getRootNode();
+    const shared = [...root.querySelectorAll('[aria-controls],[aria-owns]')].some(other =>
+      other !== el && visible(other) && ['aria-controls','aria-owns'].some(name =>
+        (other.getAttribute(name) || '').split(/\s+/).some(id => ids.has(id))));
+    if (shared) return [];
     const nodes = Array.from(ids, id => Array.from(root.querySelectorAll(`#${CSS.escape(id)}`)));
     if (nodes.some(matches => matches.length > 1)) return [];
     const menus = nodes.flat().filter(node => node.matches('[role="listbox"]'));
@@ -311,7 +316,8 @@ el => {
   }
   if (!menu || !visible(menu)) return [];
   return Array.from(menu.querySelectorAll('[role="option"]'))
-    .filter(option => option.closest('[role="listbox"]') === menu && visible(option));
+    .filter(option => option.closest('[role="listbox"]') === menu && visible(option) &&
+      option.getAttribute('aria-disabled') !== 'true' && !option.matches(':disabled'));
 }
 """
 
@@ -826,6 +832,11 @@ class AutofillEngine:
                 if choice is None:
                     return self._hold_location(field, value, control, "location_requires_one_observed_provider_option")
                 location_key = (field.frame_index, field.stable_key or field.selector)
+                proof_key = (field.frame_index, field.stable_key or field.field_id, field.label)
+                previous_proof = self._ashby_input_selections.pop(proof_key, None)
+                if previous_proof is not None:
+                    previous_proof.dispose()
+                selection = None
                 try:
                     self._frame(field)
                     if not control.evaluate(f"(el, choice) => ({_TYPEAHEAD_OPTIONS_SCRIPT})(el).includes(choice)", choice):
@@ -833,20 +844,43 @@ class AutofillEngine:
                     if not choice.evaluate("el => { const button = el.closest('button'); return !el.closest('a[href]') && (!button || !button.form || button.getAttribute('type') === 'button'); }"):
                         return self._hold_location(field, value, control, "location_choice_could_navigate_or_submit")
                     before = frame.evaluate(_READ_SCRIPT, [field.selector])
+                    if adapter is not None and adapter.name == "ashby":
+                        # Ashby's native autocomplete commits the full offered
+                        # label into its input without exposing a hidden token.
+                        # Retain the same open input before the owned click.
+                        selection = AshbyInputSelection(" ".join(choice.inner_text().split()))
+                        selection.capture(self._locator(frame, field.selector), field)
+                        if selection.input is not None and not control.evaluate(
+                            "(el, original) => el === original", selection.input,
+                        ):
+                            selection.dispose()
                     choice.click(timeout=self.settings.render_timeout_ms)
+                except Exception:
+                    if selection is not None:
+                        selection.dispose()
+                    raise
                 finally:
                     choice.dispose()
-                self._await_native_render(frame)
-                result = frame.evaluate(_READ_SCRIPT, [field.selector])
-                observed = result.get("value")
-                selection = (str(value), result.get("selection_token", ""))
-                committed = result.get("selection_token") != before.get("selection_token") or self._location_bindings.get(location_key) == selection
-                matches_location = bool(self._matching_typeahead_indexes([str(observed or "")], expected, is_school))
-                ok = result.get("found") and result.get("selection_confirmed") and matches_location and committed
-                if ok:
-                    self._location_bindings[location_key] = selection
-                else:
-                    return self._hold_location(field, value, control, "location_selection_not_committed", observed)
+                try:
+                    self._await_native_render(frame)
+                    result = frame.evaluate(_READ_SCRIPT, [field.selector])
+                    observed = result.get("value")
+                    binding = (str(value), result.get("selection_token", ""))
+                    committed = result.get("selection_token") != before.get("selection_token") or self._location_bindings.get(location_key) == binding
+                    matches_location = bool(self._matching_typeahead_indexes([str(observed or "")], expected, is_school))
+                    ok = result.get("found") and result.get("selection_confirmed") and matches_location and committed
+                    if ok:
+                        self._location_bindings[location_key] = binding
+                    elif (selection is not None and selection.read(frame, field)
+                          and matches_location):
+                        self._ashby_input_selections[proof_key] = selection
+                        selection = None
+                        ok = True
+                    else:
+                        return self._hold_location(field, value, control, "location_selection_not_committed", observed)
+                finally:
+                    if selection is not None:
+                        selection.dispose()
             elif field.control_type == "button-choice":
                 if country_authorization is not None:
                     self._scroll_to_field(frame, field.selector)
@@ -1040,6 +1074,16 @@ class AutofillEngine:
                     matches = any(self._matching_typeahead_indexes([str(observed or "")], target, is_school)
                                   for target in targets)
                     ok = matches and result.get("selection_confirmed") is True and binding == (str(expected), result.get("selection_token"))
+                    if not ok:
+                        key = (field.frame_index, field.stable_key or field.field_id, field.label)
+                        selection = self._ashby_input_selections.get(key)
+                        if selection is not None:
+                            committed = selection.read(frame, field)
+                            ok = bool(committed) and any(self._matching_typeahead_indexes(
+                                [committed], target, is_school,
+                            ) for target in targets)
+                            if not ok:
+                                self._ashby_input_selections.pop(key).dispose()
                 elif field.control_type != "multi-select" and result.get("native_invalid"):
                     return FieldAction(field, FieldStatus.FAILED, "native_constraint_invalid", expected, observed)
             return FieldAction(field, FieldStatus.FILLED if ok else FieldStatus.FAILED,
@@ -1067,12 +1111,9 @@ class AutofillEngine:
         return False
 
     def _open_next_tab(self, visited: set[str]) -> bool:
-        """Open the next visible, unselected in-page tab (role=tab) so its panel's fields can be filled.
+        """Open only a forward tab whose panel shares the application owner."""
+        from .navigation import APPLICATION_TAB
 
-        Only an explicit non-submitting button or a non-button element qualifies; a tab is never a
-        submission control. ``visited`` holds the tabs already opened on this page, keyed by the panel
-        each controls.
-        """
         if self.settings.dry_run:
             return False
         tabs = self.page.get_by_role("tab")
@@ -1081,14 +1122,8 @@ class AutofillEngine:
             try:
                 if not tab.is_visible():
                     continue
-                key = tab.get_attribute("aria-controls") or tab.get_attribute("id") or " ".join(tab.inner_text().split())
-                if tab.get_attribute("aria-selected") == "true":
-                    visited.add(key)
-                    continue
-                if key in visited:
-                    continue
-                submits = tab.evaluate("el => el.tagName === 'BUTTON' ? el.type !== 'button' : el.type === 'submit'")
-                if submits:
+                key = tab.evaluate(APPLICATION_TAB, list(visited))
+                if not key:
                     continue
                 visited.add(key)
                 tab.click()
@@ -1177,6 +1212,10 @@ class AutofillEngine:
     def _clear_location(self, field: FieldState, control: Any) -> bool:
         """Roll back the exact typed input, even while the provider locks it."""
         self._location_bindings.pop((field.frame_index, field.stable_key or field.selector), None)
+        key = (field.frame_index, field.stable_key or field.field_id, field.label)
+        selection = self._ashby_input_selections.pop(key, None)
+        if selection is not None:
+            selection.dispose()
         try:
             self._frame(field)
             script = r"""(el, [selector, label]) => {

@@ -227,6 +227,29 @@ class FileCredentialStore:
         with self._locked():
             return self._read().get("settings", {}).get(name)
 
+    def _read_only(self) -> dict:
+        """Inspect an atomic vault snapshot without creating a lock or key."""
+        if self.directory.exists() or self.directory.is_symlink():
+            info = self.directory.lstat()
+            if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
+                    or stat.S_IMODE(info.st_mode) != 0o700):
+                raise ValueError("account_vault_directory_invalid")
+        if self.key_path.exists() or self.key_path.is_symlink():
+            self._cipher()
+        return self._read()
+
+    def is_available(self) -> bool:
+        """Report whether existing local vault state is readable, without writes."""
+        try:
+            self._read_only()
+            return True
+        except (OSError, ValueError, RuntimeError):
+            return False
+
+    def inspect_settings(self, name: str) -> dict | None:
+        """Read settings without provisioning local files or using a keychain."""
+        return self._read_only().get("settings", {}).get(name)
+
     def save_settings(self, name: str, settings: Mapping[str, object]) -> None:
         with self._locked(write=True):
             data = self._read()

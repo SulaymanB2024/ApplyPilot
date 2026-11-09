@@ -14,6 +14,7 @@ from typing import Any
 
 from applypilot import config
 
+from .dom import SIGNED_IN
 from .identity import normalize_account_email
 
 _VERSION = "applypilot.account-session.v2"
@@ -160,15 +161,4 @@ class SessionStore:
     @staticmethod
     def is_signed_in(page: Any) -> bool:
         """Passively infer auth state without clicking or reading field values."""
-        return bool(page.evaluate("""() => {
-          const visible = e => e && e.getClientRects().length;
-          const auth = [...document.querySelectorAll('input[type=password]')].some(visible);
-          const text = [...document.querySelectorAll('button,a')].filter(visible)
-            .map(e => (e.innerText || '').trim().toLowerCase());
-          const headings = [...document.querySelectorAll('h1,h2,h3,[role=heading]')]
-            .filter(visible).map(e => (e.innerText || '').trim().toLowerCase());
-          const application = [...document.querySelectorAll('input[type=file], [data-automation-id="jobApplication"], '
-            + 'form[data-application], [data-qa="application-form"]')].some(visible);
-          return !auth && (text.some(t => /^(sign out|log out|my account|candidate home)$/.test(t)) ||
-            application && headings.some(t => /application|my experience|my information|review/.test(t)));
-        }"""))
+        return bool(page.evaluate(SIGNED_IN))

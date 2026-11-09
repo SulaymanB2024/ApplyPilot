@@ -54,6 +54,7 @@ def status() -> None:
 
     from applypilot.autopilot import readiness
     from applypilot.autopilot.submit import SubmissionTracker
+    from applypilot.accounts.status import account_readiness
     settings = CopilotSettings.load(config.APP_DIR)
     tracker = SubmissionTracker(config.APP_DIR)
     today = datetime.now().astimezone().date().isoformat()
@@ -72,6 +73,9 @@ def status() -> None:
         summary = {**summary, "cycle_status": "interrupted"}
     ats = {name: readiness.state(config.APP_DIR, name) for name in readiness.KNOWN_ATS}
     typer.echo(json.dumps({"auto_submit": settings.auto_submit, "daily_submit_cap": settings.daily_submit_cap,
+                           "unconfirmed_submission_policy": settings.unconfirmed_submission_policy,
+                           "accounts": {**account_readiness(config.APP_DIR),
+                                        "enabled": settings.automatic_employer_accounts},
                            "submit_attempts_today": tracker.attempts_on(today),
                            "ats": {name: {"submission": "enabled" if row["enabled"] else "held",
                                           "claimed_fills_correct": f"{row['correct']}/{row['claimed']}",

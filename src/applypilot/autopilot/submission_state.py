@@ -45,7 +45,9 @@ def _no_retry_matches(group: list[Mapping[str, Any]], row: Mapping[str, Any]) ->
     disposition = row.get("disposition")
     return bool(
         len(group) == 2 and group[0]["status"] == "submit_attempted" and group[1]["status"] == "submit_unconfirmed"
-        and row.get("reason") == "operator_unconfirmed_no_retry"
+        and (row.get("reason") == "operator_unconfirmed_no_retry" or
+             (row.get("reason") == "policy_unconfirmed_no_retry"
+              and group[0].get("unconfirmed_submission_policy") == "quarantine_and_continue"))
         and row.get("receipt") is None and isinstance(disposition, Mapping)
         and _time(group[0]) < _time(group[1]) < _time(row)
         and dict(disposition) == {

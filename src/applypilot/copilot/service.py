@@ -1237,6 +1237,7 @@ class FormAssistant:
         visited_tabs: set[str] = set()  # in-page tabs opened on the current step
         done_on_step: set[tuple[int, str]] = set()  # verified on this step, so a later tab pass skips them
         account_attempts: dict[str, int] = {}
+        application_state = "unknown"
         for page_number in range(options.max_pages):
             attempted = set()
             review_after_attempt: dict[str, str] = {}
@@ -1256,6 +1257,7 @@ class FormAssistant:
                     blocked = "upload_discovery_requires_review"
                     break
                 gate = detect_account_gate(page, fields)
+                application_state = navigation.surface(fields, account_gate=gate)
                 scope_problem = navigation.check(fields, allow_auth=gate is not None and accounts is not None)
                 if scope_problem:
                     blocked = scope_problem
@@ -1300,10 +1302,25 @@ class FormAssistant:
                         gate["account_status"] = account_result.status
                         if account_result.status in {"signed_in", "account_created", "verified"}:
                             gate = None
+                            blocked = navigation.resume_after_auth(timeout_ms=options.page_change_timeout_ms)
+                            if blocked:
+                                break
                             engine = AutofillEngine(page, options)
+                            entered_step = False
+                            history_prepared = False
+                            attempted.clear()
+                            done_on_step.clear()
+                            visited_tabs.clear()
                             continue
                     break
                 if not fields:
+                    if application_state == "review" and page_plans:
+                        # A real Next can end on a read-only review. Keep the
+                        # audited previous steps without inventing new fields.
+                        break
+                    if application_state in {"confirmation", "account_home", "overview"}:
+                        blocked = f"application_{application_state}_requires_review"
+                        break
                     # A frame an adapter held (a visible CAPTCHA, a sign-in
                     # page) is the reason, not an empty form.
                     gates = getattr(engine, "discovery_gates", None) or []
@@ -1575,7 +1592,7 @@ class FormAssistant:
                     if proposal.field_id in review_after_attempt else proposal for proposal in current.values()
                 ))
                 page_plans.append(plan)
-            if blocked or gate:
+            if blocked or gate or (application_state == "review" and plan is None):
                 break
             if not options.fill_all_pages or not options.auto_continue or options.dry_run:
                 break
@@ -1603,7 +1620,8 @@ class FormAssistant:
         output = {"actions": [asdict(action) for action in actions], "filled_claims": filled_claims,
                   "final_audits": [asdict(audit) for audit in final_audits],
                   "audit_history": [asdict(audit) for audit in audits.history], "submission_authorized": False,
-                  "discovery_errors": engine.discovery_errors, "page_plans": [p.to_dict() for p in page_plans]}
+                  "discovery_errors": engine.discovery_errors, "page_plans": [p.to_dict() for p in page_plans],
+                  "application_state": application_state}
         if page_plans:
             combined = {f.field_id: f for p in page_plans for f in p.fields}
             for identifier in audits.conflicts:

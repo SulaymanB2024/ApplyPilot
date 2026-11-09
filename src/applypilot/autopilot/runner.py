@@ -181,6 +181,9 @@ class AutopilotRunner:
             from applypilot.autopilot.submit import SubmissionTracker
 
             if isinstance(self.tracker, SubmissionTracker):
+                from applypilot.autopilot.submission_disposition import quarantine_policy_attempts
+
+                quarantine_policy_attempts(self.app_dir, recover_interrupted=True)
                 self.tracker.refresh()
             if retry_failed_cycle is not None:
                 from applypilot.autopilot.failed_retry import FailedPreparationRetry
@@ -254,8 +257,7 @@ class AutopilotRunner:
                     if results[-1].status == "possibly_submitted":
                         hold = "submission_uncertain"
                     elif submitting:
-                        hold = ("submission_uncertain" if results[-1].status == "submit_unconfirmed"
-                                or results[-1].reason == "submit_shaped_request_needs_review"
+                        hold = ("submission_uncertain" if results[-1].reason == "submit_shaped_request_needs_review"
                                 else self._submit_cycle_hold())
                     if hold:
                         break

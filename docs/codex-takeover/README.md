@@ -1,5 +1,15 @@
 # ApplyPilot: Codex takeover (start here)
 
+## November 9 E2E implementation
+
+- Owner `01a1bee8`; branch `codex/applypilot-e2e-20261109`, based on installed/fork `07e20b8`. Runtime publisher `01a1800d` retains installation ownership.
+- Approved scope: Greenhouse, Lever, Ashby, Workday and SmartRecruiters through normal `autopilot run`, including accounts/mailbox verification.
+- Acceptance: one fresh employer confirmation per ATS, two consecutive confirmations in one run, and restart without duplicate attempts.
+- Implement provider-bound submission containers/request validation, navigation/location recovery, account administration and confirmation handling.
+- New uncertain attempts quarantine without retry and let other employers continue; legacy settings default to stop. Unexpected submits while filling retain the emergency stop.
+- Preserve private profile, answers, documents and attempt/no-retry history; skip optional questions; keep auto-submit enabled/unlimited. No solver or new schedule.
+- In progress: root owns submission/lifecycle; helpers own accounts and navigation/location. Qualification, installation and live acceptance remain pending; allocating phases use the storage runner.
+
 Sulayman, Nov 3 2026, typed in the keyer session: "So move everything for ApplyPilot into the codex applypilot. Make
 sure you have knowledge files explaining whatever is needed. Codex is taking over".
 

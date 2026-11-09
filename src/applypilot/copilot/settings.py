@@ -45,6 +45,7 @@ class CopilotSettings(BaseModel):
     excluded_fields: frozenset[str] = Field(default_factory=frozenset)
     auto_submit: bool = False
     daily_submit_cap: Annotated[int, Field(ge=0)] | Literal["unlimited"] = 0
+    unconfirmed_submission_policy: Literal["stop", "quarantine_and_continue"] = "stop"
     # Upload a résumé tailored to each posting (applypilot.resume_tailor) when the
     # résumé PDF has its own source beside it; the base résumé on any failure.
     tailor_resume: bool = True

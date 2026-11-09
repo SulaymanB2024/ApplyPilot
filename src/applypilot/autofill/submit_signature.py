@@ -18,6 +18,12 @@ SUBMIT_OPERATIONS = frozenset({"ApiSubmitSingleApplicationFormAction"})  # Ashby
 # Lever posts the application form to its own page: /<company>/<posting id>/apply.
 _LEVER_HOSTS = frozenset({"jobs.lever.co", "jobs.eu.lever.co"})
 _LEVER_APPLY = re.compile(r"/[^/]+/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/apply/?", re.I)
+_GREENHOUSE_APPLY = re.compile(r"/(?:v1/boards/)?[^/]+/jobs/[0-9]+/?", re.I)
+_WORKDAY_APPLY = re.compile(r"/wday/cxs/[^/]+/[^/]+/jobapplications?(?:/[^/]+)?/(?:submit|apply)/?", re.I)
+_SMARTRECRUITERS_APPLY = re.compile(
+    r"/(?:oneclick-ui/company/[^/]+/publication/[0-9]+/applications|"
+    r"v1/companies/[^/]+/postings/[0-9]+/candidates|web/job/[A-Za-z0-9-]+/apply)/?", re.I,
+)
 
 # Second tier: a request shaped like a submit that is neither an exact submit
 # above nor an operation reviewed as one sites send while filling. It holds
@@ -99,7 +105,18 @@ def looks_like_submit(method: str, url: str, operation: str = "") -> bool:
     if operation:
         return operation in SUBMIT_OPERATIONS
     parts = urlsplit(url)
-    return parts.hostname in _LEVER_HOSTS and bool(_LEVER_APPLY.fullmatch(parts.path))
+    host = parts.hostname or ''
+    if parts.scheme != 'https' or parts.username or parts.password:
+        return False
+    return bool(
+        (host in _LEVER_HOSTS and _LEVER_APPLY.fullmatch(parts.path))
+        or (host in {'job-boards.greenhouse.io', 'boards.greenhouse.io', 'boards-api.greenhouse.io'}
+            and _GREENHOUSE_APPLY.fullmatch(parts.path))
+        or ((host.endswith('.myworkdayjobs.com') or host.endswith('.workday.com'))
+            and _WORKDAY_APPLY.fullmatch(parts.path))
+        or (host in {'jobs.smartrecruiters.com', 'careers.smartrecruiters.com', 'api.smartrecruiters.com'}
+            and _SMARTRECRUITERS_APPLY.fullmatch(parts.path))
+    )
 
 
 def needs_review(method: str, url: str, operation: str = "") -> bool:

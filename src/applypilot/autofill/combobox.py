@@ -130,6 +130,7 @@ class AshbyInputSelection:
     """Retain the same native input from the owned option click to readback."""
     value: str
     input: Any = None
+    state: Any = None
 
     def capture(self, control: Any, field: FieldState) -> None:
         node = control.element_handle()
@@ -143,11 +144,38 @@ class AshbyInputSelection:
     def read(self, frame: Any, field: FieldState) -> str:
         if self.input is None:
             return ""
-        return self.value if _control(frame, field).evaluate(
+        if not _control(frame, field).evaluate(
             _ASHBY_INPUT_STATE, [self.input, field.label, self.value, False],
-        ) else ""
+        ):
+            return ""
+        if self.state is None:
+            # Once the provider has closed the owned option's menu, subsequent
+            # edits/reopening revoke this proof even if the same text returns.
+            self.state = self.input.evaluate_handle(r"""el => {
+              const state = {revoked: false};
+              const edit = () => {state.revoked = true;};
+              for (const name of ['input', 'change']) el.addEventListener(name, edit);
+              const observer = new MutationObserver(records => {
+                if (el.getAttribute('aria-expanded') !== 'false' ||
+                    records.some(record => record.oldValue !== 'false')) state.revoked = true;
+              });
+              observer.observe(el, {attributes: true, attributeFilter: ['aria-expanded'], attributeOldValue: true});
+              state.close = () => {
+                observer.disconnect();
+                for (const name of ['input', 'change']) el.removeEventListener(name, edit);
+              };
+              return state;
+            }""")
+        return self.value if self.state.evaluate("state => !state.revoked") else ""
 
     def dispose(self) -> None:
+        if self.state is not None:
+            try:
+                self.state.evaluate("state => state.close()")
+            except Exception:
+                pass
+            FrameBindings._discard(self.state)
+            self.state = None
         if self.input is not None:
             FrameBindings._discard(self.input)
             self.input = None

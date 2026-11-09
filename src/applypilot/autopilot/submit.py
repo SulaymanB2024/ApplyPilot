@@ -23,6 +23,7 @@ import tempfile
 import time
 import uuid
 from dataclasses import asdict, dataclass
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
@@ -35,6 +36,7 @@ from applypilot.autopilot import fill_guard, readiness
 from applypilot.autopilot.eligibility import confirmed_availability_reason, internship_window_applies
 from applypilot.autopilot.submission_state import daily_cap_reached
 from applypilot.autopilot.submit_window import finite_submit_hold
+from applypilot.autopilot.submission_context import DEEP_QUERY, SubmissionRequestGuard, bind_context
 from applypilot.identity import canonical_posting_url
 from applypilot.platforms import resolve_platform
 
@@ -43,7 +45,7 @@ _CONFIRMATION = re.compile(
     r"we(?: have|'ve) received your application|successfully (?:submitted|applied))", re.I,
 )
 _CONFIRMATION_URL = re.compile(r"/(?:confirmation|thank[-_]?you|thanks|submitted|success)(?:[/?#]|$)", re.I)
-_CONTROLS = "button, input[type=submit]"
+_CONTROLS = "button, input[type=submit], [role=button]"
 _SUBMIT_TEXT = re.compile(r"\b(?:submit|apply|send application)\b", re.I)
 # "Apply with LinkedIn" and resume-parse buttons are not the form's own submit.
 _THIRD_PARTY = re.compile(r"\b(?:linkedin|indeed|google|glassdoor|github|seek|autofill|parse|upload|import)\b", re.I)
@@ -96,7 +98,7 @@ class SubmissionTracker:
         bound = resolve_platform(raw_url)
         return {str(row["status"]) for row in self.records
                 if row.get("job_id") == identity or (url and _canonical_url(row.get("url")) == url)
-                or (bound and bound.platform_id in {"ashby", "lever"}
+                or (bound and bound.platform_id in readiness.KNOWN_ATS
                     and bound.same_application(str(row.get("url") or "")))}
 
     def attempts_on(self, day: str) -> int:
@@ -104,7 +106,7 @@ class SubmissionTracker:
                    for row in self.records)
 
     def record(self, job: Any, *, status: str, reason: str, receipt: Mapping[str, Any] | None = None,
-               attempt_id: str | None = None) -> None:
+               attempt_id: str | None = None, unconfirmed_submission_policy: str | None = None) -> None:
         row = {"job_id": _identity(job), "url": canonical_posting_url(_value(job, "url", "")),
                "status": status, "reason": reason,
                "occurred_at": datetime.now().astimezone().isoformat(), "receipt": receipt}
@@ -112,6 +114,10 @@ class SubmissionTracker:
             if not re.fullmatch(r"[0-9a-f]{32}", attempt_id):
                 raise ValueError("invalid submission attempt identity")
             row["attempt_id"] = attempt_id
+        if unconfirmed_submission_policy is not None:
+            if status != "submit_attempted" or unconfirmed_submission_policy not in {"stop", "quarantine_and_continue"}:
+                raise ValueError("invalid submission uncertainty policy")
+            row["unconfirmed_submission_policy"] = unconfirmed_submission_policy
         self._append(row)
 
     def _append(self, row: Mapping[str, Any]) -> None:
@@ -397,21 +403,33 @@ def _submit_control(page: Any) -> tuple[Any, Any, str] | str:
     return submits[0]
 
 
-_CONTAINS = """(root, selectors) => selectors.every(selector => {
-  const el = document.querySelector(selector);
-  return el !== null && root.contains(el);
-})"""
+_CONTAINS = """(root, selectors) => {""" + DEEP_QUERY + """
+  return selectors.every(selector => {
+    const matches=query(selector); if(matches.length!==1) return false;
+    if(root instanceof HTMLFormElement && matches[0].matches('input,select,textarea,button')) return matches[0].form===root;
+    for(let el=matches[0];el;el=el.parentNode || el.host) if(el===root || el.form===root) return true;
+    return false;
+  });
+}"""
 
 
 # What the form will send for each written control: its FormData entries (a
 # disabled or unnamed control sends nothing), hidden inputs beside a custom
 # dropdown, and the committed display a react-select style control shows.
-_PAYLOAD = """(form, fields) => {""" + PAYLOAD_DATE_GUARD + """
-  const data = new FormData(form);
+_PAYLOAD = """(form, fields) => {""" + PAYLOAD_DATE_GUARD + DEEP_QUERY + """
+  const native = form instanceof HTMLFormElement;
+  const contains = el => { for(let n=el;n;n=n.parentNode || n.host) if(n===form || n.form===form) return true; return false; };
+  const data = native ? new FormData(form) : new FormData();
+  if(!native) for(const el of query('input,select,textarea').filter(contains)) {
+    if(!el.name || el.disabled || (['checkbox','radio'].includes(el.type) && !el.checked)) continue;
+    if(el.type==='file') for(const file of el.files || []) data.append(el.name,file);
+    else if(el.tagName==='SELECT') for(const option of el.selectedOptions) data.append(el.name,option.value);
+    else data.append(el.name,el.value);
+  }
   return fields.map(({selector, type, dateProof}) => {
-    const matches = [...document.querySelectorAll(selector)];
+    const matches = query(selector);
     const el = matches[0];
-    if (!el || !form.contains(el) || (type === 'custom-dropdown' && matches.length !== 1)) return {found: false};
+    if (!el || !contains(el) || (type === 'custom-dropdown' && matches.length !== 1)) return {found: false};
     const ownedDate = datePayload(form, matches, dateProof);
     if (ownedDate === false) return {found: false};
     const named = el.name && !el.disabled
@@ -432,7 +450,7 @@ _PAYLOAD = """(form, fields) => {""" + PAYLOAD_DATE_GUARD + """
     const ghInput = type === 'custom-dropdown' && el.matches('input.select__input[role="combobox"]');
     const ghControl = ghInput ? el.closest('.select__control') : null;
     const ghOwner = ghControl && ghControl.closest('.select__container');
-    if (ghInput && (!ghOwner || !form.contains(ghOwner) || el.form !== form
+    if (ghInput && (!ghOwner || !contains(ghOwner) || (native && el.form !== form)
         || ghOwner.querySelectorAll('.select__control').length !== 1
         || ghOwner.querySelectorAll('[role="combobox"]').length !== 1
         || ghControl.classList.contains('select__control--is-disabled')
@@ -440,7 +458,7 @@ _PAYLOAD = """(form, fields) => {""" + PAYLOAD_DATE_GUARD + """
     const box = ghOwner || el.closest('[class*="container"], [class*="Container"], [data-combobox]') || el.parentElement;
     const hidden = box ? Array.from(box.querySelectorAll('input[type="hidden"]'))
       .filter(h => h.name).map(h => ({name: h.name, value: h.value,
-        sent: (!ghOwner || (h.form === form && !h.matches(':disabled'))) && data.getAll(h.name).includes(h.value)})) : [];
+        sent: (!ghOwner || ((!native || h.form === form) && !h.matches(':disabled'))) && data.getAll(h.name).includes(h.value)})) : [];
     if (type === 'custom-dropdown') {
       const id = el.id && el.id.endsWith('-input') ? el.id.slice(0, -6) + '-single-value' : '';
       const ghDisplays = ghControl ? [...ghControl.querySelectorAll('.select__single-value')]
@@ -534,10 +552,22 @@ def _payload_reason(page: Any, frame: Any, form: Any, ready: list[Mapping[str, A
     return None
 
 
+def _body_text(page: Any) -> str:
+    text = page.locator("body").inner_text()
+    try:
+        shadows = page.evaluate("""() => { const text=[]; const walk=root=>{
+          for(const el of root.querySelectorAll('*')) if(el.shadowRoot) {
+            text.push(el.shadowRoot.textContent || ''); walk(el.shadowRoot);
+          }}; walk(document); return text.join('\\n'); }""")
+        return text + '\n' + shadows if isinstance(shadows, str) else text
+    except Exception:
+        return text
+
+
 def _confirmation(page: Any, before_url: str, before_text: str) -> tuple[Any, Any]:
     """A confirmation phrase new since the click, or a confirmation URL; (None, None) while navigating."""
     try:
-        text, url = page.locator("body").inner_text(), page.url
+        text, url = _body_text(page), page.url
     except Exception:
         return None, None
     match = _CONFIRMATION.search(text)
@@ -546,9 +576,9 @@ def _confirmation(page: Any, before_url: str, before_text: str) -> tuple[Any, An
     return match, (url != before_url and _CONFIRMATION_URL.search(url)) or None
 
 
-_LIVE_ROLE = """(form, selector) => {
-  if (!(form instanceof HTMLFormElement) || !form.isConnected || form.ownerDocument !== document) return null;
-  const headings = [...document.querySelectorAll(selector)].filter(h =>
+_LIVE_ROLE = """(form, selector) => {""" + DEEP_QUERY + """
+  if (!form.isConnected || form.ownerDocument !== document) return null;
+  const headings = query(selector).filter(h =>
     h.getClientRects().length && getComputedStyle(h).visibility === 'visible');
   return {url: document.URL, title: headings.length === 1 ? headings[0].innerText.trim() : ''};
 }"""
@@ -562,7 +592,7 @@ def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: A
     instructions = policy.instructions
     applicable = internship_window_applies(title, profile, instructions)
     binding = resolve_platform(raw_target)
-    supported = {"ashby", "lever", "greenhouse"} if applicable else {"ashby", "lever"}
+    supported = {"ashby", "lever", "greenhouse", "workday", "smartrecruiters"}
     bound = binding if binding is not None and binding.platform_id in supported else None
     if applicable and bound is None:
         return "role_context_unverified"
@@ -610,29 +640,30 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     if isinstance(found, str):
         return SubmissionResult("waiting", found)
     frame, control, _text = found
-    form = control.locator("xpath=ancestor::form[1]")
-    if not form.count():
-        return SubmissionResult("waiting", "submit_control_outside_application")
-    if _MESSAGE.search(form.first.inner_text()):
-        return SubmissionResult("waiting", "messaging_form")
     # Every written control must sit in this same form, in this same frame.
     ready = [field for field in (output.get("plan") or {}).get("fields", ()) if field.get("state") == "ready"]
+    context = bind_context(frame, control, job, ready)
+    if context is None:
+        return SubmissionResult("waiting", "submit_control_outside_application")
+    form = context.root
+    if _MESSAGE.search(form.inner_text()):
+        return SubmissionResult("waiting", "messaging_form")
     selectors = [str(field.get("selector", "")) for field in ready]
     frame_url = _canonical_url(getattr(frame, "url", ""))
     if (any(_canonical_url(field.get("frame_url", "")) != frame_url for field in ready)
-            or any(not selector or ">>>" in selector for selector in selectors)):
+            or any(not selector for selector in selectors)):
         return SubmissionResult("waiting", "submit_control_outside_application")
     try:
-        if not form.first.evaluate(_CONTAINS, selectors):
+        if not form.evaluate(_CONTAINS, selectors):
             return SubmissionResult("waiting", "submit_control_outside_application")
     except Exception:
         return SubmissionResult("waiting", "submit_control_outside_application")
 
-    before_url, before_text = page.url, page.locator("body").inner_text()
-    reason = _payload_reason(page, frame, form.first, ready)
+    before_url, before_text = page.url, _body_text(page)
+    reason = _payload_reason(page, frame, form, ready)
     if reason:
         return SubmissionResult("waiting", reason)
-    reason = _live_role_reason(frame, form.first, job, profile, settings)
+    reason = _live_role_reason(frame, form, job, profile, settings)
     if reason:
         return SubmissionResult("waiting", reason)
 
@@ -640,24 +671,37 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
         return SubmissionResult("waiting", hold)
     assert tracker is not None  # pre_submit_reason refuses a missing ledger
     attempt_id = uuid.uuid4().hex
-    tracker.record(job, status="submit_attempted", reason="clicking_final_submit", attempt_id=attempt_id)
+    tracker.record(job, status="submit_attempted", reason="clicking_final_submit", attempt_id=attempt_id,
+                   unconfirmed_submission_policy=_value(settings, "unconfirmed_submission_policy", "stop"))
     if hold := finite_submit_hold():
         return SubmissionResult("waiting", hold)
     fill_guard.allow(frame)
     if hold := finite_submit_hold():
         return SubmissionResult("waiting", hold)
-    control.click()
+    transport = SubmissionRequestGuard(page, context) if context.binding else None
     # From here ApplyPilot only looks. A challenge shown after the click is
     # never touched and the click is never repeated; a confirmation that
     # still appears within the wait is the receipt.
     challenge, match, confirmed_url = False, None, None
-    deadline = time.monotonic() + 15
-    while True:
-        challenge = challenge or challenge_shown(page, fail_closed=False)
-        match, confirmed_url = _confirmation(page, before_url, before_text)
-        if match or confirmed_url or time.monotonic() >= deadline:
-            break
-        page.wait_for_timeout(250)
+    deadline = time.monotonic() + 60
+    with transport if transport is not None else nullcontext():
+        control.click()
+        while True:
+            challenge = challenge or challenge_shown(page, fail_closed=False)
+            match, confirmed_url = _confirmation(page, before_url, before_text)
+            confirmed = bool(match or confirmed_url) and (transport is None or transport.released == 1)
+            if (confirmed or challenge or time.monotonic() >= deadline
+                    or (transport is not None and transport.blocked)):
+                break
+            page.wait_for_timeout(250)
+    if ((transport is not None and (transport.released != 1 or transport.blocked))
+            or (not context.native_form and transport is None)):
+        match, confirmed_url = None, None
+    if context.binding:
+        from applypilot.platforms import https_origin
+
+        if https_origin(page.url) not in context.binding.application_origins:
+            match, confirmed_url = None, None
     application_id = re.sub(r"[^A-Za-z0-9._-]", "_", _identity(job))[:100] or \
         hashlib.sha256(str(_value(job, "url", page.url)).encode()).hexdigest()[:24]
     receipt_dir = Path(_value(settings, "app_dir")) / "receipts"
@@ -674,6 +718,13 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     # already holds submit_attempted, so the job is never retried.
     status = "submitted" if match or confirmed_url else "submit_unconfirmed"
     reason = ("confirmation_detected" if status == "submitted" else
+              transport.blocked if transport is not None and transport.blocked else
+              "submission_request_not_observed" if transport is not None and not transport.released else
               "challenge_at_submit_not_confirmed" if challenge else "confirmation_not_detected")
     tracker.record(job, status=status, reason=reason, receipt=receipt, attempt_id=attempt_id)
+    if status == "submit_unconfirmed":
+        from applypilot.autopilot.submission_disposition import quarantine_policy_attempts
+
+        quarantine_policy_attempts(Path(_value(settings, "app_dir")))
+        tracker.refresh()
     return SubmissionResult(status, reason, receipt)

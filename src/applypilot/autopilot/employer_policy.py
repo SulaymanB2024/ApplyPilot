@@ -9,7 +9,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import fcntl
+import os
 import re
+import stat
+import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -24,7 +28,7 @@ from applypilot.copilot.settings import CopilotSettings
 from applypilot.platforms import PlatformMatch, ReviewedSourceBinding, https_origin, resolve_platform
 
 SCHEMA = "applypilot.account-policies.v1"
-_POLICY_FIELDS = {"sender_domains", "verification_links", "allowed_terms", "otp_pattern", "subject_pattern"}
+_POLICY_FIELDS = {"sender_domains", "verification_links", "allowed_terms", "otp_pattern", "subject_pattern", "auth_endpoints"}
 _DEFAULT_SUBJECT = AccountPolicy().verification_subject_pattern
 _DOMAIN = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+")
 
@@ -105,7 +109,7 @@ def _strings(value: Any, *, maximum: int = 100) -> list[str]:
     return value
 
 
-def _policy_document(app_dir: Path) -> dict[str, Any]:
+def _read_policy_document(app_dir: Path) -> dict[str, Any]:
     path = Path(app_dir) / "accounts" / "policies.json"
     try:
         if path.stat().st_size > 1_048_576:
@@ -115,6 +119,11 @@ def _policy_document(app_dir: Path) -> dict[str, Any]:
         return {"schema_version": SCHEMA, "policies": {}}
     except (OSError, ValueError, UnicodeError):
         raise AccountError("verification_policy_unconfigured") from None
+
+    return document
+
+
+def _validate_policy_document(document: Any) -> dict[str, Any]:
     try:
         if (not isinstance(document, dict) or set(document) != {"schema_version", "policies"}
                 or document["schema_version"] != SCHEMA or not isinstance(document["policies"], dict)
@@ -145,7 +154,8 @@ def _policy_document(app_dir: Path) -> dict[str, Any]:
                 re.compile(rule["path_pattern"])
                 canonical_links.append({"host": rule["host"], "path_pattern": rule["path_pattern"]})
             otp, subject = entry.get("otp_pattern"), entry.get("subject_pattern", _DEFAULT_SUBJECT)
-            if (otp is not None and (not isinstance(otp, str) or not otp or len(otp) > 2048)) or not isinstance(subject, str) or not subject:
+            if ((otp is not None and (not isinstance(otp, str) or not otp or len(otp) > 2048))
+                    or not isinstance(subject, str) or not subject or len(subject) > 2048):
                 raise ValueError("invalid verification pattern")
             if otp:
                 re.compile(otp)
@@ -155,9 +165,101 @@ def _policy_document(app_dir: Path) -> dict[str, Any]:
             policies[namespace] = {"sender_domains": sorted(senders), "allowed_terms": sorted(terms),
                                    "verification_links": sorted(canonical_links, key=lambda rule: (rule["host"], rule["path_pattern"])),
                                    "otp_pattern": otp, "subject_pattern": subject}
+            # Omission preserves the canonical fingerprint of existing v1 policies.
+            if "auth_endpoints" in entry:
+                endpoints = _strings(entry["auth_endpoints"])
+                if any(not https_origin(endpoint) or urlsplit(endpoint).query or urlsplit(endpoint).fragment
+                       for endpoint in endpoints):
+                    raise ValueError("invalid auth endpoint")
+                policies[namespace]["auth_endpoints"] = sorted(endpoints)
         return {"schema_version": SCHEMA, "policies": policies}
     except (KeyError, TypeError, ValueError, re.error):
         raise AccountError("verification_policy_unconfigured") from None
+
+
+def _policy_document(app_dir: Path) -> dict[str, Any]:
+    return _validate_policy_document(_read_policy_document(app_dir))
+
+
+def _auth_endpoint_allowed(match: PlatformMatch, endpoint: str) -> bool:
+    """Bind an explicitly configured auth POST without granting page navigation.
+
+    A shared API or arbitrary same-host path is not tenant evidence. Endpoints
+    require a known auth operation and the exact posting's tenant/site prefix.
+    Workday's separate auth gateway is scoped by its employer host and key.
+    """
+    if (not https_origin(endpoint) or https_origin(endpoint) not in match.auth_origins
+            or match.same_application(endpoint)):
+        return False
+    parsed = urlsplit(endpoint)
+    if parsed.query or parsed.fragment or not re.search(
+        r"/(?:login|sign[-_]?in|register|sign[-_]?up|create[-_]?account|verify[-_]?email|confirm[-_]?email|graphql)(?:\.ftl)?/?$",
+        parsed.path, re.IGNORECASE,
+    ):
+        return False
+    if match.permits(endpoint, phase="auth"):
+        return True
+    if match.platform_id == "workday":
+        employer = (urlsplit(match.canonical_job_url).hostname or "").split(".", 1)[0]
+        if re.fullmatch(r"/wday/authgwy/" + re.escape(employer) + r"/(?:login|register|createAccount|verifyEmail)", parsed.path):
+            return True
+    return bool(match._auth_prefix and parsed.path.startswith(match._auth_prefix.rstrip("/") + "/")
+                and _verification_tenant(match, endpoint))
+
+
+def _policy_for_entry(match: PlatformMatch, entry: dict[str, Any]) -> AccountPolicy:
+    origins = set(match.application_origins) | set(match.auth_origins)
+    if (any("https://" + rule["host"] not in origins for rule in entry["verification_links"])
+            or any(not _auth_endpoint_allowed(match, endpoint) for endpoint in entry.get("auth_endpoints", []))):
+        raise AccountError("verification_policy_unconfigured")
+    links = tuple(_TenantVerificationRule(rule["host"], rule["path_pattern"], match) for rule in entry["verification_links"])
+    return AccountPolicy(
+        application_hosts=tuple(urlsplit(origin).hostname for origin in match.application_origins),
+        auth_hosts=tuple(urlsplit(origin).hostname for origin in match.auth_origins),
+        sender_domains=tuple(entry["sender_domains"]), verification_links=links,
+        allowed_terms=tuple(entry["allowed_terms"]), otp_pattern=entry["otp_pattern"],
+        verification_subject_pattern=entry["subject_pattern"], tenant_namespace=account_namespace(match),
+        url_validator=lambda url, phase: match.permits(url, phase=phase),
+        auth_endpoints=tuple(entry.get("auth_endpoints", ())),
+    )
+
+
+def configure_account_policy(app_dir: Path, match: PlatformMatch, entry: Mapping[str, Any]) -> AccountPolicy:
+    """Validate one tenant policy and atomically retain every other v1 entry."""
+    namespace = account_namespace(match)
+    checked = _validate_policy_document({"schema_version": SCHEMA, "policies": {namespace: dict(entry)}})
+    policy = _policy_for_entry(match, checked["policies"][namespace])
+    directory = Path(app_dir) / "accounts"
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    info = directory.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+        raise AccountError("account_policy_directory_invalid")
+    os.chmod(directory, 0o700)
+    descriptor = os.open(directory / "policy.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        lock = os.fstat(descriptor)
+        if not stat.S_ISREG(lock.st_mode) or lock.st_uid != os.getuid() or stat.S_IMODE(lock.st_mode) != 0o600:
+            raise AccountError("account_policy_permissions_invalid")
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        document = _read_policy_document(app_dir)
+        _validate_policy_document(document)
+        document["policies"][namespace] = checked["policies"][namespace]
+        encoded = json.dumps(document, indent=2, sort_keys=True) + "\n"
+        if len(encoded.encode()) > 1_048_576:
+            raise AccountError("verification_policy_unconfigured")
+        temporary_descriptor, temporary = tempfile.mkstemp(prefix=".policy-", dir=directory)
+        try:
+            with os.fdopen(temporary_descriptor, "w", encoding="utf-8") as output:
+                output.write(encoded)
+                output.flush()
+                os.fsync(output.fileno())
+            os.replace(temporary, directory / "policies.json")
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+    finally:
+        fcntl.flock(descriptor, fcntl.LOCK_UN)
+        os.close(descriptor)
+    return policy
 
 
 def _verification_tenant(match: PlatformMatch, url: str) -> bool:
@@ -191,18 +293,7 @@ def load_account_policy(app_dir: Path, match: PlatformMatch) -> AccountPolicy:
     entry = _policy_document(app_dir)["policies"].get(account_namespace(match))
     if entry is None:
         raise AccountError("verification_policy_unconfigured")
-    origins = set(match.application_origins) | set(match.auth_origins)
-    if any("https://" + rule["host"] not in origins for rule in entry["verification_links"]):
-        raise AccountError("verification_policy_unconfigured")
-    links = tuple(_TenantVerificationRule(rule["host"], rule["path_pattern"], match) for rule in entry["verification_links"])
-    return AccountPolicy(
-        application_hosts=tuple(urlsplit(origin).hostname for origin in match.application_origins),
-        auth_hosts=tuple(urlsplit(origin).hostname for origin in match.auth_origins),
-        sender_domains=tuple(entry["sender_domains"]), verification_links=links,
-        allowed_terms=tuple(entry["allowed_terms"]), otp_pattern=entry["otp_pattern"],
-        verification_subject_pattern=entry["subject_pattern"], tenant_namespace=account_namespace(match),
-        url_validator=lambda url, phase: match.permits(url, phase=phase),
-    )
+    return _policy_for_entry(match, entry)
 
 
 def execution_policy_fingerprint(app_dir: Path) -> str:

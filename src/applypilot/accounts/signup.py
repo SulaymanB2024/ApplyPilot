@@ -18,7 +18,8 @@ from applypilot.autofill.challenge import challenge_shown
 from applypilot.tracker.store import canonicalize_url
 
 from .credentials import CredentialRecord, CredentialStore, FileCredentialStore, generate_password
-from .email_verify import ImapMailbox, MailboxClient, VerificationLinkRule, VerificationRequest
+from .dom import SHADOW_ELEMENTS
+from .email_verify import MailboxClient, VerificationLinkRule, VerificationRequest
 from .identity import normalize_account_email
 from .sessions import SessionStore
 
@@ -41,6 +42,7 @@ class AccountPolicy:
     verification_subject_pattern: str = r"(?i)\b(?:verify|verification|confirm|activate|activation|one[- ]time|security code)\b"
     url_validator: Callable[[str, str], bool] | None = field(default=None, repr=False, compare=False)
     tenant_namespace: str = ""
+    auth_endpoints: tuple[str, ...] = ()
 
 
 class AccountError(RuntimeError):
@@ -207,12 +209,7 @@ def visit_verification_link(page: Any, link: str, *, link_rules: tuple[Verificat
             page.unroute("**/*", route_handler)
 
 
-_SURFACE = r"""() => {
-  const visible = el => el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
-  const roots = [document], elements=[];
-  for(let i=0;i<roots.length;i++) for(const el of roots[i].querySelectorAll('*')) {
-    elements.push(el); if(el.shadowRoot) roots.push(el.shadowRoot);
-  }
+_SURFACE = "() => {" + SHADOW_ELEMENTS + r"""
   const headings = elements.filter(el => el.matches('h1,h2,h3,[role=heading]') && visible(el))
     .map(el => (el.innerText || el.textContent || '').trim().toLowerCase()).join(' ');
   const inputs = elements.filter(el => el.matches('input') && visible(el));
@@ -256,11 +253,15 @@ class AccountFlow:
                 method(payload)
         return result
 
-    def _mail(self) -> MailboxClient:
+    def _mail(self, recipient: str | None = None, deadline: float | None = None) -> MailboxClient:
         if self._mailbox is None:
-            self._mailbox = ImapMailbox(app_dir=self.app_dir)
+            from .model_mailbox import default_mailbox
+            self._mailbox = default_mailbox(self.app_dir)
         if not self._mailbox.configured:
             raise AccountError("mailbox_unconfigured")
+        ensure_access = getattr(self._mailbox, "ensure_access", None)
+        if recipient is not None and callable(ensure_access):
+            ensure_access(recipient, deadline=deadline)
         return self._mailbox
 
     def pending_resume_binding(self, profile: Any, job_url: str) -> dict[str, str] | None:
@@ -331,14 +332,22 @@ class AccountFlow:
         marker = "ap-account-" + secrets.token_hex(8)
         scope = buttons[0].evaluate(r"""(button, marker) => {
           const visible = el => el && el.getClientRects().length;
+          const descendants = owner => {
+            const roots=[owner], elements=[];
+            for(let index=0; index<roots.length; index++) for(const element of roots[index].querySelectorAll('*')) {
+              elements.push(element); if(element.shadowRoot) roots.push(element.shadowRoot);
+            }
+            return elements;
+          };
           const secret = 'input[type=password],input[autocomplete=one-time-code],input[name*=otp i],input[name*=verification i],input[name*=code i]';
           let owner = button.form;
-          if(!owner) for(let node=button.parentElement; node && node!==document.body; node=node.parentElement) {
-            if([...node.querySelectorAll(secret)].some(visible)) { owner=node; break; }
+          if(!owner) for(let node=button.parentElement || button.getRootNode().host; node && node!==document.body;
+              node=node.parentElement || node.getRootNode().host) {
+            if(descendants(node).some(element => element.matches(secret) && visible(element))) { owner=node; break; }
           }
           if(!owner || owner.matches('form[data-application],[data-qa="application-form"]') ||
-             owner.querySelector('input[type=file],[data-qa="application-form"]')) return null;
-          if([...owner.querySelectorAll('button,input[type=submit]')].some(el =>
+             descendants(owner).some(element => element.matches('input[type=file],[data-qa="application-form"]'))) return null;
+          if(descendants(owner).filter(element => element.matches('button,input[type=submit]')).some(el =>
             /\b(?:submit(?:\s+application)?|send\s+application|apply\s+now)\b/i.test(el.innerText || el.value || ''))) return null;
           owner.setAttribute('data-applypilot-account-scope', marker);
           return {selector:'[data-applypilot-account-scope="'+marker+'"]',
@@ -404,8 +413,9 @@ class AccountFlow:
             self.credentials.save(_host(job_url), normalize_account_email(profile.contact.email), record,
                                   namespace=policy.tenant_namespace)
         origins = tuple("https://" + host for host in (*policy.application_hosts, *policy.auth_hosts))
+        extra = {"request_urls": policy.auth_endpoints} if policy.auth_endpoints else {}
         with self.guard(page, form_selector=scope["selector"], target_url=scope["target"], action=kind,
-                        allowed_origins=origins):
+                        allowed_origins=origins, **extra):
             button.click(timeout=_timeout(deadline))
             try:
                 page.wait_for_function("before => (" + _SURFACE + ")() !== before", arg=kind,
@@ -430,7 +440,9 @@ class AccountFlow:
             result = AccountResult(str(exc), host)
         except RuntimeError as exc:
             code = str(exc)
-            result = AccountResult(code if code in {"mailbox_unconfigured", "verification_email_timeout"}
+            result = AccountResult(code if code in {"mailbox_unconfigured", "verification_email_timeout",
+                                                   "mailbox_connector_unavailable", "mailbox_identity_mismatch",
+                                                   "verification_email_ambiguous"}
                                    else "account_runtime_failed", host)
         except Exception:
             result = AccountResult("account_runtime_failed", host)
@@ -469,7 +481,7 @@ class AccountFlow:
             if kind == "verify_email" or pending:
                 if mail_used:
                     raise AccountError("email_verification_unconfirmed")
-                mailbox = self._mail()
+                mailbox = self._mail(email_address, deadline)
                 after = datetime.fromisoformat(record.requested_at) if record and record.requested_at else datetime.now(timezone.utc)
                 try:
                     request = VerificationRequest(email_address, host, after, policy.sender_domains,
@@ -512,7 +524,7 @@ class AccountFlow:
                     if self._switch(page, "sign_in", job_url, policy, deadline):
                         continue
                     raise AccountError("existing_account_sign_in_unavailable")
-                self._mail()  # Do not create an account whose verification cannot complete.
+                self._mail(email_address, deadline)  # Do not create an account whose verification cannot complete.
                 if not policy.sender_domains or not (policy.verification_links or policy.otp_pattern):
                     raise AccountError("verification_policy_unconfigured")
                 if record is None:
