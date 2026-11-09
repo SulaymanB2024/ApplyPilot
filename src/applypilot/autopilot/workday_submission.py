@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from applypilot.platforms import https_origin
 
 _WID = re.compile(r'[0-9a-f]{32}', re.I)
-_SECTIONS = frozenset({'name', 'names', 'emailaddress', 'phonenumber', 'address', 'resumeattachments',
+_SECTIONS = frozenset({'name', 'names', 'emailaddress', 'phonenumber', 'address', 'resume', 'resumeattachments',
                        'questionnaireresponse', 'termsandconditions'})
 
 
@@ -106,15 +106,29 @@ class WorkdaySubmissionEvidence:
         ids = {_key(identifier) for identifier in field['ids']}
         if field['kind'] == 'file':
             filename = Path(str(field['value'])).name
+            upload = self.sections.get(('resume', ''), {})
+            if not upload.get('id') or upload.get('fileName') != filename:
+                return False
             candidates = [item.get('fileName') for (section, _), body in self.sections.items()
                           if section == 'resumeattachments' for item in body.get('attachments', [])
-                          if isinstance(item, dict) and item.get('id')]
-            return ids.intersection({'resume', 'resumeattachments', 'fileupload'}) and candidates == [filename]
+                          if isinstance(item, dict) and item.get('file', item.get('id')) == upload['id']]
+            return bool(ids.intersection({'resume', 'resumeattachments', 'fileupload'})) and candidates == [filename]
         candidates = []
         for (section, _), body in self.sections.items():
-            candidates.extend(value for key, value in _values(body) if key in ids or _key(f'{section}--{key}') in ids)
+            if section == 'questionnaireresponse':
+                candidates.extend(_questionnaire_values(body, field['ids']))
+            else:
+                section_ids = ids | ({'emailaddress'} if section == 'emailaddress' and 'email' in ids else set())
+                candidates.extend(value for key, value in _values(body)
+                                  if key in section_ids or _key(f'{section}--{key}') in section_ids)
         return bool(candidates) and all(type(value) is type(field['value']) and value == field['value']
                                         for value in candidates)
+
+    def allows_validation(self, request):
+        parts = self._parts(request)
+        return bool(not self.invalid and self.draft and parts and not parts.query and request.method == 'PUT'
+                    and parts.path == f'{self.prefix}package/{self.draft}/validate'
+                    and request.headers.get('x-cxs-session-id') == self.session and not request.post_data)
 
     def matches_request(self, request):
         parts = self._parts(request)
@@ -124,7 +138,9 @@ class WorkdaySubmissionEvidence:
             return False
         try:
             # Ordinary candidate applications with no separate opted-in channels.
-            if json.loads(request.post_data or '') != {}:
+            body = json.loads(request.post_data or '')
+            if (not isinstance(body, dict) or set(body) - {'smsOptInOut', 'whatsAppOptInOut'}
+                    or any(value != {} for value in body.values())):
                 return False
         except (TypeError, ValueError):
             return False
@@ -143,6 +159,21 @@ class WorkdaySubmissionEvidence:
 
 def _key(name):
     return re.sub(r'[^a-z0-9]', '', str(name).casefold())
+
+
+def _questionnaire_values(body, identifiers):
+    ids = {match for identifier in identifiers for match in re.findall(r'(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])',
+                                                                       identifier, re.I)}
+    if len(ids) != 1:
+        return
+    rows = body.get('questionnaireAnswers', [])
+    if not isinstance(rows, list):
+        return
+    for row in rows:
+        if isinstance(row, dict) and isinstance(row.get('questionItem'), dict) and row['questionItem'].get('id') in ids:
+            for key in ('answerText', 'answerDate', 'answerNumeric'):
+                if key in row:
+                    yield row[key]
 
 
 def _values(body, prefix=''):

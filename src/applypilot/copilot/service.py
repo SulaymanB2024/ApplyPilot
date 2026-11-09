@@ -1318,6 +1318,18 @@ class FormAssistant:
                         # A real Next can end on a read-only review. Keep the
                         # audited previous steps without inventing new fields.
                         break
+                    if (not page_plans and application_state in {'overview', 'unknown'}
+                            and not getattr(engine, 'discovery_gates', ())):
+                        try:
+                            opened, problem = navigation.open_entry(engine)
+                        except Exception:
+                            blocked = 'application_entry_navigation_failed'
+                            break
+                        if problem:
+                            blocked = problem
+                            break
+                        if opened:
+                            continue
                     if application_state in {"confirmation", "account_home", "overview"}:
                         blocked = f"application_{application_state}_requires_review"
                         break

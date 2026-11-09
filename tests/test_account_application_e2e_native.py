@@ -233,8 +233,9 @@ def browser(monkeypatch):
 
 
 @pytest.mark.parametrize("platform", ["workday", "smartrecruiters"])
+@pytest.mark.parametrize('one_cycle', [True, False])
 def test_account_mail_application_submit_session_reuse_and_restart_are_composed(
-    browser, tmp_path, monkeypatch, platform,
+    browser, tmp_path, monkeypatch, platform, one_cycle,
 ):
     site = ProviderFixture(platform)
     site.configure(tmp_path)
@@ -246,6 +247,19 @@ def test_account_mail_application_submit_session_reuse_and_restart_are_composed(
     # This test qualifies the mechanical pipeline under a fixture-only policy;
     # it does not manufacture a production accuracy measurement.
     monkeypatch.setattr(readiness, "state", lambda *_a, **_k: {"enabled": True})
+    staging = {}
+    if platform == 'workday':
+        from applypilot.autopilot.workday_submission import WorkdaySubmissionEvidence
+
+        original = WorkdaySubmissionEvidence.matches_fields
+
+        def check_staging(evidence, fields):
+            staging.update(posting=bool(evidence.posting), draft=bool(evidence.draft), invalid=evidence.invalid,
+                           pending=len(evidence.pending), sections=sorted(evidence.sections),
+                           matched=[bool(evidence._matches_field(field)) for field in fields])
+            return original(evidence, fields)
+
+        monkeypatch.setattr(WorkdaySubmissionEvidence, 'matches_fields', check_staging)
 
     @contextmanager
     def offline_browser(storage_state=None):
@@ -267,7 +281,7 @@ def test_account_mail_application_submit_session_reuse_and_restart_are_composed(
         return {"account_statuses": [result.account_status for result in summary.jobs],
                 "auth_posts": len(site.auth_posts), "mail_requests": len(site.mail_requests),
                 "job_gets": len(site.job_gets), "application_posts": len(site.application_posts),
-                "unexpected_writes": len(site.unexpected_writes)}
+                "unexpected_writes": len(site.unexpected_writes), "staging": staging}
 
     def runner(jobs):
         browsers = runtime.EmployerBrowserFactory(tmp_path, accounts_enabled=True, account_email=lambda: EMAIL)
@@ -279,16 +293,17 @@ def test_account_mail_application_submit_session_reuse_and_restart_are_composed(
                                job_context=lambda job: JobContext(job.url, job.employer, job.role), accounts=accounts,
                                tracker=SubmissionTracker(tmp_path), settings=settings, retries=0)
 
-    first = runner(site.jobs[:1]).run()
-    assert [(result.status, result.reason) for result in first.jobs] == [
-        ("submitted", "confirmation_detected")], diagnostics(first)
-    assert first.jobs[0].verified_fields == 3 and first.jobs[0].receipt_path
-    assert site.auth_posts == ["create", "verify"] and len(site.mail_requests) == 1
-    assert site.job_gets == [(site.jobs[0].url, False), (site.jobs[0].url, True)]
-
-    second = runner(site.jobs).run()
-    assert [(result.job_id, result.status, result.reason) for result in second.jobs] == [
-        (site.jobs[1].job_id, "submitted", "confirmation_detected")], diagnostics(second)
+    first = runner(site.jobs if one_cycle else site.jobs[:1]).run()
+    assert [(result.job_id, result.status, result.reason) for result in first.jobs] == [
+        (job.job_id, "submitted", "confirmation_detected") for job in (site.jobs if one_cycle else site.jobs[:1])
+    ], diagnostics(first)
+    results = list(first.jobs)
+    if not one_cycle:
+        second = runner(site.jobs).run()
+        assert [(result.job_id, result.status, result.reason) for result in second.jobs] == [
+            (site.jobs[1].job_id, "submitted", "confirmation_detected")], diagnostics(second)
+        results.extend(second.jobs)
+    assert all(result.verified_fields == 3 and result.receipt_path for result in results)
     assert site.restored == [False, True]
     assert site.job_gets == [(site.jobs[0].url, False), (site.jobs[0].url, True), (site.jobs[1].url, True)]
     assert site.auth_posts == ["create", "verify"] and len(site.mail_requests) == 1
@@ -307,7 +322,6 @@ def test_account_mail_application_submit_session_reuse_and_restart_are_composed(
     assert [row["status"] for row in ledger.records] == ["submit_attempted", "submitted"] * 2
     assert ledger.attempts_on(_today()) == 2
     assert len({row["attempt_id"] for row in ledger.records}) == 2
-    assert all(result.receipt_path for result in (*first.jobs, *second.jobs))
 
     again = runner(site.jobs).run()
     assert again.jobs == ()

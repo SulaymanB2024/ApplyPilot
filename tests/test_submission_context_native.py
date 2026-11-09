@@ -84,14 +84,15 @@ def test_formless_application_releases_only_its_exact_request(page, tmp_path, mo
         {method:'POST',headers:{'content-type':'application/json'},
          body:JSON.stringify({operationName,query,variables:{organizationHostedJobsPageName:'acme',...variables}})});
       (async()=>{
-        await gql('ApiJobPosting','query ApiJobPosting { jobPosting { id } }',{jobPostingId:POSTING});
-        await gql('ApiSetFormValue','mutation ApiSetFormValue { setFormValue { id } }',{
+        await gql('ApiJobPosting','query ApiJobPosting($jobPostingId: String!) { jobPosting(id:$jobPostingId) { id } }',
+          {jobPostingId:POSTING});
+        await gql('ApiSetFormValue','mutation ApiSetFormValue($path: String!) { setFormValue(path:$path) { id } }',{
           formRenderIdentifier:'form',formDefinitionIdentifier:'definition',path:'first',value:STAGED});
         document.body.dataset.staged='yes';
       })();
       document.querySelector('#submit').onclick=async()=>{
         const response=await gql('ApiSubmitSingleApplicationFormAction',
-          'mutation ApiSubmitSingleApplicationFormAction { submitApplicationFormAction: submitSingleApplicationFormAction { __typename } }',
+          'mutation ApiSubmitSingleApplicationFormAction($actionIdentifier: String!) { submitApplicationFormAction: submitSingleApplicationFormAction(actionIdentifier:$actionIdentifier) { __typename } }',
           {jobPostingId:FINAL_POSTING,formRenderIdentifier:'form',formDefinitionIdentifier:'definition',
            actionIdentifier:'submit',recaptchaToken:'browser-fixture'});
         if(response.ok) document.body.innerHTML='<h1>Thank you for applying</h1>';
@@ -125,7 +126,7 @@ def test_formless_application_releases_only_its_exact_request(page, tmp_path, mo
     page.wait_for_selector('body[data-staged=yes]')
     tracker = SubmissionTracker(tmp_path)
     result = submit_application(page, job, output, settings, tracker, PROFILE)
-    assert result.status == ('submitted' if mutation == 'correct' else 'submit_unconfirmed')
+    assert result.status == ('submitted' if mutation == 'correct' else 'submit_unconfirmed'), result.reason
     assert len(delivered) == (1 if mutation == 'correct' else 0)
     if mutation != 'correct':
         assert result.reason == 'submission_request_mismatch'

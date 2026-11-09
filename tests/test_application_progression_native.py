@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from applypilot.autofill import AutofillEngine, AutofillSettings, FieldStatus
+from applypilot.autofill.navigation import ApplicationNavigation
 from applypilot.autopilot import fill_guard
 from applypilot.copilot.service import FormAssistant, JobContext
 from applypilot.copilot.settings import CopilotSettings
@@ -40,6 +41,31 @@ def mount(page, url, html):
     page.route("**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=html)
                if route.request.method == "GET" and route.request.url == url else route.abort())
     page.goto(url)
+
+
+@pytest.mark.parametrize('manual_posting', ['JR42', 'JR43'])
+def test_workday_entry_uses_only_the_exact_postings_manual_route(page, manual_posting):
+    landing = WORKDAY.removesuffix('/apply/applyManually')
+    apply = landing + '/apply'
+    manual = WORKDAY.replace('JR42', manual_posting)
+    pages = {landing: f'<h1>Fixture Engineer</h1><a href="{apply}">Apply</a>',
+             apply: f'<h1>Start Your Application</h1><a href="{manual}">Apply Manually</a>',
+             WORKDAY: '<h1>My Information</h1><label>First name<input></label>'}
+    visited = []
+
+    def respond(route):
+        visited.append((route.request.method, route.request.url))
+        html = pages.get(route.request.url) if route.request.method == 'GET' else None
+        route.fulfill(content_type='text/html', body=html) if html else route.abort()
+
+    page.route('**/*', respond)
+    page.goto(landing)
+    navigation = ApplicationNavigation(page, landing)
+    engine = AutofillEngine(page, AutofillSettings(dry_run=False))
+    assert navigation.open_entry(engine) == (True, None)
+    advanced, _reason = navigation.open_entry(engine)
+    assert advanced == (manual_posting == 'JR42')
+    assert visited == [('GET', landing), ('GET', apply)] + ([('GET', WORKDAY)] if advanced else [])
 
 
 def test_one_page_application_keeps_upload_and_conditional_controls_without_opening_overview(page, tmp_path):

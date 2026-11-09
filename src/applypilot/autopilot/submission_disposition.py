@@ -20,7 +20,7 @@ def quarantine_policy_attempts(app_dir: Path, *, recover_interrupted: bool = Fal
 
     The production caller holds the cycle lease. Legacy/operator attempts and
     unexpected requests while filling never gain this continuation authority.
-    A restart may close a lone durable intent, but never repeats its click.
+    Recovery may close a lone durable intent after its page has closed.
     """
     from applypilot.autopilot.submit import SubmissionTracker
 

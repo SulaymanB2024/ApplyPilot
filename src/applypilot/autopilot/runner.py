@@ -311,7 +311,7 @@ class AutopilotRunner:
                     # submit gate's own click.
                     fill_guard.install(page)
                     watch = SubmitWatch().attach(page)  # observe-only; never intercepts
-                    platform = watch_application(page, job.url)
+                    platform = watch_application(page, job.url, staged=submitting)
                     page.goto(job.url, wait_until="load")
                     publication = (bind_smartrecruiters(page, platform)
                                    if platform and platform.platform_id == 'smartrecruiters' else None)
@@ -374,12 +374,24 @@ class AutopilotRunner:
             except JobTimedOut:
                 last_reason = "job_time_budget_exceeded"
             except Exception as exc:  # one posting must never stop the cycle
-                if "captcha" in str(exc).casefold():
-                    return self._result(job, "skipped", "captcha_skipped")
-                last_reason = type(exc).__name__
+                last_reason = 'captcha_skipped' if 'captcha' in str(exc).casefold() else type(exc).__name__
             if submitting:
                 # An exception after the click or intent must not reopen a
                 # browser, even if a receipt was already written.
+                from applypilot.autopilot.submission_disposition import quarantine_policy_attempts
+
+                try:
+                    recovered = quarantine_policy_attempts(self.app_dir, recover_interrupted=True)
+                except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                    return JobResult(job.job_id, job.employer, job.role, '0/0', 'failed', 'submission_ledger_invalid')
+                if recovered:
+                    from applypilot.autopilot.submission_state import NO_RETRY
+                    from applypilot.autopilot.submit import SubmissionTracker
+
+                    ledger = self.tracker if isinstance(self.tracker, SubmissionTracker) else SubmissionTracker(self.app_dir)
+                    ledger.refresh()
+                    if NO_RETRY in ledger.statuses_for(job):
+                        return self._result(job, 'submit_unconfirmed', 'interrupted_after_durable_submit_intent')
                 hold = self._submit_cycle_hold()
                 if not hold:
                     from applypilot.autopilot.submit import SubmissionTracker
@@ -391,6 +403,8 @@ class AutopilotRunner:
                         hold = "submission_ledger_invalid"
                 if hold:
                     return JobResult(job.job_id, job.employer, job.role, "0/0", "failed", hold)
+            if last_reason == 'captcha_skipped':
+                return self._result(job, 'skipped', last_reason)
         return self._result(job, "failed", last_reason)
 
     def _preparation_documents(self, job: Posting) -> tuple[tuple[DocumentVariant, ...], Any]:

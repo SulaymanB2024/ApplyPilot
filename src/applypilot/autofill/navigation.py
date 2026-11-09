@@ -7,7 +7,7 @@ import json
 import re
 from collections.abc import Iterable
 from typing import Any
-from urllib.parse import parse_qs, urldefrag, urlsplit
+from urllib.parse import parse_qs, urldefrag, urljoin, urlsplit
 
 from applypilot.platforms import https_origin, is_excluded_application, resolve_platform
 
@@ -104,6 +104,60 @@ class ApplicationNavigation:
         self._advanced = False
         self._frame_urls: dict[int, str] = {}
         self._embedded_identity: tuple[str, ...] | None = None
+        self._entry_pages: set[str] = set()
+
+    def open_entry(self, engine: Any) -> tuple[bool, str | None]:
+        """Enter a known provider application from its exact posting page."""
+        if not self.match or engine.settings.dry_run:
+            return False, None
+        platform = self.match.platform_id
+        if platform not in {'ashby', 'lever', 'workday'} or self.check():
+            return False, None
+        current = self.page.url
+        if current in self._entry_pages or len(self._entry_pages) >= 2:
+            return False, None
+        base = urlsplit(self.match.canonical_job_url).path.rstrip('/')
+        path = urlsplit(current).path.rstrip('/')
+        if path == base:
+            suffix = '/application' if platform == 'ashby' else '/apply'
+            names = re.compile(r'^(?:apply|apply now|apply for this job|application)$', re.I)
+        elif platform == 'workday' and path == base + '/apply':
+            suffix, names = '/apply/applyManually', re.compile(r'^apply manually$', re.I)
+        else:
+            return False, None
+        expected = base + suffix
+        links = []
+        for link in self.page.get_by_role('link', name=names).all():
+            href = link.get_attribute('href') if link.is_visible() else None
+            if href:
+                destination = urljoin(current, href)
+                if urlsplit(destination).path.rstrip('/') == expected and self.match.same_application(destination):
+                    links.append(destination)
+        unique = set(links)
+        if len(unique) == 1:
+            self._entry_pages.add(current)
+            self.page.goto(unique.pop(), wait_until='domcontentloaded', timeout=engine.settings.page_change_timeout_ms)
+        elif not unique and platform in {'ashby', 'workday'}:
+            # Workday's published entry buttons and Ashby's application tab
+            # can use same-document navigation instead of an href.
+            role = 'tab' if platform == 'ashby' else 'button'
+            selector = ('[role="tab"]' if platform == 'ashby' else
+                        ('[data-automation-id="applyManually"]' if path.endswith('/apply') else
+                         '[data-automation-id="applyButton"]'))
+            controls = [control for control in self.page.get_by_role(role, name=names).all()
+                        if control.is_visible() and control.evaluate("""(el, selector) =>
+                          el.matches(selector) && !el.closest('a[href]') && !el.form &&
+                          el.getAttribute('aria-selected') !== 'true'""", selector)]
+            if len(controls) != 1:
+                return False, None
+            before = engine._observed_page()
+            self._entry_pages.add(current)
+            controls[0].click(timeout=engine.settings.page_change_timeout_ms)
+            if not engine._await_page_change(before, engine.settings.page_change_timeout_ms):
+                return False, 'application_entry_did_not_change'
+        else:
+            return False, 'application_entry_ambiguous'
+        return True, self.check(allow_auth=True)
 
     def surface(self, fields: Iterable[Any] = (), *, account_gate: Any = None,
                 allow_submit_only: bool = False) -> str:
@@ -160,6 +214,7 @@ class ApplicationNavigation:
             return problem
         # Authentication documents do not own application-frame observations.
         self._frame_urls.clear()
+        self._entry_pages.clear()
         return None
 
     def check(self, fields: Iterable[Any] = (), *, allow_auth: bool = False) -> str | None:

@@ -226,6 +226,30 @@ def test_exception_after_durable_intent_never_reopens_the_job(tmp_path):
     assert [row["status"] for row in SubmissionTracker(tmp_path).records] == ["submit_attempted"]
 
 
+def test_quarantine_policy_continues_same_cycle_after_interrupted_intent(tmp_path):
+    attempted = []
+
+    def submit(_page, job, _output, _settings, ledger, _profile):
+        attempted.append(job.job_id)
+        if job.job_id == 'job-1':
+            ledger.record(job, status='submit_attempted', reason='clicking_final_submit', attempt_id='a' * 32,
+                          unconfirmed_submission_policy='quarantine_and_continue')
+            raise RuntimeError('invented interruption')
+        return SimpleNamespace(status='waiting', reason='fixture', receipt={})
+
+    settings = CopilotSettings(auto_submit=True, daily_submit_cap=10,
+                              unconfirmed_submission_policy='quarantine_and_continue')
+    _assistant, runner = _runner(tmp_path, output=_output(), submit=submit, settings=settings)
+    first = runner.discover()[0]
+    runner.discover = lambda: [first, Posting('job-2', 'Acme', 'Analyst', 'https://jobs.lever.co/acme/2')]
+    runner.retries = 2
+    summary = runner.run()
+    assert attempted == ['job-1', 'job-2']
+    assert [result.status for result in summary.jobs] == ['submit_unconfirmed', 'waiting']
+    assert [row['status'] for row in SubmissionTracker(tmp_path).records] == [
+        'submit_attempted', 'submit_unconfirmed', 'unconfirmed_do_not_retry']
+
+
 def test_account_approval_is_separate_from_consent_approval(tmp_path):
     class Accounts:
         def run(self, *_args, **_kwargs):

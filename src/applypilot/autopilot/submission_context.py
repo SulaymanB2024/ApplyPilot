@@ -28,10 +28,10 @@ _STAGED: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
 _ONECLICK_STEPS: WeakKeyDictionary[Any, dict[str, tuple[Any, Any]]] = WeakKeyDictionary()
 
 
-def watch_application(page: Any, url: str) -> PlatformMatch | None:
+def watch_application(page: Any, url: str, *, staged: bool = True) -> PlatformMatch | None:
     binding = resolve_platform(url)
-    if not binding:
-        return None
+    if not binding or not staged:
+        return binding
     if binding.platform_id == 'ashby':
         from applypilot.autopilot.ashby_submission import AshbySubmissionEvidence
 
@@ -207,6 +207,7 @@ class SubmissionContext:
     control: Any
     form_action: str = ''
     greenhouse: Mapping[str, Any] | None = None
+    greenhouse_target: str = ''
     native_payload: Mapping[str, Any] | None = None
 
 
@@ -238,7 +239,7 @@ def bind_context(frame: Any, control: Any, job: Any, ready: list[Mapping[str, An
     if not isinstance(descriptors, list) or any(not isinstance(f, dict) or not f.get('ids') for f in descriptors):
         root.dispose()
         return None
-    greenhouse = None
+    greenhouse, target = None, ''
     if hosted:
         target = f'{binding.application_origins[0]}/{binding.tenant}/jobs/{binding.posting_id}'
         renderer = root.evaluate(RENDERER_STATE, target)
@@ -246,7 +247,7 @@ def bind_context(frame: Any, control: Any, job: Any, ready: list[Mapping[str, An
         if not greenhouse:
             root.dispose()
             return None
-    return SubmissionContext(root, bool(native), binding, tuple(descriptors), frame, button, action, greenhouse)
+    return SubmissionContext(root, bool(native), binding, tuple(descriptors), frame, button, action, greenhouse, target)
 
 
 def native_payload(context: SubmissionContext) -> SubmissionContext:
@@ -353,27 +354,6 @@ def request_matches_binding(binding: PlatformMatch, request: Any) -> bool:
             or parts.port not in {None, 443}):
         return False
     platform, tenant, posting = binding.identity
-    if platform == 'ashby':
-        try:
-            body = json.loads(request.post_data or '')
-            variables = body['variables']
-            posted = []
-            def collect(value):
-                if isinstance(value, dict):
-                    for key, child in value.items():
-                        if key in {'jobPostingId', 'jobPostingID'}:
-                            posted.append(child)
-                        elif key not in {'debug', 'metadata', 'context'}:
-                            collect(child)
-                elif isinstance(value, list):
-                    for child in value:
-                        collect(child)
-            collect(variables)
-        except (TypeError, ValueError, KeyError):
-            return False
-        return (parts.hostname == 'jobs.ashbyhq.com' and parts.path == '/api/non-user-graphql'
-                and graphql_operation(request) == 'ApiSubmitSingleApplicationFormAction'
-                and bool(posted) and all(value == posting for value in posted))
     if platform == 'lever':
         return binding.same_application(request.url) and parts.path.rstrip('/').endswith('/apply')
     path = unquote(parts.path).casefold()
@@ -410,6 +390,10 @@ class SubmissionRequestGuard:
             try:
                 if self.staged is not None:
                     self.accepted = self.staged.is_confirmation(response)
+                elif self.context.binding.platform_id == 'smartrecruiters':
+                    body = response.json() if 200 <= response.status < 300 else None
+                    self.accepted = isinstance(body, dict) and (body.get('success') is True or (
+                        isinstance(body.get('applicationHash'), str) and bool(body['applicationHash'])))
                 else:
                     self.accepted = 200 <= response.status < 300 or response.status in {302, 303}
             except Exception:
@@ -436,6 +420,10 @@ class SubmissionRequestGuard:
                 return
             operation = graphql_operation(request)
             binding = self.context.binding
+            if (not self.finished and binding and binding.platform_id == 'workday' and self.staged
+                    and request.frame is self.context.frame and self.staged.allows_validation(request)):
+                route.fallback()
+                return
             origin = f'https://{urlsplit(request.url).netloc}'
             provider_write = (str(request.method).upper() not in {'GET', 'HEAD', 'OPTIONS'} and binding
                               and origin in binding.application_origins and operation not in REVIEWED_FILL_OPERATIONS)
@@ -465,7 +453,7 @@ class SubmissionRequestGuard:
             return False
         payload = decode_payload(request.post_data_buffer or b'', request.headers.get('content-type', ''))
         if self.context.greenhouse is not None:
-            return matches_application(self.context.greenhouse, payload)
+            return request.url == self.context.greenhouse_target and matches_application(self.context.greenhouse, payload)
         if self.context.native_payload is not None:
             return payload == self.context.native_payload
         if binding.platform_id == 'smartrecruiters':

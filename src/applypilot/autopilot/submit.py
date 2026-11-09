@@ -95,21 +95,23 @@ class SubmissionTracker:
         except FileNotFoundError:
             self.records = []
 
-    def statuses_for(self, job: Any) -> set[str]:
+    def statuses_for(self, job: Any, *, binding=None) -> set[str]:
         identity, raw_url = _identity(job), _value(job, "url", "")
         url = _canonical_url(raw_url)
-        bound = resolve_platform(raw_url)
+        bound = binding or resolve_platform(raw_url)
         return {str(row["status"]) for row in self.records
                 if row.get("job_id") == identity or (url and _canonical_url(row.get("url")) == url)
                 or (bound and bound.platform_id in readiness.KNOWN_ATS
-                    and bound.same_application(str(row.get("url") or "")))}
+                    and any(bound.same_application(str(row.get(key) or ""))
+                            for key in ('url', 'provider_application_url')))}
 
     def attempts_on(self, day: str) -> int:
         return sum(row.get("status") == "submit_attempted" and str(row.get("occurred_at", ""))[:10] == day
                    for row in self.records)
 
     def record(self, job: Any, *, status: str, reason: str, receipt: Mapping[str, Any] | None = None,
-               attempt_id: str | None = None, unconfirmed_submission_policy: str | None = None) -> None:
+               attempt_id: str | None = None, unconfirmed_submission_policy: str | None = None,
+               provider_application_url: str | None = None) -> None:
         row = {"job_id": _identity(job), "url": canonical_posting_url(_value(job, "url", "")),
                "status": status, "reason": reason,
                "occurred_at": datetime.now().astimezone().isoformat(), "receipt": receipt}
@@ -121,6 +123,8 @@ class SubmissionTracker:
             if status != "submit_attempted" or unconfirmed_submission_policy not in {"stop", "quarantine_and_continue"}:
                 raise ValueError("invalid submission uncertainty policy")
             row["unconfirmed_submission_policy"] = unconfirmed_submission_policy
+        if provider_application_url:
+            row['provider_application_url'] = canonical_posting_url(provider_application_url)
         self._append(row)
 
     def _append(self, row: Mapping[str, Any]) -> None:
@@ -644,6 +648,8 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
     # Every written control must sit in this same form, in this same frame.
     ready = [field for field in (output.get("plan") or {}).get("fields", ()) if field.get("state") == "ready"]
     binding = application_binding(page, job)
+    if binding and binding.publication_id and tracker and tracker.statuses_for(job, binding=binding):
+        return SubmissionResult('waiting', 'duplicate')
     staged = staged_evidence(page) if binding and binding.platform_id in {'ashby', 'workday'} else None
     workday = binding and binding.platform_id == 'workday'
     dom_ready = [] if workday and staged else ready
@@ -677,6 +683,10 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
         audits = {row.get('field', {}).get('field_id'): row['field'] for row in output['final_audits']}
         fields = tuple({'ids': [value for key in ('name', 'control_id') if (value := audits[field['field_id']].get(key))],
                         'kind': field['control_type'], 'value': field['value']} for field in ready)
+        # The last native write can still be awaiting its provider response.
+        deadline = time.monotonic() + 2
+        while staged.pending and not staged.invalid and time.monotonic() < deadline:
+            page.wait_for_timeout(50)
         if not staged.matches_fields(fields):
             return SubmissionResult("waiting", "provider_submission_evidence_missing")
         context = replace(context, fields=fields)
@@ -703,7 +713,13 @@ def submit_application(page: Any, job: Any, output: Mapping[str, Any], settings:
         return SubmissionResult("waiting", hold)
     assert tracker is not None  # pre_submit_reason refuses a missing ledger
     attempt_id = uuid.uuid4().hex
+    provider_application_url = None
+    if binding and binding.publication_id:
+        from applypilot.autopilot.smartrecruiters_submission import publication_url
+
+        provider_application_url = publication_url(binding, binding.publication_id)
     tracker.record(job, status="submit_attempted", reason="clicking_final_submit", attempt_id=attempt_id,
+                   provider_application_url=provider_application_url,
                    unconfirmed_submission_policy=_value(settings, "unconfirmed_submission_policy", "stop"))
     if hold := finite_submit_hold():
         return SubmissionResult("waiting", hold)
