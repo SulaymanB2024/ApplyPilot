@@ -29,7 +29,7 @@ _SMARTRECRUITERS_APPLY = re.compile(
 # the job for the applicant's review; it does not turn auto-submit off.
 REVIEWED_FILL_OPERATIONS = frozenset({
     "ApiSetFormValue", "ApiAutocompleteGeoLocation", "ApiCreateFileUploadHandle",  # Ashby field saves, lookups
-    "ApiSetFormValueToFile", "ApiAddManyFilesToFormValue", "ApiDeleteFileFromFormValue",
+    "ApiSetFormValueToFile", "ApiAddManyFilesToFormValue", "ApiRemoveFileFromFormValue",
     "ApiSearchSchoolByCanonicalName",
     "ApiSubmitCandidateTextingConsent",  # Ashby: the applicant's SMS-consent choice (R18, public-16)
 })

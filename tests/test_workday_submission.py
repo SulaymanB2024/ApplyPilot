@@ -28,13 +28,14 @@ def evidence_response(request, body, status=200):
 def test_workday_binds_finalization_to_a_verified_draft_and_exact_staged_response():
     evidence = WorkdaySubmissionEvidence(resolve_platform(LISTING))
     listing = _request('GET', '/External/job/Austin/Engineer_R123')
-    _observe(evidence, listing, {'jobPostingInfo': {'jobReqId': 'R123', 'id': WID, 'externalUrl': LISTING}})
     create = _request('POST', f'/jobpostings/{WID}/jobapplications')
-    _observe(evidence, create, {'id': DRAFT, 'sessionId': 'bound-session'})
     stage = _request('PUT', f'/jobapplication/{DRAFT}/name')
-    evidence.observe_request(stage)
-    assert not evidence.matches_fields(FIELDS)
+    for request in (listing, create, stage):
+        evidence.observe_request(request)
+    _observe(evidence, create, {'id': DRAFT, 'sessionId': 'bound-session'})
     _observe(evidence, stage, {'legalName': {'firstName': 'Morgan'}})
+    assert not evidence.matches_fields(FIELDS)
+    _observe(evidence, listing, {'jobPostingInfo': {'jobReqId': 'R123', 'id': WID, 'externalUrl': LISTING}})
     assert evidence.matches_fields(FIELDS)
     assert not evidence.matches_fields(({**FIELDS[0], 'value': 'Other'},))
     assert not evidence.matches_request(_request('POST', f'/jobapplication/{DRAFT}/finalize', session='other'))

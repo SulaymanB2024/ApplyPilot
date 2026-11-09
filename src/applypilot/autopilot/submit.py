@@ -606,9 +606,12 @@ def _live_role_reason(frame: Any, form: Any, job: Any, profile: Any, settings: A
         frame_url = canonical_posting_url(frame.url)
         if not (bound.same_application(frame.url) if bound else frame_url == canonical_posting_url(raw_target)):
             return mismatch
-        # Lever's hosted apply page uses h2 for the role and h4 for form sections.
-        selector = "h2" if bound and bound.platform_id == "lever" else "h1"
+        # These hosted renderers distinguish the job title from step headings.
+        selector = {"lever": "h2", "workday": '[data-automation-id="jobTitleHeading"]'}.get(
+            bound.platform_id if bound else "", "h1")
         observed = form.evaluate(_LIVE_ROLE, selector)
+        if bound and bound.platform_id == 'workday' and observed and not observed['title']:
+            observed = form.evaluate(_LIVE_ROLE, 'h1')
         if (not observed or canonical_posting_url(observed["url"]) != frame_url
                 or canonical_posting_url(frame.url) != frame_url):
             return mismatch

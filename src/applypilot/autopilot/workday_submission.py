@@ -25,6 +25,7 @@ class WorkdaySubmissionEvidence:
         self.draft = ''
         self.session = ''
         self.pending = {}
+        self.responses = {}
         self.sections = {}
         self.invalid = False
         self.final_request = None
@@ -35,44 +36,65 @@ class WorkdaySubmissionEvidence:
         parts = urlsplit(request.url)
         return parts if parts.path.startswith(self.prefix) else None
 
-    def _stage(self, request, parts):
-        if not self.draft or request.headers.get('x-cxs-session-id') != self.session:
+    def _classify(self, request):
+        parts = self._parts(request)
+        if not parts:
             return None
-        prefix = f'{self.prefix}jobapplication/{self.draft}/'
-        section = parts.path.removeprefix(prefix)
-        if section not in _SECTIONS:
+        path = parts.path.removeprefix(self.prefix)
+        if request.method == 'GET' and path.startswith(f'{self.site}/job/'):
+            return 'posting', path, parts.query
+        if request.method not in {'POST', 'PUT', 'DELETE'}:
             return None
-        return section, parts.query
+        if request.method == 'POST' and not parts.query and re.fullmatch(
+                r'jobpostings/[0-9a-f]{32}/jobapplications', path, re.I):
+            return 'draft', path, parts.query
+        candidate = re.fullmatch(r'jobapplication/([0-9a-f]{32})/([a-z]+)(?:/([0-9a-f]{32}))?', path, re.I)
+        if not candidate or candidate[2] not in _SECTIONS:
+            return None
+        if request.headers.get('form-definition', '').casefold() == 'true':
+            return None
+        return 'stage', candidate.groups(), parts.query
 
     def observe_request(self, request):
-        parts = self._parts(request)
-        if not parts or request.method not in {'POST', 'PUT', 'DELETE'}:
-            return
-        stage = self._stage(request, parts)
-        if stage:
-            if any(pending == stage for _, pending in self.pending.values()) or request.method == 'DELETE':
-                self.invalid = True
-            self.pending[id(request)] = (request, stage)
+        candidate = self._classify(request)
+        if candidate:
+            self.pending[id(request)] = (request, candidate)
 
     def observe(self, response):
         request = response.request
-        parts = self._parts(request)
-        if not parts:
-            return
-        pending = self.pending.get(id(request))
-        stage = pending[1] if pending else None
-        is_posting = request.method == 'GET' and parts.path.startswith(f'{self.prefix}{self.site}/job/')
-        is_draft = bool(self.posting and request.method == 'POST' and not parts.query
-                        and parts.path == f'{self.prefix}jobpostings/{self.posting}/jobapplications')
-        if not (stage or is_posting or is_draft):
+        request_id = id(request)
+        if request_id not in self.pending:
             return
         try:
             if not 200 <= response.status < 300:
                 raise ValueError('Workday response was unsuccessful')
-            body = response.json()
+            body = {} if request.method == 'DELETE' and response.status == 204 else response.json()
             if not isinstance(body, dict) or body.get('errors'):
                 raise ValueError('Workday response has no verified object')
-            if is_posting:
+            self.responses[request_id] = body
+        except Exception:
+            self.responses[request_id] = None
+        # Playwright dispatches other events while reading a response body.
+        # Apply observations in request order, with no draft or stage released
+        # until its predecessor's readback has settled.
+        while self.pending:
+            first = next(iter(self.pending))
+            if first not in self.responses:
+                break
+            original, candidate = self.pending.pop(first)
+            observed = self.responses.pop(first)
+            self._commit(original, candidate, observed)
+
+    def _commit(self, request, candidate, body):
+        kind, route, query = candidate
+        if kind == 'draft' and route != f'jobpostings/{self.posting}/jobapplications':
+            return
+        if kind == 'stage' and (route[0] != self.draft or request.headers.get('x-cxs-session-id') != self.session):
+            return
+        try:
+            if body is None:
+                raise ValueError('unreadable Workday response')
+            if kind == 'posting':
                 posting = body['jobPostingInfo']
                 wid = posting['id']
                 if (posting.get('jobReqId') != self.binding.posting_id or not _WID.fullmatch(wid)
@@ -81,21 +103,26 @@ class WorkdaySubmissionEvidence:
                 if self.posting and self.posting != wid:
                     self.invalid = True
                 self.posting = wid
-            elif is_draft:
+            elif kind == 'draft':
                 draft, session = body['id'], body['sessionId']
                 if (not _WID.fullmatch(draft) or not isinstance(session, str) or not session
                         or json.loads(request.post_data or '') != {} or (self.draft and self.draft != draft)):
                     raise ValueError('ambiguous Workday draft')
                 self.draft, self.session = draft, session
             else:
-                self.sections[stage] = body
+                _, section, row = route
+                key = section, query
+                if row:
+                    prior = self.sections.get(key, {})
+                    if prior.get('id') != row or (request.method != 'DELETE' and body.get('id') != row):
+                        raise ValueError('unverified Workday row update')
+                if request.method == 'DELETE':
+                    self.sections.pop(key, None)
+                else:
+                    self.sections[key] = body
         except (KeyError, TypeError, ValueError):
-            if stage or is_draft:
+            if kind != 'posting':
                 self.invalid = True
-        except Exception:
-            self.invalid = True
-        finally:
-            self.pending.pop(id(request), None)
 
     def matches_fields(self, fields):
         if self.invalid or not self.draft or self.pending or not self.sections or not fields:

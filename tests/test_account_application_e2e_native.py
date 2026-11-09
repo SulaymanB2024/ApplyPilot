@@ -114,7 +114,14 @@ class ProviderFixture:
         if self.platform == "workday":
             posting, draft = self.workday_ids(job)
             listing = prefix + "/External/job/Austin/Engineer_" + resolve_platform(job.url).posting_id
-            init = f"fetch({json.dumps(listing)}).then(() => send({json.dumps(prefix + '/jobpostings/' + posting + '/jobapplications')}, {{}}))"
+            draft_endpoint = prefix + '/jobpostings/' + posting + '/jobapplications'
+            init = f"""fetch({json.dumps(listing)}).then(response=>response.json()).then(body=>{{
+              if(body.jobPostingInfo.id!=={json.dumps(posting)}) throw new Error('Wrong fixture posting');
+              return send({json.dumps(draft_endpoint)}, {{}});
+            }}).then(response=>response.json()).then(body=>{{
+              if(body.id!=={json.dumps(draft)}) throw new Error('Wrong fixture draft');
+              session=body.sessionId;
+            }})"""
             stage = json.dumps(prefix + "/jobapplication/" + draft)
         else:
             init, stage = "Promise.resolve()", "null"
@@ -131,8 +138,9 @@ class ProviderFixture:
             <button id=final-submit type=button>Submit application</button>
           </section></div><script>
             window.nextCount=0;window.submitCount=0;
+            let session=null;
             const send=(url, body)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json',
-              ...(url.includes('/jobapplication/') ? {'X-Cxs-Session-Id':'bound-session'} : {})},body:JSON.stringify(body)});
+              ...(session && url.includes('/jobapplication/') ? {'X-Cxs-Session-Id':session} : {})},body:JSON.stringify(body)});
             const initial=%s;
             const stage=%s;
             const names=()=>({firstName:document.querySelector('#firstName').value,
