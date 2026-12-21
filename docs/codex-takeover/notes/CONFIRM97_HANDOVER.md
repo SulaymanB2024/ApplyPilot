@@ -1,7 +1,7 @@
 # CONFIRM-97 hand-over (fresh keyer, 11-01 10:11 CST)
 
 **State:** frozen and pushed: fork `claude/keyer-20261030` at `94cc82a`, worktree
-`/Users/sulaymanbowles/Projects/CodexWork/applypilot-keyer-20261030`. The record is `benchmarks/public_postings/keyer/PIN_LOG.md`,
+`applypilot-keyer-20261030`. The record is `benchmarks/public_postings/keyer/PIN_LOG.md`,
 sections from "CONFIRM-97: the formal 97% confirmation set" to "CONFIRM-97: frozen and ready to score".
 
 **Commits, in order:** `da885c5` (sizing and draw rule, pushed before any board was read), `8d8bf4c` (draw), `24858ac`

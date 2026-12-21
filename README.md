@@ -1,14 +1,14 @@
 # ApplyPilot
 
-A local application assistant with an exact-job approval queue. This private
-fork builds on [Pickle-Pixel/ApplyPilot](https://github.com/Pickle-Pixel/ApplyPilot)
+A local assistant that prepares job applications for your review. Each submission requires your approval for that job and plan.
+
+This fork builds on [Pickle-Pixel/ApplyPilot](https://github.com/Pickle-Pixel/ApplyPilot)
 and retains its [AGPL-3.0 license](LICENSE).
 
 ApplyPilot discovers public postings, prepares source-bound materials, reads
 application forms, proposes values from confirmed facts and saves a reviewable
 plan. It leaves unknown personal facts, narratives, consent and sensitive
-answers for the applicant. No application may be submitted without approval of
-that exact job and plan.
+answers for the applicant.
 
 ## Start here
 
